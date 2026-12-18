@@ -490,7 +490,8 @@ function drawCheckin(ctx: CanvasRenderingContext2D, p: Palette, card: CheckinCar
   cover(ctx, card.photo, 0, 0, CARD_W, CARD_H)
   if (card.photo !== null) {
     scrim(ctx, 0, CARD_H, [
-      [0, p.fade(p.bgDeep, 0.82)],
+      [0, p.fade(p.bgDeep, 0.84)],
+      [0.14, p.fade(p.bgDeep, 0.84)],
       [0.34, p.fade(p.bg, 0.12)],
       [0.74, p.fade(p.bg, 0.82)],
       [1, p.fade(p.bgDeep, 0.97)],
@@ -531,8 +532,9 @@ function drawRanking(ctx: CanvasRenderingContext2D, p: Palette, card: RankingCar
   cover(ctx, card.photo, 0, 0, CARD_W, 640)
   if (card.photo !== null) {
     scrim(ctx, 0, 640, [
-      [0, p.fade(p.bg, 0.5)],
-      [0.4, p.fade(p.bg, 0.2)],
+      [0, p.fade(p.bgDeep, 0.84)],
+      [0.35, p.fade(p.bgDeep, 0.84)],
+      [0.65, p.fade(p.bg, 0.2)],
       [1, p.bg],
     ])
   }
@@ -613,7 +615,8 @@ function drawRecap(ctx: CanvasRenderingContext2D, p: Palette, card: RecapCard): 
   if (card.photo !== null) {
     scrim(ctx, 0, CARD_H, [
       [0, p.fade(p.bgDeep, 0.86)],
-      [0.3, p.fade(p.bg, 0.2)],
+      [0.42, p.fade(p.bgDeep, 0.84)],
+      [0.52, p.fade(p.bg, 0.42)],
       [0.66, p.fade(p.bg, 0.88)],
       [1, p.bgDeep],
     ])
@@ -737,8 +740,9 @@ function drawHalf(
     ctx.fillRect(0, y, CARD_W, h)
   } else {
     scrim(ctx, y, h, [
-      [0, p.fade(p.bgDeep, 0.72)],
-      [0.4, p.fade(p.bg, 0.05)],
+      [0, p.fade(p.bgDeep, 0.84)],
+      [0.35, p.fade(p.bgDeep, 0.84)],
+      [0.6, p.fade(p.bg, 0.05)],
       [1, p.fade(p.bgDeep, 0.5)],
     ])
   }

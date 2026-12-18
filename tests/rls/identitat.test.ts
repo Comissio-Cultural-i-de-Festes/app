@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 
 import { afterAll, beforeAll, expect, it } from 'vitest'
 
-import { as, type Client, F, rpc, serviceClient, stack } from './helpers'
+import { anonClient, as, type Client, F, rpc, serviceClient, stack } from './helpers'
 
 /** These fixtures are disposable. The payment test reads back both real attendance rows. */
 let junta: Client
@@ -62,7 +62,13 @@ async function join(client: Client, eventId: string, expected: string) {
 
 it('confirma una sola plaça i desa la segona resposta a la cua', async () => {
   const eventId = await festival('Alfa')
-  await join(alfa, eventId, 'si')
+  const otherSession = anonClient()
+  const signIn = await otherSession.auth.signInWithPassword({
+    email: 'alfa@example.test',
+    password: 'test-password-0000',
+  })
+  expect(signIn.error).toBeNull()
+  await Promise.all([join(alfa, eventId, 'si'), join(otherSession, eventId, 'si')])
   await join(bravo, eventId, 'espera')
   const rows = await junta.from('attendances').select('user_id, estado').eq('event_id', eventId)
   expect(rows.error).toBeNull()
@@ -86,6 +92,7 @@ it('aprova el soci i marca només l’assistència del segon esdeveniment', asyn
   })
   expect(approved.error).toBeNull()
   expect(approved.data).toMatchObject({ estat: 'si' })
+  await join(alfa, first, 'si')
   await join(alfa, second, 'si')
 
   const load = () =>
@@ -134,4 +141,35 @@ it('la porta llegeix el context amb el compte autoritzat i reenvia la mateixa cl
   const rows = await junta.from('attendances').select('estado').eq('event_id', eventId)
   expect(rows.error).toBeNull()
   expect(rows.data).toEqual([{ estado: 'asistio' }])
+})
+
+it('refusa repetir una plaça antiga quan el compte ja no és actiu', async () => {
+  const eventId = await festival('Permisos')
+  const insert = await serviceClient()
+    .from('attendances')
+    .insert([
+      { event_id: eventId, user_id: F.pendent, estado: 'si' },
+      { event_id: eventId, user_id: F.baixa, estado: 'si' },
+    ])
+  expect(insert.error).toBeNull()
+
+  for (const handle of ['pendent_alfa', 'baixa_alfa']) {
+    const { error } = await rpc(await as(handle), 'set_attendance', {
+      p_event_id: eventId,
+      p_estado: 'si',
+    })
+    expect(error?.code).toBe('42501')
+  }
+})
+
+it('refusa repetir una plaça si la junta ha despublicat l’esdeveniment', async () => {
+  const eventId = await festival('Despublicat')
+  await join(alfa, eventId, 'si')
+  const { error } = await rpc(junta, 'admin_set_published', {
+    p_event_id: eventId,
+    p_published: false,
+  })
+  expect(error).toBeNull()
+  const repeat = await rpc(alfa, 'set_attendance', { p_event_id: eventId, p_estado: 'si' })
+  expect(repeat.error?.code).toBe('42501')
 })

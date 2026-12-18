@@ -13,7 +13,8 @@
  */
 export const env = {
   appName: 'Associació de Proves',
-  appShortName: 'comi.',
+  appShortName: 'COMI',
+  appLogo: 'comi',
   appDescription: 'Esdeveniments, check-in, punts i rànquings de la comi',
   appTagline: 'Campus Alfa',
   whatsappUrl: '',

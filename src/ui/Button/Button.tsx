@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, Ref } from 'react'
+import { Link } from 'react-router'
 
 /**
  * The primary action.
@@ -39,11 +40,10 @@ const SIZES: Record<ButtonSize, string> = {
   // The one-decision-on-the-screen button: ENTRA on the invitation screen is
   // the display face, shouted. Still min-height and still balanced, so a
   // longer word in Spanish grows the button instead of clipping.
-  hero: 'min-h-[60px] font-display text-d-sm tracking-[-0.035em] uppercase',
+  hero: 'min-h-[60px] font-display text-d-sm uppercase',
 }
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  // brand-cta, not brand: the identity red fails AA behind a label. See tokens.css.
   primary: 'bg-brand-cta text-on-brand hover:bg-[var(--ds-brand-hover)]',
   secondary: 'bg-surface-2 text-fg shadow-[inset_0_0_0_1px_var(--ds-border-strong)]',
   ghost: 'bg-transparent text-fg-muted',
@@ -79,14 +79,16 @@ export function ButtonLink({
   className,
   ...rest
 }: AnchorHTMLAttributes<HTMLAnchorElement> & {
+  readonly to?: string
   readonly variant?: ButtonVariant
   readonly size?: ButtonSize
 }) {
-  return (
-    <a
-      {...rest}
-      className={[BASE, SIZES[size], VARIANTS[variant], className].filter(Boolean).join(' ')}
-    />
+  const { to, ...props } = rest
+  const classes = [BASE, SIZES[size], VARIANTS[variant], className].filter(Boolean).join(' ')
+  return to === undefined ? (
+    <a {...props} className={classes} />
+  ) : (
+    <Link {...props} to={to} className={classes} />
   )
 }
 

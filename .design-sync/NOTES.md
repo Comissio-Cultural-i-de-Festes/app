@@ -53,11 +53,8 @@ tool gets only compiled CSS — no bundler runs there — so `cfg.buildCmd` runs
    @fontsource stylesheets but does **not** rewrite their `url(./files/…)`
    references, so the fonts have to sit in `.cache/files/` for design-sync to
    find and copy them.
-3. **Writes `archivo-alias.css`** (wired via `cfg.extraFonts`), declaring the
-   bare family name `Archivo` over the same variable files. `--ds-font-body`
-   lists `'Archivo Variable', Archivo, …` and the second name has no
-   `@font-face`, which is a real `[FONT_MISSING]`. Nothing is substituted —
-   it is the same typeface under its short name.
+3. **Embeds the local vector** in the preview cache. Set the preview stub’s
+   `appLogo` to an empty string to exercise the generic short name.
 
 Run `node .design-sync/build-css.mjs` before the converter whenever
 `src/styles/**` or the previews change. Re-running it is a no-op.

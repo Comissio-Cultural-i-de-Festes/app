@@ -41,7 +41,7 @@
   --ds-border-hairline: var(--ds-surface-3);
   --ds-border: var(--ds-surface-5); /* tab bar border-top */
   --ds-border-strong: var(--ds-surface-8);
-  --ds-border-input: oklch(0.42 0.016 25);
+  --ds-border-input: oklch(0.54 0.016 25);
 
   --ds-bg-avatar: oklch(0.24 0.02 25);
   --ds-bg-avatar-stripe: oklch(0.35 0.03 28);
@@ -56,7 +56,6 @@
    * drift, not intent: the steps sit below the just-noticeable difference.
    * Collapsed to one value each. Measured contrast on --ds-bg-app in comments. */
   --ds-text-primary: oklch(0.97 0.008 60); /* 18.0:1 */
-  --ds-text-on-brand: oklch(0.99 0.01 60);
   --ds-text-secondary: oklch(0.88 0.01 55); /* 13.7:1 */
   --ds-text-muted: oklch(0.7 0.012 50); /* 7.4:1 */
   --ds-text-muted-lo: oklch(0.66 0.012 45); /* inactive tab label, 6.5:1 on bar */
@@ -79,22 +78,14 @@
   --ds-google-fg: oklch(0.28 0.01 260);
 
   /* ─── BRAND ─── the only block a fork needs to touch ───────────────────
-   * There are two reds and they are not interchangeable. The official logo
-   * red is #991B16 = oklch(0.443 0.162 28.4). At that lightness over a 0.15
-   * background there is not enough contrast for text or a button, so the
-   * on-screen identity colour is lighter. The logo red belongs to the logo,
-   * the favicon and print. It is never a UI colour. */
-  --ds-brand: oklch(0.62 0.22 25); /* identity: fills, pills, rails — 29 uses */
-  /* FILLED BUTTONS ONLY. --ds-text-on-brand over --ds-brand measures 3.92:1,
-   * which fails WCAG AA (4.5:1) for a button label. At 0.58 it is 4.63:1, and
-   * still 4.1:1 against the app background. The 0.04 shift is invisible beside
-   * the identity red. Revert with `--ds-brand-cta: var(--ds-brand)` if the
-   * association would rather keep the exact red and accept the failure. */
-  --ds-brand-cta: oklch(0.58 0.22 25);
-  /* The wordmark, the outline Safari's Share button is picked out with, and
-   * the primary button's hover. One value, three jobs, named for the loudest. */
+   * The lighter OKLCH accent is for rails and outlines on dark surfaces.
+   * Cream on the official red has 4.94:1 contrast for filled controls. */
+  --ds-brand-red: #db0815;
+  --ds-text-on-brand: #fff9ef;
+  --ds-brand: oklch(0.62 0.22 25);
+  --ds-brand-cta: var(--ds-brand-red);
   --ds-brand-strong: oklch(0.68 0.22 25);
-  --ds-brand-hover: oklch(0.55 0.22 25); /* 5.26:1 under --ds-text-on-brand */
+  --ds-brand-hover: oklch(0.55 0.22 25);
   --ds-brand-icon: oklch(0.7 0.2 25); /* active tab icon */
   --ds-brand-accent: oklch(0.72 0.2 25); /* top-3 rank numbers, eyebrows */
   --ds-brand-accent-hi: oklch(0.74 0.2 25);
@@ -179,8 +170,8 @@
   --ds-scrim-bar: oklch(0.13 0.012 25 / 0.94);
 
   /* ─── TYPOGRAPHY ─────────────────────────────────────────────────────── */
-  --ds-font-display: 'Archivo Black', 'Archivo Variable', Archivo, sans-serif;
-  --ds-font-body: 'Archivo Variable', Archivo, system-ui, -apple-system, sans-serif;
+  --ds-font-display: 'Barlow Condensed', 'Inter Variable', sans-serif;
+  --ds-font-body: 'Inter Variable', system-ui, -apple-system, sans-serif;
 
   --ds-fw-regular: 400;
   --ds-fw-medium: 500;
@@ -188,7 +179,7 @@
   --ds-fw-bold: 700;
   --ds-fw-extrabold: 800;
 
-  /* Display — uppercase, negative tracking, sub-1 leading. Archivo Black. */
+  /* Display — uppercase, compact leading. Barlow Condensed. */
   --ds-display-xs: 19px;
   /* The screen title on seven screens. It had no step and was written
    * as a literal every time. */
@@ -197,15 +188,15 @@
   --ds-display-md: 38px;
   --ds-display-lg: 44px;
   --ds-display-xl: 51px;
-  --ds-display-tracking: -0.045em;
-  --ds-display-tracking-tight: -0.055em;
-  --ds-display-tracking-loose: -0.035em;
-  --ds-display-leading: 0.88;
-  --ds-display-leading-tight: 0.84;
-  --ds-display-leading-loose: 0.95;
+  --ds-display-tracking: -0.015em;
+  --ds-display-tracking-tight: -0.02em;
+  --ds-display-tracking-loose: 0;
+  --ds-display-leading: 1;
+  --ds-display-leading-tight: 0.98;
+  --ds-display-leading-loose: 1.08;
 
   /* Body. The prototype's 18 distinct sizes (9.5 to 22, with half steps) are
-   * drift; ten steps here, half sizes dropped except the 9.5px tab label.
+   * drift; the smallest label now scales with the root size.
    *
    * Tres van tornar. Es van escriure a mà 130 vegades a 43 fitxers —el codi
    * nou inclòs— i a aquestes altures negar-ho no és tenir una escala de deu
@@ -216,7 +207,7 @@
    * cap al graó del costat el dia que algú els miri. La llista no ha de créixer
    * cada cop que una pantalla vulgui mig píxel; aquests tres hi són perquè ja
    * eren a tot arreu, no perquè calguessin. */
-  --ds-fs-3xs: 9.5px; /* tab label — the only size below 11px allowed */
+  --ds-fs-3xs: 0.6875rem; /* tab label, 11px at the default root size */
   --ds-fs-2xs: 11px;
   --ds-fs-xs-lo: 11.5px;
   --ds-fs-xs: 12px;
@@ -286,11 +277,13 @@
   --ds-safe-left: env(safe-area-inset-left, 0px);
   --ds-safe-right: env(safe-area-inset-right, 0px);
 
-  --ds-tabbar-item-h: 46px;
+  --ds-tabbar-item-h: 60px;
   --ds-tabbar-pad-t: 9px;
   --ds-tabbar-pad-b: 6px;
   --ds-tabbar-pad-x: 4px;
-  --ds-tabbar-h: calc(var(--ds-tabbar-pad-t) + var(--ds-tabbar-item-h) + var(--ds-tabbar-pad-b));
+  --ds-tabbar-h: calc(
+    1px + var(--ds-tabbar-pad-t) + var(--ds-tabbar-item-h) + var(--ds-tabbar-pad-b)
+  );
   --ds-tabbar-offset: calc(var(--ds-tabbar-h) + var(--ds-safe-bottom));
 
   /* La banda de «encara no ets dins», plegada.

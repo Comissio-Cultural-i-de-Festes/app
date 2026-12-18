@@ -27,6 +27,7 @@ function flag(key: keyof ImportMetaEnv): boolean {
 }
 
 export const env = {
+  appLogo: read('VITE_APP_LOGO'),
   appName: required('VITE_APP_NAME'),
   appShortName: required('VITE_APP_SHORT_NAME'),
   appDescription: optional('VITE_APP_DESCRIPTION', ''),

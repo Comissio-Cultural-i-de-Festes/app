@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Outlet, useLocation } from 'react-router'
 
@@ -56,6 +57,21 @@ export function TabLayout() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
   const banner = usePendingBanner()
+  const bar = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const node = bar.current
+    if (!node || typeof ResizeObserver === 'undefined') return
+    // Measured height already includes the safe inset and border.
+    const root = document.documentElement
+    const observer = new ResizeObserver(() => {
+      root.style.setProperty('--tabbar-height', node.offsetHeight + 'px')
+    })
+    observer.observe(node, { box: 'border-box' })
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--tabbar-height')
+    }
+  }, [])
 
   return (
     <>
@@ -66,6 +82,7 @@ export function TabLayout() {
         <Outlet />
       </div>
       <TabBar
+        ref={bar}
         current={currentTab(pathname)}
         hrefs={HREFS}
         navLabel={t('a11y.tabBar')}

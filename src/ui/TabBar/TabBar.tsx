@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react'
+import { Fragment, type ReactNode, type Ref } from 'react'
 
 import { HomeIcon, ProfileIcon, ProposalsIcon, QrIcon, RankingIcon } from './icons'
 
@@ -39,6 +39,7 @@ export interface TabLinkProps {
 }
 
 export interface TabBarProps {
+  readonly ref?: Ref<HTMLElement>
   /** Which tab is the current page. */
   readonly current: TabId
   /** `href` per tab. A tab with no href renders disabled. */
@@ -76,10 +77,11 @@ const ICONS: Record<TabId, (p: { className?: string }) => ReactNode> = {
 const ORDER: readonly TabId[] = ['home', 'proposals', 'qr', 'ranking', 'profile']
 
 const ITEM =
-  'flex min-h-[var(--ds-tabbar-item-h)] flex-col items-center justify-end gap-[var(--ds-gap-xs)] ' +
+  'flex min-w-0 min-h-[var(--ds-tabbar-item-h)] flex-col items-center justify-end gap-[var(--ds-gap-xs)] ' +
   'bg-transparent p-0 [touch-action:manipulation] [-webkit-tap-highlight-color:transparent]'
 
 export function TabBar({
+  ref,
   current,
   hrefs,
   labels,
@@ -89,6 +91,7 @@ export function TabBar({
 }: TabBarProps) {
   return (
     <nav
+      ref={ref}
       aria-label={navLabel}
       className={
         'fixed bottom-0 left-1/2 z-40 grid w-full max-w-[var(--ds-shell-max-w)] ' +
@@ -107,7 +110,7 @@ export function TabBar({
 
         // The centre slot is an action, not a tab: a 44x44 brand square.
         const glyph = isCentre ? (
-          <span className="grid size-[44px] place-items-center rounded-card bg-brand text-on-brand shadow-brand">
+          <span className="grid size-[44px] place-items-center rounded-card bg-brand-cta text-on-brand">
             <Icon />
           </span>
         ) : (
@@ -121,7 +124,7 @@ export function TabBar({
         const label = (
           <span
             className={
-              'text-3xs leading-none whitespace-nowrap ' +
+              'max-w-full text-center text-3xs leading-none [overflow-wrap:anywhere] ' +
               (isCurrent
                 ? 'font-bold text-brand-label'
                 : 'font-medium text-[var(--ds-text-muted-lo)]')

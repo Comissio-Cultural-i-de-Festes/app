@@ -1,3 +1,4 @@
+import comi from './Comi-crema.svg?inline'
 import { env } from './env'
 
 /**
@@ -12,6 +13,8 @@ import { env } from './env'
  *   t('home.welcome', { association: brand.name })
  */
 export const brand = {
+  // The original viewBox includes 28 units on either side of the ink.
+  logo: env.appLogo === 'comi' ? { src: comi, width: 664, height: 510, ink: 608 } : null,
   name: env.appName,
   shortName: env.appShortName,
   description: env.appDescription,

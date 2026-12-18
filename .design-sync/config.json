@@ -7,7 +7,6 @@
   "tsconfig": ".design-sync/tsconfig.sync.json",
   "buildCmd": "node .design-sync/build-css.mjs",
   "cssEntry": ".design-sync/.cache/ds.css",
-  "extraFonts": [".design-sync/.cache/archivo-alias.css"],
   "tokensGlob": ["src/styles/tokens.css", "src/styles/theme.css"],
   "docsDir": ".design-sync/docs",
   "readmeHeader": ".design-sync/conventions.md",

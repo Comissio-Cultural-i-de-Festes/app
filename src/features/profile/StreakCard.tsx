@@ -79,12 +79,7 @@ export function StreakCard() {
       ) : null}
 
       <div className="flex items-center gap-7 border-b border-surface-4 pt-6 pb-7">
-        <p
-          className={
-            'display tabular text-d-lg tracking-[-0.05em] leading-[0.9] ' +
-            (actual === 0 ? 'text-fg-faint' : '')
-          }
-        >
+        <p className={'display tabular text-d-lg ' + (actual === 0 ? 'text-fg-faint' : '')}>
           {String(actual)}
         </p>
         <div className="min-w-0 flex-1">

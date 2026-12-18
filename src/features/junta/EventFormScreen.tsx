@@ -205,11 +205,7 @@ function EventForm() {
   const endsMissing = form.ends_at === ''
 
   const ready =
-    form.titulo.trim() !== '' &&
-    form.starts_at !== '' &&
-    !endsMissing &&
-    !endsBad &&
-    !revealBad
+    form.titulo.trim() !== '' && form.starts_at !== '' && !endsMissing && !endsBad && !revealBad
   const showTemplates = !editing && (templates.data?.length ?? 0) > 0
   // Without templates there is nothing above the fields, so they take both
   // rows rather than leaving a hole where the list would have been.
@@ -280,7 +276,7 @@ function EventForm() {
       />
 
       <div className="hidden items-center border-b border-surface-5 px-14 py-7 lg:flex">
-        <h1 className="display text-d-s leading-none tracking-[-0.045em] [text-wrap:balance]">
+        <h1 className="display text-d-s leading-none [text-wrap:balance]">
           {editing
             ? form.titulo === ''
               ? t('junta.form.editTitle')
@@ -1007,7 +1003,7 @@ function PublishedStrip({
           {published ? '◉' : '◌'}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="display block text-d-xs leading-none tracking-[-0.04em]">
+          <span className="display block text-d-xs leading-none">
             {published ? t('junta.form.live') : t('junta.form.draft')}
           </span>
           <span className="mt-[5px] block text-sm font-semibold [text-wrap:pretty]">
@@ -1213,7 +1209,7 @@ function RevealBlock({
             <p className="eyebrow-sm text-[var(--ds-warning-deep)]">
               {t('junta.form.stillHidden')}
             </p>
-            <p className="display mt-4 text-d-sm leading-[0.9] tracking-[-0.05em] [text-wrap:balance]">
+            <p className="display mt-4 text-d-sm [text-wrap:balance]">
               {form.titulo.trim() === '' ? t('junta.form.previewTitle') : form.titulo}
             </p>
             <p className="mt-4 text-md text-fg-secondary [text-wrap:pretty]">

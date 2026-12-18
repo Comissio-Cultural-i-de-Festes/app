@@ -60,9 +60,7 @@ export function AnteriorsBlock() {
         }}
         className="flex min-h-[48px] w-full items-center justify-between gap-5 text-left"
       >
-        <span className="display text-d-sm leading-none tracking-[-0.045em]">
-          {t('junta.home.anteriors')}
-        </span>
+        <span className="display text-d-sm leading-none">{t('junta.home.anteriors')}</span>
         <Chevron className={open ? 'rotate-90' : ''} />
       </button>
 

@@ -439,7 +439,7 @@ function Stat({
 }) {
   return (
     <div className={`px-10 py-8 ${divided ? 'border-l border-surface-7' : ''}`}>
-      <p className="tabular display text-d-md tracking-[-0.045em]">{value}</p>
+      <p className="tabular display text-d-md">{value}</p>
       <p className="mt-[3px] text-2xs font-bold tracking-[0.06em] text-fg-dim uppercase">{label}</p>
     </div>
   )

@@ -53,9 +53,7 @@ export function InstallCard() {
     <div className="px-[var(--ds-gutter)]">
       <section className="mt-9 border border-surface-8 bg-surface-2 px-8 py-9">
         <p className="eyebrow text-brand-accent">{t('install.card.eyebrow')}</p>
-        <h2 className="display mt-5 text-d-sm leading-[0.98] tracking-[-0.042em] [text-wrap:balance]">
-          {t('install.card.title')}
-        </h2>
+        <h2 className="display mt-5 text-d-sm [text-wrap:balance]">{t('install.card.title')}</h2>
         <p className="mt-5 text-base text-fg-secondary [text-wrap:pretty]">
           {t('install.card.body')}
         </p>
@@ -76,7 +74,7 @@ export function InstallCard() {
       {steps ? (
         <Sheet label={t('install.title')} onClose={() => setSteps(false)}>
           <div className="flex items-start justify-between gap-5">
-            <h2 className="display min-w-0 flex-1 text-d-xs leading-[1.05] tracking-[-0.04em] [text-wrap:balance]">
+            <h2 className="display min-w-0 flex-1 text-d-xs leading-[1.05] [text-wrap:balance]">
               {t('install.title')}
             </h2>
             <SheetClose onClose={() => setSteps(false)} />

@@ -46,7 +46,7 @@ export function AvisosEstatsBlock() {
         return (
           <span key={estat} className="flex min-h-[78px] items-center gap-5 bg-app px-6 py-5">
             <span
-              className="display tabular min-w-[44px] flex-none px-2 text-center text-d-sm leading-none tracking-[-0.05em]"
+              className="display tabular min-w-[44px] flex-none px-2 text-center text-d-sm leading-none"
               style={
                 !llest
                   ? undefined

@@ -65,9 +65,7 @@ export function DashboardScreen() {
       <div className={`pt-8 ${GUTTER}`}>
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h1 className="display text-d-s tracking-[-0.045em] lg:text-d-md">
-              {t('junta.dashboard.title')}
-            </h1>
+            <h1 className="display text-d-s lg:text-d-md">{t('junta.dashboard.title')}</h1>
             <p className="mt-4 text-md-lo text-fg-muted [text-wrap:pretty]">
               {t('junta.dashboard.lead')}
             </p>
@@ -148,9 +146,7 @@ function Cards({
       {/* El número que justifica la fase. Va sol i a dalt de tot. */}
       <section className={`mt-9 ${CARD}`}>
         <div className="flex items-center gap-8">
-          <p className="tabular display text-d-lg leading-[0.9] tracking-[-0.05em] text-warning">
-            {String(data.despenjats.length)}
-          </p>
+          <p className="tabular display text-d-lg text-warning">{String(data.despenjats.length)}</p>
           <div className="min-w-0 flex-1">
             <h2 className="text-xl font-bold">{t('junta.dashboard.drifting.title')}</h2>
             <p className="mt-[3px] text-sm text-fg-muted [text-wrap:pretty]">
@@ -256,9 +252,7 @@ function Cards({
                     {t('junta.dashboard.schools.active', { n: s.actius, total: s.socis })}
                   </span>
                 </span>
-                <span className="tabular display flex-none text-d-xs tracking-[-0.035em]">
-                  {String(s.punts)}
-                </span>
+                <span className="tabular display flex-none text-d-xs">{String(s.punts)}</span>
               </li>
             ))}
           </ul>

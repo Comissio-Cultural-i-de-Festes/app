@@ -49,7 +49,7 @@ export function ScoreboardScreen() {
       <JuntaHeader viaHistory to={`/esdeveniment/${id}/gimcana`} label={t('gimcana.title')} />
 
       <div className={GUTTER}>
-        <h1 className="display text-d-s tracking-[-0.045em]">{t('gimcana.board')}</h1>
+        <h1 className="display text-d-s">{t('gimcana.board')}</h1>
         <p className="mt-5 text-sm text-fg-muted [text-wrap:pretty]">
           {open === null
             ? t('gimcana.closed')
@@ -79,7 +79,7 @@ export function ScoreboardScreen() {
             >
               <p
                 className={
-                  'tabular display w-[26px] flex-none text-d-sm tracking-[-0.05em] ' +
+                  'tabular display w-[26px] flex-none text-d-sm ' +
                   (i === 0 ? 'text-brand-accent' : 'text-fg-faint')
                 }
               >
@@ -100,9 +100,7 @@ export function ScoreboardScreen() {
                   {t('gimcana.doneCount', { count: r.proves })}
                 </p>
               </div>
-              <p className="tabular display flex-none text-d-sm tracking-[-0.035em]">
-                {String(r.punts)}
-              </p>
+              <p className="tabular display flex-none text-d-sm">{String(r.punts)}</p>
             </li>
           ))}
         </ul>

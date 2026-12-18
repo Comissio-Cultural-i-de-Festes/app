@@ -72,7 +72,7 @@ export function RankingScreen() {
     <div className="with-tabbar min-h-dvh bg-app">
       <div className="sticky top-[var(--ds-sticky-top)] z-20 border-b border-surface-5 bg-app pt-[var(--ds-safe-top-min)]">
         <div className={`flex items-end justify-between gap-6 pt-[2px] pb-6 ${GUTTER}`}>
-          <h1 className="display text-d-s tracking-[-0.045em]">{t('nav.ranking')}</h1>
+          <h1 className="display text-d-s">{t('nav.ranking')}</h1>
           {periods.data && periods.data.length > 1 ? (
             // La fila fa scroll amb la barra amagada: en un mòbil estret el
             // darrer trimestre queda tallat fora i res no deia que s'hi
@@ -119,7 +119,7 @@ export function RankingScreen() {
               </p>
               <p className="text-sm-lo text-brand-banner-fg">{t('ranking.youSub')}</p>
             </div>
-            <p className="tabular display flex-none text-d-sm tracking-[-0.04em]">{me.punts}</p>
+            <p className="tabular display flex-none text-d-sm">{me.punts}</p>
           </div>
         ) : null}
       </div>
@@ -294,7 +294,7 @@ function SchoolLine({
     >
       <p
         className={
-          'tabular display w-[26px] flex-none text-d-sm tracking-[-0.05em] ' +
+          'tabular display w-[26px] flex-none text-d-sm ' +
           (school.posicio === 1 ? 'text-brand-accent' : 'text-fg-faint')
         }
       >
@@ -330,7 +330,7 @@ function SchoolLine({
       </div>
 
       <div className="flex-none text-right">
-        <p className="tabular display text-d-xs tracking-[-0.035em]">{school.punts_totals}</p>
+        <p className="tabular display text-d-xs">{school.punts_totals}</p>
         {weekly !== null && weekly > 0 ? (
           <p className="mt-[2px] text-xs-lo font-bold text-success">
             {t('ranking.thisWeek', { count: weekly })}

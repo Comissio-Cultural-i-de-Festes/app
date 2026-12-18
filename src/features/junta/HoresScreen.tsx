@@ -48,11 +48,13 @@ export function HoresScreen() {
   const total = horesParts(totalMinuts, locale)
 
   const cerca = busca.trim().toLocaleLowerCase(locale)
-  const vistes = cerca === '' ? files : files.filter((f) => f.nombre.toLocaleLowerCase(locale).includes(cerca))
+  const vistes =
+    cerca === '' ? files : files.filter((f) => f.nombre.toLocaleLowerCase(locale).includes(cerca))
 
   return (
     <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+32px)]">
-      <JuntaHeader viaHistory
+      <JuntaHeader
+        viaHistory
         to="/junta"
         label={t('junta.back')}
         title={t('junta.hores.title')}
@@ -64,7 +66,10 @@ export function HoresScreen() {
       </p>
 
       {socis.isError ? (
-        <p role="alert" className={`pt-10 text-md font-bold text-error [text-wrap:pretty] ${GUTTER}`}>
+        <p
+          role="alert"
+          className={`pt-10 text-md font-bold text-error [text-wrap:pretty] ${GUTTER}`}
+        >
           {t(errorKey(socis.error))}
         </p>
       ) : socis.isPending ? (
@@ -73,24 +78,14 @@ export function HoresScreen() {
         <>
           <section className="mt-8 grid grid-cols-2 border-y border-surface-7">
             <div className="px-10 py-8">
-              <p
-                className={
-                  'display tabular tracking-[-0.045em] ' +
-                  (totalMinuts === 0 ? 'text-fg-faint' : '')
-                }
-              >
+              <p className={'display tabular ' + (totalMinuts === 0 ? 'text-fg-faint' : '')}>
                 <span className="text-d-md">{total.xifra}</span>
                 <span className="ml-3 text-d-sm">{total.unitat}</span>
               </p>
               <p className="eyebrow mt-[3px] text-fg-dim">{t('junta.hores.totalCourse')}</p>
             </div>
             <div className="border-l border-surface-7 px-10 py-8">
-              <p
-                className={
-                  'display tabular text-d-md tracking-[-0.045em] ' +
-                  (ambHores === 0 ? 'text-fg-faint' : '')
-                }
-              >
+              <p className={'display tabular text-d-md ' + (ambHores === 0 ? 'text-fg-faint' : '')}>
                 {String(ambHores)}
               </p>
               <p className="eyebrow mt-[3px] text-fg-dim">{t('junta.hores.withHours')}</p>
@@ -199,9 +194,7 @@ function Fila({ soci }: { readonly soci: HoresSoci }) {
       <Avatar src={soci.avatar_url} size={40} />
       <span className="min-w-0 flex-1">
         <span className="block text-lg font-semibold text-fg">{soci.nombre}</span>
-        {on === '' ? null : (
-          <span className="mt-1 block text-sm-lo text-fg-muted-lo">{on}</span>
-        )}
+        {on === '' ? null : <span className="mt-1 block text-sm-lo text-fg-muted-lo">{on}</span>}
       </span>
       <span className="flex-none text-right">
         <span className="tabular block text-lg font-extrabold">

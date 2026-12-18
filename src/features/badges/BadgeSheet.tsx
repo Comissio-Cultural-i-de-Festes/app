@@ -61,7 +61,7 @@ export function BadgeSheet({
         <SheetClose onClose={onClose} />
       </div>
 
-      <h2 className="display mt-7 text-d-sm tracking-[-0.045em] [text-wrap:balance]">
+      <h2 className="display mt-7 text-d-sm [text-wrap:balance]">
         {t(`badges.${card.key}.title`)}
       </h2>
       <p className="mt-4 text-md-lo text-fg-secondary [text-wrap:pretty]">
@@ -98,9 +98,7 @@ export function BadgeSheet({
                 }
               >
                 <p
-                  className={
-                    'display tabular text-[19px] ' + (row === null ? 'text-fg-faint' : '')
-                  }
+                  className={'display tabular text-[19px] ' + (row === null ? 'text-fg-faint' : '')}
                 >
                   {String(level)}
                 </p>

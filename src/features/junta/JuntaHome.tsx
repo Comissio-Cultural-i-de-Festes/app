@@ -438,7 +438,7 @@ export function JuntaHome() {
                 <span className="eyebrow block text-[var(--ds-text-muted-lo)]">
                   {formatMonthShort(new Date(e.starts_at), locale).replace('.', '')}
                 </span>
-                <span className="display mt-[1px] block text-d-sm leading-none tracking-[-0.05em] text-fg">
+                <span className="display mt-[1px] block text-d-sm leading-none text-fg">
                   {formatDayNumber(new Date(e.starts_at), locale)}
                 </span>
               </span>
@@ -613,9 +613,7 @@ function Door({
         </label>
       ) : null}
 
-      <h2 className="display mt-6 text-d-s leading-[0.87] tracking-[-0.048em] [text-wrap:balance]">
-        {eventTitle(porta.titulo)}
-      </h2>
+      <h2 className="display mt-6 text-d-s [text-wrap:balance]">{eventTitle(porta.titulo)}</h2>
       <p className="mt-5 text-base font-semibold text-fg-secondary [text-wrap:pretty]">
         {[when, porta.ubicacion].filter((s): s is string => s !== null && s !== '').join(' · ')}
       </p>
@@ -674,7 +672,7 @@ function Door({
 function Stat({ n, label }: { readonly n: number | null; readonly label: string }) {
   return (
     <div className="bg-[var(--ds-bg-door-panel)] px-6 py-6">
-      <p className="display tabular text-d-s leading-[0.9] tracking-[-0.05em]">{n ?? '—'}</p>
+      <p className="display tabular text-d-s">{n ?? '—'}</p>
       <p className="eyebrow mt-3 text-[var(--ds-text-muted-lo)]">{label}</p>
     </div>
   )
@@ -949,7 +947,7 @@ function Heading({
         <h2
           className={
             display
-              ? 'display text-d-sm leading-none tracking-[-0.045em]'
+              ? 'display text-d-sm leading-none'
               : `eyebrow ${amber ? 'text-warning' : 'text-fg-muted'}`
           }
         >
@@ -982,9 +980,7 @@ function Count({
 }) {
   return (
     <Link to={to} className={`${ROW} min-h-[64px]`}>
-      <span className="display tabular min-w-[50px] flex-none text-d-s leading-[0.9] tracking-[-0.05em] text-warning">
-        {n}
-      </span>
+      <span className="display tabular min-w-[50px] flex-none text-d-s text-warning">{n}</span>
       <span className="min-w-0 flex-1">
         <span className="block text-base font-bold text-fg [text-wrap:pretty]">{title}</span>
         <span className="mt-[3px] block text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
@@ -1099,7 +1095,7 @@ function Meetings() {
                   </span>
                   <span
                     className={
-                      'display mt-[1px] block text-d-sm leading-none tracking-[-0.05em] ' +
+                      'display mt-[1px] block text-d-sm leading-none ' +
                       (closed ? 'text-fg-muted' : 'text-fg')
                     }
                   >

@@ -12,14 +12,7 @@ import { errorKey } from '@/lib/errors'
 import { DOOR_PHOTOS } from '@/lib/storage'
 import { useSignedUrls } from '@/lib/useSignedUrls'
 
-import {
-  type Night,
-  fetchNights,
-  pathsOf,
-  photoKeys,
-  removeExitPhoto,
-  shapeOf,
-} from './api'
+import { type Night, fetchNights, pathsOf, photoKeys, removeExitPhoto, shapeOf } from './api'
 
 /**
  * Your nights, two photographs at a time.
@@ -103,9 +96,7 @@ export function DiptychScreen() {
   return (
     <Shell>
       <div className={`pt-7 ${GUTTER}`}>
-        <h1 className="display text-[30px] leading-[0.95] tracking-[-0.045em] [text-wrap:balance]">
-          {night.titulo}
-        </h1>
+        <h1 className="display text-[30px] [text-wrap:balance]">{night.titulo}</h1>
         <p className="mt-4 text-sm text-fg-muted [text-wrap:pretty]">
           {formatDateLong(starts, locale)}
           {howLong === null ? '' : ` · ${t('diptych.youWereThere', { long: howLong })}`}
@@ -114,9 +105,7 @@ export function DiptychScreen() {
 
       {shape === 'neither' ? (
         <section className={`pt-9 pb-4 ${GUTTER}`}>
-          <h2 className="display text-d-sm leading-[0.98] tracking-[-0.042em] [text-wrap:balance]">
-            {t('diptych.neither.title')}
-          </h2>
+          <h2 className="display text-d-sm [text-wrap:balance]">{t('diptych.neither.title')}</h2>
           <p className="mt-5 text-base text-fg-secondary [text-wrap:pretty]">
             {t('diptych.neither.body')}
           </p>
@@ -281,7 +270,7 @@ function Half({
           </span>
         </div>
       )}
-      <p className="display mt-4 text-2xl tracking-[-0.045em] tabular-nums">{time ?? '—'}</p>
+      <p className="display mt-4 text-2xl tabular-nums">{time ?? '—'}</p>
     </div>
   )
 }

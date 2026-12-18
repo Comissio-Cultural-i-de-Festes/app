@@ -166,7 +166,7 @@ export function OnboardingScreen() {
       </header>
 
       <div className={`pt-2 ${GUTTER}`}>
-        <h1 className="font-display text-d-lg leading-[0.87] tracking-[-0.05em] uppercase">
+        <h1 className="font-display text-d-lg leading-none uppercase">
           {t(pending ? 'onboarding.titlePending' : 'onboarding.title')}
         </h1>
         <p className="mt-4 text-lg text-fg-secondary [text-wrap:pretty]">
@@ -220,7 +220,7 @@ export function OnboardingScreen() {
                 }
               >
                 <span className="min-w-0 flex-1">
-                  <span className="display block text-[19px] leading-[1.02] tracking-[-0.04em] [text-wrap:balance]">
+                  <span className="display block text-[19px] leading-[1.02] [text-wrap:balance]">
                     {t(`escola.${code}`)}
                   </span>
                   {/* Els números són els de les escoles, i un pendent no els pot llegir:

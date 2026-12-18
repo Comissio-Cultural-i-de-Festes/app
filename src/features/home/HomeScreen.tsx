@@ -1,33 +1,26 @@
-import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { FailedNotice } from '@/features/checkin/FailedNotice'
 import { useFailedCheckin } from '@/features/checkin/useFailedCheckin'
 import { PendingLine } from '@/features/checkin/PendingLine'
-import { checkinWindow, isOpen } from '@/features/checkin/window'
 import { ComebackLine } from '@/features/profile/ComebackLine'
 import { useComeback } from '@/features/profile/useComeback'
-import { PendingNote } from '@/features/session/PendingNote'
 import { firstName } from '@/features/session/profile'
-import { type Access, accessOf } from '@/features/session/access'
+import { accessOf } from '@/features/session/access'
 
-import { movementLine } from './movementLine'
 import {
   daysUntil,
   formatDayNumber,
   formatMonthShort,
   formatOrdinal,
   formatTime,
-  formatWeekdayLong,
 } from '@/i18n/format'
-import { type Locale, toLocale } from '@/i18n/locales'
+import { INTL_LOCALE, type Locale, toLocale } from '@/i18n/locales'
+import { formatPrice } from '@/features/event/api'
 import { countdown, countdownLabel, countdownShape } from '@/features/event/countdown'
-import { eventKeys, fetchWaitlist } from '@/features/event/api'
-import { AnswerNote } from '@/features/event/AnswerNote'
 import { RevealedCard } from '@/features/event/RevealedCard'
-import { InterestBlock, InterestCount } from '@/features/event/Teaser'
+import { InterestCount } from '@/features/event/Teaser'
 import { eventTitle, titleIsHidden } from '@/features/event/title'
 import { InstallCard } from '@/features/install/InstallCard'
 import { ExitPhotoCard } from '@/features/photos/ExitPhotoCard'
@@ -36,14 +29,20 @@ import type { Escola } from '@/lib/model'
 import { useOnline } from '@/lib/useOnline'
 import { Avatar } from '@/ui/Avatar/Avatar'
 import { useCovers } from '@/ui/Cover/useCovers'
-import { LogoMark, Wordmark } from '@/ui/Logo/Logo'
+import { Wordmark } from '@/ui/Logo/Logo'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { type EventRow, placesLeft } from './api'
-import { type AnswersState, expectedState, homeCta } from './answer'
+import type { AnswersState } from './answer'
+import { CallToAction } from './CallToAction'
+import { HomeHero, HomeHeroSkeleton } from './HomeHero'
 import { type EventSummary, summaryOf } from './summary'
-import { type Home, useAnswer, useHome } from './useHome'
+import { type Home, useHome } from './useHome'
 
+/**
+ * The next decision sits directly below the association and account status.
+ * The ranking and past activity can load without delaying it.
+ */
 const GUTTER = 'px-[var(--ds-gutter)]'
 
 /** Els dos candidats a ocupar l'únic lloc que hi ha sobre el hero. */
@@ -56,7 +55,11 @@ export function HomeScreen() {
   const home = useHome()
   // One signing round trip for every cover on the screen, rather than one per
   // picture. The buckets are private, so a stored path is not a URL.
-  const covers = useCovers([home.hero?.cover_url ?? null, home.previous?.cover_url ?? null])
+  const heroPath = titleIsHidden(home.hero?.titulo) ? null : (home.hero?.cover_url ?? null)
+  const previousPath = titleIsHidden(home.previous?.titulo)
+    ? null
+    : (home.previous?.cover_url ?? null)
+  const covers = useCovers([heroPath, previousPath])
 
   // Approved yet? A pending profile can read the calendar — that is what the
   // door promises them — but every write and every list of names is still
@@ -124,12 +127,22 @@ export function HomeScreen() {
           the request that would have filled it is the thing that failed. */}
       {home.isError ? null : home.hero ? (
         <>
-          <Hero
+          <Link to={`/esdeveniment/${home.hero.id}`} className="block">
+            <HomeHero
+              title={home.hero.titulo}
+              start={new Date(home.hero.starts_at)}
+              locale={locale}
+              coverUrl={covers.data?.get(heroPath ?? '') ?? null}
+              hasCover={heroPath !== null}
+            />
+          </Link>
+          <Places
             event={home.hero}
+            summaries={home.summaries}
+            closed={closed}
+            answers={answers}
             locale={locale}
-            coverUrl={covers.data?.get(home.hero.cover_url ?? '') ?? null}
           />
-          <Places event={home.hero} summaries={home.summaries} closed={closed} answers={answers} />
           <CallToAction
             event={home.hero}
             summaries={home.summaries}
@@ -156,7 +169,7 @@ export function HomeScreen() {
           event={home.previous}
           summaries={home.summaries}
           closed={closed}
-          coverUrl={covers.data?.get(home.previous.cover_url ?? '') ?? null}
+          coverUrl={covers.data?.get(previousPath ?? '') ?? null}
         />
       ) : null}
       {/* Amb el calendari encara per arribar, o fallat, «Ara mateix no hi ha
@@ -182,23 +195,22 @@ function Header({ home }: { readonly home: Home }) {
       className={`sticky top-[var(--ds-sticky-top)] z-20 flex items-center justify-between gap-3 bg-app pt-[max(calc(var(--ds-safe-top)+4px),12px)] pb-6 ${GUTTER}`}
     >
       <div className="flex min-w-0 items-center gap-[10px]">
-        <LogoMark size={36} />
+        <Wordmark size={52} className="shrink-0" />
         <div className="min-w-0">
-          <Wordmark size={22} />
           {/* Al lloc de la salutació i no a sobre: sense cobertura, «bona
               tarda» no és la cosa més útil que aquesta línia pot dir, i un
               rètol nou empenyeria tota la pantalla avall. Ambre, mai el
               vermell de marca, i sense cap toast. */}
           {online ? (
             name === '' ? null : (
-              <p className="mt-2 truncate text-xs font-semibold tracking-[0.03em] text-fg-dim">
+              <p className="truncate text-xs font-semibold tracking-[0.03em] text-fg-dim">
                 {t(`home.greeting.${greetingKey(new Date())}`, { name })}
               </p>
             )
           ) : (
             <p
               role="status"
-              className="mt-2 flex items-center gap-3 text-xs font-bold text-[var(--ds-warning-deep)]"
+              className="flex items-center gap-3 text-xs font-bold text-[var(--ds-warning-deep)]"
             >
               <span
                 aria-hidden="true"
@@ -240,100 +252,6 @@ function greetingKey(now: Date): 'morning' | 'afternoon' | 'evening' {
   return 'evening'
 }
 
-// ── hero ────────────────────────────────────────────────────────────────────
-
-function Hero({
-  event,
-  locale,
-  coverUrl,
-}: {
-  readonly event: EventRow
-  readonly locale: Locale
-  readonly coverUrl: string | null
-}) {
-  const { t } = useTranslation()
-  const start = new Date(event.starts_at)
-  const hidden = titleIsHidden(event.titulo)
-
-  return (
-    <Link
-      to={`/esdeveniment/${event.id}`}
-      className="relative block h-[260px] overflow-hidden bg-[oklch(0.2_0.02_25)] no-underline"
-    >
-      {/* La portada d'un esdeveniment no revelat es difumina AQUÍ i no al
-          servidor, perquè el camí ja no baixa fins que es revela: el que hi ha
-          és el fons de ratlles. El desenfoc es queda per al dia que el camí
-          sí que baixi tapat, i perquè la forma sigui la mateixa —`inset -40px`
-          perquè un `blur` deixa la vora transparent i es veuria el marc. */}
-      {coverUrl === null ? (
-        <div
-          aria-hidden="true"
-          className={
-            'absolute bg-[var(--ds-bg-avatar)] bg-[image:var(--ds-pattern-avatar)] ' +
-            (hidden ? '-inset-20 blur-[28px] saturate-[1.3]' : 'inset-0')
-          }
-        />
-      ) : (
-        <img
-          src={coverUrl}
-          alt=""
-          className={
-            'absolute size-full object-cover ' +
-            (hidden ? '-inset-20 blur-[28px] saturate-[1.3]' : 'inset-0')
-          }
-          decoding="async"
-        />
-      )}
-
-      {/* Reads bottom-up: the title sits on the darkest part, so it stays
-          legible over any photo the junta uploads without anyone having to
-          check the contrast of each one. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,oklch(0.15_0.012_25/0.5)_0%,oklch(0.15_0.012_25/0.15)_34%,oklch(0.15_0.012_25/0.85)_78%,oklch(0.15_0.012_25)_100%)]"
-      />
-
-      <div className="absolute right-4 bottom-4 left-[var(--ds-gutter)]">
-        <p className={`eyebrow ${hidden ? 'text-unknown' : 'text-brand-accent'}`}>
-          {whenLabel(start, locale, t)}
-        </p>
-        {/* «? ? ?» amb el `tracking` positiu i en gris: els interrogants amb
-            el `tracking` negatiu del display se sobreposen, i en blanc
-            competirien amb la data, que aquí és l'única cosa que se sap. */}
-        <h1
-          className={
-            'display mt-4 text-d-md leading-[0.85] [overflow-wrap:break-word] [text-wrap:balance] ' +
-            (hidden ? 'tracking-[0.02em] text-fg-muted' : 'tracking-[-0.048em]')
-          }
-        >
-          {eventTitle(event.titulo)}
-        </h1>
-      </div>
-    </Link>
-  )
-}
-
-type Translate = ReturnType<typeof useTranslation>['t']
-
-/** "Aquest divendres · 21:00", and what it becomes when the day is further off. */
-function whenLabel(start: Date, locale: Locale, t: Translate): string {
-  const days = daysUntil(start)
-  const time = formatTime(start, locale)
-
-  const when =
-    days < 0
-      ? t('home.when.now')
-      : days === 0
-        ? t('time.today')
-        : days === 1
-          ? t('time.tomorrow')
-          : days < 7
-            ? t('home.when.thisWeekday', { weekday: formatWeekdayLong(start, locale) })
-            : `${formatDayNumber(start, locale)} ${formatMonthShort(start, locale)}`
-
-  return t('home.when.withTime', { when, time })
-}
-
 // ── places and who is coming ────────────────────────────────────────────────
 
 function Places({
@@ -341,12 +259,14 @@ function Places({
   summaries,
   closed,
   answers,
+  locale,
 }: {
   readonly event: EventRow
   readonly summaries: readonly EventSummary[]
   readonly closed: boolean
   /** Sense assistències —encara o ja per sempre— ni places ni cares. */
   readonly answers: AnswersState
+  readonly locale: Locale
 }) {
   const { t } = useTranslation()
   const { going, faces } = summaryOf(summaries, event.id)
@@ -354,26 +274,30 @@ function Places({
   // força: les places que en sortirien serien totes les de l'esdeveniment.
   const left = closed ? null : placesLeft(event, going)
 
-  // Only the detail row is reveal-gated; the count is always known.
-  const where = event.ubicacion
+  const price =
+    event.tipo === 'reunio'
+      ? null
+      : (formatPrice(event.precio_cents, INTL_LOCALE[locale]) ?? t('event.facts.free'))
   // Sense `left` el total es diu pla —«30 places»—, perquè «places de 30» només
   // s'entén darrere del número gran que no hi és.
   const size =
     event.plazas === null
       ? null
       : t(left === null ? 'home.places.total' : 'home.places.of', { total: event.plazas })
-  const capacity =
-    [size, where].filter((p): p is string => p !== null && p !== '').join(' · ') || null
+  const details = [size, event.ubicacion, price]
+    .filter((p): p is string => p !== null && p !== '')
+    .join(' · ')
 
   // Un teaser no té places a dir: no se sap ni què és. Al seu lloc hi va el
   // compte enrere i quanta gent hi està pendent, que és el que hi ha.
-  if (titleIsHidden(event.titulo) && event.reveal_at !== null) {
+  if (titleIsHidden(event.titulo)) {
+    if (event.reveal_at === null) return null
     const label = countdownLabel(countdownShape(countdown(event.reveal_at)))
     return (
       <section className={`flex items-end justify-between gap-[14px] pt-8 ${GUTTER}`}>
         <div className="min-w-0">
           <p className="eyebrow-sm text-unknown">{t('event.teaser.willBeKnown')}</p>
-          <p className="tabular display mt-3 text-d-md leading-[0.85] tracking-[-0.05em]">
+          <p className="tabular mt-3 text-d-sm leading-none font-bold">
             {t(label.key, label.vars)}
           </p>
         </div>
@@ -383,8 +307,10 @@ function Places({
   }
 
   return (
-    <section className={`flex items-end justify-between gap-[14px] pt-8 ${GUTTER}`}>
-      <div className="min-w-0">
+    <section
+      className={`flex flex-wrap items-end justify-between gap-x-[14px] gap-y-4 pt-8 ${GUTTER}`}
+    >
+      <div className="min-w-0 flex-1 basis-[124px]">
         {/* No cap, no number. The forty-pixel figure exists to say how much
             room is left, and an event with no limit has nothing to say there —
             inventing a word for it would be the loudest thing on the screen
@@ -394,13 +320,15 @@ function Places({
             <PlacesFigureSkeleton />
           </Placeholder>
         ) : (
-          <p className="tabular display text-d-md leading-[0.85] tracking-[-0.05em]">
+          <p className="tabular text-d-sm leading-none font-bold">
             {left === 0 ? t('home.places.full') : t('home.places.left', { count: left })}
           </p>
         )}
-        {capacity === null ? null : (
-          <p className={`text-sm font-bold text-fg-muted ${left === null ? '' : 'mt-[5px]'}`}>
-            {capacity}
+        {details === '' ? null : (
+          <p
+            className={`text-sm font-bold text-fg-muted [overflow-wrap:anywhere] ${left === null ? '' : 'mt-[5px]'}`}
+          >
+            {details}
           </p>
         )}
       </div>
@@ -432,14 +360,6 @@ function Places({
 }
 
 /**
- * El número de places i les cares, a l'alçada i l'amplada que tindran.
- *
- * Fins que no arriben les assistències, les places que queden són les de
- * l'esdeveniment sencer i no hi ha ningú: pintar-ho seria dir «queden 30» i
- * canviar-ho. I el número no cap en una línia al costat de les cares, així
- * que en arribar es plegava en dues i empenyia el botó; l'esquelet ja són dues.
- */
-/**
  * L'esquelet, o el seu forat si no arribarà res.
  *
  * Sense assistències, «queden 30» són les places de l'esdeveniment sencer i
@@ -465,8 +385,7 @@ function Placeholder({
 function PlacesFigureSkeleton() {
   return (
     <Skeleton>
-      <SkeletonBar w="w-[70%]" h="h-[32px]" />
-      <SkeletonBar w="w-[24%]" h="h-[32px]" />
+      <SkeletonBar w="w-[70%]" h="h-[28px]" />
     </Skeleton>
   )
 }
@@ -487,202 +406,6 @@ function GoingSkeleton() {
       </div>
       <SkeletonBar w="w-[52px]" h="h-[14px]" />
     </Skeleton>
-  )
-}
-
-// ── the answer ──────────────────────────────────────────────────────────────
-
-/**
- * Un teaser no porta el botó d'apuntar-se, porta «Avisa'm».
- *
- * Abans d'aquí hi hauria hagut el botó de sempre, desactivat, i un botó
- * desactivat en un esdeveniment que ningú no sap què és no explica res: la
- * gent el prem i no passa res. El bloc de l'interès es busca les seves pròpies
- * dades i entra en una línia.
- */
-function CallToAction({
-  event,
-  summaries,
-  access,
-  answers,
-  onRetry,
-}: {
-  readonly event: EventRow
-  readonly summaries: readonly EventSummary[]
-  readonly access: Access
-  readonly answers: AnswersState
-  readonly onRetry: () => void
-}) {
-  const { t, i18n } = useTranslation()
-  const answer = useAnswer()
-  const summary = summaryOf(summaries, event.id)
-  const { mine } = summary
-  const waitlist = useQuery({
-    queryKey: eventKeys.waitlist(event.id),
-    queryFn: () => fetchWaitlist(event.id),
-    enabled: mine === 'espera',
-  })
-  const locale = toLocale(i18n.resolvedLanguage)
-
-  const [now] = useState(() => new Date())
-
-  // Fitxar era el flux més car de l'app: obrir, tocar el hero, recórrer avall
-  // per cares, fets i places, i llavors «Sóc aquí». Mentre la finestra és
-  // oberta i encara no consto dins, el CTA porta directe a l'àncora del bloc:
-  // un toc, zero scroll. La finestra la decideix `checkin/window.ts`, la
-  // mateixa regla que fa aparèixer el bloc a l'altra banda.
-  // Només per a qui hi anava. Amb `mine !== 'asistio'` a seques, qui havia dit
-  // que no —o no havia contestat— rebia com a acció principal de la nit un
-  // botó per fitxar en un lloc on no pensava anar, i perdia el d'apuntar-s'hi.
-  const cta = homeCta(
-    mine,
-    isOpen(checkinWindow(event.starts_at, event.ends_at), now.getTime()),
-    answers,
-  )
-
-  const base =
-    'flex w-full min-h-[56px] items-center justify-center px-[18px] py-[15px] ' +
-    'text-[18px] font-bold tracking-[-0.01em] text-center [text-wrap:balance] rounded-cta'
-
-  // Un teaser no té res a què apuntar-se. El bloc de l'interès ocupa el lloc
-  // del botó, i porta la seva pròpia explicació perquè el botó sol es
-  // llegiria com «M'hi apunto» pel lloc on està.
-  if (titleIsHidden(event.titulo)) {
-    return (
-      <section className={GUTTER}>
-        {access.closed ? (
-          <PendingNote className="pt-8" />
-        ) : (
-          <InterestBlock eventId={event.id} size="hero" />
-        )}
-      </section>
-    )
-  }
-
-  // Ni un botó desactivat ni un d'actiu que contesta «això no ho pots fer
-  // tu»: fins que la junta l'accepti no hi ha res a respondre, i la línia
-  // diu per què i on es bescanvia un codi.
-  if (access.closed) {
-    // Una baixa no té res que bescanviar: sense línia, i sense secció buida.
-    if (!access.pending) return null
-    return (
-      <section className={`pt-8 ${GUTTER}`}>
-        <PendingNote />
-      </section>
-    )
-  }
-
-  return (
-    <section className={`pt-8 ${GUTTER}`}>
-      {cta === 'waiting' ? (
-        // Del mateix alt que el botó que serà, i sense paraula: «M'hi apunto»
-        // a qui ja hi va és mentir-li, i un botó apagat que diu «Carregant»
-        // no diu res que l'esquelet no digui. Si les assistències no arriben
-        // (sense xarxa, penjades) `waiting` es desfà sol i surt el botó.
-        <Skeleton>
-          <SkeletonBar w="w-full" h="h-[56px]" />
-        </Skeleton>
-      ) : cta === 'unknown' ? (
-        // Un «Apunta-t'hi» aquí podria trepitjar una llista d'espera o una
-        // sol·licitud que no veiem. Del mateix alt que el botó, perquè quan
-        // arribin les assistències no salti res.
-        <div
-          role="status"
-          className="flex min-h-[56px] items-center justify-between gap-3 rounded-cta border-[1.5px] border-surface-9 bg-surface-2 px-[18px] py-[10px]"
-        >
-          <p className="text-md-lo font-bold text-fg-secondary [text-wrap:pretty]">
-            {t('home.cta.unknown')}
-          </p>
-          <button
-            type="button"
-            onClick={onRetry}
-            className="-mr-3 min-h-[44px] flex-none px-3 text-sm font-bold text-brand-label"
-          >
-            {t('actions.retry')}
-          </button>
-        </div>
-      ) : cta === 'checkin' ? (
-        <Link
-          to={`/esdeveniment/${event.id}#soc-aqui`}
-          className={`${base} bg-brand-cta text-on-brand no-underline`}
-        >
-          {t('checkin.here')}
-        </Link>
-      ) : cta === 'going' ? (
-        // Qui ja ha dit que sí és el públic que volem retenir, i aquest és
-        // l'únic CTA que veu. Porta a l'esdeveniment, que és on hi ha el
-        // sí/potser/no: secundari perquè la decisió ja està presa, però viu,
-        // amb el xevró que diu que aquí es va a algun lloc.
-        <Link
-          to={`/esdeveniment/${event.id}`}
-          className={`${base} gap-3 border-[1.5px] border-surface-9 bg-surface-2 text-fg-secondary no-underline`}
-        >
-          {t('home.cta.going')}
-          <span aria-hidden="true" className="flex-none text-[20px]">
-            ›
-          </span>
-        </Link>
-      ) : cta === 'queued' || cta === 'requested' ? (
-        // L'estat de debò, i un enllaç a la fitxa: cap botó que convidi a
-        // tornar-ho a demanar. La posició surt de la mateixa consulta que la
-        // fitxa, només quan som a la llista.
-        <Link
-          to={`/esdeveniment/${event.id}`}
-          className={`${base} gap-3 border-[1.5px] border-surface-9 bg-surface-2 text-fg-secondary no-underline`}
-        >
-          {cta === 'requested'
-            ? t('event.said.requested')
-            : waitlist.data?.posicio == null
-              ? t('event.queue.onList')
-              : t('event.queue.position', {
-                  position: formatOrdinal(waitlist.data.posicio, locale),
-                })}
-          <span aria-hidden="true" className="flex-none text-[20px]">
-            ›
-          </span>
-        </Link>
-      ) : (
-        <button
-          type="button"
-          disabled={answer.isPending}
-          onClick={() => {
-            answer.mutate({
-              eventId: event.id,
-              estado: 'si',
-              expected: expectedState('si', {
-                confirm: event.cal_confirmacio,
-                full: placesLeft(event, summary.going) === 0,
-              }),
-            })
-          }}
-          className={`${base} bg-brand-cta text-on-brand disabled:opacity-70`}
-        >
-          {answer.isPending
-            ? t('state.updating')
-            : mine === 'potser'
-              ? t('home.cta.confirm')
-              : t('home.cta.join')}
-        </button>
-      )}
-
-      <AnswerNote answer={answer} className="mt-[10px]" />
-
-      {cta === 'waiting' ? (
-        <SkeletonBar w="w-[72%]" h="h-[20px]" className="mt-[10px]" />
-      ) : cta === 'unknown' ? (
-        <div aria-hidden="true" className="mt-[10px] h-[20px]" />
-      ) : summary.recent_total > 0 ? (
-        <p className="mt-[10px] flex items-center gap-[9px] text-md-lo text-fg-muted">
-          <span
-            aria-hidden="true"
-            className="size-[9px] flex-none rounded-full bg-brand [animation:comi-pulse_var(--ds-pulse-dur)_ease-in-out_infinite]"
-          />
-          <span className="flex-1 [text-wrap:pretty]">
-            {movementLine(summary.recent, summary.recent_total, t)}
-          </span>
-        </p>
-      ) : null}
-    </section>
   )
 }
 
@@ -724,7 +447,7 @@ function RankingTeaser({ home, closed }: { readonly home: Home; readonly closed:
               total: home.total,
             })}
           </p>
-          <p className="tabular display mt-[7px] text-d-lg leading-[0.85] tracking-[-0.05em]">
+          <p className="tabular mt-[7px] text-d-lg leading-none font-bold">
             {home.me.punts}{' '}
             <span className="font-body text-xl font-bold tracking-normal text-fg-muted normal-case">
               {t('home.rank.pointsWord')}
@@ -841,9 +564,7 @@ function Recap({
             ) : null}
           </div>
           <p className="flex items-baseline gap-4">
-            <span className="tabular display text-3xl tracking-[-0.04em] text-brand-accent">
-              +{event.puntos}
-            </span>
+            <span className="tabular text-3xl font-bold text-brand-accent">+{event.puntos}</span>
             <span className="text-sm font-semibold text-fg-muted">{t('home.recap.points')}</span>
           </p>
         </div>
@@ -919,8 +640,7 @@ function Upcoming({
                   </p>
                   <p
                     className={
-                      'tabular display text-d-sm leading-[0.9] tracking-[-0.04em] ' +
-                      (hidden ? 'text-fg-muted' : '')
+                      'tabular text-d-sm leading-none font-bold ' + (hidden ? 'text-fg-muted' : '')
                     }
                   >
                     {hidden ? '?' : formatDayNumber(start, locale)}
@@ -975,23 +695,17 @@ function Upcoming({
  *
  * Amb cobertura dolenta —el cas d'ús real— la primera impressió de cada nit
  * era una pantalla buida amb una paraula al mig. La silueta no és decoració:
- * diu que arriba una foto gran amb un títol a sota i unes places, i quan les
- * dades entren res no salta de lloc.
+ * que arriben un títol, unes places i una acció. Fins que arriba l'esdeveniment
+ * no se sap si té portada, i no es reserva l'espai d'una foto que pot no existir.
  */
 function HeroSkeleton() {
   return (
     <Skeleton>
-      <div className="relative h-[260px]">
-        <SkeletonBar w="w-full" h="h-full" />
-        <div className="absolute right-4 bottom-4 left-[var(--ds-gutter)]">
-          <SkeletonBar w="w-[38%]" h="h-[11px]" className="bg-surface-6" />
-          <SkeletonBar w="w-[80%]" h="h-[34px]" className="mt-4 bg-surface-6" />
-        </div>
-      </div>
+      <HomeHeroSkeleton />
       <div className={`flex items-end justify-between gap-[14px] pt-8 ${GUTTER}`}>
         <div className="min-w-0 flex-1">
           <PlacesFigureSkeleton />
-          <SkeletonBar w="w-[40%]" h="h-[11px]" className="my-[4px] mt-[9px]" />
+          <SkeletonBar w="w-[58%]" h="h-[16px]" className="mt-[5px]" />
         </div>
         <GoingSkeleton />
       </div>

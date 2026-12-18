@@ -58,7 +58,7 @@ export function BadgesScreen() {
 
       <div className={`pt-2 pb-8 ${GUTTER}`}>
         <div className="flex items-baseline justify-between gap-5">
-          <h1 className="display text-d-s tracking-[-0.045em]">{t('badges.title')}</h1>
+          <h1 className="display text-d-s">{t('badges.title')}</h1>
           <span className="tabular text-sm-lo font-bold text-fg-muted-lo">
             {t('badges.count', { n: quantes, total: TOTAL_CARDS })}
           </span>
@@ -131,9 +131,7 @@ function Card({
       onClick={onOpen}
       className={
         'px-7 pt-8 pb-7 text-left ' +
-        (has
-          ? 'border border-brand-banner-border bg-brand-tint-soft'
-          : 'border border-surface-3')
+        (has ? 'border border-brand-banner-border bg-brand-tint-soft' : 'border border-surface-3')
       }
     >
       <span className={'block ' + (has ? 'text-brand-accent' : 'text-fg-faint-lo')}>

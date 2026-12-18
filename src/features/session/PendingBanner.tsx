@@ -105,7 +105,7 @@ export function PendingBanner({
               </button>
             </div>
 
-            <p className="display mt-3 text-d-xs leading-none tracking-[-0.04em] [text-wrap:balance]">
+            <p className="display mt-3 text-d-xs leading-none [text-wrap:balance]">
               {t('pending.title')}
             </p>
             <p className="mt-5 text-md leading-[1.35] text-fg-secondary [text-wrap:pretty]">

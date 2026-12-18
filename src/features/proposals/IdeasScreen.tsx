@@ -79,9 +79,7 @@ export function IdeasScreen() {
       <SafeTop />
       <header className={`flex items-start justify-between gap-6 pt-8 pb-6 ${GUTTER}`}>
         <div className="min-w-0 flex-1">
-          <h1 className="display text-d-s tracking-[-0.045em] [text-wrap:balance]">
-            {t('ideas.title')}
-          </h1>
+          <h1 className="display text-d-s [text-wrap:balance]">{t('ideas.title')}</h1>
           <p className="mt-4 text-sm text-fg-muted [text-wrap:pretty]">{t('ideas.lede')}</p>
         </div>
         {/* Never waits for the list. Somebody who opened this screen to say
@@ -196,7 +194,7 @@ function OpenRow({
     >
       <span
         className={
-          'display tabular w-[44px] flex-none pt-[2px] text-center leading-[0.88] ' +
+          'display tabular w-[44px] flex-none pt-[2px] text-center ' +
           'tracking-[-0.05em] ' +
           (first ? 'text-d-s text-brand-label' : 'text-d-sm text-fg-secondary')
         }
@@ -286,7 +284,7 @@ function AcceptedRow({
 
   return (
     <div className="flex items-center gap-6 border-b border-surface-4 bg-[var(--ds-bg-live)] px-[var(--ds-gutter)] py-6">
-      <span className="tabular w-[44px] flex-none display text-center text-d-sm leading-[0.88] tracking-[-0.05em] text-success">
+      <span className="tabular w-[44px] flex-none display text-center text-d-sm text-success">
         {proposal.vots}
       </span>
       <span className="min-w-0 flex-1">
@@ -341,7 +339,7 @@ function Mine({
             key={p.id}
             className={`flex items-start gap-6 border-t border-surface-4 py-6 ${GUTTER}`}
           >
-            <span className="tabular w-[44px] flex-none display text-center text-d-sm leading-[0.88] tracking-[-0.05em] text-fg-muted">
+            <span className="tabular w-[44px] flex-none display text-center text-d-sm text-fg-muted">
               {p.vots}
             </span>
             <span className="min-w-0 flex-1">

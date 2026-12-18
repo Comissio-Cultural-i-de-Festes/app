@@ -48,9 +48,7 @@ export function LegalShell({
       </div>
 
       <div className={`pt-2 ${GUTTER}`}>
-        <h1 className="display text-d-s leading-[0.95] tracking-[-0.045em] [text-wrap:balance]">
-          {title}
-        </h1>
+        <h1 className="display text-d-s [text-wrap:balance]">{title}</h1>
         <p className="mt-5 text-lg text-fg-secondary [text-wrap:pretty]">{lead}</p>
       </div>
 

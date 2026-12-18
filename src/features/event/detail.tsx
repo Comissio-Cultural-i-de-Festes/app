@@ -18,10 +18,13 @@ const GUTTER = 'px-[var(--ds-gutter)]'
 
 export function Cover({
   coverUrl,
+  hasCover = coverUrl !== null,
   phase,
   corner,
 }: {
   readonly coverUrl: string | null
+  /** Reserves the photo space while the member view waits for a signed URL. */
+  readonly hasCover?: boolean
   readonly phase: EventPhase
   /**
    * Top-left affordance. The screen puts a back link here and the junta's
@@ -33,13 +36,8 @@ export function Cover({
   const { t } = useTranslation()
 
   return (
-    <section className="relative h-[240px] bg-[oklch(0.2_0.02_25)]">
-      {coverUrl === null ? (
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-[var(--ds-bg-avatar)] bg-[image:var(--ds-pattern-avatar)]"
-        />
-      ) : (
+    <div className={hasCover ? 'relative min-h-[240px] bg-surface-1' : 'relative bg-app'}>
+      {coverUrl === null ? null : (
         <img
           src={coverUrl}
           alt=""
@@ -47,30 +45,34 @@ export function Cover({
           decoding="async"
         />
       )}
+      {hasCover ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,oklch(0.15_0.012_25/0.55)_0%,oklch(0.15_0.012_25/0.1)_40%,oklch(0.15_0.012_25/0.8)_82%,oklch(0.15_0.012_25)_100%)]"
+        />
+      ) : null}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,oklch(0.15_0.012_25/0.55)_0%,oklch(0.15_0.012_25/0.1)_40%,oklch(0.15_0.012_25/0.8)_82%,oklch(0.15_0.012_25)_100%)]"
-      />
-
-      <div className="absolute top-4 left-4">{corner}</div>
-
-      {phase === 'over' ? (
-        <p className="absolute top-6 right-4 rounded-xs bg-[var(--ds-badge-past-bg)] px-4 py-2 text-2xs font-extrabold tracking-[0.1em] text-[var(--ds-badge-past-fg)] uppercase">
-          {t('event.past')}
-        </p>
-      ) : null}
-      {/* El mateix punt verd que «Qui hi ha ara dins», sobre el vel fosc del
-          botó de tornar perquè es llegeixi damunt de qualsevol portada. */}
-      {phase === 'live' ? (
-        <p className="absolute top-6 right-4 flex items-center gap-3 rounded-xs bg-[oklch(0.15_0.012_25/0.7)] px-4 py-2 text-2xs font-extrabold tracking-[0.1em] text-success uppercase backdrop-blur-[6px]">
-          <span
-            aria-hidden="true"
-            className="size-[7px] flex-none animate-pulse rounded-full bg-success"
-          />
-          {t('event.live')}
-        </p>
-      ) : null}
-    </section>
+        className={`relative flex items-center justify-between gap-6 pt-[max(calc(var(--ds-safe-top)+4px),12px)] ${GUTTER}`}
+      >
+        <div className="flex-none">{corner}</div>
+        {phase === 'over' ? (
+          <p className="rounded-xs bg-[var(--ds-badge-past-bg)] px-4 py-2 text-2xs font-extrabold tracking-[0.1em] text-[var(--ds-badge-past-fg)] uppercase">
+            {t('event.past')}
+          </p>
+        ) : null}
+        {/* El mateix punt verd que «Qui hi ha ara dins» i el vel fosc fan
+            llegible l'estat sobre qualsevol portada. */}
+        {phase === 'live' ? (
+          <p className="flex items-center gap-3 rounded-xs bg-[oklch(0.15_0.012_25/0.7)] px-4 py-2 text-2xs font-extrabold tracking-[0.1em] text-success uppercase backdrop-blur-[6px]">
+            <span
+              aria-hidden="true"
+              className="size-[7px] flex-none animate-pulse rounded-full bg-success motion-reduce:animate-none"
+            />
+            {t('event.live')}
+          </p>
+        ) : null}
+      </div>
+    </div>
   )
 }
 
@@ -96,7 +98,8 @@ export function Fact({
       </p>
       <p
         className={
-          'flex-1 text-base [text-wrap:pretty] ' + (unknown ? 'text-unknown' : 'text-fg-secondary')
+          'min-w-0 flex-1 text-base [overflow-wrap:anywhere] [text-wrap:pretty] ' +
+          (unknown ? 'text-unknown' : 'text-fg-secondary')
         }
       >
         {value}
@@ -140,9 +143,7 @@ export function Places({
     if (started) {
       return (
         <section className={`pt-9 ${GUTTER}`}>
-          <p className="tabular display text-d-sm leading-[0.85] tracking-[-0.05em] text-brand-accent">
-            +{puntos}
-          </p>
+          <p className="tabular text-d-sm leading-none font-bold text-brand-accent">+{puntos}</p>
           <p className="mt-2 text-sm font-bold text-fg-muted">{t('event.pointsForComing')}</p>
         </section>
       )
@@ -159,15 +160,13 @@ export function Places({
     return (
       <section className={`flex items-end gap-9 pt-9 ${GUTTER}`}>
         <div>
-          <p className="tabular display text-d-lg leading-[0.85] tracking-[-0.05em]">{going}</p>
+          <p className="tabular text-d-lg leading-none font-bold">{going}</p>
           <p className="mt-2 text-sm font-bold text-fg-muted">
             {t(phase === 'live' ? 'event.areThere' : 'event.wereThere')}
           </p>
         </div>
         <div>
-          <p className="tabular display text-d-sm leading-[0.85] tracking-[-0.05em] text-brand-accent">
-            +{puntos}
-          </p>
+          <p className="tabular text-d-sm leading-none font-bold text-brand-accent">+{puntos}</p>
           <p className="mt-2 text-sm font-bold text-fg-muted">{t('event.pointsForComing')}</p>
         </div>
       </section>
@@ -185,7 +184,7 @@ export function Places({
     <section className={`pt-9 ${GUTTER}`}>
       <p
         className={
-          'tabular display text-d-lg leading-[0.85] tracking-[-0.05em] ' +
+          'tabular text-d-sm leading-none font-bold ' +
           (left === 0 || urgent ? 'text-[var(--ds-warning-deep)]' : '')
         }
       >

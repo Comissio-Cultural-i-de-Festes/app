@@ -414,7 +414,7 @@ function Xifra({ minuts, label }: { readonly minuts: number; readonly label: str
   const { xifra, unitat } = horesParts(minuts, toLocale(i18n.resolvedLanguage))
   return (
     <div className="border-l border-surface-4 px-7 py-6 first:border-l-0">
-      <p className="display tabular leading-[0.9] tracking-[-0.05em]">
+      <p className="display tabular">
         <span className="text-d-s">{xifra}</span>
         <span className="ml-3 text-d-xs">{unitat}</span>
       </p>
@@ -426,7 +426,7 @@ function Xifra({ minuts, label }: { readonly minuts: number; readonly label: str
 function Compte({ n, label }: { readonly n: number; readonly label: string }) {
   return (
     <div className="border-l border-surface-4 px-7 py-6 first:border-l-0">
-      <p className="display tabular text-d-s leading-[0.9] tracking-[-0.05em]">{String(n)}</p>
+      <p className="display tabular text-d-s">{String(n)}</p>
       <p className="eyebrow mt-3 text-fg-muted-lo">{label}</p>
     </div>
   )

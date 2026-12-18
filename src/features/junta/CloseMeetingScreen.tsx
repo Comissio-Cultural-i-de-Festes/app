@@ -172,9 +172,7 @@ export function CloseMeetingScreen() {
       <section className={`pt-9 ${GUTTER}`}>
         <div className="flex items-end gap-7">
           <div>
-            <p className="tabular display text-d-md leading-[0.9] tracking-[-0.05em]">
-              {chosen.size}
-            </p>
+            <p className="tabular display text-d-md">{chosen.size}</p>
             <p className="mt-[2px] text-sm font-bold text-fg-muted">
               {t('meeting.done', { quants: chosen.size, total: rows.length })}
             </p>

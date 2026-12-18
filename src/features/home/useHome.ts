@@ -176,6 +176,9 @@ export function useHome(): Home {
  * «sol·licitat»—, que pot no ser el que s'esperava, i la recàrrega només
  * confirma, sense fer esperar el botó. Si falla, tot torna a com estava.
  *
+ * L'Inici i la fitxa de la festa mantenen la resposta anterior mentre
+ * s'envia la petició. La plaça pot haver-se ocupat en una altra sessió.
+ *
  * SENSE XARXA NO ÉS OPTIMISTA. La mutació queda en pausa i no ha sortit res:
  * dir «Ets dins» seria mentir. Es queda el botó ocupat amb la línia del
  * `AnswerNote`, que ja diu que s'enviarà sola quan torni la xarxa.
@@ -185,6 +188,8 @@ export interface AnswerVars {
   readonly estado: Answer
   /** El que es mostra mentre no hi ha resposta; per defecte, el demanat. */
   readonly expected?: AttendanceState
+  /** Les places poden canviar a la vegada que la resposta viatja al servidor. */
+  readonly optimistic?: boolean
 }
 
 /** El resum d'abans de l'esdeveniment, per consulta; només aquest, que és el que es desfà. */
@@ -224,8 +229,13 @@ export function useAnswer() {
     // crida; dir «sí» a dos esdeveniments alhora no és un cas que valgui més.
     scope: { id: 'answer' },
     mutationFn: ({ eventId, estado }: AnswerVars) => setAnswer(eventId, estado),
-    onMutate: async ({ eventId, estado, expected }): Promise<{ readonly before: Snapshot }> => {
-      if (!onlineManager.isOnline()) return { before: [] }
+    onMutate: async ({
+      eventId,
+      estado,
+      expected,
+      optimistic = true,
+    }): Promise<{ readonly before: Snapshot }> => {
+      if (!optimistic || !onlineManager.isOnline()) return { before: [] }
       // Una recàrrega que ja volava portaria l'estat d'abans i el pintaria a
       // sobre del que acabem de posar.
       await client.cancelQueries({ queryKey: SUMMARIES })

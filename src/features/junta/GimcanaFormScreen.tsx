@@ -164,7 +164,7 @@ export function GimcanaFormScreen() {
       />
 
       <div className={GUTTER}>
-        <h1 className="display text-d-s tracking-[-0.045em]">{t('gimcana.title')}</h1>
+        <h1 className="display text-d-s">{t('gimcana.title')}</h1>
         <p className="mt-5 text-sm text-fg-muted [text-wrap:pretty]">
           {t('junta.gimcana.lead', { event: event.data?.titulo ?? '' })}
         </p>
@@ -336,7 +336,9 @@ export function GimcanaFormScreen() {
                 named.data !== 'desats' || teamNames !== null
                   ? null
                   : (named.variables?.orphaned ?? 0) > 0
-                    ? t('junta.gimcana.teamsSavedOrphaned', { count: named.variables?.orphaned ?? 0 })
+                    ? t('junta.gimcana.teamsSavedOrphaned', {
+                        count: named.variables?.orphaned ?? 0,
+                      })
                     : t('junta.gimcana.teamsSaved')
               }
             />
@@ -348,7 +350,9 @@ export function GimcanaFormScreen() {
           </div>
         ) : null}
 
-        {existing !== null && existing.mena_equips !== 'escoles' && chosen === existing.mena_equips ? (
+        {existing !== null &&
+        existing.mena_equips !== 'escoles' &&
+        chosen === existing.mena_equips ? (
           <NavRow
             to={`/junta/esdeveniment/${id}/gimcana/equips`}
             title={t('junta.gimcana.teamsTitle')}

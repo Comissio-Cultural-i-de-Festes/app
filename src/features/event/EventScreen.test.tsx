@@ -4,7 +4,8 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { HomeScreen } from '@/features/home/HomeScreen'
-import { supabase } from '@/lib/supabase'
+import type * as SupabaseModule from '@/lib/supabase'
+import type * as HomeHooks from '@/features/home/useHome'
 import { CallToAction } from '@/features/home/CallToAction'
 import { type AnswerResult, fetchSummaries, homeKeys, setAnswer } from '@/features/home/api'
 import type * as HomeApi from '@/features/home/api'
@@ -53,7 +54,7 @@ vi.mock('@/features/checkin/CheckinBlock', () => ({
 }))
 
 vi.mock('@/features/home/useHome', async (original) => {
-  const actual = await original<typeof import('@/features/home/useHome')>()
+  const actual = await original<typeof HomeHooks>()
   return {
     ...actual,
     useHome: () => ({
@@ -67,10 +68,11 @@ vi.mock('@/features/home/useHome', async (original) => {
   }
 })
 vi.mock('@/features/profile/useComeback', () => ({ useComeback: () => ({ loading: false }) }))
+const revealedRpc = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/supabase', async (original) => ({
-  ...(await original<typeof import('@/lib/supabase')>()),
+  ...(await original<typeof SupabaseModule>()),
   supabase: {
-    rpc: vi.fn(),
+    rpc: revealedRpc,
     from: () => ({
       select: () => ({
         in: () => ({
@@ -254,14 +256,19 @@ describe('una plaça pendent del servidor', () => {
 })
 
 it('Inici ofereix una sola inscripció si coincideixen la revelació i el destacat', async () => {
-  vi.mocked(supabase.rpc).mockImplementation(
-    (name) =>
+  revealedRpc.mockImplementation(
+    (name: string) =>
       Promise.resolve({
         data: name === 'my_revealed_interests' ? [EVENT.id] : null,
         error: null,
       }) as never,
   )
-  vi.mocked(setAnswer).mockImplementation(() => new Promise(() => {}))
+  vi.mocked(setAnswer).mockImplementation(
+    () =>
+      new Promise(() => {
+        // Hold the first request open until we have counted the attempts.
+      }),
+  )
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={client}>

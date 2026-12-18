@@ -287,10 +287,11 @@ describe('la identificació del registre seleccionat', () => {
       const row = rows.get(eventId)
       return Promise.resolve(row === undefined ? [] : [{ ...row }])
     })
-    setPaid.mockImplementation(async (attendanceId: string, paid: boolean) => {
+    setPaid.mockImplementation((attendanceId: string, paid: boolean) => {
       const row = [...rows.values()].find((entry) => entry.id === attendanceId)
-      if (!row) throw new Error('Assistència de prova no trobada')
+      if (!row) return Promise.reject(new Error('Assistència de prova no trobada'))
       row.pagado = paid
+      return Promise.resolve()
     })
 
     const { rerender } = munta()

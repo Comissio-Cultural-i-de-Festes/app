@@ -33,7 +33,7 @@ export function LegalShell({
   const { back } = useBack()
 
   return (
-    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+40px)]">
+    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+40px)] [overflow-wrap:anywhere]">
       <div
         className={`sticky top-0 z-10 bg-app pt-[max(calc(var(--ds-safe-top)+4px),12px)] pb-4 ${GUTTER}`}
       >

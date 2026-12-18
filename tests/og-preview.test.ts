@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { inflateSync } from 'node:zlib'
 
 import { describe, expect, it } from 'vitest'
 
@@ -20,6 +21,32 @@ const config = readFileSync('vite.config.ts', 'utf8')
 function tag(attr: 'property' | 'name', key: string): string | null {
   const match = new RegExp(`<meta\\s+${attr}="${key}"\\s+content="([^"]*)"`).exec(html)
   return match?.[1] ?? null
+}
+
+// The generator writes four-bit indices with no row filters. Decode them to
+// check the artwork and opacity, which the header dimensions cannot prove.
+function pixels(name: string) {
+  const png = readFileSync(`public/${name}`)
+  const width = png.readUInt32BE(16)
+  const height = png.readUInt32BE(20)
+  expect([...png.subarray(24, 26)]).toEqual([4, 3])
+  const image = []
+  let alpha: Buffer | undefined
+  for (let at = 8; at < png.length;) {
+    const size = png.readUInt32BE(at)
+    const type = png.toString('ascii', at + 4, at + 8)
+    const data = png.subarray(at + 8, at + 8 + size)
+    if (type === 'IDAT') image.push(data)
+    if (type === 'tRNS') alpha = data
+    at += size + 12
+  }
+  const rows = inflateSync(Buffer.concat(image))
+  const stride = 1 + Math.ceil(width / 2)
+  const index = (x: number, y: number) => {
+    const byte = rows[y * stride + 1 + (x >> 1)] ?? 0
+    return x % 2 === 0 ? byte >> 4 : byte & 15
+  }
+  return { width, height, index, alpha }
 }
 
 describe('the link preview tags', () => {
@@ -61,6 +88,46 @@ describe('the link preview tags', () => {
     expect(file.readUInt32BE(20)).toBe(630)
     expect(tag('property', 'og:image:width')).toBe('1200')
     expect(tag('property', 'og:image:height')).toBe('630')
+  })
+
+  it('keeps the complete preview on a flat field', () => {
+    const { width, height, index, alpha } = pixels('og-image.png')
+    expect(alpha).toBeUndefined()
+    let ink = 0
+    let margin = Infinity
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (index(x, y) !== 0) {
+          margin = Math.min(margin, x, y, width - x - 1, height - y - 1)
+          ink++
+        }
+      }
+    }
+    expect(margin).toBeGreaterThan(60)
+    expect(ink).toBeGreaterThan(10_000)
+  })
+
+  it('keeps maskable artwork inside the safe circle on an opaque background', () => {
+    const { width, height, index, alpha } = pixels('pwa-maskable-512x512.png')
+    expect([width, height]).toEqual([512, 512])
+    expect(alpha).toBeUndefined()
+    let radius = 0
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (index(x, y) !== 0) {
+          radius = Math.max(radius, Math.hypot(x + 0.5 - width / 2, y + 0.5 - height / 2))
+        }
+      }
+    }
+    expect(radius).toBeGreaterThan(100)
+    expect(radius).toBeLessThan(width * 0.4)
+  })
+
+  it('uses a transparent silhouette for the notification badge', () => {
+    const { index, alpha } = pixels('push-badge.png')
+    expect(alpha?.[index(0, 0)]).toBe(0)
+    expect(alpha?.includes(255)).toBe(true)
+    expect(readFileSync('public/push.js', 'utf8')).toContain("badge: '/push-badge.png'")
   })
 
   it('keeps the image out of the service worker precache', () => {

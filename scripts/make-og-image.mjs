@@ -1,130 +1,172 @@
 /**
- * Draws public/og-image.png (1200x630) from the app icon.
+ * Renders the complete app mark to the generic link preview. Pass --icons to
+ * also regenerate the system icons and monochrome notification badge.
  *
- * The preview card that WhatsApp or Instagram builds from a pasted link is a
- * wide crop, and the icons in public/ are the only place the association's
- * brand lives as artwork — nothing about it is written into the repo as text.
- * So the card is derived from `pwa-512x512.png` instead of drawn separately:
- * the field takes the icon's own background colour, the icon is enlarged and
- * cropped to the band the wordmark sits in, and swapping the icons for a fork
- * and re-running this keeps the card on-brand.
- *
- * No image dependency on purpose. The icon is a flat-colour RGB PNG, which a
- * hundred lines of zlib can read and write; sharp would add a native binary to
- * every install for something that runs once per rebrand.
- *
- *   node scripts/make-og-image.mjs
+ * Requires Node 24 and Chrome or Chromium (CHROME_PATH overrides its path).
+ * A fork can supply its local single-colour vector via APP_ICON_SVG and its
+ * six-digit background colour via APP_ICON_BACKGROUND.
  */
-import { readFileSync, writeFileSync } from 'node:fs'
-import { crc32, inflateSync, deflateSync } from 'node:zlib'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { crc32, deflateSync } from 'node:zlib'
 
-const SOURCE = 'public/pwa-512x512.png'
-const TARGET = 'public/og-image.png'
-const WIDTH = 1200
-const HEIGHT = 630
-// Enlarges the icon so the wordmark fills the card. The height of the scaled
-// icon exceeds HEIGHT, which is fine: the wordmark sits in the middle band and
-// the rest is flat background.
-const SCALE = 1.5
+const root = fileURLToPath(new URL('../', import.meta.url))
+const source = process.env.APP_ICON_SVG ?? join(root, 'src/config/Comi-crema.svg')
+const svg = readFileSync(source, 'utf8')
+const [, , logoWidth, logoHeight] =
+  /<svg\b[^>]*\bviewBox="([^"]+)"/
+    .exec(svg)?.[1]
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number) ?? []
+if (!(
+  Number.isFinite(logoWidth) &&
+  logoWidth > 0 &&
+  Number.isFinite(logoHeight) &&
+  logoHeight > 0
+)) {
+  throw new Error('The SVG must define a viewBox with positive width and height.')
+}
 
-function readPng(path) {
-  const buf = readFileSync(path)
-  const width = buf.readUInt32BE(16)
-  const height = buf.readUInt32BE(20)
-  if (buf[24] !== 8 || buf[25] !== 2 || buf[28] !== 0) {
-    throw new Error(`${path}: only non-interlaced 8-bit RGB PNGs are supported`)
+const tokens = readFileSync(join(root, 'src/styles/tokens.css'), 'utf8')
+const background =
+  process.env.APP_ICON_BACKGROUND ?? /--ds-brand-red:\s*(#[\da-f]{6})/i.exec(tokens)?.[1]
+const ink = /<svg\b[^>]*\bfill="(#[\da-f]{6})"/i.exec(svg)?.[1]
+if (!/^#[\da-f]{6}$/i.test(background ?? '') || !ink) {
+  throw new Error('The SVG root fill and icon background must be six-digit hex colours.')
+}
+
+const outputs = [{ file: 'og-image.png', width: 1200, height: 630, span: 630 }]
+if (process.argv.includes('--icons')) {
+  outputs.push(
+    { file: 'favicon.png', width: 32, height: 32, span: 30 },
+    { file: 'apple-touch-icon.png', width: 180, height: 180, span: 150 },
+    { file: 'pwa-192x192.png', width: 192, height: 192, span: 160 },
+    { file: 'pwa-512x512.png', width: 512, height: 512, span: 424 },
+    { file: 'pwa-maskable-512x512.png', width: 512, height: 512, span: 404, maskable: true },
+    { file: 'push-badge.png', width: 48, height: 48, span: 40, badge: true },
+  )
+}
+
+const browser =
+  process.env.CHROME_PATH ??
+  {
+    win32: 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    darwin: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  }[process.platform] ??
+  'chromium'
+
+// Use the browser's antialiasing and keep the original paths and viewBox.
+// Sixteen coverage levels store two pixels per byte without carrying three
+// redundant channels of colour into the installation precache.
+function rasterize() {
+  const dir = mkdtempSync(join(tmpdir(), 'app-icons-'))
+  const page = join(dir, 'rasterize.html')
+  const input = Buffer.from(svg).toString('base64')
+  writeFileSync(
+    page,
+    `<!doctype html>
+    <img id="mark" src="data:image/svg+xml;base64,${input}" alt="">
+    <pre id="result"></pre>
+    <script>
+      window.addEventListener('load', () => {
+        const image = document.getElementById('mark')
+        const result = document.getElementById('result')
+        if (!image.naturalWidth) return
+        const canvas = document.createElement('canvas')
+        const ctx = canvas.getContext('2d')
+        const ratio = ${logoHeight / logoWidth}
+        const output = ${JSON.stringify(outputs)}.map(({ width, height, span, maskable }) => {
+          canvas.width = width
+          canvas.height = height
+          // For a maskable icon, span is the diagonal of the full SVG box.
+          const w = Math.min(span / (maskable ? Math.hypot(1, ratio) : 1), width, height / ratio)
+          const h = w * ratio
+          ctx.drawImage(image, (width - w) / 2, (height - h) / 2, w, h)
+          const rgba = ctx.getImageData(0, 0, width, height).data
+          let packed = ''
+          for (let y = 0; y < height; y++) {
+            packed += '\\0' // PNG row filter: none
+            for (let x = 0; x < width; x += 2) {
+              const i = (y * width + x) * 4 + 3
+              const left = Math.round(rgba[i] / 17)
+              const right = x + 1 < width ? Math.round(rgba[i + 4] / 17) : 0
+              packed += String.fromCharCode((left << 4) | right)
+            }
+          }
+          return btoa(packed)
+        })
+        result.textContent = JSON.stringify(output)
+      })
+    </script>`,
+  )
+
+  try {
+    const html = execFileSync(
+      browser,
+      [
+        '--headless',
+        '--disable-background-networking',
+        '--disable-extensions',
+        `--user-data-dir=${join(dir, 'profile')}`,
+        '--dump-dom',
+        pathToFileURL(page).href,
+      ],
+      { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, timeout: 30_000 },
+    )
+    const result = /<pre id="result">(.+?)<\/pre>/.exec(html)?.[1]
+    if (!result) throw new Error('Could not render the SVG in the browser.')
+    return JSON.parse(result)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
   }
-  const idat = []
-  for (let at = 8; at < buf.length;) {
-    const length = buf.readUInt32BE(at)
-    if (buf.toString('latin1', at + 4, at + 8) === 'IDAT')
-      idat.push(buf.subarray(at + 8, at + 8 + length))
-    at += length + 12
-  }
-  const raw = inflateSync(Buffer.concat(idat))
-  const stride = width * 3
-  const pixels = Buffer.alloc(stride * height)
-  for (let y = 0; y < height; y++) {
-    const filter = raw[y * (stride + 1)]
-    for (let x = 0; x < stride; x++) {
-      const cur = raw[y * (stride + 1) + 1 + x]
-      const left = x >= 3 ? pixels[y * stride + x - 3] : 0
-      const up = y > 0 ? pixels[(y - 1) * stride + x] : 0
-      const upLeft = x >= 3 && y > 0 ? pixels[(y - 1) * stride + x - 3] : 0
-      let add = 0
-      if (filter === 1) add = left
-      else if (filter === 2) add = up
-      else if (filter === 3) add = (left + up) >> 1
-      else if (filter === 4) {
-        const p = left + up - upLeft
-        const pa = Math.abs(p - left)
-        const pb = Math.abs(p - up)
-        const pc = Math.abs(p - upLeft)
-        add = pa <= pb && pa <= pc ? left : pb <= pc ? up : upLeft
-      }
-      pixels[y * stride + x] = (cur + add) & 255
-    }
-  }
-  return { width, height, pixels }
 }
 
 function chunk(type, data) {
   const head = Buffer.alloc(8)
   head.writeUInt32BE(data.length, 0)
-  head.write(type, 4, 'latin1')
+  head.write(type, 4, 'ascii')
   const tail = Buffer.alloc(4)
   tail.writeUInt32BE(crc32(Buffer.concat([head.subarray(4), data])), 0)
   return Buffer.concat([head, data, tail])
 }
 
-function writePng(path, width, height, pixels) {
-  const stride = width * 3
-  const raw = Buffer.alloc((stride + 1) * height)
-  for (let y = 0; y < height; y++)
-    pixels.copy(raw, y * (stride + 1) + 1, y * stride, (y + 1) * stride)
-  const ihdr = Buffer.alloc(13)
-  ihdr.writeUInt32BE(width, 0)
-  ihdr.writeUInt32BE(height, 4)
-  ihdr.set([8, 2, 0, 0, 0], 8)
+function writePng({ file, width, height, badge }, raw) {
+  const header = Buffer.alloc(13)
+  header.writeUInt32BE(width, 0)
+  header.writeUInt32BE(height, 4)
+  header.set([4, 3, 0, 0, 0], 8) // Four-bit indexed colour
+
+  const start = Buffer.from(background.slice(1), 'hex')
+  const end = Buffer.from(ink.slice(1), 'hex')
+  const palette = Buffer.alloc(16 * 3, 255)
+  const transparency = Buffer.alloc(16)
+  for (let level = 0; level < 16; level++) {
+    transparency[level] = level * 17
+    if (badge) continue
+    for (let channel = 0; channel < 3; channel++) {
+      palette[level * 3 + channel] = Math.round(
+        start[channel] + ((end[channel] - start[channel]) * level) / 15,
+      )
+    }
+  }
+
   writeFileSync(
-    path,
+    resolve(root, 'public', file),
     Buffer.concat([
-      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-      chunk('IHDR', ihdr),
-      chunk('IDAT', deflateSync(raw, { level: 9 })),
+      Buffer.from('89504e470d0a1a0a', 'hex'),
+      chunk('IHDR', header),
+      chunk('PLTE', palette),
+      ...(badge ? [chunk('tRNS', transparency)] : []),
+      chunk('IDAT', deflateSync(Buffer.from(raw, 'base64'), { level: 9 })),
       chunk('IEND', Buffer.alloc(0)),
     ]),
   )
+  console.log(`public/${file}: ${width}x${height}`)
 }
 
-const icon = readPng(SOURCE)
-const background = icon.pixels.subarray(0, 3)
-const out = Buffer.alloc(WIDTH * HEIGHT * 3)
-for (let i = 0; i < out.length; i += 3) background.copy(out, i)
-
-const scaled = Math.round(icon.width * SCALE)
-const originX = Math.round((WIDTH - scaled) / 2)
-const originY = Math.round((HEIGHT - scaled) / 2)
-const sample = (x, y, c) => {
-  const cx = Math.min(icon.width - 1, Math.max(0, x))
-  const cy = Math.min(icon.height - 1, Math.max(0, y))
-  return icon.pixels[(cy * icon.width + cx) * 3 + c]
-}
-for (let y = 0; y < HEIGHT; y++) {
-  for (let x = 0; x < WIDTH; x++) {
-    const sx = (x - originX + 0.5) / SCALE - 0.5
-    const sy = (y - originY + 0.5) / SCALE - 0.5
-    if (sx < 0 || sy < 0 || sx > icon.width - 1 || sy > icon.height - 1) continue
-    const x0 = Math.floor(sx)
-    const y0 = Math.floor(sy)
-    const fx = sx - x0
-    const fy = sy - y0
-    for (let c = 0; c < 3; c++) {
-      const top = sample(x0, y0, c) * (1 - fx) + sample(x0 + 1, y0, c) * fx
-      const bottom = sample(x0, y0 + 1, c) * (1 - fx) + sample(x0 + 1, y0 + 1, c) * fx
-      out[(y * WIDTH + x) * 3 + c] = Math.round(top * (1 - fy) + bottom * fy)
-    }
-  }
-}
-writePng(TARGET, WIDTH, HEIGHT, out)
-console.log(`${TARGET}: ${WIDTH}x${HEIGHT}`)
+const coverage = rasterize()
+outputs.forEach((output, i) => writePng(output, coverage[i]))

@@ -37,7 +37,7 @@ export function JuntaNav() {
         className="flex min-h-[44px] flex-none items-center no-underline"
         aria-label={t('nav.home')}
       >
-        <Wordmark size={19} />
+        <Wordmark size={48} fallbackSize={19} />
       </NavLink>
 
       <ul className="flex items-center gap-1">

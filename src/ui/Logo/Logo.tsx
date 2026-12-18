@@ -1,7 +1,8 @@
 import { brand } from '@/config/brand'
 
 /**
- * Sizes refer to painted width. Keep the original framing and complete the
+ * In Wordmark, size is the desired painted width (minimum 48 px for COMI)
+ * or the fallback text size (capped at 26 px). Keep the original framing and complete the
  * clear space outside the image, including when a neighbouring label wraps.
  */
 export interface LogoProps {
@@ -9,18 +10,22 @@ export interface LogoProps {
   readonly className?: string
 }
 
-export function Wordmark({ size, className = '' }: LogoProps) {
+export function Wordmark({
+  size,
+  fallbackSize = Math.min(size, 26),
+  className = '',
+}: LogoProps & { readonly fallbackSize?: number }) {
   const logo = brand.logo
   if (!logo)
     return (
       <span
         className={`font-display text-fg [overflow-wrap:anywhere] ${className}`}
-        style={{ fontSize: Math.min(size, 26) }}
+        style={{ fontSize: fallbackSize }}
       >
         {brand.shortName}
       </span>
     )
-  const ink = Math.max(size, 49)
+  const ink = Math.max(size, 48)
   const width = (ink * logo.width) / logo.ink
   return (
     <img

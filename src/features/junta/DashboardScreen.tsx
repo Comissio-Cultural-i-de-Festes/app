@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { type Bounds, periodBounds } from '@/features/ranking/api'
 import { defaultPeriod, usePeriods } from '@/features/ranking/useRanking'
 import { formatMonthShort, formatSigned } from '@/i18n/format'
-import { toLocale } from '@/i18n/locales'
+import { INTL_LOCALE, toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
 import type { Escola } from '@/lib/model'
 import { Avatar } from '@/ui/Avatar/Avatar'
@@ -109,6 +109,7 @@ function Cards({
 }) {
   const { t } = useTranslation()
   const maxAttendance = Math.max(1, ...data.assistencia.map((a) => a.quants))
+  const averageLabel = new Intl.NumberFormat(INTL_LOCALE[locale], { maximumFractionDigits: 1 })
   const maxType = Math.max(1, ...data.per_tipus.map((r) => r.mitjana))
 
   /*
@@ -184,7 +185,7 @@ function Cards({
                 key={a.id}
                 title={`${a.titulo}: ${String(a.quants)}`}
                 aria-label={`${a.titulo}: ${String(a.quants)}`}
-                className="flex-1 bg-surface-7"
+                className="flex-1 bg-[var(--ds-chart-fill)]"
                 style={{ height: `${String(Math.round((a.quants / maxAttendance) * 100))}%` }}
               />
             ))}
@@ -195,7 +196,9 @@ function Cards({
             ))}
           </div>
           <p className="tabular mt-7 text-sm text-fg-secondary [text-wrap:pretty]">
-            {t('junta.dashboard.attendance.avg', { n: average(data.assistencia) })}
+            {t('junta.dashboard.attendance.avg', {
+              n: averageLabel.format(average(data.assistencia)),
+            })}
           </p>
         </section>
 
@@ -210,12 +213,12 @@ function Cards({
                 <div className="flex justify-between text-md-lo font-bold">
                   <span>{t(`eventType.${r.tipo}`)}</span>
                   <span className="tabular">
-                    {t('junta.dashboard.types.avg', { n: r.mitjana })}
+                    {t('junta.dashboard.types.avg', { n: averageLabel.format(r.mitjana) })}
                   </span>
                 </div>
                 <div className="mt-[5px] h-[8px] bg-surface-3">
                   <div
-                    className="h-[8px] bg-surface-8"
+                    className="h-[8px] bg-[var(--ds-chart-fill)]"
                     style={{ width: `${String(Math.round((r.mitjana / maxType) * 100))}%` }}
                   />
                 </div>
@@ -270,7 +273,10 @@ function Cards({
               <div key={r.motivo} className="grid grid-cols-[110px_1fr_60px] items-center gap-6">
                 <span className="text-md-lo font-bold">{t(`motive.${r.motivo}`)}</span>
                 <div className="h-[10px] bg-surface-3">
-                  <div className="h-[10px] bg-surface-9" style={{ width: `${String(r.pct)}%` }} />
+                  <div
+                    className="h-[10px] bg-[var(--ds-chart-fill)]"
+                    style={{ width: `${String(r.pct)}%` }}
+                  />
                 </div>
                 <span className="tabular text-right text-sm font-bold text-fg-secondary">
                   {r.pct}%

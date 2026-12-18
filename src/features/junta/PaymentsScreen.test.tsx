@@ -271,9 +271,27 @@ describe('la identificació del registre seleccionat', () => {
     const second = { ...first, id: EVENT_B, titulo: `${prefix} Bravo` }
     const date = formatDayMonth(new Date(first.starts_at), 'ca')
     events = () => Promise.resolve([first, second])
-    attendees.mockImplementation((id) =>
-      Promise.resolve([{ id, user_id: 'u1', pagado: false, estado: 'si', profiles: null }]),
-    )
+    const alice = {
+      id: 'attendance-alfa',
+      user_id: 'u1',
+      pagado: false,
+      estado: 'si' as const,
+      profiles: null,
+    }
+    const bob = { ...alice, id: 'attendance-bravo' }
+    const rows = new Map([
+      [EVENT_A, alice],
+      [EVENT_B, bob],
+    ])
+    attendees.mockImplementation((eventId) => {
+      const row = rows.get(eventId)
+      return Promise.resolve(row === undefined ? [] : [{ ...row }])
+    })
+    setPaid.mockImplementation(async (attendanceId: string, paid: boolean) => {
+      const row = [...rows.values()].find((entry) => entry.id === attendanceId)
+      if (!row) throw new Error('Assistència de prova no trobada')
+      row.pagado = paid
+    })
 
     const { rerender } = munta()
     const a = await screen.findByText(`${date} · ${first.titulo}`, { selector: 'p' })
@@ -291,7 +309,12 @@ describe('la identificació del registre seleccionat', () => {
     expect(screen.queryByText(`${date} · ${first.titulo}`, { selector: 'p' })).toBeNull()
     fireEvent.click(await screen.findByRole('button', { name: /junta.payments.pending/ }))
 
-    await waitFor(() => expect(setPaid).toHaveBeenCalledExactlyOnceWith(EVENT_B, true))
+    await waitFor(() => expect(setPaid).toHaveBeenCalledExactlyOnceWith(bob.id, true))
+    expect(await screen.findByRole('button', { name: /junta.payments.paid/ })).toBeVisible()
+    params = { eventId: EVENT_A }
+    rerender(<PaymentsScreen />)
+    expect(await screen.findByRole('button', { name: /junta.payments.pending/ })).toBeVisible()
+    expect([alice.pagado, bob.pagado]).toEqual([false, true])
   })
 
   it('identifica un esdeveniment amb el títol ocult amb la data i els interrogants', async () => {

@@ -129,7 +129,7 @@ describe('veredictes de l’escàner', () => {
   })
 })
 
-it('no accepta lectures quan no pot identificar l?esdeveniment', async () => {
+it('no accepta lectures quan no pot identificar l’esdeveniment', async () => {
   eventData.available = false
   await openScanner(false)
   scan.mockResolvedValue({ status: 'ok' })

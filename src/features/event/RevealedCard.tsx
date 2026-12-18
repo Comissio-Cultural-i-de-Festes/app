@@ -69,7 +69,13 @@ async function fetchRevealed(): Promise<EventRow[]> {
   )
 }
 
-export function RevealedCard({ heroId, canAnswer }: { heroId?: string; canAnswer: boolean }) {
+export function RevealedCard({
+  heroId,
+  canAnswer,
+}: {
+  heroId: string | undefined
+  canAnswer: boolean
+}) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   const client = useQueryClient()

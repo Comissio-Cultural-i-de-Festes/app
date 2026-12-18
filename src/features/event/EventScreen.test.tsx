@@ -253,7 +253,7 @@ describe('una plaça pendent del servidor', () => {
   )
 })
 
-it('Inici ofereix una sola inscripci? si coincideixen la revelaci? i el destacat', async () => {
+it('Inici ofereix una sola inscripció si coincideixen la revelació i el destacat', async () => {
   vi.mocked(supabase.rpc).mockImplementation(
     (name) =>
       Promise.resolve({
@@ -281,7 +281,7 @@ it('Inici ofereix una sola inscripci? si coincideixen la revelaci? i el destacat
 })
 
 it.each([false, true])(
-  'conserva la pla?a confirmada en una festa plena (aprovaci?=%s)',
+  'conserva la plaça confirmada en una festa plena (aprovació=%s)',
   async (cal_confirmacio) => {
     vi.mocked(fetchEvent).mockResolvedValue({ ...EVENT, plazas: 1, cal_confirmacio })
     vi.mocked(fetchSummaries).mockResolvedValue([

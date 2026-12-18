@@ -162,7 +162,7 @@ export function OnboardingScreen() {
   return (
     <main className="min-h-dvh bg-app pt-[var(--ds-safe-top-min)] pb-[calc(var(--ds-safe-bottom)+16px)]">
       <header className={`flex items-center justify-between gap-3 pt-4 pb-2 ${GUTTER}`}>
-        <Wordmark size={20} />
+        <Wordmark size={48} fallbackSize={20} />
       </header>
 
       <div className={`pt-2 ${GUTTER}`}>

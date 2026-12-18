@@ -41,6 +41,8 @@
   --ds-border-hairline: var(--ds-surface-3);
   --ds-border: var(--ds-surface-5); /* tab bar border-top */
   --ds-border-strong: var(--ds-surface-8);
+  /* Chart marks carry data even when their labels are hidden on mobile. */
+  --ds-chart-fill: oklch(0.55 0.016 25);
   --ds-border-input: oklch(0.54 0.016 25);
 
   --ds-bg-avatar: oklch(0.24 0.02 25);

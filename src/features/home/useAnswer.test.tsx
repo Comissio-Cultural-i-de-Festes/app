@@ -43,7 +43,7 @@ function setup() {
       <UserIdContext.Provider value={ME}>{children}</UserIdContext.Provider>
     </QueryClientProvider>
   )
-  return renderHook(() => useAnswer(), { wrapper })
+  return renderHook(() => useAnswer(EVENT), { wrapper })
 }
 
 const summaryIn = (event = EVENT, key: readonly unknown[] = KEY) =>
@@ -101,18 +101,6 @@ describe('useAnswer', () => {
       expect(mine()).toBe('si')
     })
     call.resolve({ estado: 'espera', ple: true, posicio: 3 })
-    await waitFor(() => {
-      expect(mine()).toBe('espera')
-    })
-  })
-
-  it('mostra l’estat esperat quan la pantalla ja sap que està ple', async () => {
-    setAnswer.mockReturnValue(deferred<AnswerResult>().promise)
-    const { result } = setup()
-
-    act(() => {
-      result.current.mutate({ eventId: EVENT, estado: 'si', expected: 'espera' })
-    })
     await waitFor(() => {
       expect(mine()).toBe('espera')
     })
@@ -253,4 +241,20 @@ describe('useAnswer', () => {
     expect(filters).toContainEqual(eventKeys.waitlist(EVENT))
     expect(filters).not.toContain(undefined)
   })
+})
+
+it('comparteix el pendent entre instàncies i ignora el segon enviament dins del mateix torn', async () => {
+  const request = deferred<AnswerResult>()
+  setAnswer.mockReturnValue(request.promise)
+  const first = setup()
+  const second = setup()
+  act(() => {
+    first.result.current.mutate({ eventId: EVENT, estado: 'si', optimistic: false })
+    second.result.current.mutate({ eventId: EVENT, estado: 'si', optimistic: false })
+  })
+  await waitFor(() => expect(second.result.current.isPending).toBe(true))
+  expect(setAnswer).toHaveBeenCalledExactlyOnceWith(EVENT, 'si')
+  request.resolve({ estado: 'si', ple: false, posicio: null })
+  await waitFor(() => expect(second.result.current.isPending).toBe(false))
+  expect(setAnswer).toHaveBeenCalledTimes(1)
 })

@@ -28,6 +28,9 @@
     "offlineBody": "This part of the app isn't on your phone yet, and it can't be downloaded without signal. Try again once you have signal."
   },
   "door": {
+    "eventLoading": "Identifying the event…",
+    "eventUnavailable": "The event could not be identified.",
+    "eventNotSaved": "There is no saved copy of this event.",
     "checkedIn": "{{count}} of {{total}} in",
     "queued_one": "{{count}} waiting to send",
     "queued_other": "{{count}} waiting to send",
@@ -285,6 +288,7 @@
     "pointsForComing": "points for coming",
     "transport": "Getting home",
     "ask": {
+      "yourAnswer": "Your response",
       "title": "Coming? Say so now, even if it's a maybe",
       "full": "No places left. You can join the waiting list",
       "queue": "Join list",

@@ -44,7 +44,7 @@ export function CallToAction({
   readonly onRetry: () => void
 }) {
   const { t, i18n } = useTranslation()
-  const answer = useAnswer()
+  const answer = useAnswer(event.id)
   const summary = summaryOf(summaries, event.id)
   const { mine } = summary
   const waitlist = useQuery({

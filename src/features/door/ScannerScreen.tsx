@@ -5,7 +5,6 @@ import { Link, useParams } from 'react-router'
 
 import { brand } from '@/config/brand'
 import { SCAN_PRESENTATION, toneVar } from '@/design/states'
-import { eventKeys, fetchEvent } from '@/features/event/api'
 import { useBack } from '@/lib/useBack'
 import { ButtonLink } from '@/ui/Button/Button'
 
@@ -18,7 +17,7 @@ import {
   scan,
   settleOutcome,
 } from './api'
-import { DoorEvent } from './DoorEvent'
+import { DoorEvent, type DoorIdentity, DoorSession } from './DoorEvent'
 import { ScanGlyph } from './icons'
 import { HeldScans } from './HeldScans'
 import { displacedWorthSaying, statusWords, verdictText } from './verdict'
@@ -42,16 +41,18 @@ import { type Undo, useUndo, undoNoteKey } from './useUndo'
 const COOLDOWN_MS = 2200
 
 export function ScannerScreen() {
+  const { eventId: id = '' } = useParams()
+  return (
+    <DoorSession id={id} backTo={'/junta'}>
+      {(identity) => <ScannerDoor key={id} id={id} identity={identity} />}
+    </DoorSession>
+  )
+}
+
+function ScannerDoor({ id, identity }: { readonly id: string; readonly identity: DoorIdentity }) {
   const { t } = useTranslation()
-  const { eventId } = useParams()
-  const id = eventId ?? ''
   const { onClick: onBack } = useBack('/junta')
 
-  const event = useQuery({
-    queryKey: eventKeys.one(id),
-    queryFn: () => fetchEvent(id),
-    enabled: id !== '',
-  })
   const roster = useQuery({
     queryKey: doorKeys.roster(id),
     queryFn: () => fetchRoster(id),
@@ -173,7 +174,7 @@ export function ScannerScreen() {
           >
             <span aria-hidden="true">✕</span>
           </Link>
-          <DoorEvent event={event.data} eventId={id} />
+          <DoorEvent identity={identity} />
         </div>
 
         <div className="mx-8 mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-[10px] bg-[var(--ds-scrim-chip)] px-7 py-5">
@@ -194,7 +195,7 @@ export function ScannerScreen() {
         <HeldScans
           rows={queue.held.filter((row) => row.eventId === id)}
           names={names}
-          priceCents={event.data?.precio_cents ?? null}
+          priceCents={identity.priceCents}
           onChange={refreshQueue}
           className="mx-8 mt-4 bg-[var(--ds-scrim-chip)] px-7 pt-5 pb-2"
         />
@@ -233,13 +234,13 @@ export function ScannerScreen() {
       </div>
 
       {displaced === null ? null : (
-        <DisplacedLine outcome={displaced} priceCents={event.data?.precio_cents ?? null} />
+        <DisplacedLine outcome={displaced} priceCents={identity.priceCents} />
       )}
 
       {outcome === null ? null : (
         // El preu, i null mentre no hagi arribat: la targeta no ha de dir que
         // ningú deu res fins que sap que hi ha alguna cosa a deure.
-        <Verdict outcome={outcome} undo={undoLast} priceCents={event.data?.precio_cents ?? null} />
+        <Verdict outcome={outcome} undo={undoLast} priceCents={identity.priceCents} />
       )}
 
       <footer className="relative z-10 border-t border-surface-5 bg-[var(--ds-scrim-bar)] px-8 pt-7 pb-[calc(var(--ds-safe-bottom)+16px)] backdrop-blur-[14px]">

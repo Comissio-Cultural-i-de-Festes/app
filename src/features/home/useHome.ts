@@ -3,6 +3,7 @@ import {
   type QueryKey,
   keepPreviousData,
   onlineManager,
+  useIsMutating,
   useMutation,
   useQuery,
   useQueryClient,
@@ -169,7 +170,7 @@ export function useHome(): Home {
  * path to mark somebody as having attended.
  *
  * OPTIMISTA, I EL SERVIDOR TÉ L'ÚLTIMA PARAULA. En prémer, el resum de
- * l'esdeveniment ja diu el que s'espera (`expected`) —la meva resposta, el
+ * l'esdeveniment ja diu la resposta demanada —la meva resposta, el
  * recompte i la meva cara— i el botó canvia a l'instant: abans tornava a
  * «M'hi apunto» el temps d'una recàrrega, i amb 4G lent la gent el tornava a
  * prémer. En acabar, diu el que ha tornat la crida —llista d'espera,
@@ -186,8 +187,6 @@ export function useHome(): Home {
 export interface AnswerVars {
   readonly eventId: string
   readonly estado: Answer
-  /** El que es mostra mentre no hi ha resposta; per defecte, el demanat. */
-  readonly expected?: AttendanceState
   /** Les places poden canviar a la vegada que la resposta viatja al servidor. */
   readonly optimistic?: boolean
 }
@@ -207,7 +206,7 @@ function concerning(client: QueryClient, eventId: string) {
     .filter((q) => q.queryKey.slice(2).includes(eventId))
 }
 
-export function useAnswer() {
+export function useAnswer(eventId?: string) {
   const client = useQueryClient()
   const userId = useUserId()
 
@@ -222,7 +221,17 @@ export function useAnswer() {
     }
   }
 
-  return useMutation({
+  const mutationKey = ['answer', userId] as const
+  const pending = (id: string | undefined) => ({
+    mutationKey,
+    exact: true,
+    status: 'pending' as const,
+    predicate: (mutation: { state: { variables: unknown } }) =>
+      id === undefined || (mutation.state.variables as AnswerVars | undefined)?.eventId === id,
+  })
+  const sharedPending = useIsMutating(pending(eventId)) > 0
+  const answer = useMutation({
+    mutationKey,
     // Una a una, de totes les pantalles: una resposta vella que arribés
     // després d'una de nova la sobreescriuria al servidor. Una sola cua i no
     // una per esdeveniment perquè `scope` és estàtic i la clau depèn de la
@@ -232,7 +241,6 @@ export function useAnswer() {
     onMutate: async ({
       eventId,
       estado,
-      expected,
       optimistic = true,
     }): Promise<{ readonly before: Snapshot }> => {
       if (!optimistic || !onlineManager.isOnline()) return { before: [] }
@@ -245,7 +253,7 @@ export function useAnswer() {
           .getQueryData<EventSummary[]>(q.queryKey)
           ?.find((s) => s.event_id === eventId),
       }))
-      show(eventId, expected ?? estado)
+      show(eventId, estado)
       return { before }
     },
     onError: (_err, { eventId }, context) => {
@@ -255,8 +263,10 @@ export function useAnswer() {
         )
       }
     },
-    onSuccess: (result, { eventId }) => {
+    onSuccess: async (result, { eventId }) => {
+      await client.cancelQueries({ queryKey: SUMMARIES })
       show(eventId, result.estado)
+      void client.invalidateQueries({ queryKey: eventKeys.revealed() })
     },
     onSettled: (_data, _err, { eventId }) => {
       void client.invalidateQueries({ queryKey: SUMMARIES })
@@ -266,4 +276,12 @@ export function useAnswer() {
       void client.invalidateQueries({ queryKey: viatgerKeys.totes(eventId) })
     },
   })
+  return {
+    ...answer,
+    isPending: sharedPending,
+    mutate: (...args: Parameters<typeof answer.mutate>) => {
+      // The cache changes synchronously, before React can disable either button.
+      if (client.isMutating(pending(args[0].eventId)) === 0) answer.mutate(...args)
+    },
+  }
 }

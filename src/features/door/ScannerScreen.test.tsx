@@ -16,6 +16,7 @@ const EVENT = '00000000-0000-4000-8000-0000000000e1'
 const TITLE = 'Trobada de prova amb un nom molt llarg que acaba a la Porta Inventada'
 const TOKEN = 'QR sintètic de prova'
 const scan = vi.hoisted(() => vi.fn<(request: ScanRequest) => Promise<CheckInResult>>())
+const eventData = vi.hoisted(() => ({ available: true }))
 const retry = vi.fn()
 let capture: ((value: string) => void) | undefined
 let cameraError: CameraError | null = null
@@ -27,7 +28,11 @@ vi.mock('react-i18next', () => ({
 vi.mock('@/features/event/api', () => ({
   eventKeys: { one: (id: string) => ['event', id] as const },
   fetchEvent: () =>
-    Promise.resolve({ titulo: TITLE, starts_at: '2026-10-17T19:00:00Z', precio_cents: 500 }),
+    Promise.resolve(
+      eventData.available
+        ? { id: EVENT, titulo: TITLE, starts_at: '2026-10-17T19:00:00Z', precio_cents: 500 }
+        : null,
+    ),
 }))
 
 vi.mock('./api', async (importOriginal) => {
@@ -48,7 +53,7 @@ vi.mock('./useQueue', () => ({
   useSettled: () => undefined,
 }))
 
-async function openScanner() {
+async function openScanner(available = true) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={client}>
@@ -59,10 +64,11 @@ async function openScanner() {
       </MemoryRouter>
     </QueryClientProvider>,
   )
-  await screen.findByText(TITLE)
+  if (available) await screen.findByText(TITLE)
 }
 
 beforeEach(() => {
+  eventData.available = true
   capture = undefined
   cameraError = null
   scan.mockReset()
@@ -121,4 +127,13 @@ describe('veredictes de l’escàner', () => {
     fireEvent.click(screen.getByRole('button', { name: 'actions.retry' }))
     expect(retry).toHaveBeenCalledOnce()
   })
+})
+
+it('no accepta lectures quan no pot identificar l?esdeveniment', async () => {
+  eventData.available = false
+  await openScanner(false)
+  scan.mockResolvedValue({ status: 'ok' })
+  act(() => capture?.(TOKEN))
+  expect(scan).not.toHaveBeenCalled()
+  expect(await screen.findByRole('alert')).toHaveTextContent('door.eventUnavailable')
 })

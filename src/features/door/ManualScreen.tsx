@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
 import { toneVar } from '@/design/states'
-import { eventKeys, fetchEvent } from '@/features/event/api'
 import { useAvailability } from '@/lib/useAvailability'
 import { Avatar } from '@/ui/Avatar/Avatar'
 import { useBack } from '@/lib/useBack'
@@ -19,7 +18,7 @@ import {
   scan,
   settleOutcome,
 } from './api'
-import { DoorEvent } from './DoorEvent'
+import { DoorEvent, type DoorIdentity, DoorSession } from './DoorEvent'
 import { ScanGlyph } from './icons'
 import { HeldScans } from './HeldScans'
 import { queueNotice, useQueue, useSettled } from './useQueue'
@@ -63,9 +62,16 @@ interface LastIn {
 }
 
 export function ManualScreen() {
+  const { eventId: id = '' } = useParams()
+  return (
+    <DoorSession id={id} backTo={`/junta/escaner/${id}`}>
+      {(identity) => <ManualDoor key={id} id={id} identity={identity} />}
+    </DoorSession>
+  )
+}
+
+function ManualDoor({ id, identity }: { readonly id: string; readonly identity: DoorIdentity }) {
   const { t } = useTranslation()
-  const { eventId } = useParams()
-  const id = eventId ?? ''
   const { onClick: onBack } = useBack(`/junta/escaner/${id}`)
   const [query, setQuery] = useState('')
   const [done, setDone] = useState<Record<string, DoorOutcome>>({})
@@ -75,11 +81,6 @@ export function ManualScreen() {
   const { refresh: refreshQueue } = queue
   const notice = queueNotice(queue)
 
-  const event = useQuery({
-    queryKey: eventKeys.one(id),
-    queryFn: () => fetchEvent(id),
-    enabled: id !== '',
-  })
   const roster = useQuery({
     queryKey: doorKeys.roster(id),
     queryFn: () => fetchRoster(id),
@@ -92,7 +93,7 @@ export function ManualScreen() {
 
   // Null mentre la consulta de l'esdeveniment no ha tornat o ha petat, que no
   // és el mateix que zero: `verdict.ts` en fa tres casos i no dos.
-  const priceCents = event.data?.precio_cents ?? null
+  const priceCents = identity.priceCents
 
   const names = useMemo(
     () => new Map((roster.data ?? []).map((row) => [row.user_id, row.nombre])),
@@ -169,19 +170,19 @@ export function ManualScreen() {
 
   return (
     <main className="flex min-h-dvh flex-col bg-[var(--ds-bg-door)]">
-      <header className="px-[var(--ds-gutter)] pt-[max(calc(var(--ds-safe-top)+8px),12px)] pb-2 [@media(max-height:360px)]:max-h-[32dvh] [@media(max-height:360px)]:overflow-y-auto">
+      <header className="px-[var(--ds-gutter)] pt-[max(calc(var(--ds-safe-top)+8px),12px)] pb-2">
         <div className="flex items-center gap-6">
           <Link
             to={`/junta/escaner/${id}`}
             onClick={onBack}
-            className="-ml-4 flex min-h-[56px] flex-none items-center gap-1 px-4 text-md font-bold text-fg-muted no-underline"
+            className="-ml-4 flex min-h-[44px] flex-none items-center gap-1 px-4 text-md font-bold text-fg-muted no-underline"
           >
             <span aria-hidden="true" className="text-lg">
               ‹
             </span>
             {t('door.backToScanner')}
           </Link>
-          <DoorEvent event={event.data} eventId={id} />
+          <DoorEvent identity={identity} compact />
         </div>
 
         {notice === null ? null : (
@@ -194,7 +195,7 @@ export function ManualScreen() {
           </p>
         )}
 
-        <h1 className="display mt-4 text-d-s leading-tight [text-wrap:balance]">
+        <h1 className="display mt-4 text-d-s leading-tight [text-wrap:balance] [@media(max-height:360px)]:sr-only">
           {t('door.manualTitle')}
         </h1>
       </header>

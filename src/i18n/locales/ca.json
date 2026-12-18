@@ -28,6 +28,9 @@
     "offlineBody": "Aquesta part de l'app encara no és al mòbil, i sense xarxa no es pot baixar. Torna-ho a provar quan tinguis cobertura."
   },
   "door": {
+    "eventLoading": "Identificant l’esdeveniment…",
+    "eventUnavailable": "No s’ha pogut identificar l’esdeveniment.",
+    "eventNotSaved": "No hi ha cap còpia desada d’aquest esdeveniment.",
     "checkedIn": "{{count}} fitxats de {{total}}",
     "queued_one": "{{count}} a la cua",
     "queued_other": "{{count}} a la cua",
@@ -285,6 +288,7 @@
     "pointsForComing": "punts per venir",
     "transport": "Com es torna",
     "ask": {
+      "yourAnswer": "La teva resposta",
       "title": "Hi véns? Digues-ho ara, encara que sigui potser",
       "full": "No queden places. Pots posar-te a la llista d'espera",
       "queue": "A la llista",

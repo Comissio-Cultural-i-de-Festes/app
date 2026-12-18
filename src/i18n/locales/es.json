@@ -28,6 +28,9 @@
     "offlineBody": "Esta parte de la app aún no está en el móvil, y sin red no se puede descargar. Vuelve a intentarlo cuando tengas cobertura."
   },
   "door": {
+    "eventLoading": "Identificando el evento…",
+    "eventUnavailable": "No se ha podido identificar el evento.",
+    "eventNotSaved": "No hay una copia guardada de este evento.",
     "checkedIn": "{{count}} fichados de {{total}}",
     "queued_one": "{{count}} en la cola",
     "queued_other": "{{count}} en la cola",
@@ -285,6 +288,7 @@
     "pointsForComing": "puntos por venir",
     "transport": "Cómo se vuelve",
     "ask": {
+      "yourAnswer": "Tu respuesta",
       "title": "¿Vienes? Dilo ahora, aunque sea quizá",
       "full": "No quedan plazas. Puedes ponerte en la lista de espera",
       "queue": "A la lista",

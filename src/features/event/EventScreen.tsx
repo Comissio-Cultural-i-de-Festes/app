@@ -101,7 +101,7 @@ export function EventScreen() {
   const coverPath = titleIsHidden(event.data?.titulo) ? null : (event.data?.cover_url ?? null)
   const covers = useCovers([coverPath])
 
-  const answer = useAnswer()
+  const answer = useAnswer(id)
 
   // L'Inici hi envia amb `#soc-aqui` quan la finestra és oberta: un toc i cap
   // scroll, que és el que demana algú a la porta amb una mà lliure. L'àncora
@@ -760,6 +760,7 @@ function AnswerBlock({
   readonly offer: EventRow | null
 }) {
   const { t } = useTranslation()
+  const confirmed = mine === 'si'
   const full = left === 0
   const waiting = mine === 'espera'
   // Asked and undecided, and turned down. Both are separate from a plain yes
@@ -771,7 +772,15 @@ function AnswerBlock({
   return (
     <section className={`pt-9 pb-8 ${GUTTER}`}>
       <h2 className="text-lg font-bold [text-wrap:pretty]">
-        {confirm ? t('event.ask.confirmTitle') : full ? t('event.ask.full') : t('event.ask.title')}
+        {t(
+          confirmed || waiting || requested
+            ? 'event.ask.yourAnswer'
+            : confirm
+              ? 'event.ask.confirmTitle'
+              : full
+                ? 'event.ask.full'
+                : 'event.ask.title',
+        )}
       </h2>
 
       <StreakLine />
@@ -853,19 +862,22 @@ function AnswerBlock({
                 key={a}
                 disabled={pending}
                 aria-pressed={selected}
+                aria-disabled={selected || undefined}
                 variant={lit ? 'primary' : 'secondary'}
                 onClick={() => {
-                  onAnswer(a)
+                  if (!selected) onAnswer(a)
                 }}
                 className="min-w-0 px-4! text-lg!"
               >
                 {a !== 'si'
                   ? t(`actions.${a === 'potser' ? 'maybe' : 'no'}`)
-                  : confirm
-                    ? t('event.ask.request')
-                    : full
-                      ? t('event.ask.queue')
-                      : t('actions.yes')}
+                  : confirmed
+                    ? t('actions.yes')
+                    : requested || (confirm && !waiting)
+                      ? t('event.ask.request')
+                      : waiting || full
+                        ? t('event.ask.queue')
+                        : t('actions.yes')}
               </Button>
             )
           })}

@@ -111,7 +111,7 @@ export function HomeScreen() {
           es barallen per l'únic lloc que hi ha *sobre* el hero; això és la
           resposta a una cosa que aquesta persona va demanar explícitament, i
           per això té el seu propi lloc i no cap regla de prioritat. */}
-      <RevealedCard />
+      <RevealedCard heroId={home.hero?.id} canAnswer={!closed} />
 
       {notices.slice(0, 1).map(notice)}
 
@@ -552,7 +552,7 @@ function Recap({
           />
         )}
 
-        <div className="flex flex-1 flex-col justify-between">
+        <div className="flex min-w-0 flex-1 flex-col justify-between [overflow-wrap:anywhere]">
           <div>
             <p className="text-xl leading-[1.15] font-bold [text-wrap:pretty]">
               {eventTitle(event.titulo)}
@@ -646,7 +646,7 @@ function Upcoming({
                     {hidden ? '?' : formatDayNumber(start, locale)}
                   </p>
                 </div>
-                <div className="flex-1">
+                <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                   <p
                     className={
                       'text-lg leading-[1.15] font-bold [text-wrap:pretty] ' +

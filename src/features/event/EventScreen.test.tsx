@@ -3,6 +3,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { HomeScreen } from '@/features/home/HomeScreen'
+import { supabase } from '@/lib/supabase'
 import { CallToAction } from '@/features/home/CallToAction'
 import { type AnswerResult, fetchSummaries, homeKeys, setAnswer } from '@/features/home/api'
 import type * as HomeApi from '@/features/home/api'
@@ -48,6 +50,35 @@ vi.mock('@/features/checkin/CheckinBlock', () => ({
       checkin.here
     </button>
   ),
+}))
+
+vi.mock('@/features/home/useHome', async (original) => {
+  const actual = await original<typeof import('@/features/home/useHome')>()
+  return {
+    ...actual,
+    useHome: () => ({
+      profile: { estat: 'actiu', nombre: 'Soci Alfa' },
+      hero: EVENT,
+      previous: null,
+      rest: [],
+      summaries: [emptySummary(EVENT.id)],
+      schools: [],
+    }),
+  }
+})
+vi.mock('@/features/profile/useComeback', () => ({ useComeback: () => ({ loading: false }) }))
+vi.mock('@/lib/supabase', async (original) => ({
+  ...(await original<typeof import('@/lib/supabase')>()),
+  supabase: {
+    rpc: vi.fn(),
+    from: () => ({
+      select: () => ({
+        in: () => ({
+          order: () => Promise.resolve({ data: [EVENT], error: null }),
+        }),
+      }),
+    }),
+  },
 }))
 
 const ACTIVE = accessOf({ estat: 'actiu' })
@@ -221,3 +252,47 @@ describe('una plaça pendent del servidor', () => {
     },
   )
 })
+
+it('Inici ofereix una sola inscripci? si coincideixen la revelaci? i el destacat', async () => {
+  vi.mocked(supabase.rpc).mockImplementation(
+    (name) =>
+      Promise.resolve({
+        data: name === 'my_revealed_interests' ? [EVENT.id] : null,
+        error: null,
+      }) as never,
+  )
+  vi.mocked(setAnswer).mockImplementation(() => new Promise(() => {}))
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(
+    <QueryClientProvider client={client}>
+      <UserIdContext.Provider value="membre-alfa">
+        <MemoryRouter>
+          <HomeScreen />
+        </MemoryRouter>
+      </UserIdContext.Provider>
+    </QueryClientProvider>,
+  )
+  await screen.findByText('event.revealed.now')
+  const buttons = screen.getAllByRole('button', { name: 'home.cta.join' })
+  expect(buttons).toHaveLength(1)
+  fireEvent.click(buttons[0]!)
+  fireEvent.click(buttons[0]!)
+  await waitFor(() => expect(setAnswer).toHaveBeenCalledExactlyOnceWith(EVENT.id, 'si'))
+})
+
+it.each([false, true])(
+  'conserva la pla?a confirmada en una festa plena (aprovaci?=%s)',
+  async (cal_confirmacio) => {
+    vi.mocked(fetchEvent).mockResolvedValue({ ...EVENT, plazas: 1, cal_confirmacio })
+    vi.mocked(fetchSummaries).mockResolvedValue([
+      { ...emptySummary(EVENT.id), mine: 'si', going: 1 },
+    ])
+    renderScreen()
+    const yes = await screen.findByRole('button', { name: 'actions.yes', pressed: true })
+    expect(screen.getByText('event.said.yes')).toBeVisible()
+    expect(screen.queryByText('event.ask.full')).toBeNull()
+    expect(screen.queryByText('event.ask.request')).toBeNull()
+    fireEvent.click(yes)
+    expect(setAnswer).not.toHaveBeenCalled()
+  },
+)

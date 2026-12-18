@@ -3,24 +3,6 @@ import type { AttendanceState } from '@/lib/model'
 import { type EventSummary, FACES, type Face, isGoing, summaryOf } from './summary'
 
 /**
- * El que la pantalla diu en prémer «sí», abans que el servidor respongui.
- *
- * `set_attendance` no sempre registra el que se li demana: un esdeveniment ple
- * deixa en llista d'espera i un que demana confirmació deixa en «sol·licitat».
- * Aquí es prediu amb el que la pantalla ja sap, perquè el salt de «Ets dins» a
- * «Llista d'espera» només passi quan la predicció falla i no cada cop que
- * l'esdeveniment és ple. L'estat de debò és sempre el que torna la crida.
- */
-export function expectedState(
-  estado: 'si' | 'potser' | 'no',
-  { confirm = false, full = false }: { readonly confirm?: boolean; readonly full?: boolean } = {},
-): AttendanceState {
-  if (estado !== 'si') return estado
-  if (confirm) return 'sollicitat'
-  return full ? 'espera' : 'si'
-}
-
-/**
  * El resum d'un esdeveniment amb la meva resposta nova, abans que el servidor
  * la confirmi.
  *

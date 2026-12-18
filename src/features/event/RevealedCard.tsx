@@ -48,10 +48,6 @@ const COLUMNS =
   'puntos, published, cal_confirmacio, te_cotxes, descripcion, ubicacion, ends_at, cover_url, ' +
   'transport_info, abast, tancada_at, acta'
 
-const revealedKeys = {
-  mine: () => ['event', 'revealed'] as const,
-}
-
 /**
  * Els que s'han revelat i encara no has contestat.
  *
@@ -73,23 +69,24 @@ async function fetchRevealed(): Promise<EventRow[]> {
   )
 }
 
-export function RevealedCard() {
+export function RevealedCard({ heroId, canAnswer }: { heroId?: string; canAnswer: boolean }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   const client = useQueryClient()
-  const answer = useAnswer()
 
-  const revealed = useQuery({ queryKey: revealedKeys.mine(), queryFn: fetchRevealed })
+  const revealed = useQuery({ queryKey: eventKeys.revealed(), queryFn: fetchRevealed })
+
+  const event = revealed.data?.[0]
+  const answer = useAnswer(event?.id)
 
   // Un esquelet no: això surt de tant en tant i gairebé mai. Una silueta que
   // apareix i desapareix a cada obertura de l'app seria un salt de mig segon a
   // dalt de la pantalla per a una targeta que normalment no hi és.
   if (revealed.isPending || revealed.isError) return null
 
-  const event = revealed.data?.[0]
   if (event === undefined || titleIsHidden(event.titulo)) return null
 
-  const places = event.plazas === null ? null : t('home.places.of', { total: event.plazas })
+  const places = event.plazas === null ? null : t('home.places.total', { total: event.plazas })
   const price = formatPrice(event.precio_cents, INTL_LOCALE[locale]) ?? t('event.facts.free')
   const sub = [formatDateTime(new Date(event.starts_at), locale), event.ubicacion, price, places]
     .filter((part): part is string => part !== null)
@@ -108,35 +105,36 @@ export function RevealedCard() {
             <p className="display text-d-sm text-fg [overflow-wrap:anywhere] [text-wrap:balance]">
               {event.titulo}
             </p>
-            <p className="mt-4 text-sm text-fg-muted">{sub}</p>
+            <p className="mt-4 text-sm text-fg-muted [overflow-wrap:anywhere]">{sub}</p>
           </Link>
 
-          <Button
-            disabled={answer.isPending}
-            onClick={() => {
-              // La invalidació va al `onSuccess` de la crida i no aquí al
-              // costat del `mutate`. Amb les dues coses juntes la targeta es
-              // quedava a la pantalla: `mutate` no espera, o sigui que el
-              // refetch sortia abans que la fila d'assistència existís, veia
-              // l'interès encara pendent, i després ja no hi havia res que el
-              // tornés a demanar. Es va veure a la pantalla i no al tipus.
-              answer.mutate(
-                { eventId: event.id, estado: 'si', optimistic: false },
-                {
-                  onSuccess: () => {
-                    void client.invalidateQueries({ queryKey: revealedKeys.mine() })
-                    void client.invalidateQueries({ queryKey: eventKeys.one(event.id) })
-                    void client.invalidateQueries({
-                      queryKey: homeKeys.upcoming(horizonIso()),
-                    })
+          {!canAnswer || event.id === heroId ? null : (
+            <Button
+              disabled={answer.isPending}
+              onClick={() => {
+                // La invalidació va al `onSuccess` de la crida i no aquí al
+                // costat del `mutate`. Amb les dues coses juntes la targeta es
+                // quedava a la pantalla: `mutate` no espera, o sigui que el
+                // refetch sortia abans que la fila d'assistència existís, veia
+                // l'interès encara pendent, i després ja no hi havia res que el
+                // tornés a demanar. Es va veure a la pantalla i no al tipus.
+                answer.mutate(
+                  { eventId: event.id, estado: 'si', optimistic: false },
+                  {
+                    onSuccess: () => {
+                      void client.invalidateQueries({ queryKey: eventKeys.one(event.id) })
+                      void client.invalidateQueries({
+                        queryKey: homeKeys.upcoming(horizonIso()),
+                      })
+                    },
                   },
-                },
-              )
-            }}
-            className="mt-7"
-          >
-            {answer.isPending ? t('state.updating') : t('home.cta.join')}
-          </Button>
+                )
+              }}
+              className="mt-7"
+            >
+              {answer.isPending ? t('state.updating') : t('home.cta.join')}
+            </Button>
+          )}
 
           <AnswerNote answer={answer} className="mt-4" />
         </div>

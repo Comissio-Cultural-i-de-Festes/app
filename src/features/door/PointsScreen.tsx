@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
-import { eventKeys, fetchEvent } from '@/features/event/api'
 import { fetchPointValues } from '@/features/junta/eventFormApi'
 import { Avatar } from '@/ui/Avatar/Avatar'
 
@@ -13,7 +12,7 @@ import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { useBack } from '@/lib/useBack'
 
 import { awardPoints, doorKeys, fetchRoster } from './api'
-import { DoorEvent } from './DoorEvent'
+import { DoorEvent, type DoorIdentity, DoorSession } from './DoorEvent'
 import { doorMotives } from './motives'
 
 /**
@@ -30,20 +29,22 @@ import { doorMotives } from './motives'
  */
 
 export function PointsScreen() {
+  const { eventId: id = '' } = useParams()
+  return (
+    <DoorSession id={id} backTo={'/junta'}>
+      {(identity) => <PointsDoor key={id} id={id} identity={identity} />}
+    </DoorSession>
+  )
+}
+
+function PointsDoor({ id, identity }: { readonly id: string; readonly identity: DoorIdentity }) {
   const { t } = useTranslation()
-  const { eventId } = useParams()
-  const id = eventId ?? ''
   const { onClick: onBack } = useBack('/junta')
   const client = useQueryClient()
 
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
   const [given, setGiven] = useState<{ people: number; points: number } | null>(null)
 
-  const event = useQuery({
-    queryKey: eventKeys.one(id),
-    queryFn: () => fetchEvent(id),
-    enabled: id !== '',
-  })
   const roster = useQuery({
     queryKey: doorKeys.roster(id),
     queryFn: () => fetchRoster(id),
@@ -104,7 +105,7 @@ export function PointsScreen() {
             </button>
           )}
         </div>
-        <DoorEvent event={event.data} eventId={id} />
+        <DoorEvent identity={identity} />
         <h1 className="display mt-3 text-d-s leading-tight">{t('door.pointsTitle')}</h1>
         <p className="mt-3 text-sm text-fg-muted [text-wrap:pretty]">{t('door.pointsLede')}</p>
       </header>

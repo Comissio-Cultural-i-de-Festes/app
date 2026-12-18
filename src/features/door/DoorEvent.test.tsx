@@ -1,9 +1,11 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MemoryRouter } from 'react-router'
 import { render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { UserIdContext } from '@/features/session/context'
 
-import { DoorEvent } from './DoorEvent'
+import { DoorEvent, DoorSession } from './DoorEvent'
 
 /** A cold offline launch can identify the remembered door for the route. */
 const eventId = '00000000-0000-4000-8000-000000000127'
@@ -32,23 +34,26 @@ it('uses only the current account and route until a live result arrives', () => 
     }),
   )
 
-  const { rerender } = render(
-    <UserIdContext value="altra">
-      <DoorEvent eventId={eventId} event={undefined} />
-    </UserIdContext>,
+  const client = new QueryClient()
+  const session = (userId: string) => (
+    <QueryClientProvider client={client}>
+      <MemoryRouter>
+        <UserIdContext value={userId}>
+          <DoorSession id={eventId} backTo="/junta">
+            {(identity) => <DoorEvent identity={identity} />}
+          </DoorSession>
+        </UserIdContext>
+      </MemoryRouter>
+    </QueryClientProvider>
   )
+  const { rerender } = render(session('altra'))
+  expect(screen.getByRole('alert')).toHaveTextContent('door.eventNotSaved')
   expect(screen.queryByText('Sala de prova')).toBeNull()
-  rerender(
-    <UserIdContext value="prova">
-      <DoorEvent eventId={eventId} event={undefined} />
-    </UserIdContext>,
-  )
+  rerender(session('prova'))
   expect(screen.getByText('Sala de prova')).toBeVisible()
   expect(screen.getByText('junta.home.recordades.title')).toBeVisible()
   rerender(
-    <UserIdContext value="prova">
-      <DoorEvent eventId={eventId} event={{ titulo: null, starts_at: startsAt }} />
-    </UserIdContext>,
+    <DoorEvent identity={{ titulo: null, starts_at: startsAt, savedAt: null, priceCents: null }} />,
   )
   expect(screen.getByText('? ? ?')).toBeVisible()
   expect(screen.queryByText('Sala de prova')).toBeNull()

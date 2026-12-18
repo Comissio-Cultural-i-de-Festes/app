@@ -169,7 +169,7 @@ export function ManualScreen() {
 
   return (
     <main className="flex min-h-dvh flex-col bg-[var(--ds-bg-door)]">
-      <header className="sticky top-0 z-20 border-b border-surface-5 bg-[var(--ds-bg-door)] px-[var(--ds-gutter)] pt-[max(calc(var(--ds-safe-top)+8px),12px)] pb-6">
+      <header className="px-[var(--ds-gutter)] pt-[max(calc(var(--ds-safe-top)+8px),12px)] pb-2 [@media(max-height:360px)]:max-h-[32dvh] [@media(max-height:360px)]:overflow-y-auto">
         <div className="flex items-center gap-6">
           <Link
             to={`/junta/escaner/${id}`}
@@ -181,7 +181,7 @@ export function ManualScreen() {
             </span>
             {t('door.backToScanner')}
           </Link>
-          <DoorEvent event={event.data} />
+          <DoorEvent event={event.data} eventId={id} />
         </div>
 
         {notice === null ? null : (
@@ -197,7 +197,10 @@ export function ManualScreen() {
         <h1 className="display mt-4 text-d-s leading-tight [text-wrap:balance]">
           {t('door.manualTitle')}
         </h1>
+      </header>
 
+      {/* Keep room for matches when the event title wraps and the keyboard is open. */}
+      <div className="sticky top-0 z-20 border-b border-surface-5 bg-[var(--ds-bg-door)] px-[var(--ds-gutter)] pt-4 pb-6">
         <input
           value={query}
           onChange={(e) => {
@@ -205,7 +208,7 @@ export function ManualScreen() {
           }}
           // Bigger than anywhere else in the app on purpose: this is typed
           // with one thumb, standing up, with people waiting.
-          className="mt-6 min-h-[54px] w-full border-[1.5px] border-surface-7 bg-surface-1 px-7 py-6 text-xl font-semibold text-fg outline-none focus:border-brand-strong placeholder:font-medium placeholder:text-fg-dim"
+          className="min-h-[54px] w-full border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 px-7 py-6 text-xl font-semibold text-fg outline-none focus:border-brand-strong placeholder:font-medium placeholder:text-fg-dim"
           type="search"
           enterKeyHint="search"
           // El placeholder desapareix en escriure: per a un lector de pantalla
@@ -216,7 +219,7 @@ export function ManualScreen() {
           autoCapitalize="off"
           spellCheck={false}
         />
-      </header>
+      </div>
 
       <HeldScans
         rows={queue.held.filter((row) => row.eventId === id)}

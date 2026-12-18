@@ -173,7 +173,7 @@ export function ScannerScreen() {
           >
             <span aria-hidden="true">✕</span>
           </Link>
-          <DoorEvent event={event.data} />
+          <DoorEvent event={event.data} eventId={id} />
         </div>
 
         <div className="mx-8 mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-[10px] bg-[var(--ds-scrim-chip)] px-7 py-5">
@@ -203,8 +203,10 @@ export function ScannerScreen() {
       <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-[var(--ds-gutter)]">
         {camera.error === null ? (
           <>
-            <Reticle />
-            <p className="mt-8 text-center text-sm text-fg-secondary [text-wrap:pretty]">
+            <Reticle compact={outcome !== null} />
+            <p
+              className={`mt-8 text-center text-sm text-fg-secondary [text-wrap:pretty] ${outcome === null ? '' : '[@media(max-height:650px)]:sr-only'}`}
+            >
               {t('door.aim')}
             </p>
           </>
@@ -255,10 +257,14 @@ export function ScannerScreen() {
 }
 
 /** The four corners from the prototype. No box, so nothing hides the picture. */
-function Reticle() {
-  const corner = 'absolute size-[46px] border-fg'
+function Reticle({ compact }: { readonly compact: boolean }) {
+  // Keep guiding the next scan without pushing the current verdict off a short screen.
+  const corner = `absolute size-[46px] border-fg ${compact ? '[@media(max-height:650px)]:size-[22px]' : ''}`
   return (
-    <div aria-hidden="true" className="relative aspect-square w-full max-w-[min(250px,40dvh)]">
+    <div
+      aria-hidden="true"
+      className={`relative aspect-square w-full max-w-[min(250px,40dvh)] ${compact ? '[@media(max-height:650px)]:max-w-[96px]' : ''}`}
+    >
       <span className={`${corner} top-0 left-0 rounded-tl-[8px] border-t-4 border-l-4`} />
       <span className={`${corner} top-0 right-0 rounded-tr-[8px] border-t-4 border-r-4`} />
       <span className={`${corner} bottom-0 left-0 rounded-bl-[8px] border-b-4 border-l-4`} />

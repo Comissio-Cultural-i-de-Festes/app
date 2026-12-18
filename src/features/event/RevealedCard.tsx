@@ -5,13 +5,15 @@ import { Link } from 'react-router'
 import { homeKeys, horizonIso } from '@/features/home/api'
 import { useAnswer } from '@/features/home/useHome'
 import { formatDateTime } from '@/i18n/format'
-import { toLocale } from '@/i18n/locales'
+import { INTL_LOCALE, toLocale } from '@/i18n/locales'
 import { DbError, unwrapAs } from '@/lib/db'
 import type { EventRow } from '@/lib/schema'
 import { supabase } from '@/lib/supabase'
+import { Button } from '@/ui/Button/Button'
 
 import { AnswerNote } from './AnswerNote'
-import { eventKeys } from './api'
+import { eventKeys, formatPrice } from './api'
+import { titleIsHidden } from './title'
 
 /**
  * «Ja es pot dir»: el que es va revelar mentre no miraves.
@@ -85,10 +87,11 @@ export function RevealedCard() {
   if (revealed.isPending || revealed.isError) return null
 
   const event = revealed.data?.[0]
-  if (event === undefined) return null
+  if (event === undefined || titleIsHidden(event.titulo)) return null
 
   const places = event.plazas === null ? null : t('home.places.of', { total: event.plazas })
-  const sub = [formatDateTime(new Date(event.starts_at), locale), places]
+  const price = formatPrice(event.precio_cents, INTL_LOCALE[locale]) ?? t('event.facts.free')
+  const sub = [formatDateTime(new Date(event.starts_at), locale), event.ubicacion, price, places]
     .filter((part): part is string => part !== null)
     .join(' · ')
 
@@ -102,14 +105,13 @@ export function RevealedCard() {
 
         <div className="p-7">
           <Link to={`/esdeveniment/${event.id}`} className="block no-underline">
-            <p className="display text-d-sm leading-[0.92] tracking-[-0.05em] text-fg [text-wrap:balance]">
+            <p className="display text-d-sm text-fg [overflow-wrap:anywhere] [text-wrap:balance]">
               {event.titulo}
             </p>
             <p className="mt-4 text-sm text-fg-muted">{sub}</p>
           </Link>
 
-          <button
-            type="button"
+          <Button
             disabled={answer.isPending}
             onClick={() => {
               // La invalidació va al `onSuccess` de la crida i no aquí al
@@ -119,7 +121,7 @@ export function RevealedCard() {
               // l'interès encara pendent, i després ja no hi havia res que el
               // tornés a demanar. Es va veure a la pantalla i no al tipus.
               answer.mutate(
-                { eventId: event.id, estado: 'si' },
+                { eventId: event.id, estado: 'si', optimistic: false },
                 {
                   onSuccess: () => {
                     void client.invalidateQueries({ queryKey: revealedKeys.mine() })
@@ -131,10 +133,10 @@ export function RevealedCard() {
                 },
               )
             }}
-            className="mt-7 flex min-h-[50px] w-full items-center justify-center rounded-cta border-0 bg-brand-cta px-7 font-body text-lg font-bold text-on-brand disabled:opacity-45 [text-wrap:balance]"
+            className="mt-7"
           >
             {answer.isPending ? t('state.updating') : t('home.cta.join')}
-          </button>
+          </Button>
 
           <AnswerNote answer={answer} className="mt-4" />
         </div>

@@ -104,7 +104,7 @@ export function PointsScreen() {
             </button>
           )}
         </div>
-        <DoorEvent event={event.data} />
+        <DoorEvent event={event.data} eventId={id} />
         <h1 className="display mt-3 text-d-s leading-tight">{t('door.pointsTitle')}</h1>
         <p className="mt-3 text-sm text-fg-muted [text-wrap:pretty]">{t('door.pointsLede')}</p>
       </header>

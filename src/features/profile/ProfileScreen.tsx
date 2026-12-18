@@ -347,9 +347,9 @@ export function ProfileScreen() {
           truncate
         />
 
-        <div className={ROW}>
+        <div className={`${ROW} flex-wrap`}>
           <span className="flex-1 text-base font-semibold">{t('language.label')}</span>
-          <div className="flex gap-2">
+          <div className="flex min-w-0 flex-wrap gap-2">
             {SUPPORTED_LOCALES.map((code) => (
               <button
                 key={code}

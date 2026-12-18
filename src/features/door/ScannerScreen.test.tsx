@@ -1,0 +1,124 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { SCAN_PRESENTATION, type CheckInStatus } from '@/design/states'
+
+import type { CheckInResult, ScanRequest } from './api'
+import type * as DoorApi from './api'
+import { ScanGlyph } from './icons'
+import { ScannerScreen } from './ScannerScreen'
+import type { CameraError } from './useCamera'
+
+/** The decoder hands off a value while the scanner keeps the last verdict in view. */
+const EVENT = '00000000-0000-4000-8000-0000000000e1'
+const TITLE = 'Trobada de prova amb un nom molt llarg que acaba a la Porta Inventada'
+const TOKEN = 'QR sintètic de prova'
+const scan = vi.hoisted(() => vi.fn<(request: ScanRequest) => Promise<CheckInResult>>())
+const retry = vi.fn()
+let capture: ((value: string) => void) | undefined
+let cameraError: CameraError | null = null
+
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key, i18n: { resolvedLanguage: 'ca' } }),
+}))
+
+vi.mock('@/features/event/api', () => ({
+  eventKeys: { one: (id: string) => ['event', id] as const },
+  fetchEvent: () =>
+    Promise.resolve({ titulo: TITLE, starts_at: '2026-10-17T19:00:00Z', precio_cents: 500 }),
+}))
+
+vi.mock('./api', async (importOriginal) => {
+  const actual = await importOriginal<typeof DoorApi>()
+  return { ...actual, fetchRoster: () => Promise.resolve([]), scan }
+})
+
+vi.mock('./useCamera', () => ({
+  useCamera: (_ref: unknown, onCode: (value: string) => void) => {
+    capture = onCode
+    return { error: cameraError, retry }
+  },
+}))
+
+vi.mock('./useQueue', () => ({
+  queueNotice: () => null,
+  useQueue: () => ({ held: [], refresh: () => undefined }),
+  useSettled: () => undefined,
+}))
+
+async function openScanner() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[`/junta/escaner/${EVENT}`]}>
+        <Routes>
+          <Route path="/junta/escaner/:eventId" element={<ScannerScreen />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+  await screen.findByText(TITLE)
+}
+
+beforeEach(() => {
+  capture = undefined
+  cameraError = null
+  scan.mockReset()
+  retry.mockReset()
+})
+
+describe('veredictes de l’escàner', () => {
+  it.each(Object.keys(SCAN_PRESENTATION) as CheckInStatus[])(
+    'mostra el text i la icona per a %s',
+    async (status) => {
+      const { icon, messageKey } = SCAN_PRESENTATION[status]
+      scan.mockResolvedValue({ status, nombre: 'Persona Inventada' })
+      await openScanner()
+
+      act(() => capture?.(TOKEN))
+
+      const verdict = await screen.findByRole('status')
+      expect(verdict).toHaveTextContent(messageKey)
+      const expected = render(<ScanGlyph icon={icon} />)
+      expect(verdict.querySelector('svg')?.innerHTML).toBe(
+        expected.container.querySelector('svg')?.innerHTML,
+      )
+    },
+  )
+
+  it('ignora el mateix QR durant el refredament i avisa si torna a llegir algú que ja és dins', async () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(5_000)
+    scan
+      .mockResolvedValueOnce({ status: 'ok' })
+      .mockResolvedValueOnce({ status: 'already_checked_in' })
+    await openScanner()
+
+    act(() => {
+      capture?.(TOKEN)
+      capture?.(TOKEN)
+    })
+    await screen.findByText('scanner.ok')
+    expect(scan).toHaveBeenCalledTimes(1)
+
+    now.mockReturnValue(8_000)
+    act(() => capture?.(TOKEN))
+    await screen.findByText('scanner.alreadyCheckedIn')
+    expect(scan).toHaveBeenCalledTimes(2)
+    now.mockRestore()
+  })
+
+  it('ofereix reintent i alta manual quan el permís de càmera està denegat', async () => {
+    cameraError = 'denied'
+    await openScanner()
+
+    expect(screen.getByRole('alert')).toHaveTextContent('door.camera.denied')
+    expect(screen.getByRole('link', { name: 'door.manual' })).toHaveAttribute(
+      'href',
+      `/junta/alta/${EVENT}`,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'actions.retry' }))
+    expect(retry).toHaveBeenCalledOnce()
+  })
+})

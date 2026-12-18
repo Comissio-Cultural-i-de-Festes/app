@@ -7,9 +7,10 @@ import { useMyProfile } from '@/features/session/useMyProfile'
 import { useUserId } from '@/features/session/useUserId'
 import type { Escola } from '@/lib/model'
 import { useAvailability } from '@/lib/useAvailability'
+import { Button } from '@/ui/Button/Button'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
-import { CARD, QrCard } from './QrCard'
+import { QrCard } from './QrCard'
 import { qrQuery, readCachedToken } from './api'
 
 /**
@@ -23,13 +24,10 @@ import { qrQuery, readCachedToken } from './api'
 /** La targeta blanca, la mateixa mida, mentre el codi arriba. */
 function QrSkeleton() {
   return (
-    <Skeleton className="flex flex-col items-center">
-      <div
-        className="flex flex-col items-center rounded-lg bg-surface-2 p-10"
-        style={{ width: CARD }}
-      >
-        <SkeletonBar w="w-[300px]" h="h-[300px]" />
-        <SkeletonBar w="w-[55%]" h="h-[24px]" className="mt-9" />
+    <Skeleton className="flex w-full max-w-[340px] flex-col items-center">
+      <div className="flex w-full flex-col items-center bg-surface-2 pb-9">
+        <SkeletonBar w="w-full" h="aspect-square" />
+        <SkeletonBar w="w-[55%]" h="h-[24px]" />
         <SkeletonBar w="w-[38%]" h="h-[12px]" className="mt-3" />
       </div>
       <SkeletonBar w="w-[180px]" h="h-[30px]" className="mt-[22px] rounded-md" />
@@ -105,19 +103,17 @@ export function QrScreen() {
     const pending = profile?.estat === 'pendent'
 
     return (
-      <main className="with-tabbar flex min-h-dvh flex-col items-center bg-app px-[var(--ds-gutter)] pt-[calc(var(--ds-safe-top-min)+28px)] pb-10">
+      <main className="with-tabbar flex min-h-dvh flex-col items-center bg-app px-[var(--ds-gutter)] pt-[calc(var(--ds-safe-top-min)+28px)]">
         {/* El centrat va aquí i no al `main`: el full és `fixed` però continua
             sent descendent al DOM, i `text-align` s'hereta —amb el centrat a
             dalt, l'etiqueta i el camp del codi sortien centrats. */}
         <div className="w-full text-center">
-          <h1 className="display text-d-s tracking-[-0.045em] [text-wrap:balance]">
-            {t('qr.notYet.heading')}
-          </h1>
+          <h1 className="display text-d-s [text-wrap:balance]">{t('qr.notYet.heading')}</h1>
           <p className="mt-6 text-md text-fg-muted [text-wrap:pretty]">{t('qr.notYet.lead')}</p>
 
-          <div className="mx-auto mt-[28px] grid size-[240px] place-items-center border-[1.5px] border-dashed border-[var(--ds-border-input)] bg-surface-1 p-10">
+          <div className="mx-auto mt-[28px] grid aspect-square w-full max-w-[240px] place-items-center border-[1.5px] border-dashed border-[var(--ds-border-input)] bg-surface-1 p-10">
             <div>
-              <p className="display text-d-xs leading-[1.05] tracking-[-0.04em] text-fg-muted [text-wrap:balance]">
+              <p className="display text-d-xs leading-[1.05] text-fg-muted [text-wrap:balance]">
                 {t('qr.notYet.title')}
               </p>
               <p className="mt-5 text-sm leading-[1.4] text-fg-muted-lo [text-wrap:pretty]">
@@ -130,13 +126,9 @@ export function QrScreen() {
               d'invitació no li resol res: aquella conversa és amb la junta i
               no amb un camp de text. */}
           {pending ? (
-            <button
-              type="button"
-              onClick={() => setAsking(true)}
-              className="mt-[24px] flex min-h-[48px] w-full items-center justify-center border-[1.5px] border-border-strong bg-surface-2 px-7 py-6 text-base font-bold text-fg [text-wrap:balance]"
-            >
+            <Button variant="secondary" className="mt-12" onClick={() => setAsking(true)}>
               {t('pending.haveCode')}
-            </button>
+            </Button>
           ) : null}
         </div>
 
@@ -182,9 +174,7 @@ export function QrScreen() {
           <QrSkeleton />
         )
       ) : (
-        <>
-          <QrCard token={token.data} name={profile?.nombre ?? ''} subtitle={subtitle} />
-
+        <QrCard token={token.data} name={profile?.nombre ?? ''} subtitle={subtitle}>
           <p className="mt-[22px] flex items-center gap-[9px] rounded-md bg-surface-2 px-[14px] py-[9px]">
             <span aria-hidden="true" className="size-2 flex-none rounded-full bg-success" />
             <span className="text-sm font-semibold text-fg-secondary">{t('qr.offlineOk')}</span>
@@ -193,7 +183,7 @@ export function QrScreen() {
           <p className="mt-[14px] max-w-[300px] text-center text-md text-fg-muted [text-wrap:pretty]">
             {t('qr.howTo')}
           </p>
-        </>
+        </QrCard>
       )}
     </main>
   )

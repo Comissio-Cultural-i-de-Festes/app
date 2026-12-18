@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
 
 import { eventKeys, fetchEvent, formatMoney, formatPrice } from '@/features/event/api'
+import { eventTitle } from '@/features/event/title'
 import { MemberLink } from '@/features/member/MemberLink'
 import { escolaLabel } from '@/features/member/escolaLabel'
 import { memberSubtitle } from '@/features/member/subtitle'
@@ -75,7 +76,7 @@ export function PaymentsScreen() {
     enabled: outside,
   })
   const list =
-    outside && single.data != null
+    outside && single.data?.id === eventId
       ? [...fromList, single.data].sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))
       : fromList
 
@@ -85,10 +86,12 @@ export function PaymentsScreen() {
   const chosen = eventId ?? list[0]?.id ?? null
   const event = list.find((e) => e.id === chosen) ?? null
 
+  // Keep the roster and its actions tied to a resolved record, including
+  // while a deep link is still being looked up.
   const attendees = useQuery({
-    queryKey: paymentKeys.attendees(chosen ?? ''),
-    queryFn: () => fetchAttendees(chosen ?? ''),
-    enabled: chosen !== null,
+    queryKey: paymentKeys.attendees(event?.id ?? ''),
+    queryFn: () => fetchAttendees(event?.id ?? ''),
+    enabled: event !== null,
   })
 
   return (
@@ -127,16 +130,17 @@ export function PaymentsScreen() {
               {t(list.length === 0 ? 'junta.noEvents' : 'junta.payments.notInList')}
             </p>
           ) : (
-            <PaidList
-              eventId={event.id}
-              priceCents={event.precio_cents ?? 0}
-              rows={attendees.data ?? []}
-              loading={attendees.isPending}
-              error={attendees.error}
-            />
+            <Fragment key={event.id}>
+              <PaidList
+                event={event}
+                rows={attendees.data ?? []}
+                loading={attendees.isPending}
+                error={attendees.error}
+              />
+              <Requests eventId={event.id} />
+              <Queue eventId={event.id} />
+            </Fragment>
           )}
-          {event === null ? null : <Requests eventId={event.id} />}
-          {event === null ? null : <Queue eventId={event.id} />}
         </div>
         <WhoRuns />
       </div>
@@ -187,7 +191,7 @@ function Requests({ eventId }: { readonly eventId: string }) {
 
   return (
     <section className={`pt-14 ${GUTTER}`}>
-      <h2 className="display text-d-sm leading-none tracking-[-0.045em]">
+      <h2 className="display text-d-sm leading-none">
         {t('junta.payments.requests', { count: rows.length })}
       </h2>
       <p className="mt-4 text-sm text-fg-muted [text-wrap:pretty]">
@@ -312,7 +316,7 @@ function Queue({ eventId }: { readonly eventId: string }) {
 
   return (
     <section className={`pt-14 ${GUTTER}`}>
-      <h2 className="display text-d-sm leading-none tracking-[-0.045em]">
+      <h2 className="display text-d-sm leading-none">
         {t('junta.payments.queue', { count: queue.data?.length ?? 0 })}
       </h2>
       <p className="mt-4 text-sm text-fg-muted [text-wrap:pretty]">
@@ -401,7 +405,7 @@ function Picker({
         onChange={(e) => {
           void navigate(`/junta/pagaments/${e.target.value}`, { replace: true })
         }}
-        className={`eyebrow min-h-[44px] truncate bg-transparent text-fg-muted ${className}`}
+        className={`eyebrow min-h-[44px] min-w-0 truncate bg-transparent text-fg-muted ${className}`}
       >
         {known ? null : (
           <option value="" disabled>
@@ -410,7 +414,7 @@ function Picker({
         )}
         {list.map((e) => (
           <option key={e.id} value={e.id}>
-            {formatDayMonth(new Date(e.starts_at), locale)} · {e.titulo}
+            {formatDayMonth(new Date(e.starts_at), locale)} · {eventTitle(e.titulo)}
           </option>
         ))}
       </select>
@@ -419,14 +423,12 @@ function Picker({
 }
 
 function PaidList({
-  eventId,
-  priceCents,
+  event,
   rows,
   loading,
   error,
 }: {
-  readonly eventId: string
-  readonly priceCents: number
+  readonly event: EventRow
   readonly rows: readonly AttendeeRow[]
   readonly loading: boolean
   readonly error: Error | null
@@ -434,6 +436,7 @@ function PaidList({
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   const client = useQueryClient()
+  const priceCents = event.precio_cents ?? 0
 
   // Què respon aquesta pantalla, que no és la mateixa pregunta segons si hi ha
   // preu. Viu fora del component perquè és la decisió i no el dibuix.
@@ -455,14 +458,17 @@ function PaidList({
   const toggle = useMutation({
     mutationFn: ({ id, pagado }: { id: string; pagado: boolean }) => setPaid(id, pagado),
     onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: paymentKeys.attendees(eventId) })
+      await client.invalidateQueries({ queryKey: paymentKeys.attendees(event.id) })
     },
   })
 
   return (
     <>
       <section className={`pt-8 ${GUTTER}`}>
-        <h1 className="display text-d-md leading-[0.9] tracking-[-0.05em]">{t(head.titleKey)}</h1>
+        <p className="mb-4 text-md font-semibold text-fg-secondary [overflow-wrap:anywhere]">
+          {formatDayMonth(new Date(event.starts_at), locale)} · {eventTitle(event.titulo)}
+        </p>
+        <h1 className="display text-d-md">{t(head.titleKey)}</h1>
 
         {loading ? (
           <Skeleton>
@@ -471,9 +477,7 @@ function PaidList({
         ) : error !== null ? null : (
           <div className="mt-7 flex items-end gap-7">
             <div>
-              <p className="display text-d-xl leading-[0.95] tracking-[-0.055em] tabular-nums">
-                {head.n}
-              </p>
+              <p className="display text-d-xl tabular-nums">{head.n}</p>
               <p className="mt-1 text-sm font-bold text-fg-muted">
                 {t(head.subKey, { count: head.subCount })}
               </p>
@@ -757,9 +761,7 @@ function WhoRuns() {
   return (
     <section className="mt-14 border-t border-surface-5 pt-9 lg:mt-0 lg:border-t-0">
       <div className={GUTTER}>
-        <h2 className="display text-d-sm leading-none tracking-[-0.045em]">
-          {t('junta.payments.whoRuns')}
-        </h2>
+        <h2 className="display text-d-sm leading-none">{t('junta.payments.whoRuns')}</h2>
         <NavRow
           to="/junta/rols"
           title={t('junta.roles.title')}

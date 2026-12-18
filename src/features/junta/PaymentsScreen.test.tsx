@@ -1,11 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { EventRow } from '@/lib/schema'
 
 import type * as EventApiType from '@/features/event/api'
+import { formatDayMonth } from '@/i18n/format'
 
 import type * as EventsApiType from './eventsApi'
 import type * as PaymentsApiType from './paymentsApi'
@@ -77,9 +78,11 @@ let params: { readonly eventId?: string } = {}
 /** Què torna la llista d'esdeveniments, per prova. */
 let events: () => Promise<EventRow[]> = () => Promise.resolve([...LLISTA])
 /** Què torna la llista d'apuntats, per prova. */
-let attendees: () => Promise<AttendeeRow[]> = () => Promise.resolve([])
+const attendees = vi.fn<(id: string) => Promise<AttendeeRow[]>>()
 /** Què troba la pantalla quan va a buscar un esdeveniment que no és a la llista. */
 let single: (id: string) => Promise<EventRow | null> = () => Promise.resolve(null)
+const navigate = vi.fn()
+const setPaid = vi.fn()
 
 vi.mock('react-i18next', () => ({
   // Les claus, sense traduir: el que es prova és quina frase es tria.
@@ -88,7 +91,7 @@ vi.mock('react-i18next', () => ({
 
 vi.mock('react-router', () => ({
   useParams: () => params,
-  useNavigate: () => () => Promise.resolve(),
+  useNavigate: () => navigate,
   useLocation: () => ({ pathname: '/junta/pagaments', search: '' }),
   Link: ({ children }: { readonly children: ReactNode }) => <a href="#">{children}</a>,
 }))
@@ -107,35 +110,38 @@ vi.mock('./paymentsApi', async (importOriginal) => {
   const real = await importOriginal<typeof PaymentsApiType>()
   return {
     ...real,
-    fetchAttendees: () => attendees(),
+    fetchAttendees: attendees,
     fetchRequests: () => Promise.resolve([]),
     fetchQueue: () => Promise.resolve([]),
+    setPaid,
   }
 })
 
 const { PaymentsScreen } = await import('./PaymentsScreen')
 
-function munta(): void {
+function munta() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  render(
-    <QueryClientProvider client={client}>
-      <PaymentsScreen />
-    </QueryClientProvider>,
-  )
+  return render(<PaymentsScreen />, {
+    wrapper: ({ children }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    ),
+  })
 }
 
 beforeEach(() => {
   params = {}
   events = () => Promise.resolve([...LLISTA])
-  attendees = () => Promise.resolve([])
+  attendees.mockReset().mockResolvedValue([])
   single = () => Promise.resolve(null)
+  navigate.mockReset()
+  setPaid.mockReset().mockResolvedValue(undefined)
 })
 
 describe('la capçalera de pagaments', () => {
   it('no canta un zero que encara no ha comptat', async () => {
     // Mai no torna: la consulta d'apuntats es queda en vol, que és el cas del
     // metro i el de la festa amb dos-cents mòbils a la mateixa antena.
-    attendees = () => new Promise<AttendeeRow[]>(() => undefined)
+    attendees.mockImplementation(() => new Promise<AttendeeRow[]>(() => undefined))
     munta()
 
     // El títol sí que hi és: el decideix el preu, que ja ha arribat amb
@@ -150,7 +156,7 @@ describe('la capçalera de pagaments', () => {
   })
 
   it('ni tampoc quan la consulta ha petat', async () => {
-    attendees = () => Promise.reject(new Error('sense xarxa'))
+    attendees.mockRejectedValue(new Error('sense xarxa'))
     munta()
 
     await screen.findByText('junta.payments.whoComes')
@@ -163,11 +169,10 @@ describe('la capçalera de pagaments', () => {
   })
 
   it('i el diu quan ja el té', async () => {
-    attendees = () =>
-      Promise.resolve([
-        { id: 'a1', user_id: 'u1', pagado: false, estado: 'si', profiles: null },
-        { id: 'a2', user_id: 'u2', pagado: false, estado: 'si', profiles: null },
-      ])
+    attendees.mockResolvedValue([
+      { id: 'a1', user_id: 'u1', pagado: false, estado: 'si', profiles: null },
+      { id: 'a2', user_id: 'u2', pagado: false, estado: 'si', profiles: null },
+    ])
     munta()
 
     // Si no fos per aquesta, les dues de sobre passarien amb la capçalera
@@ -209,6 +214,7 @@ describe('un esdeveniment que ja no surt a la llista de la junta', () => {
 
     expect(await screen.findByText('junta.payments.notInList')).toBeInTheDocument()
     expect(screen.queryByText('junta.noEvents')).toBeNull()
+    expect(attendees).not.toHaveBeenCalled()
   })
 
   it('i un calendari buit ho continua sent', async () => {
@@ -255,5 +261,45 @@ describe('un esdeveniment que ja no surt a la llista de la junta', () => {
     const select = screen.getAllByRole('combobox')[0] as HTMLSelectElement
     expect(select.selectedOptions[0]?.textContent).toContain('Sopar Bravo')
     expect(screen.queryByText('junta.payments.pickPrompt')).toBeNull()
+  })
+})
+
+describe('la identificació del registre seleccionat', () => {
+  it('mostra el títol complet abans de cobrar i en canviar de registre cobra la fila nova', async () => {
+    const prefix = 'Festa de prova amb el mateix títol llarg fins a la darrera paraula'
+    const first = { ...BASE, precio_cents: 1500, titulo: `${prefix} Alfa` }
+    const second = { ...first, id: EVENT_B, titulo: `${prefix} Bravo` }
+    const date = formatDayMonth(new Date(first.starts_at), 'ca')
+    events = () => Promise.resolve([first, second])
+    attendees.mockImplementation((id) =>
+      Promise.resolve([{ id, user_id: 'u1', pagado: false, estado: 'si', profiles: null }]),
+    )
+
+    const { rerender } = munta()
+    const a = await screen.findByText(`${date} · ${first.titulo}`, { selector: 'p' })
+    const firstPay = await screen.findByRole('button', { name: /junta.payments.pending/ })
+    expect(a.compareDocumentPosition(firstPay) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+    const [picker] = screen.getAllByRole('combobox', { name: 'junta.payments.pickEvent' })
+    if (picker === undefined) throw new Error('Falta el selector de pagaments')
+    fireEvent.change(picker, { target: { value: EVENT_B } })
+    expect(navigate).toHaveBeenCalledWith(`/junta/pagaments/${EVENT_B}`, { replace: true })
+
+    params = { eventId: EVENT_B }
+    rerender(<PaymentsScreen />)
+    expect(await screen.findByText(`${date} · ${second.titulo}`, { selector: 'p' })).toBeVisible()
+    expect(screen.queryByText(`${date} · ${first.titulo}`, { selector: 'p' })).toBeNull()
+    fireEvent.click(await screen.findByRole('button', { name: /junta.payments.pending/ }))
+
+    await waitFor(() => expect(setPaid).toHaveBeenCalledExactlyOnceWith(EVENT_B, true))
+  })
+
+  it('identifica un esdeveniment amb el títol ocult amb la data i els interrogants', async () => {
+    events = () => Promise.resolve([{ ...BASE, titulo: null, revelat: false }])
+    munta()
+
+    const date = formatDayMonth(new Date(BASE.starts_at), 'ca')
+    expect(await screen.findByText(`${date} · ? ? ?`, { selector: 'p' })).toBeVisible()
+    expect(screen.queryByText('Festa Alfa', { exact: false })).toBeNull()
   })
 })

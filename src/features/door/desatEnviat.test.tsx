@@ -49,7 +49,13 @@ vi.mock('react-router', () => ({
 
 vi.mock('@/features/event/api', () => ({
   eventKeys: { one: (id: string) => ['event', id] as const },
-  fetchEvent: () => Promise.resolve({ id: EVENT, titulo: 'Quiz inventat', precio_cents: 500 }),
+  fetchEvent: () =>
+    Promise.resolve({
+      id: EVENT,
+      titulo: 'Quiz inventat',
+      precio_cents: 500,
+      starts_at: '2026-10-17T19:00:00Z',
+    }),
 }))
 
 const LLISTA: RosterRow[] = [

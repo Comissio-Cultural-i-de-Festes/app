@@ -81,8 +81,17 @@ export function useCamera(
       video.srcObject = stream
       await video.play().catch(() => undefined)
 
-      const BarcodeDetector = await loadDetector()
-      const detector = new BarcodeDetector({ formats: ['qr_code'] })
+      let detector: InstanceType<Awaited<ReturnType<typeof loadDetector>>>
+      try {
+        const BarcodeDetector = await loadDetector()
+        if (stopped) return
+        detector = new BarcodeDetector({ formats: ['qr_code'] })
+      } catch {
+        if (stopped) return
+        for (const track of stream.getTracks()) track.stop()
+        setError('failed')
+        return
+      }
 
       let busy = false
       const tick = () => {
@@ -93,7 +102,9 @@ export function useCamera(
           .detect(video)
           .then((codes) => {
             const first = codes[0]
-            if (first !== undefined && first.rawValue !== '') latest.current(first.rawValue)
+            if (!stopped && first !== undefined && first.rawValue !== '') {
+              latest.current(first.rawValue)
+            }
           })
           .catch(() => undefined)
           .finally(() => {

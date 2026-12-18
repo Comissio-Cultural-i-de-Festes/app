@@ -19,6 +19,7 @@ import {
   scan,
   settleOutcome,
 } from './api'
+import { DoorEvent } from './DoorEvent'
 import { ScanGlyph } from './icons'
 import { HeldScans } from './HeldScans'
 import { queueNotice, useQueue, useSettled } from './useQueue'
@@ -169,18 +170,18 @@ export function ManualScreen() {
   return (
     <main className="flex min-h-dvh flex-col bg-[var(--ds-bg-door)]">
       <header className="sticky top-0 z-20 border-b border-surface-5 bg-[var(--ds-bg-door)] px-[var(--ds-gutter)] pt-[max(calc(var(--ds-safe-top)+8px),12px)] pb-6">
-        <div className="flex items-center justify-between gap-6">
+        <div className="flex items-center gap-6">
           <Link
             to={`/junta/escaner/${id}`}
             onClick={onBack}
-            className="-ml-4 flex min-h-[56px] items-center gap-1 px-4 text-md font-bold text-fg-muted no-underline"
+            className="-ml-4 flex min-h-[56px] flex-none items-center gap-1 px-4 text-md font-bold text-fg-muted no-underline"
           >
             <span aria-hidden="true" className="text-lg">
               ‹
             </span>
             {t('door.backToScanner')}
           </Link>
-          <p className="eyebrow min-w-0 truncate text-fg-muted">{event.data?.titulo ?? ''}</p>
+          <DoorEvent event={event.data} />
         </div>
 
         {notice === null ? null : (
@@ -193,15 +194,7 @@ export function ManualScreen() {
           </p>
         )}
 
-        <HeldScans
-          rows={queue.held.filter((row) => row.eventId === id)}
-          names={names}
-          priceCents={priceCents}
-          onChange={refreshQueue}
-          className="mt-4 pl-6"
-        />
-
-        <h1 className="display mt-4 text-d-s tracking-[-0.045em] [text-wrap:balance]">
+        <h1 className="display mt-4 text-d-s leading-tight [text-wrap:balance]">
           {t('door.manualTitle')}
         </h1>
 
@@ -224,6 +217,14 @@ export function ManualScreen() {
           spellCheck={false}
         />
       </header>
+
+      <HeldScans
+        rows={queue.held.filter((row) => row.eventId === id)}
+        names={names}
+        priceCents={priceCents}
+        onChange={refreshQueue}
+        className="mx-[var(--ds-gutter)] mt-4 pl-6"
+      />
 
       {last === null ? null : <LastInStrip last={last} undo={undoLast} priceCents={priceCents} />}
 

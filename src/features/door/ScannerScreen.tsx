@@ -5,9 +5,9 @@ import { Link, useParams } from 'react-router'
 
 import { brand } from '@/config/brand'
 import { SCAN_PRESENTATION, toneVar } from '@/design/states'
-import { fetchEvent } from '@/features/event/api'
-import { eventKeys } from '@/features/event/api'
+import { eventKeys, fetchEvent } from '@/features/event/api'
 import { useBack } from '@/lib/useBack'
+import { ButtonLink } from '@/ui/Button/Button'
 
 import {
   type DoorOutcome,
@@ -18,6 +18,7 @@ import {
   scan,
   settleOutcome,
 } from './api'
+import { DoorEvent } from './DoorEvent'
 import { ScanGlyph } from './icons'
 import { HeldScans } from './HeldScans'
 import { displacedWorthSaying, statusWords, verdictText } from './verdict'
@@ -163,7 +164,7 @@ export function ScannerScreen() {
       <div aria-hidden="true" className="door-scrim absolute inset-0" />
 
       <header className="relative z-10 pt-[max(calc(var(--ds-safe-top)+8px),12px)]">
-        <div className="flex items-center justify-between gap-6 px-8">
+        <div className="flex items-center gap-6 bg-[var(--ds-scrim-bar)] px-8 py-4">
           <Link
             to="/junta"
             onClick={onBack}
@@ -172,14 +173,10 @@ export function ScannerScreen() {
           >
             <span aria-hidden="true">✕</span>
           </Link>
-          <div className="min-w-0 text-center">
-            <p className="eyebrow text-brand-accent">{t('junta.title')}</p>
-            <p className="truncate text-md font-bold">{event.data?.titulo ?? '…'}</p>
-          </div>
-          <span className="w-[44px] flex-none" />
+          <DoorEvent event={event.data} />
         </div>
 
-        <div className="mx-8 mt-6 flex items-center justify-between gap-6 rounded-[10px] bg-[var(--ds-scrim-chip)] px-7 py-5">
+        <div className="mx-8 mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-[10px] bg-[var(--ds-scrim-chip)] px-7 py-5">
           <p className="text-md font-bold">
             {t('door.checkedIn', { count: checkedIn, total: expected })}
           </p>
@@ -244,12 +241,9 @@ export function ScannerScreen() {
       )}
 
       <footer className="relative z-10 border-t border-surface-5 bg-[var(--ds-scrim-bar)] px-8 pt-7 pb-[calc(var(--ds-safe-bottom)+16px)] backdrop-blur-[14px]">
-        <Link
-          to={`/junta/alta/${id}`}
-          className="flex min-h-[58px] w-full items-center justify-center bg-brand-cta px-9 py-8 text-xl font-bold text-on-brand no-underline [text-wrap:balance]"
-        >
+        <ButtonLink to={`/junta/alta/${id}`} size="lg" className="no-underline">
           {t('door.manual')}
-        </Link>
+        </ButtonLink>
         {typeof navigator.vibrate === 'function' ? (
           <p className="mt-5 text-right text-sm-lo font-bold text-fg-secondary">
             {t('door.buzzes')}
@@ -264,7 +258,7 @@ export function ScannerScreen() {
 function Reticle() {
   const corner = 'absolute size-[46px] border-fg'
   return (
-    <div aria-hidden="true" className="relative size-[250px]">
+    <div aria-hidden="true" className="relative aspect-square w-full max-w-[min(250px,40dvh)]">
       <span className={`${corner} top-0 left-0 rounded-tl-[8px] border-t-4 border-l-4`} />
       <span className={`${corner} top-0 right-0 rounded-tr-[8px] border-t-4 border-r-4`} />
       <span className={`${corner} bottom-0 left-0 rounded-bl-[8px] border-b-4 border-l-4`} />
@@ -310,7 +304,7 @@ function Verdict({
     >
       <ScanGlyph icon={shown.icon} />
       <div className="min-w-0 flex-1">
-        <p className="display text-d-sm leading-none tracking-[-0.04em] [text-wrap:balance]">
+        <p className="display text-d-sm leading-tight [overflow-wrap:anywhere] [text-wrap:balance]">
           {nombre}
         </p>
         <p className="mt-4 text-lg font-bold">{headline}</p>

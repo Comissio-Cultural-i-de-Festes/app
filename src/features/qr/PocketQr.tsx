@@ -37,11 +37,10 @@ export function PocketQr() {
   }
 
   return (
-    <>
-      <QrCard token={pocket.token} name={pocket.name} />
+    <QrCard token={pocket.token} name={pocket.name}>
       <p className="max-w-[300px] text-center text-md text-fg-muted [text-wrap:pretty]">
         {t('qr.fallback')}
       </p>
-    </>
+    </QrCard>
   )
 }

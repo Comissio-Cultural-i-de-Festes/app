@@ -47,7 +47,7 @@ export function NewBadgeCard() {
     const element = mark.current
     if (element === null || moment === null || celebrated.has(moment)) return
     celebrated.add(moment)
-    if (document.visibilityState === 'visible') element.dataset.motionMoment = ''
+    if (document.visibilityState === 'visible') element.dataset.motionMoment = 'pop'
   }, [moment])
 
   if (card === null) return null

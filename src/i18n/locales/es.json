@@ -28,6 +28,9 @@
     "offlineBody": "Esta parte de la app aún no está en el móvil, y sin red no se puede descargar. Vuelve a intentarlo cuando tengas cobertura."
   },
   "door": {
+    "eventLoading": "Identificando el evento…",
+    "eventUnavailable": "No se ha podido identificar el evento.",
+    "eventNotSaved": "No hay una copia guardada de este evento.",
     "checkedIn": "{{count}} fichados de {{total}}",
     "queued_one": "{{count}} en la cola",
     "queued_other": "{{count}} en la cola",
@@ -285,11 +288,12 @@
     "pointsForComing": "puntos por venir",
     "transport": "Cómo se vuelve",
     "ask": {
+      "yourAnswer": "Tu respuesta",
       "title": "¿Vienes? Dilo ahora, aunque sea quizá",
       "full": "No quedan plazas. Puedes ponerte en la lista de espera",
       "queue": "A la lista",
-      "yesWarning": "Si dices que vas, tu cara sale en la lista de arriba y la ve todo el mundo.",
-      "yesPublic": "Tu cara sale en la lista de arriba.",
+      "yesWarning": "Si dices que vas, tu cara sale en la lista de asistentes y la ve todo el mundo.",
+      "yesPublic": "Tu cara sale en la lista de asistentes.",
       "privateAnswer": "El quizá y el no puedo solo los ve la junta.",
       "queuePrivate": "Estar en la lista no sale en ningún sitio. Solo lo ve la junta.",
       "queueWarning": "Ponerte en la lista no sale en ningún sitio. Si se libera una plaza, la junta te avisa.",
@@ -404,11 +408,6 @@
       "afternoon": "Buenas tardes, {{name}}",
       "evening": "Buenas noches, {{name}}"
     },
-    "when": {
-      "now": "Ahora mismo",
-      "thisWeekday": "Este {{weekday}}",
-      "withTime": "{{when}} · {{time}}"
-    },
     "places": {
       "left_one": "Queda {{count}}",
       "left_other": "Quedan {{count}}",
@@ -438,7 +437,6 @@
       "school": "{{school}} va {{position}}",
       "behind_one": "a {{count}} punto {{school}}",
       "behind_other": "a {{count}} puntos {{school}}",
-      "nudge": "Los de arriba no duermen.",
       "link": "Mira el ranking",
       "comeback": "Tu mejor racha es de {{best}}. La primera que vengas, empiezas otra."
     },
@@ -449,9 +447,7 @@
       "points": "puntos, si estuviste"
     },
     "upcoming": {
-      "title": "Qué más viene",
-      "thatIsAll": "Y después, ahora mismo nada. Sin prisa, ya caerá algo.",
-      "none": "Ahora mismo no hay nada más apuntado. Sin prisa, ya caerá algo."
+      "title": "Qué más viene"
     },
     "empty": {
       "title": "Ahora mismo, nada",
@@ -867,7 +863,6 @@
       "teaserPlaceholder": "Apartad el fin de semana del 14",
       "stillHidden": "Todavía tapado",
       "previewTitle": "Algo",
-      "previewTeaser": "Ya lo sabrás.",
       "previewOpens": "Se destapa {{when}}",
       "previewNoDate": "Pon una hora y se destapará solo",
       "previewHiddenFields": "El sitio, la descripción, la portada y cómo se vuelve: escondidos hasta entonces.",
@@ -893,9 +888,10 @@
       "deleteAsk": "¿Seguro? Desaparece para siempre, con quien se haya apuntado. No se puede deshacer.",
       "deleteConfirm": "Bórralo",
       "deleteHasPoints": "Este ya tiene puntos dados y no se puede borrar: los puntos se quedarían sin saber de dónde vienen. Despublícalo y desaparece del Inicio de todos.",
+      "previewBeforeReveal": "Antes de revelar",
+      "previewAfterReveal": "Tras revelar",
+      "previewDetail": "Ficha",
       "preview": "Vista previa",
-      "previewLive": "Esto es lo que verá la comi",
-      "previewCovered": "Esto es lo que verá la comi hasta que se destape",
       "previewBack": "Vuelve a editar",
       "confirm": "Quién entra",
       "confirmHint": "Márcalo y apuntarse será pedir plaza: nadie tendrá ninguna hasta que la junta lo confirme, una por una. Se marca solo en las casas rurales.",
@@ -1366,7 +1362,7 @@
       "rowSub": "Quién se está descolgando y qué hacemos",
       "lead": "Datos desde septiembre. Se actualiza solo; no hay que exportar nada.",
       "drifting": {
-        "title": "Se están descolgando",
+        "title": "Seguimiento",
         "lead": "Venían a menudo y hace dos actividades seguidas que no vienen.",
         "none": "Nadie descolgado ahora mismo. Mejor.",
         "was": "Vino a {{n}} de las {{total}} que le contaban",
@@ -1378,7 +1374,8 @@
       },
       "attendance": {
         "title": "Asistencia a lo largo del curso",
-        "avg": "{{n}} de media por actividad."
+        "avg": "{{n}} de media por actividad.",
+        "detail": "Detalle de los eventos"
       },
       "types": {
         "title": "Qué tipo funciona",
@@ -2057,7 +2054,9 @@
       "done": "De los cinco primeros en fichar",
       "about": "De los cinco primeros en fichar, y solo en actividades con diez personas o más. Llegar pronto cuando hay gente.",
       "won": "Has fichado entre los cinco primeros. Se queda en tu perfil."
-    }
+    },
+    "latest": "Última insignia",
+    "earned": "Insignia conseguida"
   },
   "profile": {
     "photo": {
@@ -2095,7 +2094,6 @@
     "stats": {
       "points": "puntos",
       "position": "de {{total}}",
-      "positionUnknown": "posición",
       "attended": "has ido"
     },
     "breakdown": {
@@ -2230,20 +2228,21 @@
   },
   "qr": {
     "codeLabel": "Tu código QR",
-    "offlineOk": "Brillo al máximo · va sin cobertura",
-    "howTo": "El de recambio: si no puedes fichar desde el móvil, enséñalo en la puerta y espera el «fichado». Abre esta pantalla una vez con conexión y el código queda guardado en el móvil.",
-    "unavailable": "Ahora mismo no podemos mostrar tu código. Pruébalo con conexión y quedará guardado para la próxima.",
+    "offlineOk": "Guardado en este móvil · funciona sin cobertura",
+    "howTo": "Sube el brillo y enseña el QR en la puerta. Espera a que te confirmen la entrada.",
+    "unavailable": "Ahora mismo no podemos mostrar tu código. Vuelve a intentarlo con conexión.",
     "fallback": "El de la puerta te puede buscar por el nombre.",
     "fromPocket": "Muestra mi QR",
-    "noneSaved": "Este móvil no tiene ningún QR guardado: hay que abrirlo una vez con conexión. En la puerta te pueden buscar por el nombre.",
+    "noneSaved": "Este móvil no tiene ningún QR guardado. Abre tu QR cuando tengas conexión.",
     "pocketBack": "Oculta el QR",
     "notYet": {
       "heading": "Mi QR",
-      "lead": "Es lo que enseñas en la puerta.",
+      "lead": "El QR aún no está disponible.",
       "title": "Todavía no tienes",
       "pending": "Cuando la junta te acepte, aquí tendrás tu QR.",
       "left": "Esta cuenta ya no está activa. Si crees que es un error, habla con la junta."
-    }
+    },
+    "offlineUnavailable": "El QR se muestra ahora, pero este móvil no ha podido guardar una copia."
   },
   "ranking": {
     "periodLabel": "Periodo",
@@ -2254,9 +2253,7 @@
       "t3": "3.er trim."
     },
     "you": "Vas {{position}} de {{total}}",
-    "youSub": "Aún estás a tiempo, eh",
     "schools": "Escuelas",
-    "schoolsLede": "Todo lo que haces suma para tu escuela, tanto si estás en el puesto 3 como en el 60.",
     "schoolFoot_one": "{{members}} miembros · {{count}} evento",
     "schoolFoot_other": "{{members}} miembros · {{count}} eventos",
     "yours": "la tuya",
@@ -2265,14 +2262,7 @@
     "individual": "Individual",
     "listed": "{{count}} en la lista",
     "mine": "Tú · {{name}}",
-    "movement": {
-      "up_one": "{{count}} puesto arriba esta semana",
-      "up_other": "{{count}} puestos arriba esta semana",
-      "down_one": "{{count}} puesto abajo esta semana",
-      "down_other": "{{count}} puestos abajo esta semana",
-      "same": "Igual que la semana pasada"
-    },
-    "cutOff": "Hasta aquí llega la lista. Si no te ves, es que tienes que salir más.",
+    "cutOff": "Se muestran las primeras posiciones.",
     "nothingYet": "Todavía no hay puntos de nadie. El primer evento los pondrá en marcha."
   },
   "rides": {
@@ -2390,10 +2380,6 @@
     "loading": "Un segundo…",
     "offline": "Sin conexión",
     "updating": "Actualizando…"
-  },
-  "time": {
-    "today": "Hoy",
-    "tomorrow": "Mañana"
   },
   "units": {
     "points_one": "{{count}} punto",

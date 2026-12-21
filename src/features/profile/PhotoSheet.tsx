@@ -49,7 +49,7 @@ export function PhotoSheet({
     <Sheet label={t('profile.photo.title')} onClose={onClose}>
       <div className="flex items-start justify-between gap-5">
         <div className="min-w-0 flex-1">
-          <p className="display text-d-xs leading-[1.05] tracking-[-0.04em] [text-wrap:balance]">
+          <p className="display text-d-xs leading-[1.05] [text-wrap:balance]">
             {t('profile.photo.title')}
           </p>
           <p className="mt-4 text-sm leading-[1.4] text-fg-muted [text-wrap:pretty]">

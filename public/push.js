@@ -43,6 +43,13 @@ const AVIS = {
   },
 }
 
+// Un paquet genèric ha de poder mostrar-se sense consultar la xarxa.
+const REVELACIO = {
+  ca: ['Ja es pot dir.', 'Toca per veure-ho.'],
+  es: ['Ya se puede contar.', 'Toca para verlo.'],
+  en: ['The news is out.', 'Tap to see it.'],
+}
+
 function llengua() {
   const lang = (self.navigator && self.navigator.language) || 'ca'
   const curt = lang.slice(0, 2).toLowerCase()
@@ -54,7 +61,7 @@ self.addEventListener('push', (event) => {
     (async () => {
       let data = {}
       try {
-        data = event.data ? event.data.json() : {}
+        data = event.data ? (event.data.json() ?? {}) : {}
       } catch {
         /* Un cos que no és JSON. S'ensenya l'avís genèric i prou. */
       }
@@ -65,7 +72,7 @@ self.addEventListener('push', (event) => {
         await self.registration.showNotification(titol, {
           body: cos,
           icon: '/pwa-192x192.png',
-          badge: '/pwa-192x192.png',
+          badge: '/push-badge.png',
           // Una etiqueta per a tots: si n'arriben dos seguits, el segon
           // substitueix el primer i tots dos porten al mateix perfil.
           tag: 'avis',
@@ -78,12 +85,13 @@ self.addEventListener('push', (event) => {
       const titol = typeof data.titol === 'string' && data.titol !== '' ? data.titol : null
       const url = typeof data.url === 'string' && data.url !== '' ? data.url : '/'
 
-      await self.registration.showNotification(titol ?? 'comi.', {
+      const [titolGeneric, accio] = REVELACIO[llengua()]
+      await self.registration.showNotification(titol ?? titolGeneric, {
         // El cos no repeteix el títol: a la safata del telèfon el títol ja hi
         // és en negreta, i dir-lo dues vegades gasta l'única línia que queda.
-        body: titol === null ? 'Ja es pot dir.' : 'Ja es pot dir. Toca per veure-ho.',
+        body: titol === null ? accio : `${titolGeneric} ${accio}`,
         icon: '/pwa-192x192.png',
-        badge: '/pwa-192x192.png',
+        badge: '/push-badge.png',
         // Un avís per esdeveniment: si n'arriben dos —un reintent, dues
         // pestanyes— el segon reemplaça el primer en comptes d'apilar-se.
         tag: typeof data.event_id === 'string' ? `reveal-${data.event_id}` : 'reveal',

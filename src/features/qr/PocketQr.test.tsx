@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { PocketQr } from './PocketQr'
+import { QrCard } from './QrCard'
 
 /**
  * El QR de la butxaca: la porta de la sessió l'ensenya sense haver entrat.
@@ -20,7 +21,7 @@ const TOKEN = 'fd6b16d0-1030-4b84-a8d9-3db4b9fa6205'
 
 beforeEach(() => {
   localStorage.clear()
-  toCanvas.mockClear()
+  toCanvas.mockReset().mockResolvedValue(undefined)
 })
 
 describe('PocketQr', () => {
@@ -30,8 +31,14 @@ describe('PocketQr', () => {
     render(<PocketQr />)
 
     expect(screen.getByRole('img', { name: 'qr.codeLabel' })).toBeInTheDocument()
+    expect(screen.getByText('qr.howTo')).toBeVisible()
     await waitFor(() => {
-      expect(toCanvas).toHaveBeenCalledWith(expect.anything(), TOKEN, expect.anything())
+      expect(toCanvas).toHaveBeenCalledWith(expect.anything(), TOKEN, {
+        margin: 4,
+        scale: 32,
+        errorCorrectionLevel: 'M',
+        color: { dark: '#000000', light: '#ffffff' },
+      })
     })
   })
 
@@ -40,6 +47,7 @@ describe('PocketQr', () => {
     render(<PocketQr />)
 
     expect(screen.getByRole('status')).toHaveTextContent('qr.noneSaved')
+    expect(screen.getByRole('status')).toHaveTextContent('qr.fallback')
     expect(screen.queryByRole('img')).toBeNull()
   })
 
@@ -50,4 +58,29 @@ describe('PocketQr', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent('qr.noneSaved')
   })
+})
+
+it('mostra la sortida manual si falla el dibuix i torna a dibuixar quan canvia el codi', async () => {
+  toCanvas.mockRejectedValueOnce(new Error('canvas'))
+  const { rerender } = render(
+    <QrCard token={TOKEN} name="">
+      qr.offlineOk
+    </QrCard>,
+  )
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('qr.unavailable')
+  expect(screen.getByText('qr.fallback')).toBeInTheDocument()
+  expect(screen.queryByText('qr.offlineOk')).toBeNull()
+  expect(screen.queryByRole('img')).toBeNull()
+
+  const next = '00000000-0000-4000-8000-000000000003'
+  rerender(
+    <QrCard token={next} name="">
+      qr.offlineOk
+    </QrCard>,
+  )
+  const canvas = screen.getByRole('img', { name: 'qr.codeLabel' })
+  expect(toCanvas).toHaveBeenLastCalledWith(canvas, next, expect.anything())
+  expect(screen.getByText('qr.offlineOk')).toBeInTheDocument()
+  expect(screen.queryByRole('alert')).toBeNull()
 })

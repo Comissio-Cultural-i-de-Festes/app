@@ -28,6 +28,9 @@
     "offlineBody": "This part of the app isn't on your phone yet, and it can't be downloaded without signal. Try again once you have signal."
   },
   "door": {
+    "eventLoading": "Identifying the event…",
+    "eventUnavailable": "The event could not be identified.",
+    "eventNotSaved": "There is no saved copy of this event.",
     "checkedIn": "{{count}} of {{total}} in",
     "queued_one": "{{count}} waiting to send",
     "queued_other": "{{count}} waiting to send",
@@ -285,11 +288,12 @@
     "pointsForComing": "points for coming",
     "transport": "Getting home",
     "ask": {
+      "yourAnswer": "Your response",
       "title": "Coming? Say so now, even if it's a maybe",
       "full": "No places left. You can join the waiting list",
       "queue": "Join list",
-      "yesWarning": "If you say yes, your face goes on the list above and everybody sees it.",
-      "yesPublic": "Your face is on the list above.",
+      "yesWarning": "If you say yes, your face goes on the attendee list and everybody sees it.",
+      "yesPublic": "Your face is on the attendee list.",
       "privateAnswer": "Maybes and can't-makes go to the board only.",
       "queuePrivate": "Being on the list doesn't show anywhere. Only the board sees it.",
       "queueWarning": "Joining the list doesn't show anywhere. If a place frees up, the board will tell you.",
@@ -404,11 +408,6 @@
       "afternoon": "Afternoon, {{name}}",
       "evening": "Evening, {{name}}"
     },
-    "when": {
-      "now": "Right now",
-      "thisWeekday": "This {{weekday}}",
-      "withTime": "{{when}} · {{time}}"
-    },
     "places": {
       "left_one": "{{count}} left",
       "left_other": "{{count}} left",
@@ -438,7 +437,6 @@
       "school": "{{school}} is {{position}}",
       "behind_one": "{{count}} point behind {{school}}",
       "behind_other": "{{count}} points behind {{school}}",
-      "nudge": "Nobody above you is slowing down.",
       "link": "See the ranking",
       "comeback": "Your best streak is {{best}}. The first one you come to starts another."
     },
@@ -449,9 +447,7 @@
       "points": "points, if you were there"
     },
     "upcoming": {
-      "title": "What else is coming",
-      "thatIsAll": "And after that, nothing yet. Relax, something will turn up.",
-      "none": "Nothing else on the calendar yet. Relax, something will turn up."
+      "title": "What else is coming"
     },
     "empty": {
       "title": "Nothing right now",
@@ -867,7 +863,6 @@
       "teaserPlaceholder": "Keep the weekend of the 14th free",
       "stillHidden": "Still covered",
       "previewTitle": "Something",
-      "previewTeaser": "You'll find out.",
       "previewOpens": "Opens {{when}}",
       "previewNoDate": "Set a time and it opens by itself",
       "previewHiddenFields": "The place, the description, the cover and getting home: hidden until then.",
@@ -893,9 +888,10 @@
       "deleteAsk": "Sure? It goes for good, along with everyone who signed up. This can't be undone.",
       "deleteConfirm": "Delete it",
       "deleteHasPoints": "This one has points on it and can't be deleted: the points would be left with nothing to say where they came from. Unpublish it and it disappears from everyone’s Home.",
+      "previewBeforeReveal": "Before reveal",
+      "previewAfterReveal": "After reveal",
+      "previewDetail": "Event details",
       "preview": "Preview",
-      "previewLive": "This is what the comi will see",
-      "previewCovered": "This is what the comi will see until it opens",
       "previewBack": "Back to editing",
       "confirm": "Who gets in",
       "confirmHint": "Tick this and signing up becomes asking: nobody has a place until the board confirms it, one by one. Ticked by default for a country house.",
@@ -1366,7 +1362,7 @@
       "rowSub": "Who is drifting away, and what to do about it",
       "lead": "Data since September. It updates itself; nothing to export.",
       "drifting": {
-        "title": "Drifting away",
+        "title": "Follow-up",
         "lead": "They came often and have missed the last two events in a row.",
         "none": "Nobody drifting right now. Good.",
         "was": "Came to {{n}} of the {{total}} that counted for them",
@@ -1378,7 +1374,8 @@
       },
       "attendance": {
         "title": "Attendance through the year",
-        "avg": "{{n}} on average per event."
+        "avg": "{{n}} on average per event.",
+        "detail": "Event details"
       },
       "types": {
         "title": "What kind works",
@@ -2057,7 +2054,9 @@
       "done": "Among the first five to check in",
       "about": "Among the first five to check in, and only at events with ten people or more. Turning up early when it matters.",
       "won": "You checked in among the first five. It stays on your profile."
-    }
+    },
+    "latest": "Latest badge",
+    "earned": "Badge earned"
   },
   "profile": {
     "photo": {
@@ -2095,7 +2094,6 @@
     "stats": {
       "points": "points",
       "position": "of {{total}}",
-      "positionUnknown": "position",
       "attended": "turned up"
     },
     "breakdown": {
@@ -2230,20 +2228,21 @@
   },
   "qr": {
     "codeLabel": "Your QR code",
-    "offlineOk": "Brightness up · works with no signal",
-    "howTo": "The fallback: if you can't check in from your phone, show this at the door and wait for the “checked in”. Open this screen once with a connection and the code stays saved on your phone.",
-    "unavailable": "We can't show your code right now. Try once with a connection and it'll be saved for next time.",
+    "offlineOk": "Saved on this phone · works offline",
+    "howTo": "Turn up the brightness and show your QR at the door. Wait for staff to confirm your check-in.",
+    "unavailable": "We can’t show your code right now. Try again when you’re connected.",
     "fallback": "Whoever is on the door can look you up by name.",
     "fromPocket": "Show my QR",
-    "noneSaved": "This phone has no QR saved: it has to be opened once with a connection. At the door they can look you up by name.",
+    "noneSaved": "This phone has no saved QR. Open your QR when you’re connected.",
     "pocketBack": "Hide the QR",
     "notYet": {
       "heading": "My QR",
-      "lead": "It's what you show at the door.",
+      "lead": "Your QR code is not available yet.",
       "title": "You haven't got one yet",
       "pending": "Once the board accepts you, your QR will be here.",
       "left": "This account is no longer active. If you think that's a mistake, talk to the board."
-    }
+    },
+    "offlineUnavailable": "Your QR is visible now, but this phone couldn’t save a copy."
   },
   "ranking": {
     "periodLabel": "Period",
@@ -2254,9 +2253,7 @@
       "t3": "3rd term"
     },
     "you": "You're {{position}} of {{total}}",
-    "youSub": "There's still time, you know",
     "schools": "Schools",
-    "schoolsLede": "Everything you do counts for your school, whether you are 3rd or 60th.",
     "schoolFoot_one": "{{members}} members · {{count}} event",
     "schoolFoot_other": "{{members}} members · {{count}} events",
     "yours": "yours",
@@ -2265,14 +2262,7 @@
     "individual": "Individual",
     "listed": "{{count}} on the list",
     "mine": "You · {{name}}",
-    "movement": {
-      "up_one": "{{count}} place up this week",
-      "up_other": "{{count}} places up this week",
-      "down_one": "{{count}} place down this week",
-      "down_other": "{{count}} places down this week",
-      "same": "Same as last week"
-    },
-    "cutOff": "That's as far as the list goes. If you can't see yourself, you need to get out more.",
+    "cutOff": "Showing the top positions.",
     "nothingYet": "Nobody has any points yet. The first event gets it started."
   },
   "rides": {
@@ -2390,10 +2380,6 @@
     "loading": "One sec…",
     "offline": "No connection",
     "updating": "Updating…"
-  },
-  "time": {
-    "today": "Today",
-    "tomorrow": "Tomorrow"
   },
   "units": {
     "points_one": "{{count}} point",

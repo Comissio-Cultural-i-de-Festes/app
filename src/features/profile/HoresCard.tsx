@@ -83,12 +83,7 @@ export function HoresCard() {
       ) : (
         <>
           <div className="flex items-center gap-7 border-b border-surface-4 pt-6 pb-7">
-            <p
-              className={
-                'display tabular flex-none tracking-[-0.05em] leading-[0.9] ' +
-                (total === 0 ? 'text-fg-faint' : '')
-              }
-            >
+            <p className={'display tabular flex-none ' + (total === 0 ? 'text-fg-faint' : '')}>
               <span className="text-d-lg">{xifra}</span>
               <span className="ml-3 text-d-sm">{unitat}</span>
             </p>
@@ -148,9 +143,9 @@ function Fila({ fila }: { readonly fila: HoresFila }) {
             {notes.map((nota, i) => (
               <span key={nota}>
                 {i === 0 ? '' : ' · '}
-                <span
-                  className={nota === 'reunio' ? '' : 'font-bold text-warning-deep'}
-                >{t(`hores.nota.${nota}`)}</span>
+                <span className={nota === 'reunio' ? '' : 'font-bold text-warning-deep'}>
+                  {t(`hores.nota.${nota}`)}
+                </span>
               </span>
             ))}
           </p>

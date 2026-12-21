@@ -28,6 +28,9 @@
     "offlineBody": "Aquesta part de l'app encara no és al mòbil, i sense xarxa no es pot baixar. Torna-ho a provar quan tinguis cobertura."
   },
   "door": {
+    "eventLoading": "Identificant l’esdeveniment…",
+    "eventUnavailable": "No s’ha pogut identificar l’esdeveniment.",
+    "eventNotSaved": "No hi ha cap còpia desada d’aquest esdeveniment.",
     "checkedIn": "{{count}} fitxats de {{total}}",
     "queued_one": "{{count}} a la cua",
     "queued_other": "{{count}} a la cua",
@@ -285,11 +288,12 @@
     "pointsForComing": "punts per venir",
     "transport": "Com es torna",
     "ask": {
+      "yourAnswer": "La teva resposta",
       "title": "Hi véns? Digues-ho ara, encara que sigui potser",
       "full": "No queden places. Pots posar-te a la llista d'espera",
       "queue": "A la llista",
-      "yesWarning": "Si dius que hi vas, la teva cara surt a la llista de dalt i tothom la veu.",
-      "yesPublic": "La teva cara surt a la llista de dalt.",
+      "yesWarning": "Si dius que hi vas, la teva cara surt a la llista d’assistents i tothom la veu.",
+      "yesPublic": "La teva cara surt a la llista d’assistents.",
       "privateAnswer": "Potser i no puc no surten a la llista: només ho veu la junta.",
       "queuePrivate": "Ser a la llista no surt enlloc. Només ho veu la junta.",
       "queueWarning": "Posar-te a la llista no surt enlloc. Si s'allibera una plaça, la junta t'avisa.",
@@ -404,11 +408,6 @@
       "afternoon": "Bona tarda, {{name}}",
       "evening": "Bona nit, {{name}}"
     },
-    "when": {
-      "now": "Ara mateix",
-      "thisWeekday": "Aquest {{weekday}}",
-      "withTime": "{{when}} · {{time}}"
-    },
     "places": {
       "left_one": "Queda {{count}}",
       "left_other": "Queden {{count}}",
@@ -438,7 +437,6 @@
       "school": "{{school}} va {{position}}",
       "behind_one": "a {{count}} punt {{school}}",
       "behind_other": "a {{count}} punts {{school}}",
-      "nudge": "Els de dalt no dormen.",
       "link": "Mira el rànquing",
       "comeback": "La teva millor ratxa és de {{best}}. La primera que vinguis, en comences una altra."
     },
@@ -449,9 +447,7 @@
       "points": "punts, si hi vas ser"
     },
     "upcoming": {
-      "title": "Què més ve",
-      "thatIsAll": "I després, ara mateix res. Sense pressa, ja caurà alguna cosa.",
-      "none": "Ara mateix no hi ha res més apuntat. Sense pressa, ja caurà alguna cosa."
+      "title": "Què més ve"
     },
     "empty": {
       "title": "Ara mateix, res",
@@ -867,7 +863,6 @@
       "teaserPlaceholder": "Aparteu el cap de setmana del 14",
       "stillHidden": "Encara tapat",
       "previewTitle": "Alguna cosa",
-      "previewTeaser": "Ja ho sabràs.",
       "previewOpens": "Es destapa {{when}}",
       "previewNoDate": "Posa-hi una hora i es destaparà sol",
       "previewHiddenFields": "El lloc, la descripció, la portada i com es torna: amagats fins llavors.",
@@ -893,9 +888,10 @@
       "deleteAsk": "Segur? Desapareix per sempre, amb qui s'hi hagi apuntat. No es pot desfer.",
       "deleteConfirm": "Esborra-ho",
       "deleteHasPoints": "Aquest ja té punts donats i no es pot esborrar: els punts es quedarien sense saber d’on venen. Despublica’l i desapareix de l’inici de tothom.",
+      "previewBeforeReveal": "Abans de revelar",
+      "previewAfterReveal": "Un cop revelat",
+      "previewDetail": "Fitxa",
       "preview": "Vista prèvia",
-      "previewLive": "Això és el que veurà la comi",
-      "previewCovered": "Això és el que veurà la comi fins que es destapi",
       "previewBack": "Torna a editar",
       "confirm": "Qui hi entra",
       "confirmHint": "Marca-ho i apuntar-s'hi serà demanar plaça: ningú en tindrà cap fins que la junta ho confirmi, una per una. Es marca sol a les cases rurals.",
@@ -1366,7 +1362,7 @@
       "rowSub": "Qui s’està despenjant i què hi fem",
       "lead": "Dades des del setembre. S’actualitza sol; no cal exportar res.",
       "drifting": {
-        "title": "S’estan despenjant",
+        "title": "Seguiment",
         "lead": "Venien sovint i fa dues activitats seguides que no vénen.",
         "none": "Ningú despenjat ara mateix. Millor.",
         "was": "Va venir a {{n}} de les {{total}} que li comptaven",
@@ -1378,7 +1374,8 @@
       },
       "attendance": {
         "title": "Assistència al llarg del curs",
-        "avg": "{{n}} de mitjana per activitat."
+        "avg": "{{n}} de mitjana per activitat.",
+        "detail": "Detall dels actes"
       },
       "types": {
         "title": "Quin tipus funciona",
@@ -2057,7 +2054,9 @@
       "done": "Dels cinc primers a fitxar",
       "about": "Dels cinc primers a fitxar, i només en activitats amb deu persones o més. Arribar aviat quan hi ha gent.",
       "won": "Has fitxat dels cinc primers. Es queda al teu perfil."
-    }
+    },
+    "latest": "Darrera insígnia",
+    "earned": "Insígnia guanyada"
   },
   "profile": {
     "photo": {
@@ -2095,7 +2094,6 @@
     "stats": {
       "points": "punts",
       "position": "de {{total}}",
-      "positionUnknown": "posició",
       "attended": "hi has anat"
     },
     "breakdown": {
@@ -2230,20 +2228,21 @@
   },
   "qr": {
     "codeLabel": "El teu codi QR",
-    "offlineOk": "Brillantor al màxim · va sense cobertura",
-    "howTo": "El de recanvi: si no pots fitxar des del mòbil, ensenya'l a la porta i espera el «fitxat». Obre aquesta pantalla un cop amb connexió i el codi queda desat al mòbil.",
-    "unavailable": "Ara mateix no podem mostrar el teu codi. Prova-ho amb connexió i quedarà desat per la propera.",
+    "offlineOk": "Desat en aquest mòbil · funciona sense cobertura",
+    "howTo": "Puja la brillantor i ensenya el QR a la porta. Espera que et confirmin que has fitxat.",
+    "unavailable": "Ara mateix no podem mostrar el teu codi. Torna-ho a provar amb connexió.",
     "fallback": "El de la porta et pot buscar pel nom.",
     "fromPocket": "Mostra el meu QR",
-    "noneSaved": "Aquest mòbil no té cap QR desat: s'ha d'obrir un cop amb connexió. A la porta et poden buscar pel nom.",
+    "noneSaved": "Aquest mòbil no té cap QR desat. Obre el teu QR quan tinguis connexió.",
     "pocketBack": "Amaga el QR",
     "notYet": {
       "heading": "El meu QR",
-      "lead": "És el que ensenyes a la porta.",
+      "lead": "El QR encara no està disponible.",
       "title": "Encara no en tens",
       "pending": "Quan la junta t'accepti, aquí tindràs el teu QR.",
       "left": "Aquest compte ja no és actiu. Si creus que és un error, parla amb la junta."
-    }
+    },
+    "offlineUnavailable": "El QR es mostra ara, però aquest mòbil no n’ha pogut desar una còpia."
   },
   "ranking": {
     "periodLabel": "Període",
@@ -2254,9 +2253,7 @@
       "t3": "3r trim."
     },
     "you": "Tu vas {{position}} de {{total}}",
-    "youSub": "Encara hi ets a temps, eh",
     "schools": "Escoles",
-    "schoolsLede": "Tot el que fas suma per la teva escola, tant si ets al lloc 3 com al 60.",
     "schoolFoot_one": "{{members}} membres · {{count}} esdeveniment",
     "schoolFoot_other": "{{members}} membres · {{count}} esdeveniments",
     "yours": "la teva",
@@ -2265,14 +2262,7 @@
     "individual": "Individual",
     "listed": "{{count}} a la llista",
     "mine": "Tu · {{name}}",
-    "movement": {
-      "up_one": "{{count}} lloc amunt aquesta setmana",
-      "up_other": "{{count}} llocs amunt aquesta setmana",
-      "down_one": "{{count}} lloc avall aquesta setmana",
-      "down_other": "{{count}} llocs avall aquesta setmana",
-      "same": "Igual que la setmana passada"
-    },
-    "cutOff": "Fins aquí arriba la llista. Si no et veus, és que has de sortir més.",
+    "cutOff": "Es mostren les primeres posicions.",
     "nothingYet": "Encara no hi ha punts de ningú. El primer esdeveniment els posarà en marxa."
   },
   "rides": {
@@ -2390,10 +2380,6 @@
     "loading": "Un segon…",
     "offline": "Sense connexió",
     "updating": "Actualitzant…"
-  },
-  "time": {
-    "today": "Avui",
-    "tomorrow": "Demà"
   },
   "units": {
     "points_one": "{{count}} punt",

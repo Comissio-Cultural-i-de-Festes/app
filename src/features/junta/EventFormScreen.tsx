@@ -1,3 +1,4 @@
+import { eventTitle } from '@/features/event/title'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -205,11 +206,7 @@ function EventForm() {
   const endsMissing = form.ends_at === ''
 
   const ready =
-    form.titulo.trim() !== '' &&
-    form.starts_at !== '' &&
-    !endsMissing &&
-    !endsBad &&
-    !revealBad
+    form.titulo.trim() !== '' && form.starts_at !== '' && !endsMissing && !endsBad && !revealBad
   const showTemplates = !editing && (templates.data?.length ?? 0) > 0
   // Without templates there is nothing above the fields, so they take both
   // rows rather than leaving a hole where the list would have been.
@@ -248,6 +245,18 @@ function EventForm() {
     )
   }
 
+  const previewButton = (
+    <button
+      type="button"
+      onClick={() => {
+        setPreviewing(true)
+      }}
+      className="min-h-[44px] flex-none px-2 text-md font-bold text-brand-label"
+    >
+      {t('junta.form.preview')}
+    </button>
+  )
+
   return (
     <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+24px)]">
       {previewing ? (
@@ -265,28 +274,19 @@ function EventForm() {
         to="/junta"
         className="lg:hidden"
         label={t('junta.form.leaveIt')}
-        aside={
-          <button
-            type="button"
-            onClick={() => {
-              setPreviewing(true)
-            }}
-            className="-mr-2 min-h-[44px] flex-none px-2 text-md font-bold text-brand-label"
-          >
-            {t('junta.form.preview')}
-          </button>
-        }
+        aside={previewButton}
         title={editing ? t('junta.form.editTitle') : t('junta.form.newTitle')}
       />
 
-      <div className="hidden items-center border-b border-surface-5 px-14 py-7 lg:flex">
-        <h1 className="display text-d-s leading-none tracking-[-0.045em] [text-wrap:balance]">
+      <div className="hidden items-center justify-between gap-6 border-b border-surface-5 px-14 py-7 lg:flex">
+        <h1 className="display min-w-0 text-d-s leading-none [overflow-wrap:anywhere] [text-wrap:balance]">
           {editing
             ? form.titulo === ''
               ? t('junta.form.editTitle')
               : form.titulo
             : t('junta.form.newTitle')}
         </h1>
+        {previewButton}
       </div>
 
       {editing && existing.data !== null && existing.data !== undefined ? (
@@ -305,15 +305,18 @@ function EventForm() {
                     onClick={() => {
                       setForm(templateFrom(e))
                     }}
-                    className="flex min-h-[56px] w-full items-center gap-4 border-[1.5px] border-surface-7 bg-surface-1 px-8 py-6 text-left"
+                    className="flex min-h-[64px] w-full flex-wrap items-center gap-x-4 gap-y-2 border-[1.5px] border-surface-7 bg-surface-1 px-8 py-6 text-left"
                   >
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-base font-bold">{e.titulo}</span>
-                      <span className="mt-[3px] block text-sm-lo text-[var(--ds-text-muted-lo)]">
+                    <span className="min-w-0 flex-[1_1_12rem] [overflow-wrap:anywhere]">
+                      <span className="block text-base font-bold">{eventTitle(e.titulo)}</span>
+                      <time
+                        dateTime={e.starts_at}
+                        className="mt-[3px] block text-sm-lo text-[var(--ds-text-muted-lo)]"
+                      >
                         {formatDateTime(new Date(e.starts_at), locale)}
-                      </span>
+                      </time>
                     </span>
-                    <span className="flex-none text-md font-bold text-brand-label">
+                    <span className="text-md font-bold text-brand-label">
                       {t('junta.form.copyIt')}
                     </span>
                   </button>
@@ -1007,7 +1010,7 @@ function PublishedStrip({
           {published ? '◉' : '◌'}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="display block text-d-xs leading-none tracking-[-0.04em]">
+          <span className="display block text-d-xs leading-none">
             {published ? t('junta.form.live') : t('junta.form.draft')}
           </span>
           <span className="mt-[5px] block text-sm font-semibold [text-wrap:pretty]">
@@ -1213,12 +1216,7 @@ function RevealBlock({
             <p className="eyebrow-sm text-[var(--ds-warning-deep)]">
               {t('junta.form.stillHidden')}
             </p>
-            <p className="display mt-4 text-d-sm leading-[0.9] tracking-[-0.05em] [text-wrap:balance]">
-              {form.titulo.trim() === '' ? t('junta.form.previewTitle') : form.titulo}
-            </p>
-            <p className="mt-4 text-md text-fg-secondary [text-wrap:pretty]">
-              {form.teaser.trim() === '' ? t('junta.form.previewTeaser') : form.teaser}
-            </p>
+            <p className="display mt-4 text-d-sm [text-wrap:balance]">{eventTitle(null)}</p>
             <p className="mt-6 text-sm font-bold text-fg-muted">
               {when === null
                 ? t('junta.form.previewNoDate')

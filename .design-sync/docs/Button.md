@@ -13,8 +13,7 @@ Two rules are built into it rather than left to discipline:
   English, so a label wraps to two lines and the button gets taller. Never
   constrain its height or truncate its label.
 
-`variant`: `primary` (brand red — note it uses `--ds-brand-cta`, not the
-identity red, which fails AA behind a label), `secondary` (raised surface with
+`variant`: `primary` (cream on official red), `secondary` (raised surface with
 a hairline inset), `ghost` (text only), `destructive` (amber — red is the
 association here, not danger).
 

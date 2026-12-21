@@ -12,9 +12,9 @@ import { brand } from '@/config/brand'
  * service worker's precache — only a runtime CacheFirst rule — so on a first
  * visit they are a network request. A canvas asked for a font it does not have
  * silently uses the fallback and the card comes out in the wrong face, which is
- * the one failure nobody notices until it is on somebody's story. So every
- * draw awaits `document.fonts.load` for the exact sizes it is about to use:
- * the API is per size, and loading "100px" does not load "208px".
+ * the one failure nobody notices until it is on somebody's story. Each
+ * draw awaits the same faces and weights used by the app before measuring
+ * text. The artwork is decoded first as well.
  *
  * THE COLOURS COME FROM THE TOKENS, resolved through the canvas itself. The
  * brand is configuration — the whole point of `config/brand` — so reading a
@@ -29,12 +29,9 @@ import { brand } from '@/config/brand'
 export const CARD_W = 1080
 export const CARD_H = 1920
 
-const DISPLAY = "'Archivo Black', Archivo, sans-serif"
-const BODY = "'Archivo Variable', Archivo, sans-serif"
-
-/** Sizes actually drawn, so `document.fonts.load` can be asked for each. */
-const DISPLAY_SIZES = [26, 62, 92, 96, 104, 132, 150, 172, 208, 330]
-const BODY_SIZES = [26, 30, 32, 34, 36, 38, 40, 44, 46, 52, 54, 60, 74]
+const DISPLAY = "'Barlow Condensed', sans-serif"
+const BODY = "'Inter Variable', sans-serif"
+const SIGNATURE_Y = CARD_H - 170
 
 interface Palette {
   readonly bg: string
@@ -218,7 +215,7 @@ export async function loadCardImage(url: string | null | undefined): Promise<Car
  * around, and the share sheet does not care about the extra megabyte.
  */
 export async function drawCard(card: Card): Promise<Blob> {
-  await loadFonts()
+  const [mark] = await Promise.all([loadLogo(), loadFonts()])
 
   const canvas = document.createElement('canvas')
   canvas.width = CARD_W
@@ -236,6 +233,8 @@ export async function drawCard(card: Card): Promise<Blob> {
   else if (card.kind === 'recap') drawRecap(ctx, p, card)
   else drawDiptych(ctx, p, card)
 
+  logo(ctx, p, mark, card.kind === 'diptych' ? CARD_H - 198 : SIGNATURE_Y)
+
   const blob = await new Promise<Blob | null>((resolve) => {
     canvas.toBlob(resolve, 'image/png')
   })
@@ -246,12 +245,27 @@ export async function drawCard(card: Card): Promise<Blob> {
 async function loadFonts(): Promise<void> {
   if (typeof document.fonts === 'undefined') return
   const wanted = [
-    ...DISPLAY_SIZES.map((s) => `400 ${String(s)}px ${DISPLAY}`),
-    ...BODY_SIZES.flatMap((s) => [`700 ${String(s)}px ${BODY}`, `800 ${String(s)}px ${BODY}`]),
+    `700 32px ${DISPLAY}`,
+    ...[600, 700, 800].map((weight) => `${String(weight)} 32px ${BODY}`),
   ]
   // Never rejects: a face that will not load is a card in the fallback, which
   // is worse than the right face and far better than no card at all.
   await Promise.all(wanted.map((f) => document.fonts.load(f).catch(() => undefined)))
+}
+
+async function loadLogo(): Promise<HTMLImageElement | null> {
+  if (brand.logo === null) return null
+  const image = new Image()
+  // The app imports a local vector. Anonymous mode also keeps export possible
+  // if a fork configures a resource that cannot be read back from the canvas.
+  image.crossOrigin = 'anonymous'
+  image.src = brand.logo.src
+  try {
+    await image.decode()
+    return image
+  } catch {
+    return null
+  }
 }
 
 // ── the pieces every card shares ────────────────────────────────────────────
@@ -294,60 +308,40 @@ function scrim(
   ctx.fillRect(0, y, CARD_W, h)
 }
 
-/**
- * The logo, redrawn.
- *
- * There is no image file anywhere in this repo — the mark is a `<span>` with a
- * background — so it is rebuilt here from the same ratios `ui/Logo` uses, off
- * the same configured short name. The full stop is a disc and not a glyph,
- * which is the one piece of the mark with meaning.
- */
-function logo(ctx: CanvasRenderingContext2D, p: Palette, x: number, y: number, size: number): void {
-  const radius = size * 0.225
-  ctx.fillStyle = p.brand
-  ctx.beginPath()
-  ctx.roundRect(x, y, size, size, radius)
-  ctx.fill()
-
-  const name = brand.shortName.trim()
-  const hasDot = name.endsWith('.')
-  const word = hasDot ? name.slice(0, -1) : name
-  const fontSize = size * 0.284
-  const dot = size * 0.081
-  const gap = size * 0.0275
-
-  ctx.font = `400 ${String(fontSize)}px ${DISPLAY}`
-  ctx.fillStyle = p.onBrand
-  const wordWidth = ctx.measureText(word).width
-  const total = wordWidth + (hasDot ? gap + dot : 0)
-  const left = x + (size - total) / 2
-  // Optically centred on the mark rather than on the text box: Archivo Black
-  // has deep descenders this word never uses.
-  const baseline = y + size / 2 + fontSize * 0.36
-
-  ctx.textAlign = 'left'
-  ctx.fillText(word, left, baseline)
-  if (hasDot) {
-    ctx.beginPath()
-    ctx.arc(left + wordWidth + gap + dot / 2, baseline - dot / 2, dot / 2, 0, Math.PI * 2)
-    ctx.fill()
+/** Match the UI's visible width; the SVG's own margins count toward clearance. */
+function logo(
+  ctx: CanvasRenderingContext2D,
+  p: Palette,
+  image: HTMLImageElement | null,
+  y: number,
+) {
+  const x = 80
+  const ink = 96
+  if (image !== null && brand.logo !== null) {
+    const scale = ink / brand.logo.ink
+    const w = brand.logo.width * scale
+    const h = brand.logo.height * scale
+    ctx.drawImage(image, x - (w - ink) / 2, y + (ink - h) / 2, w, h)
+    return
   }
+  ctx.textAlign = 'left'
+  ctx.fillStyle = p.fg
+  ctx.font = `700 36px ${DISPLAY}`
+  ctx.fillText(brand.shortName, x, y + 60, ink)
 }
 
 /** The mark plus the association's own name, bottom left on every card. */
-function signature(ctx: CanvasRenderingContext2D, p: Palette, y: number): void {
-  logo(ctx, p, 80, y, 96)
-
+function signature(ctx: CanvasRenderingContext2D, p: Palette): void {
   // Shrunk to fit rather than truncated: the association's own name is the one
   // string on the card that must not end in an ellipsis.
   const room = CARD_W - 202 - 80
   ctx.textAlign = 'left'
   ctx.fillStyle = p.fg
   ctx.font = `800 ${String(fitOne(ctx, brand.name, room, (s) => `800 ${String(s)}px ${BODY}`, 38, 22))}px ${BODY}`
-  ctx.fillText(brand.name, 202, y + 42)
+  ctx.fillText(brand.name, 202, SIGNATURE_Y + 42, room)
   ctx.fillStyle = p.secondary
   ctx.font = `600 ${String(fitOne(ctx, brand.tagline, room, (s) => `600 ${String(s)}px ${BODY}`, 32, 20))}px ${BODY}`
-  ctx.fillText(brand.tagline, 202, y + 88)
+  ctx.fillText(brand.tagline, 202, SIGNATURE_Y + 88, room)
 }
 
 /** The 120×12 brand rule the drawings open every card with. */
@@ -481,13 +475,7 @@ function wrapUp(
 }
 
 /** A filled pill with type in it, measured to its own text. */
-function chip(
-  ctx: CanvasRenderingContext2D,
-  p: Palette,
-  text: string,
-  x: number,
-  y: number,
-): void {
+function chip(ctx: CanvasRenderingContext2D, p: Palette, text: string, x: number, y: number): void {
   ctx.font = `800 40px ${BODY}`
   const w = ctx.measureText(text).width + 60
   ctx.fillStyle = p.brand
@@ -502,7 +490,8 @@ function drawCheckin(ctx: CanvasRenderingContext2D, p: Palette, card: CheckinCar
   cover(ctx, card.photo, 0, 0, CARD_W, CARD_H)
   if (card.photo !== null) {
     scrim(ctx, 0, CARD_H, [
-      [0, p.fade(p.bgDeep, 0.82)],
+      [0, p.fade(p.bgDeep, 0.84)],
+      [0.14, p.fade(p.bgDeep, 0.84)],
       [0.34, p.fade(p.bg, 0.12)],
       [0.74, p.fade(p.bg, 0.82)],
       [1, p.fade(p.bgDeep, 0.97)],
@@ -520,7 +509,7 @@ function drawCheckin(ctx: CanvasRenderingContext2D, p: Palette, card: CheckinCar
     ctx,
     card.headline.toUpperCase(),
     CARD_W - 160,
-    (size) => `400 ${String(size)}px ${DISPLAY}`,
+    (size) => `700 ${String(size)}px ${DISPLAY}`,
     208,
     96,
     3,
@@ -532,19 +521,20 @@ function drawCheckin(ctx: CanvasRenderingContext2D, p: Palette, card: CheckinCar
   // against it.
   ctx.fillStyle = p.secondary
   fitOne(ctx, card.what, CARD_W - 160, (size) => `700 ${String(size)}px ${BODY}`, 60, 34)
-  ctx.fillText(card.what, 80, CARD_H - 470 + 104)
+  ctx.fillText(card.what, 80, CARD_H - 470 + 104, CARD_W - 160)
 
   if (card.count !== null) chip(ctx, p, card.count, 80, CARD_H - 470 + 138)
 
-  signature(ctx, p, CARD_H - 306)
+  signature(ctx, p)
 }
 
 function drawRanking(ctx: CanvasRenderingContext2D, p: Palette, card: RankingCard): void {
   cover(ctx, card.photo, 0, 0, CARD_W, 640)
   if (card.photo !== null) {
     scrim(ctx, 0, 640, [
-      [0, p.fade(p.bg, 0.5)],
-      [0.4, p.fade(p.bg, 0.2)],
+      [0, p.fade(p.bgDeep, 0.84)],
+      [0.35, p.fade(p.bgDeep, 0.84)],
+      [0.65, p.fade(p.bg, 0.2)],
       [1, p.bg],
     ])
   }
@@ -561,7 +551,7 @@ function drawRanking(ctx: CanvasRenderingContext2D, p: Palette, card: RankingCar
   const top = card.photo === null ? 340 : 690
 
   ctx.fillStyle = p.brandNumber
-  ctx.font = `400 330px ${DISPLAY}`
+  ctx.font = `700 330px ${DISPLAY}`
   ctx.fillText(card.delta, 80, top + 250)
   const deltaWidth = ctx.measureText(card.delta).width
 
@@ -582,11 +572,10 @@ function drawRanking(ctx: CanvasRenderingContext2D, p: Palette, card: RankingCar
   // The move itself: struck-through, then an arrow, then where you are now.
   const row = top + 420
   ctx.fillStyle = p.dim
-  ctx.font = `400 96px ${DISPLAY}`
+  ctx.font = `700 96px ${DISPLAY}`
   ctx.fillText(card.from, 80, row)
   const fromWidth = ctx.measureText(card.from).width
-  // Through the middle of the numerals, which for Archivo Black is about a
-  // third of the size above the baseline. A fixed 30 put it through their tops.
+  // Through the middle of the numerals, about a third of the size above the baseline.
   ctx.fillRect(80, row - 96 * 0.33, fromWidth, 6)
 
   let x = 80 + fromWidth + 30
@@ -595,7 +584,7 @@ function drawRanking(ctx: CanvasRenderingContext2D, p: Palette, card: RankingCar
   x += ctx.measureText('→').width + 30
 
   ctx.fillStyle = p.fg
-  ctx.font = `400 150px ${DISPLAY}`
+  ctx.font = `700 150px ${DISPLAY}`
   ctx.fillText(card.to, x, row)
   x += ctx.measureText(card.to).width + 30
 
@@ -618,7 +607,7 @@ function drawRanking(ctx: CanvasRenderingContext2D, p: Palette, card: RankingCar
     panel(ctx, p, 82 + width, panelY, width, 200, card.extra, card.extraLabel, true)
   }
 
-  signature(ctx, p, CARD_H - 306)
+  signature(ctx, p)
 }
 
 function drawRecap(ctx: CanvasRenderingContext2D, p: Palette, card: RecapCard): void {
@@ -626,7 +615,8 @@ function drawRecap(ctx: CanvasRenderingContext2D, p: Palette, card: RecapCard): 
   if (card.photo !== null) {
     scrim(ctx, 0, CARD_H, [
       [0, p.fade(p.bgDeep, 0.86)],
-      [0.3, p.fade(p.bg, 0.2)],
+      [0.42, p.fade(p.bgDeep, 0.84)],
+      [0.52, p.fade(p.bg, 0.42)],
       [0.66, p.fade(p.bg, 0.88)],
       [1, p.bgDeep],
     ])
@@ -643,7 +633,7 @@ function drawRecap(ctx: CanvasRenderingContext2D, p: Palette, card: RecapCard): 
     ctx,
     card.headline.toUpperCase(),
     CARD_W - 160,
-    (size) => `400 ${String(size)}px ${DISPLAY}`,
+    (size) => `700 ${String(size)}px ${DISPLAY}`,
     172,
     80,
     3,
@@ -695,7 +685,7 @@ function drawRecap(ctx: CanvasRenderingContext2D, p: Palette, card: RecapCard): 
     }
   }
 
-  signature(ctx, p, CARD_H - 306)
+  signature(ctx, p)
 }
 
 function drawDiptych(ctx: CanvasRenderingContext2D, p: Palette, card: DiptychCard): void {
@@ -711,22 +701,21 @@ function drawDiptych(ctx: CanvasRenderingContext2D, p: Palette, card: DiptychCar
   ctx.fillStyle = p.bgDeep
   ctx.fillRect(0, footY, CARD_W, 300)
 
-  logo(ctx, p, 80, footY + 102, 96)
   // The badge on the right takes its own room, so the title has less than the
   // full width to live in.
   const room = CARD_W - 202 - 80 - (card.badge === null ? 0 : 280)
   ctx.textAlign = 'left'
   ctx.fillStyle = p.fg
   ctx.font = `800 ${String(fitOne(ctx, card.title, room, (s) => `800 ${String(s)}px ${BODY}`, 38, 22))}px ${BODY}`
-  ctx.fillText(card.title, 202, footY + 144)
+  ctx.fillText(card.title, 202, footY + 144, room)
   ctx.fillStyle = p.secondary
   ctx.font = `600 ${String(fitOne(ctx, card.subtitle, room, (s) => `600 ${String(s)}px ${BODY}`, 32, 20))}px ${BODY}`
-  ctx.fillText(card.subtitle, 202, footY + 190)
+  ctx.fillText(card.subtitle, 202, footY + 190, room)
 
   if (card.badge !== null) {
     ctx.textAlign = 'right'
     ctx.fillStyle = p.brandNumber
-    ctx.font = `400 62px ${DISPLAY}`
+    ctx.font = `700 62px ${DISPLAY}`
     ctx.fillText(card.badge, CARD_W - 80, footY + 172)
     ctx.textAlign = 'left'
   }
@@ -751,8 +740,9 @@ function drawHalf(
     ctx.fillRect(0, y, CARD_W, h)
   } else {
     scrim(ctx, y, h, [
-      [0, p.fade(p.bgDeep, 0.72)],
-      [0.4, p.fade(p.bg, 0.05)],
+      [0, p.fade(p.bgDeep, 0.84)],
+      [0.35, p.fade(p.bgDeep, 0.84)],
+      [0.6, p.fade(p.bg, 0.05)],
       [1, p.fade(p.bgDeep, 0.5)],
     ])
   }
@@ -763,7 +753,7 @@ function drawHalf(
   tracked(ctx, label, 60, y + labelTop, 0.2)
 
   ctx.fillStyle = p.fg
-  ctx.font = `400 132px ${DISPLAY}`
+  ctx.font = `700 132px ${DISPLAY}`
   ctx.fillText(time, 60, y + labelTop + 130)
 }
 
@@ -788,7 +778,7 @@ function panel(
   const size = h >= 240 ? 104 : 92
   ctx.textAlign = 'left'
   ctx.fillStyle = filled ? p.onBrand : p.fg
-  ctx.font = `400 ${String(size)}px ${DISPLAY}`
+  ctx.font = `700 ${String(size)}px ${DISPLAY}`
   ctx.fillText(value, x + 34, y + 40 + size * 0.78)
 
   ctx.fillStyle = filled ? p.onBrand : p.muted
@@ -813,4 +803,3 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): st
   if (line !== '') lines.push(line)
   return lines
 }
-

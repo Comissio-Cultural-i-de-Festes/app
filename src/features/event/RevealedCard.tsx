@@ -5,13 +5,15 @@ import { Link } from 'react-router'
 import { homeKeys, horizonIso } from '@/features/home/api'
 import { useAnswer } from '@/features/home/useHome'
 import { formatDateTime } from '@/i18n/format'
-import { toLocale } from '@/i18n/locales'
+import { INTL_LOCALE, toLocale } from '@/i18n/locales'
 import { DbError, unwrapAs } from '@/lib/db'
 import type { EventRow } from '@/lib/schema'
 import { supabase } from '@/lib/supabase'
+import { Button } from '@/ui/Button/Button'
 
 import { AnswerNote } from './AnswerNote'
-import { eventKeys } from './api'
+import { eventKeys, formatPrice } from './api'
+import { titleIsHidden } from './title'
 
 /**
  * «Ja es pot dir»: el que es va revelar mentre no miraves.
@@ -46,10 +48,6 @@ const COLUMNS =
   'puntos, published, cal_confirmacio, te_cotxes, descripcion, ubicacion, ends_at, cover_url, ' +
   'transport_info, abast, tancada_at, acta'
 
-const revealedKeys = {
-  mine: () => ['event', 'revealed'] as const,
-}
-
 /**
  * Els que s'han revelat i encara no has contestat.
  *
@@ -71,24 +69,40 @@ async function fetchRevealed(): Promise<EventRow[]> {
   )
 }
 
-export function RevealedCard() {
+export function RevealedCard({
+  heroId,
+  canAnswer,
+}: {
+  heroId: string | undefined
+  canAnswer: boolean
+}) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   const client = useQueryClient()
-  const answer = useAnswer()
 
-  const revealed = useQuery({ queryKey: revealedKeys.mine(), queryFn: fetchRevealed })
+  const revealed = useQuery({ queryKey: eventKeys.revealed(), queryFn: fetchRevealed })
+
+  const event = revealed.data?.[0]
+  const answer = useAnswer(event?.id)
 
   // Un esquelet no: això surt de tant en tant i gairebé mai. Una silueta que
   // apareix i desapareix a cada obertura de l'app seria un salt de mig segon a
   // dalt de la pantalla per a una targeta que normalment no hi és.
   if (revealed.isPending || revealed.isError) return null
 
-  const event = revealed.data?.[0]
-  if (event === undefined) return null
+  if (event === undefined || titleIsHidden(event.titulo)) return null
 
-  const places = event.plazas === null ? null : t('home.places.of', { total: event.plazas })
-  const sub = [formatDateTime(new Date(event.starts_at), locale), places]
+  if (event.id === heroId) {
+    return (
+      <p role="status" className={`eyebrow-sm pb-5 text-brand-label ${GUTTER}`}>
+        {t('event.revealed.now')}
+      </p>
+    )
+  }
+
+  const places = event.plazas === null ? null : t('home.places.total', { total: event.plazas })
+  const price = formatPrice(event.precio_cents, INTL_LOCALE[locale]) ?? t('event.facts.free')
+  const sub = [formatDateTime(new Date(event.starts_at), locale), event.ubicacion, price, places]
     .filter((part): part is string => part !== null)
     .join(' · ')
 
@@ -102,39 +116,39 @@ export function RevealedCard() {
 
         <div className="p-7">
           <Link to={`/esdeveniment/${event.id}`} className="block no-underline">
-            <p className="display text-d-sm leading-[0.92] tracking-[-0.05em] text-fg [text-wrap:balance]">
+            <p className="display text-d-sm text-fg [overflow-wrap:anywhere] [text-wrap:balance]">
               {event.titulo}
             </p>
-            <p className="mt-4 text-sm text-fg-muted">{sub}</p>
+            <p className="mt-4 text-sm text-fg-muted [overflow-wrap:anywhere]">{sub}</p>
           </Link>
 
-          <button
-            type="button"
-            disabled={answer.isPending}
-            onClick={() => {
-              // La invalidació va al `onSuccess` de la crida i no aquí al
-              // costat del `mutate`. Amb les dues coses juntes la targeta es
-              // quedava a la pantalla: `mutate` no espera, o sigui que el
-              // refetch sortia abans que la fila d'assistència existís, veia
-              // l'interès encara pendent, i després ja no hi havia res que el
-              // tornés a demanar. Es va veure a la pantalla i no al tipus.
-              answer.mutate(
-                { eventId: event.id, estado: 'si' },
-                {
-                  onSuccess: () => {
-                    void client.invalidateQueries({ queryKey: revealedKeys.mine() })
-                    void client.invalidateQueries({ queryKey: eventKeys.one(event.id) })
-                    void client.invalidateQueries({
-                      queryKey: homeKeys.upcoming(horizonIso()),
-                    })
+          {!canAnswer ? null : (
+            <Button
+              disabled={answer.isPending}
+              onClick={() => {
+                // La invalidació va al `onSuccess` de la crida i no aquí al
+                // costat del `mutate`. Amb les dues coses juntes la targeta es
+                // quedava a la pantalla: `mutate` no espera, o sigui que el
+                // refetch sortia abans que la fila d'assistència existís, veia
+                // l'interès encara pendent, i després ja no hi havia res que el
+                // tornés a demanar. Es va veure a la pantalla i no al tipus.
+                answer.mutate(
+                  { eventId: event.id, estado: 'si', optimistic: false },
+                  {
+                    onSuccess: () => {
+                      void client.invalidateQueries({ queryKey: eventKeys.one(event.id) })
+                      void client.invalidateQueries({
+                        queryKey: homeKeys.upcoming(horizonIso()),
+                      })
+                    },
                   },
-                },
-              )
-            }}
-            className="mt-7 flex min-h-[50px] w-full items-center justify-center rounded-cta border-0 bg-brand-cta px-7 font-body text-lg font-bold text-on-brand disabled:opacity-45 [text-wrap:balance]"
-          >
-            {answer.isPending ? t('state.updating') : t('home.cta.join')}
-          </button>
+                )
+              }}
+              className="mt-7"
+            >
+              {answer.isPending ? t('state.updating') : t('home.cta.join')}
+            </Button>
+          )}
 
           <AnswerNote answer={answer} className="mt-4" />
         </div>

@@ -8,7 +8,7 @@ write one, and never assume a white background.
 ## The shell every screen needs
 
 `base.css` (inside `styles.css`) already paints `body` with the canvas
-background, the Archivo body face and the primary text colour. What it cannot
+background, the Inter body face and the primary text colour. What it cannot
 do for you is the phone column, so wrap your screen:
 
 ```jsx
@@ -37,6 +37,11 @@ function Screen({ children }) {
 
 ## The styling idiom: Tailwind v4 over `--ds-*` tokens
 
+Use the shared motion tokens for press feedback, sheet entry and the accent on
+a newly earned badge. Tab changes, the pass and the door feedback are
+immediate. Animation must never delay focus or the result of an action.
+Reduced motion keeps the same content and feedback in its final position.
+
 Utilities are generated from `@theme inline`, so every one of them emits
 `var(--ds-…)` rather than a baked value. Use the utility, not the raw hex —
 and never invent a colour. These are the complete families:
@@ -57,9 +62,8 @@ and never invent a colour. These are the complete families:
 
 Two rules that are easy to get wrong:
 
-- **`bg-brand` is the identity red; `bg-brand-cta` is the one to put a label
-  on.** The identity red fails AA behind text. Buttons and CTAs use
-  `brand-cta` with `text-on-brand`.
+- Use `bg-brand-cta` with `text-on-brand` for cream labels on official red.
+  Keep `text-brand-label` for small links on dark surfaces.
 - **Amber, not red, means danger** (`text-warning`, `text-warning-deep`). Red
   is the association here, so a red "delete" reads as branding.
 
@@ -68,7 +72,7 @@ Two rules that are easy to get wrong:
 what you would write elsewhere.
 
 Four shared classes carry type treatments no utility does: `.display`
-(Archivo Black, uppercase, tight tracking — headlines), `.eyebrow` and
+(Barlow Condensed Bold, uppercase, tight tracking — headlines), `.eyebrow` and
 `.eyebrow-sm` (small uppercase label above a heading), `.tabular` (lining
 figures for counts and points).
 

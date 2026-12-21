@@ -110,7 +110,7 @@ export function GalleryScreen() {
 
       <div className={`pt-2 ${GUTTER}`}>
         <div className="flex items-baseline justify-between gap-5">
-          <h1 className="display text-d-s tracking-[-0.045em]">{t('gallery.title')}</h1>
+          <h1 className="display text-d-s">{t('gallery.title')}</h1>
           <span className="tabular text-sm-lo font-bold text-fg-muted-lo">
             {t('gallery.countShort', {
               n: photos.data?.length ?? 0,
@@ -240,7 +240,7 @@ function Progress({
   return (
     <section className="mt-7 border border-surface-5 bg-surface-1 px-9 py-8">
       <div className="flex items-baseline justify-between gap-5">
-        <h2 className="display text-d-sm tracking-[-0.045em]">{t('gallery.uploading')}</h2>
+        <h2 className="display text-d-sm">{t('gallery.uploading')}</h2>
         <span className="tabular text-sm-lo font-bold text-fg-muted-lo">
           {t('gallery.uploadCount', { n: done, total: queue.length })}
         </span>
@@ -294,9 +294,7 @@ function Empty({ wasThere }: { readonly wasThere: boolean }) {
       {/* d-s i no el graó més proper als 22 px que hi havia: la resta
           d'estats buits de l'app fan d-s, i ser l'excepció es notaria més que
           els tres píxels. */}
-      <p className="display text-d-s tracking-[-0.04em] [text-wrap:balance]">
-        {t('gallery.empty.title')}
-      </p>
+      <p className="display text-d-s [text-wrap:balance]">{t('gallery.empty.title')}</p>
       <p className="mt-4 text-sm text-fg-muted [text-wrap:pretty]">
         {wasThere ? t('gallery.empty.yours') : t('gallery.empty.theirs')}
       </p>

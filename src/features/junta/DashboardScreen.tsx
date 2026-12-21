@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next'
 
 import { type Bounds, periodBounds } from '@/features/ranking/api'
 import { defaultPeriod, usePeriods } from '@/features/ranking/useRanking'
-import { formatMonthShort, formatSigned } from '@/i18n/format'
-import { toLocale } from '@/i18n/locales'
+import { formatDayMonth, formatSigned } from '@/i18n/format'
+import { INTL_LOCALE, toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
 import type { Escola } from '@/lib/model'
 import { Avatar } from '@/ui/Avatar/Avatar'
@@ -65,9 +65,7 @@ export function DashboardScreen() {
       <div className={`pt-8 ${GUTTER}`}>
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h1 className="display text-d-s tracking-[-0.045em] lg:text-d-md">
-              {t('junta.dashboard.title')}
-            </h1>
+            <h1 className="display text-d-s lg:text-d-md">{t('junta.dashboard.title')}</h1>
             <p className="mt-4 text-md-lo text-fg-muted [text-wrap:pretty]">
               {t('junta.dashboard.lead')}
             </p>
@@ -111,6 +109,7 @@ function Cards({
 }) {
   const { t } = useTranslation()
   const maxAttendance = Math.max(1, ...data.assistencia.map((a) => a.quants))
+  const averageLabel = new Intl.NumberFormat(INTL_LOCALE[locale], { maximumFractionDigits: 1 })
   const maxType = Math.max(1, ...data.per_tipus.map((r) => r.mitjana))
 
   /*
@@ -148,11 +147,9 @@ function Cards({
       {/* El número que justifica la fase. Va sol i a dalt de tot. */}
       <section className={`mt-9 ${CARD}`}>
         <div className="flex items-center gap-8">
-          <p className="tabular display text-d-lg leading-[0.9] tracking-[-0.05em] text-warning">
-            {String(data.despenjats.length)}
-          </p>
+          <p className="tabular display text-d-lg text-warning">{String(data.despenjats.length)}</p>
           <div className="min-w-0 flex-1">
-            <h2 className="text-xl font-bold">{t('junta.dashboard.drifting.title')}</h2>
+            <h2 className="display text-d-xs">{t('junta.dashboard.drifting.title')}</h2>
             <p className="mt-[3px] text-sm text-fg-muted [text-wrap:pretty]">
               {t('junta.dashboard.drifting.lead')}
             </p>
@@ -182,25 +179,56 @@ function Cards({
           {/* `title` nomes parla amb el ratoli: al mobil —on aquest tauler
               tambe es mira— i a un lector de pantalla, les barres eren
               decoracio muda. Una llista amb nom per barra es recorrible. */}
-          <ul className="mt-8 flex h-[120px] items-end gap-3">
-            {data.assistencia.map((a) => (
-              <li
-                key={a.id}
-                title={`${a.titulo}: ${String(a.quants)}`}
-                aria-label={`${a.titulo}: ${String(a.quants)}`}
-                className="flex-1 bg-surface-7"
-                style={{ height: `${String(Math.round((a.quants / maxAttendance) * 100))}%` }}
-              />
-            ))}
-          </ul>
-          <div className="mt-3 flex justify-between text-2xs font-bold tracking-[0.08em] text-fg-dim uppercase">
-            {months(data.assistencia, locale).map((m, i) => (
-              <span key={`${m}${String(i)}`}>{m}</span>
-            ))}
-          </div>
-          <p className="tabular mt-7 text-sm text-fg-secondary [text-wrap:pretty]">
-            {t('junta.dashboard.attendance.avg', { n: average(data.assistencia) })}
+          <p className="tabular mt-3 text-sm font-bold text-fg-secondary [text-wrap:pretty]">
+            {t('junta.dashboard.attendance.avg', {
+              n: averageLabel.format(average(data.assistencia)),
+            })}
           </p>
+          {data.assistencia.length === 0 ? null : (
+            <>
+              {/* Els recomptes van fora de la barra perquè un zero o una
+                  barra d'un píxel tenen el mateix dret a una xifra llegible. */}
+              <div className="mt-6 overflow-x-auto">
+                <ol aria-hidden="true" className="flex gap-3 pb-3">
+                  {data.assistencia.map((a) => (
+                    <li key={a.id} className="min-w-[48px] flex-1 text-center">
+                      <div className="flex h-[106px] flex-col justify-end">
+                        <span className="tabular mb-1 text-sm font-bold">{a.quants}</span>
+                        <span
+                          className="bg-[var(--ds-chart-fill)]"
+                          style={{ height: `${String((a.quants / maxAttendance) * 80)}px` }}
+                        />
+                      </div>
+                      <time dateTime={a.starts_at} className="mt-2 block text-xs text-fg-muted">
+                        {formatDayMonth(new Date(a.starts_at), locale)}
+                      </time>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <details className="mt-3 border-t border-surface-5">
+                <summary className="cursor-pointer py-5 text-sm font-bold">
+                  {t('junta.dashboard.attendance.detail')}
+                </summary>
+                <ol>
+                  {data.assistencia.map((a) => (
+                    <li
+                      key={a.id}
+                      className="flex items-start justify-between gap-5 border-t border-surface-4 py-4"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold [overflow-wrap:anywhere]">{a.titulo}</p>
+                        <time dateTime={a.starts_at} className="text-xs text-fg-muted">
+                          {formatDayMonth(new Date(a.starts_at), locale)}
+                        </time>
+                      </div>
+                      <span className="tabular text-sm font-bold">{a.quants}</span>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            </>
+          )}
         </section>
 
         {/* Quin tipus funciona. «Sempre plena» hi és perquè sense ella la
@@ -214,12 +242,12 @@ function Cards({
                 <div className="flex justify-between text-md-lo font-bold">
                   <span>{t(`eventType.${r.tipo}`)}</span>
                   <span className="tabular">
-                    {t('junta.dashboard.types.avg', { n: r.mitjana })}
+                    {t('junta.dashboard.types.avg', { n: averageLabel.format(r.mitjana) })}
                   </span>
                 </div>
-                <div className="mt-[5px] h-[8px] bg-surface-3">
+                <div aria-hidden="true" className="mt-[5px] h-[8px] bg-surface-3">
                   <div
-                    className="h-[8px] bg-surface-8"
+                    className="h-[8px] bg-[var(--ds-chart-fill)]"
                     style={{ width: `${String(Math.round((r.mitjana / maxType) * 100))}%` }}
                   />
                 </div>
@@ -256,9 +284,7 @@ function Cards({
                     {t('junta.dashboard.schools.active', { n: s.actius, total: s.socis })}
                   </span>
                 </span>
-                <span className="tabular display flex-none text-d-xs tracking-[-0.035em]">
-                  {String(s.punts)}
-                </span>
+                <span className="tabular display flex-none text-d-xs">{String(s.punts)}</span>
               </li>
             ))}
           </ul>
@@ -273,14 +299,19 @@ function Cards({
           <h2 className="eyebrow text-fg-muted">{t('junta.dashboard.points.title')}</h2>
           <div className="mt-8 grid gap-6">
             {sources.map((r) => (
-              <div key={r.motivo} className="grid grid-cols-[110px_1fr_60px] items-center gap-6">
-                <span className="text-md-lo font-bold">{t(`motive.${r.motivo}`)}</span>
-                <div className="h-[10px] bg-surface-3">
-                  <div className="h-[10px] bg-surface-9" style={{ width: `${String(r.pct)}%` }} />
+              <div key={r.motivo}>
+                <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-6 text-sm font-bold">
+                  <span>{t(`motive.${r.motivo}`)}</span>
+                  <span className="tabular text-fg-secondary">
+                    {r.punts} {t('share.points')} · {r.pct}%
+                  </span>
                 </div>
-                <span className="tabular text-right text-sm font-bold text-fg-secondary">
-                  {r.pct}%
-                </span>
+                <div aria-hidden="true" className="h-[8px] bg-surface-3">
+                  <div
+                    className="h-[8px] bg-[var(--ds-chart-fill)]"
+                    style={{ width: `${String(r.pct)}%` }}
+                  />
+                </div>
               </div>
             ))}
           </div>
@@ -345,31 +376,33 @@ function Person({
   const { t } = useTranslation()
   const href = whatsappHref(who.telefon)
 
+  const schoolYear = [
+    who.escola === null ? null : t(`escolaShort.${who.escola as Escola}`),
+    who.curs === null ? null : t(`onboarding.year.${String(who.curs)}`),
+  ]
+    .filter((value) => value !== null)
+    .join(' · ')
+
   return (
-    <li className="flex flex-col gap-4 border-t border-surface-4 py-6 lg:flex-row lg:items-center lg:gap-7">
-      <Avatar src={null} size={34} />
-      <span className="lg:w-[200px] lg:flex-none">
-        <span className="block text-base font-bold">{who.nom}</span>
-        <span className="mt-[2px] block text-xs text-fg-dim">
-          {[
-            who.escola === null ? null : t(`escolaShort.${who.escola as Escola}`),
-            who.curs === null ? null : t(`onboarding.year.${String(who.curs)}`),
-          ]
-            .filter((x): x is string => x !== null)
-            .join(' · ')}
-        </span>
-      </span>
-      <span className="min-w-0 flex-1 text-sm text-fg-secondary [text-wrap:pretty]">
-        {t('junta.dashboard.drifting.was', { n: who.hi_va_anar, total: who.comptaven })}
-      </span>
-      <span className="text-sm text-fg-muted-lo lg:w-[220px] lg:flex-none [text-wrap:pretty]">
-        {who.ultima === null || who.ultima_at === null
-          ? t('junta.dashboard.drifting.never')
-          : t('junta.dashboard.drifting.last', {
-              event: who.ultima,
-              when: formatMonthShort(new Date(who.ultima_at), locale),
-            })}
-      </span>
+    <li className="flex flex-wrap items-start gap-x-7 gap-y-4 border-t border-surface-4 py-6 lg:items-center">
+      <div className="flex min-w-0 flex-[1_1_240px] items-start gap-5">
+        <Avatar src={null} size={34} />
+        <div className="min-w-0">
+          <p className="text-base font-bold [overflow-wrap:anywhere]">{who.nom}</p>
+          {schoolYear === '' ? null : <p className="mt-1 text-xs text-fg-muted">{schoolYear}</p>}
+          <p className="mt-2 text-sm text-fg-secondary [text-wrap:pretty]">
+            {t('junta.dashboard.drifting.was', { n: who.hi_va_anar, total: who.comptaven })}
+          </p>
+          <p className="mt-1 text-sm text-fg-muted [text-wrap:pretty]">
+            {who.ultima === null || who.ultima_at === null
+              ? t('junta.dashboard.drifting.never')
+              : t('junta.dashboard.drifting.last', {
+                  event: who.ultima,
+                  when: formatDayMonth(new Date(who.ultima_at), locale),
+                })}
+          </p>
+        </div>
+      </div>
       {href === null ? (
         <span className="text-sm text-fg-muted-lo lg:flex-none">
           {t('junta.dashboard.drifting.noPhone')}
@@ -379,6 +412,7 @@ function Person({
           href={href}
           target="_blank"
           rel="noreferrer"
+          aria-label={`${t('junta.dashboard.drifting.write')} · ${who.nom}`}
           className="flex min-h-[40px] items-center justify-center border-[1.5px] border-surface-7 px-8 text-sm font-bold text-fg-secondary no-underline lg:flex-none"
         >
           {t('junta.dashboard.drifting.write')}
@@ -428,23 +462,6 @@ function periodLabel(
   return t(`ranking.period.${period.codi}`, { defaultValue: period.etiqueta ?? period.codi })
 }
 
-/** Un rètol de mes per cada canvi de mes, i no un per barra. */
-function months(
-  points: readonly { readonly starts_at: string }[],
-  locale: ReturnType<typeof toLocale>,
-): string[] {
-  const seen = new Set<string>()
-  const out: string[] = []
-  for (const p of points) {
-    const label = formatMonthShort(new Date(p.starts_at), locale)
-    if (!seen.has(label)) {
-      seen.add(label)
-      out.push(label)
-    }
-  }
-  return out
-}
-
 function average(points: readonly { readonly quants: number }[]): number {
   if (points.length === 0) return 0
   return Math.round(points.reduce((n, p) => n + p.quants, 0) / points.length)
@@ -483,10 +500,12 @@ function CardsSkeleton() {
           <SkeletonBar w="w-[38%]" h="h-[10px]" />
           <div className="mt-8 grid gap-6">
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="grid grid-cols-[110px_1fr_60px] items-center gap-6">
-                <SkeletonBar w="w-full" h="h-[12px]" />
-                <SkeletonBar w="w-full" h="h-[12px]" />
-                <SkeletonBar w="w-full" h="h-[12px]" />
+              <div key={i} className="grid gap-3">
+                <div className="flex justify-between gap-6">
+                  <SkeletonBar w="w-[30%]" h="h-[12px]" />
+                  <SkeletonBar w="w-[22%]" h="h-[12px]" />
+                </div>
+                <SkeletonBar w="w-full" h="h-[8px]" />
               </div>
             ))}
           </div>

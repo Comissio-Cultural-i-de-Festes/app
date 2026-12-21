@@ -22,7 +22,7 @@ import { useForgetReturn } from '@/features/entry/useForgetReturn'
 import { readInviteCode } from '@/features/entry/useInvite'
 import { useRedeemFromLink } from '@/features/entry/useRedeemFromLink'
 import { InstallScreen } from '@/features/install/InstallScreen'
-import { LogoMark } from '@/ui/Logo/Logo'
+import { Wordmark } from '@/ui/Logo/Logo'
 import {
   SNOOZE_DONE_MS,
   SNOOZE_LATER_MS,
@@ -313,7 +313,7 @@ export default function App() {
     <Suspense
       fallback={
         <main aria-busy="true" className="flex min-h-dvh items-center justify-center bg-app">
-          <LogoMark size={44} className="animate-pulse" />
+          <Wordmark size={56} className="animate-pulse" />
         </main>
       }
     >

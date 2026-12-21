@@ -177,8 +177,9 @@ export default defineConfig(({ mode, command }) => {
           // les baixa ell, amb la xarxa amb què acaba d'obrir la pàgina; un cop
           // instal·lada, la icona i la pantalla d'arrencada són del sistema.
           // Cap pàgina ni cap avís no les demana. La de 192 sí que es queda:
-          // és la de les notificacions (`public/push.js`). I l'iPhone fa servir
-          // `apple-touch-icon.png`, que també es queda.
+          // és la de les notificacions (`public/push.js`), juntament amb la
+          // insígnia monocroma. I l'iPhone fa servir `apple-touch-icon.png`,
+          // que també es queda.
           globIgnores: ['og-image.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
           // Les pantalles d'escriptori de la junta i els seus textos, el mapa,
           // el castellà i l'anglès, fora: el perquè i com es decideix són a

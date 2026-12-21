@@ -162,11 +162,11 @@ export function OnboardingScreen() {
   return (
     <main className="min-h-dvh bg-app pt-[var(--ds-safe-top-min)] pb-[calc(var(--ds-safe-bottom)+16px)]">
       <header className={`flex items-center justify-between gap-3 pt-4 pb-2 ${GUTTER}`}>
-        <Wordmark size={20} />
+        <Wordmark size={48} fallbackSize={20} />
       </header>
 
       <div className={`pt-2 ${GUTTER}`}>
-        <h1 className="font-display text-d-lg leading-[0.87] tracking-[-0.05em] uppercase">
+        <h1 className="font-display text-d-lg leading-none uppercase">
           {t(pending ? 'onboarding.titlePending' : 'onboarding.title')}
         </h1>
         <p className="mt-4 text-lg text-fg-secondary [text-wrap:pretty]">
@@ -220,7 +220,7 @@ export function OnboardingScreen() {
                 }
               >
                 <span className="min-w-0 flex-1">
-                  <span className="display block text-[19px] leading-[1.02] tracking-[-0.04em] [text-wrap:balance]">
+                  <span className="display block text-[19px] leading-[1.02] [text-wrap:balance]">
                     {t(`escola.${code}`)}
                   </span>
                   {/* Els números són els de les escoles, i un pendent no els pot llegir:

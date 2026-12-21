@@ -88,6 +88,9 @@
    * between the junta area being usable without a mouse and not. Text fields
    * opt out with `outline-none` and mark focus with a brand-coloured border
    * instead, because :focus-visible always matches on a field, tapped or not. */
+  html:has(.with-tabbar) {
+    scroll-padding-bottom: calc(var(--tabbar-height, var(--ds-tabbar-offset)) + 6px);
+  }
   :focus-visible {
     outline: 2px solid var(--ds-brand-strong);
     outline-offset: 2px;
@@ -165,9 +168,13 @@
     color: var(--ds-text-dim);
   }
 
+  .font-display {
+    font-weight: var(--ds-fw-bold);
+  }
+
   .display {
     font-family: var(--ds-font-display);
-    font-weight: var(--ds-fw-regular); /* Archivo Black is a single weight */
+    font-weight: var(--ds-fw-bold);
     text-transform: uppercase;
     letter-spacing: var(--ds-display-tracking);
     line-height: var(--ds-display-leading);
@@ -193,7 +200,7 @@
 
   /* Screens that sit under the tab bar reserve room for it. */
   .with-tabbar {
-    padding-bottom: var(--ds-tabbar-offset);
+    padding-bottom: var(--tabbar-height, var(--ds-tabbar-offset));
   }
 
   /* I les que van sota la banda de pendent, igual, però per dalt.

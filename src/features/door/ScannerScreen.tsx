@@ -5,9 +5,8 @@ import { Link, useParams } from 'react-router'
 
 import { brand } from '@/config/brand'
 import { SCAN_PRESENTATION, toneVar } from '@/design/states'
-import { fetchEvent } from '@/features/event/api'
-import { eventKeys } from '@/features/event/api'
 import { useBack } from '@/lib/useBack'
+import { ButtonLink } from '@/ui/Button/Button'
 
 import {
   type DoorOutcome,
@@ -18,6 +17,7 @@ import {
   scan,
   settleOutcome,
 } from './api'
+import { DoorEvent, type DoorIdentity, DoorSession } from './DoorEvent'
 import { ScanGlyph } from './icons'
 import { HeldScans } from './HeldScans'
 import { displacedWorthSaying, statusWords, verdictText } from './verdict'
@@ -41,16 +41,18 @@ import { type Undo, useUndo, undoNoteKey } from './useUndo'
 const COOLDOWN_MS = 2200
 
 export function ScannerScreen() {
+  const { eventId: id = '' } = useParams()
+  return (
+    <DoorSession id={id} backTo={'/junta'}>
+      {(identity) => <ScannerDoor key={id} id={id} identity={identity} />}
+    </DoorSession>
+  )
+}
+
+function ScannerDoor({ id, identity }: { readonly id: string; readonly identity: DoorIdentity }) {
   const { t } = useTranslation()
-  const { eventId } = useParams()
-  const id = eventId ?? ''
   const { onClick: onBack } = useBack('/junta')
 
-  const event = useQuery({
-    queryKey: eventKeys.one(id),
-    queryFn: () => fetchEvent(id),
-    enabled: id !== '',
-  })
   const roster = useQuery({
     queryKey: doorKeys.roster(id),
     queryFn: () => fetchRoster(id),
@@ -163,7 +165,7 @@ export function ScannerScreen() {
       <div aria-hidden="true" className="door-scrim absolute inset-0" />
 
       <header className="relative z-10 pt-[max(calc(var(--ds-safe-top)+8px),12px)]">
-        <div className="flex items-center justify-between gap-6 px-8">
+        <div className="flex items-center gap-6 bg-[var(--ds-scrim-bar)] px-8 py-4">
           <Link
             to="/junta"
             onClick={onBack}
@@ -172,14 +174,10 @@ export function ScannerScreen() {
           >
             <span aria-hidden="true">✕</span>
           </Link>
-          <div className="min-w-0 text-center">
-            <p className="eyebrow text-brand-accent">{t('junta.title')}</p>
-            <p className="truncate text-md font-bold">{event.data?.titulo ?? '…'}</p>
-          </div>
-          <span className="w-[44px] flex-none" />
+          <DoorEvent identity={identity} />
         </div>
 
-        <div className="mx-8 mt-6 flex items-center justify-between gap-6 rounded-[10px] bg-[var(--ds-scrim-chip)] px-7 py-5">
+        <div className="mx-8 mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-[10px] bg-[var(--ds-scrim-chip)] px-7 py-5">
           <p className="text-md font-bold">
             {t('door.checkedIn', { count: checkedIn, total: expected })}
           </p>
@@ -197,7 +195,7 @@ export function ScannerScreen() {
         <HeldScans
           rows={queue.held.filter((row) => row.eventId === id)}
           names={names}
-          priceCents={event.data?.precio_cents ?? null}
+          priceCents={identity.priceCents}
           onChange={refreshQueue}
           className="mx-8 mt-4 bg-[var(--ds-scrim-chip)] px-7 pt-5 pb-2"
         />
@@ -206,8 +204,10 @@ export function ScannerScreen() {
       <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-[var(--ds-gutter)]">
         {camera.error === null ? (
           <>
-            <Reticle />
-            <p className="mt-8 text-center text-sm text-fg-secondary [text-wrap:pretty]">
+            <Reticle compact={outcome !== null} />
+            <p
+              className={`mt-8 text-center text-sm text-fg-secondary [text-wrap:pretty] ${outcome === null ? '' : '[@media(max-height:650px)]:sr-only'}`}
+            >
               {t('door.aim')}
             </p>
           </>
@@ -234,22 +234,19 @@ export function ScannerScreen() {
       </div>
 
       {displaced === null ? null : (
-        <DisplacedLine outcome={displaced} priceCents={event.data?.precio_cents ?? null} />
+        <DisplacedLine outcome={displaced} priceCents={identity.priceCents} />
       )}
 
       {outcome === null ? null : (
         // El preu, i null mentre no hagi arribat: la targeta no ha de dir que
         // ningú deu res fins que sap que hi ha alguna cosa a deure.
-        <Verdict outcome={outcome} undo={undoLast} priceCents={event.data?.precio_cents ?? null} />
+        <Verdict outcome={outcome} undo={undoLast} priceCents={identity.priceCents} />
       )}
 
       <footer className="relative z-10 border-t border-surface-5 bg-[var(--ds-scrim-bar)] px-8 pt-7 pb-[calc(var(--ds-safe-bottom)+16px)] backdrop-blur-[14px]">
-        <Link
-          to={`/junta/alta/${id}`}
-          className="flex min-h-[58px] w-full items-center justify-center bg-brand-cta px-9 py-8 text-xl font-bold text-on-brand no-underline [text-wrap:balance]"
-        >
+        <ButtonLink to={`/junta/alta/${id}`} size="lg" className="no-underline">
           {t('door.manual')}
-        </Link>
+        </ButtonLink>
         {typeof navigator.vibrate === 'function' ? (
           <p className="mt-5 text-right text-sm-lo font-bold text-fg-secondary">
             {t('door.buzzes')}
@@ -261,10 +258,14 @@ export function ScannerScreen() {
 }
 
 /** The four corners from the prototype. No box, so nothing hides the picture. */
-function Reticle() {
-  const corner = 'absolute size-[46px] border-fg'
+function Reticle({ compact }: { readonly compact: boolean }) {
+  // Keep guiding the next scan without pushing the current verdict off a short screen.
+  const corner = `absolute size-[46px] border-fg ${compact ? '[@media(max-height:650px)]:size-[22px]' : ''}`
   return (
-    <div aria-hidden="true" className="relative size-[250px]">
+    <div
+      aria-hidden="true"
+      className={`relative aspect-square w-full max-w-[min(250px,40dvh)] ${compact ? '[@media(max-height:650px)]:max-w-[96px]' : ''}`}
+    >
       <span className={`${corner} top-0 left-0 rounded-tl-[8px] border-t-4 border-l-4`} />
       <span className={`${corner} top-0 right-0 rounded-tr-[8px] border-t-4 border-r-4`} />
       <span className={`${corner} bottom-0 left-0 rounded-bl-[8px] border-b-4 border-l-4`} />
@@ -310,7 +311,7 @@ function Verdict({
     >
       <ScanGlyph icon={shown.icon} />
       <div className="min-w-0 flex-1">
-        <p className="display text-d-sm leading-none tracking-[-0.04em] [text-wrap:balance]">
+        <p className="display text-d-sm leading-tight [overflow-wrap:anywhere] [text-wrap:balance]">
           {nombre}
         </p>
         <p className="mt-4 text-lg font-bold">{headline}</p>

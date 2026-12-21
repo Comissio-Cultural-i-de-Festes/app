@@ -88,7 +88,7 @@ export function HeldScans({
       <ul className="mt-2">
         {(all ? rows : rows.slice(0, SHOWN)).map((row) => (
           <li key={row.clientRequestId} className="flex items-center gap-4">
-            <p className="min-w-0 flex-1 text-sm text-fg [text-wrap:pretty]">
+            <p className="min-w-0 flex-1 text-sm text-fg [overflow-wrap:anywhere] [text-wrap:pretty]">
               <span className="font-bold">{who(row)}</span>
               {' · '}
               {t('door.heldAt', { hora: formatTime(new Date(row.at), locale) })}

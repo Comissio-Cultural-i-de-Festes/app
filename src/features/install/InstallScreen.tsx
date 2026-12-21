@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { brand } from '@/config/brand'
 import { Button } from '@/ui/Button/Button'
-import { LogoMark } from '@/ui/Logo/Logo'
+import { LogoMark, Wordmark } from '@/ui/Logo/Logo'
 
 import { IosInstallSteps } from './IosInstallSteps'
 import {
@@ -71,9 +71,7 @@ export function InstallScreen({ onDone, onLater }: InstallScreenProps) {
         }
       >
         <div className="my-auto">
-          <h1 className="font-display text-d-md leading-[0.88] tracking-[-0.05em] uppercase">
-            {t('install.title')}
-          </h1>
+          <h1 className="font-display text-d-md leading-none uppercase">{t('install.title')}</h1>
           <p className="mt-[14px] text-lg text-fg-secondary [text-wrap:pretty]">
             {t('install.android.lede')}
           </p>
@@ -135,8 +133,8 @@ export function InstallScreen({ onDone, onLater }: InstallScreenProps) {
         }
       >
         <div className="my-auto">
-          <LogoMark size={62} />
-          <h1 className="mt-10 font-display text-d-md leading-[0.88] tracking-[-0.05em] uppercase">
+          <Wordmark size={72} />
+          <h1 className="mt-10 font-display text-d-md leading-none uppercase">
             {t('install.opened.title')}
           </h1>
           <p className="mt-[14px] text-lg text-fg-secondary [text-wrap:pretty]">
@@ -173,9 +171,7 @@ export function InstallScreen({ onDone, onLater }: InstallScreenProps) {
           'px-[var(--ds-gutter)] pt-[max(calc(var(--ds-safe-top)+8px),12px)] pb-10'
         }
       >
-        <h1 className="font-display text-d-md leading-[0.88] tracking-[-0.05em] uppercase">
-          {t('install.title')}
-        </h1>
+        <h1 className="font-display text-d-md leading-none uppercase">{t('install.title')}</h1>
         <p className="mt-[14px] text-lg text-fg-secondary [text-wrap:pretty]">
           {t('install.lede')}
         </p>

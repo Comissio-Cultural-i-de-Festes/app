@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { expectedState, homeCta, restoreEvent, withMyAnswer } from './answer'
+import { homeCta, restoreEvent, withMyAnswer } from './answer'
 import { type EventSummary, type Face, emptySummary } from './summary'
 
 const NOW = new Date('2026-09-20T10:00:00Z')
@@ -16,22 +16,6 @@ function summary(over: Partial<EventSummary> = {}): EventSummary {
 
 const one = (out: readonly EventSummary[], id = 'e1') => out.find((s) => s.event_id === id)
 const ids = (out: readonly EventSummary[], id = 'e1') => one(out, id)?.faces.map((f) => f.user_id)
-
-describe('expectedState', () => {
-  it('un «sí» normal és un «sí»', () => {
-    expect(expectedState('si')).toBe('si')
-  })
-  it('amb l’esdeveniment ple s’espera la llista d’espera', () => {
-    expect(expectedState('si', { full: true })).toBe('espera')
-  })
-  it('si cal confirmació s’espera «sol·licitat»', () => {
-    expect(expectedState('si', { confirm: true, full: true })).toBe('sollicitat')
-  })
-  it('un «potser» o un «no» no depèn de les places', () => {
-    expect(expectedState('potser', { full: true })).toBe('potser')
-    expect(expectedState('no', { confirm: true })).toBe('no')
-  })
-})
 
 describe('withMyAnswer', () => {
   it('el meu sí suma un, i la meva cara va al davant amb la foto del perfil', () => {

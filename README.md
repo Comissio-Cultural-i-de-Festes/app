@@ -340,26 +340,38 @@ Workers & Pages → Create → Pages → Connect to Git → pick the repository.
 
 Environment variables, for **both** Production and Preview:
 
-| Variable                 | Value                                     |
-| ------------------------ | ----------------------------------------- |
-| `NODE_VERSION`           | `24`                                      |
-| `VITE_APP_NAME`          | the association's full name               |
-| `VITE_APP_SHORT_NAME`    | the short one, what shows under the icon  |
-| `VITE_APP_DESCRIPTION`   | one line                                  |
-| `VITE_APP_TAGLINE`       | shown under the wordmark on the door      |
-| `VITE_THEME_COLOR`       | `#100909`                                 |
-| `VITE_BACKGROUND_COLOR`  | `#100909`                                 |
-| `VITE_DEFAULT_LOCALE`    | `ca`                                      |
-| `VITE_TIME_ZONE`         | `Europe/Madrid`                           |
-| `VITE_SUPABASE_URL`      | `https://<ref>.supabase.co`               |
-| `VITE_SUPABASE_ANON_KEY` | the project's anon key — public by design |
-| `VITE_WHATSAPP_URL`      | the group invite link                     |
-| `VITE_SITE_URL`          | `https://<project>.pages.dev`, no slash   |
+| Variable                 | Value                                        |
+| ------------------------ | -------------------------------------------- |
+| `NODE_VERSION`           | `24`                                         |
+| `VITE_APP_NAME`          | the association's full name                  |
+| `VITE_APP_SHORT_NAME`    | the short one, what shows under the icon     |
+| `VITE_APP_LOGO`          | `comi` for the official mark, empty for text |
+| `VITE_APP_DESCRIPTION`   | one line                                     |
+| `VITE_APP_TAGLINE`       | shown under the wordmark on the door         |
+| `VITE_THEME_COLOR`       | `#100909`                                    |
+| `VITE_BACKGROUND_COLOR`  | `#100909`                                    |
+| `VITE_DEFAULT_LOCALE`    | `ca`                                         |
+| `VITE_TIME_ZONE`         | `Europe/Madrid`                              |
+| `VITE_SUPABASE_URL`      | `https://<ref>.supabase.co`                  |
+| `VITE_SUPABASE_ANON_KEY` | the project's anon key — public by design    |
+| `VITE_WHATSAPP_URL`      | the group invite link                        |
+| `VITE_SITE_URL`          | `https://<project>.pages.dev`, no slash      |
 
 `VITE_SITE_URL` only feeds the link-preview image (`og:image` must be an
 absolute URL); empty, the build works and the preview loses its picture. The
-image itself is `public/og-image.png`, drawn from the app icon by
-`node scripts/make-og-image.mjs` — rerun it after replacing the icons.
+image itself is `public/og-image.png`, rendered from the same local SVG.
+Run `node scripts/make-og-image.mjs --icons` with Node 24 and Chrome or
+Chromium to regenerate all PNGs. Set `CHROME_PATH` if needed. For a fork,
+set `APP_ICON_SVG` to a local SVG with a six-digit root fill and
+`APP_ICON_BACKGROUND` to its six-digit hex background. Without `--icons`
+the script updates only the preview.
+
+The artwork is opt-in. With `VITE_APP_LOGO=comi` the interface and shared
+cards use the local cream vector. With an empty or unknown value they use
+`VITE_APP_SHORT_NAME` (including `CI`). Changing the name alone never
+selects a logo. Forks should also replace the static icons and preview image.
+The two Latin WOFF2 subsets are served locally. The font packages include
+their OFL licences.
 
 Paste the hex colours plain, with no quotes. The quoting rule in
 `.env.example` is a dotenv quirk and does not apply here.

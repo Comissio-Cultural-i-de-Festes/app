@@ -67,7 +67,8 @@ export function ProvesScreen() {
   // quan el servidor diu que es pot (`pots_canviar`), que és el mateix que
   // comprovarà `pick_team`: un botó que després diu que no és pitjor que cap.
   const [changing, setChanging] = useState(false)
-  const picking = open !== null && open.mena_equips === 'lliure' && (open.equip === null || changing)
+  const picking =
+    open !== null && open.mena_equips === 'lliure' && (open.equip === null || changing)
 
   const board = useQuery({
     queryKey: gimcanaKeys.board(open?.id ?? ''),
@@ -84,7 +85,7 @@ export function ProvesScreen() {
       />
 
       <div className={GUTTER}>
-        <h1 className="display text-d-s tracking-[-0.045em]">{t('gimcana.title')}</h1>
+        <h1 className="display text-d-s">{t('gimcana.title')}</h1>
       </div>
 
       {view.loading ? (
@@ -136,7 +137,7 @@ export function ProvesScreen() {
                 })}
               </p>
             </div>
-            <p className="tabular display flex-none text-d-sm tracking-[-0.04em]">
+            <p className="tabular display flex-none text-d-sm">
               {String(board.data?.find((r) => r.meu)?.punts ?? 0)}
             </p>
           </div>

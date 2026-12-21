@@ -129,9 +129,7 @@ export function SubmitScreen() {
             <p className="eyebrow text-brand-accent">
               {t('gimcana.worthEyebrow', { n: prova.punts })}
             </p>
-            <h1 className="display mt-4 text-d-s tracking-[-0.045em] [text-wrap:balance]">
-              {prova.titol}
-            </h1>
+            <h1 className="display mt-4 text-d-s [text-wrap:balance]">{prova.titol}</h1>
             {prova.descripcio === null ? null : (
               <p className="mt-5 text-sm text-fg-muted [text-wrap:pretty]">{prova.descripcio}</p>
             )}

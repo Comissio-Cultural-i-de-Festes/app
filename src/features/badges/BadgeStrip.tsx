@@ -38,7 +38,7 @@ export function BadgeStrip() {
         </span>
       </div>
 
-      <div className="mt-5 flex items-center gap-4">
+      <div className="mt-5 flex flex-wrap items-center gap-4">
         {mine.slice(0, HOW_MANY).map((card) => (
           <span
             key={card.key}

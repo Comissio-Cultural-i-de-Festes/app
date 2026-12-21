@@ -18,10 +18,9 @@ import { titleIsHidden } from './title'
  * queda com una fila permanent, per si aquell dia vas de pressa. Les dues
  * coses són el mateix component amb dues cares, i no dues idees diferents.
  *
- * LA PROPOSTA VA DINS DE L'AVÍS QUE JA CONFIRMA EL SÍ i no com una capa a
- * sobre. La decisió acabada de prendre i la proposta són la mateixa frase; un
- * modal a sobre del «has dit que sí» seria una segona pantalla per a una cosa
- * que es contesta amb un toc.
+ * La proposta va després dels controls, dins del bloc de la resposta. Qui
+ * acaba de dir que sí pot afegir-la i qui vol canviar el sí veu els botons
+ * abans que el calendari.
  *
  * I «NO, GRÀCIES» ÉS PER SEMPRE per a aquest esdeveniment. No és un
  * ajornament: si tornés a sortir cada vegada que s'obre la pantalla, seria un
@@ -47,11 +46,10 @@ function toCalendarEvent(event: EventRow): CalendarEvent {
 }
 
 /**
- * La proposta, dins de l'avís del sí.
+ * La proposta, al final del bloc de la resposta.
  *
- * Torna `null` quan no toca —no s'ha dit que sí, ja s'ha afegit, ja s'ha dit
- * que no, o encara no es pot dir què és— i per tant qui la crida no ha de
- * comprovar res.
+ * La fitxa la munta quan s'ha dit que sí. La proposta s'amaga si ja s'ha
+ * afegit, s'ha declinat o l'esdeveniment encara no es pot revelar.
  */
 export function CalendarOffer({ event }: { readonly event: EventRow }) {
   const { t } = useTranslation()
@@ -113,7 +111,7 @@ export function CalendarOffer({ event }: { readonly event: EventRow }) {
 }
 
 /**
- * La fila permanent, just sota el bloc de fets.
+ * La fila permanent, disponible després de la resposta.
  *
  * DUES CARES I CAP D'ELLES DIU «ÉS AL TEU CALENDARI» COM UN FET COMPROVAT.
  * L'app no pot llegir el calendari del telèfon —no hi ha cap API— o sigui que

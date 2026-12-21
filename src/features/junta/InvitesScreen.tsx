@@ -112,9 +112,7 @@ export function InvitesScreen() {
           On a laptop that header is the top bar, so the title needs a row of
           its own — and the page needs an h1 either way. */}
       <div className="hidden items-center border-b border-surface-5 px-14 py-7 lg:flex">
-        <h1 className="display text-d-s leading-none tracking-[-0.045em]">
-          {t('junta.invites.title')}
-        </h1>
+        <h1 className="display text-d-s leading-none">{t('junta.invites.title')}</h1>
       </div>
 
       <div className="lg:grid lg:grid-cols-[404px_1fr] lg:items-start lg:gap-15 lg:px-14 lg:pb-16">

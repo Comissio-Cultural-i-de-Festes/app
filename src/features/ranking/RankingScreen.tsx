@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { MemberLink } from '@/features/member/MemberLink'
 import { PendingNote } from '@/features/session/PendingNote'
@@ -18,11 +19,8 @@ import { defaultPeriod, useBoard, usePeriods } from './useRanking'
 /**
  * The leaderboard.
  *
- * Schools first and individuals second, deliberately: the association is
- * ninety per cent people who will never be in the top ten, and a screen that
- * opens on a list they are nowhere near is a screen they close. Above their
- * school they are one of ninety-four, and the sentence under the heading says
- * so.
+ * La posició del soci és una referència de lectura. Les files tenen el
+ * mateix pes i l'ordre continua venint del servidor, també quan hi ha empats.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -62,6 +60,13 @@ export function RankingScreen() {
 
   const board = useBoard(period)
   const me = board.rows.find((r) => r.user_id === userId) ?? null
+  // Si el tall cau en un empat, les files amb la mateixa posició han de
+  // continuar juntes encara que el resultat ocupi més de cent files.
+  const lastPosition = board.rows[LIST_LIMIT - 1]?.posicio
+  const listed =
+    lastPosition === undefined
+      ? board.rows
+      : board.rows.filter((row) => row.posicio <= lastPosition)
   // Only offered when you actually went up. A card that says "+0 posicions"
   // is not a thing anybody puts on a story.
   const climb = me === null ? 0 : (board.deltas.get(me.user_id) ?? 0)
@@ -69,10 +74,10 @@ export function RankingScreen() {
     me?.escola == null ? null : (board.schools.find((s) => s.escola === me.escola) ?? null)
 
   return (
-    <div className="with-tabbar min-h-dvh bg-app">
+    <main className="with-tabbar min-h-dvh bg-app">
       <div className="sticky top-[var(--ds-sticky-top)] z-20 border-b border-surface-5 bg-app pt-[var(--ds-safe-top-min)]">
-        <div className={`flex items-end justify-between gap-6 pt-[2px] pb-6 ${GUTTER}`}>
-          <h1 className="display text-d-s tracking-[-0.045em]">{t('nav.ranking')}</h1>
+        <div className={`flex flex-col gap-6 pt-4 pb-6 ${GUTTER}`}>
+          <h1 className="display text-d-s">{t('nav.ranking')}</h1>
           {periods.data && periods.data.length > 1 ? (
             // La fila fa scroll amb la barra amagada: en un mòbil estret el
             // darrer trimestre queda tallat fora i res no deia que s'hi
@@ -106,57 +111,59 @@ export function RankingScreen() {
             </div>
           ) : null}
         </div>
-
-        {me ? (
-          <div className="flex items-center gap-6 border-t border-brand-banner-border bg-brand-banner px-[var(--ds-gutter)] py-[11px]">
-            <Avatar src={me.avatar_url} size={34} />
-            <div className="flex-1">
-              <p className="text-[14.5px] font-bold">
-                {t('ranking.you', {
-                  position: formatOrdinal(me.posicio, locale),
-                  total: board.rows.length,
-                })}
-              </p>
-              <p className="text-sm-lo text-brand-banner-fg">{t('ranking.youSub')}</p>
-            </div>
-            <p className="tabular display flex-none text-d-sm tracking-[-0.04em]">{me.punts}</p>
-          </div>
-        ) : null}
       </div>
 
-      {me !== null && climb > 0 ? (
-        <section className={`pt-9 ${GUTTER}`}>
-          <ShareCard
-            variant="quiet"
-            card={async (): Promise<Card> => ({
-              kind: 'ranking',
-              photo: await loadCardImage(me.avatar_url),
-              // The same label the period chips show, so the card and the
-              // screen cannot disagree about which weeks it is about.
-              eyebrow:
-                period == null
-                  ? t('share.ranking')
-                  : `${t('share.ranking')} · ${t(`ranking.period.${period.codi}`, {
-                      defaultValue: period.etiqueta ?? period.codi,
-                    })}`,
-              delta: `+${String(climb)}`,
-              deltaLabel: t('share.positions'),
-              deltaSub: t('share.inAWeek'),
-              from: formatOrdinal(me.posicio + climb, locale),
-              to: formatOrdinal(me.posicio, locale),
-              outOf: t('share.outOf', { count: board.rows.length }),
-              points: String(me.punts),
-              pointsLabel: t('share.points'),
-              extra: mySchool === null ? null : formatOrdinal(mySchool.posicio, locale, 'f'),
-              extraLabel:
-                mySchool === null
-                  ? null
-                  : t('share.schoolGoes', {
-                      escola: t(`escola.${mySchool.escola satisfies Escola}`),
-                    }),
-            })}
-            name={['ranquing', String(me.posicio)]}
-          />
+      {!closed && me !== null ? (
+        <section className={`border-b border-surface-5 py-5 ${GUTTER}`}>
+          <div className="flex flex-wrap items-baseline justify-between gap-4 text-sm font-bold">
+            <p>
+              {t('ranking.you', {
+                position: formatOrdinal(me.posicio, locale),
+                total: board.rows.length,
+              })}
+            </p>
+            <p>
+              <span className="tabular">{me.punts}</span> {t('share.points')}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-x-6 text-sm">
+            <Link to="/perfil" className="flex min-h-[44px] items-center font-semibold">
+              {t('nav.profile')}
+            </Link>
+            {climb > 0 ? (
+              <ShareCard
+                variant="quiet"
+                card={async (): Promise<Card> => ({
+                  kind: 'ranking',
+                  photo: await loadCardImage(me.avatar_url),
+                  // The same label the period chips show, so the card and the
+                  // screen cannot disagree about which weeks it is about.
+                  eyebrow:
+                    period == null
+                      ? t('share.ranking')
+                      : `${t('share.ranking')} · ${t(`ranking.period.${period.codi}`, {
+                          defaultValue: period.etiqueta ?? period.codi,
+                        })}`,
+                  delta: `+${String(climb)}`,
+                  deltaLabel: t('share.positions'),
+                  deltaSub: t('share.inAWeek'),
+                  from: formatOrdinal(me.posicio + climb, locale),
+                  to: formatOrdinal(me.posicio, locale),
+                  outOf: t('share.outOf', { count: board.rows.length }),
+                  points: String(me.punts),
+                  pointsLabel: t('share.points'),
+                  extra: mySchool === null ? null : formatOrdinal(mySchool.posicio, locale, 'f'),
+                  extraLabel:
+                    mySchool === null
+                      ? null
+                      : t('share.schoolGoes', {
+                          escola: t(`escola.${mySchool.escola satisfies Escola}`),
+                        }),
+                })}
+                name={['ranquing', String(me.posicio)]}
+              />
+            ) : null}
+          </div>
         </section>
       ) : null}
 
@@ -178,63 +185,59 @@ export function RankingScreen() {
       ) : board.isPending ? (
         <p className={`${GUTTER} py-16 text-center text-fg-muted`}>{t('state.loading')}</p>
       ) : board.rows.length === 0 && board.schools.length === 0 ? (
-        <p className={`${GUTTER} py-16 text-center text-md text-fg-muted [text-wrap:pretty]`}>
-          {t('ranking.nothingYet')}
-        </p>
+        <div className={`${GUTTER} py-16 text-center`}>
+          <p className="text-md text-fg-muted [text-wrap:pretty]">{t('ranking.nothingYet')}</p>
+          <Link to="/idees" className="inline-flex min-h-[44px] items-center font-bold">
+            {t('nav.proposals')}
+          </Link>
+        </div>
       ) : (
         <>
-          <section>
-            <div className={`pt-[18px] pb-[6px] ${GUTTER}`}>
-              <h2 className="eyebrow text-brand-accent">{t('ranking.schools')}</h2>
-              <p className="mt-[5px] text-sm text-fg-muted [text-wrap:pretty]">
-                {t('ranking.schoolsLede')}
-              </p>
-            </div>
-            <ul>
-              {board.schools.map((school) => (
-                <SchoolLine
-                  key={school.escola}
-                  school={school}
-                  mine={school.escola === me?.escola}
-                  weekly={board.weekly.get(school.escola) ?? null}
-                />
-              ))}
-            </ul>
-          </section>
+          {board.schools.length === 0 ? null : (
+            <section>
+              <div className={`pt-[18px] pb-[6px] ${GUTTER}`}>
+                <h2 className="display text-d-xs">{t('ranking.schools')}</h2>
+              </div>
+              <ul>
+                {board.schools.map((school) => (
+                  <SchoolLine
+                    key={school.escola}
+                    school={school}
+                    mine={school.escola === me?.escola}
+                    weekly={board.weekly.get(school.escola) ?? null}
+                  />
+                ))}
+              </ul>
+            </section>
+          )}
 
-          <section>
-            <div
-              className={`mt-[22px] flex items-baseline justify-between border-b border-surface-5 pb-4 ${GUTTER}`}
-            >
-              <h2 className="eyebrow text-brand-accent">{t('ranking.individual')}</h2>
-              <p className="text-xs font-semibold text-fg-dim">
-                {t('ranking.listed', { count: board.rows.length })}
-              </p>
-            </div>
-            <ul>
-              {board.rows.slice(0, LIST_LIMIT).map((row) => (
-                <MemberLine
-                  key={row.user_id}
-                  row={row}
-                  mine={row.user_id === userId}
-                  delta={board.deltas.get(row.user_id) ?? null}
-                />
-              ))}
-            </ul>
-            {/* Only when the list really was cut short. An association of
-                twenty has no tail to joke about, and telling them the list
-                stops here when it plainly does not is just noise. */}
-            {board.rows.length > LIST_LIMIT ? (
-              <p
-                className={`pt-[18px] pb-6 text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty] ${GUTTER}`}
+          {listed.length === 0 ? null : (
+            <section>
+              <div
+                className={`mt-[22px] flex flex-wrap items-baseline justify-between gap-4 border-b border-surface-5 pb-4 ${GUTTER}`}
               >
-                {t('ranking.cutOff')}
-              </p>
-            ) : null}
-          </section>
+                <h2 className="display text-d-xs">{t('ranking.individual')}</h2>
+                <p className="text-xs font-semibold text-fg-dim">
+                  {t('ranking.listed', { count: board.rows.length })}
+                </p>
+              </div>
+              <ul>
+                {listed.map((row) => (
+                  <MemberLine key={row.user_id} row={row} mine={row.user_id === userId} />
+                ))}
+              </ul>
+              {board.rows.length > listed.length ? (
+                <p
+                  className={`pt-[18px] pb-6 text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty] ${GUTTER}`}
+                >
+                  {t('ranking.cutOff')}
+                </p>
+              ) : null}
+            </section>
+          )}
         </>
       )}
-    </div>
+    </main>
   )
 }
 
@@ -292,14 +295,7 @@ function SchoolLine({
         (mine ? 'selected--soft' : '')
       }
     >
-      <p
-        className={
-          'tabular display w-[26px] flex-none text-d-sm tracking-[-0.05em] ' +
-          (school.posicio === 1 ? 'text-brand-accent' : 'text-fg-faint')
-        }
-      >
-        {school.posicio}
-      </p>
+      <p className="tabular display w-[26px] flex-none text-d-xs text-fg-muted">{school.posicio}</p>
 
       {/* `min-w-0`, com totes les altres llistes de l'app. Sense ell la columna
           del mig no baixa del seu contingut mínim, i la fila sencera se'n va
@@ -330,7 +326,7 @@ function SchoolLine({
       </div>
 
       <div className="flex-none text-right">
-        <p className="tabular display text-d-xs tracking-[-0.035em]">{school.punts_totals}</p>
+        <p className="tabular display text-d-xs">{school.punts_totals}</p>
         {weekly !== null && weekly > 0 ? (
           <p className="mt-[2px] text-xs-lo font-bold text-success">
             {t('ranking.thisWeek', { count: weekly })}
@@ -343,17 +339,8 @@ function SchoolLine({
 
 // ── a member ────────────────────────────────────────────────────────────────
 
-function MemberLine({
-  row,
-  mine,
-  delta,
-}: {
-  readonly row: RankingRow
-  readonly mine: boolean
-  readonly delta: number | null
-}) {
+function MemberLine({ row, mine }: { readonly row: RankingRow; readonly mine: boolean }) {
   const { t } = useTranslation()
-  const top = row.posicio <= 3
 
   return (
     <li className={'border-b border-surface-3 ' + (mine ? 'selected' : '')}>
@@ -365,34 +352,22 @@ function MemberLine({
       <MemberLink
         userId={row.user_id}
         label={t('nav.ranking')}
-        className={
-          'flex items-center gap-[11px] px-[var(--ds-gutter)] text-fg no-underline ' +
-          (top ? 'py-[13px]' : 'py-[10px]')
-        }
+        className="flex items-center gap-[11px] px-[var(--ds-gutter)] py-5 text-fg no-underline"
       >
         <p
           className={
-            'tabular w-[30px] flex-none text-right tracking-[-0.02em] ' +
-            (top
-              ? 'display text-2xl text-brand-accent'
-              : `text-md font-bold ${mine ? 'text-fg-selected' : 'text-fg-muted-lo'}`)
+            'display tabular w-[30px] flex-none text-right text-d-xs ' +
+            (mine ? 'text-fg-selected' : 'text-fg-muted')
           }
         >
-          {row.posicio}.
+          {row.posicio}
         </p>
 
-        <Avatar src={row.avatar_url} size={top ? 40 : 32} ring={mine} />
+        <Avatar src={row.avatar_url} size={32} ring={mine} />
 
         <div className="min-w-0 flex-1">
           <p
-            className={
-              'truncate tracking-[-0.01em] ' +
-              (top
-                ? 'text-[16.5px] font-bold'
-                : mine
-                  ? 'text-base font-bold'
-                  : 'text-base font-medium')
-            }
+            className={'text-base [overflow-wrap:anywhere] ' + (mine ? 'font-bold' : 'font-medium')}
           >
             {mine ? t('ranking.mine', { name: row.nombre }) : row.nombre}
           </p>
@@ -403,52 +378,10 @@ function MemberLine({
           )}
         </div>
 
-        <Movement delta={delta} />
-
-        <p
-          className={
-            'tabular w-[52px] flex-none text-right tracking-[-0.03em] ' +
-            (top || mine ? 'display text-2xl' : 'text-lg font-bold text-fg-secondary')
-          }
-        >
+        <p className="tabular flex-none text-right text-base font-bold text-fg-secondary">
           {row.punts}
         </p>
       </MemberLink>
     </li>
-  )
-}
-
-/**
- * How many places somebody moved this week.
- *
- * The arrow is the signal and the colour reinforces it, the same way the
- * scanner works: green up, quiet grey level, quieter still down. Nothing at
- * all when the selected period has already ended, because "this week" has no
- * meaning inside a term that finished in December.
- */
-function Movement({ delta }: { readonly delta: number | null }) {
-  const { t } = useTranslation()
-  if (delta === null) return <span className="w-[30px] flex-none" />
-
-  const label =
-    delta > 0
-      ? t('ranking.movement.up', { count: delta })
-      : delta < 0
-        ? t('ranking.movement.down', { count: -delta })
-        : t('ranking.movement.same')
-
-  return (
-    <span
-      title={label}
-      aria-label={label}
-      className={
-        'tabular w-[30px] flex-none text-center text-xs-lo font-bold ' +
-        (delta > 0 ? 'text-success' : delta < 0 ? 'text-fg-muted' : 'text-fg-faint')
-      }
-    >
-      <span aria-hidden="true">
-        {delta === 0 ? '=' : `${delta > 0 ? '▲' : '▼'}${String(Math.abs(delta))}`}
-      </span>
-    </span>
   )
 }

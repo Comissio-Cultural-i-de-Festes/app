@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
-import { eventKeys, fetchEvent } from '@/features/event/api'
 import { fetchPointValues } from '@/features/junta/eventFormApi'
 import { Avatar } from '@/ui/Avatar/Avatar'
 
@@ -13,6 +12,7 @@ import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { useBack } from '@/lib/useBack'
 
 import { awardPoints, doorKeys, fetchRoster } from './api'
+import { DoorEvent, type DoorIdentity, DoorSession } from './DoorEvent'
 import { doorMotives } from './motives'
 
 /**
@@ -29,20 +29,22 @@ import { doorMotives } from './motives'
  */
 
 export function PointsScreen() {
+  const { eventId: id = '' } = useParams()
+  return (
+    <DoorSession id={id} backTo={'/junta'}>
+      {(identity) => <PointsDoor key={id} id={id} identity={identity} />}
+    </DoorSession>
+  )
+}
+
+function PointsDoor({ id, identity }: { readonly id: string; readonly identity: DoorIdentity }) {
   const { t } = useTranslation()
-  const { eventId } = useParams()
-  const id = eventId ?? ''
   const { onClick: onBack } = useBack('/junta')
   const client = useQueryClient()
 
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
   const [given, setGiven] = useState<{ people: number; points: number } | null>(null)
 
-  const event = useQuery({
-    queryKey: eventKeys.one(id),
-    queryFn: () => fetchEvent(id),
-    enabled: id !== '',
-  })
   const roster = useQuery({
     queryKey: doorKeys.roster(id),
     queryFn: () => fetchRoster(id),
@@ -54,10 +56,17 @@ export function PointsScreen() {
   const motives = doorMotives(values.data)
 
   const award = useMutation({
-    mutationFn: ({ motivo, punts }: { motivo: string; punts: number }) =>
-      awardPoints([...picked], id, motivo, punts),
+    mutationFn: ({
+      userIds,
+      motivo,
+      punts,
+    }: {
+      userIds: string[]
+      motivo: string
+      punts: number
+    }) => awardPoints(userIds, id, motivo, punts),
     onSuccess: async (_data, variables) => {
-      setGiven({ people: picked.size, points: variables.punts })
+      setGiven({ people: variables.userIds.length, points: variables.punts })
       setPicked(new Set())
       await client.invalidateQueries({ queryKey: ['ranking'] })
     },
@@ -72,111 +81,123 @@ export function PointsScreen() {
   }
 
   return (
-    <main className="flex min-h-dvh flex-col bg-app">
-      <header className="sticky top-0 z-20 border-b border-surface-5 bg-app px-[var(--ds-gutter)] pt-[max(calc(var(--ds-safe-top)+8px),12px)] pb-7">
+    <main className="flex h-dvh flex-col bg-app lg:h-[calc(100dvh-62px)]">
+      <header className="max-h-[42dvh] shrink-0 overflow-auto border-b border-surface-5 bg-app px-[var(--ds-gutter)] pt-[max(calc(var(--ds-safe-top)+8px),12px)] pb-7">
         <div className="flex items-center justify-between gap-6">
           <Link
             to="/junta"
             onClick={onBack}
-            className="-ml-4 flex min-h-[56px] min-w-0 items-center gap-1 px-4 eyebrow text-brand-accent no-underline"
+            className="-ml-4 flex min-h-[44px] min-w-0 items-center gap-1 px-4 text-md font-bold text-fg-muted no-underline"
           >
             <span aria-hidden="true">‹</span>
-            <span className="truncate">{event.data?.titulo ?? t('junta.title')}</span>
+            {t('junta.back')}
           </Link>
           {picked.size === 0 ? null : (
             <button
               type="button"
+              disabled={award.isPending}
               onClick={() => {
                 setPicked(new Set())
               }}
-              className="-mr-4 min-h-[56px] flex-none px-4 text-sm font-bold text-fg-muted"
+              className="-mr-4 min-h-[44px] flex-none px-4 text-sm font-bold text-fg-muted"
             >
               {t('door.clear')}
             </button>
           )}
         </div>
-        <h1 className="display mt-4 text-d-s tracking-[-0.045em]">{t('door.pointsTitle')}</h1>
+        <DoorEvent identity={identity} />
+        <h1 className="display mt-3 text-d-s leading-tight">{t('door.pointsTitle')}</h1>
         <p className="mt-3 text-sm text-fg-muted [text-wrap:pretty]">{t('door.pointsLede')}</p>
       </header>
 
-      <div className="flex items-center justify-between gap-6 border-b border-surface-5 px-[var(--ds-gutter)] py-5">
-        <p className="eyebrow text-fg-muted">{t('door.whoIsHere', { count: here.length })}</p>
-      </div>
+      {/* Only the roster scrolls, so focus can reach every row without landing
+          under the reasons. The header and reasons can scroll at large zoom. */}
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="flex items-center justify-between gap-6 border-b border-surface-5 px-[var(--ds-gutter)] py-5">
+          <p className="eyebrow text-fg-muted">{t('door.whoIsHere', { count: here.length })}</p>
+        </div>
 
-      {roster.isPending ? (
-        <RosterSkeleton />
-      ) : roster.isError ? (
-        <p
-          role="alert"
-          className="px-[var(--ds-gutter)] pt-10 text-md font-bold text-error [text-wrap:pretty]"
-        >
-          {t(errorKey(roster.error))}
-        </p>
-      ) : (roster.data?.length ?? 0) === 0 ? (
-        // Same trap as the manual list: zero rows is what a refusal looks like.
-        <p
-          role="alert"
-          className="px-[var(--ds-gutter)] pt-10 text-md font-bold text-error [text-wrap:pretty]"
-        >
-          {t('door.rosterRefused')}
-        </p>
-      ) : here.length === 0 ? (
-        <p className="px-[var(--ds-gutter)] pt-10 text-md text-fg-muted [text-wrap:pretty]">
-          {t('door.nobodyHere')}
-        </p>
-      ) : (
-        <ul>
-          {here.map((row) => {
-            const on = picked.has(row.user_id)
-            return (
-              <li key={row.user_id}>
-                <button
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => {
-                    toggle(row.user_id)
-                  }}
-                  className={
-                    'flex min-h-[56px] w-full items-center gap-4 border-b border-surface-4 ' +
-                    'px-[var(--ds-gutter)] py-5 text-left ' +
-                    (on ? 'bg-surface-3' : '')
-                  }
-                >
-                  <span
-                    aria-hidden="true"
+        {roster.isPending ? (
+          <RosterSkeleton />
+        ) : roster.isError ? (
+          <p
+            role="alert"
+            className="px-[var(--ds-gutter)] pt-10 text-md font-bold text-error [text-wrap:pretty]"
+          >
+            {t(errorKey(roster.error))}
+          </p>
+        ) : (roster.data?.length ?? 0) === 0 ? (
+          // Same trap as the manual list: zero rows is what a refusal looks like.
+          <p
+            role="alert"
+            className="px-[var(--ds-gutter)] pt-10 text-md font-bold text-error [text-wrap:pretty]"
+          >
+            {t('door.rosterRefused')}
+          </p>
+        ) : here.length === 0 ? (
+          <p className="px-[var(--ds-gutter)] pt-10 text-md text-fg-muted [text-wrap:pretty]">
+            {t('door.nobodyHere')}
+          </p>
+        ) : (
+          <ul>
+            {here.map((row) => {
+              const on = picked.has(row.user_id)
+              return (
+                <li key={row.user_id}>
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    disabled={award.isPending}
+                    onClick={() => {
+                      toggle(row.user_id)
+                    }}
                     className={
-                      'flex size-[26px] flex-none items-center justify-center rounded-full text-sm font-extrabold ' +
-                      (on
-                        ? 'bg-brand-cta text-on-brand'
-                        : 'border-[1.5px] border-[var(--ds-border-input)] text-transparent')
+                      'flex min-h-[64px] w-full items-center gap-4 border-b border-surface-4 ' +
+                      'px-[var(--ds-gutter)] py-5 text-left ' +
+                      (on ? 'bg-surface-3' : '')
                     }
                   >
-                    ✓
-                  </span>
-                  <Avatar src={null} size={34} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-base font-semibold">{row.nombre}</span>
-                    <span className="mt-[2px] block text-xs-lo font-semibold tracking-[0.05em] text-[var(--ds-text-muted-lo)] uppercase">
-                      {row.escola === null ? '' : t(`escolaShort.${row.escola}`)}
+                    <span
+                      aria-hidden="true"
+                      className={
+                        'flex size-[26px] flex-none items-center justify-center rounded-full text-sm font-extrabold ' +
+                        (on
+                          ? 'bg-brand-cta text-on-brand'
+                          : 'border-[1.5px] border-[var(--ds-border-input)] text-transparent')
+                      }
+                    >
+                      ✓
                     </span>
-                  </span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+                    <Avatar src={null} size={34} />
+                    <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                      <span className="block text-base font-semibold">{row.nombre}</span>
+                      <span className="mt-[2px] block text-xs-lo font-semibold tracking-[0.05em] text-[var(--ds-text-muted-lo)] uppercase">
+                        {[
+                          row.escola === null ? null : t(`escolaShort.${row.escola}`),
+                          row.curs === null ? null : t(`onboarding.year.${row.curs}`),
+                        ]
+                          .filter((part) => part !== null)
+                          .join(' · ')}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        )}
 
-      <p className="px-[var(--ds-gutter)] py-8 text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
-        {t('door.pointsUndo')}
-      </p>
+        <p className="px-[var(--ds-gutter)] py-8 text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
+          {t('door.pointsUndo')}
+        </p>
+      </div>
 
       {/* Sits above the list rather than at the end of it: with twenty-six
           people checked in, a bar at the bottom of the document is a scroll
           away from the person you just ticked. */}
-      <div className="sticky bottom-0 z-10 mt-auto border-t border-surface-6 bg-[var(--ds-scrim-bar)] px-8 pt-7 pb-[calc(var(--ds-safe-bottom)+10px)] backdrop-blur-[14px]">
+      <footer className="max-h-[42dvh] shrink-0 overflow-y-auto border-t border-surface-6 bg-surface-1 px-8 pt-7 pb-[calc(var(--ds-safe-bottom)+10px)]">
         <div className="flex items-baseline justify-between gap-6">
-          <p className="text-lg font-bold">
+          <p role="status" className="text-lg font-bold">
             {given !== null && picked.size === 0
               ? t('door.gave', { count: given.people, points: given.points })
               : t('door.chosen', { count: picked.size })}
@@ -212,10 +233,10 @@ export function PointsScreen() {
                 className={`flex-col gap-1 ${wide ? 'col-span-2' : ''}`}
                 disabled={picked.size === 0 || award.isPending}
                 onClick={() => {
-                  award.mutate({ motivo: clau, punts })
+                  award.mutate({ userIds: [...picked], motivo: clau, punts })
                 }}
               >
-                <span className="display text-d-xs tracking-[-0.04em]">{`+${String(punts)}`}</span>
+                <span className="display text-d-xs leading-tight">{`+${String(punts)}`}</span>
                 <span className="text-sm font-bold">{t(`motive.${clau}`)}</span>
               </Button>
             ))}
@@ -233,7 +254,7 @@ export function PointsScreen() {
             {t(errorKey(award.error))}
           </p>
         ) : null}
-      </div>
+      </footer>
     </main>
   )
 }

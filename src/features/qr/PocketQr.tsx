@@ -27,21 +27,22 @@ export function PocketQr() {
 
   if (pocket === null) {
     return (
-      <p
+      <div
         role="status"
-        className="max-w-[320px] text-center text-md text-fg-secondary [text-wrap:pretty]"
+        className="max-w-[320px] space-y-3 text-center text-md text-fg-secondary [text-wrap:pretty]"
       >
-        {t('qr.noneSaved')}
-      </p>
+        <p>{t('qr.noneSaved')}</p>
+        <p>{t('qr.fallback')}</p>
+      </div>
     )
   }
 
   return (
-    <>
-      <QrCard token={pocket.token} name={pocket.name} />
-      <p className="max-w-[300px] text-center text-md text-fg-muted [text-wrap:pretty]">
-        {t('qr.fallback')}
-      </p>
-    </>
+    <QrCard token={pocket.token} name={pocket.name}>
+      <div className="max-w-[300px] space-y-3 text-center text-md text-fg-muted [text-wrap:pretty]">
+        <p>{t('qr.howTo')}</p>
+        <p>{t('qr.fallback')}</p>
+      </div>
+    </QrCard>
   )
 }

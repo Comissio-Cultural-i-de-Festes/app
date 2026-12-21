@@ -9,7 +9,7 @@ import { inAppBrowser, isStandalone } from '@/lib/platform'
 import { supabase } from '@/lib/supabase'
 import { Button } from '@/ui/Button/Button'
 import { FieldShell, TextField } from '@/ui/Field/Field'
-import { LogoMark, Wordmark } from '@/ui/Logo/Logo'
+import { Wordmark } from '@/ui/Logo/Logo'
 import { Notice } from '@/ui/Notice/Notice'
 
 import { GoogleButton } from './GoogleButton'
@@ -123,28 +123,27 @@ export function EntryScreen() {
 
   return (
     <main className="flex min-h-dvh flex-col bg-app px-[var(--ds-gutter)] pt-[var(--ds-safe-top-min)] pb-[calc(var(--ds-safe-bottom)+24px)]">
-      <header className="mt-[26px] flex items-center gap-6">
-        <LogoMark size={44} />
-        <div>
-          <Wordmark size={26} />
-          <div className="mt-[5px] text-sm font-semibold tracking-[0.04em] text-[var(--ds-text-muted-lo)]">
+      <header className="mt-8 flex items-center gap-8">
+        <Wordmark size={86} />
+        {brand.tagline && (
+          <p className="min-w-0 text-sm font-semibold text-fg-muted [overflow-wrap:anywhere]">
             {brand.tagline}
-          </div>
-        </div>
+          </p>
+        )}
       </header>
 
       {/* Top-aligned, as drawn. Pushed to the bottom it sits nicely under a
           thumb on a tall phone, and on a short one the title goes off the top
           — and the title is the whole message. */}
-      <div className="mt-24">
-        <h1 className="font-display text-d-lg leading-[0.87] tracking-[-0.05em] uppercase">
+      <div className="mt-12">
+        <h1 className="font-display text-d-lg leading-none uppercase">
           {invited
             ? t('entry.invited.title')
             : fromIcon
               ? t('entry.app.title')
               : t('entry.open.title')}
         </h1>
-        <p className="mt-8 max-w-[300px] text-lg text-fg-secondary [text-wrap:pretty]">
+        <p className="mt-5 max-w-[300px] text-lg text-fg-secondary [text-wrap:pretty]">
           {inApp
             ? invited
               ? t('entry.inApp.ledeInvited')
@@ -207,7 +206,7 @@ export function EntryScreen() {
                   </span>
                 }
               >
-                <div className="mt-[5px] font-display text-d-sm tracking-[-0.02em] text-fg-faint">
+                <div className="mt-[5px] font-display text-d-sm text-fg-muted">
                   {t('entry.open.noCodeValue')}
                 </div>
               </FieldShell>
@@ -364,9 +363,7 @@ function SentPanel({ email, onBack }: SentPanelProps) {
   return (
     <main className="flex min-h-dvh flex-col bg-app px-[var(--ds-gutter)] pt-[var(--ds-safe-top-min)] pb-[calc(var(--ds-safe-bottom)+24px)]">
       <div className="mt-auto">
-        <h1 className="font-display text-d-lg leading-[0.87] tracking-[-0.05em] uppercase">
-          {t('entry.sent.title')}
-        </h1>
+        <h1 className="font-display text-d-lg leading-none uppercase">{t('entry.sent.title')}</h1>
         <p className="mt-4 text-lg text-fg-secondary [text-wrap:pretty]">
           {t('entry.sent.lede', { email })}
         </p>

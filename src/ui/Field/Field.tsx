@@ -43,7 +43,9 @@ export function FieldShell({
   variant = 'solid',
   invalid = false,
 }: FieldShellProps) {
-  const solid = invalid ? 'border-warning' : 'border-border-strong focus-within:border-brand-strong'
+  const solid = invalid
+    ? 'border-warning'
+    : 'border-[var(--ds-border-input)] focus-within:border-brand-strong'
   const edge = variant === 'dashed' ? 'border-dashed border-[var(--ds-border-input)]' : solid
 
   return (

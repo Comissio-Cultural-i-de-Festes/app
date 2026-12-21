@@ -1,5 +1,5 @@
 import QRCode from 'qrcode'
-import { useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 /**
@@ -14,18 +14,18 @@ import { useTranslation } from 'react-i18next'
  * per person at the door.
  */
 
-export const CARD = 340
-const CODE = 300
-
-export function QrCard({
-  token,
-  name,
-  subtitle = '',
-}: {
+interface QrCardProps {
   readonly token: string
   readonly name: string
   readonly subtitle?: string
-}) {
+  readonly children?: ReactNode
+}
+
+export function QrCard(props: QrCardProps) {
+  return <QrPass key={props.token} {...props} />
+}
+
+function QrPass({ token, name, subtitle = '', children }: QrCardProps) {
   const { t } = useTranslation()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [drawError, setDrawError] = useState(false)
@@ -34,50 +34,55 @@ export function QrCard({
     const canvas = canvasRef.current
     if (!canvas) return
 
+    let active = true
+
+    // The encoder owns the four-module quiet zone. An integer backing scale
+    // keeps every module square while CSS sizes the canvas for the viewport.
     void QRCode.toCanvas(canvas, token, {
-      width: CODE,
-      margin: 0,
+      margin: 4,
+      scale: 32,
       errorCorrectionLevel: 'M',
       color: { dark: '#000000', light: '#ffffff' },
-    }).then(
-      () => {
-        setDrawError(false)
-      },
-      () => {
-        setDrawError(true)
-      },
-    )
+    }).catch(() => {
+      if (active) setDrawError(true)
+    })
+
+    return () => {
+      active = false
+    }
   }, [token])
 
   return (
-    <div className="flex flex-col items-center rounded-lg bg-white p-10" style={{ width: CARD }}>
-      {drawError ? (
-        <p
-          role="alert"
-          className="flex h-[300px] w-[300px] items-center justify-center text-center text-md text-[oklch(0.42_0.012_45)] [text-wrap:pretty]"
-        >
-          {t('qr.unavailable')}
-        </p>
-      ) : (
-        <canvas
-          ref={canvasRef}
-          width={CODE}
-          height={CODE}
-          aria-label={t('qr.codeLabel')}
-          role="img"
-        />
-      )}
+    <>
+      <div className="flex w-full max-w-[340px] flex-col items-center bg-white">
+        {drawError ? (
+          <div className="flex aspect-square w-full flex-col items-center justify-center gap-4 px-10 text-center text-md text-[oklch(0.42_0.012_45)] [text-wrap:pretty]">
+            <p role="alert">{t('qr.unavailable')}</p>
+            <p>{t('qr.fallback')}</p>
+          </div>
+        ) : (
+          <canvas
+            ref={canvasRef}
+            width={340}
+            height={340}
+            className="block aspect-square h-auto! w-full! [image-rendering:pixelated]"
+            aria-label={t('qr.codeLabel')}
+            role="img"
+          />
+        )}
 
-      {name === '' ? null : (
-        <p className="display mt-9 text-center text-d-sm tracking-[-0.04em] text-[oklch(0.18_0.012_25)]">
-          {name}
-        </p>
-      )}
-      {subtitle === '' ? null : (
-        <p className="mt-3 text-center text-md font-semibold text-[oklch(0.42_0.012_45)]">
-          {subtitle}
-        </p>
-      )}
-    </div>
+        {name === '' && subtitle === '' ? null : (
+          <div className="w-full space-y-3 px-10 pb-9 text-center [overflow-wrap:anywhere]">
+            {name === '' ? null : (
+              <p className="display text-d-sm text-[oklch(0.18_0.012_25)]">{name}</p>
+            )}
+            {subtitle === '' ? null : (
+              <p className="text-md font-semibold text-[oklch(0.42_0.012_45)]">{subtitle}</p>
+            )}
+          </div>
+        )}
+      </div>
+      {drawError ? null : children}
+    </>
   )
 }

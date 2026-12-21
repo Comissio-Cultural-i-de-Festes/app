@@ -50,12 +50,12 @@ export function Sheet({
         type="button"
         onClick={onClose}
         aria-label={t('actions.close')}
-        className="absolute inset-0 bg-[var(--ds-scrim-bar)] backdrop-blur-[2px]"
+        className="absolute inset-0 bg-[var(--ds-scrim-bar)]"
       />
       <div
         ref={panel}
         tabIndex={-1}
-        className="relative max-h-[85dvh] overflow-y-auto rounded-t-card border-t border-border-strong bg-surface-2 px-10 pt-9 pb-[calc(var(--ds-safe-bottom)+28px)]"
+        className="motion-sheet relative max-h-[85dvh] overflow-y-auto rounded-t-card border-t border-border-strong bg-surface-2 px-10 pt-9 pb-[calc(var(--ds-safe-bottom)+28px)]"
       >
         {children}
       </div>

@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
 import { toneVar } from '@/design/states'
-import { eventKeys, fetchEvent } from '@/features/event/api'
 import { useAvailability } from '@/lib/useAvailability'
 import { Avatar } from '@/ui/Avatar/Avatar'
 import { useBack } from '@/lib/useBack'
@@ -19,6 +18,7 @@ import {
   scan,
   settleOutcome,
 } from './api'
+import { DoorEvent, type DoorIdentity, DoorSession } from './DoorEvent'
 import { ScanGlyph } from './icons'
 import { HeldScans } from './HeldScans'
 import { queueNotice, useQueue, useSettled } from './useQueue'
@@ -62,9 +62,16 @@ interface LastIn {
 }
 
 export function ManualScreen() {
+  const { eventId: id = '' } = useParams()
+  return (
+    <DoorSession id={id} backTo={`/junta/escaner/${id}`}>
+      {(identity) => <ManualDoor key={id} id={id} identity={identity} />}
+    </DoorSession>
+  )
+}
+
+function ManualDoor({ id, identity }: { readonly id: string; readonly identity: DoorIdentity }) {
   const { t } = useTranslation()
-  const { eventId } = useParams()
-  const id = eventId ?? ''
   const { onClick: onBack } = useBack(`/junta/escaner/${id}`)
   const [query, setQuery] = useState('')
   const [done, setDone] = useState<Record<string, DoorOutcome>>({})
@@ -74,11 +81,6 @@ export function ManualScreen() {
   const { refresh: refreshQueue } = queue
   const notice = queueNotice(queue)
 
-  const event = useQuery({
-    queryKey: eventKeys.one(id),
-    queryFn: () => fetchEvent(id),
-    enabled: id !== '',
-  })
   const roster = useQuery({
     queryKey: doorKeys.roster(id),
     queryFn: () => fetchRoster(id),
@@ -91,7 +93,7 @@ export function ManualScreen() {
 
   // Null mentre la consulta de l'esdeveniment no ha tornat o ha petat, que no
   // és el mateix que zero: `verdict.ts` en fa tres casos i no dos.
-  const priceCents = event.data?.precio_cents ?? null
+  const priceCents = identity.priceCents
 
   const names = useMemo(
     () => new Map((roster.data ?? []).map((row) => [row.user_id, row.nombre])),
@@ -168,43 +170,38 @@ export function ManualScreen() {
 
   return (
     <main className="flex min-h-dvh flex-col bg-[var(--ds-bg-door)]">
-      <header className="sticky top-0 z-20 border-b border-surface-5 bg-[var(--ds-bg-door)] px-[var(--ds-gutter)] pt-[max(calc(var(--ds-safe-top)+8px),12px)] pb-6">
-        <div className="flex items-center justify-between gap-6">
+      <header className="px-[var(--ds-gutter)] pt-[max(calc(var(--ds-safe-top)+8px),12px)] pb-2">
+        <div className="flex flex-wrap items-center gap-x-6">
           <Link
             to={`/junta/escaner/${id}`}
             onClick={onBack}
-            className="-ml-4 flex min-h-[56px] items-center gap-1 px-4 text-md font-bold text-fg-muted no-underline"
+            className="-ml-4 flex min-h-[44px] flex-none items-center gap-1 px-4 text-md font-bold text-fg-muted no-underline"
           >
             <span aria-hidden="true" className="text-lg">
               ‹
             </span>
             {t('door.backToScanner')}
           </Link>
-          <p className="eyebrow min-w-0 truncate text-fg-muted">{event.data?.titulo ?? ''}</p>
+          <DoorEvent identity={identity} />
         </div>
 
         {notice === null ? null : (
           <p className="mt-4 flex items-center gap-3 text-sm font-bold text-[var(--ds-warning-deep)]">
             <span
               aria-hidden="true"
-              className="size-[8px] flex-none animate-pulse rounded-full bg-[var(--ds-warning-deep)]"
+              className="size-[8px] flex-none rounded-full bg-[var(--ds-warning-deep)]"
             />
             {t(notice.key, notice.params)}
           </p>
         )}
 
-        <HeldScans
-          rows={queue.held.filter((row) => row.eventId === id)}
-          names={names}
-          priceCents={priceCents}
-          onChange={refreshQueue}
-          className="mt-4 pl-6"
-        />
-
-        <h1 className="display mt-4 text-d-s tracking-[-0.045em] [text-wrap:balance]">
+        <h1 className="display mt-4 text-d-s leading-tight [text-wrap:balance] [@media(max-height:360px)]:sr-only">
           {t('door.manualTitle')}
         </h1>
+      </header>
 
+      {/* Keep room for matches when the event title wraps and the keyboard is open. */}
+      <div className="sticky top-0 z-20 border-b border-surface-5 bg-[var(--ds-bg-door)] px-[var(--ds-gutter)] pt-4 pb-6">
         <input
           value={query}
           onChange={(e) => {
@@ -212,7 +209,7 @@ export function ManualScreen() {
           }}
           // Bigger than anywhere else in the app on purpose: this is typed
           // with one thumb, standing up, with people waiting.
-          className="mt-6 min-h-[54px] w-full border-[1.5px] border-surface-7 bg-surface-1 px-7 py-6 text-xl font-semibold text-fg outline-none focus:border-brand-strong placeholder:font-medium placeholder:text-fg-dim"
+          className="min-h-[54px] w-full border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 px-7 py-6 text-xl font-semibold text-fg outline-none focus:border-brand-strong placeholder:font-medium placeholder:text-fg-dim"
           type="search"
           enterKeyHint="search"
           // El placeholder desapareix en escriure: per a un lector de pantalla
@@ -223,7 +220,15 @@ export function ManualScreen() {
           autoCapitalize="off"
           spellCheck={false}
         />
-      </header>
+      </div>
+
+      <HeldScans
+        rows={queue.held.filter((row) => row.eventId === id)}
+        names={names}
+        priceCents={priceCents}
+        onChange={refreshQueue}
+        className="mx-[var(--ds-gutter)] mt-4 pl-6"
+      />
 
       {last === null ? null : <LastInStrip last={last} undo={undoLast} priceCents={priceCents} />}
 
@@ -264,14 +269,14 @@ export function ManualScreen() {
                     letIn(row)
                   }}
                   className={
-                    'flex min-h-[64px] w-full items-center gap-5 border-b border-surface-4 ' +
+                    'grid min-h-[64px] w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-x-5 gap-y-2 border-b border-surface-4 ' +
                     'px-[var(--ds-gutter)] py-6 text-left ' +
                     (already ? 'bg-[var(--ds-bg-paid)]' : '')
                   }
                 >
                   <Avatar src={null} size={40} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-lg font-semibold">{row.nombre}</span>
+                  <span className="[overflow-wrap:anywhere]">
+                    <span className="block text-lg font-semibold">{row.nombre}</span>
                     <span className="mt-[2px] block text-sm-lo text-[var(--ds-text-muted-lo)]">
                       {[
                         row.escola === null ? null : t(`escolaShort.${row.escola}`),
@@ -284,7 +289,7 @@ export function ManualScreen() {
                   </span>
                   <span
                     className={
-                      'flex-none text-md font-bold ' +
+                      'col-start-2 text-md font-bold [overflow-wrap:anywhere] ' +
                       (already ? 'text-success' : 'text-brand-label')
                     }
                   >
@@ -352,7 +357,7 @@ function LastInStrip({
       aria-live="polite"
       style={{ borderColor: tone }}
       className={
-        'mx-[var(--ds-gutter)] mt-6 flex items-center gap-6 border-2 px-6 py-6 ' +
+        'mx-[var(--ds-gutter)] mt-6 grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-6 border-2 px-6 py-6 ' +
         (gone ? 'bg-surface-1' : 'bg-[var(--ds-bg-live)]')
       }
     >
@@ -363,9 +368,9 @@ function LastInStrip({
       >
         <ScanGlyph icon={shown.icon} size={24} />
       </span>
-      <div className="min-w-0 flex-1">
+      <div className="[overflow-wrap:anywhere]">
         <p className="eyebrow text-[var(--ds-text-muted-lo)]">{t('door.lastIn')}</p>
-        <p className="mt-2 truncate text-lg font-bold">{last.nombre}</p>
+        <p className="mt-2 text-lg font-bold">{last.nombre}</p>
         <p className="mt-1 text-[13px] font-semibold" style={{ color: tone }}>
           {noteKey === null ? detail : t(noteKey, { nombre: last.nombre })}
         </p>
@@ -376,7 +381,7 @@ function LastInStrip({
           onClick={undo.run}
           disabled={undo.state === 'busy'}
           style={{ color: tone }}
-          className="-mr-3 flex min-h-[44px] flex-none items-center px-3 text-[13px] font-extrabold tracking-[0.06em] uppercase"
+          className="col-start-2 min-h-[44px] justify-self-start text-left text-[13px] font-extrabold tracking-[0.06em] uppercase [overflow-wrap:anywhere]"
         >
           {undo.state === 'busy' ? t('door.undoing') : t('actions.undo')}
         </button>

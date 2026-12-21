@@ -1,10 +1,9 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { type ComponentProps, useEffect, useState } from 'react'
+import { type ComponentProps, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useParams } from 'react-router'
 
 import { fetchSummaries, homeKeys, placesLeft } from '@/features/home/api'
-import { expectedState } from '@/features/home/answer'
 import { FACES, dayStartIso, summaryOf } from '@/features/home/summary'
 import { useAnswer } from '@/features/home/useHome'
 import { StreakLine } from '@/features/profile/StreakLine'
@@ -22,6 +21,7 @@ import { useAvailability } from '@/lib/useAvailability'
 import { ANSWERS, type Answer, type AttendanceState } from '@/lib/model'
 import type { EventRow } from '@/lib/schema'
 import { Avatar } from '@/ui/Avatar/Avatar'
+import { Button, ButtonGroup } from '@/ui/Button/Button'
 import { useCovers } from '@/ui/Cover/useCovers'
 import { Notice } from '@/ui/Notice/Notice'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
@@ -38,7 +38,7 @@ import { useAccess } from '@/features/session/useMyProfile'
 import { RidesBlock } from '@/features/rides/RidesBlock'
 
 import { eventKeys, fetchEvent, fetchWaitlist, formatPrice } from './api'
-import { Cover, Fact, Places } from './detail'
+import { Cover, EventHeading, Fact, Places } from './detail'
 import { JuntaHeader } from '@/features/junta/JuntaHeader'
 import { DOOR_PHOTOS } from '@/lib/storage'
 import { useSignedUrls } from '@/lib/useSignedUrls'
@@ -59,13 +59,8 @@ const GUTTER = 'px-[var(--ds-gutter)]'
 /**
  * One event, at length.
  *
- * The poster comes first and the answer comes last, in that order, because the
- * brief is explicit that the cover is what makes somebody read the rest and
- * the faces above the buttons are what makes them press one.
- *
- * The privacy rule sits next to the button that triggers it rather than in a
- * footnote: saying yes puts your face on a public list, and that is worth
- * knowing before rather than after.
+ * Upcoming parties put the facts and the response together. At the door, a
+ * direct link takes priority, and meetings keep their own roster and acta.
  */
 
 export function EventScreen() {
@@ -87,6 +82,26 @@ export function EventScreen() {
   const [justCheckedIn, setJustCheckedIn] = useState(false)
 
   const event = useQuery({ queryKey: eventKeys.one(id), queryFn: () => fetchEvent(id) })
+  const revealHeading = useRef<HTMLHeadingElement>(null)
+  const lastTitle = useRef<{ id: string; hidden: boolean } | null>(null)
+  const revealedTitle = event.data?.titulo
+
+  // Opening a known event is ordinary navigation. Only the reveal of the
+  // same event during this visit gets an accent, and its title is already visible.
+  useEffect(() => {
+    if (revealedTitle === undefined) return
+    const hidden = titleIsHidden(revealedTitle)
+    const last = lastTitle.current
+    lastTitle.current = { id, hidden }
+    const heading = revealHeading.current
+    if (heading === null) return
+    if (last?.id === id && last.hidden && !hidden && document.visibilityState === 'visible') {
+      heading.dataset.motionMoment = ''
+    } else {
+      delete heading.dataset.motionMoment
+    }
+  }, [id, revealedTitle])
+
   const view = useAvailability(event)
   // El resum i no les files: aquí es pinten cinc cares, uns recomptes i la
   // meva resposta, i la llista sencera de qui és dins té la seva pantalla.
@@ -103,9 +118,10 @@ export function EventScreen() {
     queryKey: eventKeys.waitlist(id),
     queryFn: () => fetchWaitlist(id),
   })
-  const covers = useCovers([event.data?.cover_url ?? null])
+  const coverPath = titleIsHidden(event.data?.titulo) ? null : (event.data?.cover_url ?? null)
+  const covers = useCovers([coverPath])
 
-  const answer = useAnswer()
+  const answer = useAnswer(id)
 
   // L'Inici hi envia amb `#soc-aqui` quan la finestra és oberta: un toc i cap
   // scroll, que és el que demana algú a la porta amb una mà lliure. L'àncora
@@ -185,7 +201,10 @@ export function EventScreen() {
   // Only worth a tap once the door has let somebody in. Before that the
   // screen has nothing on it, and a link to nothing is a dead end.
   const inside = summary.attended
-  const cover = covers.data?.get(e.cover_url ?? '') ?? null
+  const cover = covers.data?.get(coverPath ?? '') ?? null
+  const hasCover = coverPath !== null
+  const answerFirst = e.published && !isMeeting && !hidden && !started
+  const checkinFirst = locationHash === '#soc-aqui'
   // Mentre la festa passa, la pregunta deixa de ser «hi véns?». I un cop
   // fitxat el bloc es queda: acaba de dir-te que hi ets i t'ofereix la foto, i
   // desmuntar-lo perquè `mine` ha canviat seria treure-ho de la pantalla en el
@@ -198,8 +217,119 @@ export function EventScreen() {
       ? null
       : 'event'
   const canCheckIn =
-    justCheckedIn ||
-    (!closed && mine !== 'asistio' && isOpen(checkinWindow(e.starts_at, e.ends_at), now.getTime()))
+    !hidden &&
+    (justCheckedIn ||
+      (!closed &&
+        mine !== 'asistio' &&
+        isOpen(checkinWindow(e.starts_at, e.ends_at), now.getTime())))
+
+  // Obrir la finestra de fitxatge manté oberta la pregunta fins a l'inici.
+  // L'àncora de l'Inici prioritza el fitxatge quan el soci arriba a la porta.
+  const checkinSlot = canCheckIn ? (
+    <CheckinBlock
+      event={e}
+      onDone={() => {
+        setJustCheckedIn(true)
+      }}
+    />
+  ) : null
+  const placesSlot =
+    hidden || isMeeting ? null : (
+      <Places
+        closed={closed || unknown || answers.loading}
+        total={e.plazas}
+        puntos={e.puntos}
+        left={left}
+        going={going}
+        phase={phase}
+        waiting={waitlist.data?.total ?? 0}
+      />
+    )
+  const rosterSlot =
+    hidden || isMeeting || closed || unknown || going === 0 ? null : (
+      <section className={`pt-9 ${GUTTER}`}>
+        <div className="flex items-center gap-4">
+          <div className="flex items-center">
+            {faces.slice(0, FACES).map((face, index) => (
+              <span
+                key={face.user_id}
+                className="relative rounded-full border-2 border-app [box-sizing:content-box]"
+                style={{ marginLeft: index === 0 ? 0 : -11, zIndex: FACES - index }}
+              >
+                <Avatar src={face.avatar_url} size={34} />
+              </span>
+            ))}
+          </div>
+          <p className="text-md font-bold text-fg-secondary [text-wrap:pretty]">
+            {ended ? t('event.whoCame', { count: going }) : t('event.whoComes', { count: going })}
+          </p>
+        </div>
+        <p className="mt-4 text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
+          {t('event.onlyYeses')}
+        </p>
+        {summary.recent_total > 0 ? (
+          <p className="mt-6 flex items-center gap-[9px] text-md-lo text-fg-muted">
+            <span aria-hidden="true" className="size-[9px] flex-none rounded-full bg-brand" />
+            <span className="flex-1 [text-wrap:pretty]">
+              {t('event.movement', { count: summary.recent_total })}
+            </span>
+          </p>
+        ) : null}
+      </section>
+    )
+  const responseSlot =
+    answerSlot === null ? null : closed ? (
+      <section className={GUTTER}>
+        <PendingNote className="pt-9" />
+      </section>
+    ) : unknown ? (
+      <AnswersUnknown onRetry={answers.retry} />
+    ) : answers.loading ? (
+      <AnswerSkeleton />
+    ) : answerSlot === 'meeting' ? (
+      <MeetingAnswer
+        event={e}
+        mine={mine}
+        pending={answer.isPending}
+        onAnswer={(a) => {
+          // El recompte «2 de 3 hi seran» surt de `meeting_roster`, que té
+          // la seva pròpia clau: `useAnswer` només toca les
+          // assistències, o sigui que sense això la xifra es
+          // queda com estava i sembla que la resposta no s'hagi desat.
+          // Al `onSuccess` de la crida i no al costat del `mutate`, perquè
+          // `mutate` no espera i el refetch sortiria abans de l'escriptura.
+          answer.mutate(
+            { eventId: e.id, estado: a },
+            {
+              onSuccess: () => {
+                void client.invalidateQueries({ queryKey: meetingKeys.roster(e.id) })
+              },
+            },
+          )
+        }}
+      />
+    ) : (
+      <AnswerBlock
+        mine={mine}
+        confirm={e.cal_confirmacio}
+        left={left}
+        position={
+          waitlist.data?.posicio == null ? null : formatOrdinal(waitlist.data.posicio, locale)
+        }
+        pending={answer.isPending}
+        answer={answer}
+        onAnswer={(a) => {
+          answer.mutate({
+            eventId: e.id,
+            estado: a,
+            optimistic: false,
+          })
+        }}
+        when={formatDateLong(starts, locale)}
+        where={e.ubicacion}
+        offer={e}
+      />
+    )
 
   return (
     <main className="with-tabbar min-h-dvh bg-app">
@@ -219,7 +349,8 @@ export function EventScreen() {
         />
       ) : (
         <Cover
-          coverUrl={covers.data?.get(e.cover_url ?? '') ?? null}
+          coverUrl={cover}
+          hasCover={hasCover}
           phase={phase}
           corner={
             <Link
@@ -234,35 +365,25 @@ export function EventScreen() {
         />
       )}
 
-      <section className={`pt-8 ${GUTTER}`}>
-        <div className="flex items-start justify-between gap-6">
-          <p className={`eyebrow ${hidden ? 'text-unknown' : 'text-brand-accent'}`}>
-            {formatDateTime(starts, locale)}
-          </p>
-          {/* Compartir una cosa que ningú no sap què és no té res a compartir:
-              l'enllaç portaria l'altra persona a la mateixa pantalla de
-              «? ? ?». Al seu lloc, el xip que diu per què. */}
-          {/* El missatge que s'envia és «hi véns?», i un cop començada ja no
-              hi ha res a què dir que sí: l'enllaç portaria a una fitxa sense
-              botons. */}
-          {hidden ? <HiddenChip /> : started ? null : <Share event={e} />}
-        </div>
-        <h1
-          className={
-            'display mt-4 text-d-md leading-[0.88] [overflow-wrap:break-word] [text-wrap:balance] ' +
-            (hidden ? 'tracking-[0.02em] text-fg-muted' : 'tracking-[-0.05em]')
-          }
-        >
-          {eventTitle(e.titulo)}
-        </h1>
+      <EventHeading
+        title={eventTitle(e.titulo)}
+        hasCover={hasCover}
+        plain={hidden || isMeeting}
+        headingRef={revealHeading}
+      >
+        {hidden ? <HiddenChip /> : started ? null : <Share event={e} />}
+      </EventHeading>
+      <section className={GUTTER}>
         {hidden ? (
           <p className="mt-6 text-lg leading-[1.4] text-fg-secondary [text-wrap:pretty]">
             {t('event.teaser.lead', { when: formatDateLong(starts, locale) })}
           </p>
-        ) : e.teaser === null ? null : (
+        ) : !answerFirst && e.teaser !== null ? (
           <p className="mt-6 text-lg text-fg-secondary [text-wrap:pretty]">{e.teaser}</p>
-        )}
+        ) : null}
       </section>
+
+      {checkinFirst ? checkinSlot : null}
 
       {/* El compte enrere gran, al lloc on hi hauria les cares de qui hi va:
           encara no hi va ningú, perquè encara no es pot dir a què. */}
@@ -277,47 +398,14 @@ export function EventScreen() {
 
       {isMeeting && !closed ? <MeetingRoster event={e} /> : null}
 
-      {isMeeting || closed || unknown || going === 0 ? null : (
-        <section className={`pt-9 ${GUTTER}`}>
-          <div className="flex items-center gap-4">
-            <div className="flex items-center">
-              {faces.slice(0, FACES).map((face, index) => (
-                <span
-                  key={face.user_id}
-                  className="relative rounded-full border-2 border-app [box-sizing:content-box]"
-                  style={{ marginLeft: index === 0 ? 0 : -11, zIndex: FACES - index }}
-                >
-                  <Avatar src={face.avatar_url} size={34} />
-                </span>
-              ))}
-            </div>
-            <p className="text-md font-bold text-fg-secondary [text-wrap:pretty]">
-              {ended ? t('event.whoCame', { count: going }) : t('event.whoComes', { count: going })}
-            </p>
-          </div>
-          <p className="mt-4 text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
-            {t('event.onlyYeses')}
-          </p>
-          {summary.recent_total > 0 ? (
-            <p className="mt-6 flex items-center gap-[9px] text-md-lo text-fg-muted">
-              <span
-                aria-hidden="true"
-                className="size-[9px] flex-none rounded-full bg-brand [animation:comi-pulse_var(--ds-pulse-dur)_ease-in-out_infinite]"
-              />
-              <span className="flex-1 [text-wrap:pretty]">
-                {t('event.movement', { count: summary.recent_total })}
-              </span>
-            </p>
-          ) : null}
-        </section>
-      )}
+      {answerFirst ? null : rosterSlot}
 
       {/* The three facts people ask in the group, in the order they ask them.
           Amb el títol amagat es queden totes tres amb «Encara no» al lloc del
           valor, i no desapareixen: una pantalla sense la fila del lloc fa
           pensar que l'esdeveniment no en té, i el que passa és que encara no
           es pot dir. */}
-      <section className={`mt-9 border-y border-surface-7 py-8 ${GUTTER}`}>
+      <section className={`border-b border-surface-7 py-6 ${GUTTER}`}>
         <Fact
           label={t('event.facts.when')}
           value={whenText(starts, e.ends_at === null ? null : new Date(e.ends_at), locale, t)}
@@ -344,12 +432,21 @@ export function EventScreen() {
         )}
       </section>
 
-      {/* La fila del calendari, just sota els fets: és on hi ha l'hora i el
-          lloc, que és el que se'n va al calendari. Es filtra ella sola per a un
-          esdeveniment no revelat.
-          A una reunió de les 18:30 d'un dimarts és on més falta fa. */}
-      {/* Desar al calendari una cosa que ja ha començat no avisa de res. */}
-      {started ? null : <CalendarRow event={e} />}
+      {answerFirst ? (
+        <>
+          {placesSlot}
+          {responseSlot}
+          {e.teaser === null ? null : (
+            <p className={`pt-8 text-lg text-fg-secondary [text-wrap:pretty] ${GUTTER}`}>
+              {e.teaser}
+            </p>
+          )}
+          {rosterSlot}
+        </>
+      ) : null}
+
+      {/* Desar al calendari té sentit abans de l'inici i amb el títol revelat. */}
+      {started || hidden ? null : <CalendarRow event={e} />}
 
       {isMeeting ? <MeetingActa event={e} /> : null}
 
@@ -361,19 +458,9 @@ export function EventScreen() {
         </section>
       ) : null}
 
-      {hidden || isMeeting ? null : (
-        <Places
-          closed={closed || unknown}
-          total={e.plazas}
-          puntos={e.puntos}
-          left={left}
-          going={going}
-          phase={phase}
-          waiting={waitlist.data?.total ?? 0}
-        />
-      )}
+      {answerFirst ? null : placesSlot}
 
-      {inside === 0 ? null : (
+      {hidden || inside === 0 ? null : (
         <section className={`pt-12 ${GUTTER}`}>
           <Link
             to={`/esdeveniment/${id}/dins`}
@@ -383,98 +470,27 @@ export function EventScreen() {
               {ended ? null : (
                 <span
                   aria-hidden="true"
-                  className="size-[10px] flex-none animate-pulse rounded-full bg-success"
+                  className="size-[10px] flex-none rounded-full bg-success"
                 />
               )}
               <span className="text-md font-bold [text-wrap:balance]">
                 {t(ended ? 'inside.linkPast' : 'inside.link')}
               </span>
             </span>
-            <span className="display flex-none text-2xl">{inside}</span>
+            <span className="tabular flex-none text-2xl font-bold">{inside}</span>
           </Link>
         </section>
       )}
 
-      {canCheckIn ? (
-        <CheckinBlock
-          event={e}
-          onDone={() => {
-            setJustCheckedIn(true)
-          }}
-        />
-      ) : null}
+      {checkinFirst ? null : checkinSlot}
 
-      {/* Que s'obri la finestra no tanca la pregunta; fitxar sí. Anaven
-          lligades a `canCheckIn`, i com que la finestra obre una hora abans
-          que comenci la festa, durant aquella hora el sí/potser/no desapareixia
-          per a tothom que no constés dins —inclòs qui no havia contestat mai i
-          qui havia dit que no. Se n'anaven set coses més amb ell, entre elles
-          la posició a la llista d'espera, que no es veu enlloc més. */}
-      {/* «Hi pots ser?», amb dos botons. Es queda també quan ja ha passat i
-          fins que es tanqui: entre la reunió i el tancament encara es pot
-          corregir qui hi era, i és quan la gent se'n recorda. */}
-      {/* El lloc de la resposta es decideix una sola vegada. Un pendent hi veu la
-          línia que explica per què no hi ha botons i porta al codi; un teaser
-          ja la porta al lloc de «Avisa'm». */}
-      {answerSlot === null ? null : closed ? (
-        <section className={GUTTER}>
-          <PendingNote className="pt-9" />
-        </section>
-      ) : unknown ? (
-        <AnswersUnknown onRetry={answers.retry} />
-      ) : answerSlot === 'meeting' ? (
-        <MeetingAnswer
-          event={e}
-          mine={mine}
-          pending={answer.isPending}
-          onAnswer={(a) => {
-            // El recompte «2 de 3 hi seran» surt de `meeting_roster`, que té
-            // la seva pròpia clau: `useAnswer` només toca les
-            // assistències, o sigui que sense això la xifra es
-            // queda com estava i sembla que la resposta no s'hagi desat.
-            // Al `onSuccess` de la crida i no al costat del `mutate`, perquè
-            // `mutate` no espera i el refetch sortiria abans de l'escriptura.
-            answer.mutate(
-              { eventId: e.id, estado: a },
-              {
-                onSuccess: () => {
-                  void client.invalidateQueries({ queryKey: meetingKeys.roster(e.id) })
-                },
-              },
-            )
-          }}
-        />
-      ) : (
-        <AnswerBlock
-          mine={mine}
-          confirm={e.cal_confirmacio}
-          left={left}
-          position={
-            waitlist.data?.posicio == null ? null : formatOrdinal(waitlist.data.posicio, locale)
-          }
-          pending={answer.isPending}
-          answer={answer}
-          onAnswer={(a) => {
-            answer.mutate({
-              eventId: e.id,
-              estado: a,
-              expected: expectedState(a, {
-                confirm: e.cal_confirmacio,
-                full: left === 0 && mine !== 'si',
-              }),
-            })
-          }}
-          when={formatDateLong(starts, locale)}
-          where={e.ubicacion}
-          offer={e}
-        />
-      )}
+      {answerFirst ? null : responseSlot}
 
-      {isMeeting ? null : <ViatgerBlock eventId={e.id} />}
+      {hidden || isMeeting ? null : <ViatgerBlock eventId={e.id} />}
 
       {/* Right after fitxar, which is the moment somebody wants to say so.
           Only for whoever the door actually let in. */}
-      {mine === 'asistio' && !ended ? (
+      {!hidden && mine === 'asistio' && !ended ? (
         <section className={`pt-12 ${GUTTER}`}>
           <CheckinShare event={e} cover={cover} going={going} />
         </section>
@@ -487,7 +503,7 @@ export function EventScreen() {
       {/* Només per a qui ja és dins: la gimcana, la nit, la galeria i la targeta
           de resum es llegeixen o s'escriuen amb una RPC o una política que
           demana estar aprovat, i les dues últimes porten un recompte. */}
-      {isMeeting || closed ? null : (
+      {hidden || isMeeting || closed ? null : (
         <>
           <GimcanaLink eventId={e.id} />
 
@@ -522,7 +538,7 @@ export function EventScreen() {
         </>
       )}
 
-      {e.transport_info === null ? null : (
+      {hidden || e.transport_info === null ? null : (
         <section className={`pt-12 ${GUTTER}`}>
           <h2 className="eyebrow text-fg-muted">{t('event.transport')}</h2>
           <p className="mt-6 text-base text-fg-secondary [text-wrap:pretty]">{e.transport_info}</p>
@@ -536,8 +552,8 @@ export function EventScreen() {
           trajecte a oferir. */}
       {e.te_cotxes && !hidden && !isMeeting && !closed ? <RidesBlock eventId={e.id} /> : null}
 
-      {e.descripcion === null ? null : (
-        <section className={`pt-9 pb-8 ${GUTTER}`}>
+      {hidden || e.descripcion === null ? null : (
+        <section className={`pt-6 pb-8 ${GUTTER}`}>
           <p className="text-base text-fg-secondary [text-wrap:pretty]">{e.descripcion}</p>
         </section>
       )}
@@ -643,7 +659,7 @@ function Share({ event }: { readonly event: EventRow }) {
     <button
       type="button"
       onClick={() => void send()}
-      className="-mr-2 -mt-2 min-h-[44px] flex-none px-2 text-md font-bold text-brand-label"
+      className="-mr-2 min-h-[44px] px-2 text-sm font-bold underline"
     >
       {copied ? t('event.shared') : t('actions.share')}
     </button>
@@ -691,20 +707,32 @@ function AnswersUnknown({ onRetry }: { readonly onRetry: () => void }) {
 function EventSkeleton() {
   return (
     <Skeleton className="with-tabbar min-h-dvh bg-app">
-      <SkeletonBar w="w-full" h="h-[240px]" />
+      <div className={`pt-[max(calc(var(--ds-safe-top)+4px),12px)] ${GUTTER}`}>
+        <SkeletonBar w="w-[44px]" h="h-[44px]" className="rounded-full" />
+      </div>
       <div className={`pt-8 ${GUTTER}`}>
-        <SkeletonBar w="w-[42%]" h="h-[11px]" />
-        <SkeletonBar w="w-[85%]" h="h-[32px]" className="mt-4" />
-        <SkeletonBar w="w-[60%]" h="h-[15px]" className="mt-6" />
+        <SkeletonBar w="w-[85%]" h="h-[32px]" />
       </div>
-      <div className={`flex items-center gap-4 pt-9 ${GUTTER}`}>
-        <SkeletonBar w="w-[90px]" h="h-[34px]" className="flex-none rounded-full" />
-        <SkeletonBar w="w-[45%]" h="h-[13px]" />
+      <div className={`mt-9 space-y-4 border-y border-surface-7 py-8 ${GUTTER}`}>
+        <SkeletonBar w="w-[76%]" h="h-[18px]" />
+        <SkeletonBar w="w-[58%]" h="h-[18px]" />
+        <SkeletonBar w="w-[38%]" h="h-[18px]" />
       </div>
-      <div className={`grid auto-cols-fr grid-flow-col gap-[6px] pt-9 ${GUTTER}`}>
-        <SkeletonBar w="w-full" h="h-[56px]" />
-        <SkeletonBar w="w-full" h="h-[56px]" />
-        <SkeletonBar w="w-full" h="h-[56px]" />
+      <AnswerSkeleton />
+    </Skeleton>
+  )
+}
+
+function AnswerSkeleton() {
+  return (
+    <Skeleton className={`pt-9 ${GUTTER}`}>
+      <SkeletonBar w="w-[78%]" h="h-[20px]" />
+      <div className="mt-6">
+        <ButtonGroup>
+          {ANSWERS.map((a) => (
+            <SkeletonBar key={a} w="w-full" h="h-[56px]" />
+          ))}
+        </ButtonGroup>
       </div>
     </Skeleton>
   )
@@ -745,6 +773,7 @@ function AnswerBlock({
   readonly offer: EventRow | null
 }) {
   const { t } = useTranslation()
+  const confirmed = mine === 'si'
   const full = left === 0
   const waiting = mine === 'espera'
   // Asked and undecided, and turned down. Both are separate from a plain yes
@@ -754,17 +783,23 @@ function AnswerBlock({
   const refused = mine === 'rebutjat'
 
   return (
-    <section className={`pt-12 pb-8 ${GUTTER}`}>
+    <section className={`pt-6 pb-8 ${GUTTER}`}>
       <h2 className="text-lg font-bold [text-wrap:pretty]">
-        {confirm ? t('event.ask.confirmTitle') : full ? t('event.ask.full') : t('event.ask.title')}
+        {t(
+          confirmed || waiting || requested
+            ? 'event.ask.yourAnswer'
+            : confirm
+              ? 'event.ask.confirmTitle'
+              : full
+                ? 'event.ask.full'
+                : 'event.ask.title',
+        )}
       </h2>
-
-      <StreakLine />
 
       {/* Answering back. A lit button is a weak confirmation on a phone — you
           tap, a colour changes, and you are not sure it saved — and this is
           also where the two things you need on the way there get repeated. */}
-      {waiting ? null : (
+      {waiting || mine === null ? null : (
         <Notice as="div" tone="neutral" className="mt-6">
           <p className="text-base font-bold [text-wrap:pretty]">
             {requested
@@ -794,59 +829,8 @@ function AnswerBlock({
                       ? t('event.said.noSub')
                       : t('event.said.nothingSub')}
           </p>
-
-          {/* Dins de l'avís i no com una capa a sobre: la decisió acabada de
-              prendre i la proposta són la mateixa frase. Es filtra ella sola
-              quan no s'ha dit que sí. */}
-          {mine === 'si' && offer !== null ? <CalendarOffer event={offer} /> : null}
         </Notice>
       )}
-
-      <div className="mt-6 grid auto-cols-fr grid-flow-col items-stretch gap-[6px]">
-        {ANSWERS.map((a) => {
-          // A request lights the yes button: it is what was asked for, and
-          // a refusal does not, because nothing is selected any more.
-          const selected = mine === a || (a === 'si' && (waiting || requested))
-          // Abans de contestar, els tres botons eren tres contorns idèntics:
-          // cap jerarquia en els dos segons que dura la decisió. El «sí» és
-          // l'acció que omple la sala i la que l'Inici ja tracta com a
-          // primària, així que aquí també es pinta com a tal.
-          //
-          // Pintat, no premut: `aria-pressed` segueix la resposta de debò, que
-          // encara no existeix. Dir a un lector de pantalla que el «sí» està
-          // seleccionat quan no ho està seria mentir-li sobre l'única cosa que
-          // aquesta pantalla li ha de dir.
-          const lit = selected || (a === 'si' && mine === null)
-          return (
-            <button
-              key={a}
-              type="button"
-              disabled={pending}
-              aria-pressed={selected}
-              onClick={() => {
-                onAnswer(a)
-              }}
-              className={
-                'flex min-h-[56px] items-center justify-center px-4 py-4 text-lg font-bold ' +
-                '[text-wrap:balance] disabled:opacity-70 ' +
-                (lit
-                  ? 'bg-brand-cta text-on-brand'
-                  : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg-secondary')
-              }
-            >
-              {a !== 'si'
-                ? t(`actions.${a === 'potser' ? 'maybe' : 'no'}`)
-                : confirm
-                  ? t('event.ask.request')
-                  : full
-                    ? t('event.ask.queue')
-                    : t('actions.yes')}
-            </button>
-          )
-        })}
-      </div>
-
-      <AnswerNote answer={answer} className="mt-6" />
 
       {/* Next to the button that causes it, not in a footnote at the bottom.
           On a full event the yes button joins a queue instead, and a queue is
@@ -867,6 +851,54 @@ function AnswerBlock({
                     ? t('event.ask.queueWarning')
                     : t('event.ask.yesWarning')}
       </p>
+
+      <div className="mt-6" aria-busy={pending}>
+        <ButtonGroup>
+          {ANSWERS.map((a) => {
+            // A request lights the yes button: it is what was asked for, and
+            // a refusal does not, because nothing is selected any more.
+            const selected = mine === a || (a === 'si' && (waiting || requested))
+            // Abans de contestar, els tres botons eren tres contorns idèntics:
+            // cap jerarquia en els dos segons que dura la decisió. El «sí» és
+            // l'acció que omple la sala i la que l'Inici ja tracta com a
+            // primària, així que aquí també es pinta com a tal.
+            //
+            // Pintat, no premut: `aria-pressed` segueix la resposta de debò, que
+            // encara no existeix. Dir a un lector de pantalla que el «sí» està
+            // seleccionat quan no ho està seria mentir-li sobre l'única cosa que
+            // aquesta pantalla li ha de dir.
+            const lit = selected || (a === 'si' && mine === null)
+            return (
+              <Button
+                key={a}
+                disabled={pending}
+                aria-pressed={selected}
+                aria-disabled={selected || undefined}
+                variant={lit ? 'primary' : 'secondary'}
+                onClick={() => {
+                  if (!selected) onAnswer(a)
+                }}
+                className="min-w-0 px-4! text-lg!"
+              >
+                {a !== 'si'
+                  ? t(`actions.${a === 'potser' ? 'maybe' : 'no'}`)
+                  : confirmed
+                    ? t('actions.yes')
+                    : requested || (confirm && !waiting)
+                      ? t('event.ask.request')
+                      : waiting || full
+                        ? t('event.ask.queue')
+                        : t('actions.yes')}
+              </Button>
+            )
+          })}
+        </ButtonGroup>
+      </div>
+
+      <StreakLine />
+      <AnswerNote answer={answer} className="mt-6" />
+
+      {mine === 'si' && offer !== null ? <CalendarOffer event={offer} /> : null}
 
       {waiting ? (
         <Notice className="mt-8">

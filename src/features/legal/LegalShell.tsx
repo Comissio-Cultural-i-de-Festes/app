@@ -33,7 +33,7 @@ export function LegalShell({
   const { back } = useBack()
 
   return (
-    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+40px)]">
+    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+40px)] [overflow-wrap:anywhere]">
       <div
         className={`sticky top-0 z-10 bg-app pt-[max(calc(var(--ds-safe-top)+4px),12px)] pb-4 ${GUTTER}`}
       >
@@ -48,9 +48,7 @@ export function LegalShell({
       </div>
 
       <div className={`pt-2 ${GUTTER}`}>
-        <h1 className="display text-d-s leading-[0.95] tracking-[-0.045em] [text-wrap:balance]">
-          {title}
-        </h1>
+        <h1 className="display text-d-s [text-wrap:balance]">{title}</h1>
         <p className="mt-5 text-lg text-fg-secondary [text-wrap:pretty]">{lead}</p>
       </div>
 

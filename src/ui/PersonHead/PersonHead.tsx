@@ -66,7 +66,7 @@ export function PersonHead({
     <header className={`flex items-center gap-8 ${className}`}>
       {avatar ?? <Avatar src={src} size={PERSON_AVATAR} />}
       <div className="min-w-0 flex-1">
-        <h1 className="display text-d-s tracking-[-0.045em] [text-wrap:balance]">{nombre}</h1>
+        <h1 className="display text-d-s [text-wrap:balance]">{nombre}</h1>
         {subtitle === undefined || subtitle === '' ? null : (
           <p className="mt-[3px] text-md-lo font-semibold text-fg-muted">{subtitle}</p>
         )}

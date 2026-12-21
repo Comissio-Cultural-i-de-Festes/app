@@ -16,6 +16,7 @@ const EVENT_COLUMNS =
   'ends_at, cover_url, transport_info, abast, tancada_at, acta'
 
 export const eventKeys = {
+  revealed: () => ['event', 'revealed'] as const,
   one: (id: string) => ['event', id] as const,
   waitlist: (id: string) => ['event', id, 'waitlist'] as const,
   interest: (id: string) => ['event', id, 'interest'] as const,

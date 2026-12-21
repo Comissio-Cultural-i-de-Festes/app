@@ -330,28 +330,71 @@
   --ds-btn-leading: 1.15;
 
   /* ─── MOTION ─────────────────────────────────────────────────────────── */
+  /* The first pass at these (a 6 px nudge from 82 % opacity over 160 ms) was
+   * measured frame by frame on an iPhone and finished inside four frames:
+   * the code ran and nobody could see it. A sheet now travels its own height
+   * and a screen rises far enough to read as movement. The durations stay
+   * under 300 ms so nothing waits on them. */
   --ds-dur-fast: 80ms;
   --ds-dur-base: 120ms;
-  --ds-dur-sheet: 160ms;
-  --ds-dur-moment: 240ms;
+  --ds-dur-screen: 220ms;
+  --ds-dur-scrim: 220ms;
+  --ds-dur-sheet: 280ms;
+  --ds-dur-sheet-out: 180ms;
+  --ds-dur-moment: 420ms;
+  --ds-dur-pop: 520ms;
   --ds-ease: cubic-bezier(0.2, 0, 0.2, 1);
   --ds-ease-enter: cubic-bezier(0.22, 0.74, 0.3, 1);
+  /* The curve iOS uses for its own sheets: fast off the edge, long settle. */
+  --ds-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --ds-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ds-screen-rise: 10px;
 }
 
-/* Keep these accents independent of layout and of the action they confirm. */
+/* Keep these accents independent of layout and of the action they confirm.
+ * Everything here is opt-in by `no-preference`: with reduced motion the same
+ * content simply appears in its final place. */
 @media (prefers-reduced-motion: no-preference) {
   .motion-sheet {
-    animation: comi-sheet-in var(--ds-dur-sheet) var(--ds-ease-enter) both;
+    animation: comi-sheet-in var(--ds-dur-sheet) var(--ds-ease-sheet) both;
+  }
+
+  .motion-scrim {
+    animation: comi-fade-in var(--ds-dur-scrim) var(--ds-ease) both;
   }
 
   [data-motion-moment] {
     animation: comi-moment var(--ds-dur-moment) var(--ds-ease-enter) both;
   }
 
+  [data-motion-moment='pop'] {
+    animation: comi-pop var(--ds-dur-pop) var(--ds-ease-enter) both;
+  }
+
   @keyframes comi-sheet-in {
     from {
-      opacity: 0.82;
-      transform: translateY(6px);
+      transform: translateY(100%);
+    }
+
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes comi-fade-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes comi-moment {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
     }
 
     to {
@@ -360,13 +403,18 @@
     }
   }
 
-  @keyframes comi-moment {
-    from {
-      opacity: 0.75;
-      transform: translateY(4px);
+  @keyframes comi-pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.4);
     }
 
-    to {
+    60% {
+      opacity: 1;
+      transform: scale(1.12);
+    }
+
+    100% {
       opacity: 1;
       transform: none;
     }

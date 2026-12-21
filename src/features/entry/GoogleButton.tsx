@@ -50,7 +50,7 @@ export function GoogleButton({ children, ...rest }: ButtonHTMLAttributes<HTMLBut
         'leading-[var(--ds-btn-leading)] text-center [text-wrap:balance] whitespace-normal ' +
         'cursor-pointer [touch-action:manipulation] [-webkit-tap-highlight-color:transparent] ' +
         'transition-[filter,transform] duration-[var(--ds-dur-base)] ease-[var(--ds-ease)] ' +
-        'hover:brightness-95 active:scale-[0.985] ' +
+        'hover:brightness-95 motion-safe:active:scale-[0.96] ' +
         'disabled:cursor-default disabled:opacity-45 disabled:active:scale-100'
       }
     >

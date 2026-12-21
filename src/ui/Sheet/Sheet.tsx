@@ -1,7 +1,8 @@
-import { useRef } from 'react'
+import { createContext, useCallback, useContext, useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useModalFocus } from '@/ui/Modal/useModalFocus'
+import { exitSheet } from '@/ui/motion'
 
 /**
  * Un full que puja de baix.
@@ -19,7 +20,19 @@ import { useModalFocus } from '@/ui/Modal/useModalFocus'
  * `::backdrop` i el seu top-layer es pinten per sobre de tot i no hi ha manera
  * d'ancorar-lo a la columna de 430 px de l'app: en una finestra ampla, el full
  * sortiria a mitja pantalla en comptes de sota el telèfon dibuixat.
+ *
+ * EL MOVIMENT. Puja des de sota la pantalla i el vel s'enfosqueix (CSS, en
+ * néixer), i en tancar-se torna a baixar abans de desaparèixer. La sortida és
+ * l'única animació de l'app que fa esperar res, 180 ms, i només el tancament
+ * d'una capa que ja no mires: el que el full confirma (una denúncia enviada, un
+ * codi bescanviat) ja ha passat quan comença. Per això el tancament passa per
+ * aquí i no directament pel pare: Escape, el vel i la creu de `SheetClose`
+ * criden `close`, que anima i després crida `onClose`. Si el pare tanca el full
+ * pel seu compte (un `onSuccess`), desapareix de cop, i és el que toca.
  */
+
+/** El tancament animat del full on es troba, per a `SheetClose`. */
+const CloseContext = createContext<(() => void) | null>(null)
 
 export function Sheet({
   label,
@@ -33,8 +46,22 @@ export function Sheet({
 }) {
   const { t } = useTranslation()
   const panel = useRef<HTMLDivElement>(null)
+  const scrim = useRef<HTMLButtonElement>(null)
+  // Estable perquè `useModalFocus` no torni a muntar la trampa (i a moure el
+  // focus) cada cop que el pare passa una funció nova, i amb el darrer
+  // `onClose` perquè no en cridi un de vell.
+  const latest = useRef(onClose)
+  useLayoutEffect(() => {
+    latest.current = onClose
+  }, [onClose])
+  const closing = useRef(false)
+  const close = useCallback(() => {
+    if (closing.current) return
+    closing.current = true
+    exitSheet(panel.current, scrim.current, () => latest.current())
+  }, [])
 
-  useModalFocus(panel, onClose)
+  useModalFocus(panel, close)
 
   return (
     <div
@@ -47,29 +74,34 @@ export function Sheet({
           de pantalla pugui dir què fa en comptes de trobar-se un div que menja
           tocs. */}
       <button
+        ref={scrim}
         type="button"
-        onClick={onClose}
+        onClick={close}
         aria-label={t('actions.close')}
-        className="absolute inset-0 bg-[var(--ds-scrim-bar)]"
+        className="motion-scrim absolute inset-0 bg-[var(--ds-scrim-bar)]"
       />
       <div
         ref={panel}
         tabIndex={-1}
         className="motion-sheet relative max-h-[85dvh] overflow-y-auto rounded-t-card border-t border-border-strong bg-surface-2 px-10 pt-9 pb-[calc(var(--ds-safe-bottom)+28px)]"
       >
-        {children}
+        <CloseContext value={close}>{children}</CloseContext>
       </div>
     </div>
   )
 }
 
-/** El botó de tancar de la cantonada, 44 px com tots els de l'app. */
+/**
+ * El botó de tancar de la cantonada, 44 px com tots els de l'app. Dins d'un
+ * `Sheet` tanca amb l'animació del full; `onClose` és el que s'acaba cridant.
+ */
 export function SheetClose({ onClose }: { readonly onClose: () => void }) {
   const { t } = useTranslation()
+  const close = useContext(CloseContext) ?? onClose
   return (
     <button
       type="button"
-      onClick={onClose}
+      onClick={close}
       aria-label={t('actions.close')}
       className="grid size-[44px] place-items-center text-xl text-fg-muted"
     >

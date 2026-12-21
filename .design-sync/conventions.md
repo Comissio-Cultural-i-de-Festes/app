@@ -37,10 +37,16 @@ function Screen({ children }) {
 
 ## The styling idiom: Tailwind v4 over `--ds-*` tokens
 
-Use the shared motion tokens for press feedback, sheet entry and the accent on
-a newly earned badge. Tab changes, the pass and the door feedback are
-immediate. Animation must never delay focus or the result of an action.
-Reduced motion keeps the same content and feedback in its final position.
+Use the shared motion tokens; they must be large enough to be seen. A sheet
+rises from below the screen (`motion-sheet`, `motion-scrim`) and slides back
+down on close through `Sheet`'s own close. A screen under the tab bar rises
+10px as it appears (`enterScreen`, `src/ui/motion.ts`). A newly earned badge
+pops (`data-motion-moment="pop"`), a revealed title rises
+(`data-motion-moment`). The pass (`/qr`) and the door feedback are immediate,
+and so is the first screen after launch. Animation never delays focus or the
+result of an action; a sheet's 180 ms exit plays after its action is done.
+Reduced motion keeps the same content and feedback in its final position, and
+script-driven motion checks it itself.
 
 Utilities are generated from `@theme inline`, so every one of them emits
 `var(--ds-…)` rather than a baked value. Use the utility, not the raw hex —

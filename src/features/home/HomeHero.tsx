@@ -76,7 +76,7 @@ export function HomeHero({
                 ? 'text-[clamp(1.75rem,9vw,2.375rem)]'
                 : showCover
                   ? 'text-[clamp(2rem,14vw,3.75rem)]'
-                  : 'text-[clamp(2.25rem,17vw,4.75rem)]')
+                  : 'text-[clamp(2.25rem,15vw,4.25rem)]')
           }
         >
           {hidden ? eventTitle(title) : title}

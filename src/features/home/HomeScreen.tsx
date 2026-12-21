@@ -179,7 +179,7 @@ export function HomeScreen() {
           coverUrl={covers.data?.get(previousPath ?? '') ?? null}
         />
       ) : null}
-      <RankingTeaser home={home} closed={closed} />
+      {home.isPending ? null : <RankingTeaser home={home} closed={closed} />}
     </div>
   )
 }

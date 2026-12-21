@@ -172,7 +172,7 @@
   --ds-scrim-bar: oklch(0.13 0.012 25 / 0.94);
 
   /* ─── TYPOGRAPHY ─────────────────────────────────────────────────────── */
-  --ds-font-display: 'Barlow Condensed', 'Inter Variable', sans-serif;
+  --ds-font-display: 'Barlow Condensed', 'Barlow UI fallback', 'Inter Variable', sans-serif;
   --ds-font-body: 'Inter Variable', system-ui, -apple-system, sans-serif;
 
   --ds-fw-regular: 400;

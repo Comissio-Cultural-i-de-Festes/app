@@ -14,3 +14,13 @@
   font-display: swap;
   src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
 }
+
+/* A wide substitute can add a line to the poster before Barlow is ready.
+ * Size the local bold face like condensed type during that short interval. */
+@font-face {
+  font-family: 'Barlow UI fallback';
+  src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold');
+  font-style: normal;
+  font-weight: 700;
+  size-adjust: 68%;
+}

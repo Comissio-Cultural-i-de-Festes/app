@@ -1370,7 +1370,7 @@
       "rowSub": "Qui s’està despenjant i què hi fem",
       "lead": "Dades des del setembre. S’actualitza sol; no cal exportar res.",
       "drifting": {
-        "title": "S’estan despenjant",
+        "title": "Seguiment",
         "lead": "Venien sovint i fa dues activitats seguides que no vénen.",
         "none": "Ningú despenjat ara mateix. Millor.",
         "was": "Va venir a {{n}} de les {{total}} que li comptaven",
@@ -1382,7 +1382,8 @@
       },
       "attendance": {
         "title": "Assistència al llarg del curs",
-        "avg": "{{n}} de mitjana per activitat."
+        "avg": "{{n}} de mitjana per activitat.",
+        "detail": "Detall dels actes"
       },
       "types": {
         "title": "Quin tipus funciona",

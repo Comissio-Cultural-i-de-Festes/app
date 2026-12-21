@@ -1370,7 +1370,7 @@
       "rowSub": "Who is drifting away, and what to do about it",
       "lead": "Data since September. It updates itself; nothing to export.",
       "drifting": {
-        "title": "Drifting away",
+        "title": "Follow-up",
         "lead": "They came often and have missed the last two events in a row.",
         "none": "Nobody drifting right now. Good.",
         "was": "Came to {{n}} of the {{total}} that counted for them",
@@ -1382,7 +1382,8 @@
       },
       "attendance": {
         "title": "Attendance through the year",
-        "avg": "{{n}} on average per event."
+        "avg": "{{n}} on average per event.",
+        "detail": "Event details"
       },
       "types": {
         "title": "What kind works",

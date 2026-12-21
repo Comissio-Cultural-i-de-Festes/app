@@ -1370,7 +1370,7 @@
       "rowSub": "Quién se está descolgando y qué hacemos",
       "lead": "Datos desde septiembre. Se actualiza solo; no hay que exportar nada.",
       "drifting": {
-        "title": "Se están descolgando",
+        "title": "Seguimiento",
         "lead": "Venían a menudo y hace dos actividades seguidas que no vienen.",
         "none": "Nadie descolgado ahora mismo. Mejor.",
         "was": "Vino a {{n}} de las {{total}} que le contaban",
@@ -1382,7 +1382,8 @@
       },
       "attendance": {
         "title": "Asistencia a lo largo del curso",
-        "avg": "{{n}} de media por actividad."
+        "avg": "{{n}} de media por actividad.",
+        "detail": "Detalle de los eventos"
       },
       "types": {
         "title": "Qué tipo funciona",

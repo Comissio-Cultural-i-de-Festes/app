@@ -2,7 +2,7 @@ import { type ReactNode, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { formatPrice } from '@/features/event/api'
-import { Cover, Fact, Places } from '@/features/event/detail'
+import { Cover, EventHeading, Fact, Places } from '@/features/event/detail'
 import { HiddenChip } from '@/features/event/Teaser'
 import { eventTitle } from '@/features/event/title'
 import { whenText } from '@/features/event/whenText'
@@ -103,13 +103,10 @@ export function EventPreview({
         ) : (
           <>
             <Cover coverUrl={coverUrl} phase="upcoming" corner={close} />
-            <section className={`flex items-start justify-between gap-6 pt-8 ${GUTTER}`}>
-              <h1 className="display min-w-0 text-d-md [overflow-wrap:break-word] [text-wrap:balance]">
-                {eventTitle(title)}
-              </h1>
+            <EventHeading title={eventTitle(title)} hasCover={coverUrl !== null} plain={covered}>
               {covered ? <HiddenChip /> : null}
-            </section>
-            <section className={`mt-9 border-y border-surface-7 py-8 ${GUTTER}`}>
+            </EventHeading>
+            <section className={`border-b border-surface-7 py-6 ${GUTTER}`}>
               {data.startsAt === null ? null : (
                 <Fact
                   label={t('event.facts.when')}

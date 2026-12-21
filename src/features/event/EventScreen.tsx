@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { type ComponentProps, useEffect, useState } from 'react'
+import { type ComponentProps, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useParams } from 'react-router'
 
@@ -38,7 +38,7 @@ import { useAccess } from '@/features/session/useMyProfile'
 import { RidesBlock } from '@/features/rides/RidesBlock'
 
 import { eventKeys, fetchEvent, fetchWaitlist, formatPrice } from './api'
-import { Cover, Fact, Places } from './detail'
+import { Cover, EventHeading, Fact, Places } from './detail'
 import { JuntaHeader } from '@/features/junta/JuntaHeader'
 import { DOOR_PHOTOS } from '@/lib/storage'
 import { useSignedUrls } from '@/lib/useSignedUrls'
@@ -82,6 +82,26 @@ export function EventScreen() {
   const [justCheckedIn, setJustCheckedIn] = useState(false)
 
   const event = useQuery({ queryKey: eventKeys.one(id), queryFn: () => fetchEvent(id) })
+  const revealHeading = useRef<HTMLHeadingElement>(null)
+  const lastTitle = useRef<{ id: string; hidden: boolean } | null>(null)
+  const revealedTitle = event.data?.titulo
+
+  // Opening a known event is ordinary navigation. Only the reveal of the
+  // same event during this visit gets an accent, and its title is already visible.
+  useEffect(() => {
+    if (revealedTitle === undefined) return
+    const hidden = titleIsHidden(revealedTitle)
+    const last = lastTitle.current
+    lastTitle.current = { id, hidden }
+    const heading = revealHeading.current
+    if (heading === null) return
+    if (last?.id === id && last.hidden && !hidden && document.visibilityState === 'visible') {
+      heading.dataset.motionMoment = ''
+    } else {
+      delete heading.dataset.motionMoment
+    }
+  }, [id, revealedTitle])
+
   const view = useAvailability(event)
   // El resum i no les files: aquí es pinten cinc cares, uns recomptes i la
   // meva resposta, i la llista sencera de qui és dins té la seva pantalla.
@@ -182,6 +202,7 @@ export function EventScreen() {
   // screen has nothing on it, and a link to nothing is a dead end.
   const inside = summary.attended
   const cover = covers.data?.get(coverPath ?? '') ?? null
+  const hasCover = coverPath !== null
   const answerFirst = e.published && !isMeeting && !hidden && !started
   const checkinFirst = locationHash === '#soc-aqui'
   // Mentre la festa passa, la pregunta deixa de ser «hi véns?». I un cop
@@ -248,10 +269,7 @@ export function EventScreen() {
         </p>
         {summary.recent_total > 0 ? (
           <p className="mt-6 flex items-center gap-[9px] text-md-lo text-fg-muted">
-            <span
-              aria-hidden="true"
-              className="size-[9px] flex-none rounded-full bg-brand [animation:comi-pulse_var(--ds-pulse-dur)_ease-in-out_infinite]"
-            />
+            <span aria-hidden="true" className="size-[9px] flex-none rounded-full bg-brand" />
             <span className="flex-1 [text-wrap:pretty]">
               {t('event.movement', { count: summary.recent_total })}
             </span>
@@ -332,7 +350,7 @@ export function EventScreen() {
       ) : (
         <Cover
           coverUrl={cover}
-          hasCover={coverPath !== null}
+          hasCover={hasCover}
           phase={phase}
           corner={
             <Link
@@ -347,20 +365,15 @@ export function EventScreen() {
         />
       )}
 
-      <section className={`pt-8 ${GUTTER}`}>
-        <div className="flex items-start justify-between gap-6">
-          <h1
-            className={
-              'display min-w-0 text-d-md [overflow-wrap:break-word] [text-wrap:balance] ' +
-              (hidden ? 'tracking-[0.02em] text-fg-muted' : '')
-            }
-          >
-            {eventTitle(e.titulo)}
-          </h1>
-          {/* Compartir convida a venir. El títol ha de ser visible i la
-              pregunta encara oberta perquè la invitació tingui sentit. */}
-          {hidden ? <HiddenChip /> : started ? null : <Share event={e} />}
-        </div>
+      <EventHeading
+        title={eventTitle(e.titulo)}
+        hasCover={hasCover}
+        plain={hidden || isMeeting}
+        headingRef={revealHeading}
+      >
+        {hidden ? <HiddenChip /> : started ? null : <Share event={e} />}
+      </EventHeading>
+      <section className={GUTTER}>
         {hidden ? (
           <p className="mt-6 text-lg leading-[1.4] text-fg-secondary [text-wrap:pretty]">
             {t('event.teaser.lead', { when: formatDateLong(starts, locale) })}
@@ -392,7 +405,7 @@ export function EventScreen() {
           valor, i no desapareixen: una pantalla sense la fila del lloc fa
           pensar que l'esdeveniment no en té, i el que passa és que encara no
           es pot dir. */}
-      <section className={`mt-9 border-y border-surface-7 py-8 ${GUTTER}`}>
+      <section className={`border-b border-surface-7 py-6 ${GUTTER}`}>
         <Fact
           label={t('event.facts.when')}
           value={whenText(starts, e.ends_at === null ? null : new Date(e.ends_at), locale, t)}
@@ -457,7 +470,7 @@ export function EventScreen() {
               {ended ? null : (
                 <span
                   aria-hidden="true"
-                  className="size-[10px] flex-none animate-pulse rounded-full bg-success"
+                  className="size-[10px] flex-none rounded-full bg-success"
                 />
               )}
               <span className="text-md font-bold [text-wrap:balance]">
@@ -540,7 +553,7 @@ export function EventScreen() {
       {e.te_cotxes && !hidden && !isMeeting && !closed ? <RidesBlock eventId={e.id} /> : null}
 
       {hidden || e.descripcion === null ? null : (
-        <section className={`pt-9 pb-8 ${GUTTER}`}>
+        <section className={`pt-6 pb-8 ${GUTTER}`}>
           <p className="text-base text-fg-secondary [text-wrap:pretty]">{e.descripcion}</p>
         </section>
       )}
@@ -646,7 +659,7 @@ function Share({ event }: { readonly event: EventRow }) {
     <button
       type="button"
       onClick={() => void send()}
-      className="-mr-2 -mt-2 min-h-[44px] flex-none px-2 text-md font-bold text-brand-label"
+      className="-mr-2 min-h-[44px] px-2 text-sm font-bold underline"
     >
       {copied ? t('event.shared') : t('actions.share')}
     </button>
@@ -770,7 +783,7 @@ function AnswerBlock({
   const refused = mine === 'rebutjat'
 
   return (
-    <section className={`pt-9 pb-8 ${GUTTER}`}>
+    <section className={`pt-6 pb-8 ${GUTTER}`}>
       <h2 className="text-lg font-bold [text-wrap:pretty]">
         {t(
           confirmed || waiting || requested
@@ -783,12 +796,10 @@ function AnswerBlock({
         )}
       </h2>
 
-      <StreakLine />
-
       {/* Answering back. A lit button is a weak confirmation on a phone — you
           tap, a colour changes, and you are not sure it saved — and this is
           also where the two things you need on the way there get repeated. */}
-      {waiting ? null : (
+      {waiting || mine === null ? null : (
         <Notice as="div" tone="neutral" className="mt-6">
           <p className="text-base font-bold [text-wrap:pretty]">
             {requested
@@ -884,6 +895,7 @@ function AnswerBlock({
         </ButtonGroup>
       </div>
 
+      <StreakLine />
       <AnswerNote answer={answer} className="mt-6" />
 
       {mine === 'si' && offer !== null ? <CalendarOffer event={offer} /> : null}

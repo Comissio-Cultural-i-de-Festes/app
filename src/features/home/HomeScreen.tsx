@@ -161,9 +161,16 @@ export function HomeScreen() {
           certs; el que no fan és competir amb la decisió de la nit. */}
       {notices.slice(1).map(notice)}
 
+      {home.isPending || home.isError || home.rest.length === 0 ? null : (
+        <Upcoming
+          events={home.rest}
+          summaries={home.summaries}
+          locale={locale}
+          closed={closed || answers !== 'known'}
+        />
+      )}
       <InstallCard />
 
-      <RankingTeaser home={home} closed={closed} />
       {home.previous ? (
         <Recap
           event={home.previous}
@@ -172,13 +179,7 @@ export function HomeScreen() {
           coverUrl={covers.data?.get(previousPath ?? '') ?? null}
         />
       ) : null}
-      {/* Amb el calendari encara per arribar, o fallat, «Ara mateix no hi ha
-          res» seria dir el que no se sap, i la secció entrava buida i es
-          feia gran en arribar-hi les files: tot el que hi ha a sobre ja és al
-          seu lloc, però aquesta és la que s'ho queda tot. */}
-      {home.isPending || home.isError ? null : (
-        <Upcoming events={home.rest} summaries={home.summaries} locale={locale} closed={closed} />
-      )}
+      <RankingTeaser home={home} closed={closed} />
     </div>
   )
 }
@@ -226,12 +227,7 @@ function Header({ home }: { readonly home: Home }) {
         </div>
       </div>
 
-      <div className="flex flex-none items-center gap-[10px]">
-        {home.me ? (
-          <p className="tabular flex h-[34px] items-center rounded-chip border border-border-strong px-[13px] text-md-lo font-bold">
-            {t('units.points', { count: home.me.punts })}
-          </p>
-        ) : null}
+      <div className="shrink-0">
         <Avatar src={home.profile?.avatar_url ?? null} size={38} />
       </div>
     </header>
@@ -481,12 +477,9 @@ function RankingTeaser({ home, closed }: { readonly home: Home; readonly closed:
         ) : null}
       </div>
 
-      <p className="mt-6 text-md-lo text-fg-muted [text-wrap:pretty]">
-        {t('home.rank.nudge')}{' '}
-        <Link to="/ranquing" className="font-bold">
-          {t('home.rank.link')}
-        </Link>
-      </p>
+      <Link to="/ranquing" className="mt-1 flex min-h-[44px] items-center text-md-lo font-bold">
+        {t('home.rank.link')}
+      </Link>
 
       {/* Sota el ganxo col·lectiu, el personal: qui fa un mes que no ve. */}
       <ComebackLine />
@@ -590,7 +583,7 @@ function Upcoming({
 
   return (
     <section className={`pt-[26px] ${GUTTER}`}>
-      <h2 className={`${EYEBROW_TIGHT} mb-2`}>{t('home.upcoming.title')}</h2>
+      <h2 className="display mb-2 text-d-xs">{t('home.upcoming.title')}</h2>
       <ul>
         {events.map((event) => {
           const start = new Date(event.starts_at)
@@ -600,12 +593,9 @@ function Upcoming({
           // Una reunió no competeix amb una festa pel hero.
           const meeting = event.tipo === 'reunio'
           const left = closed ? null : placesLeft(event, summaryOf(summaries, event.id).going)
-          // Mateixa fila, tres diferències: el mes en violeta i no en vermell,
-          // el dia com un interrogant, i on hi hauria les places hi ha quan es
-          // sabrà. Les places d'una cosa que ningú no sap què és no diuen res.
           const days =
             hidden && event.reveal_at !== null ? daysUntil(new Date(event.reveal_at)) : null
-          const sub = hidden
+          const note = hidden
             ? days === null
               ? (event.teaser ?? '')
               : days <= 1
@@ -623,13 +613,17 @@ function Upcoming({
                   .filter((part): part is string => part !== null && part !== '')
                   .join(' · ')
 
+          const sub =
+            meeting && !hidden
+              ? note
+              : [formatTime(start, locale), note].filter(Boolean).join(' · ')
           return (
             <li key={event.id} className="border-b border-surface-5">
               <Link
                 to={`/esdeveniment/${event.id}`}
                 className="flex items-center gap-[14px] py-[15px] no-underline"
               >
-                <div className="w-[46px] flex-none text-center">
+                <div className="flex w-[42px] flex-none flex-col-reverse">
                   <p
                     className={
                       'text-2xs font-extrabold tracking-[0.1em] uppercase ' +
@@ -640,10 +634,11 @@ function Upcoming({
                   </p>
                   <p
                     className={
-                      'tabular text-d-sm leading-none font-bold ' + (hidden ? 'text-fg-muted' : '')
+                      'display tabular text-d-sm leading-none ' +
+                      (hidden ? 'text-unknown' : meeting ? 'text-fg' : 'text-brand-accent')
                     }
                   >
-                    {hidden ? '?' : formatDayNumber(start, locale)}
+                    {formatDayNumber(start, locale)}
                   </p>
                 </div>
                 <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
@@ -679,9 +674,6 @@ function Upcoming({
           )
         })}
       </ul>
-      <p className="pt-8 pb-[10px] text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
-        {events.length === 0 ? t('home.upcoming.none') : t('home.upcoming.thatIsAll')}
-      </p>
     </section>
   )
 }
@@ -723,6 +715,12 @@ function NothingNext() {
     <section className={`pt-10 ${GUTTER}`}>
       <p className="display text-d-sm [text-wrap:balance]">{t('home.empty.title')}</p>
       <p className="mt-3 text-fg-muted [text-wrap:pretty]">{t('home.empty.body')}</p>
+      <Link
+        to="/idees"
+        className="mt-5 inline-flex min-h-[44px] items-center font-bold text-brand-label underline"
+      >
+        {t('ideas.title')}
+      </Link>
     </section>
   )
 }

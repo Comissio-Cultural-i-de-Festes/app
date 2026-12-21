@@ -280,6 +280,7 @@ it('Inici ofereix una sola inscripció si coincideixen la revelació i el destac
     </QueryClientProvider>,
   )
   await screen.findByText('event.revealed.now')
+  expect(screen.getAllByText('Festa Alfa')).toHaveLength(1)
   const buttons = screen.getAllByRole('button', { name: 'home.cta.join' })
   expect(buttons).toHaveLength(1)
   fireEvent.click(buttons[0]!)

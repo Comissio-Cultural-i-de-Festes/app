@@ -4,7 +4,15 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { PRIVACY_PATH, TERMS_PATH } from '@/App'
-import { BadgeStrip } from '@/features/badges/BadgeStrip'
+import { badgeKeys, fetchMyBadges } from '@/features/badges/api'
+import { BadgeSheet } from '@/features/badges/BadgeSheet'
+import {
+  type BadgeCard,
+  cardOf,
+  CATALOGUE,
+  isEarned,
+  TOTAL_CARDS,
+} from '@/features/badges/catalogue'
 import { clearFailedCheckins } from '@/features/checkin/failed'
 import { escolaLabel } from '@/features/member/escolaLabel'
 import { memberSubtitle } from '@/features/member/subtitle'
@@ -12,9 +20,9 @@ import { forgetCachedTokens } from '@/features/qr/api'
 import { periodBounds, rankingKeys } from '@/features/ranking/api'
 import { fetchRanking } from '@/features/ranking/api'
 import { defaultPeriod, usePeriods } from '@/features/ranking/useRanking'
-import { isJunta, useMyProfile } from '@/features/session/useMyProfile'
+import { isJunta, useAccess, useMyProfile } from '@/features/session/useMyProfile'
 import { useUserId } from '@/features/session/useUserId'
-import { formatOrdinal } from '@/i18n/format'
+import { formatDayMonth, formatOrdinal } from '@/i18n/format'
 import { SUPPORTED_LOCALES, toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
 import { clearStartHint } from '@/features/shell/startHint'
@@ -190,35 +198,43 @@ export function ProfileScreen() {
         />
       )}
 
-      {/* Three numbers, equal weight, hairlines between. Anything with a
-          bigger figure next to it stops being read. */}
-      <section className="mt-8 grid grid-cols-3 border-y border-surface-7">
-        {/* Zero punts és un valor CONEGUT, no un desconegut. Abans tots dos
-            números eren un guionet quan `me` era null —perquè t'has amagat del
-            rànquing, o perquè encara carrega— i el perfil deia «— de 0»
-            mentre l'Inici deia «vas 1r de 7» de la mateixa persona. Els punts
-            surten del registre, que és teu passi el que passi al rànquing; la
-            posició no existeix si no hi surts, i aleshores tampoc no hi ha cap
-            «de N» a dir. */}
-        <Stat value={String(me?.punts ?? myPoints)} label={t('profile.stats.points')} />
-        <Stat
-          value={me ? formatOrdinal(me.posicio, locale) : '—'}
-          label={
-            me
-              ? t('profile.stats.position', { total: ranking.data?.length ?? 0 })
-              : t('profile.stats.positionUnknown')
-          }
-          divided
-        />
-        <Stat value={String(attended.data ?? 0)} label={t('profile.stats.attended')} divided />
+      {/* El registre personal segueix donant els punts quan el soci no surt
+          al rànquing. La posició només s'ensenya al costat de la seva drecera. */}
+      <section
+        className={`mt-8 flex flex-wrap items-baseline justify-between gap-5 border-y border-surface-7 py-6 ${GUTTER}`}
+      >
+        <p className="text-sm font-bold text-fg-secondary">
+          <span className="tabular display text-d-md text-fg">
+            {me?.punts ?? (points.data ? myPoints : '—')}
+          </span>{' '}
+          {t('profile.stats.points')}
+        </p>
+        <p className="text-sm font-bold text-fg-secondary">
+          <span className="tabular">{attended.data ?? '—'}</span> {t('profile.stats.attended')}
+        </p>
       </section>
 
-      {/* La ratxa i les insígnies van entre els números i el registre de punts,
-          i en aquest ordre: totes dues diuen com estàs ara, i el que ve a sota
-          és el que has fet. Es busquen les seves pròpies dades i entren aquí en
-          una línia, com l'ExitPhotoCard i el MyNightBlock. */}
+      <LatestBadge attended={attended.data} />
+      <div className={`pt-6 ${GUTTER}`}>
+        <NavRow
+          to="/perfil/nits"
+          title={t('profile.settings.nights')}
+          sub={t('profile.settings.nightsSub')}
+        />
+        <NavRow
+          to="/ranquing"
+          title={t('nav.ranking')}
+          sub={
+            me
+              ? t('ranking.you', {
+                  position: formatOrdinal(me.posicio, locale),
+                  total: ranking.data?.length ?? 0,
+                })
+              : undefined
+          }
+        />
+      </div>
       <StreakCard />
-      <BadgeStrip />
       {/* I les hores just després, ja dins de la meitat de baix: la seva llista
           queda a sobre de la dels punts i amb la mateixa forma de fila. */}
       <HoresCard />
@@ -374,12 +390,6 @@ export function ProfileScreen() {
         {/* Es filtra ella sola: sense res a què hagis dit que sí, no hi surt. */}
         <MyCalendarRow />
 
-        <NavRow
-          to="/perfil/nits"
-          title={t('profile.settings.nights')}
-          sub={t('profile.settings.nightsSub')}
-        />
-
         {isJunta(profile) ? (
           <NavRow
             to="/junta"
@@ -428,19 +438,79 @@ export function ProfileScreen() {
   )
 }
 
-function Stat({
-  value,
-  label,
-  divided = false,
-}: {
-  readonly value: string
-  readonly label: string
-  readonly divided?: boolean
-}) {
+function LatestBadge({ attended }: { readonly attended: number | undefined }) {
+  const { t, i18n } = useTranslation()
+  const locale = toLocale(i18n.resolvedLanguage)
+  const userId = useUserId()
+  const { closed } = useAccess()
+  const [open, setOpen] = useState<BadgeCard | null>(null)
+  const badges = useQuery({
+    queryKey: badgeKeys.mine(userId),
+    queryFn: fetchMyBadges,
+    enabled: !closed,
+  })
+
+  if (closed || badges.data === undefined) return null
+
+  const rows = badges.data
+  const earned = new Set(rows.map((row) => row.codi))
+  const total = CATALOGUE.filter((card) => isEarned(card, earned)).length
+  // La consulta ja torna les concessions més recents primer. L'ordre del
+  // catàleg és el de la graella i no explica quan va arribar cada fita.
+  const latest = rows[0]
+  const card = latest === undefined ? null : cardOf(latest.codi)
+
   return (
-    <div className={`px-10 py-8 ${divided ? 'border-l border-surface-7' : ''}`}>
-      <p className="tabular display text-d-md">{value}</p>
-      <p className="mt-[3px] text-2xs font-bold tracking-[0.06em] text-fg-dim uppercase">{label}</p>
-    </div>
+    <section className={`pt-9 ${GUTTER}`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-4">
+        <h2 className="display text-d-xs">{t(card === null ? 'badges.title' : 'badges.latest')}</h2>
+        <p className="tabular text-sm font-bold text-fg-muted">
+          {t('badges.count', { n: total, total: TOTAL_CARDS })}
+        </p>
+      </div>
+      {latest === undefined || card === null ? (
+        <p className="mt-5 text-sm text-fg-muted">{t('badges.stripEmpty')}</p>
+      ) : (
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => setOpen(card)}
+          className="mt-6 flex w-full items-start gap-6 border border-surface-5 bg-surface-1 p-6 text-left"
+        >
+          <span
+            aria-hidden="true"
+            className="grid size-[52px] flex-none place-items-center bg-on-brand text-brand-strong"
+          >
+            <card.Mark size={30} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-md font-bold">{t(`badges.${card.key}.title`)}</span>
+            <span className="mt-1 block text-sm text-fg-secondary">
+              {t(`badges.${card.key}.done`)}
+            </span>
+            <span className="mt-1 block text-sm text-fg-muted [text-wrap:pretty]">
+              {latest.titol === null ? null : `${latest.titol} · `}
+              <time dateTime={latest.starts_at ?? latest.earned_at}>
+                {formatDayMonth(new Date(latest.starts_at ?? latest.earned_at), locale)}
+              </time>
+            </span>
+          </span>
+        </button>
+      )}
+      <Link
+        to="/perfil/insignies"
+        className="ml-auto flex min-h-[44px] w-fit items-center text-sm font-bold"
+      >
+        {t('badges.all')}
+      </Link>
+      {open === null ? null : (
+        <BadgeSheet
+          card={open}
+          rows={rows.filter((row) => open.codes.some((code) => code === row.codi))}
+          attended={attended}
+          onClose={() => setOpen(null)}
+        />
+      )}
+    </section>
   )
 }

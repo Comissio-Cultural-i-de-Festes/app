@@ -408,11 +408,6 @@
       "afternoon": "Afternoon, {{name}}",
       "evening": "Evening, {{name}}"
     },
-    "when": {
-      "now": "Right now",
-      "thisWeekday": "This {{weekday}}",
-      "withTime": "{{when}} · {{time}}"
-    },
     "places": {
       "left_one": "{{count}} left",
       "left_other": "{{count}} left",
@@ -442,7 +437,6 @@
       "school": "{{school}} is {{position}}",
       "behind_one": "{{count}} point behind {{school}}",
       "behind_other": "{{count}} points behind {{school}}",
-      "nudge": "Nobody above you is slowing down.",
       "link": "See the ranking",
       "comeback": "Your best streak is {{best}}. The first one you come to starts another."
     },
@@ -453,9 +447,7 @@
       "points": "points, if you were there"
     },
     "upcoming": {
-      "title": "What else is coming",
-      "thatIsAll": "And after that, nothing yet. Relax, something will turn up.",
-      "none": "Nothing else on the calendar yet. Relax, something will turn up."
+      "title": "What else is coming"
     },
     "empty": {
       "title": "Nothing right now",
@@ -2062,7 +2054,9 @@
       "done": "Among the first five to check in",
       "about": "Among the first five to check in, and only at events with ten people or more. Turning up early when it matters.",
       "won": "You checked in among the first five. It stays on your profile."
-    }
+    },
+    "latest": "Latest badge",
+    "earned": "Badge earned"
   },
   "profile": {
     "photo": {
@@ -2100,7 +2094,6 @@
     "stats": {
       "points": "points",
       "position": "of {{total}}",
-      "positionUnknown": "position",
       "attended": "turned up"
     },
     "breakdown": {
@@ -2260,9 +2253,7 @@
       "t3": "3rd term"
     },
     "you": "You're {{position}} of {{total}}",
-    "youSub": "There's still time, you know",
     "schools": "Schools",
-    "schoolsLede": "Everything you do counts for your school, whether you are 3rd or 60th.",
     "schoolFoot_one": "{{members}} members · {{count}} event",
     "schoolFoot_other": "{{members}} members · {{count}} events",
     "yours": "yours",
@@ -2271,14 +2262,7 @@
     "individual": "Individual",
     "listed": "{{count}} on the list",
     "mine": "You · {{name}}",
-    "movement": {
-      "up_one": "{{count}} place up this week",
-      "up_other": "{{count}} places up this week",
-      "down_one": "{{count}} place down this week",
-      "down_other": "{{count}} places down this week",
-      "same": "Same as last week"
-    },
-    "cutOff": "That's as far as the list goes. If you can't see yourself, you need to get out more.",
+    "cutOff": "Showing the top positions.",
     "nothingYet": "Nobody has any points yet. The first event gets it started."
   },
   "rides": {
@@ -2396,10 +2380,6 @@
     "loading": "One sec…",
     "offline": "No connection",
     "updating": "Updating…"
-  },
-  "time": {
-    "today": "Today",
-    "tomorrow": "Tomorrow"
   },
   "units": {
     "points_one": "{{count}} point",

@@ -35,12 +35,12 @@ describe('la previsualització de la portada', () => {
     fireEvent.click(screen.getByRole('button', { name: 'junta.form.previewAfterReveal' }))
     expect(screen.getByRole('heading', { name: DATA.titulo })).toBeInTheDocument()
     expect(screen.getByText(DATA.ubicacion)).toBeInTheDocument()
-    expect(container.querySelector('img')?.parentElement).toHaveClass('min-h-[240px]')
+    expect(container.querySelector('img')?.parentElement).toHaveClass('h-[min(42vw,22svh,180px)]')
 
     fireEvent.click(screen.getByRole('button', { name: 'nav.home' }))
     const cover = container.querySelector('img')
     expect(cover).toHaveAttribute('src', DATA.coverUrl)
-    expect(cover?.parentElement).toHaveClass('min-h-[260px]')
+    expect(cover?.parentElement).toHaveClass('h-[min(49vw,25svh,210px)]')
     expect(screen.getByRole('button', { name: 'nav.home' })).toHaveAttribute('aria-pressed', 'true')
 
     fireEvent.click(screen.getByRole('button', { name: 'junta.form.previewBeforeReveal' }))

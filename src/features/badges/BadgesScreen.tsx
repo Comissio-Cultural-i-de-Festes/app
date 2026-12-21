@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { JuntaHeader } from '@/features/junta/JuntaHeader'
 import { fetchAttendedCount, profileScreenKeys } from '@/features/profile/api'
 import { useUserId } from '@/features/session/useUserId'
-import { formatMonthLong } from '@/i18n/format'
+import { formatDayMonth } from '@/i18n/format'
 import { toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
 
@@ -57,16 +57,14 @@ export function BadgesScreen() {
       <JuntaHeader viaHistory to="/perfil" label={t('nav.profile')} />
 
       <div className={`pt-2 pb-8 ${GUTTER}`}>
-        <div className="flex items-baseline justify-between gap-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-5">
           <h1 className="display text-d-s">{t('badges.title')}</h1>
-          <span className="tabular text-sm-lo font-bold text-fg-muted-lo">
-            {t('badges.count', { n: quantes, total: TOTAL_CARDS })}
-          </span>
+          {badges.data === undefined ? null : (
+            <span className="tabular text-sm-lo font-bold text-fg-muted-lo">
+              {t('badges.count', { n: quantes, total: TOTAL_CARDS })}
+            </span>
+          )}
         </div>
-
-        <p className="mt-5 text-sm text-fg-muted [text-wrap:pretty]">
-          {quantes === 0 ? t('badges.leadEmpty') : t('badges.lead')}
-        </p>
 
         {badges.isPending ? (
           <p className="py-8 text-fg-muted">{t('state.loading')}</p>
@@ -76,13 +74,16 @@ export function BadgesScreen() {
           </p>
         ) : (
           <>
+            <p className="mt-5 text-sm text-fg-muted [text-wrap:pretty]">
+              {quantes === 0 ? t('badges.leadEmpty') : t('badges.lead')}
+            </p>
             <div className="mt-8 grid grid-cols-2 gap-5">
               {CATALOGUE.map((card) => (
                 <Card
                   key={card.key}
                   card={card}
                   rows={rows.filter((r) => card.codes.some((c) => c === r.codi))}
-                  attended={attended.data ?? 0}
+                  attended={attended.data}
                   onOpen={() => {
                     setOpen(card)
                   }}
@@ -100,7 +101,7 @@ export function BadgesScreen() {
         <BadgeSheet
           card={open}
           rows={rows.filter((r) => open.codes.some((c) => c === r.codi))}
-          attended={attended.data ?? 0}
+          attended={attended.data}
           onClose={() => {
             setOpen(null)
           }}
@@ -118,7 +119,7 @@ function Card({
 }: {
   readonly card: BadgeCard
   readonly rows: readonly BadgeRow[]
-  readonly attended: number
+  readonly attended: number | undefined
   readonly onOpen: () => void
 }) {
   const { t, i18n } = useTranslation()
@@ -128,19 +129,29 @@ function Card({
   return (
     <button
       type="button"
+      aria-haspopup="dialog"
       onClick={onOpen}
       className={
-        'px-7 pt-8 pb-7 text-left ' +
-        (has ? 'border border-brand-banner-border bg-brand-tint-soft' : 'border border-surface-3')
+        'flex min-w-0 flex-col items-start border border-surface-5 px-7 pt-8 pb-7 text-left ' +
+        (has ? 'bg-surface-1' : '')
       }
     >
-      <span className={'block ' + (has ? 'text-brand-accent' : 'text-fg-faint-lo')}>
-        <card.Mark size={34} />
+      <span
+        aria-hidden="true"
+        className={
+          'grid size-[44px] place-items-center ' +
+          (has ? 'bg-on-brand text-brand-strong' : 'text-fg-muted')
+        }
+      >
+        <card.Mark size={28} />
       </span>
       <p className={'mt-5 text-md font-bold [text-wrap:pretty] ' + (has ? '' : 'text-fg-muted')}>
         {t(`badges.${card.key}.title`)}
       </p>
-      <p className="tabular mt-[3px] text-xs text-fg-dim [text-wrap:pretty]">
+      {has ? (
+        <p className="mt-2 text-xs font-bold text-fg-secondary">{t('badges.earned')}</p>
+      ) : null}
+      <p className="tabular mt-[3px] text-xs text-fg-muted [text-wrap:pretty]">
         {subtitle(card, rows, attended, locale, t)}
       </p>
     </button>
@@ -158,17 +169,17 @@ function Card({
 function subtitle(
   card: BadgeCard,
   rows: readonly BadgeRow[],
-  attended: number,
+  attended: number | undefined,
   locale: ReturnType<typeof toLocale>,
   t: ReturnType<typeof useTranslation>['t'],
 ): string {
   if (card.levels !== undefined) {
-    const done = card.codes.filter((c) => rows.some((r) => r.codi === c)).length
-    if (done === 0) return t('badges.progress', { n: attended, target: card.levels[0] })
-    return card.levels
-      .map((level, i) => (i < done ? `${String(level)} ✓` : `${String(level)}`))
-      .join(' · ')
-      .concat(` — ${t('badges.soFar', { n: attended })}`)
+    if (rows.length === 0) {
+      return attended === undefined
+        ? t(`badges.${card.key}.hint`)
+        : t('badges.progress', { n: attended, target: card.levels[0] })
+    }
+    return card.levels.filter((_, i) => rows.some((r) => r.codi === card.codes[i])).join(' · ')
   }
 
   const row = rows[0]
@@ -177,6 +188,6 @@ function subtitle(
   // què vol dir. Ensenyar-hi la condició faria que una insígnia vermella
   // semblés pendent.
   if (row === undefined) return t(`badges.${card.key}.hint`)
-  if (row.starts_at === null || row.titol === null) return t(`badges.${card.key}.done`)
-  return `${row.titol} · ${formatMonthLong(new Date(row.starts_at), locale)}`
+  const date = formatDayMonth(new Date(row.starts_at ?? row.earned_at), locale)
+  return `${row.titol ?? t(`badges.${card.key}.done`)} · ${date}`
 }

@@ -14,7 +14,7 @@ import { toLocale } from '@/i18n/locales'
 import { Button, ButtonLink } from '@/ui/Button/Button'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
-import type { EventRow } from './api'
+import { type EventRow, placesLeft } from './api'
 import { type AnswersState, homeCta } from './answer'
 import { movementLine } from './movementLine'
 import { type EventSummary, summaryOf } from './summary'
@@ -47,6 +47,7 @@ export function CallToAction({
   const answer = useAnswer(event.id)
   const summary = summaryOf(summaries, event.id)
   const { mine } = summary
+  const full = placesLeft(event, summary.going) === 0
   const waitlist = useQuery({
     queryKey: eventKeys.waitlist(event.id),
     queryFn: () => fetchWaitlist(event.id),
@@ -100,6 +101,17 @@ export function CallToAction({
 
   return (
     <section className={`pt-8 ${GUTTER}`}>
+      {cta === 'join' && event.tipo !== 'reunio' ? (
+        <p className="mb-5 text-sm text-fg-muted [text-wrap:pretty]">
+          {t(
+            event.cal_confirmacio
+              ? 'event.ask.requestWarning'
+              : full
+                ? 'event.ask.queueWarning'
+                : 'event.ask.yesWarning',
+          )}
+        </p>
+      ) : null}
       {answer.isPending ? (
         <Button disabled>{t('state.updating')}</Button>
       ) : cta === 'waiting' ? (
@@ -168,7 +180,13 @@ export function CallToAction({
             })
           }}
         >
-          {mine === 'potser' ? t('home.cta.confirm') : t('home.cta.join')}
+          {event.cal_confirmacio
+            ? t('event.ask.request')
+            : full
+              ? t('event.ask.queue')
+              : mine === 'potser'
+                ? t('home.cta.confirm')
+                : t('home.cta.join')}
         </Button>
       )}
 
@@ -180,10 +198,7 @@ export function CallToAction({
         <div aria-hidden="true" className="mt-[10px] h-[20px]" />
       ) : summary.recent_total > 0 ? (
         <p className="mt-[10px] flex items-center gap-[9px] text-md-lo text-fg-muted">
-          <span
-            aria-hidden="true"
-            className="size-[9px] flex-none rounded-full bg-brand [animation:comi-pulse_var(--ds-pulse-dur)_ease-in-out_infinite]"
-          />
+          <span aria-hidden="true" className="size-[9px] flex-none rounded-full bg-brand" />
           <span className="flex-1 [text-wrap:pretty]">
             {movementLine(summary.recent, summary.recent_total, t)}
           </span>

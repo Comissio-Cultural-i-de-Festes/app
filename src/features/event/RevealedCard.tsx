@@ -92,6 +92,14 @@ export function RevealedCard({
 
   if (event === undefined || titleIsHidden(event.titulo)) return null
 
+  if (event.id === heroId) {
+    return (
+      <p role="status" className={`eyebrow-sm pb-5 text-brand-label ${GUTTER}`}>
+        {t('event.revealed.now')}
+      </p>
+    )
+  }
+
   const places = event.plazas === null ? null : t('home.places.total', { total: event.plazas })
   const price = formatPrice(event.precio_cents, INTL_LOCALE[locale]) ?? t('event.facts.free')
   const sub = [formatDateTime(new Date(event.starts_at), locale), event.ubicacion, price, places]
@@ -114,7 +122,7 @@ export function RevealedCard({
             <p className="mt-4 text-sm text-fg-muted [overflow-wrap:anywhere]">{sub}</p>
           </Link>
 
-          {!canAnswer || event.id === heroId ? null : (
+          {!canAnswer ? null : (
             <Button
               disabled={answer.isPending}
               onClick={() => {

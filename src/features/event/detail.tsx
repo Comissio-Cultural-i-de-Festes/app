@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { EventPhase } from './phase'
@@ -15,6 +15,34 @@ import type { EventPhase } from './phase'
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
+
+export function EventHeading({
+  title,
+  hasCover,
+  plain,
+  headingRef,
+  children,
+}: {
+  readonly title: string
+  readonly hasCover: boolean
+  readonly plain: boolean
+  readonly headingRef?: Ref<HTMLHeadingElement>
+  readonly children?: ReactNode
+}) {
+  return (
+    <div
+      className={`flex flex-wrap items-center justify-between gap-x-6 py-7 ${GUTTER} ${plain ? 'text-fg' : hasCover ? 'bg-on-brand text-app' : 'bg-brand-cta text-on-brand'}`}
+    >
+      <h1
+        ref={headingRef}
+        className={`display min-w-0 [overflow-wrap:anywhere] [text-wrap:balance] ${plain || title.length > 32 ? 'text-[clamp(1.75rem,9vw,2.375rem)]' : 'text-[clamp(2rem,14vw,3.75rem)]'}`}
+      >
+        {title}
+      </h1>
+      {children}
+    </div>
+  )
+}
 
 export function Cover({
   coverUrl,
@@ -36,23 +64,9 @@ export function Cover({
   const { t } = useTranslation()
 
   return (
-    <div className={hasCover ? 'relative min-h-[240px] bg-surface-1' : 'relative bg-app'}>
-      {coverUrl === null ? null : (
-        <img
-          src={coverUrl}
-          alt=""
-          className="absolute inset-0 size-full object-cover"
-          decoding="async"
-        />
-      )}
-      {hasCover ? (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,oklch(0.15_0.012_25/0.55)_0%,oklch(0.15_0.012_25/0.1)_40%,oklch(0.15_0.012_25/0.8)_82%,oklch(0.15_0.012_25)_100%)]"
-        />
-      ) : null}
+    <div className="bg-app">
       <div
-        className={`relative flex items-center justify-between gap-6 pt-[max(calc(var(--ds-safe-top)+4px),12px)] ${GUTTER}`}
+        className={`relative flex items-center justify-between gap-6 pb-3 pt-[max(calc(var(--ds-safe-top)+4px),12px)] ${GUTTER}`}
       >
         <div className="flex-none">{corner}</div>
         {phase === 'over' ? (
@@ -64,14 +78,18 @@ export function Cover({
             llegible l'estat sobre qualsevol portada. */}
         {phase === 'live' ? (
           <p className="flex items-center gap-3 rounded-xs bg-[oklch(0.15_0.012_25/0.7)] px-4 py-2 text-2xs font-extrabold tracking-[0.1em] text-success uppercase backdrop-blur-[6px]">
-            <span
-              aria-hidden="true"
-              className="size-[7px] flex-none animate-pulse rounded-full bg-success motion-reduce:animate-none"
-            />
+            <span aria-hidden="true" className="size-[7px] flex-none rounded-full bg-success" />
             {t('event.live')}
           </p>
         ) : null}
       </div>
+      {hasCover ? (
+        <div className="h-[min(42vw,22svh,180px)] bg-surface-1">
+          {coverUrl && (
+            <img src={coverUrl} alt="" className="size-full object-cover" decoding="async" />
+          )}
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -92,7 +110,7 @@ export function Fact({
   readonly unknown?: boolean
 }) {
   return (
-    <div className="flex gap-6 py-2">
+    <div className="flex gap-6 py-1">
       <p className="w-[64px] flex-none text-2xs font-extrabold tracking-[0.08em] text-fg-dim uppercase">
         {label}
       </p>
@@ -142,7 +160,7 @@ export function Places({
   if (closed) {
     if (started) {
       return (
-        <section className={`pt-9 ${GUTTER}`}>
+        <section className={`pt-6 ${GUTTER}`}>
           <p className="tabular text-d-sm leading-none font-bold text-brand-accent">+{puntos}</p>
           <p className="mt-2 text-sm font-bold text-fg-muted">{t('event.pointsForComing')}</p>
         </section>
@@ -150,7 +168,7 @@ export function Places({
     }
     if (total === null) return null
     return (
-      <section className={`pt-9 ${GUTTER}`}>
+      <section className={`pt-6 ${GUTTER}`}>
         <p className="text-md font-bold text-fg-muted">{t('home.places.total', { total })}</p>
       </section>
     )
@@ -158,7 +176,7 @@ export function Places({
 
   if (started) {
     return (
-      <section className={`flex items-end gap-9 pt-9 ${GUTTER}`}>
+      <section className={`flex items-end gap-9 pt-6 ${GUTTER}`}>
         <div>
           <p className="tabular text-d-lg leading-none font-bold">{going}</p>
           <p className="mt-2 text-sm font-bold text-fg-muted">
@@ -181,7 +199,7 @@ export function Places({
   const urgent = left === 1
 
   return (
-    <section className={`pt-9 ${GUTTER}`}>
+    <section className={`pt-6 ${GUTTER}`}>
       <p
         className={
           'tabular text-d-sm leading-none font-bold ' +

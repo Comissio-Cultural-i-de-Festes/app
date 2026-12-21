@@ -1,14 +1,8 @@
-import { useTranslation } from 'react-i18next'
+import { useState } from 'react'
 
 import { eventTitle, titleIsHidden } from '@/features/event/title'
-import {
-  daysUntil,
-  formatDayNumber,
-  formatMonthShort,
-  formatTime,
-  formatWeekdayLong,
-} from '@/i18n/format'
-import type { Locale } from '@/i18n/locales'
+import { APP_TIME_ZONE, formatTime } from '@/i18n/format'
+import { INTL_LOCALE, type Locale } from '@/i18n/locales'
 import { SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 /**
@@ -30,68 +24,66 @@ export function HomeHero({
   readonly coverUrl: string | null
   readonly hasCover?: boolean
 }) {
-  const { t } = useTranslation()
   const hidden = titleIsHidden(title)
-  const showCover = !hidden && hasCover
+  const [failed, setFailed] = useState<string>()
+  const showCover = !hidden && hasCover && failed !== coverUrl
+  const date =
+    start &&
+    new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'long',
+      timeZone: APP_TIME_ZONE,
+    }).format(start)
 
   return (
-    <div
-      className={
-        'relative flex flex-col justify-end ' +
-        (showCover ? 'min-h-[260px] bg-surface-1' : 'bg-app')
-      }
-    >
-      {!showCover || coverUrl === null ? null : (
-        <img
-          src={coverUrl}
-          alt=""
-          className="absolute inset-0 size-full object-cover"
-          decoding="async"
-        />
-      )}
-
-      {/* The backing moves with the copy, so it protects every line even
-          when a longer title makes the hero taller than its cover. */}
-      <div className={HERO_COPY + (showCover ? ' bg-app/90' : '')}>
-        {start === null ? null : (
-          <p className={`eyebrow ${hidden ? 'text-unknown' : 'text-brand-accent'}`}>
-            {whenLabel(start, locale, t)}
+    <div>
+      {showCover ? (
+        <div className="h-[min(49vw,25svh,210px)] bg-surface-1 [@media(max-height:650px)]:h-[min(49vw,19svh)]">
+          {coverUrl && (
+            <img
+              src={coverUrl}
+              alt=""
+              className="size-full object-cover"
+              decoding="async"
+              onError={() => setFailed(coverUrl)}
+            />
+          )}
+        </div>
+      ) : null}
+      <div
+        className={
+          HERO_COPY +
+          (hidden
+            ? ' text-unknown'
+            : showCover
+              ? ' bg-on-brand text-app'
+              : ' bg-brand-cta text-on-brand')
+        }
+      >
+        {start && (
+          <p className="flex flex-wrap justify-between gap-3 border-b pb-5 text-sm font-bold">
+            <span className="first-letter:uppercase">{date}</span>
+            <span className="tabular">{formatTime(start, locale)}</span>
           </p>
         )}
-        {/* En gris perquè els interrogants no competeixin amb la data,
-            que aquí és l'única cosa que es coneix. */}
         <h1
           className={
-            'display mt-4 text-d-md [overflow-wrap:break-word] [text-wrap:balance] ' +
-            (hidden ? 'tracking-[0.02em] text-fg-muted' : 'text-fg')
+            'display mt-5 [overflow-wrap:anywhere] [text-wrap:balance] ' +
+            (hidden
+              ? 'text-d-md text-fg-muted'
+              : title && title.length > 32
+                ? 'text-[clamp(1.75rem,9vw,2.375rem)]'
+                : showCover
+                  ? 'text-[clamp(2rem,14vw,3.75rem)]'
+                  : 'text-[clamp(2.25rem,17vw,4.75rem)]')
           }
         >
-          {eventTitle(title)}
+          {hidden ? eventTitle(title) : title}
         </h1>
       </div>
     </div>
   )
-}
-
-type Translate = ReturnType<typeof useTranslation>['t']
-
-/** "Aquest divendres · 21:00", and what it becomes when the day is further off. */
-function whenLabel(start: Date, locale: Locale, t: Translate): string {
-  const days = daysUntil(start)
-  const time = formatTime(start, locale)
-
-  const when =
-    days < 0
-      ? t('home.when.now')
-      : days === 0
-        ? t('time.today')
-        : days === 1
-          ? t('time.tomorrow')
-          : days < 7
-            ? t('home.when.thisWeekday', { weekday: formatWeekdayLong(start, locale) })
-            : `${formatDayNumber(start, locale)} ${formatMonthShort(start, locale)}`
-
-  return t('home.when.withTime', { when, time })
 }
 
 export function HomeHeroSkeleton() {

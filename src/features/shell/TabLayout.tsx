@@ -4,6 +4,7 @@ import { Link, Outlet, useLocation } from 'react-router'
 
 import { PendingBanner } from '@/features/session/PendingBanner'
 import { usePendingBanner } from '@/features/session/pendingState'
+import { enterScreen } from '@/ui/motion'
 import { TabBar, type TabId } from '@/ui/TabBar/TabBar'
 
 /**
@@ -29,6 +30,21 @@ import { TabBar, type TabId } from '@/ui/TabBar/TabBar'
  * aquí és l'únic lloc que sap si la banda hi és i com està col·locada: només
  * fa falta amb la banda plegada, que és la que és `fixed` i per tant no ocupa
  * lloc. Desplegada va al flux i empeny.
+ *
+ * EL CANVI DE PANTALLA. La pantalla nova puja deu píxels mentre apareix, i
+ * s'anima aquí perquè és l'únic lloc que veu canviar el camí. Només el
+ * contingut: la barra i la banda es queden quietes, que és el que diu que
+ * segueixes a la mateixa app. Tres excepcions:
+ *
+ *  - L'arrencada no s'anima: obrir l'app ha de ser ensenyar-la.
+ *  - El QR tampoc. És el que s'ensenya a la porta amb la cua darrere, i un
+ *    codi que encara s'està movent és un codi que l'escàner no llegeix.
+ *  - El que ja hi era quan canvia només la cerca (`?…`) no és una pantalla nova.
+ *
+ * Amb `transform`, el contenidor es converteix en el bloc de referència dels
+ * seus fills `fixed` mentre dura l'animació. Per això embolcalla només
+ * l'`Outlet`, no la banda, i els fulls de les pantalles s'obren quan l'usuari
+ * toca, molt després dels 220 ms.
  */
 
 /**
@@ -58,6 +74,14 @@ export function TabLayout() {
   const { pathname } = useLocation()
   const banner = usePendingBanner()
   const bar = useRef<HTMLElement>(null)
+  const screen = useRef<HTMLDivElement>(null)
+  const shown = useRef<string | null>(null)
+  useLayoutEffect(() => {
+    const before = shown.current
+    shown.current = pathname
+    if (before === null || before === pathname || pathname.startsWith('/qr')) return
+    enterScreen(screen.current)
+  }, [pathname])
   useLayoutEffect(() => {
     const node = bar.current
     if (!node || typeof ResizeObserver === 'undefined') return
@@ -79,7 +103,9 @@ export function TabLayout() {
           Desplegada va al flux i ja empeny ella mateixa. */}
       <div className={banner.showing && banner.collapsed ? 'with-banner' : ''}>
         <PendingBanner {...banner} />
-        <Outlet />
+        <div ref={screen}>
+          <Outlet />
+        </div>
       </div>
       <TabBar
         ref={bar}

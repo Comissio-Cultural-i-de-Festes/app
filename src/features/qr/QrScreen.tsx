@@ -24,7 +24,7 @@ import { qrQuery, readCachedToken } from './api'
 /** La targeta blanca, la mateixa mida, mentre el codi arriba. */
 function QrSkeleton() {
   return (
-    <Skeleton className="flex w-full max-w-[340px] flex-col items-center">
+    <Skeleton className="flex w-full max-w-[340px] flex-col items-center [&_.animate-pulse]:animate-none">
       <div className="flex w-full flex-col items-center bg-surface-2 pb-9">
         <SkeletonBar w="w-full" h="aspect-square" />
         <SkeletonBar w="w-[55%]" h="h-[24px]" />
@@ -56,6 +56,9 @@ export function QrScreen() {
     initialData: () => readCachedToken(userId) ?? undefined,
   })
   const view = useAvailability(token)
+  // The query may already have the server's pass when storage rejects the
+  // write. Compare a read-back for this account, including after a rotation.
+  const saved = token.data !== undefined && readCachedToken(userId) === token.data
 
   // Keeps the screen from dimming while it is being shown. There is no way to
   // raise the brightness from a web page — the line below asks the person to
@@ -175,14 +178,20 @@ export function QrScreen() {
         )
       ) : (
         <QrCard token={token.data} name={profile?.nombre ?? ''} subtitle={subtitle}>
-          <p className="mt-[22px] flex items-center gap-[9px] rounded-md bg-surface-2 px-[14px] py-[9px]">
-            <span aria-hidden="true" className="size-2 flex-none rounded-full bg-success" />
-            <span className="text-sm font-semibold text-fg-secondary">{t('qr.offlineOk')}</span>
-          </p>
-
           <p className="mt-[14px] max-w-[300px] text-center text-md text-fg-muted [text-wrap:pretty]">
             {t('qr.howTo')}
           </p>
+          {saved ? (
+            <p className="mt-4 flex max-w-[300px] items-center gap-[9px] rounded-md bg-surface-2 px-[14px] py-[9px] text-sm font-semibold text-fg-secondary [text-wrap:pretty]">
+              <span aria-hidden="true" className="size-2 flex-none rounded-full bg-success" />
+              {t('qr.offlineOk')}
+            </p>
+          ) : (
+            <div className="mt-4 max-w-[300px] space-y-3 text-center text-sm text-fg-secondary [text-wrap:pretty]">
+              <p>{t('qr.offlineUnavailable')}</p>
+              <p>{t('qr.fallback')}</p>
+            </div>
+          )}
         </QrCard>
       )}
     </main>

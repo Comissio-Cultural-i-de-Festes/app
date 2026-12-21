@@ -8,7 +8,7 @@ import { eventTitle } from '@/features/event/title'
 import { MemberLink } from '@/features/member/MemberLink'
 import { escolaLabel } from '@/features/member/escolaLabel'
 import { memberSubtitle } from '@/features/member/subtitle'
-import { formatDayMonth } from '@/i18n/format'
+import { formatDateTime } from '@/i18n/format'
 import { INTL_LOCALE, toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
 import type { EventRow } from '@/lib/schema'
@@ -202,20 +202,20 @@ function Requests({ eventId }: { readonly eventId: string }) {
         {rows.map((r) => (
           <li
             key={r.id}
-            className="flex flex-wrap items-center gap-4 border-b border-surface-4 py-6"
+            className="flex min-h-[64px] flex-wrap items-center gap-4 border-b border-surface-4 py-6"
           >
             <MemberLink
               userId={r.user_id}
               label={t('junta.payments.title')}
-              className="flex min-h-[44px] min-w-0 flex-1 items-center gap-4 text-fg no-underline"
+              className="flex min-h-[44px] min-w-0 flex-[1_1_12rem] items-center gap-4 text-fg no-underline"
             >
               <Avatar src={r.profiles?.avatar_url ?? null} size={36} />
-              <span className="min-w-0 flex-1 truncate text-base font-semibold">
-                {r.profiles?.nombre ?? '—'}
+              <span className="min-w-0 flex-1">
+                <PaymentMemberName profile={r.profiles} />
               </span>
             </MemberLink>
             {refusing === r.id ? null : (
-              <span className="flex flex-none items-center gap-3">
+              <span className="ml-auto flex min-w-0 flex-wrap items-center gap-3">
                 <button
                   type="button"
                   disabled={decide.isPending}
@@ -261,7 +261,7 @@ function Requests({ eventId }: { readonly eventId: string }) {
                   setRefusing(null)
                 }}
               >
-                <p className="text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
+                <p className="text-sm-lo text-[var(--ds-text-muted-lo)] [overflow-wrap:anywhere] [text-wrap:pretty]">
                   {t('junta.payments.refuseSure', { nombre: r.profiles?.nombre ?? '—' })}
                 </p>
               </Confirm>
@@ -327,28 +327,30 @@ function Queue({ eventId }: { readonly eventId: string }) {
         {queue.data?.map((r, index) => (
           <li
             key={r.id}
-            className="flex min-h-[56px] items-center gap-4 border-b border-surface-4 py-6"
+            className="flex min-h-[64px] flex-wrap items-center gap-4 border-b border-surface-4 py-6"
           >
-            <span className="tabular w-[22px] flex-none text-md font-bold text-fg-muted">
-              {index + 1}
-            </span>
-            <MemberLink
-              userId={r.user_id}
-              label={t('junta.payments.title')}
-              className="flex min-h-[44px] min-w-0 flex-1 items-center gap-4 text-fg no-underline"
-            >
-              <Avatar src={r.profiles?.avatar_url ?? null} size={36} />
-              <span className="min-w-0 flex-1 truncate text-base font-semibold">
-                {r.profiles?.nombre ?? '—'}
+            <div className="flex min-w-0 flex-[1_1_12rem] items-center gap-4">
+              <span className="tabular w-[22px] flex-none text-md font-bold text-fg-muted">
+                {index + 1}
               </span>
-            </MemberLink>
+              <MemberLink
+                userId={r.user_id}
+                label={t('junta.payments.title')}
+                className="flex min-h-[44px] min-w-0 flex-1 items-center gap-4 text-fg no-underline"
+              >
+                <Avatar src={r.profiles?.avatar_url ?? null} size={36} />
+                <span className="min-w-0 flex-1">
+                  <PaymentMemberName profile={r.profiles} />
+                </span>
+              </MemberLink>
+            </div>
             <button
               type="button"
               disabled={letIn.isPending}
               onClick={() => {
                 letIn.mutate(r.id)
               }}
-              className="min-h-[44px] flex-none bg-brand-cta px-6 text-md font-bold text-on-brand disabled:opacity-70"
+              className="ml-auto min-h-[44px] bg-brand-cta px-6 text-md font-bold text-on-brand disabled:opacity-70"
             >
               {t('junta.invites.letIn')}
             </button>
@@ -414,7 +416,7 @@ function Picker({
         )}
         {list.map((e) => (
           <option key={e.id} value={e.id}>
-            {formatDayMonth(new Date(e.starts_at), locale)} · {eventTitle(e.titulo)}
+            {eventTitle(e.titulo)} · {formatDateTime(new Date(e.starts_at), locale)}
           </option>
         ))}
       </select>
@@ -466,7 +468,7 @@ function PaidList({
     <>
       <section className={`pt-8 ${GUTTER}`}>
         <p className="mb-4 text-md font-semibold text-fg-secondary [overflow-wrap:anywhere]">
-          {formatDayMonth(new Date(event.starts_at), locale)} · {eventTitle(event.titulo)}
+          {formatDateTime(new Date(event.starts_at), locale)} · {eventTitle(event.titulo)}
         </p>
         <h1 className="display text-d-md">{t(head.titleKey)}</h1>
 
@@ -575,7 +577,7 @@ function PaidRow({
         disabled={busy}
         onClick={onToggle}
         className={
-          `flex min-h-[56px] w-full items-center gap-4 border-b border-surface-4 ` +
+          `flex min-h-[64px] w-full items-center gap-4 border-b border-surface-4 ` +
           `px-[var(--ds-gutter)] py-[11px] text-left ` +
           (row.pagado ? 'bg-[var(--ds-bg-paid)]' : '')
         }
@@ -593,9 +595,7 @@ function PaidRow({
         </span>
         <Avatar src={row.profiles?.avatar_url ?? null} size={36} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-base font-semibold">
-            {row.profiles?.nombre ?? '—'}
-          </span>
+          <PaymentMemberName profile={row.profiles} />
           <span
             className={
               'mt-[2px] block text-sm-lo font-bold tracking-[0.06em] uppercase ' +
@@ -632,16 +632,6 @@ function PaidRow({
 function GuestRow({ row }: { readonly row: AttendeeRow }) {
   const { t } = useTranslation()
 
-  // Sense grau a posta: la fila és de 56px i el grau és text lliure que la gent
-  // escriu sencer —«Enginyeria Informàtica de Gestió i Sistemes d'Informació»—,
-  // que en una llista de quaranta persones empeny l'escola i el curs fora.
-  const line = memberSubtitle({
-    escola: row.profiles == null ? null : escolaLabel(row.profiles, t),
-    curs: row.profiles?.curs == null ? null : t(`onboarding.year.${row.profiles.curs}`),
-    grau: null,
-    cua: null,
-  })
-
   // LA CARA PORTA AL PERFIL, com al rànquing, a «qui hi ha dins», als cotxes i a
   // les idees. Aquesta fila era l'excepció i no per cap motiu: és l'única del
   // repositori que pinta un soci sencer —cara, nom, escola i curs— i el deixava
@@ -654,24 +644,41 @@ function GuestRow({ row }: { readonly row: AttendeeRow }) {
         userId={row.user_id}
         label={t('junta.payments.title')}
         className={
-          `flex min-h-[56px] items-center gap-4 border-b border-surface-4 ` +
+          `flex min-h-[64px] items-center gap-4 border-b border-surface-4 ` +
           `px-[var(--ds-gutter)] py-[11px] text-fg no-underline`
         }
       >
         <Avatar src={row.profiles?.avatar_url ?? null} size={36} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-base font-semibold">
-            {row.profiles?.nombre ?? '—'}
-          </span>
-          {line === '' ? null : (
-            <span className="mt-[2px] block truncate text-sm-lo text-[var(--ds-text-muted-lo)]">
-              {line}
-            </span>
-          )}
+          <PaymentMemberName profile={row.profiles} />
         </span>
         <Chevron />
       </MemberLink>
     </li>
+  )
+}
+
+/** Escola i curs ajuden a identificar la persona abans de tocar una fila. */
+function PaymentMemberName({ profile }: { readonly profile: AttendeeRow['profiles'] }) {
+  const { t } = useTranslation()
+  const line = memberSubtitle({
+    escola: profile == null ? null : escolaLabel(profile, t),
+    curs: profile?.curs == null ? null : t(`onboarding.year.${profile.curs}`),
+    grau: null,
+    cua: null,
+  })
+
+  return (
+    <>
+      <span className="block text-base font-semibold [overflow-wrap:anywhere]">
+        {profile?.nombre ?? '—'}
+      </span>
+      {line === '' ? null : (
+        <span className="mt-[2px] block text-sm-lo text-[var(--ds-text-muted-lo)] [overflow-wrap:anywhere]">
+          {line}
+        </span>
+      )}
+    </>
   )
 }
 

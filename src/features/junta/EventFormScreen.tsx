@@ -305,15 +305,18 @@ function EventForm() {
                     onClick={() => {
                       setForm(templateFrom(e))
                     }}
-                    className="flex min-h-[56px] w-full items-center gap-4 border-[1.5px] border-surface-7 bg-surface-1 px-8 py-6 text-left"
+                    className="flex min-h-[64px] w-full flex-wrap items-center gap-x-4 gap-y-2 border-[1.5px] border-surface-7 bg-surface-1 px-8 py-6 text-left"
                   >
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-base font-bold">{e.titulo}</span>
-                      <span className="mt-[3px] block text-sm-lo text-[var(--ds-text-muted-lo)]">
+                    <span className="min-w-0 flex-[1_1_12rem] [overflow-wrap:anywhere]">
+                      <span className="block text-base font-bold">{eventTitle(e.titulo)}</span>
+                      <time
+                        dateTime={e.starts_at}
+                        className="mt-[3px] block text-sm-lo text-[var(--ds-text-muted-lo)]"
+                      >
                         {formatDateTime(new Date(e.starts_at), locale)}
-                      </span>
+                      </time>
                     </span>
-                    <span className="flex-none text-md font-bold text-brand-label">
+                    <span className="text-md font-bold text-brand-label">
                       {t('junta.form.copyIt')}
                     </span>
                   </button>

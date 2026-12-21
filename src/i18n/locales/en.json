@@ -2234,12 +2234,12 @@
   },
   "qr": {
     "codeLabel": "Your QR code",
-    "offlineOk": "Brightness up · works with no signal",
-    "howTo": "The fallback: if you can't check in from your phone, show this at the door and wait for the “checked in”. Open this screen once with a connection and the code stays saved on your phone.",
-    "unavailable": "We can't show your code right now. Try once with a connection and it'll be saved for next time.",
+    "offlineOk": "Saved on this phone · works offline",
+    "howTo": "Turn up the brightness and show your QR at the door. Wait for staff to confirm your check-in.",
+    "unavailable": "We can’t show your code right now. Try again when you’re connected.",
     "fallback": "Whoever is on the door can look you up by name.",
     "fromPocket": "Show my QR",
-    "noneSaved": "This phone has no QR saved: it has to be opened once with a connection. At the door they can look you up by name.",
+    "noneSaved": "This phone has no saved QR. Open your QR when you’re connected.",
     "pocketBack": "Hide the QR",
     "notYet": {
       "heading": "My QR",
@@ -2247,7 +2247,8 @@
       "title": "You haven't got one yet",
       "pending": "Once the board accepts you, your QR will be here.",
       "left": "This account is no longer active. If you think that's a mistake, talk to the board."
-    }
+    },
+    "offlineUnavailable": "Your QR is visible now, but this phone couldn’t save a copy."
   },
   "ranking": {
     "periodLabel": "Period",

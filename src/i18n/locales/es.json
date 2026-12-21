@@ -2234,12 +2234,12 @@
   },
   "qr": {
     "codeLabel": "Tu código QR",
-    "offlineOk": "Brillo al máximo · va sin cobertura",
-    "howTo": "El de recambio: si no puedes fichar desde el móvil, enséñalo en la puerta y espera el «fichado». Abre esta pantalla una vez con conexión y el código queda guardado en el móvil.",
-    "unavailable": "Ahora mismo no podemos mostrar tu código. Pruébalo con conexión y quedará guardado para la próxima.",
+    "offlineOk": "Guardado en este móvil · funciona sin cobertura",
+    "howTo": "Sube el brillo y enseña el QR en la puerta. Espera a que te confirmen la entrada.",
+    "unavailable": "Ahora mismo no podemos mostrar tu código. Vuelve a intentarlo con conexión.",
     "fallback": "El de la puerta te puede buscar por el nombre.",
     "fromPocket": "Muestra mi QR",
-    "noneSaved": "Este móvil no tiene ningún QR guardado: hay que abrirlo una vez con conexión. En la puerta te pueden buscar por el nombre.",
+    "noneSaved": "Este móvil no tiene ningún QR guardado. Abre tu QR cuando tengas conexión.",
     "pocketBack": "Oculta el QR",
     "notYet": {
       "heading": "Mi QR",
@@ -2247,7 +2247,8 @@
       "title": "Todavía no tienes",
       "pending": "Cuando la junta te acepte, aquí tendrás tu QR.",
       "left": "Esta cuenta ya no está activa. Si crees que es un error, habla con la junta."
-    }
+    },
+    "offlineUnavailable": "El QR se muestra ahora, pero este móvil no ha podido guardar una copia."
   },
   "ranking": {
     "periodLabel": "Periodo",

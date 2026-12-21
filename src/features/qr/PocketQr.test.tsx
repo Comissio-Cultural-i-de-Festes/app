@@ -31,6 +31,7 @@ describe('PocketQr', () => {
     render(<PocketQr />)
 
     expect(screen.getByRole('img', { name: 'qr.codeLabel' })).toBeInTheDocument()
+    expect(screen.getByText('qr.howTo')).toBeVisible()
     await waitFor(() => {
       expect(toCanvas).toHaveBeenCalledWith(expect.anything(), TOKEN, {
         margin: 4,
@@ -46,6 +47,7 @@ describe('PocketQr', () => {
     render(<PocketQr />)
 
     expect(screen.getByRole('status')).toHaveTextContent('qr.noneSaved')
+    expect(screen.getByRole('status')).toHaveTextContent('qr.fallback')
     expect(screen.queryByRole('img')).toBeNull()
   })
 

@@ -2234,12 +2234,12 @@
   },
   "qr": {
     "codeLabel": "El teu codi QR",
-    "offlineOk": "Brillantor al màxim · va sense cobertura",
-    "howTo": "El de recanvi: si no pots fitxar des del mòbil, ensenya'l a la porta i espera el «fitxat». Obre aquesta pantalla un cop amb connexió i el codi queda desat al mòbil.",
-    "unavailable": "Ara mateix no podem mostrar el teu codi. Prova-ho amb connexió i quedarà desat per la propera.",
+    "offlineOk": "Desat en aquest mòbil · funciona sense cobertura",
+    "howTo": "Puja la brillantor i ensenya el QR a la porta. Espera que et confirmin que has fitxat.",
+    "unavailable": "Ara mateix no podem mostrar el teu codi. Torna-ho a provar amb connexió.",
     "fallback": "El de la porta et pot buscar pel nom.",
     "fromPocket": "Mostra el meu QR",
-    "noneSaved": "Aquest mòbil no té cap QR desat: s'ha d'obrir un cop amb connexió. A la porta et poden buscar pel nom.",
+    "noneSaved": "Aquest mòbil no té cap QR desat. Obre el teu QR quan tinguis connexió.",
     "pocketBack": "Amaga el QR",
     "notYet": {
       "heading": "El meu QR",
@@ -2247,7 +2247,8 @@
       "title": "Encara no en tens",
       "pending": "Quan la junta t'accepti, aquí tindràs el teu QR.",
       "left": "Aquest compte ja no és actiu. Si creus que és un error, parla amb la junta."
-    }
+    },
+    "offlineUnavailable": "El QR es mostra ara, però aquest mòbil no n’ha pogut desar una còpia."
   },
   "ranking": {
     "periodLabel": "Període",

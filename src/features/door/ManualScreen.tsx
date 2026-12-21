@@ -171,7 +171,7 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
   return (
     <main className="flex min-h-dvh flex-col bg-[var(--ds-bg-door)]">
       <header className="px-[var(--ds-gutter)] pt-[max(calc(var(--ds-safe-top)+8px),12px)] pb-2">
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap items-center gap-x-6">
           <Link
             to={`/junta/escaner/${id}`}
             onClick={onBack}
@@ -182,14 +182,14 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
             </span>
             {t('door.backToScanner')}
           </Link>
-          <DoorEvent identity={identity} compact />
+          <DoorEvent identity={identity} />
         </div>
 
         {notice === null ? null : (
           <p className="mt-4 flex items-center gap-3 text-sm font-bold text-[var(--ds-warning-deep)]">
             <span
               aria-hidden="true"
-              className="size-[8px] flex-none animate-pulse rounded-full bg-[var(--ds-warning-deep)]"
+              className="size-[8px] flex-none rounded-full bg-[var(--ds-warning-deep)]"
             />
             {t(notice.key, notice.params)}
           </p>
@@ -269,14 +269,14 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
                     letIn(row)
                   }}
                   className={
-                    'flex min-h-[64px] w-full items-center gap-5 border-b border-surface-4 ' +
+                    'grid min-h-[64px] w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-x-5 gap-y-2 border-b border-surface-4 ' +
                     'px-[var(--ds-gutter)] py-6 text-left ' +
                     (already ? 'bg-[var(--ds-bg-paid)]' : '')
                   }
                 >
                   <Avatar src={null} size={40} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-lg font-semibold">{row.nombre}</span>
+                  <span className="[overflow-wrap:anywhere]">
+                    <span className="block text-lg font-semibold">{row.nombre}</span>
                     <span className="mt-[2px] block text-sm-lo text-[var(--ds-text-muted-lo)]">
                       {[
                         row.escola === null ? null : t(`escolaShort.${row.escola}`),
@@ -289,7 +289,7 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
                   </span>
                   <span
                     className={
-                      'flex-none text-md font-bold ' +
+                      'col-start-2 text-md font-bold [overflow-wrap:anywhere] ' +
                       (already ? 'text-success' : 'text-brand-label')
                     }
                   >
@@ -357,7 +357,7 @@ function LastInStrip({
       aria-live="polite"
       style={{ borderColor: tone }}
       className={
-        'mx-[var(--ds-gutter)] mt-6 flex items-center gap-6 border-2 px-6 py-6 ' +
+        'mx-[var(--ds-gutter)] mt-6 grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-6 border-2 px-6 py-6 ' +
         (gone ? 'bg-surface-1' : 'bg-[var(--ds-bg-live)]')
       }
     >
@@ -368,9 +368,9 @@ function LastInStrip({
       >
         <ScanGlyph icon={shown.icon} size={24} />
       </span>
-      <div className="min-w-0 flex-1">
+      <div className="[overflow-wrap:anywhere]">
         <p className="eyebrow text-[var(--ds-text-muted-lo)]">{t('door.lastIn')}</p>
-        <p className="mt-2 truncate text-lg font-bold">{last.nombre}</p>
+        <p className="mt-2 text-lg font-bold">{last.nombre}</p>
         <p className="mt-1 text-[13px] font-semibold" style={{ color: tone }}>
           {noteKey === null ? detail : t(noteKey, { nombre: last.nombre })}
         </p>
@@ -381,7 +381,7 @@ function LastInStrip({
           onClick={undo.run}
           disabled={undo.state === 'busy'}
           style={{ color: tone }}
-          className="-mr-3 flex min-h-[44px] flex-none items-center px-3 text-[13px] font-extrabold tracking-[0.06em] uppercase"
+          className="col-start-2 min-h-[44px] justify-self-start text-left text-[13px] font-extrabold tracking-[0.06em] uppercase [overflow-wrap:anywhere]"
         >
           {undo.state === 'busy' ? t('door.undoing') : t('actions.undo')}
         </button>

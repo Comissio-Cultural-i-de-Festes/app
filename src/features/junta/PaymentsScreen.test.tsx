@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EventRow } from '@/lib/schema'
 
 import type * as EventApiType from '@/features/event/api'
-import { formatDayMonth } from '@/i18n/format'
+import { formatDateTime } from '@/i18n/format'
 
 import type * as EventsApiType from './eventsApi'
 import type * as PaymentsApiType from './paymentsApi'
@@ -268,8 +268,14 @@ describe('la identificació del registre seleccionat', () => {
   it('mostra el títol complet abans de cobrar i en canviar de registre cobra la fila nova', async () => {
     const prefix = 'Festa de prova amb el mateix títol llarg fins a la darrera paraula'
     const first = { ...BASE, precio_cents: 1500, titulo: `${prefix} Alfa` }
-    const second = { ...first, id: EVENT_B, titulo: `${prefix} Bravo` }
-    const date = formatDayMonth(new Date(first.starts_at), 'ca')
+    const second = {
+      ...first,
+      id: EVENT_B,
+      titulo: `${prefix} Bravo`,
+      starts_at: '2026-09-25T20:00:00.000Z',
+    }
+    const firstDate = formatDateTime(new Date(first.starts_at), 'ca')
+    const secondDate = formatDateTime(new Date(second.starts_at), 'ca')
     events = () => Promise.resolve([first, second])
     const alice = {
       id: 'attendance-alfa',
@@ -295,7 +301,7 @@ describe('la identificació del registre seleccionat', () => {
     })
 
     const { rerender } = munta()
-    const a = await screen.findByText(`${date} · ${first.titulo}`, { selector: 'p' })
+    const a = await screen.findByText(`${firstDate} · ${first.titulo}`, { selector: 'p' })
     const firstPay = await screen.findByRole('button', { name: /junta.payments.pending/ })
     expect(a.compareDocumentPosition(firstPay) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 
@@ -306,8 +312,10 @@ describe('la identificació del registre seleccionat', () => {
 
     params = { eventId: EVENT_B }
     rerender(<PaymentsScreen />)
-    expect(await screen.findByText(`${date} · ${second.titulo}`, { selector: 'p' })).toBeVisible()
-    expect(screen.queryByText(`${date} · ${first.titulo}`, { selector: 'p' })).toBeNull()
+    expect(
+      await screen.findByText(`${secondDate} · ${second.titulo}`, { selector: 'p' }),
+    ).toBeVisible()
+    expect(screen.queryByText(`${firstDate} · ${first.titulo}`, { selector: 'p' })).toBeNull()
     fireEvent.click(await screen.findByRole('button', { name: /junta.payments.pending/ }))
 
     await waitFor(() => expect(setPaid).toHaveBeenCalledExactlyOnceWith(bob.id, true))
@@ -322,7 +330,7 @@ describe('la identificació del registre seleccionat', () => {
     events = () => Promise.resolve([{ ...BASE, titulo: null, revelat: false }])
     munta()
 
-    const date = formatDayMonth(new Date(BASE.starts_at), 'ca')
+    const date = formatDateTime(new Date(BASE.starts_at), 'ca')
     expect(await screen.findByText(`${date} · ? ? ?`, { selector: 'p' })).toBeVisible()
     expect(screen.queryByText('Festa Alfa', { exact: false })).toBeNull()
   })

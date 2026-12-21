@@ -37,6 +37,11 @@ function Screen({ children }) {
 
 ## The styling idiom: Tailwind v4 over `--ds-*` tokens
 
+Use the shared motion tokens for press feedback, sheet entry and the accent on
+a newly earned badge. Tab changes, the pass and the door feedback are
+immediate. Animation must never delay focus or the result of an action.
+Reduced motion keeps the same content and feedback in its final position.
+
 Utilities are generated from `@theme inline`, so every one of them emits
 `var(--ds-…)` rather than a baked value. Use the utility, not the raw hex —
 and never invent a colour. These are the complete families:

@@ -332,20 +332,43 @@
   /* ─── MOTION ─────────────────────────────────────────────────────────── */
   --ds-dur-fast: 80ms;
   --ds-dur-base: 120ms;
+  --ds-dur-sheet: 160ms;
+  --ds-dur-moment: 240ms;
   --ds-ease: cubic-bezier(0.2, 0, 0.2, 1);
-  --ds-pulse-dur: 1.4s;
+  --ds-ease-enter: cubic-bezier(0.22, 0.74, 0.3, 1);
 }
 
-/* The only animation in the prototype: the dot that breathes while the
- * scanner is looking for a QR. */
-@keyframes comi-pulse {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
+/* Keep these accents independent of layout and of the action they confirm. */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-sheet {
+    animation: comi-sheet-in var(--ds-dur-sheet) var(--ds-ease-enter) both;
   }
-  50% {
-    opacity: 0.25;
-    transform: scale(0.82);
+
+  [data-motion-moment] {
+    animation: comi-moment var(--ds-dur-moment) var(--ds-ease-enter) both;
+  }
+
+  @keyframes comi-sheet-in {
+    from {
+      opacity: 0.82;
+      transform: translateY(6px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes comi-moment {
+    from {
+      opacity: 0.75;
+      transform: translateY(4px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 }

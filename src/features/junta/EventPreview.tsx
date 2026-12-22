@@ -5,7 +5,10 @@ import { CartellDe } from '@/features/event/CartellDe'
 import { CartellFitxa } from '@/features/event/CartellFitxa'
 import { Fact, Fets, FetsDe, Qui } from '@/features/event/detail'
 import { Tapat } from '@/features/event/Tapat'
+import { whenText } from '@/features/event/whenText'
+import { toLocale } from '@/i18n/locales'
 import { Button } from '@/ui/Button/Button'
+import { Titol } from '@/ui/Cartell/Titol'
 import { tintaDe } from '@/ui/Cartell/tinta'
 import { useModalFocus } from '@/ui/Modal/useModalFocus'
 
@@ -28,6 +31,9 @@ export interface PreviewData {
   readonly coverUrl: string | null
   readonly transport: string
   readonly descripcion: string
+  /** Els d'una reunió; a la resta no es pinten. */
+  readonly puntos: number
+  readonly abast: 'junta' | 'comi'
   readonly revealAt: Date | null
   /** Si el rellotge de la destapada està posat i encara és al futur. */
   readonly hidden: boolean
@@ -42,7 +48,9 @@ export function EventPreview({
   readonly data: PreviewData
   readonly onClose: () => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const locale = toLocale(i18n.resolvedLanguage)
+  const meeting = data.tipo === 'reunio'
   const panel = useRef<HTMLDivElement>(null)
   const [surface, setSurface] = useState<'home' | 'detail'>('detail')
   const [showRevealed, setShowRevealed] = useState(false)
@@ -87,18 +95,27 @@ export function EventPreview({
         <div
           className={`sticky top-0 z-10 border-b border-surface-7 bg-app pt-[max(calc(var(--ds-safe-top)+4px),12px)] pb-4 ${GUTTER}`}
         >
-          <div className="flex items-start gap-4">
-            <div role="group" aria-label={t('junta.form.preview')} className="flex flex-1 gap-4">
-              <ModeButton selected={surface === 'home'} onClick={() => setSurface('home')}>
-                {t('nav.home')}
-              </ModeButton>
-              <ModeButton selected={surface === 'detail'} onClick={() => setSurface('detail')}>
-                {t('junta.form.previewDetail')}
-              </ModeButton>
+          {meeting ? null : (
+            <div className="flex items-start gap-4">
+              <div role="group" aria-label={t('junta.form.preview')} className="flex flex-1 gap-4">
+                <ModeButton selected={surface === 'home'} onClick={() => setSurface('home')}>
+                  {t('nav.home')}
+                </ModeButton>
+                <ModeButton selected={surface === 'detail'} onClick={() => setSurface('detail')}>
+                  {t('junta.form.previewDetail')}
+                </ModeButton>
+              </div>
+              {surface === 'home' ? close : null}
             </div>
-            {surface === 'home' ? close : null}
-          </div>
-          {data.hidden ? (
+          )}
+          {meeting ? (
+            <div className="flex items-center justify-between gap-4">
+              <span className="text-md font-bold text-fg-muted">
+                {t(data.abast === 'junta' ? 'meeting.chipScope' : 'meeting.chip')}
+              </span>
+              {close}
+            </div>
+          ) : data.hidden ? (
             <div role="group" aria-label={t('junta.form.reveal')} className="mt-4 flex gap-4">
               <ModeButton selected={covered} onClick={() => setShowRevealed(false)}>
                 {t('junta.form.previewBeforeReveal')}
@@ -110,7 +127,37 @@ export function EventPreview({
           ) : null}
         </div>
 
-        {covered ? (
+        {meeting ? (
+          <div className={`pt-7 ${GUTTER}`}>
+            <Titol as="h2" text={event.titulo} alt={0.5} linies={3} />
+            <div className="pt-8">
+              <Fets>
+                <Fact
+                  label={t('event.facts.when')}
+                  value={whenText(data.startsAt ?? avui, data.endsAt, locale, t)}
+                  frase
+                />
+                {event.ubicacion === null ? null : (
+                  <Fact label={t('event.facts.where')} value={event.ubicacion} />
+                )}
+                <Fact
+                  label={t('junta.form.points')}
+                  value={
+                    data.puntos > 0
+                      ? t('meeting.points', { punts: data.puntos })
+                      : t('meeting.noPoints')
+                  }
+                  frase
+                />
+              </Fets>
+            </div>
+            {data.descripcion.trim() === '' ? null : (
+              <p className="pt-8 text-lg leading-[1.5] whitespace-pre-line [text-wrap:pretty]">
+                {data.descripcion}
+              </p>
+            )}
+          </div>
+        ) : covered ? (
           <>
             <div data-tinta="negre">
               <Tapat event={event} as="h2" className="h-[380px]" />

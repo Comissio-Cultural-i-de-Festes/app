@@ -338,7 +338,7 @@ function EventForm() {
       )}
       {previewing ? (
         <EventPreview
-          data={previewFrom(form, coverPreview)}
+          data={previewFrom(form, coverPreview, defaultPoints)}
           onClose={() => {
             setPreviewing(false)
           }}
@@ -969,7 +969,12 @@ function draftFrom(form: FormState, published: boolean, coverPath: string | null
  * d'inici que encara està a mitges. Una data que no es pot analitzar es
  * converteix en null i la previsualització simplement n'omet la línia.
  */
-function previewFrom(form: FormState, coverUrl: string | null): PreviewData {
+function previewFrom(
+  form: FormState,
+  coverUrl: string | null,
+  defaultPoints: number | null,
+): PreviewData {
+  const points = Number.parseInt(form.puntos, 10)
   const starts = fromLocalInput(form.starts_at, APP_TIME_ZONE)
   const ends = fromLocalInput(form.ends_at, APP_TIME_ZONE)
   const reveal = fromLocalInput(form.reveal_at, APP_TIME_ZONE)
@@ -988,6 +993,9 @@ function previewFrom(form: FormState, coverUrl: string | null): PreviewData {
     coverUrl,
     transport: form.transport_info,
     descripcion: form.descripcion,
+    abast: form.abast,
+    // Les reunions de junta no en donen.
+    puntos: form.abast === 'junta' ? 0 : points >= 0 ? points : (defaultPoints ?? 0),
     revealAt: reveal === null ? null : new Date(reveal),
     hidden: reveal !== null && Date.parse(reveal) > Date.now(),
   }

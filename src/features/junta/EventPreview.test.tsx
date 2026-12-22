@@ -24,6 +24,8 @@ const DATA: PreviewData = {
   coverUrl: '/portada-de-prova.webp',
   transport: '',
   descripcion: 'Descripció de prova',
+  puntos: 5,
+  abast: 'comi',
   revealAt: new Date('2099-01-01T12:00:00Z'),
   hidden: true,
 }
@@ -66,5 +68,22 @@ describe('la previsualització de la portada', () => {
 
     preview.unmount()
     expect(opener).toHaveFocus()
+  })
+})
+
+describe('la previsualització d’una reunió', () => {
+  it('és la nota, sense cartell ni preu', () => {
+    const { container } = render(
+      <EventPreview
+        data={{ ...DATA, tipo: 'reunio', hidden: false, puntos: 0, abast: 'junta' }}
+        onClose={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByRole('heading', { name: DATA.titulo })).toBeInTheDocument()
+    expect(screen.getByText('meeting.noPoints')).toBeInTheDocument()
+    expect(screen.queryByText('event.facts.price')).toBeNull()
+    expect(container.querySelector('img')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'nav.home' })).toBeNull()
   })
 })

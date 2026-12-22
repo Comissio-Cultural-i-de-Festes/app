@@ -87,6 +87,8 @@ export interface Ajust {
   readonly nota: string
   /** Null quan l'ajust no penja de cap esdeveniment, que és el cas normal. */
   readonly eventId: string | null
+  /** El mateix en reintentar, perquè la base no el sumi dues vegades. */
+  readonly requestId: string
 }
 
 /**
@@ -111,6 +113,7 @@ export async function adjustPoints(ajust: Ajust): Promise<void> {
     p_motivo: 'manual',
     p_puntos: ajust.punts,
     p_nota: ajust.nota,
+    p_client_request_id: ajust.requestId,
   })
   if (error) throw new DbError(error)
 }

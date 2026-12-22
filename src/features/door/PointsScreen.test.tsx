@@ -3,6 +3,8 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, expect, it, vi } from 'vitest'
 
+import { UserIdContext } from '@/features/session/context'
+
 import { PointsScreen } from './PointsScreen'
 
 const EVENT = '00000000-0000-4000-8000-0000000000e1'
@@ -23,12 +25,14 @@ vi.mock('@/features/junta/eventFormApi', () => ({
     Promise.resolve([{ mena: 'motiu', clau: 'montaje', punts: 10, ordre: 1 }]),
 }))
 
-const award = vi.fn<(userId: string) => Promise<unknown>>()
+const award = vi.fn<(userId: string, requestId: string) => Promise<unknown>>()
 const roster = vi.fn<() => Promise<unknown>>()
 vi.mock('@/lib/supabase', () => ({
   supabase: {
-    rpc: (name: string, args: { p_user_id: string }) =>
-      name === 'checkin_roster' ? { select: () => roster() } : award(args.p_user_id),
+    rpc: (name: string, args: { p_user_id: string; p_client_request_id: string }) =>
+      name === 'checkin_roster'
+        ? { select: () => roster() }
+        : award(args.p_user_id, args.p_client_request_id),
   },
 }))
 
@@ -51,11 +55,13 @@ beforeEach(async () => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={[`/junta/punts/${EVENT}`]}>
-        <Routes>
-          <Route path="/junta/punts/:eventId" element={<PointsScreen />} />
-        </Routes>
-      </MemoryRouter>
+      <UserIdContext.Provider value="jo">
+        <MemoryRouter initialEntries={[`/junta/punts/${EVENT}`]}>
+          <Routes>
+            <Route path="/junta/punts/:eventId" element={<PointsScreen />} />
+          </Routes>
+        </MemoryRouter>
+      </UserIdContext.Provider>
     </QueryClientProvider>,
   )
   await screen.findByText('Persona a')
@@ -76,6 +82,16 @@ it('si es talla a mitges, tornar-hi només en dona a qui falta', async () => {
   fireEvent.click(motive)
   await screen.findByText('door.gave 1')
   expect(award.mock.calls.map(([id]) => id)).toEqual(['a', 'b', 'c', 'c'])
+
+  // El reintent de «c» porta el mateix identificador; donar-n'hi més, un de nou.
+  fireEvent.click(screen.getByText('Persona c'))
+  fireEvent.click(motive)
+  await waitFor(() => {
+    expect(award).toHaveBeenCalledTimes(5)
+  })
+  const ids = award.mock.calls.map(([, requestId]) => requestId)
+  expect(ids[3]).toBe(ids[2])
+  expect(new Set(ids).size).toBe(4)
 })
 
 it('un refresc que falla deixa els noms, ho diu i es pot tornar a provar', async () => {
@@ -89,4 +105,16 @@ it('un refresc que falla deixa els noms, ho diu i es pot tornar a provar', async
   await waitFor(() => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
+})
+
+it('qui dona els punts no surt a la llista, i es diu per què', async () => {
+  expect(screen.queryByText('door.pointsSelf')).toBeNull()
+  roster.mockResolvedValue({
+    data: [...people, { ...people[0], user_id: 'jo', nombre: 'Persona jo' }],
+    error: null,
+  })
+  await act(() => client.invalidateQueries())
+  expect(await screen.findByText('door.pointsSelf')).toBeInTheDocument()
+  expect(screen.queryByText('Persona jo')).toBeNull()
+  expect(screen.getByText('door.whoIsHere 3')).toBeInTheDocument()
 })

@@ -21,6 +21,10 @@ const HINTS: Readonly<Record<string, string>> = {
   avis_validacio_propia: 'errors.avisValidacioPropia',
   avis_ja_resolt: 'errors.avisJaResolt',
   avis_proposat: 'errors.avisProposat',
+  // Migració 102. Els tres són 42501, i «no tens permís» no diria què passa.
+  punts_propis: 'errors.puntsPropis',
+  idea_propia: 'errors.ideaPropia',
+  activitat_acabada: 'errors.activitatAcabada',
   // El disparador de les dades de viatger (migració 90): diu el camp i no el
   // valor, perquè el valor no acabi als logs de Postgres.
   viatger_invalid: 'errors.viatgerInvalid',

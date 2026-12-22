@@ -87,6 +87,12 @@ describe('errorKey', () => {
     // Migració 95: el camí de la foto d'una prova no és el de qui l'envia o no
     // és al bucket. «Torna-ho a provar» tornaria a enviar el mateix camí; el
     // que té remei és tornar a triar la foto, que la puja de nou.
+    it('reads the refusals of the board decisions off the hint (migration 102)', () => {
+      expect(errorKey(dbHint('42501', 'punts_propis'), true)).toBe('errors.puntsPropis')
+      expect(errorKey(dbHint('42501', 'idea_propia'), true)).toBe('errors.ideaPropia')
+      expect(errorKey(dbHint('42501', 'activitat_acabada'), true)).toBe('errors.activitatAcabada')
+    })
+
     it('reads a gimcana photo the server would not take off the hint', () => {
       expect(errorKey(dbHint('22023', 'prova_foto'), true)).toBe('errors.provaFoto')
     })

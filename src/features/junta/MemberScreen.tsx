@@ -11,6 +11,8 @@ import { Chevron } from '@/ui/Chevron/Chevron'
 import { PersonHead, PersonHeadSkeleton } from '@/ui/PersonHead/PersonHead'
 import { ROW, RowBody } from '@/ui/Row/Row'
 
+import { useUserId } from '@/features/session/useUserId'
+
 import { AdjustPointsBlock } from './AdjustPointsBlock'
 import { AvisosBlock } from './AvisosBlock'
 import { EstatSociBlock } from './EstatSociBlock'
@@ -29,6 +31,7 @@ export function MemberScreen() {
   const { t } = useTranslation()
   const { id } = useParams()
   const userId = id ?? ''
+  const jo = useUserId()
 
   const soci = useQuery({
     queryKey: profileKeys.of(userId),
@@ -95,7 +98,13 @@ export function MemberScreen() {
             </MemberLink>
 
             <MemberLedgerBlock userId={userId} />
-            <AdjustPointsBlock userId={userId} nombre={dades.nombre} />
+            {userId === jo ? (
+              <p className="mt-10 text-md text-fg-secondary [text-wrap:pretty]">
+                {t('errors.puntsPropis')}
+              </p>
+            ) : (
+              <AdjustPointsBlock userId={userId} nombre={dades.nombre} />
+            )}
             <AvisosBlock userId={userId} nombre={dades.nombre} />
             <ExternBlock userId={userId} extern={dades.extern} />
             {dades.estat === 'actiu' || dades.estat === 'baixa' ? (

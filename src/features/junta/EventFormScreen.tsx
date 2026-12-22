@@ -278,7 +278,7 @@ function EventForm() {
       />
 
       <div className="hidden items-center justify-between gap-6 border-b border-surface-5 px-14 py-7 lg:flex">
-        <h1 className="display min-w-0 text-d-s leading-none [overflow-wrap:anywhere] [text-wrap:balance]">
+        <h1 className="display min-w-0 text-d-md [overflow-wrap:anywhere] [text-wrap:balance]">
           {editing
             ? form.titulo === ''
               ? t('junta.form.editTitle')
@@ -673,7 +673,7 @@ function EventForm() {
               className={
                 'flex min-h-[60px] w-full items-center justify-center px-8 py-4 text-2xl font-bold [text-wrap:balance] ' +
                 (ready
-                  ? 'bg-brand-cta text-on-brand shadow-brand'
+                  ? 'bg-brand-cta text-on-brand'
                   : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg-muted')
               }
             >

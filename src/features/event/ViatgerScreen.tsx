@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 
 import { fetchSummaries, homeKeys } from '@/features/home/api'
 import { dayStartIso, summaryOf } from '@/features/home/summary'
@@ -13,8 +13,9 @@ import { APP_TIME_ZONE, formatDateLong } from '@/i18n/format'
 import { INTL_LOCALE, toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
 import { useOnline } from '@/lib/useOnline'
-import { Button } from '@/ui/Button/Button'
+import { Button, ButtonLink } from '@/ui/Button/Button'
 import { Confirm } from '@/ui/Confirm/Confirm'
+import { Nota } from '@/ui/Nota/Nota'
 import { Notice } from '@/ui/Notice/Notice'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
@@ -148,13 +149,14 @@ export function ViatgerScreen() {
   if (motiu !== null || esborren === null) {
     return (
       <Shell back={back} label={titol} title={t('viatger.title')}>
-        <p className="text-md text-fg-secondary [text-wrap:pretty]">{motiu}</p>
-        <Link
-          to={back}
-          className="-ml-2 mt-6 inline-flex min-h-[44px] items-center px-2 text-md font-bold text-brand-label"
-        >
-          {t('viatger.backToEvent')}
-        </Link>
+        <Nota
+          titol={motiu ?? t('viatger.closed')}
+          accio={
+            <ButtonLink variant="secondary" to={back}>
+              {t('viatger.backToEvent')}
+            </ButtonLink>
+          }
+        />
       </Shell>
     )
   }

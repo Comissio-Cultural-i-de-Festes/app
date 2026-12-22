@@ -65,7 +65,7 @@ export function DashboardScreen() {
       <div className={`pt-8 ${GUTTER}`}>
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h1 className="display text-d-s lg:text-d-md">{t('junta.dashboard.title')}</h1>
+            <h1 className="display text-d-md">{t('junta.dashboard.title')}</h1>
             <p className="mt-4 text-md-lo text-fg-muted [text-wrap:pretty]">
               {t('junta.dashboard.lead')}
             </p>

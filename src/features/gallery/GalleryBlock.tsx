@@ -91,7 +91,7 @@ export function GalleryBlock({ eventId }: { readonly eventId: string }) {
                 />
               )}
               {i === PEEK - 1 && rest > 0 ? (
-                <span className="absolute inset-0 grid place-items-center bg-[oklch(0.1_0.008_25_/_0.6)] text-base font-extrabold">
+                <span className="absolute inset-0 grid place-items-center bg-[var(--ds-bg-over-photo)] display text-d-md text-on-brand">
                   +{rest}
                 </span>
               ) : null}

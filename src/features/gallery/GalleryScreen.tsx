@@ -10,6 +10,7 @@ import { JuntaHeader } from '@/features/junta/JuntaHeader'
 import { isJunta, useMyProfile } from '@/features/session/useMyProfile'
 import { useUserId } from '@/features/session/useUserId'
 import { errorKey } from '@/lib/errors'
+import { Nota } from '@/ui/Nota/Nota'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { EVENT_PHOTOS } from '@/lib/storage'
 import { useSignedUrls } from '@/lib/useSignedUrls'
@@ -106,20 +107,18 @@ export function GalleryScreen() {
         viaHistory
         to={`/esdeveniment/${id}`}
         label={event.data?.titulo ?? t('gallery.backToEvent')}
+        title={t('gallery.title')}
       />
 
-      <div className={`pt-2 ${GUTTER}`}>
-        <div className="flex items-baseline justify-between gap-5">
-          <h1 className="display text-d-s">{t('gallery.title')}</h1>
-          <span className="tabular text-sm-lo font-bold text-fg-muted-lo">
-            {t('gallery.countShort', {
-              n: photos.data?.length ?? 0,
-              people: t('gallery.people', {
-                count: new Set((photos.data ?? []).map((p) => p.user_id)).size,
-              }),
-            })}
-          </span>
-        </div>
+      <div className={`pt-6 ${GUTTER}`}>
+        <p className="tabular text-md font-semibold text-fg-muted">
+          {t('gallery.countShort', {
+            n: photos.data?.length ?? 0,
+            people: t('gallery.people', {
+              count: new Set((photos.data ?? []).map((p) => p.user_id)).size,
+            }),
+          })}
+        </p>
 
         {wasThere ? (
           <>
@@ -290,14 +289,10 @@ function Progress({
 function Empty({ wasThere }: { readonly wasThere: boolean }) {
   const { t } = useTranslation()
   return (
-    <div className={`pt-10 pb-10 ${GUTTER}`}>
-      {/* d-s i no el graó més proper als 22 px que hi havia: la resta
-          d'estats buits de l'app fan d-s, i ser l'excepció es notaria més que
-          els tres píxels. */}
-      <p className="display text-d-s [text-wrap:balance]">{t('gallery.empty.title')}</p>
-      <p className="mt-4 text-sm text-fg-muted [text-wrap:pretty]">
+    <div className="px-[12px] pt-9 pb-10">
+      <Nota titol={t('gallery.empty.title')}>
         {wasThere ? t('gallery.empty.yours') : t('gallery.empty.theirs')}
-      </p>
+      </Nota>
     </div>
   )
 }

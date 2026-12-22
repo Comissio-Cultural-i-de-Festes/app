@@ -139,13 +139,13 @@ export function DoorPhotoScreen() {
           <img
             src={thumb.data?.get(entry) ?? ''}
             alt={t('exitPhoto.entryAlt')}
-            className="h-[118px] w-full border-2 border-[oklch(0.97_0.008_60/0.5)] bg-surface-3 object-cover"
+            className="h-[118px] w-full border-2 border-fg bg-surface-3 object-cover"
           />
-          <p className="eyebrow mt-4 text-right text-[10.5px] text-fg-secondary">
+          <p className="mt-3 text-right text-sm font-semibold">
             {t('exitPhoto.thatsHowYouCameIn')}
           </p>
           {night?.checked_in_at == null ? null : (
-            <p className="text-right text-[10.5px] font-bold text-fg-muted">
+            <p className="text-right text-sm font-semibold text-fg-muted">
               {formatTime(new Date(night.checked_in_at), locale)}
             </p>
           )}
@@ -155,14 +155,14 @@ export function DoorPhotoScreen() {
       <div className="relative z-10 flex-1" />
 
       {cameraError === null ? (
-        <div className="relative z-10 bg-[oklch(0.11_0.008_25/0.9)] px-8 pt-8">
+        <div className="relative z-10 bg-[var(--ds-bg-over-photo)] px-8 pt-8">
           <h1 className="display text-d-sm [text-wrap:balance]">{t(`doorPhoto.${half}.title`)}</h1>
           <p className="mt-5 text-sm text-fg-secondary [text-wrap:pretty]">
             {t(`doorPhoto.${half}.note`)}
           </p>
         </div>
       ) : (
-        <div className="relative z-10 bg-[oklch(0.11_0.008_25/0.9)] px-8 pt-8">
+        <div className="relative z-10 bg-[var(--ds-bg-over-photo)] px-8 pt-8">
           <p role="alert" className="text-lg font-bold text-[var(--ds-warning)] [text-wrap:pretty]">
             {/* Les d'aquesta pantalla i no les de l'escàner: aquelles diuen
                 «fes l'alta pel nom», que és una acció de la junta i no de qui
@@ -175,7 +175,7 @@ export function DoorPhotoScreen() {
       {save.isError ? (
         <p
           role="alert"
-          className="relative z-10 bg-[oklch(0.11_0.008_25/0.9)] px-8 pt-5 text-md font-bold text-error [text-wrap:pretty]"
+          className="relative z-10 bg-[var(--ds-bg-over-photo)] px-8 pt-5 text-md font-bold text-error [text-wrap:pretty]"
         >
           {t(
             save.error instanceof Error && save.error.message === NO_FRAME
@@ -185,7 +185,7 @@ export function DoorPhotoScreen() {
         </p>
       ) : null}
 
-      <footer className="relative z-10 bg-[oklch(0.11_0.008_25/0.9)] px-8 py-9 pb-[calc(var(--ds-safe-bottom)+22px)]">
+      <footer className="relative z-10 bg-[var(--ds-bg-over-photo)] px-8 py-9 pb-[calc(var(--ds-safe-bottom)+22px)]">
         <div className="flex items-center justify-between gap-8">
           <button
             type="button"

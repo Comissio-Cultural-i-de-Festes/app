@@ -49,7 +49,7 @@ export function PhotoReportsScreen() {
 
       <div className={`pt-2 ${GUTTER}`}>
         <div className="flex items-baseline justify-between gap-5">
-          <h1 className="display text-d-s">{t('junta.photos.title')}</h1>
+          <h1 className="display text-d-md">{t('junta.photos.title')}</h1>
           <span className="tabular text-sm-lo font-bold text-warning">
             {rows.length > 0 ? String(rows.length) : ''}
           </span>

@@ -61,7 +61,7 @@ const PIN = L.divIcon({
   iconAnchor: [11, 11],
   html:
     '<span style="display:block;width:22px;height:22px;border-radius:50%;' +
-    'background:#e23c34;border:3px solid #fff;' +
+    'background:#db0815;border:3px solid #fff;' +
     'box-shadow:0 2px 8px rgba(0,0,0,0.6)"></span>',
 })
 
@@ -168,7 +168,7 @@ export function GeoMap({
     if (ring.current === null) {
       ring.current = L.circle(at, {
         radius,
-        color: '#e23c34',
+        color: '#db0815',
         weight: 2,
         fillOpacity: 0.12,
       }).addTo(instance)

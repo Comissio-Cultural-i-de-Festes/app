@@ -210,7 +210,7 @@ export function CloseMeetingScreen() {
           type="button"
           disabled={close.isPending}
           onClick={() => close.mutate([...chosen])}
-          className="flex min-h-[60px] w-full items-center justify-center rounded-cta border-0 bg-brand-cta px-7 py-9 font-body text-2xl font-bold text-on-brand shadow-brand disabled:opacity-45 [text-wrap:balance]"
+          className="flex min-h-[60px] w-full items-center justify-center rounded-cta border-0 bg-brand-cta px-7 py-9 font-body text-2xl font-bold text-on-brand disabled:opacity-45 [text-wrap:balance]"
         >
           {close.isPending
             ? t('state.saving')

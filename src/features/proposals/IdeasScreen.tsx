@@ -200,7 +200,7 @@ function OpenRow({
         'text-lg font-bold disabled:opacity-60 ' +
         (first
           ? voted
-            ? 'bg-[oklch(0.2_0.012_36)] text-on-brand'
+            ? 'bg-[var(--ds-fill-quiet)] text-on-brand'
             : 'bg-on-brand text-brand'
           : voted
             ? 'bg-fg text-app'

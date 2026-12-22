@@ -72,13 +72,13 @@ describe('the gates in front of an iPhone with no session', () => {
     window.history.replaceState({}, '', '/?codi=ABC-123')
     mount()
 
-    expect(await screen.findByText('entry.invited.title')).toBeInTheDocument()
-    expect(screen.queryByText('install.title')).not.toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'entry.invited.title' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'install.title' })).not.toBeInTheDocument()
   })
 
   it('still puts the install screen first without one', async () => {
     mount()
-    expect(await screen.findByText('install.title')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'install.title' })).toBeInTheDocument()
   })
 })
 
@@ -88,7 +88,7 @@ describe('signing out', () => {
     // una altra pestanya—: el codi que esperava era d'aquest compte, i el
     // següent que entri en aquesta pestanya no se l'ha de quedar.
     mount()
-    await screen.findByText('install.title')
+    await screen.findByRole('heading', { name: 'install.title' })
     rememberInvite('ABC-123')
 
     act(() => {
@@ -103,7 +103,7 @@ describe('signing out', () => {
     // abans, el `?codi=` es quedava, i el compte següent el bescanviava igual.
     window.history.replaceState({}, '', '/?codi=ABC-123')
     mount()
-    await screen.findByText('entry.invited.title')
+    await screen.findByRole('heading', { name: 'entry.invited.title' })
     rememberInvite('ABC-123')
 
     act(() => {
@@ -119,7 +119,7 @@ describe('signing out', () => {
     // en aquell Safari ha de seguir veient la invitació a la porta.
     window.history.replaceState({}, '', '/?codi=ABC-123')
     mount()
-    await screen.findByText('entry.invited.title')
+    await screen.findByRole('heading', { name: 'entry.invited.title' })
 
     act(() => {
       authListener('SIGNED_OUT', null)
@@ -133,7 +133,7 @@ describe('signing out', () => {
     // mòbil d'algú que ha tancat sessió no ha de guardar les activitats de la
     // junta, tampoc en un tancament que ningú havia començat a fer servir.
     mount()
-    await screen.findByText('install.title')
+    await screen.findByRole('heading', { name: 'install.title' })
     localStorage.setItem('comi.junta.portes.u1', '{"desat":0,"portes":[]}')
     localStorage.setItem(PORTA_TRIADA_KEY, '00000000-0000-4000-8000-0000000089c1')
 
@@ -147,7 +147,7 @@ describe('signing out', () => {
 
   it('forgets the saved route along with the code', async () => {
     mount()
-    await screen.findByText('install.title')
+    await screen.findByRole('heading', { name: 'install.title' })
     rememberInvite('ABC-123')
     rememberReturn('/esdeveniment/abc')
 

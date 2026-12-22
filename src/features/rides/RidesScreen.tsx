@@ -12,6 +12,8 @@ import { useUserId } from '@/features/session/useUserId'
 import { formatTime, formatWeekdayLong } from '@/i18n/format'
 import { type Locale, toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
+import { ButtonLink } from '@/ui/Button/Button'
+import { Nota } from '@/ui/Nota/Nota'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { type JoinResult, type Ride, fetchRides, joinRide, leaveRide, rideKeys } from './api'
@@ -97,7 +99,7 @@ export function RidesScreen() {
             should not be held up by a count. */}
         <Link
           to={`/esdeveniment/${id}/cotxes/nou`}
-          className="mt-8 inline-flex min-h-[50px] items-center border-[1.5px] border-[var(--ds-border-input)] px-7 text-md font-bold text-fg no-underline [text-wrap:balance]"
+          className="mt-6 inline-flex min-h-[50px] items-center px-7 text-lg font-bold text-fg no-underline shadow-[inset_0_0_0_2px_currentColor] [text-wrap:balance]"
         >
           {points === '' ? t('rides.offerShort') : t('rides.offer', { points })}
         </Link>
@@ -198,12 +200,12 @@ function Card({
   const when = ride.hora_sortida === null ? null : new Date(ride.hora_sortida)
 
   return (
-    <section className={`border-t border-surface-5 pt-7 pb-8 ${GUTTER}`}>
+    <section className={`mt-8 border-t-[3px] border-fg pt-6 pb-4 ${GUTTER}`}>
       <div className="flex items-baseline justify-between gap-5">
-        <h2 className="text-lg font-bold tracking-[-0.01em] [text-wrap:balance]">
+        <h2 className="display text-d-s [text-wrap:balance]">
           {t('rides.carOf', { who: iDrive ? t('rides.you') : (ride.driver?.nombre ?? '') })}
         </h2>
-        <span className="eyebrow flex-none text-fg-muted">
+        <span className="flex-none text-md font-bold">
           {free === 0 ? t('rides.full') : t('rides.seatsLeft', { count: free })}
         </span>
       </div>
@@ -228,7 +230,7 @@ function Card({
           anywhere else — join_ride recognises the held seat and converts it —
           but it is worth saying who, because that is why it is there. */}
       {heldForMe ? (
-        <div className="mt-7 border-l-[3px] border-brand bg-surface-1 px-6 py-6">
+        <div className="mt-7 bg-surface-3 px-6 py-6">
           <p className="text-md font-bold [text-wrap:balance]">{t('rides.yourSeat')}</p>
           <p className="mt-3 text-sm text-fg-secondary [text-wrap:pretty]">
             {t('rides.yourSeatSub', { who: ride.driver?.nombre ?? '' })}
@@ -246,7 +248,7 @@ function Card({
               type="button"
               disabled={busy}
               onClick={onLeave}
-              className="min-h-[48px] flex-none border-[1.5px] border-surface-7 px-5 text-md font-bold text-fg-secondary disabled:opacity-60"
+              className="min-h-[48px] flex-none border-0 bg-transparent px-5 text-lg font-bold text-fg shadow-[inset_0_0_0_2px_currentColor] disabled:opacity-60"
             >
               {t('rides.declineIt')}
             </button>
@@ -255,7 +257,7 @@ function Card({
       ) : iDrive ? (
         <Link
           to={`/esdeveniment/${ride.event_id}/cotxes/${ride.id}`}
-          className="mt-7 flex min-h-[54px] w-full items-center justify-center border-[1.5px] border-[var(--ds-border-input)] px-6 text-lg font-bold text-fg no-underline [text-wrap:balance]"
+          className="mt-7 flex min-h-[54px] w-full items-center justify-center px-6 text-lg font-bold text-fg no-underline shadow-[inset_0_0_0_2px_currentColor] [text-wrap:balance]"
         >
           {t('rides.mine')}
         </Link>
@@ -264,7 +266,7 @@ function Card({
           type="button"
           disabled={busy}
           onClick={onLeave}
-          className="mt-7 min-h-[54px] w-full border-[1.5px] border-[var(--ds-border-input)] px-6 text-lg font-bold text-fg-secondary [text-wrap:balance] disabled:opacity-60"
+          className="mt-7 min-h-[54px] w-full border-0 bg-transparent px-6 text-lg font-bold text-fg shadow-[inset_0_0_0_2px_currentColor] [text-wrap:balance] disabled:opacity-60"
         >
           {t('rides.leave')}
         </button>
@@ -298,8 +300,8 @@ function Card({
 function Fact({ label, value }: { readonly label: string; readonly value: string }) {
   return (
     <div>
-      <dt className="eyebrow text-[var(--ds-text-muted-lo)]">{label}</dt>
-      <dd className="mt-2 text-base font-semibold [text-wrap:pretty]">{value}</dd>
+      <dt className="text-md text-fg-muted">{label}</dt>
+      <dd className="mt-1 text-lg font-bold [text-wrap:pretty]">{value}</dd>
     </div>
   )
 }
@@ -314,20 +316,18 @@ function Fact({ label, value }: { readonly label: string; readonly value: string
 function Empty({ points, eventId }: { readonly points: string; readonly eventId: string }) {
   const { t } = useTranslation()
   return (
-    <section className={`pt-9 ${GUTTER}`}>
-      <p className="text-lg font-bold [text-wrap:balance]">{t('rides.emptyTitle')}</p>
-      <p className="mt-5 text-md text-fg-secondary [text-wrap:pretty]">{t('rides.emptyLede')}</p>
-      <Link
-        to={`/esdeveniment/${eventId}/cotxes/nou`}
-        className="mt-8 flex min-h-[56px] w-full items-center justify-center bg-brand-cta px-8 text-lg font-bold text-on-brand no-underline [text-wrap:balance]"
+    <section className="px-[12px] pt-9">
+      <Nota
+        titol={t('rides.emptyTitle')}
+        accio={
+          <ButtonLink to={`/esdeveniment/${eventId}/cotxes/nou`}>
+            {t('rides.offerShort')}
+          </ButtonLink>
+        }
       >
-        {t('rides.offerShort')}
-      </Link>
-      {points === '' ? null : (
-        <p className="mt-6 text-sm text-success [text-wrap:pretty]">
-          {t('rides.emptyFoot', { points })}
-        </p>
-      )}
+        <p>{t('rides.emptyLede')}</p>
+        {points === '' ? null : <p className="mt-4">{t('rides.emptyFoot', { points })}</p>}
+      </Nota>
     </section>
   )
 }
@@ -343,7 +343,7 @@ function Failed({ error, onRetry }: { readonly error: unknown; readonly onRetry:
   const { t } = useTranslation()
   return (
     <section className={`pt-9 ${GUTTER}`}>
-      <p role="alert" className="eyebrow text-warning">
+      <p role="alert" className="display text-d-s [text-wrap:balance]">
         {t('rides.failed')}
       </p>
       <p className="mt-5 text-md text-fg-secondary [text-wrap:pretty]">{t('rides.failedSub')}</p>
@@ -353,7 +353,7 @@ function Failed({ error, onRetry }: { readonly error: unknown; readonly onRetry:
         <button
           type="button"
           onClick={onRetry}
-          className="min-h-[50px] flex-1 border-[1.5px] border-warning px-6 text-md font-bold text-warning"
+          className="min-h-[50px] flex-1 border-0 bg-fg px-6 text-lg font-bold text-app"
         >
           {t('actions.retry')}
         </button>

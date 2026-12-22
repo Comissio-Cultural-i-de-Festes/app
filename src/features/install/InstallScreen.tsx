@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { brand } from '@/config/brand'
 import { Button } from '@/ui/Button/Button'
+import { Titol } from '@/ui/Cartell/Titol'
 import { LogoMark, Wordmark } from '@/ui/Logo/Logo'
 
 import { IosInstallSteps } from './IosInstallSteps'
@@ -71,7 +72,15 @@ export function InstallScreen({ onDone, onLater }: InstallScreenProps) {
         }
       >
         <div className="my-auto">
-          <h1 className="font-display text-d-md leading-none uppercase">{t('install.title')}</h1>
+          <div className="@container max-w-[430px]">
+            <Titol
+              as="h1"
+              text={t('install.title')}
+              alt={0.4}
+              linies={3}
+              className="text-brand-icon"
+            />
+          </div>
           <p className="mt-[14px] text-lg text-fg-secondary [text-wrap:pretty]">
             {t('install.android.lede')}
           </p>
@@ -134,9 +143,7 @@ export function InstallScreen({ onDone, onLater }: InstallScreenProps) {
       >
         <div className="my-auto">
           <Wordmark size={72} />
-          <h1 className="mt-10 font-display text-d-md leading-none uppercase">
-            {t('install.opened.title')}
-          </h1>
+          <h1 className="display mt-10 text-d-lg">{t('install.opened.title')}</h1>
           <p className="mt-[14px] text-lg text-fg-secondary [text-wrap:pretty]">
             {t('install.opened.body')}
           </p>
@@ -171,7 +178,15 @@ export function InstallScreen({ onDone, onLater }: InstallScreenProps) {
           'px-[var(--ds-gutter)] pt-[max(calc(var(--ds-safe-top)+8px),12px)] pb-10'
         }
       >
-        <h1 className="font-display text-d-md leading-none uppercase">{t('install.title')}</h1>
+        <div className="@container max-w-[430px]">
+          <Titol
+            as="h1"
+            text={t('install.title')}
+            alt={0.4}
+            linies={3}
+            className="text-brand-icon"
+          />
+        </div>
         <p className="mt-[14px] text-lg text-fg-secondary [text-wrap:pretty]">
           {t('install.lede')}
         </p>

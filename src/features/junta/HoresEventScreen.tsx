@@ -178,7 +178,7 @@ export function HoresEventScreen() {
                   onClick={() => {
                     visa.mutate(true)
                   }}
-                  className="flex min-h-[60px] w-full items-center justify-center bg-brand-cta px-8 py-4 text-2xl font-bold text-on-brand shadow-brand [text-wrap:balance] disabled:opacity-70"
+                  className="flex min-h-[60px] w-full items-center justify-center bg-brand-cta px-8 py-4 text-2xl font-bold text-on-brand [text-wrap:balance] disabled:opacity-70"
                 >
                   {visa.isPending ? t('state.updating') : t('junta.hores.sign')}
                 </button>

@@ -164,7 +164,7 @@ export function GimcanaFormScreen() {
       />
 
       <div className={GUTTER}>
-        <h1 className="display text-d-s">{t('gimcana.title')}</h1>
+        <h1 className="display text-d-md">{t('gimcana.title')}</h1>
         <p className="mt-5 text-sm text-fg-muted [text-wrap:pretty]">
           {t('junta.gimcana.lead', { event: event.data?.titulo ?? '' })}
         </p>

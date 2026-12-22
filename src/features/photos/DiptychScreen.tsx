@@ -96,7 +96,7 @@ export function DiptychScreen() {
   return (
     <Shell>
       <div className={`pt-7 ${GUTTER}`}>
-        <h1 className="display text-[30px] [text-wrap:balance]">{night.titulo}</h1>
+        <h1 className="display text-d-md [text-wrap:balance]">{night.titulo}</h1>
         <p className="mt-4 text-sm text-fg-muted [text-wrap:pretty]">
           {formatDateLong(starts, locale)}
           {howLong === null ? '' : ` · ${t('diptych.youWereThere', { long: howLong })}`}
@@ -262,8 +262,8 @@ function Half({
         <div className="relative h-[232px]">
           <img src={src} alt={label} className="size-full bg-surface-3 object-cover" />
           <span
-            className={`eyebrow absolute top-0 left-0 px-5 py-3 text-[10.5px] ${
-              brand ? 'bg-brand-cta text-on-brand' : 'bg-[oklch(0.13_0.012_25/0.85)] text-fg'
+            className={`eyebrow absolute top-0 left-0 px-5 py-3 ${
+              brand ? 'bg-brand-cta text-on-brand' : 'bg-[var(--ds-bg-over-photo)] text-on-brand'
             }`}
           >
             {label}

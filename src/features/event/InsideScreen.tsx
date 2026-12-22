@@ -245,7 +245,7 @@ function Bubble({
         </span>
         {/* Wider than the face and centred on it, but only by as much as the
             ring's own margin: any wider and a corner name leaves the screen. */}
-        <span className="mt-2 -ml-[4px] block w-[52px] truncate text-center text-[11px] font-bold">
+        <span className="mt-2 -ml-[4px] block w-[52px] truncate text-center text-xs font-bold">
           {name}
         </span>
       </MemberLink>

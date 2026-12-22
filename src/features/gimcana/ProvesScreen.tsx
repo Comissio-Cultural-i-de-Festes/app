@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { type ComponentProps, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
@@ -9,6 +9,8 @@ import { useAvailability } from '@/lib/useAvailability'
 import { SendNote } from '@/features/shell/SendNote'
 
 import { errorKey } from '@/lib/errors'
+import { Button } from '@/ui/Button/Button'
+import { Nota } from '@/ui/Nota/Nota'
 
 import {
   fetchBoard,
@@ -82,26 +84,25 @@ export function ProvesScreen() {
         viaHistory
         to={`/esdeveniment/${id}`}
         label={event.data?.titulo ?? t('gimcana.back')}
+        title={t('gimcana.title')}
       />
-
-      <div className={GUTTER}>
-        <h1 className="display text-d-s">{t('gimcana.title')}</h1>
-      </div>
 
       {view.loading ? (
         <p className={`py-8 text-fg-muted ${GUTTER}`}>{t('state.loading')}</p>
       ) : view.unavailable ? (
-        <p role="alert" className={`py-8 text-md font-bold text-error ${GUTTER}`}>
-          {t(view.messageKey)}
-        </p>
+        <Buida
+          alerta
+          titol={t(view.messageKey)}
+          accio={
+            <Button variant="secondary" onClick={view.retry}>
+              {t('actions.retry')}
+            </Button>
+          }
+        />
       ) : gimcana.data?.estat === 'no_hi_es' ? (
-        <p className={`py-8 text-md text-fg-muted ${GUTTER} [text-wrap:pretty]`}>
-          {t('gimcana.none')}
-        </p>
+        <Buida titol={t('gimcana.none')} />
       ) : gimcana.data?.estat === 'tancada' ? (
-        <p className={`py-8 text-md text-fg-muted ${GUTTER} [text-wrap:pretty]`}>
-          {t('gimcana.closed')}
-        </p>
+        <Buida titol={t('gimcana.closed')} />
       ) : open === null ? null : picking ? (
         <TeamPicker
           gimcanaId={open.id}
@@ -118,26 +119,26 @@ export function ProvesScreen() {
         // Mode junta (o un sorteig encara per fer): no es tria, s'espera. La
         // consulta es refresca cada vint segons, o sigui que quan la junta et
         // posa en un equip, aquesta pantalla canvia sola.
-        <div className={`pt-8 pb-10 ${GUTTER}`}>
-          <h2 className="text-lg font-bold [text-wrap:pretty]">{t('gimcana.wait.title')}</h2>
-          <p className="mt-4 text-sm text-fg-muted [text-wrap:pretty]">{t('gimcana.wait.lead')}</p>
-        </div>
+        <Buida titol={t('gimcana.wait.title')}>{t('gimcana.wait.lead')}</Buida>
       ) : (
         <>
           {/* Amb qui jugues i quant portes, sempre a la vista: és el que fa que
               una prova qualsevol sigui una prova per a algú. */}
-          <div className="mt-7 flex items-center gap-6 border-y border-brand-banner-border bg-brand-banner px-[var(--ds-gutter)] py-6">
+          <div
+            data-tinta="vermell"
+            className="flex items-center gap-6 bg-[var(--paper)] px-[var(--ds-gutter)] py-6 text-[var(--lletra)]"
+          >
             <div className="min-w-0 flex-1">
-              <p className="text-[14.5px] font-bold [text-wrap:pretty]">
+              <p className="display text-d-s [text-wrap:balance]">
                 {t('gimcana.playingWith', { team: teamName(open.equip, 0, t) })}
               </p>
-              <p className="mt-1 text-sm-lo text-brand-banner-fg [text-wrap:pretty]">
+              <p className="mt-2 text-md font-semibold [text-wrap:pretty]">
                 {t('gimcana.doneTonight', {
                   count: open.proves.filter((p) => p.estat === 'validada').length,
                 })}
               </p>
             </div>
-            <p className="tabular display flex-none text-d-sm">
+            <p className="tabular display flex-none text-d-xl leading-[0.8]">
               {String(board.data?.find((r) => r.meu)?.punts ?? 0)}
             </p>
           </div>
@@ -169,8 +170,8 @@ export function ProvesScreen() {
                 {p.estat === 'validada' || p.estat === 'pendent' ? (
                   <div className={ROW}>
                     <div className="min-w-0 flex-1">
-                      <p className="text-base font-semibold [text-wrap:pretty]">{p.titol}</p>
-                      <p className="mt-[3px] text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
+                      <p className="text-xl font-bold [text-wrap:pretty]">{p.titol}</p>
+                      <p className="mt-1 text-md text-fg-muted [text-wrap:pretty]">
                         {p.estat === 'validada' && p.qui !== null
                           ? t('gimcana.sentBy', { name: p.qui })
                           : t('gimcana.juntaLooking')}
@@ -179,8 +180,8 @@ export function ProvesScreen() {
                     <div className="flex-none text-right">
                       {p.estat === 'validada' ? (
                         <>
-                          <p className="tabular text-lg font-extrabold text-success">+{p.punts}</p>
-                          <p className="mt-[2px] text-xs-lo font-bold text-success">
+                          <p className="tabular display text-d-sm text-success">+{p.punts}</p>
+                          <p className="mt-1 text-sm font-bold text-success">
                             {t('gimcana.state.validada')}
                           </p>
                         </>
@@ -197,10 +198,8 @@ export function ProvesScreen() {
                     className={`${ROW} no-underline`}
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="text-base font-semibold text-fg [text-wrap:pretty]">
-                        {p.titol}
-                      </p>
-                      <p className="mt-[3px] text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
+                      <p className="text-xl font-bold text-fg [text-wrap:pretty]">{p.titol}</p>
+                      <p className="mt-1 text-md text-fg-muted [text-wrap:pretty]">
                         {p.estat === 'rebutjada'
                           ? t('gimcana.tryAgain')
                           : t('gimcana.worth', { n: p.punts })}
@@ -218,10 +217,10 @@ export function ProvesScreen() {
           <div className={`pt-8 pb-10 ${GUTTER}`}>
             <Link
               to={`/esdeveniment/${id}/gimcana/marcador`}
-              className="flex min-h-[60px] items-center justify-between gap-5 border border-surface-8 bg-surface-2 px-8 py-6 text-fg no-underline"
+              className="flex min-h-[60px] items-center justify-between gap-5 bg-surface-3 px-7 py-6 text-fg no-underline"
             >
               <span className="min-w-0">
-                <span className="block text-md font-bold">{t('gimcana.boardLink')}</span>
+                <span className="block text-lg font-bold">{t('gimcana.boardLink')}</span>
                 <span className="tabular mt-1 block text-sm-lo text-fg-muted-lo">
                   {(board.data ?? [])
                     .slice(0, 3)
@@ -245,6 +244,15 @@ export function ProvesScreen() {
         </>
       )}
     </main>
+  )
+}
+
+/** Una nota a la paret, amb l'aire que té aquí. */
+function Buida(props: ComponentProps<typeof Nota>) {
+  return (
+    <div className="px-[12px] pt-9">
+      <Nota {...props} />
+    </div>
   )
 }
 
@@ -288,7 +296,7 @@ function TeamPicker({
 
   return (
     <div className={`pt-8 pb-10 ${GUTTER}`}>
-      <h2 className="text-lg font-bold [text-wrap:pretty]">
+      <h2 className="display text-d-s [text-wrap:balance]">
         {current === null ? t('gimcana.pick.title') : t('gimcana.pick.changeTitle')}
       </h2>
       <p className="mt-4 text-sm text-fg-muted [text-wrap:pretty]">{t('gimcana.pick.lead')}</p>
@@ -309,16 +317,18 @@ function TeamPicker({
               }}
               className={
                 'flex min-h-[56px] items-center justify-between gap-5 px-8 py-6 text-left disabled:opacity-60 ' +
-                (mine ? 'selected--soft' : 'border-[1.5px] border-surface-7 bg-surface-1')
+                (mine
+                  ? 'border-0 bg-brand-cta text-on-brand'
+                  : 'border-0 bg-transparent text-fg shadow-[inset_0_0_0_2px_currentColor]')
               }
             >
-              <span className="min-w-0 text-base font-bold [text-wrap:pretty]">
+              <span className="min-w-0 text-xl font-bold [text-wrap:pretty]">
                 {teamName(team, i, t)}
                 {mine ? (
-                  <span className="eyebrow-sm ml-3 text-brand-label">{t('gimcana.yours')}</span>
+                  <span className="ml-3 text-md font-semibold">{t('gimcana.yours')}</span>
                 ) : null}
               </span>
-              <span className="tabular flex-none text-sm-lo font-bold text-fg-muted-lo">
+              <span className="tabular flex-none text-md font-semibold">
                 {t('gimcana.pick.people', { count: team.quants })}
               </span>
             </button>

@@ -193,18 +193,18 @@
    * cada cop que una pantalla vulgui mig píxel; aquests tres hi són perquè ja
    * eren a tot arreu, no perquè calguessin. */
   --ds-fs-3xs: 0.6875rem; /* tab label, 11px at the default root size */
-  --ds-fs-2xs: 11px;
-  --ds-fs-xs-lo: 11.5px;
-  --ds-fs-xs: 12px;
-  --ds-fs-sm-lo: 12.5px;
-  --ds-fs-sm: 13px;
-  --ds-fs-md-lo: 13.5px;
-  --ds-fs-md: 14px;
-  --ds-fs-base: 15px;
-  --ds-fs-lg: 16px;
-  --ds-fs-xl: 17px;
-  --ds-fs-2xl: 19px;
-  --ds-fs-3xl: 22px;
+  --ds-fs-2xs: 0.75rem;
+  --ds-fs-xs-lo: 0.75rem;
+  --ds-fs-xs: 0.78125rem;
+  --ds-fs-sm-lo: 0.8125rem;
+  --ds-fs-sm: 0.84375rem;
+  --ds-fs-md-lo: 0.84375rem;
+  --ds-fs-md: 0.875rem;
+  --ds-fs-base: 0.9375rem;
+  --ds-fs-lg: 1rem;
+  --ds-fs-xl: 1.0625rem;
+  --ds-fs-2xl: 1.1875rem;
+  --ds-fs-3xl: 1.375rem;
   --ds-leading-base: 1.3;
 
   /* The name of a section, and of a field, a chip or a column. */
@@ -336,6 +336,8 @@
   --ds-bg-door: oklch(0.11 0.008 25);
   /* On the white square a QR sits on, which is white in both themes. */
   --ds-qr-text: oklch(0.42 0.012 45);
+  /* Under words laid on somebody's photo. Dark in both themes: a photo has none. */
+  --ds-bg-over-photo: oklch(0.13 0.012 25 / 0.82);
   /* The verdict fills half the screen, so that it can be read out of the corner
    * of an eye with an arm stretched out. Each ground carries its own text. */
   --ds-fill-success: oklch(0.46 0.12 149);

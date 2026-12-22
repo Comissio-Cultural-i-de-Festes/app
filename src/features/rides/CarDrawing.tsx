@@ -29,12 +29,18 @@ import type { Ride } from './api'
  * can carry a second line — "guardada" — which the design never had to fit,
  * and without the room that label lands on the facts underneath.
  */
-const DRIVER = { left: 18, top: 0, size: 52 }
+/**
+ * El dibuix es va fer a 350 px. Els llocs són una part de l'amplada i no píxels: amb
+ * píxels, a un mòbil de 320 el seient de la dreta se'n sortia.
+ */
+const pct = (left: number) => `${String((left / 350) * 100)}%`
+
+const DRIVER = { left: 14, top: 0, size: 56 }
 const SEATS = [
   { left: 152, top: 4 },
   { left: 282, top: 4 },
-  { left: 86, top: 152 },
-  { left: 216, top: 152 },
+  { left: 86, top: 180 },
+  { left: 216, top: 180 },
 ] as const
 
 export function CarDrawing({
@@ -54,16 +60,38 @@ export function CarDrawing({
   const free = Math.max(0, ride.places - riders.length)
 
   return (
-    <div className="relative mt-6 h-[244px]">
+    <div className="relative mt-7 h-[276px] max-w-[400px]">
       {/* The car itself: roof, body with its capacity, two wheels. */}
-      <div aria-hidden="true" className="absolute top-[72px] left-[75px] h-[86px] w-[200px]">
-        <span className="absolute top-0 left-[45px] box-border h-[38px] w-[110px] rounded-t-[16px] border-[1.5px] border-b-0 border-[var(--ds-car-line)] bg-[var(--ds-car-body)]" />
-        <span className="absolute top-[34px] left-0 box-border flex h-[40px] w-[200px] items-center justify-center rounded-[10px] border-[1.5px] border-[var(--ds-car-line)] bg-[var(--ds-car-body)] text-[10.5px] font-extrabold tracking-[0.16em] text-[var(--ds-text-faint)] uppercase">
-          {t('rides.capacity', { count: ride.places + 1 })}
-        </span>
-        <span className="absolute top-[62px] left-[34px] box-border size-[24px] rounded-full border-[3px] border-[var(--ds-car-wheel)] bg-[var(--ds-bg-root)]" />
-        <span className="absolute top-[62px] left-[142px] box-border size-[24px] rounded-full border-[3px] border-[var(--ds-car-wheel)] bg-[var(--ds-bg-root)]" />
-      </div>
+      <svg
+        viewBox="0 0 220 92"
+        aria-hidden="true"
+        className="absolute top-[82px] left-1/2 h-[92px] w-[220px] -translate-x-1/2 text-fg"
+      >
+        <path
+          d="M14 36h30L64 9q4-6 12-6h64q8 0 13 6l22 27h27q12 0 12 12v22q0 6-6 6H12q-6 0-6-6V44q0-8 8-8Z"
+          fill="currentColor"
+        />
+        <path d="M74 14h28v20H59ZM112 14h30l17 20h-47Z" className="fill-[var(--ds-bg-app)]" />
+        <circle
+          cx="54"
+          cy="76"
+          r="14"
+          fill="currentColor"
+          className="stroke-[var(--ds-bg-app)]"
+          strokeWidth="5"
+        />
+        <circle
+          cx="168"
+          cy="76"
+          r="14"
+          fill="currentColor"
+          className="stroke-[var(--ds-bg-app)]"
+          strokeWidth="5"
+        />
+      </svg>
+      <p className="display absolute top-[123px] left-1/2 -translate-x-1/2 text-d-xs whitespace-nowrap text-app">
+        {t('rides.capacity', { count: ride.places + 1 })}
+      </p>
 
       <Bubble
         left={DRIVER.left}
@@ -143,7 +171,10 @@ function Bubble({
   readonly faded?: boolean
 }) {
   return (
-    <div className={`absolute ${faded ? 'opacity-55' : ''}`} style={{ left, top, width: size }}>
+    <div
+      className={`absolute ${faded ? 'opacity-55' : ''}`}
+      style={{ left: pct(left), top, width: size }}
+    >
       <MemberLink userId={userId} label={from} className="block text-fg no-underline">
         <span
           className={
@@ -155,7 +186,7 @@ function Bubble({
         {/* Wider than the bubble and centred on it, so a long first name does not
           shove the next one along. */}
         <span
-          className="mt-4 block w-[76px] text-center text-[11px] font-bold"
+          className="mt-4 block w-[76px] truncate text-center text-sm font-bold"
           style={{ marginLeft: (size - 76) / 2 }}
         >
           <span className={highlight ? 'text-[var(--ds-brand-label-hi)]' : ''}>{name}</span>
@@ -163,7 +194,7 @@ function Bubble({
         {role === undefined ? null : (
           <span
             className={
-              'block w-[76px] text-center text-[9.5px] font-extrabold tracking-[0.1em] uppercase ' +
+              'block w-[76px] text-center text-xs font-bold ' +
               (faded ? 'text-[var(--ds-text-muted-lo)]' : 'text-brand-accent')
             }
             style={{ marginLeft: (size - 76) / 2 }}
@@ -179,14 +210,14 @@ function Bubble({
 function Empty({ left, top }: { readonly left: number; readonly top: number }) {
   const { t } = useTranslation()
   return (
-    <div className="absolute" style={{ left, top, width: 46 }}>
+    <div className="absolute" style={{ left: pct(left), top, width: 46 }}>
       <span
         aria-hidden="true"
-        className="grid size-[46px] place-items-center rounded-full border-[1.5px] border-dashed border-surface-8 text-lg text-fg-faint"
+        className="grid size-[46px] place-items-center rounded-full border-2 border-dashed border-current text-xl text-fg-muted"
       >
         +
       </span>
-      <span className="mt-4 -ml-[15px] block w-[76px] text-center text-[10px] font-semibold text-[var(--ds-text-faint)]">
+      <span className="mt-4 -ml-[15px] block w-[76px] text-center text-xs font-semibold text-fg-muted">
         {t('rides.freeSeat')}
       </span>
     </div>

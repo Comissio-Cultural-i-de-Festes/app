@@ -362,7 +362,7 @@ function SentPanel({ email, onBack }: SentPanelProps) {
   return (
     <main className="flex min-h-dvh flex-col bg-app px-[var(--ds-gutter)] pt-[var(--ds-safe-top-min)] pb-[calc(var(--ds-safe-bottom)+24px)]">
       <div className="mt-auto">
-        <h1 className="font-display text-d-lg leading-none uppercase">{t('entry.sent.title')}</h1>
+        <h1 className="display text-d-lg">{t('entry.sent.title')}</h1>
         <p className="mt-4 text-lg text-fg-secondary [text-wrap:pretty]">
           {t('entry.sent.lede', { email })}
         </p>

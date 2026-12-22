@@ -47,7 +47,7 @@ export function MyNightBlock({ eventId }: { readonly eventId: string }) {
 
       <div className="mt-7 flex gap-6">
         <Pane
-          src={entry === null ? null : urls.data?.get(entry) ?? null}
+          src={entry === null ? null : (urls.data?.get(entry) ?? null)}
           label={
             inAt === null
               ? t('diptych.entry')
@@ -57,7 +57,7 @@ export function MyNightBlock({ eventId }: { readonly eventId: string }) {
           alt={t('diptych.entry')}
         />
         <Pane
-          src={exit === null ? null : urls.data?.get(exit) ?? null}
+          src={exit === null ? null : (urls.data?.get(exit) ?? null)}
           label={
             outAt === null
               ? `${t('diptych.exit')} · ${t('diptych.pending')}`
@@ -110,7 +110,7 @@ function Pane({
       ) : (
         <img src={src} alt={alt} className="h-[150px] w-full bg-surface-3 object-cover" />
       )}
-      <p className="eyebrow mt-4 text-[11px] text-fg-muted">{label}</p>
+      <p className="mt-3 text-md font-semibold text-fg-muted">{label}</p>
     </div>
   )
 }

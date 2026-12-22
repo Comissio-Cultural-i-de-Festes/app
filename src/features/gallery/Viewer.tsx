@@ -33,7 +33,7 @@ const SWIPE_PX = 40
 // glifa sola sobre una foto clara no es veu.
 const ARROW =
   'absolute top-1/2 grid size-[44px] -translate-y-1/2 place-items-center rounded-full ' +
-  'bg-[oklch(0.15_0.012_25/0.7)] text-2xl text-fg backdrop-blur-[6px] ' +
+  'bg-[var(--ds-bg-over-photo)] text-2xl text-fg backdrop-blur-[6px] ' +
   'disabled:text-fg-faint-lo disabled:backdrop-blur-none'
 
 export function Viewer({

@@ -2319,6 +2319,7 @@
     },
     "perd": {
       "placa": "El plan está lleno: si dejas la plaza, la puede coger otra persona.",
+      "aprovada": "La junta ya te había aceptado. Si cambias la respuesta, tendrás que volver a pedirlo.",
       "dades": "Se borrarán los datos de viajero que has puesto.",
       "potserDades": "Si habías puesto los datos de viajero, se borrarán.",
       "cta": "Cambia la respuesta"

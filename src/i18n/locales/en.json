@@ -2319,6 +2319,7 @@
     },
     "perd": {
       "placa": "It's full: if you give up your place, someone else can take it.",
+      "aprovada": "The board had already accepted you. If you change your answer, you'll have to ask again.",
       "dades": "The traveller details you filled in will be deleted.",
       "potserDades": "If you had filled in your traveller details, they will be deleted.",
       "cta": "Change my answer"

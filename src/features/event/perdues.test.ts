@@ -20,3 +20,9 @@ it('qui és a la cua no hi perd cap plaça, però sí les dades', () => {
 it('si no se sap si hi ha dades, ho diu com a dubte', () => {
   expect(perdues('si', 'no', 3, null)).toEqual(['potserDades'])
 })
+
+it('el sí que ha donat la junta s’ha de tornar a demanar', () => {
+  expect(perdues('si', 'no', 3, false, true)).toEqual(['aprovada'])
+  expect(perdues('si', 'no', 0, false, true)).toEqual(['placa'])
+  expect(perdues('sollicitat', 'no', 3, false, true)).toEqual([])
+})

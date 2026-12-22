@@ -202,7 +202,7 @@ function Contesta({
 
   const tria = (id: string) => {
     const estado = id as Answer
-    const perd = perdues(mine, estado, left, dades)
+    const perd = perdues(mine, estado, left, dades, event.cal_confirmacio)
     if (perd.length === 0) envia(estado)
     else {
       setDit(null)

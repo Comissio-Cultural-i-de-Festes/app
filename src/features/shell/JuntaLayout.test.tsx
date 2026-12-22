@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { Component, type ReactNode } from 'react'
+import { Component, type ReactNode, useEffect } from 'react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -97,8 +97,19 @@ class Below extends Component<{ readonly children: ReactNode }, { readonly up: b
 
 let client: QueryClient
 
-function at(path: string) {
-  return render(
+const waiting = { ...paused, fetchStatus: 'fetching' }
+const stale = { ...admin, status: 'error', isError: true, error: new TypeError('Failed to fetch') }
+
+const cameras = vi.fn()
+function Camera() {
+  useEffect(() => {
+    cameras()
+  }, [])
+  return <p>escàner</p>
+}
+
+function tree(path: string) {
+  return (
     <UserIdContext value={USER}>
       <QueryClientProvider client={client}>
         <MemoryRouter initialEntries={[path]}>
@@ -106,7 +117,7 @@ function at(path: string) {
             <Routes>
               <Route path="/junta" element={<JuntaLayout />}>
                 <Route index element={<p>rebedor</p>} />
-                <Route path="escaner/:eventId" element={<p>escàner</p>} />
+                <Route path="escaner/:eventId" element={<Camera />} />
                 <Route path="alta/:eventId" element={<p>alta</p>} />
                 <Route path="pagaments/:eventId" element={<Missing />} />
               </Route>
@@ -115,15 +126,18 @@ function at(path: string) {
           </Below>
         </MemoryRouter>
       </QueryClientProvider>
-    </UserIdContext>,
+    </UserIdContext>
   )
 }
+
+const at = (path: string) => render(tree(path))
 
 beforeEach(() => {
   profile.current = paused
   localStorage.clear()
   client = new QueryClient()
   preloadDoor.mockClear()
+  cameras.mockClear()
   prefetchJunta.mockClear()
   vi.spyOn(console, 'error').mockImplementation(() => undefined)
 })
@@ -133,6 +147,32 @@ afterEach(() => {
 })
 
 describe('JuntaLayout', () => {
+  it('un refresc del perfil que falla no treu la pantalla oberta', () => {
+    profile.current = admin
+    const { rerender } = at('/junta')
+    profile.current = stale
+    rerender(tree('/junta'))
+    expect(screen.getByText('rebedor')).toBeInTheDocument()
+  })
+
+  it('l’escàner no espera el perfil, i quan arriba no torna a engegar la càmera', () => {
+    profile.current = waiting
+    const { rerender } = at('/junta/escaner/e1')
+    expect(screen.getByText('escàner')).toBeInTheDocument()
+    profile.current = admin
+    rerender(tree('/junta/escaner/e1'))
+    expect(screen.getByText('escàner')).toBeInTheDocument()
+    expect(cameras).toHaveBeenCalledOnce()
+  })
+
+  it('però si el perfil diu que no és de la junta, el treu', () => {
+    profile.current = waiting
+    const { rerender } = at('/junta/escaner/e1')
+    profile.current = { ...admin, data: { role: 'member' } }
+    rerender(tree('/junta/escaner/e1'))
+    expect(screen.getByText('inici')).toBeInTheDocument()
+  })
+
   it('sense xarxa i sense perfil, el rebedor diu que no hi ha connexió', () => {
     at('/junta')
     expect(screen.getByRole('alert')).toHaveTextContent('errors.offline')

@@ -155,3 +155,42 @@ describe('amb una xarxa que diu que hi és i no contesta', () => {
     expect(screen.queryByText('Sala desada')).toBeNull()
   })
 })
+
+it('la porta desada que ja és oberta no es tanca mentre es torna a preguntar', async () => {
+  online.value = true
+  localStorage.setItem(
+    'comi.junta.portes.prova',
+    JSON.stringify({
+      desat: Date.now(),
+      portes: [
+        {
+          id: eventId,
+          titulo: 'Sala de prova',
+          starts_at: new Date().toISOString(),
+          ends_at: null,
+        },
+      ],
+    }),
+  )
+  fetchEvent.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter>
+        <UserIdContext value="prova">
+          <DoorSession id={eventId} backTo="/junta">
+            {(identity) => <DoorEvent identity={identity} />}
+          </DoorSession>
+        </UserIdContext>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+  await screen.findByText('Sala de prova')
+
+  // Penja, com quan es torna a l'app amb mala cobertura.
+  act(() => void client.invalidateQueries())
+  await waitFor(() => {
+    expect(fetchEvent).toHaveBeenCalledTimes(2)
+  })
+  expect(screen.getByText('Sala de prova')).toBeVisible()
+})

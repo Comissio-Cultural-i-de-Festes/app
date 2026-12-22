@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { type ReactNode, useContext } from 'react'
+import { type ReactNode, useContext, useState } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -64,6 +64,7 @@ export function DoorSession({
     enabled: id !== '',
   })
   const live = query.data
+  const [opened, setOpened] = useState('')
   const slow = useStalled(
     live === undefined && query.fetchStatus === 'fetching',
     0,
@@ -74,12 +75,16 @@ export function DoorSession({
   }
 
   // Una porta recordada pertany a aquest compte i a aquesta ruta, i només
-  // substitueix una resposta que encara no ha arribat.
+  // substitueix una resposta que encara no ha arribat. Un cop oberta, només la
+  // tanca una resposta: en tornar a l'app la consulta fallida torna a començar,
+  // i esperar-la un altre cop apagava la càmera amb gent al davant.
+  const refused = query.isError && isPermanent(query.error)
   const unanswered =
-    live === undefined && (!online || slow || (query.isError && !isPermanent(query.error)))
+    live === undefined && !refused && (!online || slow || query.isError || opened === id)
   const saved = unanswered && userId !== null ? portesRecordades(userId) : null
   const door = saved?.portes.find((entry) => entry.id === id)
   if (saved != null && door != null) {
+    if (opened !== id) setOpened(id)
     return children({ ...door, priceCents: null, savedAt: saved.desat })
   }
 

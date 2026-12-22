@@ -26,6 +26,10 @@
 -- files del registre de `valida_avis` i `rebutja_avis` s'esborren perquè el
 -- CHECK de la 90 no les admet. Si s'ha d'executar, el que cal fer abans és
 -- guardar-se-les.
+--
+-- Des d'aleshores hi ha una altra migració que reescriu part del que hi ha aquí:
+--   · la 98: `enllaca_avis_pendent`
+-- Cal desfer-la abans amb el seu rollback, o aquest fitxer la tornarà enrere a mitges.
 
 update public.avisos
    set retirat_at = now(),

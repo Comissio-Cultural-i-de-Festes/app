@@ -165,6 +165,8 @@ select is(
 -- ── first write wins ────────────────────────────────────────────────────────
 -- The time this person went through the door, not the time the phone found
 -- signal again.
+-- Per fora de la persona: cap client no llegeix aquesta columna (migració 103).
+reset role;
 select is(
   (select count(distinct checked_in_at)::int from public.attendances
     where user_id = '00000000-0000-4000-8000-000000000001'
@@ -172,6 +174,7 @@ select is(
   1,
   'checked_in_at never moves once set'
 );
+select tests.authenticate_as('junta_alfa');
 
 -- ── walk-ins ────────────────────────────────────────────────────────────────
 -- e1 is free and unlimited, so somebody turning up unannounced is just in.
@@ -193,6 +196,7 @@ select is(
   'a walk-in at an event with places or a price is amber'
 );
 
+reset role;
 select is(
   (select was_registered from public.attendances
     where user_id = '00000000-0000-4000-8000-000000000008'
@@ -200,6 +204,7 @@ select is(
   false,
   'and is recorded as a walk-in for the junta to reconcile'
 );
+select tests.authenticate_as('junta_alfa');
 
 select is(
   public.check_in('00000000-0000-4000-8000-0000000000e4', null,

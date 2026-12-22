@@ -8,6 +8,10 @@
 --
 -- Aquest directori no el mira la CLI: `supabase db reset` i `db push` només
 -- apliquen el que hi ha a `supabase/migrations/`.
+--
+-- Des d'aleshores hi ha una altra migració que reescriu part del que hi ha aquí:
+--   · la 98: `invite_to_ride`
+-- Cal desfer-la abans amb el seu rollback, o aquest fitxer la tornarà enrere a mitges.
 
 begin;
 

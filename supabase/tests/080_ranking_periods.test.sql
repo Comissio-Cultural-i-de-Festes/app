@@ -59,6 +59,14 @@ insert into public.points_log (user_id, event_id, motivo, puntos, granted_by) va
    '00000000-0000-4000-8000-0000000000f2', 'montaje', 5,
    '00000000-0000-4000-8000-0000000000a1');
 
+-- Les finestres d'aquest fitxer, com a períodes: des de la migració 98 el
+-- rànquing no n'accepta cap més.
+insert into public.ranking_periods (codi, mena, starts_at, ends_at, ordre) values
+  ('ara',     'tram', now() - interval '1 day',    now() + interval '1 day',    91),
+  ('abans',   'tram', now() - interval '101 days', now() - interval '99 days',  92),
+  ('obertura','tram', now() - interval '100 days', now() - interval '99 days',  93),
+  ('tancada', 'tram', now() - interval '101 days', now() - interval '100 days', 94);
+
 select tests.authenticate_as('alfa');
 
 -- ── which term a point lands in ─────────────────────────────────────────────
@@ -175,6 +183,7 @@ select throws_ok(
 );
 
 reset role;
+delete from public.ranking_periods where ordre > 90;
 select tests.authenticate_as('junta_alfa');
 
 -- Still without a deploy, which was always the point — but through the RPC

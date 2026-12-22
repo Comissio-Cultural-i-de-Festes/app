@@ -35,6 +35,11 @@
 -- enrere. Aquí aquella sortida no serveix, perquè el que aquest fitxer desfà és
 -- justament la nota obligatòria. `tests/rollbacks-cos-al-dia.test.ts` comprova
 -- que aquest avís hi sigui.
+--
+-- Des d'aleshores hi ha una altra migració que reescriu part del que hi ha aquí:
+--   · la 102: `award_points`
+-- Cal desfer-la abans amb el seu rollback: aquella funció té un paràmetre més, i
+-- aquest fitxer en deixaria dues.
 
 create or replace function public.award_points(
   p_user_id uuid,

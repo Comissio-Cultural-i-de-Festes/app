@@ -45,6 +45,11 @@
 -- Les files ja escrites no es toquen: `points_log` és append-only per
 -- disparador, i de totes maneres el CHECK sempre ha acceptat `conduir`. El que
 -- desfà això és la garantia cap endavant, no el passat.
+--
+-- Des d'aleshores hi ha una altra migració que reescriu part del que hi ha aquí:
+--   · la 102: `award_points`
+-- Cal desfer-la abans amb el seu rollback: aquella funció té un paràmetre més, i
+-- aquest fitxer en deixaria dues.
 
 do $guard$
 begin

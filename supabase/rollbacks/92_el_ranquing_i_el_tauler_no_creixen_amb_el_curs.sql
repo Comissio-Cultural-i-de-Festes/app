@@ -14,6 +14,10 @@
 --
 -- `supabase/tests/497_...` es posarà vermell, que és el que ha de fer: compara
 -- la definició vella amb la que ja no hi és.
+--
+-- Des d'aleshores hi ha una altra migració que reescriu part del que hi ha aquí:
+--   · la 98: `ranking_escoles_period`
+-- Cal desfer-la abans amb el seu rollback, o aquest fitxer la tornarà enrere a mitges.
 
 create or replace function public.ranking_escoles_period(
   p_from timestamptz default null,

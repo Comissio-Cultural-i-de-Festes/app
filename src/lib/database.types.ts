@@ -1763,9 +1763,24 @@ export type Database = {
       }
     }
     Functions: {
+      admin_attendees: {
+        Args: { p_estados: string[]; p_event_id: string }
+        Returns: {
+          avatar_url: string
+          curs: number
+          escola: string
+          estado: string
+          extern: boolean
+          id: string
+          nombre: string
+          pagado: boolean
+          user_id: string
+        }[]
+      }
       admin_checkins: {
         Args: { p_event_id: string }
         Returns: {
+          arribat_at: string
           avatar_url: string
           checked_in_at: string
           checkin_dist_m: number
@@ -2021,6 +2036,16 @@ export type Database = {
         Args: { p_equip_id?: string; p_gimcana_id: string; p_user_id: string }
         Returns: Json
       }
+      admin_shared_phones: {
+        Args: never
+        Returns: {
+          avatar_url: string
+          estat: string
+          nombre: string
+          telefon_9: string
+          user_id: string
+        }[]
+      }
       admin_shuffle_teams: {
         Args: { p_gimcana_id: string; p_quants: number }
         Returns: Json
@@ -2059,6 +2084,7 @@ export type Database = {
       }
       award_points: {
         Args: {
+          p_client_request_id?: string
           p_event_id: string
           p_motivo: string
           p_nota?: string
@@ -2131,6 +2157,14 @@ export type Database = {
       enllaca_avis_pendent: {
         Args: { p_id: string; p_user_id: string }
         Returns: string
+      }
+      event_inside: {
+        Args: { p_event_id: string }
+        Returns: {
+          avatar_url: string
+          nombre: string
+          user_id: string
+        }[]
       }
       event_interest_size: { Args: { p_event_id: string }; Returns: number }
       event_photo_count: {
@@ -2339,6 +2373,7 @@ export type Database = {
         Returns: Json
       }
       valida_avis: { Args: { p_avis_id: string }; Returns: undefined }
+      waitlist_my_turn: { Args: { p_event_id: string }; Returns: boolean }
       waitlist_position: { Args: { p_event_id: string }; Returns: number }
       waitlist_size: { Args: { p_event_id: string }; Returns: number }
     }

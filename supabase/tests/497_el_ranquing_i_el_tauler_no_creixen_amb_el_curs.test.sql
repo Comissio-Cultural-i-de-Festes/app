@@ -550,6 +550,12 @@ union all select 'vora_inclosa',
 union all select 'vora_exclosa', null,
   (select starts_at from public.events where id = '00000000-0000-4000-8497-000000000103');
 
+-- Des de la migració 98 el rànquing només accepta finestres que siguin períodes.
+insert into public.ranking_periods (codi, mena, starts_at, ends_at, ordre)
+select 'prova_' || row_number() over (order by w.codi), 'tram', w.f, w.t,
+       900 + row_number() over (order by w.codi)
+  from finestres_ranking w;
+
 select results_eq(
   format('select * from public.ranking_escoles_period(%L, %L) order by escola', w.f, w.t),
   format('select * from pg_temp.old_ranking_escoles_period(%L, %L) order by escola', w.f, w.t),

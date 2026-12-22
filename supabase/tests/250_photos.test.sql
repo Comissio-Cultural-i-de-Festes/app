@@ -42,6 +42,18 @@ update public.attendances
 delete from public.attendances
  where user_id = (select bravo from who) and event_id = (select ev from what);
 
+-- Les fotos que les RPC de sota desen: des de la migració 99 han de ser al bucket.
+insert into storage.objects (bucket_id, name)
+select 'door-photos', x.meitat || '/' || (select ev from what) || '/' || x.qui || '/' || x.nom
+  from (values
+    ('entrada', (select alfa from who),  '1.jpg'),
+    ('entrada', (select alfa from who),  '2.jpg'),
+    ('sortida', (select alfa from who),  '1.jpg'),
+    ('sortida', (select alfa from who),  '2.jpg'),
+    ('sortida', (select alfa from who),  '3.jpg'),
+    ('sortida', (select bravo from who), '1.jpg')
+  ) as x (meitat, qui, nom);
+
 -- ── el camí, llegit ─────────────────────────────────────────────────────────
 select is(
   private.door_photo_owner('entrada/' || (select ev from what) || '/' ||
@@ -346,8 +358,8 @@ select tests.authenticate_as('alfa');
 select is(
   (select count(*)::int from storage.objects
     where bucket_id = 'door-photos' and name like '%' || (select ev from what) || '%'),
-  2,
-  'un soci veu les seves dues i cap altra'
+  7,
+  'un soci veu les seves set i cap altra'
 );
 
 reset role;
@@ -357,7 +369,7 @@ select is(
   (select count(*)::int from storage.objects
     where bucket_id = 'door-photos'
       and name like 'entrada/' || (select ev from what) || '/%'),
-  2,
+  4,
   'la junta veu totes les d''entrada, que és el que fa comprovable una alta manual'
 );
 

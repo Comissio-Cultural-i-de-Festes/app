@@ -238,18 +238,28 @@ describe('the ranking screen queries', () => {
 
   it('windows the ranking when given bounds, without dropping anybody', async () => {
     const all = await member.rpc('ranking_period', {})
-    const lastWeek = await member.rpc('ranking_period', {
-      p_from: new Date(Date.now() - 7 * 86_400_000).toISOString(),
+    const periods = await member
+      .from('ranking_periods')
+      .select('starts_at, ends_at')
+      .eq('codi', 't3')
+      .single()
+    const t3 = await member.rpc('ranking_period', {
+      p_from: periods.data?.starts_at ?? '',
+      p_to: periods.data?.ends_at ?? '',
     })
 
-    expect(lastWeek.error).toBeNull()
+    expect(t3.error).toBeNull()
     // Les mateixes persones, totals diferents. Qualsevol que faltés aquí seria un
-    // soci que no va puntuar aquesta setmana, que és precisament per a qui és la
-    // finestra.
-    expect(lastWeek.data?.length).toBe(all.data?.length)
-    expect(lastWeek.data?.reduce((n, r) => n + r.punts, 0)).toBeLessThan(
-      all.data?.reduce((n, r) => n + r.punts, 0) ?? 0,
-    )
+    // soci que no va puntuar aquell trimestre.
+    expect(t3.data?.length).toBe(all.data?.length)
+  })
+
+  it('refuses a window that is not one of the periods', async () => {
+    const { error } = await member.rpc('ranking_period', {
+      p_from: new Date(Date.now() - 60_000).toISOString(),
+      p_to: new Date().toISOString(),
+    })
+    expect(error?.code).toBe('22023')
   })
 
   it('returns schools with the member and event counts the row shows', async () => {

@@ -866,13 +866,11 @@ function Row({
   to,
   title,
   sub,
-  badge,
   warn = false,
 }: {
   readonly to: string
   readonly title: string
   readonly sub: string
-  readonly badge?: number | undefined
   readonly warn?: boolean
 }) {
   return (
@@ -888,9 +886,6 @@ function Row({
           {sub}
         </span>
       </span>
-      {badge === undefined || badge === 0 ? null : (
-        <span className="tabular flex-none text-md font-bold text-warning">{badge}</span>
-      )}
       <Chevron />
     </Link>
   )

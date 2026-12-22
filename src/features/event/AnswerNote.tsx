@@ -27,10 +27,8 @@ const ANSWER_WORDS = {
 
 export function AnswerNote({
   answer,
-  className = '',
 }: {
   readonly answer: ComponentProps<typeof SendNote>['send']
-  readonly className?: string
 }) {
-  return <SendNote send={answer} words={ANSWER_WORDS} className={className} />
+  return <SendNote send={answer} words={ANSWER_WORDS} />
 }

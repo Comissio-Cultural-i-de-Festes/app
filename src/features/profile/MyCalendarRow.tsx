@@ -10,7 +10,7 @@ import { Chevron } from '@/ui/Chevron/Chevron'
 
 /** Baixa un `.ics` amb els sí que vénen i estan revelats. No surt si no hi ha res. */
 
-export function MyCalendarRow({ className = '' }: { readonly className?: string }) {
+export function MyCalendarRow() {
   const { t } = useTranslation()
   const [failed, setFailed] = useState(false)
   const { events, isPending } = useMyEvents()
@@ -36,7 +36,7 @@ export function MyCalendarRow({ className = '' }: { readonly className?: string 
           for (const e of events) markAdded(e.id)
           setFailed(!downloadIcs(calendar, 'les-meves.ics'))
         }}
-        className={`flex w-full items-center gap-3 border-b border-surface-4 py-[15px] text-left ${className}`}
+        className="flex w-full items-center gap-3 border-b border-surface-4 py-[15px] text-left"
       >
         <CalendarIcon size={19} className="flex-none text-brand-accent" />
         <span className="min-w-0 flex-1">

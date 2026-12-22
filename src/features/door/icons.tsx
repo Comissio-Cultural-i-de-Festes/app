@@ -13,17 +13,11 @@ const STROKE = {
   strokeLinejoin: 'round',
 } as const
 
-export function ScanGlyph({
-  icon,
-  size = 34,
-}: {
-  readonly icon: ScanIcon
-  readonly size?: number
-}) {
+export function ScanGlyph({ icon }: { readonly icon: ScanIcon }) {
   return (
     <svg
-      width={size}
-      height={size}
+      width={34}
+      height={34}
       viewBox="0 0 24 24"
       aria-hidden="true"
       className="flex-none"

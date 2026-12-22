@@ -94,26 +94,12 @@ export function DoorSession({
 }
 
 /** Manté la ruta identificable quan el títol es trenca o s'amaga. */
-export function DoorEvent({
-  identity,
-  compact = false,
-}: {
-  readonly identity: DoorIdentity
-  readonly compact?: boolean
-}) {
+export function DoorEvent({ identity }: { readonly identity: DoorIdentity }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   return (
     <p className="min-w-0 text-md font-bold [overflow-wrap:anywhere]">
-      <span
-        className={
-          compact
-            ? 'block [@media(max-height:360px)]:max-h-[12dvh] [@media(max-height:360px)]:overflow-y-auto'
-            : undefined
-        }
-      >
-        {eventTitle(identity.titulo)}
-      </span>
+      <span>{eventTitle(identity.titulo)}</span>
       <time dateTime={identity.starts_at} className="block text-sm font-semibold text-fg-secondary">
         {formatDateTime(new Date(identity.starts_at), locale)}
       </time>

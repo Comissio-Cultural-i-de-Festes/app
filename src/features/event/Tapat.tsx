@@ -13,18 +13,16 @@ import { after, move } from '@/ui/motion'
 export function Full({
   event,
   as: As = 'p',
-  className = '',
 }: {
   readonly event: Pick<EventRow, 'teaser' | 'reveal_at'>
   readonly as?: 'p' | 'h1' | 'h2'
-  readonly className?: string
 }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   const when = event.reveal_at === null ? null : new Date(event.reveal_at)
 
   return (
-    <div className={`full ${className}`}>
+    <div className="full">
       <div>
         <As className="full-titol">{t('paret.covered')}</As>
         {when === null ? null : (

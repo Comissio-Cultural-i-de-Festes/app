@@ -43,11 +43,9 @@ export function Tires({
   feta,
   enviant,
   espera,
-  disabled = false,
   onTria,
   avis,
   costat,
-  className = '',
 }: {
   /** Què es pregunta, per a qui no veu el cartell de sobre. */
   readonly nom: string
@@ -60,18 +58,16 @@ export function Tires({
   readonly enviant: string | null
   /** El text de la tira que penja quan això s'allarga. */
   readonly espera: string
-  readonly disabled?: boolean
   readonly onTria: (id: string) => void
   /** El que cal dir de l'última resposta, sobre la vora del cartell. */
   readonly avis?: ReactNode
   /** Una sortida al costat de les tires, amb la seva forma. */
   readonly costat?: ReactNode
-  readonly className?: string
 }) {
   const lenta = useStalled(enviant !== null, 0, PACIENCIA_MS)
 
   return (
-    <div data-tinta={tinta} className={`tires-caixa ${className}`}>
+    <div data-tinta={tinta} className="tires-caixa">
       <div className="tires-avis">{avis}</div>
       <div
         role="group"
@@ -90,7 +86,7 @@ export function Tires({
             pendent={enviant === tira.id}
             lenta={enviant === tira.id && lenta}
             text={enviant === tira.id && lenta ? espera : tira.text}
-            disabled={disabled || enviant !== null}
+            disabled={enviant !== null}
             onTria={onTria}
           />
         ))}

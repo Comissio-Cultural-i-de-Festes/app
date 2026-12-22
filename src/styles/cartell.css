@@ -372,17 +372,20 @@
 
   /* A la fitxa, les tires pengen del peu de la pantalla i es queden a la vista
    * mentre es llegeix. Hi van en lloc de la barra de pestanyes i no a sobre: les
-   * dues juntes es menjarien un terç d'un mòbil petit. */
+   * dues juntes es menjarien un terç d'un mòbil petit.
+   *
+   * Es centra amb els marges: el resguard es pinta a dins, i amb un `translate` el
+   * seu `fixed` es mesuraria amb aquesta franja en lloc de la finestra. */
   .peu-tires {
     position: fixed;
+    right: 0;
     bottom: 0;
-    left: 50%;
+    left: 0;
     z-index: 41;
-    width: 100%;
     max-width: var(--ds-shell-max-w);
+    margin-inline: auto;
     padding-bottom: var(--ds-safe-bottom);
     background: var(--ds-bg-app);
-    translate: -50% 0;
   }
 
   .amb-tires {

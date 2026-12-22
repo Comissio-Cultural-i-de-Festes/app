@@ -13,7 +13,7 @@ import {
   formatTime,
   formatWeekdayLong,
 } from '@/i18n/format'
-import { toLocale } from '@/i18n/locales'
+import { INTL_LOCALE, toLocale } from '@/i18n/locales'
 import { type Card, loadCardImage } from '@/lib/cards'
 import { useAvailability } from '@/lib/useAvailability'
 import { useNow } from '@/lib/useNow'
@@ -37,7 +37,7 @@ import { PendingNote } from '@/features/session/PendingNote'
 import { useAccess } from '@/features/session/useMyProfile'
 import { RidesBlock } from '@/features/rides/RidesBlock'
 
-import { eventKeys, fetchEvent, fetchWaitlist } from './api'
+import { eventKeys, fetchEvent, fetchWaitlist, formatPrice } from './api'
 import { diaDeCartell } from './cartell'
 import { CartellFitxa } from './CartellFitxa'
 import { Resposta } from './Resposta'
@@ -57,6 +57,7 @@ import { ViatgerBlock } from './ViatgerBlock'
 import { BigCountdown, InterestBlock } from './Teaser'
 import { useShareEvent } from './useShareEvent'
 import { eventTitle, titleIsHidden } from './title'
+import { faltaTornar } from './faltaTornar'
 import { whenText } from './whenText'
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -393,8 +394,9 @@ function Fitxa({ id }: { readonly id: string }) {
         </>
       )}
 
-      {/* Només on algú ha de conduir, i només quan ja se sap on anar. */}
-      {e.te_cotxes && !hidden && !isMeeting && !closed && !ended ? (
+      {/* Només on algú ha de conduir, i només quan ja se sap on anar. Encara hi és quan
+          s'ha acabat, perquè falta la tornada. */}
+      {e.te_cotxes && !hidden && !isMeeting && !closed && faltaTornar(e, now) ? (
         <RidesBlock eventId={e.id} />
       ) : null}
       <div className="h-12" />
@@ -523,6 +525,25 @@ function Viscut({
         <Titol as="h1" text={eventTitle(event.titulo)} alt={0.6} className="mt-7" />
         <div className="mt-8 flex flex-col gap-6">
           {qui}
+          <Fets>
+            <Fact
+              label={t('event.facts.when')}
+              value={whenText(
+                starts(event),
+                event.ends_at === null ? null : new Date(event.ends_at),
+                locale,
+                t,
+              )}
+              frase
+            />
+            {event.ubicacion === null || event.ubicacion.trim() === '' ? null : (
+              <Fact label={t('event.facts.where')} value={event.ubicacion} />
+            )}
+            <Fact
+              label={t('event.facts.price')}
+              value={formatPrice(event.precio_cents, INTL_LOCALE[locale]) ?? t('event.facts.free')}
+            />
+          </Fets>
           {event.puntos > 0 ? (
             <p className="text-lg font-semibold">{t('event.earned', { count: event.puntos })}</p>
           ) : null}
@@ -590,6 +611,12 @@ function Reunio({
       <div className={GUTTER}>
         {event.teaser === null ? null : <Text className="pt-8">{event.teaser}</Text>}
         {event.descripcion === null ? null : <Text className="pt-8">{event.descripcion}</Text>}
+        {event.transport_info === null ? null : (
+          <div className="pt-8">
+            <h2 className="display text-d-xs">{t('event.transport')}</h2>
+            <Text className="mt-3">{event.transport_info}</Text>
+          </div>
+        )}
         {event.tancada_at === null ? (
           <div className="pt-6">
             <Envia event={event} />

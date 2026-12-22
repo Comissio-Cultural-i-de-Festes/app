@@ -16,6 +16,8 @@ import {
 } from '@/i18n/format'
 import { type Locale, toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
+import { Button, ButtonLink } from '@/ui/Button/Button'
+import { Titol } from '@/ui/Cartell/Titol'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { eventTitle } from '@/features/event/title'
 
@@ -55,13 +57,18 @@ import { useNormativa } from './useNormativa'
  *   are different sentences, because one of them means do not trust this
  *   screen and the other does not.
  *
- *   Amber is for things that want doing, including "try again". The brand red
- *   never warns — it is the association's colour, and the door is the reason
- *   that rule exists.
+ *   Amber is for what went wrong and can be tried again. The brand red never
+ *   warns — it is the association's colour, and the door is the reason that rule
+ *   exists.
+ *
+ * L'ORDRE ÉS EL D'UN DIA: la porta si n'hi ha, el que espera algú, el que ve. Les
+ * eines, els avisos i com funciona la comi són a sota, que és on es va a posta.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 const DAY_MS = 86_400_000
+/** Quantes del calendari es veuen sense demanar-ho. */
+const SOON = 4
 const ROW =
   'flex min-h-[62px] items-center gap-4 border-t border-surface-4 py-6 no-underline ' +
   `text-left w-full ${GUTTER}`
@@ -141,6 +148,7 @@ export function JuntaHome() {
 
   // A quina porta fa porta aquest mòbil, quan n'hi ha més d'una. El perquè de
   // recordar-ho aquí i no a la junta sencera és a `portes.ts`.
+  const [tot, setTot] = useState(false)
   const [triada, setTriada] = useState(portaRecordada)
   const tria = (id: string) => {
     setTriada(id)
@@ -152,6 +160,9 @@ export function JuntaHome() {
   const retrying = home.fetchStatus !== 'idle'
   const retry = () => void home.refetch()
 
+  // La feina que no surt de `junta_home`: cada una té la seva fila més avall.
+  const altra = marcats + pendentsFeina + perValidar + perVisar
+
   // LA FEINA SEGUEIX LA PORTA TRIADA. Les files de «no han pagat» i «esperen
   // resposta» porten a Pagaments d'aquell esdeveniment i parlen del seu dia; amb
   // dues portes, sumar-les totes dibuixaria files que no es corresponen amb el
@@ -160,7 +171,7 @@ export function JuntaHome() {
   const dayWord = porta === null ? '' : formatWeekdayLong(new Date(porta.starts_at), locale)
 
   return (
-    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+24px)]">
+    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+24px)] lg:mx-auto lg:max-w-[960px]">
       <JuntaHeader
         viaHistory
         to="/perfil"
@@ -212,10 +223,9 @@ export function JuntaHome() {
           home.data === undefined
             ? undefined
             : t('junta.home.workCount', {
-                count: workCount(home.data, porta, marcats + pendentsFeina + perValidar),
+                count: workCount(home.data, porta, altra),
               })
         }
-        amber
       />
 
       {door.kind === 'loading' ? (
@@ -232,7 +242,7 @@ export function JuntaHome() {
             className="min-h-[44px] flex-none px-4 text-sm"
           />
         </div>
-      ) : workCount(home.data, porta, marcats + pendentsFeina + perValidar) === 0 ? (
+      ) : workCount(home.data, porta, altra) === 0 ? (
         <div className={`pt-6 ${GUTTER}`}>
           <p className="text-md font-bold">{t('junta.home.workNone')}</p>
           <p className="mt-2 text-sm text-fg-muted [text-wrap:pretty]">
@@ -273,6 +283,14 @@ export function JuntaHome() {
               sub={t('junta.home.draftsSub')}
             />
           )}
+          {perVisar === 0 ? null : (
+            <Count
+              to="/junta/hores"
+              n={perVisar}
+              title={t('junta.home.hores', { count: perVisar })}
+              sub={t('junta.home.horesSub')}
+            />
+          )}
           {marcats === 0 ? null : (
             <Count
               to="/junta/socis"
@@ -300,104 +318,9 @@ export function JuntaHome() {
         </div>
       )}
 
-      {/* ── Els avisos per validar ──
-          Abans que els escalons: un proposat encara no hi compta, i el que el
-          fa comptar és que algú d'aquí el validi. */}
-      <span id="avisos-proposats" />
-      <Heading
-        title={t('junta.proposats.title')}
-        sub={t('junta.proposats.lede')}
-        aside={
-          proposats.data === undefined
-            ? undefined
-            : t('junta.proposats.count', { count: proposats.data.length })
-        }
-      />
-      <AvisosProposatsBlock />
-
-      {/* ── Els avisos del curs ──
-          Quanta gent hi ha a cada escaló. Viu fora de «Hi ha feina» a posta:
-          «ok» no és feina, i els quatre números es llegeixen junts o no es
-          llegeixen. */}
-      <Heading title={t('junta.home.estats.title')} sub={t('junta.home.estats.sub')} />
-      <AvisosEstatsBlock />
-
-      {/* ── Els avisos pendents ──
-          Per a gent sense compte. El número de la dreta és quants esperen;
-          els que demanen una decisió també surten a «Hi ha feina». */}
-      <span id="avisos-pendents" />
-      <Heading
-        title={t('junta.pendents.title')}
-        sub={t('junta.pendents.lede')}
-        aside={
-          esperen.data === undefined
-            ? undefined
-            : t('junta.pendents.count', { count: esperen.data.length })
-        }
-      />
-      <AvisosPendentsBlock />
-
-      {/* ── El que passa ara ── */}
-      <Heading title={t('junta.home.now')} />
-      <div className="mt-6">
-        <Row
-          to="/junta/esdeveniment/nou"
-          title={t('junta.newEvent')}
-          sub={t('junta.newEventSub')}
-        />
-        <Row
-          to="/junta/invitacions"
-          title={t('junta.invites.title')}
-          sub={t('junta.invitesSub')}
-          badge={home.data?.pendents}
-        />
-        <Row
-          to="/junta/pagaments"
-          title={t('junta.payments.title')}
-          sub={t('junta.paymentsSub')}
-          badge={porta?.no_pagats}
-        />
-        <Row
-          to="/junta/socis"
-          title={t('junta.members.title')}
-          // "0 persones" while the count is unknown would be a number the
-          // screen made up. Without it the row still says what it is for.
-          sub={
-            home.data === undefined
-              ? t('junta.members.rowSubPlain')
-              : t('junta.members.rowSub', { count: home.data.socis })
-          }
-        />
-        <Row
-          to="/junta/hores"
-          title={t('junta.hores.title')}
-          sub={
-            perVisar > 0 ? t('junta.hores.rowWork', { count: perVisar }) : t('junta.hores.rowSub')
-          }
-          warn={perVisar > 0}
-          badge={perVisar}
-        />
-        <Row to="/junta/rols" title={t('junta.roles.title')} sub={t('junta.roles.rowSub')} />
-        <Row to="/junta/idees" title={t('ideas.juntaTitle')} sub={t('junta.home.proposalsSub')} />
-        <Row
-          to="/junta/tauler"
-          title={t('junta.dashboard.title')}
-          sub={t('junta.dashboard.rowSub')}
-        />
-        <Row to="/junta/fotos" title={t('junta.photos.title')} sub={t('junta.photos.rowSub')} />
-      </div>
-
-      {/* ── Les reunions ──
-          Aquí i no a l'Inici: les de junta no arriben enlloc més, perquè
-          `events_select_member` les filtra. Aquest és l'únic lloc on es veuen,
-          i el que hi porta l'acció és tancar la que s'acaba de fer. */}
-      <Heading display title={t('meeting.title')} sub={t('meeting.juntaOnly')} />
-      <Meetings />
-
       {/* ── Els que venen ── */}
       <span id="els-que-venen" />
       <Heading
-        display
         title={t('junta.home.soon')}
         aside={
           events.data === undefined
@@ -435,7 +358,7 @@ export function JuntaHome() {
         </div>
       ) : (
         <div className="mt-6">
-          {events.data.map((e) => (
+          {(tot ? events.data : events.data.slice(0, SOON)).map((e) => (
             <Link key={e.id} to={`/junta/esdeveniment/${e.id}`} className={ROW}>
               <span className="w-[42px] flex-none text-center">
                 <span className="eyebrow block text-[var(--ds-text-muted-lo)]">
@@ -445,7 +368,7 @@ export function JuntaHome() {
                   {formatDayNumber(new Date(e.starts_at), locale)}
                 </span>
               </span>
-              <span className="min-w-0 flex-1 text-base font-bold text-fg [text-wrap:pretty]">
+              <span className="min-w-0 flex-1 text-lg font-bold text-fg [text-wrap:pretty]">
                 {eventTitle(e.titulo)}
                 {e.published ? null : (
                   <span className="font-semibold text-[var(--ds-text-muted-lo)]">
@@ -457,8 +380,92 @@ export function JuntaHome() {
               <Chevron />
             </Link>
           ))}
+          <div className={`grid gap-4 border-t border-surface-4 pt-7 ${GUTTER}`}>
+            <ButtonLink to="/junta/esdeveniment/nou">{t('junta.newEvent')}</ButtonLink>
+            {tot || events.data.length <= SOON ? null : (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setTot(true)
+                }}
+              >
+                {t('junta.home.soonAll', { count: events.data.length })}
+              </Button>
+            )}
+          </div>
         </div>
       )}
+
+      {/* ── Les reunions ──
+          Aquí i no a l'Inici: les de junta no arriben enlloc més, perquè
+          `events_select_member` les filtra. Aquest és l'únic lloc on es veuen,
+          i el que hi porta l'acció és tancar la que s'acaba de fer. */}
+      <Heading title={t('meeting.title')} sub={t('meeting.juntaOnly')} />
+      <Meetings />
+
+      {/* ── Les eines ──
+          Rajoles i no files: són nou llocs on anar, no una llista per llegir. El que
+          demana alguna cosa ja surt a dalt, a «Hi ha feina», i aquí no es repeteix. */}
+      <Heading title={t('junta.home.now')} />
+      <ul className={`mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4 ${GUTTER}`}>
+        <Tool to="/junta/socis" title={t('junta.members.title')} sub={t('junta.members.toolSub')} />
+        <Tool
+          to="/junta/invitacions"
+          title={t('junta.invites.title')}
+          sub={t('junta.invitesSub')}
+        />
+        <Tool
+          to="/junta/pagaments"
+          title={t('junta.payments.title')}
+          sub={t('junta.paymentsSub')}
+        />
+        <Tool to="/junta/hores" title={t('junta.hores.title')} sub={t('junta.hores.rowSub')} />
+        <Tool to="/junta/idees" title={t('ideas.juntaTitle')} sub={t('junta.home.proposalsSub')} />
+        <Tool to="/junta/fotos" title={t('junta.photos.title')} sub={t('junta.photos.rowSub')} />
+        <Tool
+          to="/junta/tauler"
+          title={t('junta.dashboard.title')}
+          sub={t('junta.dashboard.rowSub')}
+        />
+        <Tool to="/junta/rols" title={t('junta.roles.title')} sub={t('junta.roles.rowSub')} />
+      </ul>
+
+      {/* ── Els avisos per validar ──
+          Abans que els escalons: un proposat encara no hi compta, i el que el
+          fa comptar és que algú d'aquí el validi. */}
+      <span id="avisos-proposats" />
+      <Heading
+        title={t('junta.proposats.title')}
+        sub={t('junta.proposats.lede')}
+        aside={
+          proposats.data === undefined
+            ? undefined
+            : t('junta.proposats.count', { count: proposats.data.length })
+        }
+      />
+      <AvisosProposatsBlock />
+
+      {/* ── Els avisos del curs ──
+          Quanta gent hi ha a cada escaló. Viu fora de «Hi ha feina» a posta:
+          «ok» no és feina, i els quatre números es llegeixen junts o no es
+          llegeixen. */}
+      <Heading title={t('junta.home.estats.title')} sub={t('junta.home.estats.sub')} />
+      <AvisosEstatsBlock />
+
+      {/* ── Els avisos pendents ──
+          Per a gent sense compte. El número de la dreta és quants esperen;
+          els que demanen una decisió també surten a «Hi ha feina». */}
+      <span id="avisos-pendents" />
+      <Heading
+        title={t('junta.pendents.title')}
+        sub={t('junta.pendents.lede')}
+        aside={
+          esperen.data === undefined
+            ? undefined
+            : t('junta.pendents.count', { count: esperen.data.length })
+        }
+      />
+      <AvisosPendentsBlock />
 
       {/* ── Les que ja s'han acabat ──
           Just sota les que venen: és la mateixa llista, cap enrere. */}
@@ -508,7 +515,7 @@ export function JuntaHome() {
 function workCount(
   data: { readonly pendents: number; readonly esborranys: number },
   porta: DoorNow | null,
-  marcats = 0,
+  altra = 0,
 ): number {
   return (
     data.pendents +
@@ -516,7 +523,7 @@ function workCount(
     (porta?.esperen ?? 0) +
     (porta?.no_pagats ?? 0) +
     (porta?.gimcana_cua ?? 0) +
-    marcats
+    altra
   )
 }
 
@@ -582,14 +589,11 @@ function Door({
       : formatDateLong(starts, locale)
 
   return (
-    <section className="border-b border-surface-5 bg-[var(--ds-bg-door-panel)] px-[var(--ds-gutter)] pt-9 pb-10">
-      <p className="flex items-center gap-5">
-        <span
-          aria-hidden="true"
-          className="size-[9px] flex-none animate-pulse rounded-full bg-brand-cta"
-        />
-        <span className="eyebrow text-brand-accent">{t('junta.home.doorNow')}</span>
-      </p>
+    <section
+      data-tinta="negre"
+      className="bg-[var(--paper)] px-[var(--ds-gutter)] pt-8 pb-10 text-[var(--lletra)]"
+    >
+      <p className="display text-d-xs">{t('junta.home.doorNow')}</p>
 
       {/* Només quan n'hi ha més d'una: amb una, el panell és el d'abans. Un
           `select` i no pestanyes perquè els títols són llargs i a 390 px dues
@@ -597,7 +601,7 @@ function Door({
           sap obrir bé amb una mà. */}
       {portes.length > 1 ? (
         <label className="mt-6 block">
-          <span className="eyebrow text-[var(--ds-text-muted-lo)]">
+          <span className="text-md font-semibold">
             {t('junta.home.doorPick', { n: portes.length })}
           </span>
           <select
@@ -616,28 +620,30 @@ function Door({
         </label>
       ) : null}
 
-      <h2 className="display mt-6 text-d-s [text-wrap:balance]">{eventTitle(porta.titulo)}</h2>
-      <p className="mt-5 text-base font-semibold text-fg-secondary [text-wrap:pretty]">
+      <div className="@container mt-4 max-w-[480px]">
+        <Titol as="h2" text={eventTitle(porta.titulo)} alt={0.3} linies={3} />
+      </div>
+      <p className="mt-6 text-lg font-semibold [text-wrap:pretty]">
         {[when, porta.ubicacion].filter((s): s is string => s !== null && s !== '').join(' · ')}
       </p>
 
-      <div className="mt-8 grid grid-cols-3 gap-[1px] bg-surface-7">
-        <Stat n={porta.diuen_si} label={t('junta.home.doorYes')} />
+      <dl className="mt-7 flex gap-8 border-y-[3px] border-current py-5">
         <Stat n={porta.fitxats} label={t('junta.home.doorIn')} />
+        <Stat n={porta.diuen_si} label={t('junta.home.doorYes')} />
         <Stat n={left} label={t('junta.home.doorFree')} />
-      </div>
+      </dl>
 
-      <div className="mt-8 grid grid-cols-2 gap-5">
+      <div className="mt-7 grid grid-cols-2 gap-4">
         <Link
           to={`/junta/escaner/${porta.id}`}
-          className="flex min-h-[78px] items-center justify-center bg-brand-cta px-6 text-xl font-bold text-on-brand no-underline [text-wrap:balance]"
+          className="display col-span-2 flex min-h-[84px] items-center justify-center bg-brand-cta px-6 text-d-md text-on-brand no-underline"
         >
           {t('junta.scan')}
         </Link>
-        <Link
-          to={`/junta/punts/${porta.id}`}
-          className="flex min-h-[78px] items-center justify-center border-[1.5px] border-surface-7 px-6 text-xl font-bold text-fg no-underline [text-wrap:balance]"
-        >
+        <Link to={`/junta/alta/${porta.id}`} className={DOOR_LINK}>
+          {t('door.manual')}
+        </Link>
+        <Link to={`/junta/punts/${porta.id}`} className={DOOR_LINK}>
           {t('junta.givePoints')}
         </Link>
       </div>
@@ -655,28 +661,24 @@ function Door({
           crua. `workCount` ja ho llegia amb `?? 0`; això és posar-hi d'acord
           els dos lectors. */}
       {porta.gimcana_cua == null ? null : (
-        <Link
-          to={`/junta/gimcana/${porta.id}`}
-          className="mt-5 flex min-h-[62px] w-full items-center justify-center border-[1.5px] border-surface-7 px-6 text-lg font-bold text-fg no-underline [text-wrap:balance]"
-        >
+        <Link to={`/junta/gimcana/${porta.id}`} className={`mt-4 w-full ${DOOR_LINK}`}>
           {porta.gimcana_cua === 0
             ? t('junta.home.doorGimcana')
             : t('junta.home.doorGimcanaQueue', { count: porta.gimcana_cua })}
         </Link>
       )}
-
-      <p className="mt-5 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
-        {t('junta.home.doorHint')}
-      </p>
     </section>
   )
 }
 
+const DOOR_LINK =
+  'flex min-h-[60px] items-center justify-center px-5 text-center text-lg font-bold text-inherit no-underline shadow-[inset_0_0_0_2px_currentColor] [text-wrap:balance]'
+
 function Stat({ n, label }: { readonly n: number | null; readonly label: string }) {
   return (
-    <div className="bg-[var(--ds-bg-door-panel)] px-6 py-6">
-      <p className="display tabular text-d-s">{n ?? '—'}</p>
-      <p className="eyebrow mt-3 text-[var(--ds-text-muted-lo)]">{label}</p>
+    <div className="flex min-w-0 flex-1 flex-col-reverse justify-end">
+      <dt className="mt-3 text-md leading-[1.2] font-semibold [text-wrap:balance]">{label}</dt>
+      <dd className="display tabular text-d-lg leading-[0.85]">{n ?? '—'}</dd>
     </div>
   )
 }
@@ -684,26 +686,11 @@ function Stat({ n, label }: { readonly n: number | null; readonly label: string 
 function DoorNone() {
   const { t } = useTranslation()
   return (
-    <section className="border-b border-surface-5 bg-surface-1 px-[var(--ds-gutter)] py-9">
-      <p className="eyebrow text-fg-muted">{t('junta.home.doorNone')}</p>
-      <p className="mt-5 text-base font-semibold text-fg-secondary [text-wrap:pretty]">
+    <section className={`border-b border-surface-5 py-7 ${GUTTER}`}>
+      <h2 className="display text-d-sm">{t('junta.home.doorNone')}</h2>
+      <p className="mt-3 text-md text-fg-secondary [text-wrap:pretty]">
         {t('junta.home.doorNoneSub')}
       </p>
-      {/* Portava a /junta, que és aquesta mateixa pantalla: un botó d'escàner
-          que no obria cap escàner. L'escàner de qualsevol activitat és a la
-          seva fitxa (issue #28), i el camí a les fitxes és la llista de més
-          avall. */}
-      <Link
-        to={{ hash: '#els-que-venen' }}
-        // El `hash` només canvia el primer cop: si ja és `#els-que-venen`, el
-        // segon toc no fa saltar l'efecte i la pàgina no es mou.
-        onClick={() => {
-          document.getElementById('els-que-venen')?.scrollIntoView()
-        }}
-        className="mt-7 inline-flex min-h-[50px] items-center border-[1.5px] border-surface-7 px-8 text-md font-bold text-fg-secondary no-underline"
-      >
-        {t('junta.home.doorAnyway')}
-      </Link>
     </section>
   )
 }
@@ -935,37 +922,46 @@ function Heading({
   title,
   sub,
   aside,
-  amber = false,
-  display = false,
 }: {
   readonly title: string
   readonly sub?: string
   readonly aside?: string | undefined
-  readonly amber?: boolean
-  readonly display?: boolean
 }) {
   return (
-    <div className={`pt-12 ${GUTTER}`}>
+    <div className={`pt-14 ${GUTTER}`}>
       <div className="flex items-baseline justify-between gap-5">
-        <h2
-          className={
-            display
-              ? 'display text-d-sm leading-none'
-              : `eyebrow ${amber ? 'text-warning' : 'text-fg-muted'}`
-          }
-        >
-          {title}
-        </h2>
+        <h2 className="display text-d-s">{title}</h2>
         {aside === undefined ? null : (
-          <span className="flex-none text-sm-lo font-bold text-[var(--ds-text-muted-lo)]">
-            {aside}
-          </span>
+          <span className="flex-none text-md font-semibold text-fg-muted">{aside}</span>
         )}
       </div>
       {sub === undefined ? null : (
-        <p className="mt-4 text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">{sub}</p>
+        <p className="mt-3 text-md text-fg-muted [text-wrap:pretty]">{sub}</p>
       )}
     </div>
+  )
+}
+
+/** Un lloc de la zona junta: on porta, i què s'hi fa. */
+function Tool({
+  to,
+  title,
+  sub,
+}: {
+  readonly to: string
+  readonly title: string
+  readonly sub: string
+}) {
+  return (
+    <li className="flex">
+      <Link
+        to={to}
+        className="flex min-h-[92px] w-full flex-col bg-surface-3 px-6 py-6 text-fg no-underline"
+      >
+        <span className="display text-d-xs [text-wrap:balance]">{title}</span>
+        <span className="mt-3 text-sm leading-[1.35] text-fg-muted [text-wrap:pretty]">{sub}</span>
+      </Link>
+    </li>
   )
 }
 
@@ -983,10 +979,10 @@ function Count({
 }) {
   return (
     <Link to={to} className={`${ROW} min-h-[64px]`}>
-      <span className="display tabular min-w-[50px] flex-none text-d-s text-warning">{n}</span>
+      <span className="display tabular min-w-[46px] flex-none text-d-md">{n}</span>
       <span className="min-w-0 flex-1">
-        <span className="block text-base font-bold text-fg [text-wrap:pretty]">{title}</span>
-        <span className="mt-[3px] block text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
+        <span className="block text-lg font-bold text-fg [text-wrap:pretty]">{title}</span>
+        <span className="mt-[3px] block text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
           {sub}
         </span>
       </span>
@@ -1011,10 +1007,10 @@ function Row({
   return (
     <Link to={to} className={ROW}>
       <span className="min-w-0 flex-1">
-        <span className="block text-base font-bold text-fg [text-wrap:pretty]">{title}</span>
+        <span className="block text-lg font-bold text-fg [text-wrap:pretty]">{title}</span>
         <span
           className={
-            'mt-[3px] block text-sm-lo [text-wrap:pretty] ' +
+            'mt-[3px] block text-sm [text-wrap:pretty] ' +
             (warn ? 'text-warning' : 'text-[var(--ds-text-muted-lo)]')
           }
         >
@@ -1108,14 +1104,14 @@ function Meetings() {
                 <span className="min-w-0 flex-1">
                   <span
                     className={
-                      'block text-base font-bold [text-wrap:pretty] ' +
+                      'block text-lg font-bold [text-wrap:pretty] ' +
                       (closed ? 'text-fg-secondary' : 'text-fg')
                     }
                   >
                     {eventTitle(m.titulo)}
                   </span>
                   {sub === '' ? null : (
-                    <span className="mt-[3px] block text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
+                    <span className="mt-[3px] block text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
                       {sub}
                     </span>
                   )}

@@ -36,7 +36,7 @@
     "queuedOffline_one": "{{count}} a la cua, sense xarxa",
     "queuedOffline_other": "{{count}} a la cua, sense xarxa",
     "aim": "Apunta al QR. No cal tocar res.",
-    "manual": "Alta manual pel nom",
+    "manual": "Alta pel nom",
     "buzzes": "Vibra a cada QR",
     "unknownPerson": "Aquest QR",
     "displaced": "Abans, {{nombre}}: {{verdict}}",
@@ -60,7 +60,7 @@
     },
     "backToScanner": "Escàner",
     "manualTitle": "Alta pel nom",
-    "searchName": "Escriu i van sortint. Amb tres lletres n'hi ha prou.",
+    "searchName": "Escriu el nom",
     "nobodyExpected": "Encara no hi ha ningú apuntat ni fitxat.",
     "noMatch": "Cap nom així a la llista. Prova pel cognom. Si no hi és, que demani entrar i l'aproves demà.",
     "letIn": "Fitxa’l",
@@ -69,7 +69,6 @@
     "undone": "Fet enrere. {{nombre}} ja no hi consta.",
     "undoneQueued": "Tret de la cua. Aquest fitxatge no s'havia arribat a enviar.",
     "undoFailed": "No s'ha pogut desfer. Torna-ho a provar; si segueix igual, {{nombre}} continua fitxat.",
-    "lastIn": "Últim fitxat",
     "clear": "Neteja",
     "pointsTitle": "Dona punts",
     "pointsLede": "Marca qui ha ajudat i toca el motiu. Dos tocs i fora.",
@@ -83,7 +82,12 @@
     "gave_other": "Fet: {{count}} persones, +{{points}} cadascuna",
     "tapReason": "Toca un motiu",
     "rosterRefused": "La llista ha tornat buida, que és el que passa quan ja no hi tens accés. Torna a entrar; si segueix igual, que t'ho miri algú de la junta.",
-    "pointsUnavailable": "No hem pogut llegir quants punts val cada motiu. Sense això no els podem donar bé."
+    "pointsUnavailable": "No hem pogut llegir quants punts val cada motiu. Sense això no els podem donar bé.",
+    "areIn": "són dins",
+    "big": {
+      "saved": "Desat",
+      "notSaved": "No desat"
+    }
   },
   "entry": {
     "inApp": {
@@ -676,7 +680,6 @@
     "needsSignalBody": "Encara no és al mòbil, i sense xarxa no es pot baixar. La porta sí que funciona sense xarxa.",
     "needsSignalBack": "Torna a la zona junta",
     "newEvent": "Crear esdeveniment",
-    "newEventSub": "O copiar-ne un d’abans i canviar-hi la data",
     "invitesSub": "El codi del grup i qui vol entrar",
     "paymentsSub": "Qui ha pagat, qui demana plaça i la llista d'espera",
     "noEvents": "Encara no hi ha res al calendari. Crea el primer.",
@@ -945,11 +948,10 @@
       "signOutSure": "Deixarà de veure els esdeveniments i de sortir al rànquing. Els punts i les assistències es queden on són; això no esborra res.",
       "bringBack": "Torna a activar",
       "lede": "Qui ha marxat, qui torna. Donar de baixa no esborra res: la persona deixa d'entrar a l'app i el que va fer segueix comptant a la història.",
-      "rowSub": "{{count}} persones. Donar de baixa qui ha marxat",
-      "rowSubPlain": "Donar de baixa qui ha marxat",
       "avisos_one": "{{count}} avís",
       "avisos_other": "{{count}} avisos",
-      "avisosPes": "pes {{total}}"
+      "avisosPes": "pes {{total}}",
+      "toolSub": "Qui hi ha, i donar de baixa qui ha marxat"
     },
     "soci": {
       "backLabel": "La seva fitxa",
@@ -1229,13 +1231,11 @@
       "doorYes": "han dit sí",
       "doorIn": "han fitxat",
       "doorFree": "places lliures",
-      "doorHint": "Si algú no surt a la llista, el pots buscar pel nom des de l'escàner.",
       "doorGimcana": "Validar la gimcana",
       "doorGimcanaQueue_one": "Validar la gimcana · {{count}} foto",
       "doorGimcanaQueue_other": "Validar la gimcana · {{count}} fotos",
       "doorNone": "A la porta",
-      "doorNoneSub": "Aquests dies no hi ha res. L'escàner apareixerà aquí el dia abans, i el de qualsevol activitat és a la seva fitxa.",
-      "doorAnyway": "Veure les activitats",
+      "doorNoneSub": "Aquests dies no hi ha res. L'escàner surt aquí el dia abans, i sempre és a la fitxa de cada activitat.",
       "doorLoading": "Carregant la porta…",
       "doorFailed": "No s'ha pogut llegir la porta",
       "doorFailedSub": "No sabem si hi ha res aquests dies. No és que no n'hi hagi.",
@@ -1277,7 +1277,7 @@
       "perValidar_one": "avís espera que el validi algú altre",
       "perValidar_other": "avisos esperen que els validi algú altre",
       "perValidarSub": "Proposats per una altra persona de la junta: falta la segona",
-      "now": "El que passa ara",
+      "now": "Eines",
       "soon": "Els que venen",
       "soonCount": "{{count}} al calendari",
       "soonEmpty": "Encara no hi ha res al calendari.",
@@ -1292,7 +1292,11 @@
       "howSub": "Els períodes, el barem, els graus i el registre",
       "proposalsSub": "Les que ha proposat la gent, per decidir",
       "periodsStale": "Els trimestres no cobreixen el dia d'avui",
-      "periodsOk": "Quan comença i acaba cada trimestre"
+      "periodsOk": "Quan comença i acaba cada trimestre",
+      "hores_one": "activitat per visar",
+      "hores_other": "activitats per visar",
+      "horesSub": "Fins que algú les visa, les hores són provisionals",
+      "soonAll": "Tot el calendari: {{count}}"
     },
     "dashboard": {
       "title": "El tauler",
@@ -1552,9 +1556,7 @@
       "summaryEmpty": "Encara no n'hi ha cap. N'hi haurà quan es visi la primera activitat feta a la universitat.",
       "noMatch": "Cap soci amb aquest nom.",
       "summaryNote": "De més hores a menys. Per corregir-ne una, entra a l'activitat: aquí no s'hi toca res.",
-      "rowSub": "Quantes n'ha fet cadascú aquest curs",
-      "rowWork_one": "{{count}} activitat per visar",
-      "rowWork_other": "{{count}} activitats per visar"
+      "rowSub": "Quantes n'ha fet cadascú aquest curs"
     }
   },
   "viatger": {
@@ -2288,7 +2290,7 @@
     "notAMember": "Aquest QR no és de la comi",
     "memberInactive": "Encara no està donat d'alta",
     "eventNotOpen": "Aquest esdeveniment no està obert",
-    "error": "No s'ha pogut connectar. Torna-ho a provar",
+    "error": "Sense resposta. Queda desat",
     "queued": "Desat. S'enviarà quan hi hagi cobertura",
     "notSaved": "No s'ha pogut desar ni enviar",
     "refused": "No s'ha pogut acceptar",

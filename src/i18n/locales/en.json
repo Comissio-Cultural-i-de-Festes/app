@@ -36,7 +36,7 @@
     "queuedOffline_one": "{{count}} waiting, no signal",
     "queuedOffline_other": "{{count}} waiting, no signal",
     "aim": "Point at the QR. Nothing to tap.",
-    "manual": "Check somebody in by name",
+    "manual": "Add by name",
     "buzzes": "Buzzes on every QR",
     "unknownPerson": "This QR",
     "displaced": "Before that, {{nombre}}: {{verdict}}",
@@ -60,7 +60,7 @@
     },
     "backToScanner": "Scanner",
     "manualTitle": "Check in by name",
-    "searchName": "Type and they appear. Three letters is enough.",
+    "searchName": "Type the name",
     "nobodyExpected": "Nobody has signed up or checked in yet.",
     "noMatch": "No name like that. Try the surname. If they aren't there, have them ask to join and approve them tomorrow.",
     "letIn": "Check them in",
@@ -69,7 +69,6 @@
     "undone": "Undone. {{nombre}} is no longer checked in.",
     "undoneQueued": "Out of the queue. This check-in hadn't been sent yet.",
     "undoFailed": "That couldn't be undone. Try again; if it stays like this, {{nombre}} is still checked in.",
-    "lastIn": "Last checked in",
     "clear": "Clear",
     "pointsTitle": "Give points",
     "pointsLede": "Tick whoever helped and tap the reason. Two taps and done.",
@@ -83,7 +82,12 @@
     "gave_other": "Done: {{count}} people, +{{points}} each",
     "tapReason": "Tap a reason",
     "rosterRefused": "The list came back empty, which is what happens when you no longer have access. Sign in again, and if it stays like this ask somebody on the board.",
-    "pointsUnavailable": "We couldn't read what each reason is worth. Without that the points would be wrong."
+    "pointsUnavailable": "We couldn't read what each reason is worth. Without that the points would be wrong.",
+    "areIn": "are in",
+    "big": {
+      "saved": "Saved",
+      "notSaved": "Not saved"
+    }
   },
   "entry": {
     "inApp": {
@@ -676,7 +680,6 @@
     "needsSignalBody": "It isn't on your phone yet, and it can't be downloaded without signal. The door works offline.",
     "needsSignalBack": "Back to the board area",
     "newEvent": "Create an event",
-    "newEventSub": "Or copy an earlier one and change the date",
     "invitesSub": "The group code and who wants in",
     "paymentsSub": "Who has paid, who has asked for a place and the waiting list",
     "noEvents": "Nothing on the calendar yet. Create the first one.",
@@ -945,11 +948,10 @@
       "signOutSure": "They stop seeing events and drop out of the ranking. Points and attendance stay exactly where they are; this deletes nothing.",
       "bringBack": "Bring them back",
       "lede": "Who has left, who is back. Marking somebody as left deletes nothing: they stop getting into the app and what they did still counts in the history.",
-      "rowSub": "{{count}} people. Record who has left",
-      "rowSubPlain": "Record who has left",
       "avisos_one": "{{count}} warning",
       "avisos_other": "{{count}} warnings",
-      "avisosPes": "weight {{total}}"
+      "avisosPes": "weight {{total}}",
+      "toolSub": "Who is here, and removing who has left"
     },
     "soci": {
       "backLabel": "Their record",
@@ -1229,13 +1231,11 @@
       "doorYes": "said yes",
       "doorIn": "checked in",
       "doorFree": "places left",
-      "doorHint": "If somebody isn't on the list, you can find them by name from the scanner.",
       "doorGimcana": "Review the scavenger hunt",
       "doorGimcanaQueue_one": "Review the scavenger hunt · {{count}} photo",
       "doorGimcanaQueue_other": "Review the scavenger hunt · {{count}} photos",
       "doorNone": "At the door",
-      "doorNoneSub": "Nothing on for now. The scanner turns up here the day before, and every event has its own on its page.",
-      "doorAnyway": "See the events",
+      "doorNoneSub": "Nothing these days. The scanner shows up here the day before, and it is always on each activity's page.",
       "doorLoading": "Loading the door…",
       "doorFailed": "The door couldn't be read",
       "doorFailedSub": "We don't know whether anything is on. That isn't the same as nothing being on.",
@@ -1277,7 +1277,7 @@
       "perValidar_one": "warning waiting for someone else to confirm it",
       "perValidar_other": "warnings waiting for someone else to confirm them",
       "perValidarSub": "Proposed by another board member: the second person is missing",
-      "now": "What is happening now",
+      "now": "Tools",
       "soon": "Coming up",
       "soonCount": "{{count}} on the calendar",
       "soonEmpty": "Nothing on the calendar yet.",
@@ -1292,7 +1292,11 @@
       "howSub": "The periods, the points table, the degrees and the log",
       "proposalsSub": "What people have proposed, waiting for a decision",
       "periodsStale": "The terms don't cover today",
-      "periodsOk": "When each term starts and ends"
+      "periodsOk": "When each term starts and ends",
+      "hores_one": "activity to sign off",
+      "hores_other": "activities to sign off",
+      "horesSub": "Until somebody signs them off, the hours are provisional",
+      "soonAll": "The whole calendar: {{count}}"
     },
     "dashboard": {
       "title": "The dashboard",
@@ -1552,9 +1556,7 @@
       "summaryEmpty": "None yet. There will be once the first activity held at the university is signed off.",
       "noMatch": "No member by that name.",
       "summaryNote": "Most hours first. To fix one, open the activity: nothing is edited here.",
-      "rowSub": "How many each member has this year",
-      "rowWork_one": "{{count}} activity to sign off",
-      "rowWork_other": "{{count}} activities to sign off"
+      "rowSub": "How many each member has this year"
     }
   },
   "viatger": {
@@ -2288,7 +2290,7 @@
     "notAMember": "This QR isn't one of ours",
     "memberInactive": "This account isn't active yet",
     "eventNotOpen": "This event isn't open",
-    "error": "Couldn't connect. Try again",
+    "error": "No answer. It is saved",
     "queued": "Saved. It'll send once there's signal",
     "notSaved": "Couldn't save it or send it",
     "refused": "It couldn't be accepted",

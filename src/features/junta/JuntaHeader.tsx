@@ -69,7 +69,7 @@ export function JuntaHeader({
         {aside}
       </div>
       {title === undefined ? null : (
-        <h1 className="display mt-1 text-d-s [text-wrap:balance]">{title}</h1>
+        <h1 className="display mt-1 text-d-md [text-wrap:balance]">{title}</h1>
       )}
     </header>
   )

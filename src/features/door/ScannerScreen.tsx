@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
 import { brand } from '@/config/brand'
 import { SCAN_PRESENTATION, toneVar } from '@/design/states'
 import { useBack } from '@/lib/useBack'
-import { ButtonLink } from '@/ui/Button/Button'
+import { Titol } from '@/ui/Cartell/Titol'
+import { move } from '@/ui/motion'
 
 import {
   type DoorOutcome,
@@ -20,7 +21,7 @@ import {
 import { DoorEvent, type DoorIdentity, DoorSession } from './DoorEvent'
 import { ScanGlyph } from './icons'
 import { HeldScans } from './HeldScans'
-import { displacedWorthSaying, statusWords, verdictText } from './verdict'
+import { displacedWorthSaying, isSaved, statusWords, verdictFill, verdictText } from './verdict'
 import { useCamera } from './useCamera'
 import { queueNotice, useQueue, useSettled } from './useQueue'
 import { type Undo, useUndo, undoNoteKey } from './useUndo'
@@ -30,8 +31,9 @@ import { type Undo, useUndo, undoNoteKey } from './useUndo'
  *
  * Everything on this screen is arranged around one fact: there is a queue
  * behind the person in front of you, and you get about half a second to read
- * the answer. So the verdict is a full-width card at thumb height with an icon,
- * a name at display size, and a buzz — and the camera never stops for it.
+ * the answer. So the verdict is half the screen, painted the colour of the
+ * answer, with an icon, the name as large as it fits, and a buzz — and the camera
+ * never stops for it. Nothing here moves except to say that something is new.
  *
  * A scan is written to an on-device queue before it is sent and cleared when it
  * lands. It is not a fallback after a failure: a request that hangs for thirty
@@ -153,137 +155,163 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
   const expected = roster.data?.filter((r) => r.estado === 'si' || r.checked_in).length ?? 0
 
   return (
-    <main className="relative flex min-h-dvh flex-col bg-[var(--ds-bg-door)] text-fg">
-      <video
-        ref={videoRef}
-        playsInline
-        muted
-        // Decorative: the verdict is announced by the card, not by the picture.
-        aria-hidden="true"
-        className="absolute inset-0 size-full object-cover opacity-90"
-      />
-      <div aria-hidden="true" className="door-scrim absolute inset-0" />
-
-      <header className="relative z-10 pt-[max(calc(var(--ds-safe-top)+8px),12px)]">
-        <div className="flex items-center gap-6 bg-[var(--ds-scrim-bar)] px-8 py-4">
-          <Link
-            to="/junta"
-            onClick={onBack}
-            aria-label={t('actions.close')}
-            className="flex size-[56px] flex-none items-center justify-center rounded-full bg-[var(--ds-scrim-chip)] text-xl font-bold text-fg no-underline"
-          >
-            <span aria-hidden="true">✕</span>
-          </Link>
-          <DoorEvent identity={identity} />
-        </div>
-
-        <div className="mx-8 mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-[10px] bg-[var(--ds-scrim-chip)] px-7 py-5">
-          <p className="text-md font-bold">
+    <main className="flex h-dvh min-h-[520px] flex-col bg-[var(--ds-bg-door)] text-fg">
+      <header className="flex items-center gap-6 px-7 pt-[calc(var(--ds-safe-top-min)+2px)] pb-6">
+        <Link
+          to="/junta"
+          onClick={onBack}
+          aria-label={t('actions.close')}
+          className="grid size-[56px] flex-none place-items-center bg-surface-6 text-3xl text-fg no-underline"
+        >
+          <span aria-hidden="true">✕</span>
+        </Link>
+        <DoorEvent identity={identity} />
+        <p className="ml-auto flex-none text-right leading-none">
+          <span className="sr-only">
             {t('door.checkedIn', { count: checkedIn, total: expected })}
-          </p>
-          {notice === null ? null : (
-            <p className="flex items-center gap-3 text-sm font-bold text-[var(--ds-warning-deep)]">
-              <span
-                aria-hidden="true"
-                className="size-[8px] flex-none animate-pulse rounded-full bg-[var(--ds-warning-deep)]"
-              />
-              {t(notice.key, notice.params)}
-            </p>
-          )}
-        </div>
-
-        <HeldScans
-          rows={queue.held.filter((row) => row.eventId === id)}
-          names={names}
-          priceCents={identity.priceCents}
-          onChange={refreshQueue}
-          className="mx-8 mt-4 bg-[var(--ds-scrim-chip)] px-7 pt-5 pb-2"
-        />
+          </span>
+          <span aria-hidden="true" className="display tabular block text-d-lg leading-[0.8]">
+            {checkedIn}/{expected}
+          </span>
+          <span aria-hidden="true" className="mt-3 block text-sm font-semibold">
+            {t('door.areIn')}
+          </span>
+        </p>
       </header>
 
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-[var(--ds-gutter)]">
-        {camera.error === null ? (
-          <>
-            <Reticle compact={outcome !== null} />
-            <p
-              className={`mt-8 text-center text-sm text-fg-secondary [text-wrap:pretty] ${outcome === null ? '' : '[@media(max-height:650px)]:sr-only'}`}
-            >
-              {t('door.aim')}
-            </p>
-          </>
-        ) : (
-          // El missatge ja apunta a l'alta pel nom, que és el botó del peu. El
-          // que faltava era poder tornar-hi a provar: fins ara l'error es
-          // quedava fins que algú sortia de la pantalla, amb cua al davant.
-          <>
-            <p
-              role="alert"
-              className="max-w-[280px] text-center text-lg font-bold text-warning [text-wrap:pretty]"
-            >
-              {t(`door.camera.${camera.error}`, { app: brand.shortName })}
-            </p>
-            <button
-              type="button"
-              onClick={camera.retry}
-              className="mt-7 min-h-[44px] px-4 text-md font-bold text-brand-label"
-            >
-              {t('actions.retry')}
-            </button>
-          </>
-        )}
+      {notice === null ? null : (
+        <p className="bg-[var(--ds-fill-saved)] px-7 py-4 text-base font-bold text-[var(--ds-fill-saved-fg)]">
+          {t(notice.key, notice.params)}
+        </p>
+      )}
+
+      <HeldScans
+        rows={queue.held.filter((row) => row.eventId === id)}
+        names={names}
+        priceCents={identity.priceCents}
+        onChange={refreshQueue}
+        className="px-7 pt-4 pb-3"
+      />
+
+      <div className="relative min-h-[84px] flex-1 overflow-hidden bg-surface-1">
+        <video
+          ref={videoRef}
+          playsInline
+          muted
+          // Decorative: the verdict is announced by the card, not by the picture.
+          aria-hidden="true"
+          className="absolute inset-0 size-full object-cover"
+        />
+        <div aria-hidden="true" className="door-scrim absolute inset-0" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 px-[var(--ds-gutter)] py-6">
+          {camera.error === null ? (
+            <Reticle />
+          ) : (
+            // El missatge ja apunta a l'alta pel nom, que és el botó del peu. El
+            // que faltava era poder tornar-hi a provar: fins ara l'error es
+            // quedava fins que algú sortia de la pantalla, amb cua al davant.
+            <>
+              <p
+                role="alert"
+                className="max-w-[300px] text-center text-lg font-bold [text-wrap:pretty]"
+              >
+                {t(`door.camera.${camera.error}`, { app: brand.shortName })}
+              </p>
+              <button
+                type="button"
+                onClick={camera.retry}
+                className="min-h-[48px] border-2 border-current bg-transparent px-8 text-lg font-bold"
+              >
+                {t('actions.retry')}
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       {displaced === null ? null : (
         <DisplacedLine outcome={displaced} priceCents={identity.priceCents} />
       )}
 
-      {outcome === null ? null : (
-        // El preu, i null mentre no hagi arribat: la targeta no ha de dir que
-        // ningú deu res fins que sap que hi ha alguna cosa a deure.
-        <Verdict outcome={outcome} undo={undoLast} priceCents={identity.priceCents} />
-      )}
-
-      <footer className="relative z-10 border-t border-surface-5 bg-[var(--ds-scrim-bar)] px-8 pt-7 pb-[calc(var(--ds-safe-bottom)+16px)] backdrop-blur-[14px]">
-        <ButtonLink to={`/junta/alta/${id}`} size="lg" className="no-underline">
-          {t('door.manual')}
-        </ButtonLink>
-        {typeof navigator.vibrate === 'function' ? (
-          <p className="mt-5 text-right text-sm-lo font-bold text-fg-secondary">
-            {t('door.buzzes')}
-          </p>
-        ) : null}
-      </footer>
+      {/* El preu, i null mentre no hagi arribat: la targeta no ha de dir que
+          ningú deu res fins que sap que hi ha alguna cosa a deure. */}
+      <Verdict eventId={id} outcome={outcome} undo={undoLast} priceCents={identity.priceCents} />
     </main>
   )
 }
 
-/** The four corners from the prototype. No box, so nothing hides the picture. */
-function Reticle({ compact }: { readonly compact: boolean }) {
-  // Keep guiding the next scan without pushing the current verdict off a short screen.
-  const corner = `absolute size-[46px] border-fg ${compact ? '[@media(max-height:650px)]:size-[22px]' : ''}`
+const CORNERS = 'M4 24V4h20M76 4h20v20M96 76v20H76M24 96H4V76'
+
+/** The four corners. No box, so nothing hides the picture. */
+function Reticle() {
   return (
-    <div
+    <svg
+      viewBox="0 0 100 100"
+      fill="none"
       aria-hidden="true"
-      className={`relative aspect-square w-full max-w-[min(250px,40dvh)] ${compact ? '[@media(max-height:650px)]:max-w-[96px]' : ''}`}
+      className="max-h-[230px] min-h-0 flex-1"
     >
-      <span className={`${corner} top-0 left-0 rounded-tl-[8px] border-t-4 border-l-4`} />
-      <span className={`${corner} top-0 right-0 rounded-tr-[8px] border-t-4 border-r-4`} />
-      <span className={`${corner} bottom-0 left-0 rounded-bl-[8px] border-b-4 border-l-4`} />
-      <span className={`${corner} right-0 bottom-0 rounded-br-[8px] border-r-4 border-b-4`} />
-    </div>
+      {/* Dark under light: what is behind it is somebody's white screen. */}
+      <path d={CORNERS} stroke="var(--ds-bg-door)" strokeWidth="6" />
+      <path d={CORNERS} stroke="currentColor" strokeWidth="3" />
+    </svg>
   )
 }
 
+/** The words that fill the panel when the server has not said who it is. */
+function bigWords(outcome: DoorOutcome): string {
+  if (isSaved(outcome)) return 'door.big.saved'
+  if (outcome.kind === 'unsaved') return 'door.big.notSaved'
+  return 'door.unknownPerson'
+}
+
 function Verdict({
+  eventId,
   outcome,
   undo,
   priceCents,
 }: {
-  readonly outcome: DoorOutcome
+  readonly eventId: string
+  /** Null fins que s'escaneja algú: el plafó hi és igual, i no salta res. */
+  readonly outcome: DoorOutcome | null
   readonly undo: Undo
   readonly priceCents: number | null
 }) {
   const { t } = useTranslation()
+  const words = useRef<HTMLDivElement>(null)
+  const request = outcome?.request.clientRequestId
+  // Two people in a row can get the same colour and the same words. The nudge is
+  // what says it is a new answer, and at 120 ms it is over before it is looked at.
+  useEffect(() => {
+    if (request === undefined) return
+    move(words.current, [{ transform: 'translateY(6px)' }, { transform: 'none' }], {
+      length: 'micro',
+    })
+  }, [request])
+
+  const manual = (
+    <Link
+      to={`/junta/alta/${eventId}`}
+      className="flex min-h-[60px] items-center justify-center px-5 text-center text-lg leading-[1.15] font-bold text-inherit no-underline shadow-[inset_0_0_0_2px_currentColor] [text-wrap:balance]"
+    >
+      {t('door.manual')}
+    </Link>
+  )
+  const frame =
+    'flex min-h-[max(46svh,352px)] flex-none flex-col px-[var(--ds-gutter)] pt-7 pb-[calc(var(--ds-safe-bottom)+16px)]'
+
+  if (outcome === null) {
+    return (
+      <div className={`${frame} bg-surface-3`}>
+        <p className="text-2xl font-bold">{t('door.aim')}</p>
+        {typeof navigator.vibrate === 'function' ? (
+          <p className="mt-3 text-base text-fg-muted">{t('door.buzzes')}</p>
+        ) : null}
+        <div className="mt-auto pt-6">{manual}</div>
+      </div>
+    )
+  }
+
   const shown = presentationOf(outcome)
   const result = outcome.kind === 'sent' ? outcome.result : null
   const nombre = result?.nombre ?? t('door.unknownPerson')
@@ -294,50 +322,50 @@ function Verdict({
   // failure this whole screen is built to avoid: at a glance you read the
   // colour and the headline, and both would be lying.
   const gone = undo.state === 'undone' || undo.state === 'dropped'
-  const tone = gone ? 'var(--ds-text-secondary)' : toneVar(shown.tone)
+  const fill = verdictFill(outcome, gone)
 
   // Quines paraules hi van: viu a `verdict.ts`, que es pot provar sense càmera.
-  const words = verdictText(shown, result, { gone, undoNote, priceCents })
-  const detail = words.detail.map((p) => t(p.key, p.params)).join(' · ')
-  const headline = t(words.headlineKey, { nombre })
-  const noteKey = words.actionKey
+  const text = verdictText(shown, result, { gone, undoNote, priceCents })
+  const detail = text.detail.map((p) => t(p.key, p.params)).join(' · ')
 
   return (
     <div
-      role="status"
-      aria-live="assertive"
-      style={{ color: tone, borderColor: tone }}
-      className="relative z-10 mx-8 mb-8 flex items-center gap-7 border-l-[5px] bg-[var(--ds-scrim-bar)] px-8 py-8 backdrop-blur-[14px]"
+      style={{
+        backgroundColor: `var(--ds-fill-${fill})`,
+        color: `var(--ds-fill-${fill}-fg)`,
+      }}
+      className={frame}
     >
-      <ScanGlyph icon={shown.icon} />
-      <div className="min-w-0 flex-1">
-        <p className="display text-d-sm leading-tight [overflow-wrap:anywhere] [text-wrap:balance]">
-          {nombre}
+      <div ref={words} role="status" aria-live="assertive" className="flex flex-1 flex-col">
+        <p className="flex items-center gap-5 text-2xl leading-[1.15] font-bold">
+          <ScanGlyph icon={shown.icon} />
+          <span className="min-w-0 [text-wrap:balance]">{t(text.headlineKey, { nombre })}</span>
         </p>
-        <p className="mt-4 text-lg font-bold">{headline}</p>
-        {detail === '' ? null : (
-          <p className="mt-2 text-sm opacity-85 [text-wrap:pretty]">{detail}</p>
-        )}
-        {noteKey === null ? null : (
-          <p className="mt-2 text-sm text-fg-secondary [text-wrap:pretty]">
-            {t(noteKey, { nombre })}
-          </p>
-        )}
+        <div className="@container flex max-w-[480px] flex-1 flex-col justify-center py-5">
+          <Titol as="p" text={result?.nombre ?? t(bigWords(outcome))} alt={0.34} linies={2} />
+          {detail === '' ? null : (
+            <p className="mt-5 text-xl font-semibold [text-wrap:pretty]">{detail}</p>
+          )}
+          {text.actionKey === null ? null : (
+            <p
+              className={`${detail === '' ? 'mt-5' : 'mt-2'} text-lg leading-[1.3] font-semibold [text-wrap:pretty]`}
+            >
+              {t(text.actionKey, { nombre })}
+            </p>
+          )}
+        </div>
       </div>
-      {undo.run === null ? null : (
+      <div className="grid flex-none grid-cols-2 gap-4">
+        {manual}
         <button
           type="button"
-          onClick={undo.run}
-          disabled={undo.state === 'busy'}
-          // The prototype's control, from the manual list: uppercase, small
-          // and set apart, so it never competes with the name for the glance
-          // you get. Padded up to a thumb rather than left at its 16px height.
-          className="-mr-4 flex min-h-[44px] flex-none items-center px-4 text-[13px] font-extrabold tracking-[0.06em] uppercase"
-          style={{ color: tone }}
+          onClick={undo.run ?? undefined}
+          disabled={undo.run === null || undo.state === 'busy'}
+          className="min-h-[60px] border-0 bg-transparent px-5 text-lg font-bold text-inherit shadow-[inset_0_0_0_2px_currentColor] disabled:opacity-40"
         >
           {undo.state === 'busy' ? t('door.undoing') : t('actions.undo')}
         </button>
-      )}
+      </div>
     </div>
   )
 }
@@ -364,13 +392,12 @@ function DisplacedLine({
   const verdict = t(statusWords(shown, result, priceCents).headlineKey, {
     nombre: nombre ?? t('door.unknownPerson'),
   })
-  const tone = toneVar(shown.tone)
 
   return (
     <p
       role="status"
-      style={{ color: tone, borderColor: tone }}
-      className="relative z-10 mx-8 mb-4 border-l-[3px] bg-[var(--ds-scrim-bar)] px-7 py-5 text-sm font-bold backdrop-blur-[14px] [text-wrap:pretty]"
+      style={{ color: toneVar(shown.tone) }}
+      className="flex-none bg-surface-2 px-[var(--ds-gutter)] py-5 text-base font-bold [text-wrap:pretty]"
     >
       {nombre === undefined
         ? t('door.displacedUnknown', { verdict })

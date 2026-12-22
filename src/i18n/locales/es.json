@@ -36,7 +36,7 @@
     "queuedOffline_one": "{{count}} en la cola, sin red",
     "queuedOffline_other": "{{count}} en la cola, sin red",
     "aim": "Apunta al QR. No hace falta tocar nada.",
-    "manual": "Ficha por el nombre",
+    "manual": "Alta por nombre",
     "buzzes": "Vibra en cada QR",
     "unknownPerson": "Este QR",
     "displaced": "Antes, {{nombre}}: {{verdict}}",
@@ -60,7 +60,7 @@
     },
     "backToScanner": "Escáner",
     "manualTitle": "Fichaje por el nombre",
-    "searchName": "Escribe y van saliendo. Con tres letras basta.",
+    "searchName": "Escribe el nombre",
     "nobodyExpected": "Todavía no hay nadie apuntado ni fichado.",
     "noMatch": "Ningún nombre así en la lista. Prueba por el apellido. Si no está, que pida entrar y lo apruebas mañana.",
     "letIn": "Ficha",
@@ -69,7 +69,6 @@
     "undone": "Deshecho. {{nombre}} ya no consta.",
     "undoneQueued": "Fuera de la cola. Este fichaje no había llegado a enviarse.",
     "undoFailed": "No se ha podido deshacer. Inténtalo otra vez; si sigue igual, {{nombre}} sigue fichado.",
-    "lastIn": "Último fichado",
     "clear": "Desmarca",
     "pointsTitle": "Reparte puntos",
     "pointsLede": "Marca quién ha ayudado y toca el motivo. Dos toques y fuera.",
@@ -83,7 +82,12 @@
     "gave_other": "Hecho: {{count}} personas, +{{points}} cada una",
     "tapReason": "Toca un motivo",
     "rosterRefused": "La lista ha vuelto vacía, que es lo que pasa cuando ya no tienes acceso. Vuelve a entrar; si sigue igual, que te lo mire alguien de la junta.",
-    "pointsUnavailable": "No hemos podido leer cuántos puntos vale cada motivo. Sin eso no los podemos dar bien."
+    "pointsUnavailable": "No hemos podido leer cuántos puntos vale cada motivo. Sin eso no los podemos dar bien.",
+    "areIn": "están dentro",
+    "big": {
+      "saved": "Guardado",
+      "notSaved": "Sin guardar"
+    }
   },
   "entry": {
     "inApp": {
@@ -676,7 +680,6 @@
     "needsSignalBody": "Aún no está en el móvil, y sin red no se puede descargar. La puerta sí funciona sin red.",
     "needsSignalBack": "Vuelve a la zona junta",
     "newEvent": "Crea un evento",
-    "newEventSub": "O copia uno anterior y cámbiale la fecha",
     "invitesSub": "El código del grupo y quién quiere entrar",
     "paymentsSub": "Quién ha pagado, quién pide plaza y la lista de espera",
     "noEvents": "Todavía no hay nada en el calendario. Crea el primero.",
@@ -945,11 +948,10 @@
       "signOutSure": "Dejará de ver los eventos y de salir en el ranking. Los puntos y las asistencias se quedan donde están; esto no borra nada.",
       "bringBack": "Vuelve a activar",
       "lede": "Quién se ha ido, quién vuelve. Dar de baja no borra nada: la persona deja de entrar en la app y lo que hizo sigue contando en la historia.",
-      "rowSub": "{{count}} personas. Dar de baja a quien se ha ido",
-      "rowSubPlain": "Dar de baja a quien se ha ido",
       "avisos_one": "{{count}} aviso",
       "avisos_other": "{{count}} avisos",
-      "avisosPes": "peso {{total}}"
+      "avisosPes": "peso {{total}}",
+      "toolSub": "Quién hay, y dar de baja a quien se ha ido"
     },
     "soci": {
       "backLabel": "Su ficha",
@@ -1229,13 +1231,11 @@
       "doorYes": "han dicho que sí",
       "doorIn": "han fichado",
       "doorFree": "plazas libres",
-      "doorHint": "Si alguien no sale en la lista, lo puedes buscar por el nombre desde el escáner.",
       "doorGimcana": "Valida la gincana",
       "doorGimcanaQueue_one": "Valida la gincana · {{count}} foto",
       "doorGimcanaQueue_other": "Valida la gincana · {{count}} fotos",
       "doorNone": "En la puerta",
-      "doorNoneSub": "Estos días no hay nada. El escáner aparecerá aquí el día antes, y el de cualquier actividad está en su ficha.",
-      "doorAnyway": "Mira las actividades",
+      "doorNoneSub": "Estos días no hay nada. El escáner sale aquí el día antes, y siempre está en la ficha de cada actividad.",
       "doorLoading": "Cargando la puerta…",
       "doorFailed": "No se ha podido leer la puerta",
       "doorFailedSub": "No sabemos si hay algo estos días. No es que no lo haya.",
@@ -1277,7 +1277,7 @@
       "perValidar_one": "aviso espera que lo valide otra persona",
       "perValidar_other": "avisos esperan que los valide otra persona",
       "perValidarSub": "Propuestos por otra persona de la junta: falta la segunda",
-      "now": "Lo que pasa ahora",
+      "now": "Herramientas",
       "soon": "Los que vienen",
       "soonCount": "{{count}} en el calendario",
       "soonEmpty": "Todavía no hay nada en el calendario.",
@@ -1292,7 +1292,11 @@
       "howSub": "Los periodos, el baremo, los grados y el registro",
       "proposalsSub": "Las que ha propuesto la gente, pendientes de decidir",
       "periodsStale": "Los trimestres no cubren el día de hoy",
-      "periodsOk": "Cuándo empieza y acaba cada trimestre"
+      "periodsOk": "Cuándo empieza y acaba cada trimestre",
+      "hores_one": "actividad por visar",
+      "hores_other": "actividades por visar",
+      "horesSub": "Hasta que alguien las visa, las horas son provisionales",
+      "soonAll": "Todo el calendario: {{count}}"
     },
     "dashboard": {
       "title": "El panel",
@@ -1552,9 +1556,7 @@
       "summaryEmpty": "Todavía no hay ninguna. Las habrá cuando se vise la primera actividad hecha en la universidad.",
       "noMatch": "Ningún socio con ese nombre.",
       "summaryNote": "De más horas a menos. Para corregir una, entra en la actividad: aquí no se toca nada.",
-      "rowSub": "Cuántas ha hecho cada uno este curso",
-      "rowWork_one": "{{count}} actividad por visar",
-      "rowWork_other": "{{count}} actividades por visar"
+      "rowSub": "Cuántas ha hecho cada uno este curso"
     }
   },
   "viatger": {
@@ -2288,7 +2290,7 @@
     "notAMember": "Este QR no es de la comi",
     "memberInactive": "Todavía no está dado de alta",
     "eventNotOpen": "Este evento no está abierto",
-    "error": "No se ha podido conectar. Vuelve a probar",
+    "error": "Sin respuesta. Queda guardado",
     "queued": "Guardado. Se enviará cuando haya cobertura",
     "notSaved": "No se ha podido guardar ni enviar",
     "refused": "No se ha podido aceptar",

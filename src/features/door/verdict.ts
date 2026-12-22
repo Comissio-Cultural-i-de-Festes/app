@@ -1,6 +1,12 @@
-import { type CheckInStatus, SCAN_PRESENTATION, type ScanPresentation } from '@/design/states'
+import {
+  type CheckInStatus,
+  type Fill,
+  SCAN_PRESENTATION,
+  type ScanPresentation,
+  fillOf,
+} from '@/design/states'
 
-import type { CheckInResult, DoorOutcome } from './api'
+import { type CheckInResult, type DoorOutcome, presentationOf } from './api'
 
 /**
  * Les paraules que van a la targeta del veredicte.
@@ -196,4 +202,15 @@ export function displacedWorthSaying(outcome: DoorOutcome): boolean {
   if (outcome.kind === 'unsaved') return true
   if (outcome.kind === 'failed') return outcome.refused === true
   return outcome.kind === 'sent' && SCAN_PRESENTATION[outcome.result.status].tone !== 'success'
+}
+
+/** Desat en aquest mòbil i de camí: no ha contestat ningú, i no cal tornar-hi. */
+export function isSaved(outcome: DoorOutcome): boolean {
+  return outcome.kind === 'queued' || (outcome.kind === 'failed' && outcome.refused !== true)
+}
+
+/** De quin color s'omple el veredicte. Un de desfet deixa de dir que algú és dins. */
+export function verdictFill(outcome: DoorOutcome, gone: boolean): Fill {
+  if (gone) return 'quiet'
+  return isSaved(outcome) ? 'saved' : fillOf(presentationOf(outcome))
 }

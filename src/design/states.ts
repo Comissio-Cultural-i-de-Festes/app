@@ -145,6 +145,22 @@ export const SCAN_PRESENTATION = {
   },
 } as const satisfies Record<CheckInStatus, ScanPresentation>
 
+/** The grounds a verdict can fill the screen with. Tokens `--ds-fill-*`. */
+export type Fill = StateTone | 'quiet' | 'saved'
+
+/**
+ * What the whole panel is painted with, which is not only the tone.
+ *
+ * "Already in" and "in, but not signed up" are both amber as a line of text, and
+ * a line of text has words beside it. Filling half a screen with the same amber
+ * for "let them through and ask for the money" and for "nothing to do" would make
+ * the colour useless. Nothing changed for the person who was already in, so it is
+ * the quiet one.
+ */
+export function fillOf(shown: Pick<ScanPresentation, 'tone' | 'admitted'>): Fill {
+  return shown.tone === 'warning' && !shown.admitted ? 'quiet' : shown.tone
+}
+
 /** The CSS variable a tone resolves to. */
 export const toneVar = (tone: StateTone): string => `var(--ds-${tone})`
 

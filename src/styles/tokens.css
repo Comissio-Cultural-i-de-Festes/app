@@ -334,10 +334,24 @@
    * A camera picture is behind it and the phone is held up in a dark room. The
    * scrims are what keep light text legible over whatever the lens points at. */
   --ds-bg-door: oklch(0.11 0.008 25);
+  /* The verdict fills half the screen, so that it can be read out of the corner
+   * of an eye with an arm stretched out. Each ground carries its own text. */
+  --ds-fill-success: oklch(0.46 0.12 149);
+  --ds-fill-success-fg: oklch(0.984 0.015 81);
+  --ds-fill-warning: oklch(0.84 0.15 85);
+  --ds-fill-warning-fg: oklch(0.2 0.012 36);
+  --ds-fill-unknown: oklch(0.46 0.16 300);
+  --ds-fill-unknown-fg: oklch(0.984 0.015 81);
+  --ds-fill-error: oklch(0.7 0.17 48);
+  --ds-fill-error-fg: oklch(0.2 0.012 36);
+  --ds-fill-quiet: oklch(0.32 0.016 45);
+  --ds-fill-quiet-fg: oklch(0.984 0.015 81);
+  --ds-fill-saved: oklch(0.984 0.015 81);
+  --ds-fill-saved-fg: oklch(0.2 0.012 36);
   --ds-scrim-door: radial-gradient(
-    70% 50% at 50% 42%,
-    oklch(0.28 0.02 25 / 0.55),
-    oklch(0.11 0.008 25 / 0.92) 78%
+    62% 62% at 50% 46%,
+    oklch(0.11 0.008 25 / 0) 52%,
+    oklch(0.11 0.008 25 / 0.72) 100%
   );
 }
 

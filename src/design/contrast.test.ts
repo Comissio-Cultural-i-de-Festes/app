@@ -55,4 +55,10 @@ describe.each(THEMES)('els colors de %s', (theme) => {
       expect(ratio('border-input', ground), ground).toBeGreaterThanOrEqual(3)
     }
   })
+
+  it('un veredicte es llegeix sobre el color que omple la pantalla', () => {
+    for (const fill of ['success', 'warning', 'unknown', 'error', 'quiet', 'saved']) {
+      expect(ratio(`fill-${fill}-fg`, `fill-${fill}`), fill).toBeGreaterThanOrEqual(4.5)
+    }
+  })
 })

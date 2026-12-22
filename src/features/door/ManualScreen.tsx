@@ -3,9 +3,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
-import { toneVar } from '@/design/states'
 import { useAvailability } from '@/lib/useAvailability'
-import { Avatar } from '@/ui/Avatar/Avatar'
 import { useBack } from '@/lib/useBack'
 
 import {
@@ -23,7 +21,7 @@ import { ScanGlyph } from './icons'
 import { HeldScans } from './HeldScans'
 import { queueNotice, useQueue, useSettled } from './useQueue'
 import { type Undo, undoNoteKey, useUndo } from './useUndo'
-import { statusWords } from './verdict'
+import { statusWords, verdictFill } from './verdict'
 
 /**
  * Checking somebody in by name.
@@ -269,15 +267,17 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
                     letIn(row)
                   }}
                   className={
-                    'grid min-h-[64px] w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-x-5 gap-y-2 border-b border-surface-4 ' +
-                    'px-[var(--ds-gutter)] py-6 text-left ' +
-                    (already ? 'bg-[var(--ds-bg-paid)]' : '')
+                    'flex min-h-[72px] w-full flex-wrap items-center gap-x-6 gap-y-2 border-b border-surface-5 ' +
+                    'bg-transparent px-[var(--ds-gutter)] py-5 text-left text-fg'
                   }
                 >
-                  <Avatar src={null} size={40} />
-                  <span className="[overflow-wrap:anywhere]">
-                    <span className="block text-lg font-semibold">{row.nombre}</span>
-                    <span className="mt-[2px] block text-sm-lo text-[var(--ds-text-muted-lo)]">
+                  <span className="min-w-0 flex-1 basis-[150px] [overflow-wrap:anywhere]">
+                    <span
+                      className={'block text-2xl font-bold ' + (already ? 'text-fg-muted' : '')}
+                    >
+                      {row.nombre}
+                    </span>
+                    <span className="mt-1 block text-sm text-fg-muted">
                       {[
                         row.escola === null ? null : t(`escolaShort.${row.escola}`),
                         row.curs === null ? null : t(`onboarding.year.${row.curs}`),
@@ -287,24 +287,32 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
                         .join(' · ')}
                     </span>
                   </span>
-                  <span
-                    className={
-                      'col-start-2 text-md font-bold [overflow-wrap:anywhere] ' +
-                      (already ? 'text-success' : 'text-brand-label')
-                    }
-                  >
-                    {outcome === undefined
-                      ? already
+                  {outcome === undefined && !already ? (
+                    // El dibuix d'un botó, a tota la fila: el que es prem és el nom.
+                    <span
+                      aria-hidden="true"
+                      className="flex min-h-[44px] flex-none items-center px-6 text-lg font-bold shadow-[inset_0_0_0_2px_currentColor]"
+                    >
+                      {t('door.letIn')}
+                    </span>
+                  ) : (
+                    <span
+                      className={
+                        'max-w-full text-md font-bold [overflow-wrap:anywhere] ' +
+                        (already ? 'text-success' : 'text-warning')
+                      }
+                    >
+                      {outcome === undefined
                         ? t('door.alreadyIn')
-                        : t('door.letIn')
-                      : t(
-                          statusWords(
-                            presentationOf(outcome),
-                            outcome.kind === 'sent' ? outcome.result : null,
-                            priceCents,
-                          ).headlineKey,
-                        )}
-                  </span>
+                        : t(
+                            statusWords(
+                              presentationOf(outcome),
+                              outcome.kind === 'sent' ? outcome.result : null,
+                              priceCents,
+                            ).headlineKey,
+                          )}
+                    </span>
+                  )}
                 </button>
               </li>
             )
@@ -318,10 +326,8 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
 /**
  * The last person let in, and the way back.
  *
- * Louder than the rows below it — `--ds-bg-live` rather than the paid row's
- * tint — for the reason that token exists: this is a state, not a row in a
- * list, and it has about four seconds to be noticed before the next name is
- * tapped.
+ * Painted like the scanner's verdict and not like a row: it is the answer to the
+ * last tap, and it has about four seconds to be noticed before the next name.
  */
 function LastInStrip({
   last,
@@ -340,7 +346,7 @@ function LastInStrip({
   // Once it is taken back the strip goes grey, because a green tick above
   // "fet enrere" reads as a check-in from across the room.
   const gone = undo.state === 'undone' || undo.state === 'dropped'
-  const tone = gone ? 'var(--ds-text-muted)' : toneVar(shown.tone)
+  const fill = verdictFill(last.outcome, gone)
 
   const result = last.outcome.kind === 'sent' ? last.outcome.result : null
   const points = result?.points_awarded ?? 0
@@ -355,23 +361,16 @@ function LastInStrip({
     <div
       role="status"
       aria-live="polite"
-      style={{ borderColor: tone }}
-      className={
-        'mx-[var(--ds-gutter)] mt-6 grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-6 border-2 px-6 py-6 ' +
-        (gone ? 'bg-surface-1' : 'bg-[var(--ds-bg-live)]')
-      }
+      style={{
+        backgroundColor: `var(--ds-fill-${fill})`,
+        color: `var(--ds-fill-${fill}-fg)`,
+      }}
+      className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 px-[var(--ds-gutter)] py-6"
     >
-      <span
-        aria-hidden="true"
-        style={{ backgroundColor: tone, color: 'var(--ds-on-state)' }}
-        className="grid size-[40px] flex-none place-items-center rounded-full"
-      >
-        <ScanGlyph icon={shown.icon} size={24} />
-      </span>
-      <div className="[overflow-wrap:anywhere]">
-        <p className="eyebrow text-[var(--ds-text-muted-lo)]">{t('door.lastIn')}</p>
-        <p className="mt-2 text-lg font-bold">{last.nombre}</p>
-        <p className="mt-1 text-[13px] font-semibold" style={{ color: tone }}>
+      <ScanGlyph icon={shown.icon} />
+      <div className="min-w-0 flex-1 basis-[180px] [overflow-wrap:anywhere]">
+        <p className="display text-d-s">{last.nombre}</p>
+        <p className="mt-1 text-base font-bold">
           {noteKey === null ? detail : t(noteKey, { nombre: last.nombre })}
         </p>
       </div>
@@ -380,8 +379,7 @@ function LastInStrip({
           type="button"
           onClick={undo.run}
           disabled={undo.state === 'busy'}
-          style={{ color: tone }}
-          className="col-start-2 min-h-[44px] justify-self-start text-left text-[13px] font-extrabold tracking-[0.06em] uppercase [overflow-wrap:anywhere]"
+          className="min-h-[48px] flex-none border-0 bg-transparent px-7 text-lg font-bold text-inherit shadow-[inset_0_0_0_2px_currentColor]"
         >
           {undo.state === 'busy' ? t('door.undoing') : t('actions.undo')}
         </button>

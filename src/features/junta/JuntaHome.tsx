@@ -17,8 +17,8 @@ import {
   formatWeekdayLong,
 } from '@/i18n/format'
 import { type Locale, toLocale } from '@/i18n/locales'
-import { errorKey } from '@/lib/errors'
 import { useNow } from '@/lib/useNow'
+import { errorKey } from '@/lib/errors'
 import { Button, ButtonLink } from '@/ui/Button/Button'
 import { Titol } from '@/ui/Cartell/Titol'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
@@ -897,7 +897,7 @@ export function Meetings() {
   const locale = toLocale(i18n.resolvedLanguage)
 
   const meetings = useQuery({ queryKey: meetingListKeys.list(), queryFn: fetchMeetings })
-  const [now] = useState(() => Date.now())
+  const now = useNow()
 
   if (meetings.isPending) return <CalendarSkeleton />
 

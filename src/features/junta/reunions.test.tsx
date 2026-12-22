@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import type { ReactElement, ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -117,5 +117,33 @@ describe('corregir una reunió tancada', () => {
 
     expect(await screen.findByRole('button', { name: /Alfa/, pressed: true })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Beta/ })).toHaveAttribute('aria-pressed', 'false')
+  })
+})
+
+describe('amb la pantalla oberta quan comença la reunió', () => {
+  function passaDema() {
+    const spy = vi.spyOn(Date, 'now').mockReturnValue(Date.parse(DEMA) + 3_600_000)
+    act(() => {
+      window.dispatchEvent(new Event('focus'))
+    })
+    spy.mockRestore()
+  }
+
+  it('el rebedor passa a oferir de tancar-la', async () => {
+    munta(<Meetings />)
+    await screen.findByRole('link', { name: /Reunió dema/ })
+
+    passaDema()
+
+    expect(href(/Reunió dema/)).toBe('/junta/reunio/dema/tanca')
+  })
+
+  it('i la pantalla de tancar ho deixa fer', async () => {
+    munta(<CloseMeetingScreen />)
+    await screen.findByText('meeting.notYet')
+
+    passaDema()
+
+    expect(screen.getByRole('button', { name: 'meeting.closeCta' })).toBeInTheDocument()
   })
 })

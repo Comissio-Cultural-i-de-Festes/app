@@ -12,6 +12,7 @@ import { errorKey } from '@/lib/errors'
 import { Avatar } from '@/ui/Avatar/Avatar'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { useBack } from '@/lib/useBack'
+import { useNow } from '@/lib/useNow'
 
 import { JuntaHeader } from './JuntaHeader'
 import { LecturaFallida } from './LecturaFallida'
@@ -69,7 +70,7 @@ export function CloseMeetingScreen() {
   const [picked, setPicked] = useState<ReadonlySet<string> | null>(null)
   // L'acta arrenca amb la desada; si no, tornar a tancar l'esborraria.
   const [acta, setActa] = useState<string | null>(null)
-  const [now] = useState(() => Date.now())
+  const now = useNow()
   const written = acta ?? event.data?.acta ?? ''
 
   const close = useMutation({

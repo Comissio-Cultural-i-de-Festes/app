@@ -198,4 +198,12 @@ describe('el que s’ha escrit no es perd sense preguntar', () => {
     expect(fireEvent.click(surt)).toBe(false)
     expect(screen.getByRole('button', { name: 'junta.form.leaveCta' })).toBeInTheDocument()
   })
+
+  it('el menú de la junta, fora del formulari, també pregunta', () => {
+    render(<a href="/junta/socis">Socis</a>)
+    munta()
+
+    expect(fireEvent.click(screen.getByRole('link', { name: 'Socis' }))).toBe(false)
+    expect(screen.getByRole('button', { name: 'junta.form.leaveCta' })).toBeInTheDocument()
+  })
 })

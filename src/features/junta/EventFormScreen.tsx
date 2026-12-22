@@ -1,8 +1,9 @@
 import { eventTitle } from '@/features/event/title'
+import { useAskBeforeLeaving } from '@/features/event/useAskBeforeLeaving'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 
 import { eventKeys, fetchEvent } from '@/features/event/api'
 import { APP_TIME_ZONE, formatDateTime } from '@/i18n/format'
@@ -72,7 +73,6 @@ function EventForm() {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   const { back } = useBack('/junta')
-  const navigate = useNavigate()
   const errors = useId()
   const client = useQueryClient()
   const { id } = useParams()
@@ -133,7 +133,7 @@ function EventForm() {
 
   // Preguntes obertes abans de perdre el que s'ha escrit o de publicar al passat.
   const dirty = edits !== null || cover !== null || geoEdits !== null
-  const [leaving, setLeaving] = useState<string | null>(null)
+  const leave = useAskBeforeLeaving(dirty)
   const [copying, setCopying] = useState<EventRow | null>(null)
   const [pastAsk, setPastAsk] = useState(false)
   const [now] = useState(() => Date.now())
@@ -278,29 +278,14 @@ function EventForm() {
   )
 
   return (
-    <main
-      className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+24px)]"
-      // En captura, abans que l'enllaç navegui: el router d'aquí no sap aturar-ho.
-      onClickCapture={(event) => {
-        const link = (event.target as Element).closest('a[href]')
-        if (!dirty || link === null || link.getAttribute('target') === '_blank') return
-        event.preventDefault()
-        event.stopPropagation()
-        setLeaving(link.getAttribute('href'))
-      }}
-    >
-      {leaving === null ? null : (
+    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+24px)]">
+      {!leave.asking ? null : (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-fg bg-app px-[var(--ds-gutter)] pt-7 pb-[calc(var(--ds-safe-bottom)+24px)]">
           <Confirm
             cta={t('junta.form.leaveCta')}
             cancel={t('junta.form.keepEditing')}
-            onConfirm={() => {
-              if (leaving === '/junta') back()
-              else void navigate(leaving)
-            }}
-            onCancel={() => {
-              setLeaving(null)
-            }}
+            onConfirm={leave.go}
+            onCancel={leave.stay}
           >
             <p role="alert" className="text-md font-bold [text-wrap:pretty]">
               {t('junta.form.leaveSure')}

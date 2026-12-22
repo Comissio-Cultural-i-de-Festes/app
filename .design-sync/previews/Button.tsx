@@ -20,12 +20,12 @@ export function Variants() {
   )
 }
 
-/** md i lg són la tipografia del cos; hero és la de display, cridada. */
+/** md i sm són la tipografia del cos; hero és la de display. */
 export function Sizes() {
   return (
     <div className="flex flex-col gap-4">
       <Button size="md">Puja a un cotxe</Button>
-      <Button size="lg">Ofereix el meu cotxe</Button>
+      <Button size="sm">Ofereix el meu cotxe</Button>
       <Button size="hero">Entra</Button>
     </div>
   )

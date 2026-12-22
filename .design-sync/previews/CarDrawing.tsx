@@ -56,6 +56,7 @@ export function TwoAboard() {
           seat('u-2', 'Nil', 250, 'a_dins', '25'),
         ])}
         meId="u-me"
+        from="Cotxes"
       />
     </Screen>
   )
@@ -65,7 +66,7 @@ export function TwoAboard() {
 export function EmptyCar() {
   return (
     <Screen>
-      <CarDrawing ride={ride([])} meId="u-me" />
+      <CarDrawing ride={ride([])} meId="u-me" from="Cotxes" />
     </Screen>
   )
 }
@@ -85,6 +86,7 @@ export function Full() {
           seat('u-4', 'Pau', 90, 'a_dins', '42'),
         ])}
         meId="u-me"
+        from="Cotxes"
       />
     </Screen>
   )
@@ -103,6 +105,7 @@ export function WithAHeldSeat() {
           seat('u-2', 'Aina', 320, 'convidat', '25'),
         ])}
         meId="u-me"
+        from="Cotxes"
       />
     </Screen>
   )
@@ -121,6 +124,7 @@ export function YouAreInIt() {
           seat('u-me', 'Tu', 200, 'a_dins', '25'),
         ])}
         meId="u-me"
+        from="Cotxes"
       />
     </Screen>
   )

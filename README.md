@@ -14,7 +14,8 @@ It is live at <https://comi-app.pages.dev>. Getting in needs an invitation from
 the committee, so a visitor reaches the door and stops there. The screenshots
 below are the local seed instead, whose members are named after the NATO
 alphabet and whose addresses are `@example.test`: no real member appears in
-this repository, and CI fails the build if one ever does.
+this repository, and CI fails the build if one ever does. The screenshots
+predate the current design.
 
 ## What it does
 
@@ -84,7 +85,7 @@ It is the one thing a committee does sitting down.
 |          |                                                                 |
 | -------- | --------------------------------------------------------------- |
 | Frontend | React 19 + TypeScript + Vite 8                                  |
-| Styling  | Tailwind v4 over CSS custom properties. Dark theme only         |
+| Styling  | Tailwind v4 over CSS custom properties. Dark during a party     |
 | PWA      | `vite-plugin-pwa` (Workbox), installable, `display: standalone` |
 | Backend  | Supabase — Postgres, RLS, Auth, Edge Functions                  |
 | i18n     | react-i18next — Catalan (default), Spanish, English             |
@@ -145,24 +146,10 @@ so a term boundary that needs a pull request is a boundary that stays wrong for
 the whole of the term it is wrong in: the person who notices is not the person
 who can change it.
 
-In the Supabase dashboard, **Table Editor → `ranking_periods`**:
-
-| Column      | What it is                                                                                            |
-| ----------- | ----------------------------------------------------------------------------------------------------- |
-| `codi`      | `curs`, `t1`, `t2`, `t3`. The app translates these four; anything else falls back to `etiqueta`.      |
-| `etiqueta`  | Only for a period you invent. Leave it empty for the four above, or it will override the translation. |
-| `starts_at` | When the period opens. Empty means no lower bound.                                                    |
-| `ends_at`   | When it closes, **exclusive**. Empty means it never closes.                                           |
-| `ordre`     | Left-to-right order of the chips. The first one is what the app opens on.                             |
-
-The intervals are half-open, so the `ends_at` of one term should be the exact
-`starts_at` of the next. That way no evening of points falls into both or
-neither.
-
-Every September, edit the four rows: move `curs.starts_at` to the first of
-September, and shift `t1`, `t2` and `t3` to the new term dates. Leave
-`curs.ends_at` empty so the course does not expire on a date nobody is
-watching.
+In the app, in the junta area: _Com funciona la comi_ → _Els períodes del
+rànquing_. The screen asks for the day each term starts and the day the course
+ends, and saves them together. A term ends when the next one begins, so no
+evening of points falls into both or neither.
 
 A point counts in the term **the event happened in**, not the term the points
 were entered in — so entering the setup points for September's party in October
@@ -381,9 +368,10 @@ Forget one of `VITE_APP_NAME`, `VITE_APP_SHORT_NAME`, `VITE_SUPABASE_URL` or
 which. That is deliberate: the alternative is a deploy that succeeds and shows
 `%VITE_APP_NAME%` in the title bar.
 
-`public/_headers` and `public/_redirects` are copied into `dist` and picked up
-automatically. They stop the HTTP cache holding a stale `index.html` or `sw.js`,
-which is what would otherwise show pre-reveal content after a reveal.
+`public/_headers` is copied into `dist` and picked up automatically. It stops
+the HTTP cache holding a stale `index.html` or `sw.js`, which is what would
+otherwise show pre-reveal content after a reveal. There is no `_redirects`
+file, on purpose: see the comment in `_headers`.
 
 Deploy. Note the URL: `https://<project>.pages.dev`.
 
@@ -460,7 +448,7 @@ for `authenticated`.
 Make the first account `owner` and not `admin`. Only an owner can grant the
 owner role, so an installation whose first account is merely an admin can never
 have one. From here on nothing else needs the editor: an owner or an admin
-names the rest of the junta from _Pagaments i junta_, and every one of those
+names the rest of the junta from _Qui la porta_, and every one of those
 changes lands in `audit_log`. This first one does not — it happened outside the
 function that writes the trail, which is worth knowing when you read it back.
 
@@ -732,10 +720,11 @@ The Vault, where `reveal_push_url` and `reveal_push_token` live. Restore into a
 fresh project and the reveal notifications stop going out, silently, until
 somebody puts both secrets back by hand (section 9 above).
 
-The `pg_cron` jobs: `purge-audit-log`, `send-reveal-pushes` and
-`purga-avis-pendents`. They live in the `cron` schema, which is not in the
-dump. The migrations that create them (10, 47 and 87) re-run them; a
-restore that skips the migrations has no jobs and nothing says so.
+The `pg_cron` jobs: `purge-audit-log`, `send-reveal-pushes`,
+`purga-avis-pendents` and `purga-dades-viatger`. They live in the `cron`
+schema, which is not in the dump. The migrations that create them (10, 47, 87
+and 90) re-run them; a restore that skips the migrations has no jobs and
+nothing says so.
 
 ### Restoring
 
@@ -753,7 +742,7 @@ Order matters.
    noise; anything about `public` or `private` is not.
 4. The bucket files, bucket by bucket, the other way round:
    `npx supabase storage cp -r --linked "<somewhere>/<date>-storage/<bucket>" "ss:///<bucket>"`.
-5. The Vault secrets and the three cron jobs, if the migrations did not run.
+5. The Vault secrets and the four cron jobs, if the migrations did not run.
 6. Check: row counts of `profiles`, `events` and `auth.users`, that
    `private.event_geo` is populated, `select jobname from cron.job`, and one
    cover photo that actually opens in the app.
@@ -828,7 +817,7 @@ before the summer. Over July and August nobody is watching, which is exactly
 when a paused project or a disabled workflow goes unnoticed.
 
 1. **Roles in the app.** The outgoing owner hands ownership over from
-   _Pagaments i junta_, under _Hand over ownership_ (`admin_transfer_owner`).
+   _Qui la porta_, under _Traspassa la propietat_ (`admin_transfer_owner`).
    It takes two steps, there is always exactly one owner, and the old one
    becomes an admin. Then the new owner names the rest of the junta and
    demotes whoever left. Read the result back in the audit trail on the same
@@ -839,7 +828,7 @@ when a paused project or a disabled workflow goes unnoticed.
    `baixa` in the app rather than deleting them: they stop having access and their
    points and attendances stay in the history of the course. What to do with
    their data is the last item below.
-3. **The new course.** Edit the four rows of `ranking_periods`, as in
+3. **The new course.** Set the term dates in the app, as in
    [Term dates, and moving them every year](#term-dates-and-moving-them-every-year).
    Do it in June for the dates already known and again in September for the
    rest: a ranking with last year's boundaries is wrong on the first evening.
@@ -874,9 +863,8 @@ when a paused project or a disabled workflow goes unnoticed.
    turned away at the door and says so only in the logs.
 9. **Storage.** In Supabase → Storage look at the five buckets listed in
    [The bucket files](#the-bucket-files). `gimcana-photos` grows fastest, one
-   photo per proof, and nothing deletes them: once the year's treasure hunt is
-   over and its results are final, download them into the backup and clear the
-   bucket.
+   photo per proof. The app deletes them thirty days after a treasure hunt
+   closes, so copy them before then if you want to keep them.
 10. **Free-plan limits.** In each Supabase project's usage page, check
     database size, storage, egress and monthly active users against the
     current free-plan limits (they change, so the provider's pricing page is
@@ -901,29 +889,24 @@ the new people can open them.
 
 ## Brand colours
 
-There are two reds and they are not interchangeable.
+The official red is `#db0815` (`--ds-brand-red`), used for the logo by day and
+for filled buttons. Words at reading size use darker or lighter steps of it so
+they stay legible: paper by day, dark during a party. All of them are in
+`src/styles/tokens.css`.
 
-|                  | Value                                 | Used for                                                  |
-| ---------------- | ------------------------------------- | --------------------------------------------------------- |
-| Logo red         | `#991B16` · `oklch(0.443 0.162 28.4)` | The logo, the favicon, print. **Never in the interface.** |
-| `--ds-brand`     | `oklch(0.62 0.22 25)`                 | The on-screen identity: fills, accents, selection         |
-| `--ds-brand-cta` | `oklch(0.58 0.22 25)`                 | Filled buttons only — see the note in `tokens.css`        |
-| `--ds-error`     | `oklch(0.74 0.19 48)`                 | Errors. Never either of the reds above                    |
-
-The logo red is too dark to sit under text on a dark background, which is why
-the screen version is lighter. State colours never use the brand hue: the
-scanner has to be readable in half a second, at night, and if red meant both
-"us" and "rejected" it would not be.
+State colours never use the brand hue: the scanner has to be readable in half a
+second, at night, and if red meant both "us" and "rejected" it would not be.
 
 ## Forking this for another association
 
-Three places, and nothing else is association-specific:
+1. `src/styles/tokens.css` → the two `MARCA` blocks, day and night. If your
+   colour is not red, also check the hues in the `SUPERFÍCIES` blocks.
+2. `src/config/` → the logo and the mascot.
+3. `public/` → the icons, `push-badge.png` and `og-image.png`.
+4. `.env` → name, short name, description, theme colour.
 
-1. `src/styles/tokens.css` → the `BRAND` block. Seven colours and a shadow. If
-   your colour is not red, also replace hue `25` in the `SURFACES` block, since
-   the neutrals are tinted with the brand hue.
-2. `public/` → the five icon files.
-3. `.env` → name, short name, description, theme colour.
+The official red is also written out in `src/features/badges/adhesius.tsx` and
+`src/features/junta/GeoMap.tsx`.
 
 ## Conventions
 
@@ -945,8 +928,8 @@ Three places, and nothing else is association-specific:
   Informal Catalan for actions and empty states; plain and unfunny for errors,
   money, the door and anything legal.
 
-- Colours live only in `src/styles/tokens.css`, and no state colour may use the
-  brand hue. Both are tested.
+- Interface colours live in `src/styles/tokens.css`. No state colour may use
+  the brand hue; `src/design/states.test.ts` checks it.
 - Fixtures are obviously synthetic — NATO alphabet handles, `@example.test`
   addresses, invented school and venue names. CI greps for real-world
   identifiers, because the association is small enough that a realistic

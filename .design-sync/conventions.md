@@ -1,9 +1,10 @@
 # Building with app-comi
 
-A **phone-only, dark-only** design system for a Catalan student association's
-app. Every screen is designed at **390px** and there is no light theme —
-`color-scheme: dark` is set on `:root` and no `dark:` variant exists. Never
-write one, and never assume a white background.
+A **phone-only** design system for a Catalan student association's
+app. Every screen is designed at **390px**. There are two themes under the same
+token names: a light one by day and a dark one during a party
+(`data-tema="nit"` on the root). No `dark:` variant exists; never write one, and
+never assume which of the two is on.
 
 ## The shell every screen needs
 
@@ -29,7 +30,7 @@ function Screen({ children }) {
   (its copy is Catalan), a router (`JuntaHeader` and `ExitPhotoCard` render
   `<Link>`), and react-query (`ExitPhotoCard` reads a query). Components that
   need them render blank or throw without it. It adds no markup or styling.
-- **`DesignPreviewProviders`** is the same thing plus a padded dark box, and
+- **`DesignPreviewProviders`** is the same thing plus a padded box, and
   exists only for the component-card grid. Do not use it in a screen.
 - `bg-app` on the column, `px-[var(--ds-gutter)]` for side padding, and
   `.with-tabbar` on the scrolling element when a `TabBar` is present — that
@@ -69,7 +70,7 @@ and never invent a colour. These are the complete families:
 Two rules that are easy to get wrong:
 
 - Use `bg-brand-cta` with `text-on-brand` for cream labels on official red.
-  Keep `text-brand-label` for small links on dark surfaces.
+  Keep `text-brand-label` for small links.
 - **Amber, not red, means danger** (`text-warning`, `text-warning-deep`). Red
   is the association here, so a red "delete" reads as branding.
 

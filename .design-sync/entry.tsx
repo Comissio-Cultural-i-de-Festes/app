@@ -15,11 +15,11 @@ export { Button, ButtonGroup } from '@/ui/Button/Button'
 export { FieldShell, TextField } from '@/ui/Field/Field'
 export { LogoMark, Wordmark } from '@/ui/Logo/Logo'
 export { TabBar } from '@/ui/TabBar/TabBar'
-export { HomeIcon, ProfileIcon, ProposalsIcon, QrIcon, RankingIcon } from '@/ui/TabBar/icons'
+export { QrIcon } from '@/ui/TabBar/icons'
 
 /* ── src/features — les peces que dibuixen en lloc de carregar dades ────── */
 export { GoogleButton } from '@/features/entry/GoogleButton'
-export { Cover, Fact, Places } from '@/features/event/detail'
+export { Fact } from '@/features/event/detail'
 export { JuntaHeader } from '@/features/junta/JuntaHeader'
 export { ExitPhotoCard } from '@/features/photos/ExitPhotoCard'
 export { CarDrawing } from '@/features/rides/CarDrawing'

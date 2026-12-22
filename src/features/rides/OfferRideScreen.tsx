@@ -5,6 +5,7 @@ import { useParams } from 'react-router'
 
 import { doorKeys } from '@/features/door/api'
 import { eventKeys, fetchEvent } from '@/features/event/api'
+import { eventPhase } from '@/features/event/phase'
 import { fetchPointValues, fromLocalInput, toLocalInput } from '@/features/junta/eventFormApi'
 import { Field, INPUT } from '@/features/junta/formBits'
 import { JuntaHeader } from '@/features/junta/JuntaHeader'
@@ -46,12 +47,18 @@ export function OfferRideScreen() {
   const reward = rideReward(values.data)
 
   const [places, setPlaces] = useState(3)
-  const [sentit, setSentit] = useState<Sentit>('anada_tornada')
+  const [triat, setSentit] = useState<Sentit>('anada_tornada')
   const [origen, setOrigen] = useState('')
   const [notes, setNotes] = useState('')
   const [hora, setHora] = useState<string | null>(null)
   // Un sol instant per a tot el render, com a la resta de pantalles.
   const [now] = useState(() => Date.now())
+
+  // Un cop acabada l'activitat, d'anada ja no n'hi ha.
+  const acabada =
+    event.data != null && eventPhase(event.data.starts_at, event.data.ends_at, now) === 'over'
+  const sentits: readonly Sentit[] = acabada ? ['tornada'] : SENTITS
+  const sentit = acabada ? 'tornada' : triat
 
   // Derivat fins que algú escriu, perquè el camp no estigui buit en una pantalla
   // que té una resposta òbvia. El mateix patró `edits ?? derived` que el
@@ -64,7 +71,7 @@ export function OfferRideScreen() {
     starts === null
       ? ''
       : sentit === 'tornada'
-        ? endsAt === null
+        ? endsAt === null || acabada
           ? ''
           : toLocalInput(endsAt, APP_TIME_ZONE)
         : toLocalInput(new Date(starts.getTime() - LEAD_MS).toISOString(), APP_TIME_ZONE)
@@ -146,7 +153,7 @@ export function OfferRideScreen() {
 
         <Field label={t('rides.sentit.anada_tornada')}>
           <div className="mt-4 flex gap-4">
-            {SENTITS.map((s) => (
+            {sentits.map((s) => (
               <button
                 key={s}
                 type="button"

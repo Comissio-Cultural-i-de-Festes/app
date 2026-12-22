@@ -6,6 +6,7 @@ import { useParams } from 'react-router'
 import { env } from '@/config/env'
 import { doorKeys } from '@/features/door/api'
 import { eventKeys, fetchEvent } from '@/features/event/api'
+import { eventPhase } from '@/features/event/phase'
 import { fetchPointValues } from '@/features/junta/eventFormApi'
 import { JuntaHeader } from '@/features/junta/JuntaHeader'
 import { useUserId } from '@/features/session/useUserId'
@@ -33,6 +34,7 @@ export function RidesScreen() {
   const meId = useUserId()
   const client = useQueryClient()
   const [note, setNote] = useState<JoinResult | null>(null)
+  const [now] = useState(() => Date.now())
 
   const event = useQuery({
     queryKey: eventKeys.one(id),
@@ -128,6 +130,11 @@ export function RidesScreen() {
               locale={locale}
               from={event.data?.titulo ?? t('nav.home')}
               endsAt={event.data?.ends_at ?? null}
+              jaHiHaAnat={
+                ride.sentit === 'anada' &&
+                event.data != null &&
+                eventPhase(event.data.starts_at, event.data.ends_at, now) === 'over'
+              }
               busy={join.isPending || leave.isPending}
               sending={
                 join.isPending && join.variables === ride.id
@@ -195,6 +202,7 @@ function Card({
   locale,
   from,
   endsAt,
+  jaHiHaAnat,
   busy,
   sending,
   note,
@@ -208,6 +216,8 @@ function Card({
   /** El nom d'aquesta activitat, que viatja fins a les cares del dibuix. */
   readonly from: string
   readonly endsAt: string | null
+  /** Només era d'anada i l'activitat ja s'ha acabat. */
+  readonly jaHiHaAnat: boolean
   readonly busy: boolean
   readonly sending: 'join' | 'leave' | null
   readonly note: string | null
@@ -292,7 +302,7 @@ function Card({
         <Button variant="secondary" className="mt-7" disabled={busy} onClick={onLeave}>
           {sending === 'leave' ? t('state.updating') : t('rides.leave')}
         </Button>
-      ) : (
+      ) : jaHiHaAnat ? null : (
         <Button className="mt-7" disabled={busy || free === 0} onClick={onJoin}>
           {sending === 'join'
             ? t('state.updating')
@@ -305,7 +315,7 @@ function Card({
       <Resposta note={note} error={error} />
 
       {/* El passatger ha de saber abans de prémer que cedeix el telèfon. */}
-      {iDrive ? null : (
+      {iDrive || jaHiHaAnat ? null : (
         <p className="mt-5 text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
           {t('rides.phoneToDriver')}
         </p>

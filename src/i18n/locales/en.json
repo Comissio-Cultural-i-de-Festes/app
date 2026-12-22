@@ -1242,7 +1242,7 @@
       "doorGimcanaQueue_one": "Review the scavenger hunt · {{count}} photo",
       "doorGimcanaQueue_other": "Review the scavenger hunt · {{count}} photos",
       "doorNone": "At the door",
-      "doorNoneSub": "Nothing these days. The scanner shows up here the day before, and it is always on each activity's page.",
+      "doorNoneSub": "Nothing on these days. The scanner opens thirty hours before each activity.",
       "doorLoading": "Loading the door…",
       "doorFailed": "The door couldn't be read",
       "doorFailedSub": "Try again.",
@@ -1304,7 +1304,15 @@
       "hores_one": "activity to sign off",
       "hores_other": "activities to sign off",
       "horesSub": "Until somebody signs them off, the hours are provisional",
-      "soonAll": "The whole calendar: {{count}}"
+      "soonAll": "The whole calendar: {{count}}",
+      "photos_one": "reported photo",
+      "photos_other": "reported photos",
+      "photosSub": "Decide whether to take them down",
+      "ideas_one": "idea to decide on",
+      "ideas_other": "ideas to decide on",
+      "ideasSub": "The open suggestions",
+      "doorOther_one": "{{count}} pending",
+      "doorOther_other": "{{count}} pending"
     },
     "dashboard": {
       "title": "The dashboard",

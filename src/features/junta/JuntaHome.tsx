@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 
+import { fetchReported, galleryKeys } from '@/features/gallery/api'
+import { fetchProposals, proposalKeys } from '@/features/proposals/api'
 import { fetchPeriods, rankingKeys } from '@/features/ranking/api'
 import { useMyProfile } from '@/features/session/useMyProfile'
 import { useUserId } from '@/features/session/useUserId'
@@ -136,6 +138,11 @@ export function JuntaHome() {
   const proposats = useQuery({ queryKey: avisosKeys.proposats(), queryFn: fetchProposats })
   const perValidar = (proposats.data ?? []).filter((a) => accionsSobre(a, jo).valida).length
 
+  const denunciades = useQuery({ queryKey: galleryKeys.reports(), queryFn: fetchReported })
+  const fotos = denunciades.data?.length ?? 0
+  const propostes = useQuery({ queryKey: proposalKeys.list(), queryFn: fetchProposals })
+  const idees = (propostes.data ?? []).filter((p) => p.estat === 'oberta').length
+
   // El canvi de `hash` no fa baixar la pàgina sol en una SPA. Els altres dos blocs
   // on porta una fila de feina ho fan ells, a `Arxiu.tsx`, quan ja hi són.
   const { hash } = useLocation()
@@ -160,7 +167,15 @@ export function JuntaHome() {
   const retry = () => void home.refetch()
 
   // La feina que no surt de `junta_home`: cada una té la seva fila més avall.
-  const altra = marcats + pendentsFeina + perValidar + perVisar
+  const altra = marcats + pendentsFeina + perValidar + perVisar + fotos + idees
+  // Amb una d'aquestes sense llegir, un zero no vol dir que no hi hagi res.
+  const extraFallides = [pendents, esperen, proposats, denunciades, propostes].filter(
+    (q) => q.isError && q.data === undefined,
+  )
+  const senseSaber =
+    home.data !== undefined &&
+    extraFallides.length > 0 &&
+    workCount(home.data, door.kind === 'door' ? door.porta : null, altra) === 0
 
   // LA FEINA SEGUEIX LA PORTA TRIADA. Les files de «no han pagat» i «esperen
   // resposta» porten a Pagaments d'aquell esdeveniment i parlen del seu dia; amb
@@ -219,7 +234,7 @@ export function JuntaHome() {
       <Heading
         title={t('junta.home.work')}
         aside={
-          home.data === undefined
+          home.data === undefined || senseSaber
             ? undefined
             : t('junta.home.workCount', {
                 count: workCount(home.data, porta, altra),
@@ -229,7 +244,7 @@ export function JuntaHome() {
 
       {door.kind === 'loading' ? (
         <WorkSkeleton />
-      ) : home.data === undefined ? (
+      ) : home.data === undefined || senseSaber ? (
         <div className={`flex items-center gap-6 pt-6 ${GUTTER}`}>
           <span className="display flex-none text-d-s leading-none text-fg-muted">—</span>
           <p className="flex-1 text-md text-fg-secondary [text-wrap:pretty]">
@@ -237,7 +252,10 @@ export function JuntaHome() {
           </p>
           <RetryButton
             retrying={retrying}
-            onRetry={retry}
+            onRetry={() => {
+              retry()
+              for (const q of extraFallides) void q.refetch()
+            }}
             className="min-h-[44px] flex-none px-4 text-sm"
           />
         </div>
@@ -304,6 +322,22 @@ export function JuntaHome() {
               n={perValidar}
               title={t('junta.home.perValidar', { count: perValidar })}
               sub={t('junta.home.perValidarSub')}
+            />
+          )}
+          {fotos === 0 ? null : (
+            <Count
+              to="/junta/fotos"
+              n={fotos}
+              title={t('junta.home.photos', { count: fotos })}
+              sub={t('junta.home.photosSub')}
+            />
+          )}
+          {idees === 0 ? null : (
+            <Count
+              to="/junta/idees"
+              n={idees}
+              title={t('junta.home.ideas', { count: idees })}
+              sub={t('junta.home.ideasSub')}
             />
           )}
           {pendentsFeina === 0 ? null : (
@@ -467,14 +501,7 @@ function workCount(
   porta: DoorNow | null,
   altra = 0,
 ): number {
-  return (
-    data.pendents +
-    data.esborranys +
-    (porta?.esperen ?? 0) +
-    (porta?.no_pagats ?? 0) +
-    (porta?.gimcana_cua ?? 0) +
-    altra
-  )
+  return data.pendents + data.esborranys + (porta?.esperen ?? 0) + (porta?.no_pagats ?? 0) + altra
 }
 
 /**
@@ -561,11 +588,16 @@ function Door({
             }}
             className={INPUT}
           >
-            {portes.map((p) => (
-              <option key={p.id} value={p.id}>
-                {formatWeekdayLong(new Date(p.starts_at), locale)} · {eventTitle(p.titulo)}
-              </option>
-            ))}
+            {portes.map((p) => {
+              // La feina de les altres només es veu en triar-les: aquí se'n diu quanta.
+              const feina = p.id === porta.id ? 0 : p.esperen + p.no_pagats
+              return (
+                <option key={p.id} value={p.id}>
+                  {formatWeekdayLong(new Date(p.starts_at), locale)} · {eventTitle(p.titulo)}
+                  {feina === 0 ? '' : ` · ${t('junta.home.doorOther', { count: feina })}`}
+                </option>
+              )
+            })}
           </select>
         </label>
       ) : null}
@@ -737,7 +769,7 @@ function DoorStale({
   const n = minutesAgo(stale.since, now)
 
   return (
-    <div className="flex items-center gap-6 bg-[var(--ds-bg-door-panel)] px-[var(--ds-gutter)] pt-7">
+    <div className="flex items-center gap-6 bg-[var(--ds-bg-door-panel)] px-[var(--ds-gutter)] py-5">
       <p role="status" className="flex-1 text-sm font-bold text-warning [text-wrap:pretty]">
         {!stale.failed
           ? t('junta.home.doorStaleRefreshing', { n })

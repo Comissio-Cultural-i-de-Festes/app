@@ -1242,7 +1242,7 @@
       "doorGimcanaQueue_one": "Valida la gimcana · {{count}} foto",
       "doorGimcanaQueue_other": "Valida la gimcana · {{count}} fotos",
       "doorNone": "A la porta",
-      "doorNoneSub": "Aquests dies no hi ha res. L'escàner surt aquí el dia abans, i sempre és a la fitxa de cada activitat.",
+      "doorNoneSub": "Aquests dies no hi ha res. L'escàner s'obre trenta hores abans de cada activitat.",
       "doorLoading": "Carregant la porta…",
       "doorFailed": "No s'ha pogut llegir la porta",
       "doorFailedSub": "Torna-ho a provar.",
@@ -1304,7 +1304,15 @@
       "hores_one": "activitat per visar",
       "hores_other": "activitats per visar",
       "horesSub": "Fins que algú les visa, les hores són provisionals",
-      "soonAll": "Tot el calendari: {{count}}"
+      "soonAll": "Tot el calendari: {{count}}",
+      "photos_one": "foto denunciada",
+      "photos_other": "fotos denunciades",
+      "photosSub": "Mireu si es despengen",
+      "ideas_one": "idea per decidir",
+      "ideas_other": "idees per decidir",
+      "ideasSub": "Les propostes obertes",
+      "doorOther_one": "{{count}} pendent",
+      "doorOther_other": "{{count}} pendents"
     },
     "dashboard": {
       "title": "El tauler",

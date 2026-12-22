@@ -1242,7 +1242,7 @@
       "doorGimcanaQueue_one": "Valida la gincana · {{count}} foto",
       "doorGimcanaQueue_other": "Valida la gincana · {{count}} fotos",
       "doorNone": "En la puerta",
-      "doorNoneSub": "Estos días no hay nada. El escáner sale aquí el día antes, y siempre está en la ficha de cada actividad.",
+      "doorNoneSub": "Estos días no hay nada. El escáner se abre treinta horas antes de cada actividad.",
       "doorLoading": "Cargando la puerta…",
       "doorFailed": "No se ha podido leer la puerta",
       "doorFailedSub": "Vuelve a probar.",
@@ -1304,7 +1304,15 @@
       "hores_one": "actividad por visar",
       "hores_other": "actividades por visar",
       "horesSub": "Hasta que alguien las visa, las horas son provisionales",
-      "soonAll": "Todo el calendario: {{count}}"
+      "soonAll": "Todo el calendario: {{count}}",
+      "photos_one": "foto denunciada",
+      "photos_other": "fotos denunciadas",
+      "photosSub": "Mirad si hay que quitarlas",
+      "ideas_one": "idea por decidir",
+      "ideas_other": "ideas por decidir",
+      "ideasSub": "Las propuestas abiertas",
+      "doorOther_one": "{{count}} pendiente",
+      "doorOther_other": "{{count}} pendientes"
     },
     "dashboard": {
       "title": "El panel",

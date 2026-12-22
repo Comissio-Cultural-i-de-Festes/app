@@ -1,6 +1,13 @@
+import type { CSSProperties } from 'react'
+
 import { brand } from '@/config/brand'
 
 /**
+ * THE MARK IS A MASK, NOT A PICTURE. The artwork ships once, in cream, for the
+ * cards that are painted on a canvas; here its shape is cut out of whatever
+ * colour the ground asks for: red on the paper of the day, cream at night and on
+ * a red field. That is how the manual uses it, and it saves a second file.
+ *
  * In Wordmark, size is the desired painted width (minimum 48 px for COMI)
  * or the fallback text size (capped at 26 px). Keep the original framing and complete the
  * clear space outside the image, including when a neighbouring label wraps.
@@ -13,13 +20,18 @@ export interface LogoProps {
 export function Wordmark({
   size,
   fallbackSize = Math.min(size, 26),
+  onBrand = false,
   className = '',
-}: LogoProps & { readonly fallbackSize?: number }) {
+}: LogoProps & {
+  readonly fallbackSize?: number
+  /** On a field of the brand colour, where the mark is cream in both themes. */
+  readonly onBrand?: boolean
+}) {
   const logo = brand.logo
   if (!logo)
     return (
       <span
-        className={`font-display text-fg [overflow-wrap:anywhere] ${className}`}
+        className={`font-display ${onBrand ? 'text-on-brand' : 'text-fg'} [overflow-wrap:anywhere] ${className}`}
         style={{ fontSize: fallbackSize }}
       >
         {brand.shortName}
@@ -27,14 +39,21 @@ export function Wordmark({
     )
   const ink = Math.max(size, 48)
   const width = (ink * logo.width) / logo.ink
+  const cut: CSSProperties & Record<'--mark', string> = {
+    '--mark': `url("${logo.src}")`,
+    width,
+    height: (width * logo.height) / logo.width,
+    margin: Math.ceil(ink * 0.06),
+  }
   return (
-    <img
-      src={logo.src}
-      alt={brand.shortName}
-      width={logo.width}
-      height={logo.height}
-      className={`block max-w-none flex-none ${className}`}
-      style={{ width, height: 'auto', margin: Math.ceil(ink * 0.06) }}
+    <span
+      role="img"
+      aria-label={brand.shortName}
+      className={
+        'block flex-none [mask:var(--mark)_center/contain_no-repeat] forced-color-adjust-none ' +
+        `${onBrand ? 'bg-on-brand' : 'bg-mark'} ${className}`
+      }
+      style={cut}
     />
   )
 }

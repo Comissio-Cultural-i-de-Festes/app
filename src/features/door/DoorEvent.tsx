@@ -13,6 +13,7 @@ import { isPermanent } from '@/lib/db'
 import type { EventRow } from '@/lib/schema'
 import { useStalled } from '@/lib/useAvailability'
 import { useOnline } from '@/lib/useOnline'
+import { useNit } from '@/ui/nit'
 
 export interface DoorIdentity extends Pick<EventRow, 'titulo' | 'starts_at'> {
   readonly savedAt: number | null
@@ -54,6 +55,7 @@ export function DoorSession({
   readonly children: (identity: DoorIdentity) => ReactNode
 }) {
   const { t } = useTranslation()
+  useNit()
   const userId = useContext(UserIdContext)
   const online = useOnline()
   const query = useQuery({

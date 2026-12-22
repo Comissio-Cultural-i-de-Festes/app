@@ -103,7 +103,27 @@ function fade(colour: string, alpha: number): string {
   return `rgb(${match[1] ?? '0'} ${match[2] ?? '0'} ${match[3] ?? '0'} / ${String(alpha)})`
 }
 
+/**
+ * The night values, whatever hour it is.
+ *
+ * A card is a picture that leaves the app, and the same night must not come out
+ * cream if it is shared at noon and dark if it is shared from the party. The
+ * theme is put on the root, read, and put back in the same breath, so nothing is
+ * ever painted with it.
+ */
 function palette(): Palette {
+  const root = document.documentElement
+  const before = root.dataset.tema
+  root.dataset.tema = 'nit'
+  try {
+    return readPalette()
+  } finally {
+    if (before === undefined) delete root.dataset.tema
+    else root.dataset.tema = before
+  }
+}
+
+function readPalette(): Palette {
   const read = resolver()
   return {
     bg: read('--ds-bg-app', 'rgb(35 26 24)'),

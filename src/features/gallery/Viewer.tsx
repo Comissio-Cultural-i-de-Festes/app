@@ -8,6 +8,7 @@ import { errorKey } from '@/lib/errors'
 import { EVENT_PHOTOS } from '@/lib/storage'
 import { useSignedUrls } from '@/lib/useSignedUrls'
 import { useModalFocus } from '@/ui/Modal/useModalFocus'
+import { useNit } from '@/ui/nit'
 
 import { deletePhoto, type GalleryPhoto, galleryKeys } from './api'
 import { ReportSheet } from './ReportSheet'
@@ -46,6 +47,7 @@ export function Viewer({
   readonly isAdmin: boolean
   readonly onClose: () => void
 }) {
+  useNit()
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   const client = useQueryClient()

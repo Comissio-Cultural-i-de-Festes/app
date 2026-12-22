@@ -14,6 +14,7 @@ import { useQrPrefetch } from '@/features/qr/useQrPrefetch'
 import { GateWaiting } from '@/features/shell/Gate'
 import { RequireOnboarding } from '@/features/shell/RequireOnboarding'
 import { TabLayout } from '@/features/shell/TabLayout'
+import { useNitDeFesta } from '@/features/shell/useNitDeFesta'
 import { clearOAuthMark } from '@/features/entry/useGoogleSignIn'
 import { discardInvite, pendingInvite } from '@/features/entry/pendingInvite'
 import { ReturnToLink } from '@/features/entry/ReturnToLink'
@@ -279,6 +280,12 @@ function PrefetchQr() {
   return null
 }
 
+/** L'app es fa fosca mentre dura la festa. */
+function NitDeFesta() {
+  useNitDeFesta()
+  return null
+}
+
 function KeepPushFresh() {
   useKeepPushFresh()
   return null
@@ -502,6 +509,7 @@ function Gates() {
       <SweepStorage userId={session.user.id} />
       <PrefetchQr />
       <KeepPushFresh />
+      <NitDeFesta />
       <Routes>
         {/* Asked once, and it has to be its own route rather than a gate in
             front of everything: a redirect that fires on every render would

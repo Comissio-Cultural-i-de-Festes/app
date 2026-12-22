@@ -31,7 +31,7 @@ const BASE =
   'leading-[var(--ds-btn-leading)] text-center ' +
   '[text-wrap:balance] whitespace-normal [overflow-wrap:break-word] hyphens-auto ' +
   'cursor-pointer [touch-action:manipulation] [-webkit-tap-highlight-color:transparent] ' +
-  'transition-[background-color,transform] duration-[var(--ds-dur-base)] ease-[var(--ds-ease)] ' +
+  'transition-[background-color,transform] duration-[var(--ds-dur-micro)] ease-[var(--ds-ease)] ' +
   'motion-safe:active:scale-[0.96] disabled:cursor-default disabled:opacity-45 motion-safe:disabled:active:scale-100'
 
 const SIZES: Record<ButtonSize, string> = {

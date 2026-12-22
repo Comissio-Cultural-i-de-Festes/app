@@ -1,76 +1,82 @@
-/*  app-comi design tokens — DARK ONLY. There is no light theme, by design:
- *  almost all use is at night, and the brand red breathes better on black.
+/*  app-comi design tokens — TWO THEMES, AND THE HOUR CHOOSES.
  *
- *  Harvested from the original clickable prototype, which used raw inline
- *  oklch() with no variables. The values below are the ones the prototype
- *  actually used; deliberate departures are marked.
+ *  DE DIA, PAPER. The app is a wall with posters on it: cream ground, black ink,
+ *  and the brand red as a flat field. It is what the brand manual asks for (the
+ *  mark in red or black on a light ground, never inverted) and what a phone in
+ *  daylight can actually be read on.
  *
- *  FORKING THIS APP: everything association-specific lives in the BRAND block
- *  below — seven colours and a shadow. If your colour is not red, also swap
- *  hue 25 for yours in the SURFACES block (the neutrals are tinted with the
- *  brand hue). Then replace the icons in public/ and fill in .env.
+ *  DE NIT, FOSC. While a party is on, and always at the door, behind the camera
+ *  and in the photo viewer, the same names carry the dark values: a cream screen
+ *  held up in a dark room is a torch in the eyes of whoever is in front of it.
+ *  `src/ui/nit.ts` puts `data-tema="nit"` on the root element and says when.
+ *
+ *  Nobody picks it. There is no setting and no `dark:` variant anywhere: screens
+ *  use the names and the names change underneath them.
+ *
+ *  FORKING THIS APP: everything association-specific lives in the two BRAND
+ *  blocks below. If your colour is not red, also swap hue 27 for yours in them,
+ *  and the hue of the neutrals if you want a paper that is not cream. Then
+ *  replace the icons in public/ and fill in .env.
  *
  *  Colours are oklch(). Every browser this app targets supports it
  *  (iOS Safari 16.4+, Chrome 111+). Some brand values sit outside sRGB on
  *  purpose: on a P3 phone they render vividly, elsewhere the browser gamut-maps
  *  them keeping lightness and hue. Do not "fix" them with hex fallbacks.
+ *
+ *  Contrast is measured, not assumed: `src/design/contrast.test.ts` reads both
+ *  blocks and holds every text colour to 4.5:1 on every ground it sits on.
  */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* ─── SURFACES ─── warm neutrals tinted toward the brand hue ─────────── */
-  --ds-bg-canvas: oklch(0.1 0.008 25); /* behind the phone-width shell */
-  --ds-bg-root: oklch(0.11 0.008 25); /* immersive screens (scanner) */
-  --ds-bg-app: oklch(0.15 0.012 25); /* the app background — 21 uses */
-  --ds-bg-bar: oklch(0.13 0.012 25 / 0.96); /* tab bar, sheets, overlays */
-  --ds-bg-bar-solid: oklch(0.13 0.012 25); /* @supports fallback */
-  --ds-blur-bar: 14px;
+  /* ─── SURFACES ─── cream paper, a sheet at a time ─────────────────────── */
+  --ds-bg-canvas: oklch(0.9 0.022 80); /* the desk behind the phone-width shell */
+  --ds-bg-root: oklch(0.984 0.015 81);
+  --ds-bg-app: oklch(0.984 0.015 81); /* the wall */
+  --ds-bg-bar: oklch(0.984 0.015 81);
+  --ds-bg-bar-solid: oklch(0.984 0.015 81);
 
-  --ds-surface-raised: oklch(0.17 0.014 25); /* scanner feedback card */
-  --ds-surface-1: oklch(0.19 0.014 25);
-  --ds-surface-2: oklch(0.2 0.015 25);
-  --ds-surface-3: oklch(0.22 0.014 25);
-  --ds-surface-4: oklch(0.24 0.016 25);
-  --ds-surface-5: oklch(0.26 0.016 25);
-  --ds-surface-6: oklch(0.28 0.016 25);
-  --ds-surface-7: oklch(0.3 0.016 25);
-  --ds-surface-8: oklch(0.34 0.016 25);
-  --ds-surface-9: oklch(0.36 0.016 25);
+  /* One to three are grounds, four to nine are lines: the same split the night
+   * values have, so a screen written against one reads right in the other. */
+  --ds-surface-raised: oklch(0.984 0.015 81);
+  --ds-surface-1: oklch(0.965 0.017 81);
+  --ds-surface-2: oklch(0.95 0.018 81);
+  --ds-surface-3: oklch(0.934 0.019 80);
+  --ds-surface-4: oklch(0.905 0.021 79);
+  --ds-surface-5: oklch(0.875 0.023 78);
+  --ds-surface-6: oklch(0.85 0.024 77);
+  --ds-surface-7: oklch(0.81 0.026 75);
+  --ds-surface-8: oklch(0.72 0.027 70);
+  --ds-surface-9: oklch(0.6 0.025 62);
 
-  --ds-border-hairline: var(--ds-surface-3);
-  --ds-border: var(--ds-surface-5); /* tab bar border-top */
-  --ds-border-strong: var(--ds-surface-8);
+  --ds-border-hairline: var(--ds-surface-4);
+  --ds-border: var(--ds-surface-7);
+  --ds-border-strong: var(--ds-surface-9);
   /* Chart marks carry data even when their labels are hidden on mobile. */
-  --ds-chart-fill: oklch(0.55 0.016 25);
-  --ds-border-input: oklch(0.54 0.016 25);
+  --ds-chart-fill: oklch(0.55 0.02 55);
+  --ds-border-input: oklch(0.58 0.02 60);
 
-  --ds-bg-avatar: oklch(0.24 0.02 25);
-  --ds-bg-avatar-stripe: oklch(0.35 0.03 28);
+  --ds-bg-avatar: oklch(0.88 0.024 78);
+  --ds-bg-avatar-stripe: oklch(0.82 0.03 72);
+  --ds-avatar-edge: oklch(0.6 0.03 60 / 0.35);
   --ds-pattern-avatar: repeating-linear-gradient(
     122deg,
     var(--ds-bg-avatar-stripe) 0 7px,
-    oklch(0.25 0.022 25) 7px 14px
+    var(--ds-bg-avatar) 7px 14px
   );
 
-  /* ─── TEXT ─── warm off-whites. Never pure white on this background. ───
-   * The prototype's 0.90/0.88/0.86/0.84 and 0.72/0.70/0.68/0.66 ramps are
-   * drift, not intent: the steps sit below the just-noticeable difference.
-   * Collapsed to one value each. Measured contrast on --ds-bg-app in comments. */
-  --ds-text-primary: oklch(0.97 0.008 60); /* 18.0:1 */
-  --ds-text-secondary: oklch(0.88 0.01 55); /* 13.7:1 */
-  --ds-text-muted: oklch(0.7 0.012 50); /* 7.4:1 */
-  --ds-text-muted-lo: oklch(0.66 0.012 45); /* inactive tab label, 6.5:1 on bar */
-  /* 5.4:1 — eyebrows and labels. The most-used colour in the whole
-   * prototype (54 times). Keep it exact. */
-  --ds-text-dim: oklch(0.62 0.012 45);
-  /* 4.0:1 — BELOW AA for body text. Decorative and disabled states only. */
-  --ds-text-faint: oklch(0.595 0.012 45);
-  /* 3.4:1 — quieter than faint on purpose: the "=" in the ranking's
-   * movement column, which has to be visibly less loud than the arrows
-   * on either side of it. Never text. */
-  --ds-text-faint-lo: oklch(0.5 0.012 45);
-  --ds-text-inverse: oklch(0.16 0.012 25); /* on a light or filled chip */
+  /* ─── TEXT ─── ink, never pure black on this paper ────────────────────── */
+  --ds-text-primary: oklch(0.2 0.012 36);
+  --ds-text-secondary: oklch(0.33 0.014 45);
+  --ds-text-muted: oklch(0.475 0.019 52);
+  --ds-text-muted-lo: oklch(0.485 0.019 52);
+  --ds-text-dim: oklch(0.485 0.019 52);
+  /* 4.5:1 on the wall and less on paper. Decorative and disabled states only. */
+  --ds-text-faint: oklch(0.56 0.02 55);
+  /* 3:1. The "=" in the ranking's movement column. Never text. */
+  --ds-text-faint-lo: oklch(0.66 0.02 60);
+  --ds-text-inverse: oklch(0.984 0.015 81); /* on a filled chip */
 
   /* Google's sign-in button, which is theirs and not ours. Their brand
    * guidelines require the button be white or dark with their exact mark on
@@ -79,97 +85,73 @@
   --ds-google-bg: oklch(0.98 0.004 260);
   --ds-google-fg: oklch(0.28 0.01 260);
 
-  /* ─── BRAND ─── the only block a fork needs to touch ───────────────────
-   * The lighter OKLCH accent is for rails and outlines on dark surfaces.
-   * Cream on the official red has 4.94:1 contrast for filled controls. */
+  /* ─── BRAND ─── one of the two blocks a fork needs to touch ────────────
+   * The official red is a field and a headline. For words at reading size it is
+   * a step darker: on paper the official one falls to 4.26:1. */
   --ds-brand-red: #db0815;
   --ds-text-on-brand: #fff9ef;
-  --ds-brand: oklch(0.62 0.22 25);
+  --ds-mark: var(--ds-brand-red); /* the wordmark, on the ground of the theme */
+  --ds-brand: oklch(0.562 0.227 27.7);
   --ds-brand-cta: var(--ds-brand-red);
-  --ds-brand-strong: oklch(0.68 0.22 25);
-  --ds-brand-hover: oklch(0.55 0.22 25);
-  --ds-brand-icon: oklch(0.7 0.2 25); /* active tab icon */
-  --ds-brand-accent: oklch(0.72 0.2 25); /* top-3 rank numbers, eyebrows */
-  --ds-brand-accent-hi: oklch(0.74 0.2 25);
-  --ds-brand-label: oklch(0.78 0.16 25); /* active tab label */
-  --ds-brand-label-hi: oklch(0.86 0.18 25);
-  --ds-brand-tint: oklch(0.19 0.03 25); /* selected row, soft */
-  --ds-brand-tint-strong: oklch(0.21 0.05 25); /* selected row */
+  --ds-brand-strong: oklch(0.505 0.205 27.6);
+  --ds-brand-hover: oklch(0.505 0.205 27.6);
+  --ds-brand-icon: oklch(0.562 0.227 27.7);
+  --ds-brand-accent: oklch(0.505 0.205 27.6);
+  --ds-brand-accent-hi: oklch(0.505 0.205 27.6);
+  --ds-brand-label: oklch(0.505 0.205 27.6);
+  --ds-brand-label-hi: oklch(0.45 0.18 27.4);
+  --ds-brand-tint: oklch(0.955 0.024 45);
+  --ds-brand-tint-strong: oklch(0.935 0.035 40);
 
-  /* The strip pinned under the ranking header that tells you where you are.
-   * A brand-tinted band rather than a card: it belongs to the header, and at
-   * the same lightness as a surface it would read as the first row of the
-   * table. */
-  --ds-brand-banner: oklch(0.24 0.06 25);
-  --ds-brand-banner-border: oklch(0.35 0.1 25);
-  --ds-brand-banner-fg: oklch(0.8 0.03 40);
-  --ds-link: oklch(0.72 0.14 25);
-  --ds-link-hover: oklch(0.82 0.14 25);
-  --ds-shadow-brand: 0 10px 34px oklch(0.62 0.22 25 / 0.4);
-  --ds-selected-fg: oklch(0.86 0.06 30); /* the position number on your own row */
-  --ds-selected-marker: 3px; /* width of the inset rail on a selected row */
+  /* The strip pinned under the ranking header that tells you where you are. */
+  --ds-brand-banner: oklch(0.935 0.035 40);
+  --ds-brand-banner-border: oklch(0.8 0.09 30);
+  --ds-brand-banner-fg: oklch(0.33 0.014 45);
+  --ds-link: oklch(0.505 0.205 27.6);
+  --ds-link-hover: oklch(0.45 0.18 27.4);
+  --ds-shadow-brand: 0 10px 30px oklch(0.562 0.227 27.7 / 0.28);
+  --ds-selected-fg: oklch(0.45 0.16 28); /* the position number on your own row */
   /* ─── end brand block ────────────────────────────────────────────────── */
 
   /* ─── STATE ─── deliberately outside the brand hue ─────────────────────
    * HARD RULE: no state colour may use the brand hue. Red belongs to the
    * association, not to failure. The scanner especially must never show brand
    * red for a rejected QR — you get half a second to read it, at night, with a
-   * queue behind you. Enforced by src/design/states.test.ts. */
-  /* Lifted from L 0.78, where it had exactly the same lightness as
-   * --ds-brand-label — a green delta and a red link, side by side on the home
-   * screen, identical in greyscale and to anyone with a red-green deficiency. */
-  --ds-success: oklch(0.84 0.16 145); /* scanner tick, positive deltas, points */
-  --ds-success-hi: oklch(0.88 0.16 145);
-  /* Bright orange. Separated from the brand in BOTH lightness (0.62 to 0.74)
-   * and hue (25 to 48), which is what lets them be told apart at low
-   * brightness. */
-  --ds-error: oklch(0.62 0.19 48);
-  /* "QR already used", expiries. Moved from the prototype's hue 78 to 90. At
-   * 78 it sat only 30 degrees from --ds-error, and in the scanner those two
-   * ARE the two failure states. At 90 the gap is 42 degrees. A deliberate
-   * departure from the prototype. */
-  --ds-warning: oklch(0.84 0.15 90);
-  --ds-warning-deep: oklch(0.68 0.15 86); /* last places, "full up", pending */
-  --ds-badge-past-bg: oklch(0.78 0.15 86); /* the "already happened" chip */
-  --ds-badge-past-fg: oklch(0.17 0.03 60);
-  --ds-unknown: oklch(0.72 0.13 300); /* violet: QR not from this association */
-  --ds-on-state: oklch(0.16 0.012 25); /* dark text on a filled state chip */
-  /* The paid row's tint. Barely a colour — enough that a scan down the list
-   * finds the unpaid ones, not so much that twelve green rows shout. */
-  --ds-bg-paid: oklch(0.185 0.02 145);
-  /* The "this is live" strip at the top of the event form. Louder than
-   * the paid row because it is a state, not a row in a list. */
-  --ds-bg-live: oklch(0.22 0.05 145);
-  /* The idea that is winning, and the proportion bar under the rest. Barely a
-   * tint: one row out of five is highlighted and twelve rows of it would
-   * shout. */
-  --ds-bg-winning: oklch(0.185 0.024 25);
-  --ds-bar-idea: oklch(0.42 0.07 25);
-  /* The drawn car on the lifts screen. Quiet on purpose: the faces around it
-   * are what the picture is about, and a bright car would outrank them. */
-  --ds-car-body: oklch(0.225 0.016 25);
-  --ds-car-line: oklch(0.34 0.016 25);
-  --ds-car-wheel: oklch(0.32 0.016 25);
-  /* The room on "who is inside now". Lighter than the app so the box reads
-   * as a place, dark enough that the faces around it stay the subject. */
-  --ds-venue: oklch(0.175 0.014 25);
+   * queue behind you. Enforced by src/design/states.test.ts, in both themes.
+   *
+   * By day they are inks: dark enough to be words on paper. */
+  --ds-success: oklch(0.44 0.12 149);
+  --ds-success-hi: oklch(0.4 0.11 149);
+  /* A burnt orange, darker than the red words beside it: hue alone is 22 degrees
+   * and in greyscale that is nothing. */
+  --ds-error: oklch(0.44 0.11 50);
+  --ds-warning: oklch(0.485 0.1 92);
+  --ds-warning-deep: oklch(0.52 0.105 92);
+  --ds-badge-past-bg: oklch(0.82 0.14 88); /* the "already happened" chip */
+  --ds-badge-past-fg: oklch(0.2 0.03 60);
+  --ds-unknown: oklch(0.46 0.16 300); /* violet: QR not from this association */
+  --ds-on-state: oklch(0.984 0.015 81); /* text on a filled state chip */
+  --ds-bg-paid: oklch(0.955 0.03 149);
+  --ds-bg-live: oklch(0.93 0.05 149);
+  --ds-bg-winning: oklch(0.955 0.024 45);
+  --ds-bar-idea: oklch(0.8 0.07 35);
+  --ds-car-body: oklch(0.905 0.021 79);
+  --ds-car-line: oklch(0.72 0.027 70);
+  --ds-car-wheel: oklch(0.6 0.025 62);
+  --ds-venue: oklch(0.95 0.018 81);
 
-  /* ─── THE DOOR ─────────────────────────────────────────────────────────
-   * Darker than the app, because a camera picture is behind it and the phone
-   * is held up in the dark. The scrims are what keep white text legible over
-   * whatever the lens happens to be pointing at. */
-  --ds-bg-door: oklch(0.11 0.008 25);
-  /* The "at the door right now" panel on the junta home. Warmer and lighter
-   * than the app behind it, because it is the one thing on that screen that
-   * is happening in the next few hours. */
-  --ds-bg-door-panel: oklch(0.19 0.03 25);
-  --ds-scrim-door: radial-gradient(
-    70% 50% at 50% 42%,
-    oklch(0.28 0.02 25 / 0.55),
-    oklch(0.11 0.008 25 / 0.92) 78%
-  );
+  /* What sits over a photograph is dark in both themes: it is there so that
+   * light text can be read over whatever the picture happens to be. */
   --ds-scrim-chip: oklch(0.16 0.012 25 / 0.85);
   --ds-scrim-bar: oklch(0.13 0.012 25 / 0.94);
+  --ds-over-photo: oklch(0.984 0.015 81);
+  /* The veil under a sheet. */
+  --ds-veil: oklch(0.16 0.012 36 / 0.62);
+  --ds-bg-door-panel: oklch(0.934 0.019 80);
+
+  /* ─── SHARED BY BOTH ─────────────────────────────────────────────────── */
+  --ds-blur-bar: 14px;
+  --ds-selected-marker: 3px; /* width of the inset rail on a selected row */
 
   /* ─── TYPOGRAPHY ─────────────────────────────────────────────────────── */
   --ds-font-display: 'Barlow Condensed', 'Barlow UI fallback', 'Inter Variable', sans-serif;
@@ -329,26 +311,173 @@
   --ds-btn-fw: var(--ds-fw-bold);
   --ds-btn-leading: 1.15;
 
-  /* ─── MOTION ─────────────────────────────────────────────────────────── */
-  /* The first pass at these (a 6 px nudge from 82 % opacity over 160 ms) was
-   * measured frame by frame on an iPhone and finished inside four frames:
-   * the code ran and nobody could see it. A sheet now travels its own height
-   * and a screen rises far enough to read as movement. The durations stay
-   * under 300 ms so nothing waits on them. */
-  --ds-dur-fast: 80ms;
-  --ds-dur-base: 120ms;
-  --ds-dur-screen: 220ms;
-  --ds-dur-scrim: 220ms;
-  --ds-dur-sheet: 280ms;
-  --ds-dur-sheet-out: 180ms;
-  --ds-dur-moment: 420ms;
-  --ds-dur-pop: 520ms;
+  /* ─── MOTION ─── four lengths, and nothing in between ─────────────────
+   * There were eight, a few milliseconds apart, and nobody could say why one
+   * thing took 220 and the next 280. What decides now is how far it goes:
+   *
+   *   micro  something answers a finger where it is
+   *   func   something appears, leaves or changes places on the same screen
+   *   space  something crosses the screen: a poster opening, a sheet
+   *   expr   the three moments worth stopping for, and only those: you are in,
+   *          a new badge, a plan revealed
+   *
+   * Leaving is shorter than arriving, by the same factor everywhere: whatever is
+   * going away has already been read. Every movement can be turned around
+   * halfway (`src/ui/motion.ts`), and none of them holds up a tap. */
+  --ds-dur-micro: 120ms;
+  --ds-dur-func: 200ms;
+  --ds-dur-space: 300ms;
+  --ds-dur-expr: 480ms;
+  --ds-dur-out: 0.72;
   --ds-ease: cubic-bezier(0.2, 0, 0.2, 1);
-  --ds-ease-enter: cubic-bezier(0.22, 0.74, 0.3, 1);
+  --ds-ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* The curve iOS uses for its own sheets: fast off the edge, long settle. */
-  --ds-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
-  --ds-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ds-ease-space: cubic-bezier(0.32, 0.72, 0, 1);
+  --ds-ease-exit: cubic-bezier(0.4, 0, 1, 0.6);
+  /* A stamp: it lands, gives a little and stays. */
+  --ds-ease-stamp: cubic-bezier(0.3, 1.5, 0.5, 1);
   --ds-screen-rise: 10px;
+
+  /* ─── THE DOOR ─── the same in both themes, because it is always dark ────
+   * A camera picture is behind it and the phone is held up in a dark room. The
+   * scrims are what keep light text legible over whatever the lens points at. */
+  --ds-bg-door: oklch(0.11 0.008 25);
+  --ds-scrim-door: radial-gradient(
+    70% 50% at 50% 42%,
+    oklch(0.28 0.02 25 / 0.55),
+    oklch(0.11 0.008 25 / 0.92) 78%
+  );
+}
+
+:root[data-tema='nit'] {
+  color-scheme: dark;
+
+  /* ─── SURFACES ─── warm neutrals tinted toward the brand hue ─────────── */
+  --ds-bg-canvas: oklch(0.1 0.008 25); /* behind the phone-width shell */
+  --ds-bg-root: oklch(0.11 0.008 25); /* immersive screens (scanner) */
+  --ds-bg-app: oklch(0.15 0.012 25); /* the app background — 21 uses */
+  --ds-bg-bar: oklch(0.13 0.012 25 / 0.96); /* tab bar, sheets, overlays */
+  --ds-bg-bar-solid: oklch(0.13 0.012 25); /* @supports fallback */
+
+  --ds-surface-raised: oklch(0.17 0.014 25); /* scanner feedback card */
+  --ds-surface-1: oklch(0.19 0.014 25);
+  --ds-surface-2: oklch(0.2 0.015 25);
+  --ds-surface-3: oklch(0.22 0.014 25);
+  --ds-surface-4: oklch(0.24 0.016 25);
+  --ds-surface-5: oklch(0.26 0.016 25);
+  --ds-surface-6: oklch(0.28 0.016 25);
+  --ds-surface-7: oklch(0.3 0.016 25);
+  --ds-surface-8: oklch(0.34 0.016 25);
+  --ds-surface-9: oklch(0.36 0.016 25);
+
+  --ds-border-hairline: var(--ds-surface-3);
+  --ds-border: var(--ds-surface-5); /* tab bar border-top */
+  --ds-border-strong: var(--ds-surface-8);
+  /* Chart marks carry data even when their labels are hidden on mobile. */
+  --ds-chart-fill: oklch(0.55 0.016 25);
+  --ds-border-input: oklch(0.54 0.016 25);
+
+  --ds-bg-avatar: oklch(0.24 0.02 25);
+  --ds-bg-avatar-stripe: oklch(0.35 0.03 28);
+  --ds-avatar-edge: oklch(0.42 0.02 30 / 0.6);
+  --ds-pattern-avatar: repeating-linear-gradient(
+    122deg,
+    var(--ds-bg-avatar-stripe) 0 7px,
+    oklch(0.25 0.022 25) 7px 14px
+  );
+
+  /* ─── TEXT ─── warm off-whites. Never pure white on this background. ───
+   * The prototype's 0.90/0.88/0.86/0.84 and 0.72/0.70/0.68/0.66 ramps are
+   * drift, not intent: the steps sit below the just-noticeable difference.
+   * Collapsed to one value each. Measured contrast on --ds-bg-app in comments. */
+  --ds-text-primary: oklch(0.97 0.008 60); /* 18.0:1 */
+  --ds-text-secondary: oklch(0.88 0.01 55); /* 13.7:1 */
+  --ds-text-muted: oklch(0.7 0.012 50); /* 7.4:1 */
+  --ds-text-muted-lo: oklch(0.66 0.012 45); /* inactive tab label, 6.5:1 on bar */
+  /* 5.4:1 — eyebrows and labels. The most-used colour in the whole
+   * prototype (54 times). Keep it exact. */
+  --ds-text-dim: oklch(0.62 0.012 45);
+  /* 4.0:1 — BELOW AA for body text. Decorative and disabled states only. */
+  --ds-text-faint: oklch(0.595 0.012 45);
+  /* 3.4:1 — quieter than faint on purpose: the "=" in the ranking's
+   * movement column, which has to be visibly less loud than the arrows
+   * on either side of it. Never text. */
+  --ds-text-faint-lo: oklch(0.5 0.012 45);
+  --ds-text-inverse: oklch(0.16 0.012 25); /* on a light or filled chip */
+
+  /* ─── BRAND ─── the other block a fork needs to touch ──────────────────
+   * The lighter OKLCH accent is for rails, outlines and words on dark. The
+   * filled red and the cream on it are the same ones as by day. */
+  --ds-mark: var(--ds-text-on-brand);
+  --ds-brand: oklch(0.62 0.22 25);
+  --ds-brand-strong: oklch(0.68 0.22 25);
+  --ds-brand-hover: oklch(0.55 0.22 25);
+  --ds-brand-icon: oklch(0.7 0.2 25); /* active tab icon */
+  --ds-brand-accent: oklch(0.72 0.2 25); /* top-3 rank numbers, eyebrows */
+  --ds-brand-accent-hi: oklch(0.74 0.2 25);
+  --ds-brand-label: oklch(0.78 0.16 25); /* active tab label */
+  --ds-brand-label-hi: oklch(0.86 0.18 25);
+  --ds-brand-tint: oklch(0.19 0.03 25); /* selected row, soft */
+  --ds-brand-tint-strong: oklch(0.21 0.05 25); /* selected row */
+
+  /* The strip pinned under the ranking header that tells you where you are.
+   * A brand-tinted band rather than a card: it belongs to the header, and at
+   * the same lightness as a surface it would read as the first row of the
+   * table. */
+  --ds-brand-banner: oklch(0.24 0.06 25);
+  --ds-brand-banner-border: oklch(0.35 0.1 25);
+  --ds-brand-banner-fg: oklch(0.8 0.03 40);
+  --ds-link: oklch(0.72 0.14 25);
+  --ds-link-hover: oklch(0.82 0.14 25);
+  --ds-shadow-brand: 0 10px 34px oklch(0.62 0.22 25 / 0.4);
+  --ds-selected-fg: oklch(0.86 0.06 30); /* the position number on your own row */
+  /* ─── end brand block ────────────────────────────────────────────────── */
+
+  /* ─── STATE ─── the same hard rule, and lights instead of inks ────────── */
+  /* Lifted from L 0.78, where it had exactly the same lightness as
+   * --ds-brand-label — a green delta and a red link, side by side on the home
+   * screen, identical in greyscale and to anyone with a red-green deficiency. */
+  --ds-success: oklch(0.84 0.16 145); /* scanner tick, positive deltas, points */
+  --ds-success-hi: oklch(0.88 0.16 145);
+  /* Bright orange. Separated from the brand in BOTH lightness (0.62 to 0.74)
+   * and hue (25 to 48), which is what lets them be told apart at low
+   * brightness. */
+  --ds-error: oklch(0.62 0.19 48);
+  /* "QR already used", expiries. Moved from the prototype's hue 78 to 90. At
+   * 78 it sat only 30 degrees from --ds-error, and in the scanner those two
+   * ARE the two failure states. At 90 the gap is 42 degrees. A deliberate
+   * departure from the prototype. */
+  --ds-warning: oklch(0.84 0.15 90);
+  --ds-warning-deep: oklch(0.68 0.15 86); /* last places, "full up", pending */
+  --ds-badge-past-bg: oklch(0.78 0.15 86); /* the "already happened" chip */
+  --ds-badge-past-fg: oklch(0.17 0.03 60);
+  --ds-unknown: oklch(0.72 0.13 300); /* violet: QR not from this association */
+  --ds-on-state: oklch(0.16 0.012 25); /* dark text on a filled state chip */
+  /* The paid row's tint. Barely a colour — enough that a scan down the list
+   * finds the unpaid ones, not so much that twelve green rows shout. */
+  --ds-bg-paid: oklch(0.185 0.02 145);
+  /* The "this is live" strip at the top of the event form. Louder than
+   * the paid row because it is a state, not a row in a list. */
+  --ds-bg-live: oklch(0.22 0.05 145);
+  /* The idea that is winning, and the proportion bar under the rest. Barely a
+   * tint: one row out of five is highlighted and twelve rows of it would
+   * shout. */
+  --ds-bg-winning: oklch(0.185 0.024 25);
+  --ds-bar-idea: oklch(0.42 0.07 25);
+  /* The drawn car on the lifts screen. Quiet on purpose: the faces around it
+   * are what the picture is about, and a bright car would outrank them. */
+  --ds-car-body: oklch(0.225 0.016 25);
+  --ds-car-line: oklch(0.34 0.016 25);
+  --ds-car-wheel: oklch(0.32 0.016 25);
+  /* The room on "who is inside now". Lighter than the app so the box reads
+   * as a place, dark enough that the faces around it stay the subject. */
+  --ds-venue: oklch(0.175 0.014 25);
+
+  /* The "at the door right now" panel on the junta home. Warmer and lighter
+   * than the app behind it, because it is the one thing on that screen that
+   * is happening in the next few hours. */
+  --ds-bg-door-panel: oklch(0.19 0.03 25);
+  --ds-veil: oklch(0.1 0.008 25 / 0.8);
 }
 
 /* Keep these accents independent of layout and of the action they confirm.
@@ -356,19 +485,19 @@
  * content simply appears in its final place. */
 @media (prefers-reduced-motion: no-preference) {
   .motion-sheet {
-    animation: comi-sheet-in var(--ds-dur-sheet) var(--ds-ease-sheet) both;
+    animation: comi-sheet-in var(--ds-dur-space) var(--ds-ease-space) both;
   }
 
   .motion-scrim {
-    animation: comi-fade-in var(--ds-dur-scrim) var(--ds-ease) both;
+    animation: comi-fade-in var(--ds-dur-func) var(--ds-ease) both;
   }
 
   [data-motion-moment] {
-    animation: comi-moment var(--ds-dur-moment) var(--ds-ease-enter) both;
+    animation: comi-moment var(--ds-dur-expr) var(--ds-ease-enter) both;
   }
 
   [data-motion-moment='pop'] {
-    animation: comi-pop var(--ds-dur-pop) var(--ds-ease-enter) both;
+    animation: comi-pop var(--ds-dur-expr) var(--ds-ease-enter) both;
   }
 
   @keyframes comi-sheet-in {

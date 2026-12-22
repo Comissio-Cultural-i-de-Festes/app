@@ -21,7 +21,7 @@ const REQUIRED_ENV = [
 ] as const
 
 /** El de `--ds-bg-app`. També el del manifest, i el mateix a tots dos llocs. */
-const FALLBACK_COLOR = '#100909'
+const FALLBACK_COLOR = '#fff9ef'
 
 const escapeAttribute = (value: string) =>
   value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')

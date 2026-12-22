@@ -49,7 +49,7 @@ export function GoogleButton({ children, ...rest }: ButtonHTMLAttributes<HTMLBut
         'text-lg font-bold tracking-[-0.01em] ' +
         'leading-[var(--ds-btn-leading)] text-center [text-wrap:balance] whitespace-normal ' +
         'cursor-pointer [touch-action:manipulation] [-webkit-tap-highlight-color:transparent] ' +
-        'transition-[filter,transform] duration-[var(--ds-dur-base)] ease-[var(--ds-ease)] ' +
+        'transition-[filter,transform] duration-[var(--ds-dur-micro)] ease-[var(--ds-ease)] ' +
         'hover:brightness-95 motion-safe:active:scale-[0.96] ' +
         'disabled:cursor-default disabled:opacity-45 disabled:active:scale-100'
       }

@@ -30,6 +30,6 @@ it('names the inline original once, leaving the OS simulation decorative', async
     </>,
   )
   const image = screen.getByRole('img', { name: 'Prova' })
-  expect(image.getAttribute('src')).toMatch(/^data:image\/svg\+xml/)
+  expect(image.style.getPropertyValue('--mark')).toMatch(/^url\("data:image\/svg\+xml/)
   expect(screen.getAllByRole('img')).toHaveLength(1)
 })

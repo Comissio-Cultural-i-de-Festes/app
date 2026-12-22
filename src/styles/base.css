@@ -195,7 +195,7 @@
     background-color: var(--ds-bg-avatar);
     background-image: var(--ds-pattern-avatar);
     border-radius: var(--ds-radius-circle);
-    box-shadow: inset 0 0 0 1px oklch(0.42 0.02 30 / 0.6);
+    box-shadow: inset 0 0 0 1px var(--ds-avatar-edge);
   }
 
   /* Screens that sit under the tab bar reserve room for it. */

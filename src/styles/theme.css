@@ -10,8 +10,9 @@
  *  an unprefixed --text-primary colour would generate a font-size utility and
  *  collide.
  *
- *  DARK ONLY: never write a `dark:` variant. `color-scheme: dark` on :root
- *  handles native controls and scrollbars.
+ *  Never write a `dark:` variant. The two themes are two sets of values under
+ *  the same names, `data-tema` on the root picks one (`src/ui/nit.ts`), and
+ *  `color-scheme` in each handles native controls and scrollbars.
  */
 
 @theme inline {
@@ -44,7 +45,11 @@
   --color-fg-muted-lo: var(--ds-text-muted-lo);
   --color-fg-selected: var(--ds-selected-fg);
   --color-on-brand: var(--ds-text-on-brand);
+  --color-mark: var(--ds-mark);
   --color-on-state: var(--ds-on-state);
+  --color-inverse: var(--ds-text-inverse);
+  --color-over-photo: var(--ds-over-photo);
+  --color-scrim-chip: var(--ds-scrim-chip);
   --color-google-bg: var(--ds-google-bg);
   --color-google-fg: var(--ds-google-fg);
 

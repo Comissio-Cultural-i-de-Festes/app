@@ -12,6 +12,7 @@ import { captureFrame } from '@/lib/frame'
 import { DOOR_PHOTOS } from '@/lib/storage'
 import { useSignedUrls } from '@/lib/useSignedUrls'
 import { useBack } from '@/lib/useBack'
+import { useNit } from '@/ui/nit'
 
 import { fetchNights, photoKeys, saveEntryPhoto, saveExitPhoto } from './api'
 import { useSelfie } from './useSelfie'
@@ -35,6 +36,7 @@ import { useSelfie } from './useSelfie'
 const NO_FRAME = 'no_frame'
 
 export function DoorPhotoScreen() {
+  useNit()
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.language)
   const { eventId } = useParams()

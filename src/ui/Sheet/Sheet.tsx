@@ -23,7 +23,7 @@ import { exitSheet } from '@/ui/motion'
  *
  * EL MOVIMENT. Puja des de sota la pantalla i el vel s'enfosqueix (CSS, en
  * néixer), i en tancar-se torna a baixar abans de desaparèixer. La sortida és
- * l'única animació de l'app que fa esperar res, 180 ms, i només el tancament
+ * l'única animació de l'app que fa esperar res, un cinquè de segon, i només el tancament
  * d'una capa que ja no mires: el que el full confirma (una denúncia enviada, un
  * codi bescanviat) ja ha passat quan comença. Per això el tancament passa per
  * aquí i no directament pel pare: Escape, el vel i la creu de `SheetClose`
@@ -78,7 +78,7 @@ export function Sheet({
         type="button"
         onClick={close}
         aria-label={t('actions.close')}
-        className="motion-scrim absolute inset-0 bg-[var(--ds-scrim-bar)]"
+        className="motion-scrim absolute inset-0 bg-[var(--ds-veil)]"
       />
       <div
         ref={panel}

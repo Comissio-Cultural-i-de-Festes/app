@@ -162,6 +162,61 @@ describe('obrir la base', () => {
   })
 })
 
+describe('un mòbil que passa de mà en mà', () => {
+  const ids = async () => (await queue.pending()).map((row) => row.clientRequestId)
+
+  it('cada compte llegeix i compta només el que ha fet ell', async () => {
+    queue.setQueueOwner('alfa')
+    await queue.enqueue(scan('a'))
+    await queue.put(queue.HERE, { id: 'h', at: 0, tries: 0 })
+
+    queue.setQueueOwner('bravo')
+    await queue.enqueue(scan('b'))
+    expect(await ids()).toEqual(['b'])
+    expect(await queue.count(queue.HERE)).toBe(0)
+
+    queue.setQueueOwner('alfa')
+    expect(await ids()).toEqual(['a'])
+    expect(await queue.count(queue.HERE)).toBe(1)
+  })
+
+  it('un intent fallit no canvia de qui és la fila', async () => {
+    queue.setQueueOwner('alfa')
+    await queue.put(queue.HERE, { id: 'h', at: 0, tries: 0 })
+    queue.setQueueOwner('bravo')
+    await queue.retryLater(queue.HERE, 'h')
+    expect(await queue.waiting(queue.HERE)).toEqual([])
+    queue.setQueueOwner('alfa')
+    expect(await queue.waiting(queue.HERE)).toMatchObject([{ id: 'h', tries: 1 }])
+  })
+
+  it('tancar la sessió treu el que és teu i deixa el dels altres', async () => {
+    queue.setQueueOwner('alfa')
+    await queue.enqueue(scan('a'))
+    queue.setQueueOwner('bravo')
+    await queue.enqueue(scan('b'))
+    await queue.clearAllQueues()
+    expect(await ids()).toEqual([])
+    queue.setQueueOwner('alfa')
+    expect(await ids()).toEqual(['a'])
+  })
+
+  it('el que ja esperava d’abans, sense amo, surt com sempre', async () => {
+    await queue.enqueue(scan('vell'))
+    queue.setQueueOwner('alfa')
+    expect(await ids()).toEqual(['vell'])
+  })
+})
+
+describe('apuntar un intent fallit', () => {
+  it('no reviu una fila que ja s’ha tret, sigui de la cua que sigui', async () => {
+    await queue.put(queue.IDEAS, { id: 'i', at: 0, tries: 0 })
+    await queue.drop(queue.IDEAS, 'i')
+    await queue.retryLater(queue.IDEAS, 'i')
+    expect(await queue.waiting(queue.IDEAS)).toEqual([])
+  })
+})
+
 describe('apartar una entrada que ja no s’ha d’enviar', () => {
   const refused = { kind: 'refused', code: '22P02' } as const
 

@@ -32,7 +32,7 @@ vi.mock('@/lib/supabase', () => ({
   },
 }))
 
-const { bumpTries, clearAllQueues, enqueue, pending } = await import('@/lib/queue')
+const { bumpTries, clearAllQueues, enqueue, pending, setQueueOwner } = await import('@/lib/queue')
 const { DOOR_TIMEOUT_MS, flushQueue, undo } = await import('./api')
 
 const EVENT = '00000000-0000-4000-8000-0000000000e1'
@@ -75,6 +75,26 @@ describe('un intent més apuntat a la cua', () => {
     await bumpTries(seenBySender)
 
     expect(await pending()).toEqual([])
+  })
+})
+
+describe('la sessió canvia de persona a mig buidatge', () => {
+  it('el que quedava no surt a nom de qui acaba d’entrar', async () => {
+    setQueueOwner('alfa')
+    await enqueue({ ...entry('primer'), at: 1 })
+    await enqueue({ ...entry('segon'), at: 2 })
+    rpc.mockImplementation(() => {
+      setQueueOwner('bravo')
+      return Promise.resolve({ data: { status: 'ok' }, error: null })
+    })
+
+    await flushQueue()
+    expect(rpc).toHaveBeenCalledTimes(1)
+    expect(await pending()).toEqual([])
+    setQueueOwner('alfa')
+    expect((await pending()).map((row) => row.clientRequestId)).toEqual(['segon'])
+    await clearAllQueues()
+    setQueueOwner(null)
   })
 })
 

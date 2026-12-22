@@ -1,5 +1,5 @@
 import { DbError, isPermanent } from '@/lib/db'
-import { HERE, NotSaved, type Queued, drop, put, waiting } from '@/lib/queue'
+import { HERE, NotSaved, type Queued, drop, isMine, put, retryLater, waiting } from '@/lib/queue'
 import { supabase } from '@/lib/supabase'
 
 import { rememberFailed } from './failed'
@@ -154,7 +154,7 @@ export async function checkInHere(eventId: string, fix: Fix): Promise<Verdict> {
     if (!saved) throw new NotSaved(cause)
     // Es queda a la cua a posta. Si el veredicte hagués estat «lluny» el
     // servidor ja hauria contestat: arribar aquí vol dir que no hi ha arribat.
-    await put(HERE, { ...item, tries: item.tries + 1 })
+    await retryLater(HERE, item.id)
     throw cause
   }
 }
@@ -163,10 +163,18 @@ export async function queuedCheckins(): Promise<QueuedCheckin[]> {
   return waiting<QueuedCheckin>(HERE)
 }
 
-/** Envia el que hi ha esperant. S'atura a la primera que falla. */
+/**
+ * Envia el que hi ha esperant. S'atura a la primera que no hi arriba.
+ *
+ * Una que el servidor refusa per com és —classes 22 i 23— no atura les altres:
+ * tornarà a dir el mateix cada vegada, i al davant de la fila deixava sense
+ * enviar tot el que hi havia al darrere. El 42501 no, que és de qui crida i no
+ * del fitxatge: una sessió perduda que tornarà.
+ */
 export async function flushCheckins(): Promise<number> {
   let sent = 0
   for (const item of await queuedCheckins()) {
+    if (!isMine(item)) break
     try {
       const verdict = await send(item)
       // Enviat no vol dir fitxat. El servidor pot contestar «lluny», «tancat»,
@@ -185,8 +193,9 @@ export async function flushCheckins(): Promise<number> {
       }
       await drop(HERE, item.id)
       sent += 1
-    } catch {
-      await put(HERE, { ...item, tries: item.tries + 1 })
+    } catch (cause) {
+      await retryLater(HERE, item.id)
+      if (cause instanceof DbError && /^2[23]/.test(cause.code)) continue
       break
     }
   }

@@ -31,6 +31,7 @@ import {
   snoozeInstall,
 } from '@/features/install/installGate'
 import { forgetOnUserChange } from '@/lib/forgetSession'
+import { setQueueOwner } from '@/lib/queue'
 import { useStalled } from '@/lib/useAvailability'
 import { useOnline } from '@/lib/useOnline'
 import { useStorageSweep } from '@/lib/useStorageSweep'
@@ -350,6 +351,7 @@ function Gates() {
     onRead: (read) => {
       lastUser.current = read?.user.id ?? null
       signedIn.current = read !== null
+      setQueueOwner(lastUser.current)
     },
     onChange: (event, next) => {
       // Aquí i no al botó del perfil: també es tanca sessió quan el token ja
@@ -372,6 +374,7 @@ function Gates() {
       // sessió quan el servidor la refusa, no quan no contesta.
       if (event === 'SIGNED_OUT') oblidaLesPortes()
       signedIn.current = next !== null
+      setQueueOwner(next?.user.id ?? null)
       // Abans de pintar res amb la sessió nova: qui entra no ha de veure ni un
       // instant el que tenia a la cau qui marxa.
       lastUser.current = forgetOnUserChange(client, lastUser.current, next?.user.id ?? null)

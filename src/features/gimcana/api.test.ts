@@ -51,6 +51,11 @@ vi.mock('@/lib/queue', async (importOriginal) => ({
     store.delete(id)
     return Promise.resolve(true)
   },
+  retryLater: (_s: string, id: string) => {
+    const row = store.get(id)
+    if (row !== undefined) store.set(id, { ...row, tries: row.tries + 1 })
+    return Promise.resolve()
+  },
   waiting: () => Promise.resolve([...store.values()]),
 }))
 

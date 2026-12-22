@@ -33,7 +33,48 @@ export const IDEAS = 'idea-queue'
 export const HERE = 'here-queue'
 export const PROVES = 'gimcana-queue'
 
-export interface QueuedScan {
+/**
+ * De qui és la feina que espera.
+ *
+ * UN MÒBIL DE L'ASSOCIACIÓ PASSA DE MÀ EN MÀ, i el que hi ha a les cues
+ * s'atribueix a `auth.uid()` quan arriba al servidor: un fitxatge per ubicació
+ * que surt amb la sessió d'algú altre fitxa algú altre. «Tanca la sessió» les
+ * buidava per això, però una sessió també s'acaba sola —el refresc que caduca,
+ * una altra pestanya—, i per aquell camí la cua es quedava i sortia a nom de
+ * qui entrés després.
+ *
+ * Ara cada fila porta qui l'ha feta, i es llegeixen i s'envien només les de la
+ * sessió d'ara. Les altres no s'esborren: esperen que torni el seu amo, que és
+ * millor que perdre-li la nit. Les que no en porten són d'abans d'això i surten
+ * com sempre.
+ */
+interface Owned {
+  readonly owner?: string | undefined
+}
+
+let owner: string | null = null
+
+/** Ho diu `App` cada vegada que sap de qui és la sessió, abans de pintar-la. */
+export function setQueueOwner(userId: string | null): void {
+  owner = userId
+}
+
+/**
+ * Si aquesta fila és de la sessió que hi ha ara.
+ *
+ * Els buidatges ho tornen a mirar abans de cada enviament i no només en llegir:
+ * entre la primera fila i la segona hi pot haver vuit segons, i en vuit segons
+ * la sessió pot haver canviat de persona.
+ */
+export function isMine(row: Owned): boolean {
+  return row.owner === undefined || row.owner === owner
+}
+
+function signed<T extends Owned>(row: T): T {
+  return owner === null || row.owner !== undefined ? row : { ...row, owner }
+}
+
+export interface QueuedScan extends Owned {
   /** Generated at the moment of the scan. The idempotency key. */
   readonly clientRequestId: string
   readonly eventId: string
@@ -322,7 +363,7 @@ export class NotSaved extends Error {
 }
 
 /** Anything the queues hold: a key, when it happened, and how often it failed. */
-export interface Queued {
+export interface Queued extends Owned {
   readonly at: number
   readonly tries: number
 }
@@ -346,7 +387,7 @@ export async function usable(): Promise<boolean> {
  * saying "queued" about something no flush is ever going to find.
  */
 export async function enqueue(scan: QueuedScan): Promise<boolean> {
-  return (await run(SCANS, 'readwrite', (store) => store.put(scan))).ok
+  return (await run(SCANS, 'readwrite', (store) => store.put(signed(scan)))).ok
 }
 
 export async function dequeue(clientRequestId: string): Promise<boolean> {
@@ -360,21 +401,18 @@ export async function pending(): Promise<QueuedScan[]> {
     'readonly',
     (store) => store.getAll() as IDBRequest<QueuedScan[]>,
   )
-  return (rows.ok ? rows.value : []).sort((a, b) => a.at - b.at)
+  return (rows.ok ? rows.value : []).filter(isMine).sort((a, b) => a.at - b.at)
 }
 
 /**
- * Quantes files esperen en una cua.
+ * Quantes files de la sessió d'ara esperen en una cua.
  *
- * Per defecte la de l'escàner, que és qui la va demanar primer. El paràmetre hi
- * és perquè la de fitxatges també s'ha de poder comptar sense llegir-ne les
- * files senceres, i comptar és l'única cosa que en volem: `waiting()` porta la
- * posició i l'hora de cadascuna, que per a un rètol de «n pendents» és pes que
- * no fa cap feina.
+ * Per defecte la de l'escàner, que és qui la va demanar primer. Es llegeixen
+ * les files i no el recompte del magatzem, perquè n'hi pot haver d'un altre
+ * compte i «2 pendents» que no són teus no els pots arreglar.
  */
 export async function count(storeName: string = SCANS): Promise<number> {
-  const rows = await run<number>(storeName, 'readonly', (store) => store.count())
-  return rows.ok ? rows.value : 0
+  return (await waiting(storeName)).length
 }
 
 /**
@@ -391,7 +429,12 @@ export async function count(storeName: string = SCANS): Promise<number> {
  * que entre el `get` i el `put` no hi cap cap `delete`.
  */
 export async function bumpTries(scan: QueuedScan): Promise<void> {
-  await change(scan.clientRequestId, (row) => ({ ...row, tries: row.tries + 1 }))
+  await retryLater(SCANS, scan.clientRequestId)
+}
+
+/** El mateix per a qualsevol cua: un intent més, i mai una fila que ja no hi és. */
+export async function retryLater(storeName: string, key: string): Promise<void> {
+  await change<Queued>(storeName, key, (row) => ({ ...row, tries: row.tries + 1 }))
 }
 
 /**
@@ -402,16 +445,13 @@ export async function bumpTries(scan: QueuedScan): Promise<void> {
  * buidatge següent.
  */
 export async function setHeld(clientRequestId: string, held: Held | null): Promise<void> {
-  await change(clientRequestId, (row) => ({ ...row, held: held ?? undefined }))
+  await change<QueuedScan>(SCANS, clientRequestId, (row) => ({ ...row, held: held ?? undefined }))
 }
 
-/** Llegeix i reescriu una entrada de l'escàner dins d'una sola transacció, si hi és. */
-async function change(
-  clientRequestId: string,
-  edit: (row: QueuedScan) => QueuedScan,
-): Promise<void> {
-  await run(SCANS, 'readwrite', (store) => {
-    const current = store.get(clientRequestId) as IDBRequest<QueuedScan | undefined>
+/** Llegeix i reescriu una entrada dins d'una sola transacció, si hi és. */
+async function change<T>(storeName: string, key: string, edit: (row: T) => T): Promise<void> {
+  await run(storeName, 'readwrite', (store) => {
+    const current = store.get(key) as IDBRequest<T | undefined>
     // `addEventListener` i no `onsuccess`: `run` es queda aquell per resoldre.
     current.addEventListener('success', () => {
       const row = current.result
@@ -422,24 +462,28 @@ async function change(
 }
 
 /**
- * Buida les quatre cues. Es crida en tancar la sessió, i no és neteja.
+ * Treu de les quatre cues el que hi ha de la sessió que es tanca.
  *
- * TRES DE LES QUATRE NO PORTEN A DINS DE QUI SÓN. Un fitxatge per ubicació, una
- * idea i una prova de gimcana s'atribueixen amb `auth.uid()` en arribar al
- * servidor, no amb res que hi hagi a la fila. O sigui que en un telèfon
- * compartit —el de la porta, el d'algú que el deixa— una fila que sobreviu a un
- * canvi de sessió s'envia a nom de qui hi hagi ara: un fitxatge d'algú altre
- * atribuït a tu, en una activitat on potser no eres. És exactament el frau que
- * tot el disseny de la porta intenta evitar.
+ * Qui tanca la sessió ho fa sabent-ho: el perfil li compta el que hi té pendent
+ * i li ho pregunta abans. El que hi hagi d'un altre compte no es toca, perquè
+ * aquí no se li ha preguntat a ningú (`Owned`).
  *
- * La del l'escàner sí que porta a qui es fitxa, però es buida igualment: una
- * sola regla —una cua és de la sessió que la va fer— s'entén i es pot
- * comprovar, i quatre excepcions no. El preu és perdre escanejos si algú tanca
- * la sessió sense cobertura enmig d'una porta, que és una cosa que no fa ningú.
+ * La de l'escàner també, encara que porti a qui es fitxa: una sola regla —una
+ * cua és de la sessió que la va fer— s'entén i es pot comprovar, i quatre
+ * excepcions no.
  */
 export async function clearAllQueues(): Promise<void> {
   await Promise.all(
-    [SCANS, IDEAS, HERE, PROVES].map((name) => run(name, 'readwrite', (store) => store.clear())),
+    [SCANS, IDEAS, HERE, PROVES].map((name) =>
+      run(name, 'readwrite', (store) => {
+        const all = store.getAll() as IDBRequest<(Owned & Record<string, unknown>)[]>
+        all.addEventListener('success', () => {
+          const key = name === SCANS ? 'clientRequestId' : 'id'
+          for (const row of all.result) if (isMine(row)) store.delete(String(row[key]))
+        })
+        return all
+      }),
+    ),
   )
 }
 
@@ -447,7 +491,7 @@ export async function clearAllQueues(): Promise<void> {
 
 /** True only once it is on the disk. See `enqueue`. */
 export async function put<T extends Queued>(storeName: string, item: T): Promise<boolean> {
-  return (await run(storeName, 'readwrite', (store) => store.put(item))).ok
+  return (await run(storeName, 'readwrite', (store) => store.put(signed(item)))).ok
 }
 
 export async function drop(storeName: string, key: string): Promise<boolean> {
@@ -456,5 +500,5 @@ export async function drop(storeName: string, key: string): Promise<boolean> {
 
 export async function waiting<T extends Queued>(storeName: string): Promise<T[]> {
   const rows = await run<T[]>(storeName, 'readonly', (store) => store.getAll() as IDBRequest<T[]>)
-  return (rows.ok ? rows.value : []).sort((a, b) => a.at - b.at)
+  return (rows.ok ? rows.value : []).filter(isMine).sort((a, b) => a.at - b.at)
 }

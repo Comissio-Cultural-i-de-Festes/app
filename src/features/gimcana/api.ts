@@ -1,5 +1,5 @@
 import { DbError, isPermanent } from '@/lib/db'
-import { drop, NotSaved, PROVES, put, waiting } from '@/lib/queue'
+import { drop, isMine, NotSaved, PROVES, put, type Queued, retryLater, waiting } from '@/lib/queue'
 import { galleryImage, GIMCANA_PHOTOS, UnreadableImage } from '@/lib/storage'
 import { supabase } from '@/lib/supabase'
 
@@ -217,13 +217,11 @@ export async function pickTeam(equipId: string): Promise<string> {
 
 // ── la cua ──────────────────────────────────────────────────────────────────
 
-interface QueuedProva {
+interface QueuedProva extends Queued {
   /** L'identificador de petició, i també la clau de la cua. */
   readonly id: string
   readonly provaId: string
   readonly photo: Blob
-  readonly at: number
-  readonly tries: number
 }
 
 /**
@@ -392,6 +390,7 @@ async function drainOnce(): Promise<number> {
 
   for (const row of rows) {
     if (inFlight.has(row.id)) continue
+    if (!isMine(row)) break
     try {
       await send(row)
       sent += 1
@@ -405,7 +404,7 @@ async function drainOnce(): Promise<number> {
       if (code.startsWith('22') || code.startsWith('23')) {
         await drop(PROVES, row.id)
       } else {
-        await put(PROVES, { ...row, tries: row.tries + 1 })
+        await retryLater(PROVES, row.id)
       }
     }
   }

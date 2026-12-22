@@ -1,5 +1,5 @@
 import { DbError, isPermanent, unwrapAs } from '@/lib/db'
-import { IDEAS, NotSaved, type Queued, drop, put, waiting } from '@/lib/queue'
+import { IDEAS, NotSaved, type Queued, drop, isMine, put, retryLater, waiting } from '@/lib/queue'
 import { supabase } from '@/lib/supabase'
 
 /**
@@ -134,7 +134,7 @@ export async function propose(titol: string, descripcio: string, userId: string)
     // so, rather than send the member off to a list it will never reach.
     if (!saved) throw new NotSaved(cause)
     // Left in the queue on purpose: the idea is written down either way.
-    await put(IDEAS, { ...idea, tries: idea.tries + 1 })
+    await retryLater(IDEAS, idea.id)
     throw cause
   }
 }
@@ -144,16 +144,23 @@ export async function queuedIdeas(): Promise<number> {
   return (await waiting<QueuedIdea>(IDEAS)).length
 }
 
-/** Sends whatever is waiting. Stops at the first failure rather than hammering. */
+/**
+ * Sends whatever is waiting. Stops at the first failure rather than hammering.
+ *
+ * Except one the server refuses for what it says (class 22 or 23): it will be
+ * refused again every time, and first in line it held up every idea behind it.
+ */
 export async function flushIdeas(): Promise<number> {
   let sent = 0
   for (const idea of await waiting<QueuedIdea>(IDEAS)) {
+    if (!isMine(idea)) break
     try {
       await send(idea)
       await drop(IDEAS, idea.id)
       sent += 1
-    } catch {
-      await put(IDEAS, { ...idea, tries: idea.tries + 1 })
+    } catch (cause) {
+      await retryLater(IDEAS, idea.id)
+      if (cause instanceof DbError && /^2[23]/.test(cause.code)) continue
       break
     }
   }

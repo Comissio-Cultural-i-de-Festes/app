@@ -115,6 +115,20 @@ describe('veredictes de l’escàner', () => {
     now.mockRestore()
   })
 
+  it('amb el mòbil aguantat al davant, el «fitxat» no es torna «ja fet servir»', async () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(5_000)
+    scan.mockResolvedValue({ status: 'ok' })
+    await openScanner()
+
+    for (let at = 5_000; at < 15_000; at += 200) {
+      now.mockReturnValue(at)
+      act(() => capture?.(TOKEN))
+    }
+    await screen.findByText('scanner.ok')
+    expect(scan).toHaveBeenCalledTimes(1)
+    now.mockRestore()
+  })
+
   it('ofereix reintent i alta manual quan el permís de càmera està denegat', async () => {
     cameraError = 'denied'
     await openScanner()

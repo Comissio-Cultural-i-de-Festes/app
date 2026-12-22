@@ -65,7 +65,7 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
   const videoRef = useRef<HTMLVideoElement>(null)
   const [outcome, setOutcome] = useState<DoorOutcome | null>(null)
   const [displaced, setDisplaced] = useState<DoorOutcome | null>(null)
-  const lastToken = useRef<{ value: string; at: number } | null>(null)
+  const lastToken = useRef<{ value: string; at: number; lost: boolean } | null>(null)
   const latestRequest = useRef<string | null>(null)
   const queue = useQueue()
   const { refresh: refreshQueue } = queue
@@ -77,8 +77,14 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
     (value: string) => {
       const now = Date.now()
       const previous = lastToken.current
-      if (previous !== null && previous.value === value && now - previous.at < COOLDOWN_MS) return
-      lastToken.current = { value, at: now }
+      if (previous !== null && previous.value === value && now - previous.at < COOLDOWN_MS) {
+        // Seen again, so it has not gone away: the wait starts over. Counting from
+        // the first read meant that somebody holding their phone up for two seconds
+        // watched their own green turn into "already used".
+        if (!previous.lost) previous.at = now
+        return
+      }
+      lastToken.current = { value, at: now, lost: false }
 
       const request = {
         clientRequestId: crypto.randomUUID(),
@@ -116,6 +122,9 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
           // Unless it is not queued at all, which is the one a later scan must
           // not bury: it is in no count and nothing will send it.
           const failed = outcomeFromFailure(request, cause)
+          // Nothing kept it, so holding the same QR there has to try again.
+          if (failed.kind === 'unsaved' && lastToken.current?.value === value)
+            lastToken.current.lost = true
           if (!isLatest()) {
             if (displacedWorthSaying(failed)) setDisplaced(failed)
             return

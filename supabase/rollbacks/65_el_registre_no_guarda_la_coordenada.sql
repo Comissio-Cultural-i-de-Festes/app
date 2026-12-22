@@ -13,6 +13,10 @@
 -- deixa de poder fitxar a la seva reunió des del lloc, sense que res ho digui.
 -- Desfés abans la 83 —el seu rollback torna exactament el cos de la 65— i
 -- després aquest.
+--
+-- Des d'aleshores hi ha una altra migració que reescriu part del que hi ha aquí:
+--   · la 99: `check_in_here`
+-- Cal desfer-la abans amb el seu rollback, o aquest fitxer la tornarà enrere a mitges.
 
 create or replace function public.check_in_here(
   p_event_id uuid,

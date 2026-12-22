@@ -8,6 +8,10 @@
 -- «Sóc aquí» i a llegir que l'esdeveniment no existeix. Les assercions noves de
 -- `supabase/tests/340_reunions.test.sql` es posaran vermelles, que és el que han
 -- de fer. Les files d'`attendances` fitxades mentrestant es queden.
+--
+-- Des d'aleshores hi ha una altra migració que reescriu part del que hi ha aquí:
+--   · la 99: `check_in_here`
+-- Cal desfer-la abans amb el seu rollback, o aquest fitxer la tornarà enrere a mitges.
 
 create or replace function public.check_in_here(
   p_event_id uuid,

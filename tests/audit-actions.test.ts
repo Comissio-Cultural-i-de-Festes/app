@@ -42,7 +42,7 @@ describe('the audit log says who did what', () => {
   // test d'ús protegeix just al costat.
   it('finds the action list at all, so an empty pass means nothing', () => {
     // El número es toca a mà perquè afegir una acció sigui una decisió.
-    expect(actions.length).toBe(35)
+    expect(actions.length).toBe(38)
     expect(actions).toContain('transfer_owner')
     expect(new Set(actions).size).toBe(actions.length)
   })

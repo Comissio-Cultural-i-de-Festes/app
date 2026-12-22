@@ -1238,7 +1238,10 @@
         "retira_avis_pendent": "{{actor}} ha retirat un avís pendent",
         "set_avis_tipus": "{{actor}} ha canviat el catàleg d'avisos",
         "consulta_viatgers": "{{actor}} ha obert les dades de viatger d'un esdeveniment",
-        "set_demana_viatger": "{{actor}} ha canviat si un esdeveniment demana dades de viatger"
+        "set_demana_viatger": "{{actor}} ha canviat si un esdeveniment demana dades de viatger",
+        "assistencia_directa": "{{actor}} ha canviat l'assistència de {{target}}",
+        "esdeveniment_directe": "{{actor}} ha canviat un esdeveniment sense el formulari",
+        "nom_directe": "{{actor}} ha canviat el nom de {{target}}"
       },
       "rowSub": "Qui ha fet què"
     },

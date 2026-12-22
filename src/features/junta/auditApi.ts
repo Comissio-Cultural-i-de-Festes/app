@@ -8,8 +8,10 @@ import { supabase } from '@/lib/supabase'
  * posar `{{target}}` a la frase dels tres idiomes.
  */
 export const ACCIONS_AMB_PERSONA: ReadonlySet<string> = new Set([
+  'assistencia_directa',
   'award_points',
   'avis',
+  'nom_directe',
   'retira_avis',
 ])
 

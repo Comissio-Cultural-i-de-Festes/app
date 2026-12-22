@@ -1238,7 +1238,10 @@
         "retira_avis_pendent": "{{actor}} withdrew a pending warning",
         "set_avis_tipus": "{{actor}} changed the warning catalogue",
         "consulta_viatgers": "{{actor}} opened the traveller details for an event",
-        "set_demana_viatger": "{{actor}} changed whether an event asks for traveller details"
+        "set_demana_viatger": "{{actor}} changed whether an event asks for traveller details",
+        "assistencia_directa": "{{actor}} changed the attendance of {{target}}",
+        "esdeveniment_directe": "{{actor}} changed an event without the form",
+        "nom_directe": "{{actor}} changed the name of {{target}}"
       },
       "rowSub": "Who did what"
     },

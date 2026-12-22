@@ -104,6 +104,8 @@ files as (
     from public.attendances a
     left join public.profiles p on p.id = a.user_id
    where a.event_id in (select event_id from ids)
+     -- Un cop acabada, un sí no compta (migració 102): l'E3 ja ha passat.
+     and not (a.estado = 'si' and a.event_id = '00000000-0000-4000-8000-000000f5e003')
 )
 select i.event_id,
        (select count(*)::int from files f
@@ -169,7 +171,7 @@ select set_eq(
 
 select results_eq(
   $$ select going, attended, mine from el_resum order by event_id $$,
-  $$ values (5, 0, 'potser'::text), (7, 0, 'si'), (4, 3, 'asistio'), (0, 0, null), (0, 0, null) $$,
+  $$ values (5, 0, 'potser'::text), (7, 0, 'si'), (3, 3, 'asistio'), (0, 0, null), (0, 0, null) $$,
   'soci actiu: sí de tothom, el meu potser, cap reunió de junta ni esborrany'
 );
 
@@ -305,7 +307,7 @@ select set_eq(
 
 select results_eq(
   $$ select going, attended, mine from el_resum order by event_id $$,
-  $$ values (5, 0, null::text), (7, 0, null), (4, 3, null), (1, 0, 'si'), (1, 0, null) $$,
+  $$ values (5, 0, null::text), (7, 0, null), (3, 3, null), (1, 0, 'si'), (1, 0, null) $$,
   'junta: també la reunió de junta i l''esborrany'
 );
 

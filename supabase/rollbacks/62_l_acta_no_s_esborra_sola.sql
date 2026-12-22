@@ -6,6 +6,10 @@
 -- Només val la pena si la 62 trenca una altra cosa.
 --
 -- Cos idèntic al de la 62 tret del `on conflict` i del `amb_acta`.
+--
+-- Des d'aleshores hi ha una altra migració que reescriu part del que hi ha aquí:
+--   · la 99: `admin_close_meeting`
+-- Cal desfer-la abans amb el seu rollback, o aquest fitxer la tornarà enrere a mitges.
 
 create or replace function public.admin_close_meeting(
   p_event_id uuid,

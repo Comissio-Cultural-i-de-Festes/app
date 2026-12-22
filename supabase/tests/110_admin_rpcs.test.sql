@@ -92,7 +92,7 @@ select tests.authenticate_as('junta_alfa');
 
 select matches(
   (select (public.admin_create_invite()).codi),
-  '^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{3}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{3}$',
+  '^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$',
   'the code is generated in the shape that survives being read aloud'
 );
 

@@ -175,9 +175,9 @@ function Fitxa({ id }: { readonly id: string }) {
   const cover = covers.data?.get(coverPath ?? '') ?? null
 
   // Mentre la festa passa, la pregunta deixa de ser «hi vens?». I un cop fitxat
-  // tampoc es torna a fer. Una reunió es pot contestar fins que la junta la tanca.
+  // tampoc es torna a fer. Una reunió es pot contestar fins que s'acaba o la junta la tanca.
   const asks = isMeeting
-    ? e.tancada_at === null
+    ? e.tancada_at === null && !ended
     : e.published && !hidden && !started && mine !== 'asistio' && !justCheckedIn
   const strips = asks && !closed
   const canCheckIn =

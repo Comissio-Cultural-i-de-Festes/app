@@ -218,6 +218,19 @@ describe('la resposta a la fitxa', () => {
   })
 })
 
+it('una reunió acabada i encara oberta ja no es pot contestar', async () => {
+  vi.mocked(fetchEvent).mockResolvedValue({
+    ...EVENT,
+    tipo: 'reunio',
+    starts_at: '2020-01-01T18:00:00Z',
+    ends_at: '2020-01-01T20:00:00Z',
+    acta: 'Acta de prova',
+  })
+  renderScreen()
+  expect(await screen.findByText('Acta de prova')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /meeting\.(yes|no)/ })).not.toBeInTheDocument()
+})
+
 describe('una resposta pendent del servidor', () => {
   it.each([{ home: true }, { home: false }])(
     'la tira penja i no diu res fins que contesta (paret: $home)',

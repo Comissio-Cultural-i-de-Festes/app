@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { type Proposal, decide, fetchProposals, proposalKeys } from '@/features/proposals/api'
 import { eventTitle } from '@/features/event/title'
+import { useUserId } from '@/features/session/useUserId'
 import { errorKey } from '@/lib/errors'
 import { Avatar } from '@/ui/Avatar/Avatar'
 
@@ -23,6 +24,7 @@ const GUTTER = 'px-[var(--ds-gutter)]'
 export function IdeasReviewScreen() {
   const { t } = useTranslation()
   const client = useQueryClient()
+  const jo = useUserId()
   const [open, setOpen] = useState<{ id: string; accepta: boolean } | null>(null)
   const [nota, setNota] = useState('')
   const [event, setEvent] = useState('')
@@ -109,17 +111,23 @@ export function IdeasReviewScreen() {
                 />
               ) : (
                 <div className={`flex flex-wrap gap-4 pb-7 ${GUTTER}`}>
-                  <Button
-                    size="sm"
-                    className="flex-1"
-                    onClick={() => {
-                      setNote(null)
-                      setNota('')
-                      setOpen({ id: p.id, accepta: true })
-                    }}
-                  >
-                    {t('ideas.accept')}
-                  </Button>
+                  {p.user_id === jo ? (
+                    <p className="min-w-0 flex-1 self-center text-sm text-fg-secondary [text-wrap:pretty]">
+                      {t('errors.ideaPropia')}
+                    </p>
+                  ) : (
+                    <Button
+                      size="sm"
+                      className="flex-1"
+                      onClick={() => {
+                        setNote(null)
+                        setNota('')
+                        setOpen({ id: p.id, accepta: true })
+                      }}
+                    >
+                      {t('ideas.accept')}
+                    </Button>
+                  )}
                   <Button
                     variant="secondary"
                     size="sm"

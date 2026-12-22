@@ -18,6 +18,7 @@ export interface MemberRow {
 
 export const memberKeys = {
   list: () => ['junta', 'socis'] as const,
+  telefons: () => ['junta', 'socis', 'telefons'] as const,
 }
 
 export async function fetchAllMembers(): Promise<MemberRow[]> {
@@ -28,6 +29,28 @@ export async function fetchAllMembers(): Promise<MemberRow[]> {
       .in('estat', ['actiu', 'baixa'])
       .order('nombre'),
   )
+}
+
+export interface TelefonRepetit {
+  /** Els nou últims dígits, que és el que comparen els avisos pendents. */
+  readonly telefon_9: string
+  readonly user_id: string
+  readonly nombre: string
+  readonly avatar_url: string | null
+  readonly estat: string
+}
+
+/** Els socis que comparteixen telèfon, un grup per número. */
+export async function fetchSharedPhones(): Promise<
+  { readonly telefon: string; readonly socis: readonly TelefonRepetit[] }[]
+> {
+  const { data, error } = await supabase.rpc('admin_shared_phones')
+  if (error) throw new DbError(error)
+  const grups = new Map<string, TelefonRepetit[]>()
+  for (const fila of data) {
+    grups.set(fila.telefon_9, [...(grups.get(fila.telefon_9) ?? []), fila])
+  }
+  return [...grups].map(([telefon, socis]) => ({ telefon, socis }))
 }
 
 /**

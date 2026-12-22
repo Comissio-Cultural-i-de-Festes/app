@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 
 import { escolaLabel } from '@/features/member/escolaLabel'
 import { memberSubtitle } from '@/features/member/subtitle'
+import { MemberLink } from '@/features/member/MemberLink'
 import { matchesName } from '@/lib/nom'
 import { errorKey } from '@/lib/errors'
 import { Avatar } from '@/ui/Avatar/Avatar'
@@ -15,7 +16,8 @@ import { compta } from './avisosCompte'
 import { estatDe } from './estatAvisos'
 import { EstatXip } from './EstatXip'
 import { JuntaHeader } from './JuntaHeader'
-import { fetchAllMembers, memberKeys } from './membersApi'
+import { LecturaFallida } from './LecturaFallida'
+import { fetchAllMembers, fetchSharedPhones, memberKeys } from './membersApi'
 import { useNormativa } from './useNormativa'
 
 /**
@@ -167,7 +169,58 @@ export function MembersScreen() {
           ))}
         </ul>
       )}
+      <TelefonsRepetits />
     </main>
+  )
+}
+
+/** Només surt si n'hi ha, o si no s'ha pogut saber. */
+function TelefonsRepetits() {
+  const { t } = useTranslation()
+  const repetits = useQuery({ queryKey: memberKeys.telefons(), queryFn: fetchSharedPhones })
+  if (repetits.data === undefined ? !repetits.isError : repetits.data.length === 0) return null
+
+  return (
+    <section className={`pt-12 ${GUTTER}`}>
+      <h2 className="display text-d-s">{t('junta.members.shared')}</h2>
+      {repetits.data === undefined ? (
+        <LecturaFallida query={repetits} className="mt-4" />
+      ) : (
+        <>
+          <p className="mt-4 text-md text-fg-secondary [text-wrap:pretty]">
+            {t('junta.members.sharedSub')}
+          </p>
+          <ul>
+            {repetits.data.map(({ telefon, socis }) => (
+              <li key={telefon} className="mt-7 border-t border-surface-4 pt-5">
+                <p className="tabular text-lg font-bold">{telefon}</p>
+                <ul>
+                  {socis.map((soci) => (
+                    <li key={soci.user_id}>
+                      <MemberLink
+                        userId={soci.user_id}
+                        label={t('junta.members.title')}
+                        className="flex min-h-[48px] items-center gap-5 text-fg no-underline"
+                      >
+                        <Avatar src={soci.avatar_url} size={28} />
+                        <span className="min-w-0 text-md font-semibold [overflow-wrap:anywhere]">
+                          {soci.nombre}
+                        </span>
+                        {soci.estat === 'baixa' ? (
+                          <span className="flex-none text-sm text-fg-muted">
+                            {t('junta.members.gone')}
+                          </span>
+                        ) : null}
+                      </MemberLink>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
   )
 }
 

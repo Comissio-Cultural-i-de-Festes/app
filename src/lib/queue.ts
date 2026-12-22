@@ -544,8 +544,8 @@ export const STALE_MS = 14 * 24 * 60 * 60 * 1000
 /**
  * Treu el que un altre compte va deixar fa massa, que porta on era i què hi va fer.
  *
- * I els fitxatges per ubicació sense amo, que no sortiran mai. Els escanejos no:
- * surten amb qualsevol de la junta, i cada un és una persona que és dins.
+ * Els escanejos no: surten amb qualsevol de la junta, i cada un és una persona que
+ * és dins.
  */
 export async function dropStale(now = Date.now()): Promise<void> {
   if (owner === null) return
@@ -557,13 +557,31 @@ export async function dropStale(now = Date.now()): Promise<void> {
           for (const row of all.result) {
             const seu = ownerOf(name, row)
             const vell = seu !== undefined && seu !== owner && now - row.at > STALE_MS
-            if (vell || (seu === undefined && name === HERE)) store.delete(row.id)
+            if (vell) store.delete(row.id)
           }
         })
         return all
       }),
     ),
   )
+}
+
+/**
+ * Dona amo als fitxatges per ubicació que va desar una versió que no el deia, o els
+ * treu si no se sap de qui són: enviar-los podria fitxar algú que no hi era.
+ */
+export async function settleOrphans(de: string | null): Promise<void> {
+  await run(HERE, 'readwrite', (store) => {
+    const all = store.getAll() as IDBRequest<(Queued & { readonly id: string })[]>
+    all.addEventListener('success', () => {
+      for (const row of all.result) {
+        if (row.owner !== undefined) continue
+        if (de === null) store.delete(row.id)
+        else store.put({ ...row, owner: de })
+      }
+    })
+    return all
+  })
 }
 
 // ── els mateixos tres verbs, per a qualsevol altre magatzem ──────────────

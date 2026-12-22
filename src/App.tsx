@@ -5,6 +5,7 @@ import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 
 import { EntryScreen } from '@/features/entry/EntryScreen'
 import { HomeScreen } from '@/features/home/HomeScreen'
+import { adoptOrphans, dropOrphans } from '@/features/checkin/orphans'
 import { useCheckinQueue } from '@/features/checkin/useCheckinQueue'
 import { useScanDrain } from '@/features/door/useScanDrain'
 import { useKeepPushFresh } from '@/features/event/useKeepPushFresh'
@@ -279,7 +280,7 @@ function DrainCheckins() {
 function SweepStorage({ userId }: { readonly userId: string }) {
   useStorageSweep(userId)
   useEffect(() => {
-    void dropStale()
+    void adoptOrphans(userId).then(() => dropStale())
   }, [userId])
   return null
 }
@@ -395,6 +396,7 @@ function Gates() {
       // El QR desat i la pista d'arrencada, igual.
       if (event === 'SIGNED_OUT') {
         oblidaLesPortes()
+        void dropOrphans()
         forgetCachedTokens()
         clearStartHint()
       }

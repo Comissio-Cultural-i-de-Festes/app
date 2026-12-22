@@ -65,6 +65,17 @@ let generation = 0
  * Es crida en tancar sessió. Un mòbil compartit no ha de guardar el passi
  * d'una altra persona.
  */
+/** Si en aquest mòbil hi ha entrat algú més sense tancar la sessió. */
+export function hasTokenOfOther(userId: string): boolean {
+  try {
+    return Object.keys(localStorage).some(
+      (key) => key.startsWith(KEY_PREFIX) && key !== KEY_PREFIX + userId,
+    )
+  } catch {
+    return true
+  }
+}
+
 export function forgetCachedTokens(): void {
   generation += 1
   try {

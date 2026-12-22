@@ -22,7 +22,7 @@ const KEY = 'comi.checkin.failed'
 export type FailedState = 'lluny' | 'tancat' | 'sense_lloc' | 'no_hi_es'
 
 export interface FailedCheckin {
-  /** De qui era. Els d'abans no ho deien, i no s'ensenyen a ningú. */
+  /** De qui era. Els d'abans no ho deien: vegeu `adoptOrphans`. */
   readonly owner?: string | undefined
   /** El `client_request_id` del fitxatge, que ja era únic. */
   readonly id: string
@@ -58,6 +58,17 @@ export function failedCheckins(userId: string): FailedCheckin[] {
   return read()
     .filter((row) => row.owner === userId)
     .sort((a, b) => a.takenAt - b.takenAt)
+}
+
+/** El mateix que `settleOrphans`, per als refusos. */
+export function settleFailedOrphans(de: string | null): void {
+  const rows = read()
+  if (rows.every((row) => row.owner !== undefined)) return
+  write(
+    rows.flatMap((row) =>
+      row.owner !== undefined ? row : de === null ? [] : { ...row, owner: de },
+    ),
+  )
 }
 
 /** Idempotent per `id`: la cua pot reintentar el mateix fitxatge. */

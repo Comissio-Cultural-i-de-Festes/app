@@ -5,8 +5,8 @@
 
 const KEY = 'comi.checkin.failed'
 
-/** Els veredictes que no són «fitxat». `fet` i `ja_hi_ets` no arriben aquí. */
-export type FailedState = 'lluny' | 'tancat' | 'sense_lloc' | 'no_hi_es'
+/** Els veredictes que no són «fitxat», i `refusat` quan el compte no té permís. */
+export type FailedState = 'lluny' | 'tancat' | 'sense_lloc' | 'no_hi_es' | 'refusat'
 
 export interface FailedCheckin {
   /** De qui era. Els d'abans no ho deien: vegeu `adoptOrphans`. */

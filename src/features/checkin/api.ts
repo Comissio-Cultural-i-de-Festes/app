@@ -121,6 +121,9 @@ async function send(item: QueuedCheckin): Promise<Verdict> {
   return data as unknown as Verdict
 }
 
+/** El compte no pot fitxar, i reenviar-ho no ho canvia. */
+const isForbidden = (cause: unknown) => cause instanceof DbError && cause.code === '42501'
+
 /**
  * Els que envia el botó. El veredicte es llegeix a la pantalla: si la cua també els
  * enviés, un «lluny» que ja s'ha vist tornaria com a avís. Només en surten els que
@@ -154,6 +157,10 @@ export async function checkInHere(eventId: string, fix: Fix): Promise<Verdict> {
     }
     return verdict
   } catch (cause) {
+    if (isForbidden(cause)) {
+      if (saved) await drop(HERE, item.id)
+      throw cause
+    }
     // Un refús del servidor es diu com a tal, desat o no: «no s'ha pogut
     // desar» enviaria algú a buscar cobertura per a una cosa que no la necessita.
     if (!saved && isPermanent(cause)) throw cause
@@ -172,10 +179,7 @@ export async function queuedCheckins(): Promise<QueuedCheckin[]> {
   return waiting<QueuedCheckin>(HERE)
 }
 
-/**
- * Les classes 22 i 23 no aturen la cua (tornarien a fallar igual); el 42501 sí, perquè
- * és de la sessió. Un sol buidatge alhora.
- */
+/** Les classes 22 i 23 no aturen la cua: tornarien a fallar igual. Un sol buidatge alhora. */
 export function flushCheckins(): Promise<number> {
   flushing ??= drain().finally(() => {
     flushing = null
@@ -207,6 +211,19 @@ async function drain(): Promise<number> {
       await drop(HERE, item.id)
       sent += 1
     } catch (cause) {
+      if (isForbidden(cause)) {
+        rememberFailed({
+          owner: item.owner,
+          id: item.id,
+          eventId: item.eventId,
+          estat: 'refusat',
+          metres: null,
+          takenAt: item.takenAt,
+        })
+        await drop(HERE, item.id)
+        sent += 1
+        continue
+      }
       await retryLater(HERE, item.id)
       if (cause instanceof DbError && /^2[23]/.test(cause.code)) continue
       break

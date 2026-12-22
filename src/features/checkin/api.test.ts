@@ -37,6 +37,7 @@ const row = (id: string, at: number) => ({
 const done = { data: { estat: 'fet', punts: 1, metres: 3, walkin: false }, error: null }
 const far = { data: { estat: 'lluny', metres: 900, radi: 100 }, error: null }
 const refused = { data: null, error: { code: '22P02', message: 'invalid input' } }
+const forbidden = { data: null, error: { code: '42501', message: 'nomes socis' } }
 const hanging = () => new Promise<never>(() => undefined)
 
 const sent = () => rpc.mock.calls.map(([args]) => args.p_client_request_id)
@@ -55,6 +56,14 @@ afterEach(() => {
 })
 
 describe('buidar la cua', () => {
+  it('un refús per permisos surt de la cua i queda com a avís', async () => {
+    await queue.put(queue.HERE, row('vetat', 1))
+    rpc.mockResolvedValue(forbidden)
+    expect(await flushCheckins()).toBe(1)
+    expect(await left()).toEqual([])
+    expect(failedCheckins('alfa').map((f) => f.estat)).toEqual(['refusat'])
+  })
+
   it('un que el servidor refusa per com és no atura els de darrere', async () => {
     await queue.put(queue.HERE, row('dolent', 1))
     await queue.put(queue.HERE, row('bo', 2))
@@ -117,6 +126,12 @@ describe('buidar la cua', () => {
 })
 
 describe('el botó', () => {
+  it('el que el servidor refusa per permisos no es queda a la cua', async () => {
+    rpc.mockResolvedValue(forbidden)
+    await expect(checkInHere('e', { lat: 1, lng: 1, precisio: 1 })).rejects.toThrow('nomes socis')
+    expect(await left()).toEqual([])
+  })
+
   const fix = { lat: 1, lng: 1, precisio: 1 }
 
   it('un «lluny» que ja s’ha vist no torna com a avís', async () => {

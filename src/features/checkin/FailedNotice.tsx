@@ -20,6 +20,7 @@ const KEYS: Record<FailedState, string> = {
   tancat: 'tancat',
   sense_lloc: 'senseLloc',
   no_hi_es: 'noHiEs',
+  refusat: 'refusat',
 }
 
 /** A partir d'una setmana, el dia de la setmana ja no situa res. */

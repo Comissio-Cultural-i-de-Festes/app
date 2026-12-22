@@ -59,6 +59,7 @@ vi.mock('@/lib/queue', async (importOriginal) => ({
   waiting: () => Promise.resolve([...store.values()]),
 }))
 
+const { setQueueOwner } = await import('@/lib/queue')
 const { flushProves, submitProva, NotSaved } = await import('./api')
 
 const PROVA = '00000000-0000-4000-8000-0000000000a1'
@@ -154,6 +155,22 @@ describe('buidar la cua', () => {
   // com a `anon`, que no pot executar `submit_prova`, i la resposta és 42501
   // «permission denied for function». És de qui crida, no de la foto: quan
   // torna la sessió, la mateixa foto entra. Esborrar-la era perdre-la.
+  it('si la sessió canvia de persona a mig fer, la resta es queda', async () => {
+    const row = { tries: 0, provaId: PROVA, photo, owner: USER }
+    store.set('r1', { ...row, id: 'r1' })
+    store.set('r2', { ...row, id: 'r2' })
+    setQueueOwner(USER)
+    getSession.mockResolvedValue({ data: { session: { user: { id: USER } } }, error: null })
+    rpc.mockImplementationOnce(() => {
+      setQueueOwner('una altra persona')
+      return Promise.resolve({ data: { estat: 'enviada' }, error: null })
+    })
+
+    expect(await flushProves()).toBe(1)
+    expect([...store.keys()]).toEqual(['r2'])
+    setQueueOwner(null)
+  })
+
   it('un 42501 de qui crida no esborra la foto: es queda i suma un intent', async () => {
     store.set('r2', { id: 'r2', tries: 0, provaId: PROVA, photo } as never)
     getSession.mockResolvedValue({ data: { session: { user: { id: USER } } }, error: null })

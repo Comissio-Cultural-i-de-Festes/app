@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { SCAN_PRESENTATION, type CheckInStatus } from '@/design/states'
 
+import { NotSaved } from '@/lib/queue'
+
 import type { CheckInResult, ScanRequest } from './api'
 import type * as DoorApi from './api'
 import { ScanGlyph } from './icons'
@@ -17,6 +19,7 @@ const EVENT = '00000000-0000-4000-8000-0000000000e1'
 const TITLE = 'Trobada de prova amb un nom molt llarg que acaba a la Porta Inventada'
 const TOKEN = 'QR sintètic de prova'
 const scan = vi.hoisted(() => vi.fn<(request: ScanRequest) => Promise<CheckInResult>>())
+const undo = vi.hoisted(() => vi.fn<(target: unknown) => Promise<void>>())
 const eventData = vi.hoisted(() => ({ available: true }))
 const retry = vi.fn()
 let capture: ((value: string) => void) | undefined
@@ -38,7 +41,7 @@ vi.mock('@/features/event/api', () => ({
 
 vi.mock('./api', async (importOriginal) => {
   const actual = await importOriginal<typeof DoorApi>()
-  return { ...actual, fetchRoster: () => Promise.resolve([]), scan }
+  return { ...actual, fetchRoster: () => Promise.resolve([]), scan, undo }
 })
 
 vi.mock('./useCamera', () => ({
@@ -73,6 +76,7 @@ beforeEach(() => {
   capture = undefined
   cameraError = null
   scan.mockReset()
+  undo.mockReset().mockResolvedValue(undefined)
   retry.mockReset()
 })
 
@@ -128,6 +132,36 @@ describe('veredictes de l’escàner', () => {
     await screen.findByText('scanner.ok')
     expect(scan).toHaveBeenCalledTimes(1)
     now.mockRestore()
+  })
+
+  it('una lectura que no s’ha pogut desar es torna a provar amb el mòbil al davant', async () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(5_000)
+    scan.mockRejectedValue(new NotSaved(null))
+    await openScanner()
+
+    act(() => capture?.(TOKEN))
+    await screen.findByText('scanner.notSaved')
+    for (let at = 5_200; at <= 7_400; at += 200) {
+      now.mockReturnValue(at)
+      act(() => capture?.(TOKEN))
+    }
+    expect(scan).toHaveBeenCalledTimes(2)
+    now.mockRestore()
+  })
+
+  it('«Desfés» treu la persona que diu la targeta', async () => {
+    const USER = '00000000-0000-4000-8000-0000000000a1'
+    scan.mockResolvedValue({ status: 'ok', nombre: 'Persona Inventada', user_id: USER })
+    await openScanner()
+    expect(screen.queryByRole('button', { name: 'actions.undo' })).toBeNull()
+
+    act(() => capture?.(TOKEN))
+    await screen.findByText('scanner.ok')
+    fireEvent.click(screen.getByRole('button', { name: 'actions.undo' }))
+
+    expect(undo).toHaveBeenCalledExactlyOnceWith({ kind: 'row', eventId: EVENT, userId: USER })
+    expect(await screen.findByText('door.undone')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'actions.undo' })).toBeDisabled()
   })
 
   it('ofereix reintent i alta manual quan el permís de càmera està denegat', async () => {

@@ -6,9 +6,9 @@ import {
   type QueuedScan,
   NotSaved,
   bumpTries,
+  canSendScan,
   dequeue,
   enqueue,
-  isMine,
   pending,
   setHeld,
 } from '@/lib/queue'
@@ -472,7 +472,7 @@ async function drain(): Promise<FlushOutcome> {
   let refused = 0
 
   for (const item of waiting) {
-    if (!isMine(item)) break
+    if (!canSendScan(item)) break
     try {
       const result = await checkIn(item)
       if (NEEDS_A_LOOK.has(result.status)) {

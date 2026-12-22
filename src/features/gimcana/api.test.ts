@@ -139,13 +139,14 @@ describe('enviar una prova', () => {
 })
 
 describe('buidar la cua', () => {
-  it('sense sessió la cua es manté i suma un intent', async () => {
+  it('sense sessió la cua es manté i no surt res', async () => {
     store.set('r1', { id: 'r1', tries: 0, provaId: PROVA, photo } as never)
     getSession.mockResolvedValue({ data: { session: null }, error: null })
 
     expect(await flushProves()).toBe(0)
 
-    expect(store.get('r1')?.tries).toBe(1)
+    expect(store.get('r1')?.tries).toBe(0)
+    expect(upload).not.toHaveBeenCalled()
     expect(getUser).not.toHaveBeenCalled()
   })
 

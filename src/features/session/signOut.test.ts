@@ -47,7 +47,6 @@ beforeEach(async () => {
   network.mockReset()
   queue.setQueueOwner(USER)
   await queue.put(queue.IDEAS, idea)
-  localStorage.setItem(`comi.qr.${USER}`, 'passi')
 })
 
 afterEach(() => {
@@ -78,7 +77,6 @@ it('amb el testimoni caducat i sense resposta, la tanca igualment i ho diu a tot
 
   expect(localStorage.getItem(KEY)).toBeNull()
   expect(events).toContain('SIGNED_OUT')
-  expect(localStorage.getItem(`comi.qr.${USER}`)).toBeNull()
   queue.setQueueOwner(USER)
   expect(await queue.count(queue.IDEAS)).toBe(0)
 })

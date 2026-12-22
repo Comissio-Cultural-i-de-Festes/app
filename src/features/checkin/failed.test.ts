@@ -11,7 +11,15 @@ import {
 const KEY = 'comi.checkin.failed'
 
 function entry(over: Partial<FailedCheckin> = {}): FailedCheckin {
-  return { id: 'a', eventId: 'e1', estat: 'lluny', metres: 230, takenAt: 1000, ...over }
+  return {
+    owner: 'alfa',
+    id: 'a',
+    eventId: 'e1',
+    estat: 'lluny',
+    metres: 230,
+    takenAt: 1000,
+    ...over,
+  }
 }
 
 describe('els fitxatges refusats', () => {
@@ -20,45 +28,52 @@ describe('els fitxatges refusats', () => {
   })
 
   it('no en té cap de sortida', () => {
-    expect(failedCheckins()).toEqual([])
+    expect(failedCheckins('alfa')).toEqual([])
   })
 
   it('en desa un i el torna', () => {
     rememberFailed(entry())
-    expect(failedCheckins()).toEqual([entry()])
+    expect(failedCheckins('alfa')).toEqual([entry()])
   })
 
   it('els torna del més vell al més nou', () => {
     rememberFailed(entry({ id: 'b', takenAt: 2000 }))
     rememberFailed(entry({ id: 'a', takenAt: 1000 }))
-    expect(failedCheckins().map((row) => row.id)).toEqual(['a', 'b'])
+    expect(failedCheckins('alfa').map((row) => row.id)).toEqual(['a', 'b'])
   })
 
   it('no duplica el mateix fitxatge quan la cua el reintenta', () => {
     rememberFailed(entry())
     rememberFailed(entry({ estat: 'tancat', metres: null }))
-    expect(failedCheckins()).toHaveLength(1)
-    expect(failedCheckins()[0]?.estat).toBe('tancat')
+    expect(failedCheckins('alfa')).toHaveLength(1)
+    expect(failedCheckins('alfa')[0]?.estat).toBe('tancat')
   })
 
   it("n'oblida un i deixa els altres", () => {
     rememberFailed(entry({ id: 'a' }))
     rememberFailed(entry({ id: 'b', takenAt: 2000 }))
     forgetFailed('a')
-    expect(failedCheckins().map((row) => row.id)).toEqual(['b'])
+    expect(failedCheckins('alfa').map((row) => row.id)).toEqual(['b'])
   })
 
   // El telèfon es comparteix, i això diu on eres i quin dia.
   it('se buida en tancar sessió', () => {
     rememberFailed(entry())
-    clearFailedCheckins()
-    expect(failedCheckins()).toEqual([])
+    clearFailedCheckins('alfa')
+    expect(failedCheckins('alfa')).toEqual([])
+  })
+
+  it('no els llegeix qui entra després, ni els esborra quan surt', () => {
+    rememberFailed(entry())
+    expect(failedCheckins('bravo')).toEqual([])
+    clearFailedCheckins('bravo')
+    expect(failedCheckins('alfa')).toHaveLength(1)
   })
 
   // Algú amb la consola oberta, o una versió antiga que hi desava una altra
   // cosa. Un avís que no surt és millor que una pantalla en blanc.
   it('sobreviu a un valor que no és una llista', () => {
     localStorage.setItem(KEY, '{"nope":true}')
-    expect(failedCheckins()).toEqual([])
+    expect(failedCheckins('alfa')).toEqual([])
   })
 })

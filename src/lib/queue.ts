@@ -45,18 +45,30 @@ export const PROVES = 'gimcana-queue'
  *
  * Ara cada fila porta qui l'ha feta, i es llegeixen i s'envien només les de la
  * sessió d'ara. Les altres no s'esborren: esperen que torni el seu amo, que és
- * millor que perdre-li la nit. Les que no en porten són d'abans d'això i surten
- * com sempre.
+ * millor que perdre-li la nit, fins que passen `STALE_MS`.
+ *
+ * La de l'escàner és l'excepció: cada fila diu a qui es fitxa, i li val la sessió
+ * de qualsevol de la junta. Un soci no les envia, i es queden on són.
+ *
+ * Les que no porten amo són d'abans d'això. Les idees ja deien de qui eren; un
+ * fitxatge per ubicació no, i enviar-lo podria fitxar algú que no hi era.
  */
 interface Owned {
   readonly owner?: string | undefined
 }
 
 let owner: string | null = null
+let junta = false
 
 /** Ho diu `App` cada vegada que sap de qui és la sessió, abans de pintar-la. */
 export function setQueueOwner(userId: string | null): void {
+  if (userId !== owner) junta = false
   owner = userId
+}
+
+/** I si és de la junta, quan arriba el perfil. */
+export function setQueueJunta(isJunta: boolean): void {
+  junta = isJunta
 }
 
 /**
@@ -68,6 +80,16 @@ export function setQueueOwner(userId: string | null): void {
  */
 export function isMine(row: Owned): boolean {
   return row.owner === undefined || row.owner === owner
+}
+
+/** El mateix per a un escaneig, que també pot sortir amb algú altre de la junta. */
+export function canSendScan(scan: QueuedScan): boolean {
+  return junta || isMine(scan)
+}
+
+function ownerOf(storeName: string, row: Owned & { readonly userId?: unknown }) {
+  if (row.owner !== undefined || storeName !== IDEAS) return row.owner
+  return typeof row.userId === 'string' ? row.userId : undefined
 }
 
 function signed<T extends Owned>(row: T): T {
@@ -406,14 +428,17 @@ export async function dequeue(clientRequestId: string): Promise<boolean> {
   return (await run(SCANS, 'readwrite', (store) => store.delete(clientRequestId))).ok
 }
 
-/** El més antic primer: la cua de la porta és una cua, no una pila. */
+/**
+ * Els que aquesta sessió pot enviar. El més antic primer: la cua de la porta és
+ * una cua, no una pila.
+ */
 export async function pending(): Promise<QueuedScan[]> {
   const rows = await run<QueuedScan[]>(
     SCANS,
     'readonly',
     (store) => store.getAll() as IDBRequest<QueuedScan[]>,
   )
-  return (rows.ok ? rows.value : []).filter(isMine).sort((a, b) => a.at - b.at)
+  return (rows.ok ? rows.value : []).filter(canSendScan).sort((a, b) => a.at - b.at)
 }
 
 /**
@@ -493,8 +518,38 @@ export async function clearAllQueues(de: string | null = owner): Promise<void> {
         const all = store.getAll() as IDBRequest<(Owned & Record<string, unknown>)[]>
         all.addEventListener('success', () => {
           const key = name === SCANS ? 'clientRequestId' : 'id'
-          for (const row of all.result)
-            if (row.owner === undefined || row.owner === de) store.delete(String(row[key]))
+          for (const row of all.result) {
+            const seu = ownerOf(name, row)
+            if (seu === undefined || seu === de) store.delete(String(row[key]))
+          }
+        })
+        return all
+      }),
+    ),
+  )
+}
+
+/** Quant s'espera que torni qui va deixar feina en aquest mòbil. */
+export const STALE_MS = 14 * 24 * 60 * 60 * 1000
+
+/**
+ * Treu el que un altre compte va deixar fa massa, que porta on era i què hi va fer.
+ *
+ * I els fitxatges per ubicació sense amo, que no sortiran mai. Els escanejos no:
+ * surten amb qualsevol de la junta, i cada un és una persona que és dins.
+ */
+export async function dropStale(now = Date.now()): Promise<void> {
+  if (owner === null) return
+  await Promise.all(
+    [IDEAS, HERE, PROVES].map((name) =>
+      run(name, 'readwrite', (store) => {
+        const all = store.getAll() as IDBRequest<(Queued & { readonly id: string })[]>
+        all.addEventListener('success', () => {
+          for (const row of all.result) {
+            const seu = ownerOf(name, row)
+            const vell = seu !== undefined && seu !== owner && now - row.at > STALE_MS
+            if (vell || (seu === undefined && name === HERE)) store.delete(row.id)
+          }
         })
         return all
       }),
@@ -515,5 +570,8 @@ export async function drop(storeName: string, key: string): Promise<boolean> {
 
 export async function waiting<T extends Queued>(storeName: string): Promise<T[]> {
   const rows = await run<T[]>(storeName, 'readonly', (store) => store.getAll() as IDBRequest<T[]>)
-  return (rows.ok ? rows.value : []).filter(isMine).sort((a, b) => a.at - b.at)
+  return (rows.ok ? rows.value : [])
+    .map((row) => ({ ...row, owner: ownerOf(storeName, row) }))
+    .filter((row) => isMine(row) && (row.owner !== undefined || storeName !== HERE))
+    .sort((a, b) => a.at - b.at)
 }

@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 
+import { useUserId } from '@/features/session/useUserId'
+
 import { type FailedCheckin, failedCheckins } from './failed'
 import { checkinQueueKeys } from './useCheckinPending'
 
@@ -19,9 +21,10 @@ import { checkinQueueKeys } from './useCheckinPending'
  * del costat.
  */
 export function useFailedCheckin(): FailedCheckin | undefined {
+  const userId = useUserId()
   const failed = useQuery({
     queryKey: checkinQueueKeys.failed(),
-    queryFn: () => failedCheckins(),
+    queryFn: () => failedCheckins(userId),
   })
 
   return failed.data?.[0]

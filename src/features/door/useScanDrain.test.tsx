@@ -19,18 +19,18 @@ vi.mock('@/lib/supabase', () => ({
   },
 }))
 
-const { clearAllQueues, enqueue, pending } = await import('@/lib/queue')
+const { clearAllQueues, enqueue, pending, setQueueOwner } = await import('@/lib/queue')
 const { useScanDrain } = await import('./useScanDrain')
 
-function Root() {
-  useScanDrain()
+function Root({ junta }: { readonly junta: boolean }) {
+  useScanDrain(junta)
   return null
 }
 
-const open = () =>
+const open = (junta = false) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <Root />
+      <Root junta={junta} />
     </QueryClientProvider>,
   )
 
@@ -75,4 +75,22 @@ it('amb la cua buida no demana res', async () => {
   open()
   await new Promise((resolve) => setTimeout(resolve, 20))
   expect(rpc).not.toHaveBeenCalled()
+})
+
+it('el que va deixar algú de la junta surt amb una altra sessió de junta, i amb la d’un soci no', async () => {
+  setQueueOwner('alfa')
+  await enqueue(entry)
+
+  setQueueOwner('soci')
+  const { unmount } = open()
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  expect(rpc).not.toHaveBeenCalled()
+  unmount()
+
+  setQueueOwner('bravo')
+  open(true)
+  await waitFor(() => {
+    expect(rpc).toHaveBeenCalledOnce()
+  })
+  setQueueOwner(null)
 })

@@ -201,6 +201,49 @@ describe('un mòbil que passa de mà en mà', () => {
     expect(await ids()).toEqual(['a'])
   })
 
+  it('algú altre de la junta veu els escanejos; tancar la seva sessió no els treu', async () => {
+    queue.setQueueOwner('alfa')
+    await queue.enqueue(scan('a'))
+    queue.setQueueOwner('bravo')
+    expect(await ids()).toEqual([])
+    queue.setQueueJunta(true)
+    expect(await ids()).toEqual(['a'])
+    expect(await queue.count(queue.SCANS)).toBe(0)
+    await queue.clearAllQueues()
+    expect(await ids()).toEqual(['a'])
+
+    // El següent no hereta que l'anterior n'era.
+    queue.setQueueOwner('soci')
+    expect(await ids()).toEqual([])
+  })
+
+  it('una idea sense amo és de qui diu la fila; un fitxatge sense amo, de ningú', async () => {
+    await queue.put(queue.IDEAS, { id: 'i', at: 0, tries: 0, userId: 'alfa' } as never)
+    await queue.put(queue.HERE, { id: 'h', at: 0, tries: 0 })
+    queue.setQueueOwner('bravo')
+    expect(await queue.count(queue.IDEAS)).toBe(0)
+    expect(await queue.count(queue.HERE)).toBe(0)
+    await queue.clearAllQueues()
+    queue.setQueueOwner('alfa')
+    expect(await queue.count(queue.IDEAS)).toBe(1)
+  })
+
+  it('al cap de catorze dies es treu el d’un altre, però ni el teu ni els escanejos', async () => {
+    const ara = queue.STALE_MS + 1000
+    queue.setQueueOwner('alfa')
+    await queue.enqueue({ ...scan('a'), at: 0 })
+    await queue.put(queue.HERE, { id: 'vell', at: 0, tries: 0 })
+    await queue.put(queue.HERE, { id: 'recent', at: 2000, tries: 0 })
+    queue.setQueueOwner('bravo')
+    await queue.put(queue.HERE, { id: 'meu', at: 0, tries: 0 })
+    await queue.dropStale(ara)
+
+    expect(await queue.waiting(queue.HERE)).toMatchObject([{ id: 'meu' }])
+    queue.setQueueOwner('alfa')
+    expect(await queue.waiting(queue.HERE)).toMatchObject([{ id: 'recent' }])
+    expect(await ids()).toEqual(['a'])
+  })
+
   it('el que ja esperava d’abans, sense amo, surt com sempre', async () => {
     await queue.enqueue(scan('vell'))
     queue.setQueueOwner('alfa')

@@ -10,9 +10,12 @@ import { useScanDrain } from '@/features/door/useScanDrain'
 import { useKeepPushFresh } from '@/features/event/useKeepPushFresh'
 import { CapaDeVol } from '@/features/event/CapaDeVol'
 import { UserIdContext } from '@/features/session/context'
+import { isJunta, useMyProfile } from '@/features/session/useMyProfile'
 import { useBootSession } from '@/features/session/useBootSession'
+import { forgetCachedTokens } from '@/features/qr/api'
 import { useQrPrefetch } from '@/features/qr/useQrPrefetch'
 import { GateWaiting } from '@/features/shell/Gate'
+import { clearStartHint } from '@/features/shell/startHint'
 import { useTitolDePagina } from '@/features/shell/useTitolDePagina'
 import { RequireOnboarding } from '@/features/shell/RequireOnboarding'
 import { TabLayout } from '@/features/shell/TabLayout'
@@ -35,7 +38,7 @@ import {
   snoozeInstall,
 } from '@/features/install/installGate'
 import { forgetOnUserChange } from '@/lib/forgetSession'
-import { setQueueOwner } from '@/lib/queue'
+import { dropStale, setQueueOwner } from '@/lib/queue'
 import { useStalled } from '@/lib/useAvailability'
 import { useOnline } from '@/lib/useOnline'
 import { useStorageSweep } from '@/lib/useStorageSweep'
@@ -267,12 +270,15 @@ const OFFLINE_GRACE_MS = 500
  */
 function DrainCheckins() {
   useCheckinQueue()
-  useScanDrain()
+  useScanDrain(isJunta(useMyProfile().data))
   return null
 }
 
 function SweepStorage({ userId }: { readonly userId: string }) {
   useStorageSweep(userId)
+  useEffect(() => {
+    void dropStale()
+  }, [userId])
   return null
 }
 
@@ -384,7 +390,12 @@ function Gates() {
       // tancada, tampoc la que no es pot refrescar en arrencar. I no les toca
       // la falta de xarxa, que és quan fan falta: supabase-js només treu la
       // sessió quan el servidor la refusa, no quan no contesta.
-      if (event === 'SIGNED_OUT') oblidaLesPortes()
+      // El QR desat i la pista d'arrencada, igual.
+      if (event === 'SIGNED_OUT') {
+        oblidaLesPortes()
+        forgetCachedTokens()
+        clearStartHint()
+      }
       signedIn.current = next !== null
       setQueueOwner(next?.user.id ?? null)
       // Abans de pintar res amb la sessió nova: qui entra no ha de veure ni un

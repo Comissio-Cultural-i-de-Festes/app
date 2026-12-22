@@ -1,5 +1,6 @@
 import { DbError, isPermanent } from '@/lib/db'
 import { HERE, NotSaved, type Queued, drop, isMine, put, retryLater, waiting } from '@/lib/queue'
+import { isSessionOf } from '@/lib/queueSession'
 import { supabase } from '@/lib/supabase'
 
 import { rememberFailed } from './failed'
@@ -174,7 +175,7 @@ export async function queuedCheckins(): Promise<QueuedCheckin[]> {
 export async function flushCheckins(): Promise<number> {
   let sent = 0
   for (const item of await queuedCheckins()) {
-    if (!isMine(item)) break
+    if (!isMine(item) || !(await isSessionOf(item.owner))) break
     try {
       const verdict = await send(item)
       // Enviat no vol dir fitxat. El servidor pot contestar «lluny», «tancat»,
@@ -184,6 +185,7 @@ export async function flushCheckins(): Promise<number> {
       // punts.
       if (verdict.estat !== 'fet' && verdict.estat !== 'ja_hi_ets') {
         rememberFailed({
+          owner: item.owner,
           id: item.id,
           eventId: item.eventId,
           estat: verdict.estat,

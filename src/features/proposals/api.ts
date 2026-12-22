@@ -1,5 +1,6 @@
 import { DbError, isPermanent, unwrapAs } from '@/lib/db'
 import { IDEAS, NotSaved, type Queued, drop, isMine, put, retryLater, waiting } from '@/lib/queue'
+import { isSessionOf } from '@/lib/queueSession'
 import { supabase } from '@/lib/supabase'
 
 /**
@@ -154,7 +155,7 @@ export async function queuedIdeas(): Promise<number> {
 export async function flushIdeas(): Promise<number> {
   let sent = 0
   for (const idea of await waiting<QueuedIdea>(IDEAS)) {
-    if (!isMine(idea)) break
+    if (!isMine(idea) || !(await isSessionOf(idea.owner))) break
     try {
       await send(idea)
       await drop(IDEAS, idea.id)

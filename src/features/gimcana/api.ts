@@ -1,6 +1,7 @@
 import { DbError, isPermanent } from '@/lib/db'
 import { drop, isMine, NotSaved, PROVES, put, type Queued, retryLater, waiting } from '@/lib/queue'
 import { galleryImage, GIMCANA_PHOTOS, UnreadableImage } from '@/lib/storage'
+import { isSessionOf } from '@/lib/queueSession'
 import { supabase } from '@/lib/supabase'
 
 /**
@@ -390,7 +391,7 @@ async function drainOnce(): Promise<number> {
 
   for (const row of rows) {
     if (inFlight.has(row.id)) continue
-    if (!isMine(row)) break
+    if (!isMine(row) || !(await isSessionOf(row.owner))) break
     try {
       await send(row)
       sent += 1

@@ -1,6 +1,4 @@
 import { clearFailedCheckins } from '@/features/checkin/failed'
-import { forgetCachedTokens } from '@/features/qr/api'
-import { clearStartHint } from '@/features/shell/startHint'
 import { clearAllQueues } from '@/lib/queue'
 import { AUTH_STORAGE_KEY, supabase } from '@/lib/supabase'
 
@@ -21,7 +19,7 @@ function stillStored(): boolean {
  * Amb el testimoni caducat, `signOut()` primer el vol renovar; sense xarxa torna
  * un error al cap de mig minut i deixa la sessió desada. Per això se li treu aquí
  * i se'l torna a cridar: sense sessió ja no té res a preguntar, i avisa totes les
- * pestanyes.
+ * pestanyes. El QR i la resta del que és de la sessió ho oblida `App` amb aquest avís.
  *
  * `local`, i no el valor per defecte, que tanca també la dels altres mòbils.
  *
@@ -51,9 +49,7 @@ export async function signOutHere(userId: string): Promise<boolean> {
     await supabase.auth.signOut({ scope: 'local' })
   }
 
-  forgetCachedTokens()
-  clearFailedCheckins()
-  clearStartHint()
+  clearFailedCheckins(userId)
   await clearAllQueues(userId)
 
   // La primera crida encara és a l'aire i, quan acabi, trauria la sessió de qui

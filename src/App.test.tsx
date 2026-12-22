@@ -145,6 +145,20 @@ describe('signing out', () => {
     expect(localStorage.getItem(PORTA_TRIADA_KEY)).toBeNull()
   })
 
+  it('oblida el QR de butxaca i la pista d’arrencada de qui hi era', async () => {
+    mount()
+    await screen.findByRole('heading', { name: 'install.title' })
+    localStorage.setItem('comi.qr.u1', 'passi')
+    localStorage.setItem('comi.start-hint', '{"user":"u1"}')
+
+    act(() => {
+      authListener('SIGNED_OUT', null)
+    })
+
+    expect(localStorage.getItem('comi.qr.u1')).toBeNull()
+    expect(localStorage.getItem('comi.start-hint')).toBeNull()
+  })
+
   it('forgets the saved route along with the code', async () => {
     mount()
     await screen.findByRole('heading', { name: 'install.title' })

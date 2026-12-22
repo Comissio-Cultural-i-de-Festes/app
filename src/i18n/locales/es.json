@@ -986,7 +986,9 @@
       "lede": "Dar de baja no borra nada: la persona deja de entrar en la app y sus puntos se conservan.",
       "avisos_one": "{{count}} aviso",
       "avisos_other": "{{count}} avisos",
-      "avisosPes": "peso {{total}}"
+      "avisosPes": "peso {{total}}",
+      "shared": "Comparten teléfono",
+      "sharedSub": "Puede ser el número de una casa. Si no lo es, decidles que lo corrijan en el perfil: un aviso pendiente con este teléfono no se enlaza solo."
     },
     "soci": {
       "backLabel": "Su ficha",

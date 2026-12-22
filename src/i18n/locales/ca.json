@@ -986,7 +986,9 @@
       "lede": "Donar de baixa no esborra res: la persona deixa d'entrar a l'app i els seus punts es conserven.",
       "avisos_one": "{{count}} avís",
       "avisos_other": "{{count}} avisos",
-      "avisosPes": "pes {{total}}"
+      "avisosPes": "pes {{total}}",
+      "shared": "Comparteixen telèfon",
+      "sharedSub": "Pot ser el número d'una casa. Si no ho és, digueu-los que el corregeixin al perfil: un avís pendent amb aquest telèfon no s'enllaça sol."
     },
     "soci": {
       "backLabel": "La seva fitxa",

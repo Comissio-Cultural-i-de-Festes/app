@@ -986,7 +986,9 @@
       "lede": "Removing somebody doesn't delete anything: they can no longer use the app and their points are kept.",
       "avisos_one": "{{count}} warning",
       "avisos_other": "{{count}} warnings",
-      "avisosPes": "weight {{total}}"
+      "avisosPes": "weight {{total}}",
+      "shared": "Same phone number",
+      "sharedSub": "It may be a household number. If not, ask them to fix it in their profile: a pending warning with this phone won't link by itself."
     },
     "soci": {
       "backLabel": "Their record",

@@ -93,9 +93,23 @@
   html:has(.with-tabbar) {
     scroll-padding-bottom: calc(var(--tabbar-height, var(--ds-tabbar-offset)) + 6px);
   }
+  /* Amb una capçalera enganxada, el que rep el focus no hi ha de quedar a sota. */
+  html:has(.sticky) {
+    scroll-padding-top: calc(var(--ds-safe-top-min) + 68px);
+  }
+  html:has(.sticky h1) {
+    scroll-padding-top: calc(var(--ds-safe-top-min) + 140px);
+  }
+  html:has(.with-banner .sticky) {
+    scroll-padding-top: calc(var(--ds-banner-h) + var(--ds-safe-top-min) + 140px);
+  }
   :focus-visible {
     outline: 2px solid var(--ds-brand-strong);
     outline-offset: 2px;
+  }
+  /* El títol rep el focus en canviar de pantalla i no és cap control. */
+  h1[tabindex='-1']:focus {
+    outline: none;
   }
 
   h1,

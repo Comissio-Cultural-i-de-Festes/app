@@ -297,7 +297,7 @@ export function ProfileScreen() {
       <AvisosCard userId={userId} />
 
       <section className={`pt-12 pb-8 ${GUTTER}`}>
-        <h2 ref={settings} tabIndex={-1} className="eyebrow scroll-mt-[76px] outline-none">
+        <h2 ref={settings} tabIndex={-1} className="eyebrow outline-none">
           {t('profile.settings.title')}
         </h2>
 
@@ -372,6 +372,7 @@ export function ProfileScreen() {
             {SUPPORTED_LOCALES.map((code) => (
               <button
                 key={code}
+                lang={code}
                 type="button"
                 aria-pressed={code === locale}
                 onClick={() => {

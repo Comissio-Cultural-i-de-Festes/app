@@ -75,9 +75,8 @@
   --ds-text-muted: oklch(0.475 0.019 52);
   --ds-text-muted-lo: oklch(0.485 0.019 52);
   --ds-text-dim: oklch(0.485 0.019 52);
-  /* 4.5:1 sobre la paret, i menys sobre el paper. Només per a estats decoratius
-   * i desactivats. */
-  --ds-text-faint: oklch(0.56 0.02 55);
+  /* 4.5:1 sobre la paret i sobre els camps: el fan servir els textos d'exemple. */
+  --ds-text-faint: oklch(0.53 0.02 55);
   /* 3:1. El "=" de la columna de moviment del rànquing. Mai text. */
   --ds-text-faint-lo: oklch(0.66 0.02 60);
   --ds-text-inverse: oklch(0.984 0.015 81); /* sobre un xip ple */

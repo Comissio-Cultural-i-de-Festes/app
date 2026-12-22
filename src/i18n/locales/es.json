@@ -1283,6 +1283,14 @@
       "rowSub": "Quién ha hecho qué"
     },
     "home": {
+      "scans": {
+        "queued_one": "{{count}} escaneo por enviar. Saldrá solo.",
+        "queued_other": "{{count}} escaneos por enviar. Saldrán solos.",
+        "offline_one": "{{count}} escaneo guardado sin red. Saldrá solo cuando vuelva.",
+        "offline_other": "{{count}} escaneos guardados sin red. Saldrán solos cuando vuelva.",
+        "held_one": "{{count}} escaneo pide que lo mires ›",
+        "held_other": "{{count}} escaneos piden que los mires ›"
+      },
       "doorNow": "Ahora mismo en la puerta",
       "doorPick": "{{n}} actividades en la puerta · elige la tuya",
       "recordades": {

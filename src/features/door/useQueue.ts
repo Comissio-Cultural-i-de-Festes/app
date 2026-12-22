@@ -48,9 +48,14 @@ export function useQueue(): QueueState {
 
   // An open that answered after the deadline, or once an older tab let go.
   // Without this, "no es pot desar la cua" stayed up over a queue that works.
+  // And every answer, because the flush is not always this hook's: the root
+  // runs one too (`useScanDrain`), and the count has to follow it.
   useEffect(() => {
     refresh()
-    return onReconnect(refresh)
+    const offs = [onReconnect(refresh), onSettled(refresh)]
+    return () => {
+      for (const off of offs) off()
+    }
   }, [refresh])
 
   useEffect(() => {

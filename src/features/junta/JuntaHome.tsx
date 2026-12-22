@@ -25,6 +25,7 @@ import { AvisosPendentsBlock } from './AvisosPendentsBlock'
 import { AvisosProposatsBlock } from './AvisosProposatsBlock'
 import { avisosKeys, fetchProposats } from './avisosApi'
 import { type Stale, doorView, minutesAgo } from './doorView'
+import { EscanejosPendents } from './EscanejosPendents'
 import { fetchJuntaEvents, juntaEventKeys, juntaHorizonIso } from './eventsApi'
 import { accionsSobre } from './estatAvisos'
 import { type DoorNow, fetchJuntaHome, juntaHomeKeys, placesLeft } from './homeApi'
@@ -167,6 +168,8 @@ export function JuntaHome() {
         title={t('junta.title')}
         className="lg:hidden"
       />
+
+      <EscanejosPendents />
 
       {door.kind === 'loading' ? (
         <>

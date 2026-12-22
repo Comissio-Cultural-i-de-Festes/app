@@ -1283,6 +1283,14 @@
       "rowSub": "Who did what"
     },
     "home": {
+      "scans": {
+        "queued_one": "{{count}} scan to send. It goes on its own.",
+        "queued_other": "{{count}} scans to send. They go on their own.",
+        "offline_one": "{{count}} scan saved with no signal. It goes when it’s back.",
+        "offline_other": "{{count}} scans saved with no signal. They go when it’s back.",
+        "held_one": "{{count}} scan needs you to look at it ›",
+        "held_other": "{{count}} scans need you to look at them ›"
+      },
       "doorNow": "At the door right now",
       "doorPick": "{{n}} events at the door · pick yours",
       "recordades": {

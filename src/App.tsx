@@ -6,6 +6,7 @@ import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import { EntryScreen } from '@/features/entry/EntryScreen'
 import { HomeScreen } from '@/features/home/HomeScreen'
 import { useCheckinQueue } from '@/features/checkin/useCheckinQueue'
+import { useScanDrain } from '@/features/door/useScanDrain'
 import { useKeepPushFresh } from '@/features/event/useKeepPushFresh'
 import { UserIdContext } from '@/features/session/context'
 import { useBootSession } from '@/features/session/useBootSession'
@@ -255,7 +256,7 @@ export const TERMS_PATH = '/condicions'
 const OFFLINE_GRACE_MS = 500
 
 /**
- * Només per penjar el hook de la cua a l'arbre.
+ * Només per penjar els hooks de les cues a l'arbre.
  *
  * Un component i no una crida dins d'`App`: allà hi ha retorns condicionals
  * abans d'aquest punt —la pantalla d'instal·lació, la d'entrada— i un hook
@@ -263,6 +264,7 @@ const OFFLINE_GRACE_MS = 500
  */
 function DrainCheckins() {
   useCheckinQueue()
+  useScanDrain()
   return null
 }
 

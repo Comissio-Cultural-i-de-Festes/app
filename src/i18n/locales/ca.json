@@ -1283,6 +1283,14 @@
       "rowSub": "Qui ha fet què"
     },
     "home": {
+      "scans": {
+        "queued_one": "{{count}} escaneig per enviar. Sortirà sol.",
+        "queued_other": "{{count}} escanejos per enviar. Sortiran sols.",
+        "offline_one": "{{count}} escaneig desat sense xarxa. Sortirà sol quan torni.",
+        "offline_other": "{{count}} escanejos desats sense xarxa. Sortiran sols quan torni.",
+        "held_one": "{{count}} escaneig demana que el miris ›",
+        "held_other": "{{count}} escanejos demanen que els miris ›"
+      },
       "doorNow": "Ara mateix a la porta",
       "doorPick": "{{n}} activitats a la porta · tria la teva",
       "recordades": {

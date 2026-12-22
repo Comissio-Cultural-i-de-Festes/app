@@ -28,9 +28,7 @@ export const checkinKeys = {
 }
 
 export async function fetchCheckins(eventId: string): Promise<CheckinRow[]> {
-  return unwrapAs<CheckinRow[]>(
-    supabase.rpc('admin_checkins', { p_event_id: eventId }).select('*'),
-  )
+  return unwrapAs<CheckinRow[]>(supabase.rpc('admin_checkins', { p_event_id: eventId }).select('*'))
 }
 
 /**

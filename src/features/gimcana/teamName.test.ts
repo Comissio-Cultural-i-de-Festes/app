@@ -25,7 +25,7 @@ describe('teamName', () => {
     expect(teamName({ nom: 'Els Llops', escola: null, ordre: 2 }, 0, t)).toBe('Els Llops')
   })
 
-  it('en mode escoles guanya l\'escola, encara que hi hagi nom', () => {
+  it("en mode escoles guanya l'escola, encara que hi hagi nom", () => {
     expect(teamName({ nom: 'Els cracks', escola: 'politecnica' }, 0, t)).toBe(
       'escolaShort.politecnica',
     )
@@ -37,7 +37,7 @@ describe('teamName', () => {
 
   // El sorteig crea els equips amb `nom` a NULL: llavors el número és l'únic
   // nom que tenen, i ve de `ordre`, que compta des d'1.
-  it('sense escola i sense nom, el número, i compta des d\'1', () => {
+  it("sense escola i sense nom, el número, i compta des d'1", () => {
     expect(teamName({ nom: null, escola: null }, 0, t)).toBe('gimcana.teamNumber:1')
     expect(teamName({ nom: null, escola: null }, 2, t)).toBe('gimcana.teamNumber:3')
   })

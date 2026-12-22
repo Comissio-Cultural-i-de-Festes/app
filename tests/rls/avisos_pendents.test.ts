@@ -74,17 +74,15 @@ describe('avisos pendents per PostgREST', () => {
   })
 
   it('un soci no hi pot escriure directament: no hi ha grant', async () => {
-    const { error } = await soci
-      .from('avisos_pendents')
-      .insert({
-        nom: 'X',
-        telefon: '955000000',
-        tipus: 'mal_gest',
-        gravetat: 1,
-        gravetat_suggerida: 1,
-        nota: 'x',
-        falta_at: AHIR(),
-      } as never)
+    const { error } = await soci.from('avisos_pendents').insert({
+      nom: 'X',
+      telefon: '955000000',
+      tipus: 'mal_gest',
+      gravetat: 1,
+      gravetat_suggerida: 1,
+      nota: 'x',
+      falta_at: AHIR(),
+    } as never)
     expect(error?.code).toBe('42501')
   })
 

@@ -55,8 +55,8 @@ jobs:
           VITE_APP_NAME: CI Build
           VITE_APP_SHORT_NAME: CI
           VITE_APP_DESCRIPTION: CI
-          VITE_THEME_COLOR: '#100909'
-          VITE_BACKGROUND_COLOR: '#100909'
+          VITE_THEME_COLOR: '#fff9ef'
+          VITE_BACKGROUND_COLOR: '#fff9ef'
           VITE_DEFAULT_LOCALE: ca
           VITE_TIME_ZONE: Europe/Madrid
           VITE_SUPABASE_URL: https://ci-placeholder.supabase.co

@@ -53,7 +53,7 @@ beforeAll(async () => {
   // no deixa construir sense; i `NODE_ENV=test` faria un build de React de
   // desenvolupament, amb trossos que no són els que es publiquen.
   out = mkdtempSync(join(tmpdir(), 'precache-'))
-  vi.stubEnv('VITE_THEME_COLOR', '#100909')
+  vi.stubEnv('VITE_THEME_COLOR', '#fff9ef')
   vi.stubEnv('NODE_ENV', 'production')
   let result: Awaited<ReturnType<typeof build>>
   try {

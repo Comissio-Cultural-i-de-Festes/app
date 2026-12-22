@@ -348,8 +348,8 @@ Environment variables, for **both** Production and Preview:
 | `VITE_APP_LOGO`          | `comi` for the official mark, empty for text |
 | `VITE_APP_DESCRIPTION`   | one line                                     |
 | `VITE_APP_TAGLINE`       | shown under the wordmark on the door         |
-| `VITE_THEME_COLOR`       | `#100909`                                    |
-| `VITE_BACKGROUND_COLOR`  | `#100909`                                    |
+| `VITE_THEME_COLOR`       | `#fff9ef`                                    |
+| `VITE_BACKGROUND_COLOR`  | `#fff9ef`                                    |
 | `VITE_DEFAULT_LOCALE`    | `ca`                                         |
 | `VITE_TIME_ZONE`         | `Europe/Madrid`                              |
 | `VITE_SUPABASE_URL`      | `https://<ref>.supabase.co`                  |

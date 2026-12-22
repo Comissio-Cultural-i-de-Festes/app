@@ -583,6 +583,11 @@ function Mur({
                             {eventTitle(event.titulo)}
                           </b>
                           {event.ubicacion}
+                          {mine === 'si' || mine === 'no' ? (
+                            <span className="mt-3 block font-bold">
+                              {t(mine === 'si' ? 'tires.feta.reunio' : 'tires.feta.reunioNo')}
+                            </span>
+                          ) : null}
                         </span>
                       ) : titleIsHidden(event.titulo) ? (
                         <>

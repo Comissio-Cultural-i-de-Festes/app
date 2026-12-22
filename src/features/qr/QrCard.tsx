@@ -2,6 +2,8 @@ import QRCode from 'qrcode'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Titol } from '@/ui/Cartell/Titol'
+
 /**
  * La targeta blanca amb el codi i el nom.
  *
@@ -54,9 +56,21 @@ function QrPass({ token, name, subtitle = '', children }: QrCardProps) {
 
   return (
     <>
-      <div className="flex w-full max-w-[340px] flex-col items-center bg-white">
+      {/* El nom, com un cartell: és el que la porta diu en veu alta. A sobre del codi
+          i no a sota, on l'amaga la mà que aguanta el mòbil. */}
+      {name === '' && subtitle === '' ? null : (
+        <div className="@container w-[min(100%,48svh)] max-w-[430px]">
+          {name === '' ? null : (
+            <Titol as="p" text={name} alt={0.24} linies={2} className="text-brand-icon" />
+          )}
+          {subtitle === '' ? null : (
+            <p className="mt-4 text-lg font-semibold [overflow-wrap:anywhere]">{subtitle}</p>
+          )}
+        </div>
+      )}
+      <div className="w-[min(100%,48svh)] max-w-[430px] bg-white outline-[3px] outline-fg">
         {drawError ? (
-          <div className="flex aspect-square w-full flex-col items-center justify-center gap-4 px-10 text-center text-md text-[oklch(0.42_0.012_45)] [text-wrap:pretty]">
+          <div className="flex aspect-square w-full flex-col items-center justify-center gap-4 px-10 text-center text-md text-[var(--ds-qr-text)] [text-wrap:pretty]">
             <p role="alert">{t('qr.unavailable')}</p>
             <p>{t('qr.fallback')}</p>
           </div>
@@ -69,17 +83,6 @@ function QrPass({ token, name, subtitle = '', children }: QrCardProps) {
             aria-label={t('qr.codeLabel')}
             role="img"
           />
-        )}
-
-        {name === '' && subtitle === '' ? null : (
-          <div className="w-full space-y-3 px-10 pb-9 text-center [overflow-wrap:anywhere]">
-            {name === '' ? null : (
-              <p className="display text-d-sm text-[oklch(0.18_0.012_25)]">{name}</p>
-            )}
-            {subtitle === '' ? null : (
-              <p className="text-md font-semibold text-[oklch(0.42_0.012_45)]">{subtitle}</p>
-            )}
-          </div>
         )}
       </div>
       {drawError ? null : children}

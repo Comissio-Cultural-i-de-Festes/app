@@ -8,6 +8,7 @@ import { useUserId } from '@/features/session/useUserId'
 import type { Escola } from '@/lib/model'
 import { useAvailability } from '@/lib/useAvailability'
 import { Button } from '@/ui/Button/Button'
+import { Nota } from '@/ui/Nota/Nota'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { QrCard } from './QrCard'
@@ -111,15 +112,15 @@ export function QrScreen() {
             sent descendent al DOM, i `text-align` s'hereta —amb el centrat a
             dalt, l'etiqueta i el camp del codi sortien centrats. */}
         <div className="w-full text-center">
-          <h1 className="display text-d-s [text-wrap:balance]">{t('qr.notYet.heading')}</h1>
+          <h1 className="display text-d-md [text-wrap:balance]">{t('qr.notYet.heading')}</h1>
           <p className="mt-6 text-md text-fg-muted [text-wrap:pretty]">{t('qr.notYet.lead')}</p>
 
-          <div className="mx-auto mt-[28px] grid aspect-square w-full max-w-[240px] place-items-center border-[1.5px] border-dashed border-[var(--ds-border-input)] bg-surface-1 p-10">
+          <div className="mx-auto mt-10 grid aspect-square w-full max-w-[260px] place-items-center border-[3px] border-dashed border-fg p-8">
             <div>
-              <p className="display text-d-xs leading-[1.05] text-fg-muted [text-wrap:balance]">
+              <p className="display text-d-md text-brand-icon [text-wrap:balance]">
                 {t('qr.notYet.title')}
               </p>
-              <p className="mt-5 text-sm leading-[1.4] text-fg-muted-lo [text-wrap:pretty]">
+              <p className="mt-5 text-md leading-[1.4] [text-wrap:pretty]">
                 {pending ? t('qr.notYet.pending') : t('qr.notYet.left')}
               </p>
             </div>
@@ -147,7 +148,8 @@ export function QrScreen() {
   }
 
   return (
-    <main className="with-tabbar flex min-h-dvh flex-col items-center justify-center bg-app px-10 pt-[var(--ds-safe-top-min)]">
+    <main className="with-tabbar flex min-h-dvh flex-col items-center justify-center gap-7 bg-app px-[var(--ds-gutter)] pt-[calc(var(--ds-safe-top-min)+12px)]">
+      <h1 className="sr-only">{t('qr.notYet.heading')}</h1>
       {token.data === undefined ? (
         view.unavailable ? (
           // Darrere hi ha cua física. Un carreró sense sortida aquí és
@@ -158,36 +160,29 @@ export function QrScreen() {
           // `view` i no `isError`: sense xarxa la consulta es posa en pausa en
           // lloc de fallar, i qui obria el QR per primer cop sota terra veia
           // la targeta grisa per sempre.
-          <div className="flex flex-col items-center">
-            <p role="alert" className="text-center text-fg-muted [text-wrap:pretty]">
-              {t('qr.unavailable')}
-            </p>
-            <button
-              type="button"
-              onClick={view.retry}
-              className="mt-6 inline-flex min-h-[44px] items-center px-2 text-md font-bold text-brand-label"
-            >
-              {t('actions.retry')}
-            </button>
-            <p className="mt-2 max-w-[300px] text-center text-md text-fg-muted [text-wrap:pretty]">
-              {t('qr.fallback')}
-            </p>
-          </div>
+          <Nota
+            alerta
+            titol={t('qr.unavailable')}
+            accio={
+              <Button variant="secondary" onClick={view.retry}>
+                {t('actions.retry')}
+              </Button>
+            }
+          >
+            {t('qr.fallback')}
+          </Nota>
         ) : (
           <QrSkeleton />
         )
       ) : (
         <QrCard token={token.data} name={profile?.nombre ?? ''} subtitle={subtitle}>
-          <p className="mt-[14px] max-w-[300px] text-center text-md text-fg-muted [text-wrap:pretty]">
-            {t('qr.howTo')}
-          </p>
+          <p className="max-w-[330px] text-center text-md [text-wrap:pretty]">{t('qr.howTo')}</p>
           {saved ? (
-            <p className="mt-4 flex max-w-[300px] items-center gap-[9px] rounded-md bg-surface-2 px-[14px] py-[9px] text-sm font-semibold text-fg-secondary [text-wrap:pretty]">
-              <span aria-hidden="true" className="size-2 flex-none rounded-full bg-success" />
+            <p className="-mt-4 max-w-[330px] text-center text-sm text-fg-muted [text-wrap:pretty]">
               {t('qr.offlineOk')}
             </p>
           ) : (
-            <div className="mt-4 max-w-[300px] space-y-3 text-center text-sm text-fg-secondary [text-wrap:pretty]">
+            <div className="-mt-4 max-w-[330px] space-y-3 text-center text-sm text-fg-secondary [text-wrap:pretty]">
               <p>{t('qr.offlineUnavailable')}</p>
               <p>{t('qr.fallback')}</p>
             </div>

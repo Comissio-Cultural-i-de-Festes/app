@@ -573,9 +573,8 @@
   },
   "ideas": {
     "title": "Ideas",
-    "lede": "Qué hacemos los días que no hay nada. La junta estudia la que tenga más votos.",
+    "lede": "Qué hacemos los días que no hay nada. Un voto por persona, y la junta estudia la que tenga más.",
     "propose": "Propón",
-    "count": "{{open}} abiertas · un voto por persona",
     "winning": "Va ganando",
     "vote": "Vótala",
     "voted": "Votada",
@@ -631,7 +630,10 @@
     "queued_one": "{{count}} idea por enviar",
     "queued_other": "{{count}} ideas por enviar",
     "queuedOffline_one": "{{count}} idea guardada, se enviará cuando haya cobertura",
-    "queuedOffline_other": "{{count}} ideas guardadas, se enviarán cuando haya cobertura"
+    "queuedOffline_other": "{{count}} ideas guardadas, se enviarán cuando haya cobertura",
+    "votes_one": "{{count}} voto",
+    "votes_other": "{{count}} votos",
+    "byYou": "Tuya"
   },
   "install": {
     "title": "Ponla en la pantalla",

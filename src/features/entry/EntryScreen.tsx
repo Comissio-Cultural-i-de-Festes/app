@@ -8,7 +8,8 @@ import { env } from '@/config/env'
 import { inAppBrowser, isStandalone } from '@/lib/platform'
 import { supabase } from '@/lib/supabase'
 import { Button } from '@/ui/Button/Button'
-import { FieldShell, TextField } from '@/ui/Field/Field'
+import { Titol } from '@/ui/Cartell/Titol'
+import { TextField } from '@/ui/Field/Field'
 import { Wordmark } from '@/ui/Logo/Logo'
 import { Notice } from '@/ui/Notice/Notice'
 
@@ -122,28 +123,37 @@ export function EntryScreen() {
   const expiry = invite.status === 'valid' ? expiryLabel(invite.expiresAt, t) : null
 
   return (
-    <main className="flex min-h-dvh flex-col bg-app px-[var(--ds-gutter)] pt-[var(--ds-safe-top-min)] pb-[calc(var(--ds-safe-bottom)+24px)]">
-      <header className="mt-8 flex items-center gap-8">
-        <Wordmark size={86} />
-        {brand.tagline && (
-          <p className="min-w-0 text-sm font-semibold text-fg-muted [overflow-wrap:anywhere]">
-            {brand.tagline}
-          </p>
-        )}
-      </header>
-
-      {/* Top-aligned, as drawn. Pushed to the bottom it sits nicely under a
-          thumb on a tall phone, and on a short one the title goes off the top
-          — and the title is the whole message. */}
-      <div className="mt-12">
-        <h1 className="font-display text-d-lg leading-none uppercase">
-          {invited
-            ? t('entry.invited.title')
-            : fromIcon
-              ? t('entry.app.title')
-              : t('entry.open.title')}
-        </h1>
-        <p className="mt-5 max-w-[300px] text-lg text-fg-secondary [text-wrap:pretty]">
+    <main className="flex min-h-dvh flex-col bg-app">
+      {/* EL CARTELL DE L'ENTRADA. La primera cosa que algú veu de la comi no pot ser
+          un formulari: és un cartell com els de dins, i el que hi ha a sota de la
+          línia de tall és l'entrada, amb el codi i el botó. */}
+      <div
+        data-tinta="vermell"
+        className="flex flex-1 flex-col bg-[var(--paper)] px-[var(--ds-gutter)] pt-[calc(var(--ds-safe-top-min)+10px)] pb-9 text-[var(--lletra)] [@media(max-height:620px)]:pb-4"
+      >
+        <header className="flex items-center gap-7">
+          <Wordmark size={96} onBrand />
+          {brand.tagline && (
+            <p className="min-w-0 text-md leading-[1.3] font-semibold [overflow-wrap:anywhere]">
+              {brand.tagline}
+            </p>
+          )}
+        </header>
+        <div className="@container mt-auto max-w-[430px] pt-10 [@media(max-height:620px)]:pt-2">
+          <Titol
+            as="h1"
+            text={
+              invited
+                ? t('entry.invited.title')
+                : fromIcon
+                  ? t('entry.app.title')
+                  : t('entry.open.title')
+            }
+            alt={0.66}
+            linies={2}
+          />
+        </div>
+        <p className="mt-6 max-w-[380px] text-lg font-semibold [text-wrap:pretty] [@media(max-height:620px)]:mt-4 [@media(max-height:620px)]:text-md">
           {inApp
             ? invited
               ? t('entry.inApp.ledeInvited')
@@ -154,26 +164,26 @@ export function EntryScreen() {
                 ? t('entry.app.lede')
                 : t('entry.open.lede')}
         </p>
+      </div>
 
+      <div className="border-t-[3px] border-dashed border-brand px-[var(--ds-gutter)] pt-7 pb-[calc(var(--ds-safe-bottom)+24px)]">
         {/* Right after the lede, ahead of every other notice and the code
             card: on a small phone with a valid invitation, anything above it
             pushes the only thing to tap below the fold. Google refuses to sign
             in from another app's browser, so its button would only lead to a
             403, and this replaces it. */}
-        {inApp && <InAppBrowserNotice className="mt-[26px]" />}
+        {inApp && <InAppBrowserNotice className="mb-7" />}
 
         {/* Back in an installed app with no session: the round trip ended
             somewhere else. Amber, never the brand red. */}
-        {stranded && <Notice className="mt-[26px]">{t('entry.stranded')}</Notice>}
+        {stranded && <Notice className="mb-7">{t('entry.stranded')}</Notice>}
 
         {/* Portava un codi i no val. La pantalla és la de «demana accés» —el
             camí de sortida és el mateix— però dient-ho, que és el que faltava:
             sense aquesta línia, qui arriba amb l'enllaç de la setmana passada
             entra, queda pendent, i no sap que el seu codi ha fallat. El motiu
             no es diu perquè el servidor no el diu. */}
-        {invite.status === 'invalid' && (
-          <Notice className="mt-[26px]">{t('entry.invite.stale')}</Notice>
-        )}
+        {invite.status === 'invalid' && <Notice className="mb-7">{t('entry.invite.stale')}</Notice>}
 
         {/* The same block in both states, so the door has one shape. With a
             code it holds the code; without one it holds the absence of one,
@@ -182,40 +192,29 @@ export function EntryScreen() {
         {/* Des de la icona, el bloc del «cap codi · ho aprova la junta» no hi va:
             qui hi és sol ser algú que ja ha entrat amb una invitació. */}
         {fromIcon ? null : (
-          <div className="mt-[26px]">
-            {invited ? (
-              <FieldShell
-                label={t('entry.invite.label')}
-                aside={
-                  expiry ? (
-                    <span className="max-w-[96px] text-right text-sm-lo font-bold text-warning [text-wrap:pretty]">
-                      {expiry}
-                    </span>
-                  ) : null
-                }
+          <dl className="flex flex-wrap items-end justify-between gap-x-6">
+            <div className="min-w-0">
+              <dt className="text-md font-semibold text-fg-muted">
+                {t(invited ? 'entry.invite.label' : 'entry.open.noCodeLabel')}
+              </dt>
+              <dd
+                className={`display mt-1 text-d-lg [overflow-wrap:anywhere] ${invited ? '' : 'text-fg-muted'}`}
               >
-                <div className="mt-[5px] font-display text-d-sm tracking-[0.02em]">{code}</div>
-              </FieldShell>
-            ) : (
-              <FieldShell
-                variant="dashed"
-                label={t('entry.open.noCodeLabel')}
-                aside={
-                  <span className="max-w-[104px] text-right text-sm-lo font-bold text-fg-muted [text-wrap:pretty]">
-                    {t('entry.open.noCodeAside')}
-                  </span>
-                }
+                {invited ? code : t('entry.open.noCodeValue')}
+              </dd>
+            </div>
+            {invited && expiry === null ? null : (
+              <dd
+                className={`flex-none pb-1 text-right text-md font-bold ${invited ? 'text-warning' : 'text-fg-muted'}`}
               >
-                <div className="mt-[5px] font-display text-d-sm text-fg-muted">
-                  {t('entry.open.noCodeValue')}
-                </div>
-              </FieldShell>
+                {invited ? expiry : t('entry.open.noCodeAside')}
+              </dd>
             )}
-          </div>
+          </dl>
         )}
 
         {!inApp && (
-          <div className="mt-9">
+          <div className={fromIcon ? '' : 'mt-6'}>
             <GoogleButton onClick={() => void google()} disabled={busy}>
               {busy ? t('entry.sending') : invited ? t('entry.invited.cta') : t('entry.open.cta')}
             </GoogleButton>

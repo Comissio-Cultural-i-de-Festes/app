@@ -13,6 +13,7 @@ import { errorKey } from '@/lib/errors'
 import { ESCOLES, type Escola } from '@/lib/model'
 import { invalidateData } from '@/lib/signedQuery'
 import { Avatar } from '@/ui/Avatar/Avatar'
+import { Titol } from '@/ui/Cartell/Titol'
 import { Wordmark } from '@/ui/Logo/Logo'
 
 import { fetchDegrees, looksLikePhone, onboardingKeys, saveFirstRun } from './api'
@@ -160,19 +161,22 @@ export function OnboardingScreen() {
   const ready = origen !== null && phoneOk && igOk
 
   return (
-    <main className="min-h-dvh bg-app pt-[var(--ds-safe-top-min)] pb-[calc(var(--ds-safe-bottom)+16px)]">
-      <header className={`flex items-center justify-between gap-3 pt-4 pb-2 ${GUTTER}`}>
-        <Wordmark size={48} fallbackSize={20} />
-      </header>
-
-      <div className={`pt-2 ${GUTTER}`}>
-        <h1 className="font-display text-d-lg leading-none uppercase">
-          {t(pending ? 'onboarding.titlePending' : 'onboarding.title')}
-        </h1>
-        <p className="mt-4 text-lg text-fg-secondary [text-wrap:pretty]">
+    <main className="mx-auto min-h-dvh max-w-[560px] bg-app pt-[var(--ds-safe-top-min)] pb-[calc(var(--ds-safe-bottom)+16px)]">
+      <header className={`pt-4 ${GUTTER}`}>
+        <Wordmark size={56} fallbackSize={20} />
+        <div className="@container mt-6 max-w-[430px]">
+          <Titol
+            as="h1"
+            text={t(pending ? 'onboarding.titlePending' : 'onboarding.title')}
+            alt={0.3}
+            linies={2}
+            className="text-brand-icon"
+          />
+        </div>
+        <p className="mt-6 text-lg text-fg-secondary [text-wrap:pretty]">
           {t(pending ? 'onboarding.ledePending' : 'onboarding.lede')}
         </p>
-      </div>
+      </header>
 
       {/* What Google already told us, shown rather than asked for again. */}
       <section className={`mt-[22px] flex items-center gap-3 ${GUTTER}`}>
@@ -187,8 +191,8 @@ export function OnboardingScreen() {
 
       <section className={`mt-[26px] ${GUTTER}`}>
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="eyebrow text-fg-muted">{t('onboarding.school.label')}</h2>
-          <span className="text-xs-lo font-bold tracking-[0.1em] text-brand-label uppercase">
+          <h2 className="eyebrow text-fg">{t('onboarding.school.label')}</h2>
+          <span className="text-md font-bold text-brand-label">
             {t('onboarding.school.required')}
           </span>
         </div>
@@ -213,14 +217,14 @@ export function OnboardingScreen() {
                   setTyping(false)
                 }}
                 className={
-                  'flex w-full items-center gap-[14px] px-4 py-[15px] text-left ' +
+                  'flex w-full items-center gap-6 px-7 py-[15px] text-left ' +
                   (on
-                    ? 'bg-brand-cta text-on-brand shadow-brand'
-                    : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg')
+                    ? 'bg-brand-cta text-on-brand'
+                    : 'bg-transparent text-fg shadow-[inset_0_0_0_2px_currentColor]')
                 }
               >
                 <span className="min-w-0 flex-1">
-                  <span className="display block text-[19px] leading-[1.02] [text-wrap:balance]">
+                  <span className="display block text-d-sm [text-wrap:balance]">
                     {t(`escola.${code}`)}
                   </span>
                   {/* Els números són els de les escoles, i un pendent no els pot llegir:
@@ -266,10 +270,10 @@ export function OnboardingScreen() {
               setCurs(null)
             }}
             className={
-              'mt-[9px] flex w-full items-center gap-[14px] px-4 py-[13px] text-left ' +
+              'mt-[9px] flex w-full items-center gap-6 px-7 py-[13px] text-left ' +
               (fora
-                ? 'bg-brand-cta text-on-brand shadow-brand'
-                : 'border-[1.5px] border-dashed border-surface-7 bg-surface-1 text-fg')
+                ? 'bg-brand-cta text-on-brand'
+                : 'border-2 border-dashed border-surface-9 bg-transparent text-fg')
             }
           >
             <span className="min-w-0 flex-1">
@@ -301,7 +305,7 @@ export function OnboardingScreen() {
       {fora ? null : (
         <>
           <section className={`mt-[26px] ${GUTTER}`}>
-            <label htmlFor={grauId} className="block eyebrow text-fg-muted">
+            <label htmlFor={grauId} className="block eyebrow text-fg">
               {t('onboarding.degree.label')}
             </label>
 
@@ -367,7 +371,7 @@ export function OnboardingScreen() {
           </section>
 
           <section className={`mt-9 ${GUTTER}`}>
-            <h2 className="eyebrow text-fg-muted">{t('onboarding.year.label')}</h2>
+            <h2 className="eyebrow text-fg">{t('onboarding.year.label')}</h2>
             <div className="mt-4 flex gap-4" role="group" aria-label={t('onboarding.year.label')}>
               {COURSES.map((n) => {
                 const on = curs === n
@@ -396,7 +400,7 @@ export function OnboardingScreen() {
       )}
 
       <section className={`mt-9 ${GUTTER}`}>
-        <label htmlFor={phoneId} className="block eyebrow text-fg-muted">
+        <label htmlFor={phoneId} className="block eyebrow text-fg">
           {t('onboarding.phone.label')}
         </label>
         <div
@@ -447,7 +451,7 @@ export function OnboardingScreen() {
           pintar-li només el color el deixaria dient a l'ull una cosa que no diu
           al lector de pantalla, que és pitjor que el que hi ha ara. */}
       <section className={`mt-9 ${GUTTER}`}>
-        <label htmlFor={igId} className="block eyebrow text-fg-muted">
+        <label htmlFor={igId} className="block eyebrow text-fg">
           {t('onboarding.instagram.label')}
         </label>
         <div
@@ -533,7 +537,7 @@ export function OnboardingScreen() {
             'flex min-h-[60px] w-full items-center justify-center p-4 text-center ' +
             'text-2xl font-bold [text-wrap:balance] ' +
             (ready
-              ? 'bg-brand-cta text-on-brand shadow-brand'
+              ? 'bg-brand-cta text-on-brand'
               : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg-muted')
           }
         >

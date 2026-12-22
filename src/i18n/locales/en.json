@@ -573,9 +573,8 @@
   },
   "ideas": {
     "title": "Ideas",
-    "lede": "What to do on the days when nothing is on. The board looks at whichever has most votes.",
+    "lede": "What to do on the days when nothing is on. One vote each, and the board looks at whichever has most.",
     "propose": "Propose",
-    "count": "{{open}} open · one vote each",
     "winning": "Winning",
     "vote": "Back it",
     "voted": "Backed",
@@ -631,7 +630,10 @@
     "queued_one": "{{count}} idea to send",
     "queued_other": "{{count}} ideas to send",
     "queuedOffline_one": "{{count}} idea saved, it goes up when there's signal",
-    "queuedOffline_other": "{{count}} ideas saved, they go up when there's signal"
+    "queuedOffline_other": "{{count}} ideas saved, they go up when there's signal",
+    "votes_one": "{{count}} vote",
+    "votes_other": "{{count}} votes",
+    "byYou": "Yours"
   },
   "install": {
     "title": "Put it on your screen",

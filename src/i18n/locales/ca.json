@@ -573,9 +573,8 @@
   },
   "ideas": {
     "title": "Idees",
-    "lede": "Què fem els dies que no hi ha res. La que més vots té, la junta se la mira.",
+    "lede": "Què fem els dies que no hi ha res. Un vot per persona, i la que més en té la junta se la mira.",
     "propose": "Proposa",
-    "count": "{{open}} obertes · un vot per persona",
     "winning": "Va guanyant",
     "vote": "Vota-la",
     "voted": "Votada",
@@ -631,7 +630,10 @@
     "queued_one": "{{count}} idea per enviar",
     "queued_other": "{{count}} idees per enviar",
     "queuedOffline_one": "{{count}} idea desada, s'enviarà quan hi hagi cobertura",
-    "queuedOffline_other": "{{count}} idees desades, s'enviaran quan hi hagi cobertura"
+    "queuedOffline_other": "{{count}} idees desades, s'enviaran quan hi hagi cobertura",
+    "votes_one": "{{count}} vot",
+    "votes_other": "{{count}} vots",
+    "byYou": "Teva"
   },
   "install": {
     "title": "Posa-la a la pantalla",

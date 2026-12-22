@@ -12,6 +12,8 @@ import { type Locale, toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
 import { useAvailability } from '@/lib/useAvailability'
 import { Avatar } from '@/ui/Avatar/Avatar'
+import { Titol } from '@/ui/Cartell/Titol'
+import { Nota } from '@/ui/Nota/Nota'
 import { Notice } from '@/ui/Notice/Notice'
 import { SafeTop } from '@/ui/SafeTop/SafeTop'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
@@ -77,19 +79,21 @@ export function IdeasScreen() {
   return (
     <main className="with-tabbar min-h-dvh bg-app">
       <SafeTop />
-      <header className={`flex items-start justify-between gap-6 pt-8 pb-6 ${GUTTER}`}>
-        <div className="min-w-0 flex-1">
-          <h1 className="display text-d-s [text-wrap:balance]">{t('ideas.title')}</h1>
-          <p className="mt-4 text-sm text-fg-muted [text-wrap:pretty]">{t('ideas.lede')}</p>
+      <header className={`pt-6 pb-8 ${GUTTER}`}>
+        <div className="flex items-center justify-between gap-6">
+          <h1 className="display text-d-md">{t('ideas.title')}</h1>
+          {/* Never waits for the list. Somebody who opened this screen to say
+              something should not be held up by a count. */}
+          <Link
+            to="/idees/nova"
+            className="flex min-h-[48px] flex-none items-center bg-brand-cta px-8 text-lg font-bold text-on-brand no-underline"
+          >
+            {t('ideas.propose')}
+          </Link>
         </div>
-        {/* Never waits for the list. Somebody who opened this screen to say
-            something should not be held up by a count. */}
-        <Link
-          to="/idees/nova"
-          className="flex min-h-[44px] flex-none items-center bg-brand-cta px-6 text-md font-bold text-on-brand no-underline"
-        >
-          {t('ideas.propose')}
-        </Link>
+        <p className="mt-3 max-w-[340px] text-md text-fg-muted [text-wrap:pretty]">
+          {t('ideas.lede')}
+        </p>
       </header>
 
       {queue.queued === 0 ? null : (
@@ -120,15 +124,13 @@ export function IdeasScreen() {
         <Empty points={points} />
       ) : (
         <>
-          <p className={`pb-4 text-sm-lo font-semibold text-[var(--ds-text-muted-lo)] ${GUTTER}`}>
-            {t('ideas.count', { open: open.length })}
-          </p>
-
           {open.map((p, index) => (
             <OpenRow
               key={p.id}
               proposal={p}
-              first={index === 0}
+              // Al davant de debò: amb vots, i més que la segona. Amb un empat no en
+              // guanya cap, i un cartell per a una que ningú ha votat seria mentida.
+              first={index === 0 && p.vots > (open[1]?.vots ?? 0)}
               top={top}
               mine={p.user_id === userId}
               voted={votes.data?.has(p.id) ?? false}
@@ -185,85 +187,114 @@ function OpenRow({
 }) {
   const { t } = useTranslation()
 
-  return (
-    <div
+  const vota = (
+    <button
+      type="button"
+      disabled={busy}
+      aria-pressed={voted}
+      onClick={() => {
+        onToggle(!voted)
+      }}
       className={
-        'flex items-start gap-6 border-b border-surface-4 px-[var(--ds-gutter)] pt-[15px] pb-[14px] ' +
-        (first ? 'bg-[var(--ds-bg-winning)] shadow-[inset_3px_0_0_var(--ds-brand)]' : '')
+        'flex min-h-[48px] min-w-[104px] flex-none items-center justify-center gap-3 border-0 px-6 ' +
+        'text-lg font-bold disabled:opacity-60 ' +
+        (first
+          ? voted
+            ? 'bg-[oklch(0.2_0.012_36)] text-on-brand'
+            : 'bg-on-brand text-brand'
+          : voted
+            ? 'bg-fg text-app'
+            : 'bg-transparent text-fg shadow-[inset_0_0_0_2px_currentColor]')
       }
     >
-      <span
-        className={
-          'display tabular w-[44px] flex-none pt-[2px] text-center ' +
-          'tracking-[-0.05em] ' +
-          (first ? 'text-d-s text-brand-label' : 'text-d-sm text-fg-secondary')
-        }
-      >
-        {proposal.vots}
-      </span>
-
-      <span className="min-w-0 flex-1">
-        {first ? (
-          <span className="eyebrow mb-4 inline-block bg-brand px-4 py-[3px] text-[10.5px] tracking-[0.12em] text-on-brand">
-            {t('ideas.winning')}
-          </span>
-        ) : null}
-        <span className="block text-base font-bold [text-wrap:pretty]">{proposal.titol}</span>
-        {/* Qui l'ha proposada, i ara també qui és. L'enllaç només agafa la
-            cara i el nom: la fila sencera ja té el botó de votar i el títol de
-            la idea, i fer-la tota enllaç voldria dir que prémer «aquesta idea
-            m'agrada» de vegades et porta al perfil d'algú. */}
-        <MemberLink
-          userId={proposal.user_id}
-          label={t('nav.proposals')}
-          className="mt-2 flex items-center gap-3 text-[var(--ds-text-muted-lo)] no-underline"
-        >
-          <Avatar src={proposal.autor?.avatar_url ?? null} size={20} />
-          <span className="min-w-0 truncate text-sm-lo">{proposal.autor?.nombre ?? ''}</span>
-        </MemberLink>
-        {proposal.descripcio === null ? null : (
-          <span className="mt-2 block text-sm-lo text-fg-muted [text-wrap:pretty]">
-            {proposal.descripcio}
-          </span>
-        )}
-        <span
-          aria-hidden="true"
-          style={{ width: `${String(Math.round((proposal.vots / top) * 100))}%` }}
-          className={`mt-6 block h-[3px] ${first ? 'bg-brand' : 'bg-[var(--ds-bar-idea)]'}`}
-        />
-        {/* Only while nobody has backed it. Taking away an idea people voted
-            for takes their vote away too, which is why the policy says so and
-            not just this button. */}
-        {mine && proposal.vots === 0 ? (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onWithdraw}
-            className="mt-5 min-h-[36px] text-sm-lo font-bold text-fg-muted"
-          >
-            {t('ideas.withdraw')}
-          </button>
-        ) : null}
-      </span>
-
+      {voted ? (
+        <svg width="16" height="13" viewBox="0 0 16 13" fill="none" aria-hidden="true">
+          <path d="M1.5 6.5 6 11 14.5 1.5" stroke="currentColor" strokeWidth="3" />
+        </svg>
+      ) : null}
+      {voted ? t('ideas.voted') : t('ideas.vote')}
+    </button>
+  )
+  // Qui l'ha proposada, i ara també qui és. L'enllaç només agafa la cara i el nom:
+  // la fila ja té el botó de votar, i fer-la tota enllaç voldria dir que prémer
+  // «aquesta idea m'agrada» de vegades et porta al perfil d'algú.
+  const autor = (
+    <MemberLink
+      userId={proposal.user_id}
+      label={t('nav.proposals')}
+      className="flex min-h-[44px] max-w-full items-center gap-4 text-inherit no-underline"
+    >
+      <Avatar src={proposal.autor?.avatar_url ?? null} size={26} />
+      <span className="min-w-0 truncate text-md font-semibold">{proposal.autor?.nombre ?? ''}</span>
+    </MemberLink>
+  )
+  // Only while nobody has backed it. Taking away an idea people voted for takes
+  // their vote away too, which is why the policy says so and not just this button.
+  const esborra =
+    mine && proposal.vots === 0 ? (
       <button
         type="button"
         disabled={busy}
-        aria-pressed={voted}
-        onClick={() => {
-          onToggle(!voted)
-        }}
-        className={
-          'flex min-h-[44px] min-w-[88px] flex-none items-center justify-center px-5 py-4 ' +
-          'text-[14.5px] font-bold [text-wrap:balance] disabled:opacity-60 ' +
-          (voted
-            ? 'bg-brand text-on-brand'
-            : 'border-[1.5px] border-[var(--ds-border-input)] text-fg-secondary')
-        }
+        onClick={onWithdraw}
+        className="-ml-3 min-h-[44px] border-0 bg-transparent px-3 text-md font-bold text-inherit underline underline-offset-4"
       >
-        {voted ? t('ideas.voted') : t('ideas.vote')}
+        {t('ideas.withdraw')}
       </button>
-    </div>
+    ) : null
+
+  // La que va guanyant ja és un cartell: és el que li passarà si tira endavant.
+  if (first) {
+    return (
+      <article
+        data-tinta="vermell"
+        className="mb-4 bg-[var(--paper)] px-[var(--ds-gutter)] pt-6 pb-6 text-[var(--lletra)]"
+      >
+        <p className="display flex items-baseline justify-between gap-6 border-b-[3px] border-current pb-3 text-d-xs">
+          <span>{t('ideas.winning')}</span>
+          <span className="tabular">{t('ideas.votes', { count: proposal.vots })}</span>
+        </p>
+        <div className="@container mt-5 max-w-[430px]">
+          <Titol as="h2" text={proposal.titol} alt={0.42} linies={3} />
+        </div>
+        {proposal.descripcio === null ? null : (
+          <p className="mt-5 text-lg font-semibold [text-wrap:pretty]">{proposal.descripcio}</p>
+        )}
+        <div className="mt-5 flex items-center justify-between gap-6">
+          <div className="min-w-0">{autor}</div>
+          {vota}
+        </div>
+        {esborra}
+      </article>
+    )
+  }
+
+  return (
+    <article className="border-b border-surface-5 px-[var(--ds-gutter)] py-6">
+      <div className="flex items-start gap-6">
+        <p className="display tabular w-[42px] flex-none text-d-lg leading-[0.85]">
+          <span aria-hidden="true">{proposal.vots}</span>
+          <span className="sr-only">{t('ideas.votes', { count: proposal.vots })}</span>
+        </p>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-xl leading-[1.2] font-bold [overflow-wrap:anywhere] [text-wrap:pretty]">
+            {proposal.titol}
+          </h2>
+          {proposal.descripcio === null ? null : (
+            <p className="mt-2 text-md text-fg-muted [text-wrap:pretty]">{proposal.descripcio}</p>
+          )}
+        </div>
+      </div>
+      <div className="mt-3 flex items-center justify-between gap-6 pl-[54px]">
+        <div className="min-w-0">{autor}</div>
+        {vota}
+      </div>
+      {esborra}
+      <span
+        aria-hidden="true"
+        style={{ width: `${String(Math.round((proposal.vots / top) * 100))}%` }}
+        className="mt-5 block h-[6px] bg-fg"
+      />
+    </article>
   )
 }
 
@@ -283,31 +314,36 @@ function AcceptedRow({
       : formatDateLong(new Date(proposal.esdeveniment.starts_at), locale)
 
   return (
-    <div className="flex items-center gap-6 border-b border-surface-4 bg-[var(--ds-bg-live)] px-[var(--ds-gutter)] py-6">
-      <span className="tabular w-[44px] flex-none display text-center text-d-sm text-success">
-        {proposal.vots}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="eyebrow block text-success">{t('ideas.accepted')}</span>
-        <span className="mt-2 block text-base font-bold [text-wrap:pretty]">{proposal.titol}</span>
-        <span className="mt-2 block text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
+    <article className="flex items-start gap-6 border-b border-surface-5 px-[var(--ds-gutter)] py-6">
+      <p className="display tabular w-[42px] flex-none text-d-lg leading-[0.85] text-fg-muted">
+        <span aria-hidden="true">{proposal.vots}</span>
+        <span className="sr-only">{t('ideas.votes', { count: proposal.vots })}</span>
+      </p>
+      <div className="min-w-0 flex-1">
+        <p className="display inline-block bg-fg px-4 py-2 text-d-xs text-app">
+          {t('ideas.accepted')}
+        </p>
+        <h2 className="mt-3 text-xl leading-[1.2] font-bold [overflow-wrap:anywhere] [text-wrap:pretty]">
+          {proposal.titol}
+        </h2>
+        <p className="mt-2 text-md text-fg-muted [text-wrap:pretty]">
           {when === null
             ? (proposal.autor?.nombre ?? '')
             : t('ideas.hasDate', {
-                who: mine ? t('ideas.mine') : (proposal.autor?.nombre ?? ''),
+                who: mine ? t('ideas.byYou') : (proposal.autor?.nombre ?? ''),
                 when,
               })}
-        </span>
-      </span>
-      {proposal.event_id === null ? null : (
-        <Link
-          to={`/esdeveniment/${proposal.event_id}`}
-          className="flex min-h-[44px] flex-none items-center border-[1.5px] border-surface-7 px-5 text-md font-bold text-fg no-underline"
-        >
-          {t('ideas.goToEvent')}
-        </Link>
-      )}
-    </div>
+        </p>
+        {proposal.event_id === null ? null : (
+          <Link
+            to={`/esdeveniment/${proposal.event_id}`}
+            className="mt-2 inline-flex min-h-[44px] items-center text-lg font-bold text-fg underline decoration-2 underline-offset-4"
+          >
+            {t('ideas.goToEvent')}
+          </Link>
+        )}
+      </div>
+    </article>
   )
 }
 
@@ -327,10 +363,8 @@ function Mine({
   return (
     <section className="pt-12">
       <div className={GUTTER}>
-        <h2 className="eyebrow text-fg-muted">{t('ideas.mine')}</h2>
-        <p className="mt-4 text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
-          {t('ideas.mineLede')}
-        </p>
+        <h2 className="display text-d-s">{t('ideas.mine')}</h2>
+        <p className="mt-3 text-md text-fg-muted [text-wrap:pretty]">{t('ideas.mineLede')}</p>
       </div>
 
       <div className="mt-6">
@@ -339,7 +373,7 @@ function Mine({
             key={p.id}
             className={`flex items-start gap-6 border-t border-surface-4 py-6 ${GUTTER}`}
           >
-            <span className="tabular w-[44px] flex-none display text-center text-d-sm text-fg-muted">
+            <span className="tabular display w-[42px] flex-none text-d-md text-fg-muted">
               {p.vots}
             </span>
             <span className="min-w-0 flex-1">
@@ -348,7 +382,7 @@ function Mine({
                   {t('ideas.discarded')}
                 </span>
               ) : null}
-              <span className="mt-2 block text-base font-bold [text-wrap:pretty]">{p.titol}</span>
+              <span className="mt-2 block text-lg font-bold [text-wrap:pretty]">{p.titol}</span>
 
               {p.estat === 'acceptada' && points !== '' ? (
                 <span className="mt-3 block text-sm-lo text-success">
@@ -368,7 +402,7 @@ function Mine({
                     {p.nota_junta}
                   </span>
                   {p.decisor === null || p.decided_at === null ? null : (
-                    <span className="mt-3 block text-[12px] text-[var(--ds-text-muted-lo)]">
+                    <span className="mt-3 block text-sm text-fg-muted">
                       {t('ideas.decidedBy', {
                         who: p.decisor.nombre,
                         when: formatDateLong(new Date(p.decided_at), locale),
@@ -403,8 +437,7 @@ function Empty({ points }: { readonly points: string }) {
 
   return (
     <section className={`pt-6 ${GUTTER}`}>
-      <p className="text-lg font-bold [text-wrap:balance]">{t('ideas.emptyTitle')}</p>
-      <p className="mt-5 text-md text-fg-secondary [text-wrap:pretty]">{t('ideas.emptyLede')}</p>
+      <Nota titol={t('ideas.emptyTitle')}>{t('ideas.emptyLede')}</Nota>
 
       <p className="eyebrow pt-10 text-fg-muted">{t('ideas.emptyPick')}</p>
       <ul className="mt-4">
@@ -458,7 +491,7 @@ function Failed({
 
   return (
     <section className={`pt-6 pb-8 ${GUTTER}`}>
-      <p role="alert" className="eyebrow text-[var(--ds-warning)]">
+      <p role="alert" className="display text-d-s [text-wrap:balance]">
         {t('ideas.failed')}
       </p>
       <p className="mt-5 text-md text-fg-secondary [text-wrap:pretty]">{t('ideas.failedSub')}</p>
@@ -468,13 +501,13 @@ function Failed({
         <button
           type="button"
           onClick={onRetry}
-          className="min-h-[50px] flex-1 border-[1.5px] border-[var(--ds-warning)] px-6 text-md font-bold text-[var(--ds-warning)]"
+          className="min-h-[50px] flex-1 border-0 bg-fg px-6 text-lg font-bold text-app"
         >
           {t('actions.retry')}
         </button>
         <Link
           to="/idees/nova"
-          className="flex min-h-[50px] flex-1 items-center justify-center border-[1.5px] border-surface-7 px-6 text-md font-bold text-fg-secondary no-underline"
+          className="flex min-h-[50px] flex-1 items-center justify-center px-6 text-lg font-bold text-fg no-underline shadow-[inset_0_0_0_2px_currentColor]"
         >
           {t('ideas.failedAnyway')}
         </Link>

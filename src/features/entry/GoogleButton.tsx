@@ -45,7 +45,7 @@ export function GoogleButton({ children, ...rest }: ButtonHTMLAttributes<HTMLBut
       {...rest}
       className={
         'inline-flex min-h-[60px] w-full items-center justify-center gap-[13px] rounded-cta ' +
-        'border-0 bg-google-bg px-[18px] py-4 text-google-fg ' +
+        'border-0 bg-google-bg px-[18px] shadow-[inset_0_0_0_2px_var(--ds-google-fg)] py-4 text-google-fg ' +
         'text-lg font-bold tracking-[-0.01em] ' +
         'leading-[var(--ds-btn-leading)] text-center [text-wrap:balance] whitespace-normal ' +
         'cursor-pointer [touch-action:manipulation] [-webkit-tap-highlight-color:transparent] ' +

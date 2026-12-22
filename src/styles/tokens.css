@@ -82,7 +82,7 @@
    * guidelines require the button be white or dark with their exact mark on
    * it, so these two are deliberately outside the warm neutral ramp: a cool
    * near-white and a cool near-black, as they specify. Never reuse them. */
-  --ds-google-bg: oklch(0.98 0.004 260);
+  --ds-google-bg: oklch(1 0 0);
   --ds-google-fg: oklch(0.28 0.01 260);
 
   /* ─── BRAND ─── one of the two blocks a fork needs to touch ────────────
@@ -334,6 +334,8 @@
    * A camera picture is behind it and the phone is held up in a dark room. The
    * scrims are what keep light text legible over whatever the lens points at. */
   --ds-bg-door: oklch(0.11 0.008 25);
+  /* On the white square a QR sits on, which is white in both themes. */
+  --ds-qr-text: oklch(0.42 0.012 45);
   /* The verdict fills half the screen, so that it can be read out of the corner
    * of an eye with an arm stretched out. Each ground carries its own text. */
   --ds-fill-success: oklch(0.46 0.12 149);

@@ -110,7 +110,7 @@ describe('the door, from the icon and without a code', () => {
     standalone = true
     render(<EntryScreen />)
 
-    expect(screen.getByText('entry.app.title')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'entry.app.title' })).toBeInTheDocument()
     expect(screen.queryByText('entry.open.title')).not.toBeInTheDocument()
     expect(screen.queryByText('entry.open.lede')).not.toBeInTheDocument()
     expect(screen.getByText('entry.app.hasCodeHint')).toBeInTheDocument()
@@ -118,6 +118,6 @@ describe('the door, from the icon and without a code', () => {
 
   it('keeps the request-access door in a browser tab', () => {
     render(<EntryScreen />)
-    expect(screen.getByText('entry.open.title')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'entry.open.title' })).toBeInTheDocument()
   })
 })

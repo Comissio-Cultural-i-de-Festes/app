@@ -562,7 +562,8 @@
       "esperant": "waiting",
       "pujant": "uploading…",
       "feta": "uploaded",
-      "fallada": "didn't upload"
+      "fallada": "didn't upload",
+      "noFoto": "not a photo"
     },
     "empty": {
       "title": "No photos from this night yet",
@@ -574,7 +575,8 @@
       "prev": "Previous photo",
       "next": "Next photo",
       "position": "{{n}} of {{total}}",
-      "by": "Added by {{name}} · {{when}}"
+      "by": "Added by {{name}} · {{when}}",
+      "alt": "Photo posted by {{name}}"
     },
     "report": {
       "action": "Report it",
@@ -585,7 +587,8 @@
       "altra": "Something else",
       "send": "Send it to the board",
       "note": "The board will look at it. Whoever uploaded it won't know it was you."
-    }
+    },
+    "deleteSure": "The photo is deleted for good and can’t be recovered."
   },
   "ideas": {
     "title": "Ideas",

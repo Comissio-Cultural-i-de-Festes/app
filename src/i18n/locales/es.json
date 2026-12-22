@@ -562,7 +562,8 @@
       "esperant": "esperando",
       "pujant": "subiendo…",
       "feta": "subida",
-      "fallada": "no ha subido"
+      "fallada": "no ha subido",
+      "noFoto": "no es una foto"
     },
     "empty": {
       "title": "Todavía no hay ninguna foto de esta noche",
@@ -574,7 +575,8 @@
       "prev": "Foto anterior",
       "next": "Foto siguiente",
       "position": "{{n}} de {{total}}",
-      "by": "La subió {{name}} · {{when}}"
+      "by": "La subió {{name}} · {{when}}",
+      "alt": "Foto subida por {{name}}"
     },
     "report": {
       "action": "Denúnciala",
@@ -585,7 +587,8 @@
       "altra": "Otra cosa",
       "send": "Envíalo a la junta",
       "note": "La junta la mirará. Quien la ha subido no sabrá que lo has pedido tú."
-    }
+    },
+    "deleteSure": "La foto se borra del todo y no se puede recuperar."
   },
   "ideas": {
     "title": "Ideas",

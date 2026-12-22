@@ -562,7 +562,8 @@
       "esperant": "esperant",
       "pujant": "pujant…",
       "feta": "pujada",
-      "fallada": "no ha pujat"
+      "fallada": "no ha pujat",
+      "noFoto": "no és una foto"
     },
     "empty": {
       "title": "Encara no hi ha cap foto d’aquesta nit",
@@ -574,7 +575,8 @@
       "prev": "Foto anterior",
       "next": "Foto següent",
       "position": "{{n}} de {{total}}",
-      "by": "La va pujar {{name}} · {{when}}"
+      "by": "La va pujar {{name}} · {{when}}",
+      "alt": "Foto penjada per {{name}}"
     },
     "report": {
       "action": "Denuncia-la",
@@ -585,7 +587,8 @@
       "altra": "Una altra cosa",
       "send": "Envia-ho a la junta",
       "note": "La junta la mirarà. Qui l’ha pujada no sabrà que ho has demanat tu."
-    }
+    },
+    "deleteSure": "La foto s'esborra del tot i no es pot recuperar."
   },
   "ideas": {
     "title": "Idees",

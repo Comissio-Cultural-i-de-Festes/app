@@ -34,7 +34,8 @@ import { Button } from '@/ui/Button/Button'
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 
-type UploadState = 'esperant' | 'pujant' | 'feta' | 'fallada'
+/** `noFoto` no es torna a provar: el fitxer no s'obrirà mai. */
+type UploadState = 'esperant' | 'pujant' | 'feta' | 'fallada' | 'noFoto'
 interface Pending {
   readonly file: File
   readonly state: UploadState
@@ -84,15 +85,20 @@ export function GalleryScreen() {
    * persones és la manera de fer que no n'arribi cap. Les que fallin es queden
    * a la llista amb el seu «torna-hi» en comptes de desaparèixer.
    */
-  async function run(files: readonly File[]): Promise<void> {
+  // Cada fitxer va amb el lloc que té a la cua: en reintentar-ne uns quants,
+  // s'ha de marcar la seva fila.
+  async function run(files: readonly (readonly [number, File])[]): Promise<void> {
     setBusy(true)
-    for (const [i, file] of files.entries()) {
-      setQueue((q) => q.map((p, j) => (j === i ? { ...p, state: 'pujant' } : p)))
+    const mark = (i: number, state: UploadState) => {
+      setQueue((q) => q.map((p, j) => (j === i ? { ...p, state } : p)))
+    }
+    for (const [i, file] of files) {
+      mark(i, 'pujant')
       try {
         await uploadPhoto(file, id, userId)
-        setQueue((q) => q.map((p, j) => (j === i ? { ...p, state: 'feta' } : p)))
-      } catch {
-        setQueue((q) => q.map((p, j) => (j === i ? { ...p, state: 'fallada' } : p)))
+        mark(i, 'feta')
+      } catch (cause) {
+        mark(i, errorKey(cause) === 'errors.notAnImage' ? 'noFoto' : 'fallada')
       }
     }
     setBusy(false)
@@ -100,7 +106,7 @@ export function GalleryScreen() {
   }
 
   const done = queue.filter((p) => p.state === 'feta').length
-  const failed = queue.filter((p) => p.state === 'fallada')
+  const failed = queue.flatMap((p, i) => (p.state === 'fallada' ? [[i, p.file] as const] : []))
 
   return (
     <main className="with-tabbar min-h-dvh bg-app">
@@ -136,7 +142,7 @@ export function GalleryScreen() {
                 e.target.value = ''
                 if (files.length === 0) return
                 setQueue(files.map((file) => ({ file, state: 'esperant' as const })))
-                void run(files)
+                void run([...files.entries()])
               }}
             />
             <Button
@@ -155,7 +161,7 @@ export function GalleryScreen() {
         ) : null}
 
         {queue.length === 0 ? null : (
-          <Progress queue={queue} done={done} onRetry={() => void run(failed.map((p) => p.file))} />
+          <Progress queue={queue} done={done} busy={busy} onRetry={() => void run(failed)} />
         )}
       </div>
 
@@ -229,10 +235,12 @@ export function GalleryScreen() {
 function Progress({
   queue,
   done,
+  busy,
   onRetry,
 }: {
   readonly queue: readonly Pending[]
   readonly done: number
+  readonly busy: boolean
   readonly onRetry: () => void
 }) {
   const { t } = useTranslation()
@@ -270,7 +278,13 @@ function Progress({
         ))}
       </ul>
 
-      {failed ? (
+      {queue.some((p) => p.state === 'noFoto') ? (
+        <p role="alert" className="mt-5 text-md font-bold text-error [text-wrap:pretty]">
+          {t('errors.notAnImage')}
+        </p>
+      ) : null}
+
+      {failed && !busy ? (
         <button
           type="button"
           onClick={onRetry}

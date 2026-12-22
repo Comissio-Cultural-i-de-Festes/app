@@ -31,9 +31,10 @@ vi.mock('@/lib/supabase', () => ({
     },
   },
 }))
+const esborra = vi.hoisted(() => vi.fn(() => Promise.resolve()))
 vi.mock('./api', async (importOriginal) => ({
   ...(await importOriginal<typeof Api>()),
-  deletePhoto: () => Promise.resolve(),
+  deletePhoto: () => esborra(),
 }))
 
 const photo = (n: number): GalleryPhoto => ({
@@ -82,4 +83,25 @@ describe('Viewer', () => {
     expect(document.querySelector('img')?.getAttribute('src')).toBe('https://cdn.test/e/4.jpg')
     expect(screen.queryByText('state.loading')).toBeNull()
   })
+})
+
+it('esborrar una foto es pregunta abans', () => {
+  sign.mockResolvedValue({ data: [], error: null })
+  render(
+    <QueryClientProvider client={createQueryClient()}>
+      <MemoryRouter>
+        <Viewer
+          photos={[{ ...photo(1), meva: true }]}
+          index={0}
+          isAdmin={false}
+          onClose={vi.fn()}
+        />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'gallery.delete' }))
+  expect(esborra).not.toHaveBeenCalled()
+  expect(screen.getByRole('button', { name: 'actions.cancel' })).toHaveFocus()
+  fireEvent.click(screen.getByRole('button', { name: 'actions.cancel' }))
+  expect(screen.getByRole('button', { name: 'gallery.delete' })).toHaveFocus()
 })

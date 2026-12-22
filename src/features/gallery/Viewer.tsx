@@ -7,6 +7,7 @@ import { toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
 import { EVENT_PHOTOS } from '@/lib/storage'
 import { useSignedUrls } from '@/lib/useSignedUrls'
+import { Confirm } from '@/ui/Confirm/Confirm'
 import { useModalFocus } from '@/ui/Modal/useModalFocus'
 import { useNit } from '@/ui/nit'
 
@@ -34,7 +35,7 @@ const SWIPE_PX = 40
 const ARROW =
   'absolute top-1/2 grid size-[44px] -translate-y-1/2 place-items-center rounded-full ' +
   'bg-[var(--ds-bg-over-photo)] text-2xl text-fg backdrop-blur-[6px] ' +
-  'disabled:text-fg-faint-lo disabled:backdrop-blur-none'
+  'aria-disabled:text-fg-faint-lo aria-disabled:backdrop-blur-none'
 
 export function Viewer({
   photos,
@@ -53,6 +54,11 @@ export function Viewer({
   const client = useQueryClient()
   const [at, setAt] = useState(index)
   const [reporting, setReporting] = useState(false)
+  // L'id de la foto que s'està a punt d'esborrar: en passar a una altra, la pregunta se'n va.
+  const [confirming, setConfirming] = useState<string | null>(null)
+  const confirmBox = useRef<HTMLDivElement>(null)
+  const deleteButton = useRef<HTMLButtonElement>(null)
+  const asked = useRef(false)
 
   const photo = photos[at] ?? null
   // La del costat també: signar-la quan ja s'ha lliscat vol dir «Carregant» a
@@ -93,6 +99,14 @@ export function Viewer({
     }
   }, [photos.length, reporting])
 
+  // El focus va a «Cancel·la» en preguntar, i torna al botó en desdir-se.
+  const sure = confirming !== null && confirming === photo?.id
+  useEffect(() => {
+    if (sure) confirmBox.current?.querySelector<HTMLElement>('button:last-of-type')?.focus()
+    else if (asked.current) deleteButton.current?.focus()
+    asked.current = sure
+  }, [sure])
+
   // El comptador «3 de 42» promet una navegació que amb fletxes de teclat no
   // existeix en un mòbil, que és el 100% del públic: mirar les quaranta fotos
   // de la nit eren vuitanta tocs, tancant i reobrint des de la graella.
@@ -100,6 +114,7 @@ export function Viewer({
   // Dues maneres, perquè cap de les dues es descobreix sola: els botons es
   // veuen i el dit ja ho prova.
   const go = (delta: number) => {
+    setConfirming(null)
     setAt((i) => Math.min(photos.length - 1, Math.max(0, i + delta)))
   }
 
@@ -139,7 +154,7 @@ export function Viewer({
         >
           ✕
         </button>
-        <span className="tabular text-sm font-bold text-fg-muted">
+        <span aria-live="polite" className="tabular text-sm font-bold text-fg-muted">
           {t('gallery.viewer.position', { n: at + 1, total: photos.length })}
         </span>
         <span className="size-[44px]" />
@@ -158,7 +173,7 @@ export function Viewer({
         ) : (
           <img
             src={url}
-            alt=""
+            alt={t('gallery.viewer.alt', { name: photo.nom })}
             referrerPolicy="no-referrer"
             className="max-h-full max-w-full object-contain"
           />
@@ -166,7 +181,7 @@ export function Viewer({
 
         <button
           type="button"
-          disabled={at === 0}
+          aria-disabled={at === 0}
           onClick={() => {
             go(-1)
           }}
@@ -177,7 +192,7 @@ export function Viewer({
         </button>
         <button
           type="button"
-          disabled={at === photos.length - 1}
+          aria-disabled={at === photos.length - 1}
           onClick={() => {
             go(1)
           }}
@@ -208,19 +223,38 @@ export function Viewer({
             {photo.denunciada ? t('gallery.report.already') : t('gallery.report.action')}
           </button>
 
-          {photo.meva || isAdmin ? (
+          {(photo.meva || isAdmin) && !sure ? (
             <button
+              ref={deleteButton}
               type="button"
-              disabled={remove.isPending}
               onClick={() => {
-                remove.mutate()
+                setConfirming(photo.id)
               }}
-              className="min-h-[44px] text-md font-bold text-fg underline underline-offset-2 disabled:opacity-60"
+              className="min-h-[44px] text-md font-bold text-fg underline underline-offset-2"
             >
               {t('gallery.delete')}
             </button>
           ) : null}
         </div>
+
+        {sure ? (
+          <div ref={confirmBox}>
+            <Confirm
+              className="mt-5"
+              cta={t('gallery.delete')}
+              cancel={t('actions.cancel')}
+              busy={remove.isPending}
+              onConfirm={() => {
+                remove.mutate()
+              }}
+              onCancel={() => {
+                setConfirming(null)
+              }}
+            >
+              <p className="text-md font-semibold [text-wrap:pretty]">{t('gallery.deleteSure')}</p>
+            </Confirm>
+          </div>
+        ) : null}
 
         {remove.isError ? (
           <p role="alert" className="mt-4 text-md font-bold text-error [text-wrap:pretty]">

@@ -1675,7 +1675,10 @@
     "notAsked": "Aquesta activitat no demana dades de viatger.",
     "notGoing": "Les dades de viatger es demanen a qui hi va. Primer digues que hi vas.",
     "closed": "Aquesta estada ja s'ha acabat, i les dades ja no es poden posar ni canviar.",
-    "backToEvent": "Torna a l'activitat"
+    "backToEvent": "Torna a l'activitat",
+    "leaveSure": "El que has escrit no s'ha desat.",
+    "leaveCta": "Surt sense desar",
+    "leaveStay": "Segueix aquí"
   },
   "language": {
     "label": "Idioma",

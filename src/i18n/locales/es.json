@@ -1675,7 +1675,10 @@
     "notAsked": "Esta actividad no pide datos de viajero.",
     "notGoing": "Los datos de viajero se piden a quien va. Primero di que vas.",
     "closed": "Esta estancia ya ha terminado, y los datos ya no se pueden poner ni cambiar.",
-    "backToEvent": "Vuelve a la actividad"
+    "backToEvent": "Vuelve a la actividad",
+    "leaveSure": "Lo que has escrito no se ha guardado.",
+    "leaveCta": "Salir sin guardar",
+    "leaveStay": "Seguir aquí"
   },
   "language": {
     "label": "Idioma",

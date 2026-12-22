@@ -1675,7 +1675,10 @@
     "notAsked": "This event doesn't ask for traveller details.",
     "notGoing": "Traveller details are only asked of people who are going. Say you're going first.",
     "closed": "This stay is over, and the details can no longer be added or changed.",
-    "backToEvent": "Back to the event"
+    "backToEvent": "Back to the event",
+    "leaveSure": "What you typed hasn’t been saved.",
+    "leaveCta": "Leave without saving",
+    "leaveStay": "Stay here"
   },
   "language": {
     "label": "Language",

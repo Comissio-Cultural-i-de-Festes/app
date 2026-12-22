@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -229,5 +229,23 @@ describe('si hi vaig, segons el resum', () => {
     const desde = dayStartIso(new Date())
     expect(client.getQueryData(homeKeys.summaries([EVENT], desde))).toBeDefined()
     expect(fetchSummaries).toHaveBeenLastCalledWith([EVENT], desde)
+  })
+})
+
+describe('desar i sortir', () => {
+  it('amb camps per omplir, el focus va al primer que falla', async () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    obre(new QueryClient(), B, <ViatgerScreen />)
+    fireEvent.click(await screen.findByRole('button', { name: 'viatger.save' }))
+    expect(screen.getByRole('textbox', { name: 'viatger.field.nom' })).toHaveFocus()
+  })
+
+  it('amb canvis sense desar, sortir per un enllaç es pregunta', async () => {
+    obre(new QueryClient(), B, <ViatgerScreen />)
+    const nom = await screen.findByRole('textbox', { name: 'viatger.field.nom' })
+    fireEvent.change(nom, { target: { value: 'Nom' } })
+    fireEvent.click(screen.getByRole('link', { name: /Casa de prova/ }))
+    expect(screen.getByRole('dialog', { name: 'viatger.leaveSure' })).toBeInTheDocument()
+    expect(nom).toBeInTheDocument()
   })
 })

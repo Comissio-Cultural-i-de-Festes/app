@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useId, useMemo, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
 
@@ -17,10 +18,12 @@ import { Button, ButtonLink } from '@/ui/Button/Button'
 import { Confirm } from '@/ui/Confirm/Confirm'
 import { Nota } from '@/ui/Nota/Nota'
 import { Notice } from '@/ui/Notice/Notice'
+import { Sheet } from '@/ui/Sheet/Sheet'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { eventKeys, fetchEvent } from './api'
 import { paisosOrdenats } from './paisos'
+import { useAskBeforeLeaving } from './useAskBeforeLeaving'
 import { eventTitle } from './title'
 import {
   BUIT,
@@ -246,13 +249,19 @@ function Formulari({
   const problemes = lectura.ok ? new Set<CampViatger>() : lectura.problemes
   const mostra = (camp: CampViatger) => problemes.has(camp) && (intentat || tocats.has(camp))
 
+  const [fet, setFet] = useState(false)
+  const leaving = useAskBeforeLeaving(!fet && JSON.stringify(d) !== JSON.stringify(inicial))
+
   const desa = useMutation({
     networkMode: 'always',
     mutationFn: async () => {
       if (!lectura.ok) throw new Error('formulari incomplet')
       await desaMevesDades(eventId, userId, lectura.fila)
     },
-    onSuccess: onFet,
+    onSuccess: async () => {
+      setFet(true)
+      await onFet()
+    },
   })
 
   const esborra = useMutation({
@@ -306,6 +315,7 @@ function Formulari({
           key={o}
           type="button"
           aria-pressed={d[c] === o}
+          data-invalid={mostra(c) || undefined}
           onClick={() => {
             posa(c, o)
             setTocats((ara) => new Set(ara).add(c))
@@ -314,7 +324,7 @@ function Formulari({
             'flex min-h-[48px] items-center justify-center px-3 py-3 text-md font-bold [text-wrap:balance] ' +
             (d[c] === o
               ? 'bg-brand-cta text-on-brand'
-              : `border-[1.5px] bg-surface-1 text-fg-secondary ${mostra(c) ? BAD : 'border-surface-7'}`)
+              : `border-[1.5px] bg-surface-1 text-fg-secondary ${mostra(c) ? BAD : 'border-[var(--ds-border-input)]'}`)
           }
         >
           {etiqueta(o)}
@@ -343,8 +353,16 @@ function Formulari({
         className="pt-12"
         onSubmit={(ev) => {
           ev.preventDefault()
-          setIntentat(true)
-          if (lectura.ok) desa.mutate()
+          const form = ev.currentTarget
+          // Pintat abans de buscar el primer camp que falla.
+          flushSync(() => setIntentat(true))
+          if (lectura.ok) {
+            desa.mutate()
+            return
+          }
+          const first = form.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid]')
+          first?.focus({ preventScroll: true })
+          first?.scrollIntoView({ block: 'center' })
         }}
       >
         <h2 className="eyebrow pb-8 text-fg">{t('viatger.section.who')}</h2>
@@ -573,6 +591,19 @@ function Formulari({
           </p>
         ) : null}
       </form>
+
+      {leaving.asking ? (
+        <Sheet label={t('viatger.leaveSure')} onClose={leaving.stay}>
+          <Confirm
+            cta={t('viatger.leaveCta')}
+            cancel={t('viatger.leaveStay')}
+            onConfirm={leaving.go}
+            onCancel={leaving.stay}
+          >
+            <p className="text-lg font-bold [text-wrap:pretty]">{t('viatger.leaveSure')}</p>
+          </Confirm>
+        </Sheet>
+      ) : null}
 
       {existeix ? (
         <section className="pt-14">

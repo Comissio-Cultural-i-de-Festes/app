@@ -66,7 +66,7 @@ export function ProfileScreen() {
   const userId = useUserId()
   const client = useQueryClient()
   const { data: profile, isPending: profilePending } = useMyProfile()
-  const { closed } = useAccess()
+  const { closed, pending: waiting } = useAccess()
   const mine = useMyEvents()
   const settings = useRef<HTMLHeadingElement>(null)
 
@@ -106,8 +106,9 @@ export function ProfileScreen() {
     escola: profile == null ? null : escolaLabel(profile, t),
     curs: profile?.curs == null ? null : t(`onboarding.year.${String(profile.curs)}`),
     grau: null,
+    // Un pendent encara no és soci ni surt enlloc.
     cua:
-      profile?.created_at == null
+      waiting || profile?.created_at == null
         ? null
         : t('profile.memberSince', { year: new Date(profile.created_at).getFullYear() }),
   })
@@ -233,7 +234,7 @@ export function ProfileScreen() {
       </section>
 
       <StreakCard />
-      <HoresCard />
+      {waiting ? null : <HoresCard />}
 
       <Plegat title={t('profile.breakdown.title')} className={`pt-9 ${GUTTER}`}>
         {points.isPending ? (
@@ -300,46 +301,52 @@ export function ProfileScreen() {
           {t('profile.settings.title')}
         </h2>
 
-        <button
-          type="button"
-          role="switch"
-          aria-checked={!hidden}
-          disabled={hide.isPending}
-          onClick={() => {
-            hide.mutate(!hidden)
-          }}
-          className={`${ROW} w-full text-left`}
-        >
-          <span className="min-w-0 flex-1">
-            <span className="block text-base font-semibold">{t('profile.settings.public')}</span>
-            <span className="mt-[3px] block text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
-              {hidden ? t('profile.settings.publicOff') : t('profile.settings.publicOn')}
-            </span>
-          </span>
-          <span
-            aria-hidden="true"
-            className={
-              'flex h-[28px] w-[48px] flex-none items-center rounded-full p-[3px] ' +
-              (hidden ? 'bg-surface-6' : 'bg-brand')
-            }
-          >
-            <span
-              className={
-                'size-[22px] rounded-full bg-on-brand transition-transform ' +
-                (hidden ? '' : 'translate-x-[20px]')
-              }
-            />
-          </span>
-        </button>
+        {waiting ? null : (
+          <>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={!hidden}
+              disabled={hide.isPending}
+              onClick={() => {
+                hide.mutate(!hidden)
+              }}
+              className={`${ROW} w-full text-left`}
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block text-base font-semibold">
+                  {t('profile.settings.public')}
+                </span>
+                <span className="mt-[3px] block text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
+                  {hidden ? t('profile.settings.publicOff') : t('profile.settings.publicOn')}
+                </span>
+              </span>
+              <span
+                aria-hidden="true"
+                className={
+                  'flex h-[28px] w-[48px] flex-none items-center rounded-full p-[3px] ' +
+                  (hidden ? 'bg-surface-6' : 'bg-brand')
+                }
+              >
+                <span
+                  className={
+                    'size-[22px] rounded-full bg-on-brand transition-transform ' +
+                    (hidden ? '' : 'translate-x-[20px]')
+                  }
+                />
+              </span>
+            </button>
 
-        {/* Un ajust de privacitat que sembla desat i no ho és és la pitjor mena
+            {/* Un ajust de privacitat que sembla desat i no ho és és la pitjor mena
             de fallada silenciosa: l'interruptor torna a activar-se en la
             següent renderització i res no diu per què. */}
-        {hide.isError ? (
-          <p role="alert" className="pt-4 text-md font-bold text-error [text-wrap:pretty]">
-            {t(errorKey(hide.error))}
-          </p>
-        ) : null}
+            {hide.isError ? (
+              <p role="alert" className="pt-4 text-md font-bold text-error [text-wrap:pretty]">
+                {t(errorKey(hide.error))}
+              </p>
+            ) : null}
+          </>
+        )}
 
         <NavRow to="/perfil/editar" title={t('profile.settings.photo')} sub={photoSub} />
 

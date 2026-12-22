@@ -44,6 +44,10 @@ export function PhotoSheet({
   const ROW =
     'flex min-h-[56px] w-full cursor-pointer items-center gap-6 rounded-cta border-0 px-9 py-7 ' +
     'text-left font-body text-lg font-bold'
+  // L'`input` és amagat: el focus es dibuixa a la seva etiqueta.
+  const FOCUS =
+    'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 ' +
+    'peer-focus-visible:outline-brand-strong'
 
   return (
     <Sheet label={t('profile.photo.title')} onClose={onClose}>
@@ -60,46 +64,46 @@ export function PhotoSheet({
       </div>
 
       <div className="mt-9 flex flex-col gap-4">
-        <label htmlFor={cameraId} className={`${ROW} bg-brand-cta text-on-brand`}>
-          <CameraIcon className="flex-none" />
-          <span className="flex-1 [text-wrap:balance]">{t('profile.photo.camera')}</span>
-        </label>
         <input
           id={cameraId}
           type="file"
           accept="image/jpeg,image/png,image/webp"
           capture="user"
-          className="sr-only"
+          className="peer sr-only"
           onChange={(e) => {
             const picked = e.target.files?.[0]
             e.target.value = ''
             if (picked) onPick(picked)
           }}
         />
-
-        <label
-          htmlFor={galleryId}
-          className={`${ROW} border-[1.5px] border-surface-7 bg-surface-1 text-fg`}
-        >
-          <GalleryIcon className="flex-none" />
-          <span className="flex-1 [text-wrap:balance]">{t('profile.photo.gallery')}</span>
+        <label htmlFor={cameraId} className={`${ROW} ${FOCUS} bg-brand-cta text-on-brand`}>
+          <CameraIcon className="flex-none" />
+          <span className="flex-1 [text-wrap:balance]">{t('profile.photo.camera')}</span>
         </label>
+
         <input
           id={galleryId}
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          className="sr-only"
+          className="peer sr-only"
           onChange={(e) => {
             const picked = e.target.files?.[0]
             e.target.value = ''
             if (picked) onPick(picked)
           }}
         />
+        <label
+          htmlFor={galleryId}
+          className={`${ROW} ${FOCUS} border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 text-fg`}
+        >
+          <GalleryIcon className="flex-none" />
+          <span className="flex-1 [text-wrap:balance]">{t('profile.photo.gallery')}</span>
+        </label>
 
         <button
           type="button"
           onClick={onGoogle}
-          className={`${ROW} border-[1.5px] border-surface-7 bg-surface-1 text-fg`}
+          className={`${ROW} border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 text-fg`}
         >
           <span
             aria-hidden="true"

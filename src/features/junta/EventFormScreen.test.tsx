@@ -14,12 +14,15 @@ const saveEvent = vi.fn<(draft: EventDraft) => Promise<string>>()
 const saveGeo = vi.fn<(id: string, geo: Geo | null) => Promise<void>>()
 const uploadCover = vi.fn<() => Promise<string>>()
 const fetchTemplates = vi.fn()
+const fetchEvent = vi.fn()
+const setPublished = vi.fn<() => Promise<void>>()
+let params: { id?: string } = {}
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { resolvedLanguage: 'ca' } }),
 }))
 vi.mock('react-router', () => ({
-  useParams: () => ({}),
+  useParams: () => params,
   useSearchParams: () => [new URLSearchParams()],
   useNavigate: () => vi.fn(),
   useLocation: () => ({ pathname: '/', search: '', key: 'default' }),
@@ -39,11 +42,21 @@ vi.mock('./GeoPicker', () => ({
     </button>
   ),
 }))
+vi.mock('@/features/event/api', () => ({
+  eventKeys: { one: (id: string) => ['event', id] },
+  fetchEvent: () => fetchEvent() as unknown,
+}))
+vi.mock('./HoresStrip', () => ({ HoresStrip: () => null }))
+vi.mock('./EinesBlock', () => ({ EinesBlock: () => null }))
+vi.mock('./DemanaViatgerBlock', () => ({ DemanaViatgerBlock: () => null }))
 vi.mock('./eventFormApi', async (importOriginal) => ({
   ...(await importOriginal<typeof EventFormApi>()),
   fetchTemplates: () => fetchTemplates() as unknown,
   fetchPointValues: () => Promise.resolve([]),
   dropOldCovers: () => undefined,
+  fetchGeo: () => Promise.resolve(null),
+  fetchMemberCount: () => Promise.resolve(3),
+  setPublished,
   saveEvent,
   saveGeo,
 }))
@@ -76,6 +89,8 @@ beforeEach(() => {
   saveGeo.mockReset().mockResolvedValue(undefined)
   uploadCover.mockReset().mockResolvedValue('nou-1/portada.webp')
   fetchTemplates.mockReset().mockResolvedValue([])
+  setPublished.mockReset().mockResolvedValue(undefined)
+  params = {}
   URL.createObjectURL = () => 'blob:portada'
   URL.revokeObjectURL = () => undefined
 })
@@ -205,5 +220,57 @@ describe('el que s’ha escrit no es perd sense preguntar', () => {
 
     expect(fireEvent.click(screen.getByRole('link', { name: 'Socis' }))).toBe(false)
     expect(screen.getByRole('button', { name: 'junta.form.leaveCta' })).toBeInTheDocument()
+  })
+})
+
+describe('un esborrany amb la data passada', () => {
+  async function obre() {
+    params = { id: 'e1' }
+    fetchEvent.mockResolvedValue({
+      id: 'e1',
+      titulo: 'Sopar',
+      tipo: 'fiesta',
+      starts_at: '2020-01-10T20:00:00Z',
+      ends_at: '2020-01-10T23:00:00Z',
+      reveal_at: null,
+      published: false,
+      ubicacion: null,
+      descripcion: null,
+      teaser: null,
+      transport_info: null,
+      cover_url: null,
+      plazas: null,
+      precio_cents: 0,
+      puntos: 5,
+      cal_confirmacio: false,
+      te_cotxes: false,
+      abast: 'comi',
+    })
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={client}>
+        <EventFormScreen />
+      </QueryClientProvider>,
+    )
+    await screen.findByRole('switch', { name: /junta.form.draft/ })
+  }
+
+  it('el botó de publicar pregunta', async () => {
+    await obre()
+    toca('junta.form.publish')
+
+    expect(screen.getByRole('button', { name: 'junta.form.pastCta' })).toBeInTheDocument()
+    expect(saveEvent).not.toHaveBeenCalled()
+  })
+
+  it('l’interruptor també', async () => {
+    await obre()
+    fireEvent.click(screen.getByRole('switch', { name: /junta.form.draft/ }))
+
+    expect(screen.getByText('junta.form.pastSure')).toBeInTheDocument()
+    expect(setPublished).not.toHaveBeenCalled()
+
+    toca('junta.form.pastCta')
+    await waitFor(() => expect(setPublished).toHaveBeenCalled())
   })
 })

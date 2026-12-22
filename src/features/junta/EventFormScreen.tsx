@@ -225,7 +225,8 @@ function EventForm() {
   const publish = () => {
     const starts = fromLocalInput(form.starts_at, APP_TIME_ZONE)
     const saved = existing.data == null ? '' : formFrom(existing.data).starts_at
-    if (starts !== null && Date.parse(starts) < Date.now() && form.starts_at !== saved) {
+    const changes = form.starts_at !== saved || existing.data?.published !== true
+    if (starts !== null && Date.parse(starts) < Date.now() && changes) {
       setPastAsk(true)
     } else save.mutate(true)
   }
@@ -326,6 +327,7 @@ function EventForm() {
         <PublishedStrip
           eventId={existing.data.id}
           published={existing.data.published}
+          startsAt={existing.data.starts_at}
           dirty={dirty}
         />
       ) : null}
@@ -1018,16 +1020,19 @@ function DeleteEvent({ eventId }: { readonly eventId: string }) {
 function PublishedStrip({
   eventId,
   published,
+  startsAt,
   dirty,
 }: {
   readonly eventId: string
   readonly published: boolean
+  readonly startsAt: string
   /** Amb canvis sense desar, publicaria la versió vella. */
   readonly dirty: boolean
 }) {
   const { t } = useTranslation()
   const client = useQueryClient()
   const [confirming, setConfirming] = useState(false)
+  const [pastAsk, setPastAsk] = useState(false)
 
   const members = useQuery({
     queryKey: eventFormKeys.memberCount(),
@@ -1039,6 +1044,7 @@ function PublishedStrip({
     mutationFn: (next: boolean) => setPublished(eventId, next),
     onSuccess: async () => {
       setConfirming(false)
+      setPastAsk(false)
       await invalidateData(client)
     },
   })
@@ -1055,9 +1061,10 @@ function PublishedStrip({
         aria-checked={published}
         disabled={flip.isPending || dirty}
         onClick={() => {
-          // Una manera és una decisió que es desfà amb un altre toc; l'altra treu
-          // la cosa de dos-cents mòbils. Només una de les dues demana confirmació.
+          // Despublicar treu la cosa de dos-cents mòbils, i publicar-ne una de
+          // passada sol ser una data mal posada: les dues es confirmen.
           if (published) setConfirming((was) => !was)
+          else if (Date.parse(startsAt) < Date.now()) setPastAsk(true)
           else flip.mutate(true)
         }}
         className={`flex min-h-[76px] w-full items-center gap-7 px-[var(--ds-gutter)] py-8 text-left ${tone}`}
@@ -1094,6 +1101,25 @@ function PublishedStrip({
         <p className={`pt-4 text-sm font-semibold text-fg-muted ${GUTTER}`}>
           {t('junta.form.saveFirst')}
         </p>
+      ) : null}
+
+      {pastAsk && !dirty ? (
+        <Confirm
+          className={`py-8 ${GUTTER}`}
+          cta={t('junta.form.pastCta')}
+          cancel={t('actions.cancel')}
+          busy={flip.isPending}
+          onConfirm={() => {
+            flip.mutate(true)
+          }}
+          onCancel={() => {
+            setPastAsk(false)
+          }}
+        >
+          <p role="alert" className="text-md font-bold [text-wrap:pretty]">
+            {t('junta.form.pastSure')}
+          </p>
+        </Confirm>
       ) : null}
 
       {confirming && !dirty ? (

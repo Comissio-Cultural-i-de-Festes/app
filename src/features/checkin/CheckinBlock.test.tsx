@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, expect, it, vi } from 'vitest'
 
+import { UserIdContext } from '@/features/session/context'
 import { DbError } from '@/lib/db'
 import type { EventRow } from '@/lib/schema'
 
@@ -30,9 +31,11 @@ function toca() {
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <MemoryRouter>
-        <CheckinBlock event={event} onDone={onDone} />
-      </MemoryRouter>
+      <UserIdContext value="u1">
+        <MemoryRouter>
+          <CheckinBlock event={event} onDone={onDone} />
+        </MemoryRouter>
+      </UserIdContext>
     </QueryClientProvider>,
   )
   fireEvent.click(screen.getByRole('button', { name: /checkin\.here/ }))

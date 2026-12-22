@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { brand } from '@/config/brand'
 import { badgeKeys } from '@/features/badges/api'
@@ -211,6 +212,15 @@ export function CheckinBlock({
           onTria={() => {
             go.mutate()
           }}
+          // La barra de pestanyes no hi és mentre hi ha tires, i a la porta també es pot
+          // ensenyar el codi.
+          costat={
+            fet ? undefined : (
+              <Link to="/qr" className="tira-forat no-underline">
+                <span className="tira">{t('nav.qr')}</span>
+              </Link>
+            )
+          }
           avis={
             avis !== null ? (
               <div role={state.kind === 'refused' ? 'alert' : 'status'}>

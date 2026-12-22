@@ -550,7 +550,11 @@
 
   /* «Un moment…» és un avís i no la resposta: petit i en una línia. */
   [data-pendent='lenta'] .tira {
-    font-size: 24px;
+    font-size: calc((24cqw - 22px) / 3.7);
+  }
+
+  [data-gran][data-pendent='lenta'] .tira {
+    font-size: min(24px, calc((var(--gran, 51cqw) - 30px) / var(--em, 1)));
     white-space: nowrap;
   }
 

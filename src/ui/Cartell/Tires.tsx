@@ -57,6 +57,7 @@ export function Tires({
   disabled = false,
   onTria,
   avis,
+  costat,
   className = '',
 }: {
   /** Què es pregunta, per a qui no veu el cartell de sobre. */
@@ -74,6 +75,8 @@ export function Tires({
   readonly onTria: (id: string) => void
   /** El que cal dir de l'última resposta, sobre la vora del cartell. */
   readonly avis?: ReactNode
+  /** Una sortida al costat de les tires, amb la seva forma. */
+  readonly costat?: ReactNode
   readonly className?: string
 }) {
   const lenta = useStalled(enviant !== null, 0, PACIENCIA_MS)
@@ -86,7 +89,7 @@ export function Tires({
         aria-label={nom}
         aria-busy={enviant !== null}
         className="tires"
-        data-tires={tires.length}
+        data-tires={tires.length + (costat == null ? 0 : 1)}
       >
         {tires.map((tira, i) => (
           <UnaTira
@@ -102,6 +105,7 @@ export function Tires({
             onTria={onTria}
           />
         ))}
+        {costat}
       </div>
     </div>
   )
@@ -172,7 +176,7 @@ function UnaTira({
         else tria()
       }}
       className="tira-forat"
-      style={gran ? ({ '--em': ample(tira.text).toFixed(3) } as CSSProperties) : undefined}
+      style={gran ? ({ '--em': ample(text).toFixed(3) } as CSSProperties) : undefined}
     >
       {feta ? (
         <span className="tira-rastre">

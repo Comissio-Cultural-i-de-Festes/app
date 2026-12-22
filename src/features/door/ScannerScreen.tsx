@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
 import { brand } from '@/config/brand'
+import { toLocale } from '@/i18n/locales'
 import { useBack } from '@/lib/useBack'
 import { Titol } from '@/ui/Cartell/Titol'
 import { move } from '@/ui/motion'
@@ -14,7 +15,6 @@ import {
   doorKeys,
   fetchRoster,
   outcomeFromFailure,
-  presentationOf,
   scan,
   settleOutcome,
 } from './api'
@@ -22,10 +22,19 @@ import { DisplacedLine } from './DisplacedLine'
 import { DoorEvent, type DoorIdentity, DoorSession } from './DoorEvent'
 import { ScanGlyph } from './icons'
 import { HeldScans } from './HeldScans'
-import { displacedWorthSaying, isSaved, keepDisplaced, verdictFill, verdictText } from './verdict'
+import {
+  displacedWorthSaying,
+  isSaved,
+  keepDisplaced,
+  owes,
+  shownOf,
+  verdictFill,
+  verdictText,
+} from './verdict'
 import { useCamera } from './useCamera'
 import { queueNotice, useQueue, useSettled } from './useQueue'
 import { type Undo, useUndo, undoNoteKey } from './useUndo'
+import { useWaitlisted } from './useWaitlisted'
 
 /**
  * La porta.
@@ -72,6 +81,7 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
     refetchInterval: 30_000,
   })
 
+  const waitlisted = useWaitlisted(roster.data)
   const videoRef = useRef<HTMLVideoElement>(null)
   const [card, setCard] = useState<Card | null>(null)
   const outcome = card?.outcome ?? null
@@ -133,7 +143,7 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
           return
         }
         setCard({ request, outcome: answer })
-        buzz(presentationOf(answer).haptic)
+        buzz(shownOf(answer, waitlisted).haptic)
       }
 
       void scan(request)
@@ -157,7 +167,7 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
           refreshQueue()
         })
     },
-    [id, roster, refreshQueue],
+    [id, roster, refreshQueue, waitlisted],
   )
 
   // Una targeta que deia «desat» es torna a dibuixar quan el buidatge
@@ -266,7 +276,12 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
         </div>
       </div>
 
-      <DisplacedLine outcome={displaced} stray={undoLast.stray} priceCents={identity.priceCents} />
+      <DisplacedLine
+        waitlisted={waitlisted}
+        outcome={displaced}
+        stray={undoLast.stray}
+        priceCents={identity.priceCents}
+      />
 
       {/* El preu, i null mentre no hagi arribat: la targeta no ha de dir que
           ningú deu res fins que sap que hi ha alguna cosa a deure. */}
@@ -276,6 +291,7 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
         outcome={outcome}
         undo={undoLast}
         priceCents={identity.priceCents}
+        waitlisted={waitlisted}
       />
     </main>
   )
@@ -301,7 +317,7 @@ function Reticle() {
 
 /** Les paraules que omplen el panell quan el servidor encara no ha dit qui és. */
 function bigWords(outcome: DoorOutcome): string {
-  if (isSaved(outcome)) return 'door.big.saved'
+  if (isSaved(outcome)) return 'door.big.unchecked'
   if (outcome.kind === 'unsaved') return 'door.big.notSaved'
   if (outcome.kind === 'sent' && outcome.result.status === 'not_a_member') return 'door.big.notOurs'
   return 'door.unknownPerson'
@@ -313,7 +329,9 @@ function Verdict({
   outcome,
   undo,
   priceCents,
+  waitlisted,
 }: {
+  readonly waitlisted: ReadonlySet<string>
   readonly eventId: string
   /** La petició de la targeta; sense res escanejat, cap. */
   readonly request: string | undefined
@@ -322,7 +340,7 @@ function Verdict({
   readonly undo: Undo
   readonly priceCents: number | null
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const words = useRef<HTMLDivElement>(null)
   // Dues persones seguides poden tenir el mateix color i les mateixes paraules.
   // La sacsejada és el que diu que és una resposta nova, i a 120 ms ja s'ha
@@ -334,7 +352,7 @@ function Verdict({
     })
   }, [request])
 
-  const shown = outcome === null ? null : presentationOf(outcome)
+  const shown = outcome === null ? null : shownOf(outcome, waitlisted)
   const result = outcome?.kind === 'sent' ? outcome.result : null
   const nombre = result?.nombre ?? t('door.unknownPerson')
   const undoNote = undoNoteKey(undo.state, undo.error)
@@ -344,10 +362,20 @@ function Verdict({
   // fracàs que tota aquesta pantalla vol evitar: d'un cop d'ull llegeixes el
   // color i el titular, i tots dos mentirien.
   const gone = undo.state === 'undone' || undo.state === 'dropped'
-  const fill = outcome === null ? null : verdictFill(outcome, gone)
+  const fill = outcome === null || shown === null ? null : verdictFill(outcome, gone, shown)
 
   // Quines paraules hi van: viu a `verdict.ts`, que es pot provar sense càmera.
-  const text = shown === null ? null : verdictText(shown, result, { gone, undoNote, priceCents })
+  const text =
+    shown === null
+      ? null
+      : verdictText(shown, result, {
+          gone,
+          undoNote,
+          priceCents,
+          locale: toLocale(i18n.language),
+        })
+  // El deute es llegeix d'un cop d'ull, amb la lletra gran.
+  const debt = !gone && owes(result, priceCents) && shown?.admitted === true
   const detail = text?.detail.map((p) => t(p.key, p.params)).join(' · ') ?? ''
 
   return (
@@ -380,9 +408,14 @@ function Verdict({
             <>
               <p className="flex items-center gap-5 text-2xl leading-[1.15] font-bold">
                 <ScanGlyph icon={shown.icon} />
-                <span className="min-w-0 [text-wrap:balance]">
-                  {t(text.headlineKey, { nombre })}
-                </span>
+                {/* Sense resposta, les paraules grosses de sota són el titular. */}
+                {text.headlineKey === 'scanner.unchecked' ? null : (
+                  <span
+                    className={`min-w-0 [text-wrap:balance] ${debt ? 'display text-d-s leading-[1.05]' : ''}`}
+                  >
+                    {t(text.headlineKey, { nombre })}
+                  </span>
+                )}
               </p>
               <div className="@container flex max-w-[480px] flex-1 flex-col justify-center py-5">
                 <Titol as="p" text={result?.nombre ?? t(bigWords(outcome))} alt={0.34} linies={2} />
@@ -393,7 +426,7 @@ function Verdict({
                   <p
                     className={`${detail === '' ? 'mt-5' : 'mt-2'} text-lg leading-[1.3] font-semibold [text-wrap:pretty]`}
                   >
-                    {t(text.actionKey, { nombre })}
+                    {t(text.actionKey, { nombre, ...text.actionParams })}
                   </p>
                 )}
               </div>

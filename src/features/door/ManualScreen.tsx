@@ -12,7 +12,6 @@ import {
   doorKeys,
   fetchRoster,
   outcomeFromFailure,
-  presentationOf,
   scan,
   settleOutcome,
 } from './api'
@@ -23,7 +22,8 @@ import { HeldScans } from './HeldScans'
 import { RosterNotice } from './RosterNotice'
 import { queueNotice, useQueue, useSettled } from './useQueue'
 import { type Undo, undoNoteKey, useUndo } from './useUndo'
-import { statusWords, verdictFill } from './verdict'
+import { useWaitlisted } from './useWaitlisted'
+import { shownOf, statusWords, verdictFill } from './verdict'
 
 /**
  * Fitxar algú pel nom.
@@ -91,6 +91,7 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
   // cobertura. Sense xarxa la llista es posava en pausa i «Un segon…» era per
   // sempre, sense dir per què.
   const view = useAvailability(roster)
+  const waitlisted = useWaitlisted(roster.data)
 
   // Null mentre la consulta de l'esdeveniment no ha tornat o ha petat, que no
   // és el mateix que zero: `verdict.ts` en fa tres casos i no dos.
@@ -232,9 +233,16 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
         className="mx-[var(--ds-gutter)] mt-4 pl-6"
       />
 
-      <DisplacedLine outcome={null} stray={undoLast.stray} priceCents={priceCents} />
+      <DisplacedLine
+        outcome={null}
+        stray={undoLast.stray}
+        priceCents={priceCents}
+        waitlisted={waitlisted}
+      />
 
-      {last === null ? null : <LastInStrip last={last} undo={undoLast} priceCents={priceCents} />}
+      {last === null ? null : (
+        <LastInStrip last={last} undo={undoLast} priceCents={priceCents} waitlisted={waitlisted} />
+      )}
 
       {view.unavailable ? (
         <RosterNotice roster={roster} messageKey={view.messageKey} onRetry={view.retry} />
@@ -313,7 +321,7 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
                         ? t('door.alreadyIn')
                         : t(
                             statusWords(
-                              presentationOf(outcome),
+                              shownOf(outcome, waitlisted),
                               outcome.kind === 'sent' ? outcome.result : null,
                               priceCents,
                             ).headlineKey,
@@ -340,20 +348,22 @@ function LastInStrip({
   last,
   undo,
   priceCents,
+  waitlisted,
 }: {
+  readonly waitlisted: ReadonlySet<string>
   readonly last: LastIn
   readonly undo: Undo
   /** Cèntims de l'esdeveniment, o null mentre no se sàpiga. */
   readonly priceCents: number | null
 }) {
   const { t } = useTranslation()
-  const shown = presentationOf(last.outcome)
+  const shown = shownOf(last.outcome, waitlisted)
   const noteKey = undoNoteKey(undo.state, undo.error)
 
   // Un cop desfeta, la tira es posa grisa, perquè un tic verd sobre «fet enrere»
   // es llegiria com un fitxatge des de l'altra punta de la sala.
   const gone = undo.state === 'undone' || undo.state === 'dropped'
-  const fill = verdictFill(last.outcome, gone)
+  const fill = verdictFill(last.outcome, gone, shown)
 
   const result = last.outcome.kind === 'sent' ? last.outcome.result : null
   const points = result?.points_awarded ?? 0

@@ -134,7 +134,12 @@ export type Held =
    * ha entrat sense estar apuntat. L'estat i el nom, quan el servidor n'ha donat
    * un, són el que la junta necessita per trobar la persona.
    */
-  | { readonly kind: 'answered'; readonly status: string; readonly nombre: string | null }
+  | {
+      readonly kind: 'answered'
+      readonly status: string
+      readonly nombre: string | null
+      readonly estat?: string
+    }
 
 /**
  * Quant de temps pot tardar a obrir-se la base de dades abans que es digui a

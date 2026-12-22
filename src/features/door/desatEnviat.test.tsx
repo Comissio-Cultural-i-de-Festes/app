@@ -103,7 +103,7 @@ describe('l’alta pel nom quan el buidatge de la cua arriba', () => {
     const boto = await screen.findByRole('button', { name: /November/ })
     fireEvent.click(boto)
     await waitFor(() => {
-      expect(boto.textContent).toContain('scanner.queued')
+      expect(boto.textContent).toContain('scanner.unchecked')
     })
     return boto
   }
@@ -124,10 +124,10 @@ describe('l’alta pel nom quan el buidatge de la cua arriba', () => {
     })
 
     await waitFor(() => {
-      expect(boto.textContent).not.toContain('scanner.queued')
+      expect(boto.textContent).not.toContain('scanner.unchecked')
     })
     const tira = document.querySelector('[role="status"]')
-    expect(tira?.textContent).not.toContain('scanner.queued')
+    expect(tira?.textContent).not.toContain('scanner.unchecked')
     expect(tira?.textContent).toContain('scanner.ok')
   })
 

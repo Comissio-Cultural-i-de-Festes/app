@@ -420,7 +420,7 @@ describe('a check-in that never answers', () => {
 
     expect(navigator.onLine).toBe(true)
     expect(outcome.kind).toBe('queued')
-    expect(presentationOf(outcome).messageKey).toBe('scanner.queued')
+    expect(presentationOf(outcome).messageKey).toBe('scanner.unchecked')
   })
 
   it('goes out once more, with the same id, when the flush comes round', async () => {

@@ -34,6 +34,8 @@ export interface CheckInResult {
   readonly was_registered?: boolean
   readonly points_awarded?: number
   readonly checked_in_at?: string
+  /** Només amb `member_inactive`: per què no està actiu. */
+  readonly estat?: string
 }
 
 export interface RosterRow {
@@ -576,6 +578,7 @@ async function drain(): Promise<FlushOutcome> {
           kind: 'answered',
           status: result.status,
           nombre: result.nombre ?? null,
+          ...(result.estat === undefined ? {} : { estat: result.estat }),
         })
       } else {
         await dequeue(item.clientRequestId)
@@ -670,27 +673,13 @@ export async function awardPoints(
 /**
  * Com es dibuixa un resultat, en qualsevol lloc on es dibuixi.
  *
- * Un escaneig en cua pren la presentació de «dins, però mira-ho més tard».
- * No és un èxit —encara no s'ha comprovat res contra la base de dades— ni
- * tampoc un error, perquè la persona ja ha entrat. `ok_walkin_review` ja vol
- * dir exactament això, així que té la mateixa marca amb un senyal al costat i
- * el mateix doble avís sonor.
- *
- * PRENDEIX EL SENYAL, NO LES PARAULES. Allò que es va prendre sencer portava
- * també `actionKey`, que per a `ok_walkin_review` diu «assegura't que paguen
- * abans d'entrar» —dit d'algú que el servidor mai no ha contestat, en una porta
- * on l'activitat pot ser gratuïta—. `messageKey` ja s'estava substituint pel
- * mateix motiu i la línia de sota se'n va descuidar.
- *
- * Va a null en lloc de rebre una frase de cua pròpia: la línia d'acció és el
- * que la persona que té el mòbil ha de fer ara, i amb l'escaneig a salvo a la
- * cua no hi ha res a fer. Inventar-ne una repetiria el titular, que ja diu que
- * està desat i que s'enviarà quan hi hagi senyal.
+ * Sense resposta del servidor no s'ha comprovat res: ni és un sí ni és un
+ * error, i per això no porta ni el ✓ d'un estat ni les paraules de cap. Si la
+ * persona passa o no ho decideix la junta.
  */
 export function presentationOf(outcome: DoorOutcome): ScanPresentation {
   if (outcome.kind === 'sent') return SCAN_PRESENTATION[outcome.result.status]
-  // El color i el senyal de l'error, i paraules pròpies: «no s'ha pogut
-  // connectar, ja s'enviarà sol» és el que diu un escaneig fallit, i aquest no ho farà.
+  // El color i el senyal de l'error, i paraules pròpies: aquest no s'enviarà sol.
   if (outcome.kind === 'unsaved') {
     return {
       ...SCAN_PRESENTATION.error,
@@ -705,8 +694,10 @@ export function presentationOf(outcome: DoorOutcome): ScanPresentation {
       actionKey: 'scanner.action.refused',
     }
   }
-  if (outcome.kind === 'queued') {
-    return { ...SCAN_PRESENTATION.ok_walkin_review, messageKey: 'scanner.queued', actionKey: null }
+  return {
+    ...SCAN_PRESENTATION.ok_walkin_review,
+    icon: 'alert',
+    messageKey: 'scanner.unchecked',
+    actionKey: 'scanner.action.unchecked',
   }
-  return SCAN_PRESENTATION.error
 }

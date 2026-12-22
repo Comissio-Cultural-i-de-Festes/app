@@ -71,7 +71,8 @@ export function HeldScans({
       return t('door.heldRefused')
     }
     const status = held.status as CheckInStatus
-    return t(statusWords(SCAN_PRESENTATION[status], { status }, priceCents).headlineKey)
+    const result = held.estat === undefined ? { status } : { status, estat: held.estat }
+    return t(statusWords(SCAN_PRESENTATION[status], result, priceCents).headlineKey)
   }
 
   const who = (row: QueuedScan): string => {

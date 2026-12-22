@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next'
 
 import { toneVar } from '@/design/states'
 
-import { type DoorOutcome, presentationOf } from './api'
-import { statusWords } from './verdict'
+import type { DoorOutcome } from './api'
+import { shownOf, statusWords } from './verdict'
 
 /**
  * El que ha dit un escaneig anterior, i el «Desfés» que ha fallat quan la
@@ -20,7 +20,9 @@ export function DisplacedLine({
   outcome,
   stray,
   priceCents,
+  waitlisted,
 }: {
+  readonly waitlisted: ReadonlySet<string>
   readonly outcome: DoorOutcome | null
   readonly stray: { readonly nombre: string | null } | null
   readonly priceCents: number | null
@@ -34,7 +36,9 @@ export function DisplacedLine({
           {t('door.undoFailedLate', { nombre: stray.nombre ?? t('door.unknownPerson') })}
         </p>
       )}
-      {outcome === null ? null : <Line outcome={outcome} priceCents={priceCents} />}
+      {outcome === null ? null : (
+        <Line outcome={outcome} priceCents={priceCents} waitlisted={waitlisted} />
+      )}
     </div>
   )
 }
@@ -42,12 +46,14 @@ export function DisplacedLine({
 function Line({
   outcome,
   priceCents,
+  waitlisted,
 }: {
   readonly outcome: DoorOutcome
   readonly priceCents: number | null
+  readonly waitlisted: ReadonlySet<string>
 }) {
   const { t } = useTranslation()
-  const shown = presentationOf(outcome)
+  const shown = shownOf(outcome, waitlisted)
   const result = outcome.kind === 'sent' ? outcome.result : null
   const nombre = result?.nombre
   const verdict = t(statusWords(shown, result, priceCents).headlineKey, {

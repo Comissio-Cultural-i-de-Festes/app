@@ -45,7 +45,7 @@ const encuat: DoorOutcome = {
 describe('un escaneig encuat a una activitat de franc', () => {
   it('diu que s’ha desat, que és l’única cosa que se sap', () => {
     const w = verdictText(presentationOf(encuat), null, { ...PLA, priceCents: 0 })
-    expect(w.headlineKey).toBe('scanner.queued')
+    expect(w.headlineKey).toBe('scanner.unchecked')
     expect(w.detail).toEqual([])
   })
 

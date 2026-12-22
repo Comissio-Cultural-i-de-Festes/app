@@ -91,7 +91,7 @@
     "pointsUnavailable": "The reasons couldn't be loaded. Try again.",
     "areIn": "are in",
     "big": {
-      "saved": "Saved",
+      "unchecked": "Not checked",
       "notSaved": "Not saved",
       "notOurs": "Not ours"
     }
@@ -2268,7 +2268,11 @@
     "memberInactive": "This account isn't active yet",
     "eventNotOpen": "This event isn't open",
     "error": "No answer. It is saved",
-    "queued": "Saved. It'll send once there's signal",
+    "unchecked": "Not checked",
+    "okUnpaid": "Checked in · hasn't paid",
+    "okWaitlist": "Was on the waiting list",
+    "okWaitlistUnpaid": "Waiting list · hasn't paid",
+    "memberLeft": "No longer a member",
     "notSaved": "Couldn't save it or send it",
     "refused": "It couldn't be accepted",
     "action": {
@@ -2276,12 +2280,15 @@
       "okWalkinReview": "Check they pay on the way in, or note it down.",
       "okWalkinReviewFree": "Places are capped. Note it down so the count adds up.",
       "okWalkinReviewUnknown": "Note it down so the board can square it up.",
-      "alreadyCheckedIn": "They already came through. If they insist, look them up under check-in by name.",
+      "alreadyCheckedIn": "They already came through.",
       "notAMember": "Ask their name and find them by hand. Don't wave them through unrecorded.",
       "memberInactive": "Have them ask to join. Approve them tomorrow from the board area.",
       "eventNotOpen": "Check this is the right event and that it's published.",
       "notSaved": "It won't go by itself. Ask their name and check them in by name once the signal is back.",
       "refused": "They're not in. Ask their name and look them up under check-in by name.",
+      "unchecked": "It's saved. Ask their name.",
+      "memberLeft": "Talk to the board about it.",
+      "enteredAt": "Came in at {{hora}}.",
       "error": "Keep scanning. It sends itself when the signal comes back."
     }
   },

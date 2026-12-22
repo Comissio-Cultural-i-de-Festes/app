@@ -91,7 +91,7 @@
     "pointsUnavailable": "No se han podido cargar los motivos. Vuelve a probar.",
     "areIn": "están dentro",
     "big": {
-      "saved": "Guardado",
+      "unchecked": "Sin comprobar",
       "notSaved": "Sin guardar",
       "notOurs": "No es nuestro"
     }
@@ -2268,7 +2268,11 @@
     "memberInactive": "Todavía no está dado de alta",
     "eventNotOpen": "Este evento no está abierto",
     "error": "Sin respuesta. Queda guardado",
-    "queued": "Guardado. Se enviará cuando haya cobertura",
+    "unchecked": "Sin comprobar",
+    "okUnpaid": "Está dentro · no ha pagado",
+    "okWaitlist": "Estaba en lista de espera",
+    "okWaitlistUnpaid": "Lista de espera · no ha pagado",
+    "memberLeft": "Está de baja",
     "notSaved": "No se ha podido guardar ni enviar",
     "refused": "No se ha podido aceptar",
     "action": {
@@ -2276,12 +2280,15 @@
       "okWalkinReview": "Mira que pague antes de entrar, o apúntalo.",
       "okWalkinReviewFree": "Hay plazas contadas. Apúntalo para que el número cuadre.",
       "okWalkinReviewUnknown": "Apúntalo para que la junta lo pueda cuadrar.",
-      "alreadyCheckedIn": "Ya había pasado. Si insiste, búscalo en el fichaje por el nombre.",
+      "alreadyCheckedIn": "Ya había pasado.",
       "notAMember": "Que te diga el nombre y lo buscas a mano. No lo dejes pasar sin apuntarlo.",
       "memberInactive": "Que pida entrar. Lo aprobáis mañana desde la zona junta.",
       "eventNotOpen": "Comprueba que es el evento correcto y que está publicado.",
       "notSaved": "No se enviará solo. Que te diga el nombre y fíchalo por el nombre cuando vuelva la cobertura.",
       "refused": "No ha entrado. Que te diga el nombre y búscalo en el fichaje por el nombre.",
+      "unchecked": "Ha quedado guardado. Pídele el nombre.",
+      "memberLeft": "Háblalo con la junta.",
+      "enteredAt": "Entró a las {{hora}}.",
       "error": "Sigue escaneando. Cuando vuelva la cobertura se envía solo."
     }
   },

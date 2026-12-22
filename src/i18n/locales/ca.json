@@ -91,7 +91,7 @@
     "pointsUnavailable": "No s'han pogut carregar els motius. Torna-ho a provar.",
     "areIn": "són dins",
     "big": {
-      "saved": "Desat",
+      "unchecked": "Sense comprovar",
       "notSaved": "No desat",
       "notOurs": "No és nostre"
     }
@@ -2268,7 +2268,11 @@
     "memberInactive": "Encara no està donat d'alta",
     "eventNotOpen": "Aquest esdeveniment no està obert",
     "error": "Sense resposta. Queda desat",
-    "queued": "Desat. S'enviarà quan hi hagi cobertura",
+    "unchecked": "Sense comprovar",
+    "okUnpaid": "És dins · no ha pagat",
+    "okWaitlist": "Era a la llista d'espera",
+    "okWaitlistUnpaid": "Llista d'espera · no ha pagat",
+    "memberLeft": "Està de baixa",
     "notSaved": "No s'ha pogut desar ni enviar",
     "refused": "No s'ha pogut acceptar",
     "action": {
@@ -2276,12 +2280,15 @@
       "okWalkinReview": "Mira que pagui abans d’entrar, o apunta-ho.",
       "okWalkinReviewFree": "Hi ha places comptades. Apunta-ho perquè el número quadri.",
       "okWalkinReviewUnknown": "Apunta-ho perquè la junta ho pugui quadrar.",
-      "alreadyCheckedIn": "Ja havia passat. Si insisteix, mira-ho a l’alta manual.",
+      "alreadyCheckedIn": "Ja havia passat.",
       "notAMember": "Que et digui el nom i el busques a mà. No el deixis passar sense apuntar-lo.",
       "memberInactive": "Que demani entrar. L’aproveu demà des de la zona junta.",
       "eventNotOpen": "Comprova que és l’esdeveniment bo i que està publicat.",
       "notSaved": "No sortirà sol. Que et digui el nom i fes-li l'alta pel nom quan torni la cobertura.",
       "refused": "No ha entrat. Que et digui el nom i busca'l a l'alta pel nom.",
+      "unchecked": "Ha quedat desat. Demana-li el nom.",
+      "memberLeft": "Parla-ho amb la junta.",
+      "enteredAt": "Ha entrat a les {{hora}}.",
       "error": "Segueix escanejant. Quan torni la cobertura s’envia sol."
     }
   },

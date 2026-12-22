@@ -1,9 +1,10 @@
+import { presentationOf } from './api'
 import { describe, expect, it } from 'vitest'
 
 import { SCAN_PRESENTATION } from '@/design/states'
 
 import type { CheckInResult } from './api'
-import { displacedWorthSaying, verdictText } from './verdict'
+import { displacedWorthSaying, shownOf, verdictFill, verdictText } from './verdict'
 
 /**
  * Les paraules de la targeta del veredicte.
@@ -23,7 +24,8 @@ function scan(over: Partial<CheckInResult> = {}): CheckInResult {
 describe('la línia de detall', () => {
   it('diu que no ha pagat quan l’activitat té preu', () => {
     const w = verdictText(SCAN_PRESENTATION.ok, scan(), { ...PLA, priceCents: 1500 })
-    expect(w.detail.map((p) => p.key)).toContain('door.notPaid')
+    expect(w.headlineKey).toBe('scanner.okUnpaid')
+    expect(w.detail.map((p) => p.key)).not.toContain('door.notPaid')
   })
 
   it('i calla quan és de franc', () => {
@@ -136,7 +138,7 @@ describe('quan el fitxatge s’ha desfet', () => {
   })
 
   it('i sense nota del desfer es queda la frase de l’estat, sense la línia d’acció', () => {
-    const w = verdictText(SCAN_PRESENTATION.ok, scan(), {
+    const w = verdictText(SCAN_PRESENTATION.ok, scan({ pagado: true }), {
       gone: true,
       undoNote: null,
       priceCents: 1500,
@@ -189,5 +191,56 @@ describe('una resposta que arriba quan ja s’ha escanejat algú altre', () => {
 
   it('ni si el servidor l’ha refusat: no ha entrat i no queda a la cua', () => {
     expect(displacedWorthSaying({ kind: 'failed', request, refused: true })).toBe(true)
+  })
+})
+
+describe('el que s’ha de saber d’un cop d’ull', () => {
+  const sent = (over: Partial<CheckInResult>) =>
+    ({
+      kind: 'sent',
+      request: { clientRequestId: 'r', eventId: 'e', qrToken: 'q', userId: null },
+      result: scan({ user_id: 'u', ...over }),
+    }) as const
+
+  it('qui era a la llista d’espera entra en ambre i ho diu', () => {
+    const outcome = sent({ pagado: true })
+    const shown = shownOf(outcome, new Set(['u']))
+    expect(shown.messageKey).toBe('scanner.okWaitlist')
+    expect(verdictFill(outcome, false, shown)).toBe('warning')
+    expect(shownOf(outcome, new Set()).messageKey).toBe('scanner.ok')
+  })
+
+  it('i si a més no ha pagat, el titular diu les dues coses', () => {
+    const outcome = sent({})
+    const w = verdictText(shownOf(outcome, new Set(['u'])), outcome.result, {
+      ...PLA,
+      priceCents: 500,
+    })
+    expect(w.headlineKey).toBe('scanner.okWaitlistUnpaid')
+  })
+
+  it('el «no ha pagat» no canvia el color d’un «és dins»', () => {
+    expect(verdictFill(sent({}), false)).toBe('success')
+  })
+
+  it('una baixa no es presenta com una alta pendent', () => {
+    const result = scan({ status: 'member_inactive', estat: 'baixa' })
+    const w = verdictText(SCAN_PRESENTATION.member_inactive, result, { ...PLA, priceCents: 0 })
+    expect(w.headlineKey).toBe('scanner.memberLeft')
+    expect(w.actionKey).toBe('scanner.action.memberLeft')
+  })
+
+  it('d’un QR ja passat es diu a quina hora va entrar', () => {
+    const result = scan({ status: 'already_checked_in', checked_in_at: '2026-10-17T21:04:00Z' })
+    const w = verdictText(SCAN_PRESENTATION.already_checked_in, result, { ...PLA, priceCents: 0 })
+    expect(w.actionKey).toBe('scanner.action.enteredAt')
+    expect(w.actionParams).toEqual({ hora: '23:04' })
+  })
+
+  it('sense resposta no hi ha ni ✓ ni les paraules de cap estat', () => {
+    const shown = presentationOf({ kind: 'queued', request: sent({}).request })
+    expect(shown.icon).toBe('alert')
+    expect(shown.messageKey).toBe('scanner.unchecked')
+    expect(shown.actionKey).toBe('scanner.action.unchecked')
   })
 })

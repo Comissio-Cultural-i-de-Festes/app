@@ -304,6 +304,8 @@
     "shared": "Copiat",
     "left_one": "Queda {{count}} plaça de {{total}}.",
     "left_other": "Queden {{count}} places de {{total}}.",
+    "leftQueue_one": "Hi ha {{count}} persona a la cua, que va primer.",
+    "leftQueue_other": "Hi ha {{count}} persones a la cua, que van primer.",
     "send": "Envia el cartell a algú",
     "earned_one": "{{count}} punt per a qui hi va ser.",
     "earned_other": "{{count}} punts per a qui hi va ser.",
@@ -755,7 +757,7 @@
       "whoRuns": "Qui manega això",
       "queue_one": "Llista d'espera · {{count}}",
       "queue_other": "Llista d'espera · {{count}}",
-      "queueSub": "En l'ordre en què s'hi han posat. Si s'allibera una plaça, decidiu vosaltres qui hi entra.",
+      "queueSub": "En l'ordre en què s'hi han posat. Si s'allibera una plaça, el primer la pot agafar des del mòbil. Vosaltres podeu fer entrar qui vulgueu.",
       "requests_one": "{{count}} ha demanat plaça",
       "requests_other": "{{count}} han demanat plaça",
       "requestsTitle": "Sol·licituds de plaça",
@@ -2353,10 +2355,12 @@
     "obre": "Obre el cartell",
     "nom": "Hi vens?",
     "cua": "Fes cua",
+    "entra": "Agafa la plaça",
     "demana": "Demana plaça",
     "espera": "Un moment…",
     "pista": {
-      "lliure": "Hi ha una plaça lliure",
+      "toca": "Et toca a tu",
+      "siQueda": "Si queda plaça",
       "si": "Es veurà que hi vas",
       "cua": "La cua no es veu",
       "demana": "Ho decideix la junta"
@@ -2374,7 +2378,7 @@
       "reunioSub": "Els punts, quan es tanqui"
     },
     "perd": {
-      "placa": "El pla és ple: si deixes la plaça, la pot agafar algú altre.",
+      "placa": "Si deixes la plaça, la pot agafar algú altre.",
       "aprovada": "La junta ja t'havia acceptat. Si canvies la resposta, ho hauràs de tornar a demanar.",
       "dades": "S'esborraran les dades de viatger que hi has posat.",
       "potserDades": "Si hi havies posat les dades de viatger, s'esborraran.",
@@ -2384,7 +2388,7 @@
       "reunioNo": "D'acord. Ho veurà qui hi està convocat.",
       "potser": "Queda com a potser, que no guarda plaça. Només ho veu la junta.",
       "no": "D'acord. Només ho veu la junta.",
-      "cua": "Ets a la cua. Si queda una plaça lliure, l'has d'agafar des d'aquí.",
+      "cua": "Ets a la cua. Quan et toqui, podràs agafar la plaça des d’aquí.",
       "demanada": "Demanada. Quan estigui decidit t’ho diem pel grup.",
       "reunio": "Apuntat: hi seràs."
     }

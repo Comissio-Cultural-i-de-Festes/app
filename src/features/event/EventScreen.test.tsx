@@ -34,7 +34,7 @@ vi.mock('@/features/home/api', async (original) => ({
 vi.mock('./api', async (original) => ({
   ...(await original<typeof EventApi>()),
   fetchEvent: vi.fn(),
-  fetchWaitlist: () => Promise.resolve({ posicio: 3, total: 3 }),
+  fetchWaitlist: () => Promise.resolve({ posicio: 3, total: 3, meToca: false }),
   fetchInterest: () => Promise.resolve({ vol: false, quants: 0 }),
 }))
 vi.mock('./meetingApi', async (original) => ({
@@ -432,26 +432,6 @@ it('mentre no arriba el resum del pla de dalt, ni places ni respostes', async ()
   expect(screen.queryByRole('button', { name: /actions\.yes/ })).not.toBeInTheDocument()
   expect(screen.queryByText(/home\.places\.left/)).not.toBeInTheDocument()
   REVELATS.splice(0, REVELATS.length, EVENT)
-})
-
-it('qui és a la cua agafa la plaça lliure des d’aquí, i ple encara no', async () => {
-  vi.mocked(fetchSummaries).mockResolvedValue([
-    { ...emptySummary(EVENT.id), mine: 'espera', going: 1 },
-  ])
-  vi.mocked(fetchEvent).mockResolvedValue({ ...EVENT, plazas: 1 })
-  const ple = renderScreen()
-  fireEvent.click(await screen.findByRole('button', { name: /event\.ask\.queue/, pressed: true }))
-  expect(setAnswer).not.toHaveBeenCalled()
-  ple.unmount()
-
-  vi.mocked(fetchEvent).mockResolvedValue({ ...EVENT, plazas: 2 })
-  vi.mocked(setAnswer).mockResolvedValue({ estado: 'si', ple: false, posicio: null })
-  renderScreen()
-  fireEvent.click(await screen.findByRole('button', { name: /tires\.pista\.lliure/ }))
-  await waitFor(() => {
-    expect(setAnswer).toHaveBeenCalledExactlyOnceWith(EVENT.id, 'si')
-  })
-  expect(await screen.findByRole('dialog', { name: 'resguard.title' })).toBeInTheDocument()
 })
 
 it('tocar un pla acabat de revelar el contesta, encara que la llista el dugui tapat', async () => {

@@ -40,6 +40,10 @@ interface Props {
   readonly answers: AnswersState
   /** El lloc a la cua, ja escrit: «3r». */
   readonly position?: string | null
+  /** El servidor diu que la plaça lliure és meva. */
+  readonly meToca?: boolean
+  /** Quanta gent hi ha a la cua, o `null` si no se sap. */
+  readonly esperant?: number | null
   readonly onRetry: () => void
 }
 
@@ -59,6 +63,8 @@ function Contesta({
   left,
   answers,
   position = null,
+  meToca = false,
+  esperant = null,
   onRetry,
   esVeu,
 }: Props & { readonly esVeu: boolean }) {
@@ -85,8 +91,8 @@ function Contesta({
 
   const [dins, setDins] = useState(false)
   const [dit, setDit] = useState<Dit | null>(null)
-  /** El servidor ha dit que és ple i el recompte d'aquí encara no ho sap. */
-  const [acabaDeSerPle, setAcabaDeSerPle] = useState(false)
+  /** L'última resposta era agafar la plaça que em tocava. */
+  const [agafant, setAgafant] = useState(false)
   /** Una resposta que faria perdre alguna cosa, esperant que es digui que sí. */
   const [dubte, setDubte] = useState<{
     readonly estado: Answer
@@ -132,13 +138,13 @@ function Contesta({
     )
   }
 
-  const full = left === 0
+  // El mateix compte que fa la base: un sí nou va darrere de tots els que esperen.
+  const full = left !== null && (esperant ?? 0) + 1 > left
   const request = event.cal_confirmacio && mine !== 'si'
-  const queues = full && !request && mine !== 'si'
-
-  // Qui és a la cua d'un pla on ara hi ha lloc l'ha d'agafar: no l'hi dona ningú.
-  if (acabaDeSerPle && full) setAcabaDeSerPle(false)
-  const lliure = mine === 'espera' && !full && !acabaDeSerPle
+  // Mentre s'envia segueix penjant, encara que la xarxa se'n vagi pel mig.
+  const toca = mine === 'espera' && (meToca || (agafant && answer.enviant === 'si'))
+  const espera = mine === 'espera' && !toca && !request
+  const queues = full && !request && !toca && mine !== 'si'
 
   const si: Tira = reunio
     ? {
@@ -148,7 +154,7 @@ function Contesta({
         feta: t('tires.feta.reunio'),
         nota: event.puntos > 0 ? t('tires.feta.reunioSub') : t('tires.feta.siSub'),
       }
-    : mine === 'espera' && !lliure
+    : espera
       ? {
           id: 'si',
           text: t('event.ask.queue'),
@@ -164,22 +170,32 @@ function Contesta({
           }
         : {
             id: 'si',
-            text: request ? t('tires.demana') : queues ? t('tires.cua') : t('actions.yes'),
+            text: t(
+              request
+                ? 'tires.demana'
+                : toca
+                  ? 'tires.entra'
+                  : queues
+                    ? 'tires.cua'
+                    : 'actions.yes',
+            ),
             pista: t(
               request
                 ? 'tires.pista.demana'
-                : queues
-                  ? 'tires.pista.cua'
-                  : lliure
-                    ? 'tires.pista.lliure'
-                    : 'tires.pista.si',
+                : toca
+                  ? 'tires.pista.toca'
+                  : queues
+                    ? 'tires.pista.cua'
+                    : left !== null && esperant === null
+                      ? 'tires.pista.siQueda'
+                      : 'tires.pista.si',
             ),
             feta: t('tires.feta.si'),
             nota: t('tires.feta.siSub'),
           }
 
   const feta =
-    mine === 'si' || mine === 'asistio' || (mine === 'espera' && !lliure) || mine === 'sollicitat'
+    mine === 'si' || mine === 'asistio' || espera || mine === 'sollicitat'
       ? 'si'
       : mine === 'potser' || mine === 'no'
         ? mine
@@ -187,7 +203,7 @@ function Contesta({
 
   const tria = (id: string) => {
     const estado = id as Answer
-    const perd = perdues(mine, estado, left, dades, event.cal_confirmacio)
+    const perd = perdues(mine, estado, full ? 0 : left, dades, event.cal_confirmacio)
     if (perd.length === 0) envia(estado)
     else {
       setDit(null)
@@ -198,6 +214,7 @@ function Contesta({
   const envia = (estado: Answer) => {
     setDubte(null)
     setDit(null)
+    setAgafant(toca && estado === 'si')
     // Es demana ara i no en confirmar-se: quan el servidor contesti, el resguard
     // ja hi és. Si no hi arriba, el cartell queda segellat igual.
     if (estado === 'si') void loadResguard().catch(() => undefined)
@@ -211,7 +228,6 @@ function Contesta({
             else setDins(true)
           } else if (result.estado === 'espera') {
             setDit('cua')
-            setAcabaDeSerPle(true)
           } else if (result.estado === 'sollicitat') setDit('demanada')
           else if (result.estado === 'no') setDit(reunio ? 'reunioNo' : 'no')
           else if (result.estado === 'potser') setDit('potser')

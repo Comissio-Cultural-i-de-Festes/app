@@ -10,7 +10,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 
-import { eventKeys } from '@/features/event/api'
+import { type WaitlistStatus, eventKeys } from '@/features/event/api'
 
 import {
   type Period,
@@ -310,6 +310,14 @@ export function useAnswer(eventId?: string) {
     onSuccess: async (result, { eventId }) => {
       await client.cancelQueries({ queryKey: SUMMARIES })
       show(eventId, result.estado)
+      if (result.estado === 'espera') {
+        // El torn que deia la cau ja no val, i la relectura encara ha de venir.
+        const cua = eventKeys.waitlist(eventId)
+        await client.cancelQueries({ queryKey: cua })
+        client.setQueryData<WaitlistStatus>(cua, (abans) =>
+          abans === undefined ? abans : { ...abans, posicio: result.posicio, meToca: false },
+        )
+      }
       void client.invalidateQueries({ queryKey: eventKeys.revealed() })
     },
     onSettled: (_data, _err, { eventId }) => {

@@ -304,6 +304,8 @@
     "shared": "Copied",
     "left_one": "{{count}} place left of {{total}}.",
     "left_other": "{{count}} places left of {{total}}.",
+    "leftQueue_one": "{{count}} person in the queue goes first.",
+    "leftQueue_other": "{{count}} people in the queue go first.",
     "send": "Send the poster to somebody",
     "earned_one": "{{count}} point for whoever was there.",
     "earned_other": "{{count}} points for whoever was there.",
@@ -755,7 +757,7 @@
       "whoRuns": "Who runs this",
       "queue_one": "Waiting list · {{count}}",
       "queue_other": "Waiting list · {{count}}",
-      "queueSub": "In the order they joined. If a place frees up, you decide who takes it.",
+      "queueSub": "In the order they joined. If a place frees up, the first in line can take it from their phone. You can let anyone in.",
       "requests_one": "{{count}} has asked for a place",
       "requests_other": "{{count}} have asked for a place",
       "requestsTitle": "Requests for a place",
@@ -2353,10 +2355,12 @@
     "obre": "Open the poster",
     "nom": "Are you coming?",
     "cua": "Queue up",
+    "entra": "Take the place",
     "demana": "Ask for a place",
     "espera": "One moment…",
     "pista": {
-      "lliure": "A place is free",
+      "toca": "It’s your turn",
+      "siQueda": "If there’s a place left",
       "si": "People will see you’re going",
       "cua": "The queue is private",
       "demana": "The board decides"
@@ -2374,7 +2378,7 @@
       "reunioSub": "Points once it’s closed"
     },
     "perd": {
-      "placa": "It's full: if you give up your place, someone else can take it.",
+      "placa": "If you give up your place, someone else can take it.",
       "aprovada": "The board had already accepted you. If you change your answer, you'll have to ask again.",
       "dades": "The traveller details you filled in will be deleted.",
       "potserDades": "If you had filled in your traveller details, they will be deleted.",
@@ -2384,7 +2388,7 @@
       "reunioNo": "OK. Everyone called to the meeting will see it.",
       "potser": "Down as a maybe, which doesn't hold a place. Only the board sees it.",
       "no": "OK. Only the board sees it.",
-      "cua": "You're in the queue. If a place opens up, you have to take it from here.",
+      "cua": "You’re in the queue. When it’s your turn, you can take the place from here.",
       "demanada": "Asked for. We’ll tell you in the group once it’s decided.",
       "reunio": "Noted: you’ll be there."
     }

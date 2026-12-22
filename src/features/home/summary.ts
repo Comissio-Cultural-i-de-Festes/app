@@ -2,16 +2,8 @@ import { zonedDayStart } from '@/i18n/format'
 import type { AttendanceState } from '@/lib/model'
 
 /**
- * El que l'Inici i la fitxa saben de les assistències d'un esdeveniment.
- *
- * Abans eren les files d'`attendances`, totes, amb el perfil de cadascú
- * incrustat, i la pantalla en treia un número, tres cares i la resposta
- * pròpia. Ara `resum_assistencies()` ho compta al servidor, amb la RLS de qui
- * pregunta —és `security invoker`—, i en baixa una fila per esdeveniment.
- *
- * On comença «avui» ho decideix el client, perquè la zona de l'associació és
- * configuració seva (`VITE_TIME_ZONE`): la consulta porta l'instant
- * (`dayStartIso`) i el servidor compta d'aquí endavant.
+ * Una fila per esdeveniment des de `resum_assistencies()`. L'inici d'«avui» el posa el
+ * client (`VITE_TIME_ZONE`).
  */
 
 export interface Face {
@@ -53,13 +45,6 @@ export function emptySummary(eventId: string): EventSummary {
   }
 }
 
-/**
- * El d'un esdeveniment, o un de buit.
- *
- * El servidor en torna un per cada id que se li demana, també quan no hi ha
- * ningú; el buit és per a les dades que encara no han arribat, que la
- * pantalla ja tracta a part amb el seu esquelet.
- */
 export function summaryOf(summaries: readonly EventSummary[], eventId: string): EventSummary {
   return summaries.find((s) => s.event_id === eventId) ?? emptySummary(eventId)
 }
@@ -79,20 +64,8 @@ const HOUR_MS = 3_600_000
 const dayStarts = new Map<number, string>()
 
 /**
- * L'instant en què ha començat avui a la zona de l'associació, en ISO.
- *
- * És el `p_desde` de «s'hi han apuntat avui». Comptar des d'una mitjanit
- * calculada en UTC és la versió que perd en silenci tothom qui s'apunta entre
- * les dotze i les dues de la nit, que en aquesta associació no és un cas rar.
- *
- * Es busca el primer minut del dia amb `zonedDayStart`, que ja sap la zona i
- * els canvis d'hora, en lloc de restar un desplaçament: el dia del canvi
- * d'hora, el desplaçament d'ara no és el de la mitjanit. La mitjanit local cau
- * sempre entre catorze hores abans i dotze després de la mitjanit UTC del
- * mateix dia, i hi arriba en una dotzena de passos.
- *
- * El resultat és part de la clau de la consulta, i es desa per dia per no
- * tornar-lo a buscar a cada render.
+ * Inici d'avui a la zona de l'associació, en ISO. Amb `zonedDayStart`, que té en compte
+ * el canvi d'hora. Es desa per dia.
  */
 export function dayStartIso(now: Date): string {
   const day = zonedDayStart(now)

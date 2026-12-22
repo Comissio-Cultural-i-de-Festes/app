@@ -45,32 +45,15 @@ import {
 } from './eventFormApi'
 import { Button } from '@/ui/Button/Button'
 
-/**
- * Crear un esdeveniment, i editar-ne un.
- *
- * Dues sortides, a propòsit. «Guarda i plega» guarda un esborrany que ningú no
- * pot veure (`published` es queda en false i la fila és invisible per a tots
- * els socis), perquè un esdeveniment s'escriu al mòbil entre dues classes i
- * s'acaba més tard. L'altre botó publica.
- *
- * L'única cosa aquí que cal mostrar i no descriure és la revelació programada,
- * així que el panell dibuixa el que un soci veurà de veritat fins que el
- * rellotge arribi a zero.
- */
+/** «Guarda i plega» deixa un esborrany (`published` fals) i l'altre botó publica. */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 const TYPES: readonly EventType[] = ['fiesta', 'casa_rural', 'actividad', 'reunio']
 const ABASTS: readonly Abast[] = ['junta', 'comi']
 
 /**
- * Indexat per id, que no és un detall.
- *
- * Tot el que hi ha a sota guarda un estat per esdeveniment que React Router
- * arrossegaria d'un esdeveniment a l'altre, perquè la ruta coincideix igual i
- * el component mai es desmunta. El pitjor és `edits`: si passes d'un
- * esdeveniment a un altre, el formulari mostraria els valors del primer
- * apuntant al segon, i en desar els escriuria sobre ell. Les confirmacions
- * obertes fan el mateix, però de manera més visible i menys costosa.
+ * Amb `key` per id: sense, les edicions d'un esdeveniment passarien al següent i s'hi
+ * desarien.
  */
 /** Perquè la pantalla pugui dir quin dels dos passos ha fallat. */
 class CoverFailed extends Error {
@@ -131,8 +114,7 @@ function EventForm() {
       : formFrom(existing.data))
   const setForm = setEdits
 
-  // Les dues meitats de la portada triada viatgen juntes, i l'URL de l'objecte
-  // es crea al handler de l'esdeveniment que l'ha triada, mai durant un render.
+  // L'URL de l'objecte es crea al handler, no al render.
   const [cover, setCover] = useState<{ readonly file: File; readonly url: string } | null>(null)
   useEffect(() => () => {
     if (cover !== null) URL.revokeObjectURL(cover.url)
@@ -179,9 +161,7 @@ function EventForm() {
         try {
           coverPath = await uploadCover(cover.file, eventId)
         } catch (cause) {
-          // L'esdeveniment ja és desat: el que ha fallat és només la portada,
-          // i dir «no s'ha pogut» a seques faria pensar que s'han perdut els
-          // quinze camps. Aquesta és la frase certa.
+          // L'esdeveniment ja és desat: només ha fallat la portada.
           throw new CoverFailed(cause)
         }
         eventId = await desa(
@@ -205,16 +185,10 @@ function EventForm() {
     },
   })
 
-  // Les tres dates són cadenes `datetime-local` amb el mateix format fix i la
-  // mateixa zona, així que comparar-les com a text és exacte i no depèn de cap
-  // parseig. Un final abans de l'inici no es descobreix fins la nit de
-  // l'esdeveniment: la finestra de fitxatge no obre mai i «qui hi ha dins» diu
-  // que la festa s'ha acabat abans de començar.
+  // Cadenes `datetime-local` de la mateixa zona: es comparen com a text.
   const endsBad = form.ends_at !== '' && form.starts_at !== '' && form.ends_at <= form.starts_at
-  // Una reunió no té places, ni preu, ni portada, ni cotxes, i els camps
-  // DESAPAREIXEN en comptes de quedar-se buits: un formulari amb sis camps
-  // desactivats fa pensar que hi falta alguna cosa. L'estat es queda, o sigui
-  // que si t'has equivocat de tipus i hi tornes els recuperes tal com estaven.
+  // En una reunió aquests camps no surten; l'estat es conserva per si es torna a
+  // canviar el tipus.
   const isMeeting = form.tipo === 'reunio'
 
   const revealBad =
@@ -269,10 +243,8 @@ function EventForm() {
   const defaultPoints =
     points.data?.find((v) => v.mena === 'tipus_esdeveniment' && v.clau === form.tipo)?.punts ?? null
 
-  // Un id a la barra d'adreces sense fila que hi correspongui no és un formulari
-  // buit. Caure en un formulari buit deixava `id` a null, així que
-  // `admin_save_event` rebia cap p_id i CREAVA UN SEGON ESDEVENIMENT: l'original
-  // intacte, el calendari amb dos, i res a la pantalla que ho digui.
+  // Un id sense fila no pot caure en un formulari buit: en desar crearia un segon
+  // esdeveniment.
   if (editing && existing.isPending) {
     return <FormSkeleton />
   }
@@ -446,11 +418,7 @@ function EventForm() {
               }}
               placeholder={t('junta.form.namePlaceholder')}
               className={INPUT}
-              // `Field` posa el nom al GRUP, no al control de dins, i un
-              // `placeholder` no és un nom accessible —i a més desapareix en
-              // escriure—. Sense això, deu dels dotze camps d'aquest formulari
-              // s'anuncien sense nom. Mateixa cadena que l'etiqueta visible, com
-              // ja fa ScaleScreen.
+              // `Field` posa el nom al grup i no al control.
               aria-label={t('junta.form.name')}
               maxLength={120}
             />
@@ -910,13 +878,7 @@ function formFrom(e: EventRow): FormState {
   }
 }
 
-/**
- * Un esdeveniment passat com a punt de partida.
- *
- * Tot allò que fa la forma de la vetllada es porta; res del que la lliga a una
- * data. Copiar l'hora d'inici produiria un esdeveniment al passat, i copiar la
- * portada posaria la foto de l'any passat al cartell d'aquest any.
- */
+/** Es copia la forma, no les dates ni la portada. */
 function templateFrom(e: EventRow): FormState {
   return {
     ...formFrom(e),
@@ -961,13 +923,8 @@ function draftFrom(form: FormState, published: boolean, coverPath: string | null
 }
 
 /**
- * Les cadenes del formulari tal com les vol la pantalla del soci.
- *
- * Deliberadament separades de `draftFrom`: aquella és el payload de la RPC i
- * retalla i posa valors per defecte en el camí cap a la base de dades, mentre
- * que aquesta ha de mostrar exactament el que s'ha escrit, inclosa una hora
- * d'inici que encara està a mitges. Una data que no es pot analitzar es
- * converteix en null i la previsualització simplement n'omet la línia.
+ * Separat de `draftFrom`, que retalla i posa valors per defecte: la vista prèvia mostra
+ * el que hi ha escrit.
  */
 function previewFrom(
   form: FormState,
@@ -1005,14 +962,7 @@ function blankToNull(value: string): string | null {
   return value.trim() === '' ? null : value.trim()
 }
 
-/**
- * Eliminar un esdeveniment que no hauria d'existir.
- *
- * Al final de tot, passat tota la resta, i demana confirmació. La base de dades
- * refusa un esdeveniment amb punts, faci el que faci aquest botó: esborrar-ne
- * un manté els punts i perd el que servien. Així que la feina interessant aquí
- * és dir-ho clarament en lloc d'informar d'un error.
- */
+/** La base refusa esborrar un esdeveniment amb punts; aquí només s'ha d'explicar. */
 function DeleteEvent({ eventId }: { readonly eventId: string }) {
   const { t } = useTranslation()
   const { back } = useBack('/junta')
@@ -1079,13 +1029,7 @@ function DeleteEvent({ eventId }: { readonly eventId: string }) {
   )
 }
 
-/**
- * En viu o no, a dalt del formulari, amb l'interruptor.
- *
- * Per sobre de tot i fora de les columnes que fan scroll en un portàtil,
- * perquè el que importa és que no pots editar un esdeveniment durant dos minuts
- * sense saber si la gent el mira.
- */
+/** A dalt i fora del scroll: cal saber si està publicat abans d’editar. */
 function PublishedStrip({
   eventId,
   published,
@@ -1377,14 +1321,6 @@ function RevealBlock({
 
 type Translate = ReturnType<typeof useTranslation>['t']
 
-/**
- * "6 d 4 h", i ni un caràcter més.
- *
- * Dues unitats és tot el que algú llegeix d'un compte enrere, i la segona
- * deixa de importar quan la primera ja són setmanes. Retorna null un cop el
- * moment ha passat: un compte enrere negatiu és un error que es fa passar per
- * informació.
- */
 function timeLeft(iso: string, t: Translate): string | null {
   const ms = new Date(iso).getTime() - Date.now()
   if (!Number.isFinite(ms) || ms <= 0) return null
@@ -1398,14 +1334,7 @@ function timeLeft(iso: string, t: Translate): string | null {
   return t('junta.form.leftMinutes', { minutes })
 }
 
-/**
- * L'esdeveniment que s'està editant, mentre arriba.
- *
- * Era l'única pantalla de la junta que centrava la paraula al mig d'un buit: el
- * formulari sencer queia després, de cop, i el que ja s'estava escrivint amb el
- * dit a mig camí es movia dos-cents píxels. La silueta és la portada, i després
- * els camps amb la seva etiqueta a sobre.
- */
+/** Silueta amb la forma del formulari, perquè no salti en arribar. */
 function FormSkeleton() {
   return (
     <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+24px)]">

@@ -1,24 +1,6 @@
 /**
- * Compila el CSS de Tailwind de l'app en l'únic full d'estils que lliura
- * design-sync (`cfg.cssEntry`).
- *
- * Per què existeix: `src/styles/index.css` és codi font de Tailwind. L'app el
- * compila amb @tailwindcss/vite en el build, però design-sync necessita un
- * full d'estils acabat, perquè un disseny renderitzat a l'eina allotjada només
- * rep el tancament compilat de `styles.css`; allà no s'executa cap bundler.
- *
- * Per què la safelist: Tailwind només emet una utilitat si ha vist la classe
- * escrita en algun lloc. Escanejar src/ dona, per tant, exactament les classes
- * actuals de l'app i res més. Per als components està bé, però una pantalla
- * NOVA composta amb ells en un altre lloc escriuria `gap-7` o `bg-surface-4`,
- * no tindria cap regla i sortiria sense estil. Per això la safelist següent
- * emet tot el vocabulari amb tokens (cada color, mida, radi i tipografia que
- * defineix el tema, creuats amb les utilitats que els fan servir) més les
- * utilitats estructurals que necessita qualsevol maquetació. Es DERIVA de
- * theme.css, de manera que afegir un token al tema afegeix aquí les seves
- * utilitats en el següent build, en lloc de deixar un forat en silenci.
- *
- * Ús: node .design-sync/build-css.mjs
+ * Compila el CSS per a design-sync, amb una safelist derivada de `theme.css`. Ús: `node
+ * .design-sync/build-css.mjs`.
  */
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -225,14 +207,8 @@ execFileSync(
 )
 
 /**
- * Deixa els fitxers de tipografia al costat del CSS compilat.
- *
- * Tailwind incrusta les dues fulles de @fontsource però NO reescriu les
- * referències `url(./files/…)`, de manera que el full compilat apunta a un
- * directori `files/` al seu costat. design-sync resol les urls de @font-face
- * relatives a la fulla i copia el que troba a `fonts/` del bundle; per tant, els
- * fitxers han d'existir de debò, o cada disseny es renderitzarà amb una tipografia
- * de reserva.
+ * design-sync necessita els fitxers de lletra al costat del CSS: Tailwind no reescriu
+ * les `url()`.
  */
 const FONT_PKGS = [
   join(ROOT, 'node_modules', '@fontsource-variable', 'inter', 'files'),

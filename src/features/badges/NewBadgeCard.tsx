@@ -8,16 +8,7 @@ import { badgeKeys, fetchMyBadges } from './api'
 import { cardOf } from './catalogue'
 import { Dibuix } from './Plafo'
 
-/**
- * «Tens un adhesiu nou», a la porta.
- *
- * Surt sota la confirmació del fitxatge, al mateix lloc on ja estàs mirant, i
- * porta al perfil, que és on s'enganxa i on hi ha el moment de debò
- * (`AdhesiuNou`). Si no el toques, no passa res: t'hi espera.
- *
- * UN I NOMÉS UN, encara que n'hi hagi quatre de nous. Una pila de targetes a la
- * porta d'una festa no és una celebració, és una safata d'entrada.
- */
+/** A la porta només porta cap al perfil, i d'un en un encara que n'hi hagi més. */
 export function NewBadgeCard() {
   const { t } = useTranslation()
   const userId = useUserId()

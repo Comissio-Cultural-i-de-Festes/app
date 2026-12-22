@@ -2,13 +2,8 @@ import { unwrapAs } from '@/lib/db'
 import { supabase } from '@/lib/supabase'
 
 /**
- * Qui ha deixat entrar l'escàner.
- *
- * Cap migració al darrere ni cal cap: `att_select_public_si` ja publica les
- * files amb `estado in ('si', 'asistio')` a qualsevol soci actiu, i totes les
- * columnes de `attendances` són al permís de lectura. Així que «qui és dins»
- * és una pregunta que l'esquema ja podia respondre, només que mai no s'havia
- * fet.
+ * `att_select_public_si` ja publica aquestes files als socis actius: no cal cap
+ * migració.
  */
 
 export interface Inside {

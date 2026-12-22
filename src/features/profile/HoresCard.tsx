@@ -11,26 +11,8 @@ import { fetchHores, profileScreenKeys } from './api'
 import { type HoresFila, notesDeLaFila } from './hores'
 
 /**
- * Les hores del curs, al perfil.
- *
- * VA DESPRÉS DE LES INSÍGNIES I NO ENTREMIG. El comentari de `ProfileScreen` ja
- * diu l'ordre: la ratxa i les insígnies diuen com estàs ara, i el que ve a sota
- * és el que has fet. Les hores són el que has fet, amb la seva pròpia llista de
- * files, i posades aquí queden just a sobre de la dels punts, amb la mateixa
- * forma de fila.
- *
- * NO DESAPAREIX AMB ZERO HORES, a diferència de la ratxa. La ratxa és un premi;
- * això és un registre que algú pot necessitar per a la universitat, i un bloc
- * que no hi és no es pot preguntar.
- *
- * PROVISIONAL ES DIU DUES VEGADES: una línia ambre sota el total i un sufix a la
- * fila. Partir la xifra gran en dues es va descartar —el número de dalt és el
- * que la gent ve a veure, i partir-lo obliga a sumar mentalment. Amb zero
- * pendents no surt cap de les dues marques.
- *
- * I EL VERMELL NO HI SURT MAI: és la marca de la comi i aquí no hi ha res que
- * hagi anat malament. Res de verd tampoc; el verd, en aquesta pantalla, són
- * punts.
+ * Surt també amb zero hores: algú les pot necessitar per a la universitat. Les
+ * provisionals es marquen al total i a la fila.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -51,10 +33,7 @@ export function HoresCard() {
   const total = dades === undefined ? 0 : dades.minuts
   const { xifra, unitat } = horesParts(total, locale)
 
-  // La finestra del curs, dita amb una fletxa i no amb una preposició: en
-  // català «des de» es contreu amb l'article de la data («de l'1», «del 3») i
-  // una cadena interpolada no ho pot saber. La fletxa és la mateixa que la zona
-  // junta fa servir per a l'horari d'una activitat.
+  // Fletxa i no «des de», que en català es contreu amb la data.
   const desDe = dades?.des_de ?? null
   const finsA = dades?.fins_a ?? null
   const finestra =
@@ -106,9 +85,7 @@ export function HoresCard() {
           {quantes === 0 ? (
             <p className="py-8 text-md text-fg-muted [text-wrap:pretty]">{t('hores.empty')}</p>
           ) : (
-            // Totes, sense tallar. Sense una pantalla de detall, un «veure'n
-            // més» seria un carrer sense sortida, i el sostre real són vint-i-
-            // cinc o trenta activitats per curs.
+            // Sense tallar: no hi ha pantalla de detall.
             <ul>
               {dades.files.map((fila) => (
                 <Fila key={fila.event_id} fila={fila} />

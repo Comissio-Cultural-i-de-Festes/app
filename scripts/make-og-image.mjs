@@ -1,11 +1,6 @@
 /**
- * Renderitza la marca completa de l'app per a la previsualització d'enllaç
- * genèrica. Passa --icons per regenerar també les icones del sistema i la insígnia
- * monocroma de notificació.
- *
- * Requereix Node 24 i Chrome o Chromium (CHROME_PATH sobreescriu la seva ruta).
- * Un fork pot proporcionar la seva icona vectorial d'un sol color via APP_ICON_SVG,
- * i el seu color de fons de sis dígits via APP_ICON_BACKGROUND.
+ * Genera la imatge de vista prèvia (`--icons` també les icones). Node 24 i Chrome;
+ * `APP_ICON_SVG` i `APP_ICON_BACKGROUND` per a bifurcacions.
  */
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'

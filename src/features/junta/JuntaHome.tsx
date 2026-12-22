@@ -45,24 +45,8 @@ import { useNormativa } from './useNormativa'
 import { Chevron } from '@/ui/Chevron/Chevron'
 
 /**
- * La porta principal de la junta.
- *
- * Tres regles del disseny, i cadascuna és una decisió més que una maquetació:
- *
- *   La navegació no espera mai. La càrrega i el fracàs deixen cada fila
- *   dibuixada i tocable, perquè qui sap que va a la pantalla d'invitacions no
- *   ha d'esperar per un recompte que no ha demanat.
- *
- *   Buit vol dir buit. «Res aquests dies» i «no ho hem pogut saber» són frases
- *   diferents, perquè una vol dir que no t'hi refiïs d'aquesta pantalla i
- *   l'altra no.
- *
- *   L'ambre és per al que ha anat malament i es pot tornar a provar. El vermell
- *   de la marca mai avisa: és el color de l'associació, i la porta és la raó
- *   per la qual existeix aquesta regla.
- *
- * L'ORDRE ÉS EL D'UN DIA: la porta si n'hi ha, el que espera algú, el que ve. Les
- * eines, els avisos i com funciona la comi són a sota, que és on es va a posta.
+ * La navegació no espera les dades. «No hi ha res» i «no s'ha pogut saber» es diuen
+ * diferent. L'ordre: porta, feina, el que ve.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -94,11 +78,7 @@ export function JuntaHome() {
     queryFn: () => fetchJuntaEvents(horizon),
   })
 
-  // La fila d'esborranys portava a /junta, que és aquesta mateixa pantalla:
-  // tocar-la no feia res. La llista que ja tenim porta el flag, així que no cal
-  // cap consulta nova. Amb reserva a /junta perquè aquesta llista està limitada
-  // a l'horitzó i a vint files mentre que el recompte els compta tots: no
-  // sempre hi ha d'haver-hi el primer esborrany.
+  // El primer esborrany pot no ser a la llista (té topall): llavors cau a /junta.
   const firstDraft = events.data?.find((e) => !e.published)
 
   // En memòria cau durant mitja hora i compartida amb el rànquing, així que
@@ -113,15 +93,7 @@ export function JuntaHome() {
   const pendents = useQuery({ queryKey: horesKeys.pendents(), queryFn: fetchHoresPendents })
   const perVisar = pendents.data?.activitats ?? 0
 
-  // Qui ha arribat a algun escaló d'avisos aquest curs (migració 84). L'issue
-  // demanava «una entrada a /junta perquè algú ho miri», i la paraula important
-  // és MIRI: no dona de baixa ningú, no bloqueja res, no envia res —tampoc
-  // l'escaló d'expulsió, que és una votació i no una baixa—. Porta a la llista
-  // de socis, que és on hi ha el xip al costat del nom i el botó de debò.
-  //
-  // Amb els tres escalons a zero no en surt cap, i llavors la fila no hi és,
-  // com les altres d'aquest bloc. El mateix número és el del bloc de sota, pel
-  // mateix ganxo.
+  // Només informa i porta a Socis (migració 84); no dona de baixa ningú.
   const { llindars } = useNormativa()
   const { marcats } = useEstatsAvisos()
 
@@ -131,10 +103,7 @@ export function JuntaHome() {
   const esperen = useQuery({ queryKey: pendentsKeys.esperen(), queryFn: fetchPendentsEsperen })
   const pendentsFeina = (esperen.data ?? []).filter((p) => demanenFeina(estatDelPendent(p))).length
 
-  // Els avisos proposats que espera una segona persona (migració 93). Feina és
-  // el que JO puc validar: el que he proposat jo, o el que és meu, l'ha de
-  // validar algú altre, i comptar-lo aquí em demanaria una cosa que no puc fer.
-  // La consulta és la mateixa que la del bloc de sota, per la cache.
+  // La feina són els proposats que jo puc validar (migració 93), no els meus.
   const proposats = useQuery({ queryKey: avisosKeys.proposats(), queryFn: fetchProposats })
   const perValidar = (proposats.data ?? []).filter((a) => accionsSobre(a, jo).valida).length
 
@@ -177,10 +146,7 @@ export function JuntaHome() {
     extraFallides.length > 0 &&
     workCount(home.data, door.kind === 'door' ? door.porta : null, altra) === 0
 
-  // LA FEINA SEGUEIX LA PORTA TRIADA. Les files de «no han pagat» i «esperen
-  // resposta» porten a Pagaments d'aquell esdeveniment i parlen del seu dia; amb
-  // dues portes, sumar-les totes dibuixaria files que no es corresponen amb el
-  // panell de just a sobre. La feina de l'altra és a un toc, al selector.
+  // Les files de feina segueixen la porta triada; l'altra es veu al selector.
   const porta = door.kind === 'door' ? door.porta : null
   const dayWord = porta === null ? '' : formatWeekdayLong(new Date(porta.starts_at), locale)
 
@@ -427,10 +393,7 @@ export function JuntaHome() {
         </div>
       )}
 
-      {/* ── Les reunions ──
-          Aquí i no a l'Inici: les de junta no arriben enlloc més, perquè
-          `events_select_member` les filtra. Aquest és l'únic lloc on es veuen,
-          i el que hi porta l'acció és tancar la que s'acaba de fer. */}
+      {/* Les reunions de junta només es veuen aquí (`events_select_member`). */}
       <Heading title={t('meeting.title')} sub={t('meeting.juntaOnly')} />
       <Meetings />
 
@@ -488,14 +451,7 @@ export function JuntaHome() {
   )
 }
 
-/**
- * How many separate things are asking to be done.
- *
- * ELS MARCATS PEL LLINDAR HI SUMEN, i no és un detall de recompte: sense
- * això, un dia en què l'única feina fos «algú ha passat el llindar» el bloc
- * diria «Res a fer» i la fila no es dibuixaria, perquè el bloc sencer es
- * decideix amb aquest número. La fila hi entra com les altres cinc.
- */
+/** Els que han passat el llindar també compten, o el bloc diria «Res a fer». */
 function workCount(
   data: { readonly pendents: number; readonly esborranys: number },
   porta: DoorNow | null,
@@ -505,11 +461,8 @@ function workCount(
 }
 
 /**
- * Si el calendari del rànquing encara té un terme que cobreixi avui.
- *
- * L'error de configuració que passa desapercebut: cada setembre els termes
- * són els de l'any passat, les fitxes encara es dibuixen, i cada puntuació
- * sota seu és zero per una raó que ningú no relaciona amb una data.
+ * Cert si algun període del rànquing cobreix avui; cada setembre és l'error que no es
+ * veu.
  */
 function periodsCoverToday(
   periods: readonly { mena: string; starts_at: string | null; ends_at: string | null }[],
@@ -556,10 +509,7 @@ function Door({
   const starts = new Date(porta.starts_at)
   const ends = porta.ends_at == null ? null : new Date(porta.ends_at)
   const left = placesLeft(porta)
-  // Una casa rural diu de quin dia a quin dia: «divendres» sol, el dissabte
-  // d'una estada que va començar divendres, faria pensar que és una altra. Per
-  // durada i no per dia de calendari: la festa de les onze que acaba a les tres
-  // canvia de dia i continua sent una nit.
+  // Per durada i no per dia: una festa que passa de mitjanit és una sola nit.
   const when =
     ends !== null && ends.getTime() - starts.getTime() >= DAY_MS
       ? formatDayRange(starts, ends, locale)
@@ -572,10 +522,7 @@ function Door({
     >
       <p className="display text-d-xs">{t('junta.home.doorNow')}</p>
 
-      {/* Només quan n'hi ha més d'una: amb una, el panell és el d'abans. Un
-          `select` i no pestanyes perquè els títols són llargs i a 390 px dues
-          pestanyes ja no hi caben; el del sistema, a més, és el que el mòbil
-          sap obrir bé amb una mà. */}
+      {/* Un `select` i no pestanyes: els títols no hi caben a 390 px. */}
       {portes.length > 1 ? (
         <label className="mt-6 block">
           <span className="text-md font-semibold">
@@ -630,18 +577,9 @@ function Door({
         </Link>
       </div>
 
-      {/*
-        La cua de la gimcana. Hi surt sempre que l'esdeveniment en tingui una,
-        també amb zero fotos esperant: durant una festa s'omple i es buida cada
-        pocs minuts, i si el camí desaparegués quan està buida desapareixeria
-        justament quan algú hi va a mirar. `null` és «no hi ha gimcana».
-      */}
-      {/* `== null` i no `=== null`: contra una base d'abans de la migració 63
-          la clau no arriba, i `undefined` no és `null`. Amb la comparació
-          estricta sortia el botó d'un esdeveniment sense gimcana, i amb un
-          `count` indefinit i18next es queda sense forma plural i pinta la clau
-          crua. `workCount` ja ho llegia amb `?? 0`; això és posar-hi d'acord
-          els dos lectors. */}
+      {/* Surt també amb zero fotos, perquè durant la festa la cua puja i baixa.
+          `null` vol dir sense gimcana. */}
+      {/* `== null`: una base d'abans de la migració 63 no envia la clau. */}
       {porta.gimcana_cua == null ? null : (
         <Link to={`/junta/gimcana/${porta.id}`} className={`mt-4 w-full ${DOOR_LINK}`}>
           {porta.gimcana_cua === 0
@@ -678,17 +616,8 @@ function DoorNone() {
 }
 
 /**
- * No és «sense esdeveniment»: és «no ho hem pogut saber».
- *
- * La diferència és la raó de ser d'aquest estat dibuixat a part. Només es
- * dibuixa quan no hi ha res a mostrar: amb dades anteriors es dibuixa la porta,
- * amb `DoorStale` a sobre.
- *
- * El camí cap a l'escàner es manté obert quan la llista d'esdeveniments diu
- * quin esdeveniment seria, perquè l'únic que encara funciona sense connexió és
- * la cua que hi ha darrere. Abans era un enllaç a aquesta mateixa pantalla, que
- * en una porta amb cua és un botó que no fa res; quan l'esdeveniment és
- * desconegut no hi ha botó.
+ * «No s'ha pogut saber», no «no hi ha res». Amb dades d'abans es dibuixa la porta. El
+ * botó d'escàner es manté si se sap l'esdeveniment.
  */
 function DoorFailed({
   scannerTo,
@@ -729,14 +658,7 @@ function DoorFailed({
   )
 }
 
-/**
- * La porta és d'abans, i ho diu.
- *
- * Una franja al propi panell de la porta en lloc d'un avís pel seu compte,
- * perquè només qualifica els números de sota: el títol, el lloc i el botó de
- * l'escàner són tan certs com ho eren. Els minuts avancen, així que un mòbil
- * deixat sobre la taula no seguirà dient «fa un moment» durant una hora.
- */
+/** Les dades són d'abans i es diu quants minuts fa, només a la franja de la porta. */
 function DoorStale({
   stale,
   retrying,
@@ -788,14 +710,7 @@ function DoorStale({
   )
 }
 
-/**
- * «Torna-ho a provar», i que es noti que ho prova.
- *
- * Un refresc amb els seus reintents triga uns segons a tornar a fallar, i un
- * botó que es veu exactament igual abans i després sembla trencat: això feia
- * que l'antic semblés que no fes res. Sense senyal la consulta espera en lloc
- * de fallar, i l'etiqueta diu que encara ho intenta.
- */
+/** Sense l'etiqueta de «s'està provant», el botó semblava no fer res. */
 function RetryButton({
   retrying,
   onRetry,
@@ -819,12 +734,7 @@ function RetryButton({
   )
 }
 
-/**
- * La porta mentre carrega. Amb l'esdeveniment de l'escàner ja conegut per la
- * llista d'esdeveniments, el seu botó és real en lloc d'un esquelet: en una
- * arrencada en fred amb una xarxa saturada la primera càrrega pot trigar
- * minuts, i la cua que hi ha darrere de l'escàner funciona sense ella.
- */
+/** Amb l'esdeveniment ja conegut, el botó d'escàner és real mentre carrega. */
 function DoorLoading({ scannerTo }: { readonly scannerTo: string | null }) {
   const { t } = useTranslation()
   // Sense cap porta recordada, el més probable és que no n'hi hagi cap: la silueta fa
@@ -989,13 +899,7 @@ function Row({
   )
 }
 
-/**
- * Les reunions de la junta, la que toca tancar primer a dalt.
- *
- * Es busca les seves pròpies dades i entra al panell en una línia, com la
- * resta dels blocs. En ordre invers: el que fa falta primer és tancar la que
- * s'acaba de fer, no veure la del mes que ve.
- */
+/** Ordre invers: primer la que toca tancar. */
 export function Meetings() {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)

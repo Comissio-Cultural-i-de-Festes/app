@@ -1,32 +1,7 @@
-/*  Tokens de disseny d'app-comi — DOS TEMES, I L'HORA ÉS QUI TRIA.
- *
- *  DE DIA, PAPER. L'app és una paret amb cartells: fons crema, tinta negra i el
- *  vermell de la marca com a camp pla. És el que demana el manual de la marca
- *  (el logotip en vermell o negre sobre fons clar, mai invertit) i el que un
- *  mòbil a ple dia pot llegir de veritat.
- *
- *  DE NIT, FOSC. Mentre hi ha festa, i sempre a la porta, darrere de la càmera i
- *  al visor de fotos, els mateixos noms porten els valors foscos: un full crema
- *  aguantat en una sala a les fosques és un llum als ulls de qui té al davant.
- *  `src/ui/nit.ts` posa `data-tema="nit"` a l'arrel i diu quan.
- *
- *  Ningú no el tria. No hi ha cap configuració ni cap variant `dark:` enlloc:
- *  les pantalles fan servir els noms, i els noms canvien per sota.
- *
- *  FER UNA CÒPIA D'AQUESTA APP: tot el que és específic de l'associació és als
- *  dos blocs de MARCA de més avall. Si el teu color no és el vermell, canvia
- *  també el to 27 pel teu en tots dos, i el to dels neutres si vols un paper que
- *  no sigui crema. Després reemplaça les icones de public/ i omple .env.
- *
- *  Els colors són oklch(). Tots els navegadors que aquesta app admet ho
- *  suporten (iOS Safari 16.4+, Chrome 111+). Alguns valors de marca queden fora
- *  de sRGB a propòsit: en un mòbil P3 es veuen vius, i a la resta el navegador
- *  els ajusta mantenint la lluminositat i el to. No els arregleu amb
- *  alternatives en hex.
- *
- *  El contrast es mesura, no s'assumeix: `src/design/contrast.test.ts` llegeix
- *  tots dos blocs i exigeix 4.5:1 a cada color de text sobre cada fons on
- *  apareix.
+/*
+ * Dos temes sota els mateixos noms: paper de dia, fosc durant la festa
+ * (`src/ui/nit.ts`). Una còpia només ha de tocar els blocs de MARCA. Els oklch fora de
+ * sRGB són volguts.
  */
 
 :root {
@@ -117,14 +92,7 @@
   --ds-selected-fg: oklch(0.45 0.16 28); /* el número de posició a la teva pròpia fila */
   /* ─── end brand block ────────────────────────────────────────────────── */
 
-  /* ─── ESTAT ─── deliberadament fora del to de la marca ─────────────────────
-   * REGLA DURA: cap color d'estat no pot fer servir el to de la marca. El vermell
-   * és de l'associació, no del fracàs. L'escàner sobretot no ha de mostrar mai
-   * el vermell de la marca per a un QR rebutjat: tens mig segon per llegir-ho,
-   * de nit, amb una cua darrere teu. Ho fa complir src/design/states.test.ts, en
-   * tots dos temes.
-   *
-   * De dia són tintes: prou fosques per ser paraules sobre paper. */
+  /* Cap color d'estat fa servir el to de la marca (`states.test.ts`). */
   --ds-success: oklch(0.44 0.12 149);
   --ds-success-hi: oklch(0.4 0.11 149);
   /* Un taronja cremat, més fosc que les paraules vermelles al costat: el to per si
@@ -185,8 +153,7 @@
   --ds-display-leading-tight: 0.98;
   --ds-display-leading-loose: 1.08;
 
-  /* Tres noms comparteixen 13 i dos 14 i prou: els noms es queden perquè les
-   * pantalles els fan servir. */
+  /* Diversos noms comparteixen mida. */
   --ds-fs-3xs: 0.6875rem; /* etiqueta de pestanya, 11px a la mida d'arrel per defecte */
   --ds-fs-2xs: 0.8125rem;
   --ds-fs-xs-lo: 0.8125rem;
@@ -235,17 +202,10 @@
    * perquè un mòbil modern usi tota la pantalla, i prou estreta perquè una línia
    * de text segueixi sent una línia de text. */
   --ds-shell-max-w: 430px;
-  /* Compte: amb `apple-mobile-web-app-status-bar-style: black` —el que tria
-   * l'index.html, i hi diu per què— iOS reserva la barra d'estat i aquest
-   * valor és 0 a l'app instal·lada. Només treballa al Safari.
-   *
-   * Per això cap capçalera no ha de fer servir `--ds-safe-top` a pèl: el coixí
-   * de dalt no pot dependre de si el sistema pinta la banda o no. Fes servir
-   * `--ds-safe-top-min`, que ja hi porta el terra. Això no és una convenció:
-   * `tests/safe-area.test.ts` falla si algun .tsx toca el cru sense `max()`.
-   *
-   * El cru queda per als pocs casos que vulguin enganxar-se al vidre de debò.
-   * Si n'uses un, digues allà mateix per què. */
+  /*
+   * A l'app instal·lada val 0 (`status-bar-style: black`). Fer servir
+   * `--ds-safe-top-min`.
+   */
   --ds-safe-top: env(safe-area-inset-top, 0px);
   /* Dotze píxels quan el sistema no reserva res, i el retall real quan sí. */
   --ds-safe-top-min: max(var(--ds-safe-top), 12px);
@@ -257,34 +217,16 @@
   --ds-tabbar-h: calc(3px + var(--ds-tabbar-item-h));
   --ds-tabbar-offset: calc(var(--ds-tabbar-h) + var(--ds-safe-bottom));
 
-  /* La banda de «encara no ets dins», plegada.
-   *
-   * Emmirallat del `TabBar`: la banda és `fixed`, o sigui que surt del flux i
-   * el contingut s'ha de reservar el lloc ell mateix —`.with-banner`, com
-   * `.with-tabbar` a baix. Sticky no servia: l'Inici i el Rànquing ja porten
-   * capçalera `sticky` i les dues s'encavallarien, i cada pantalla es paga el
-   * seu `--ds-safe-top`, que amb una banda a sobre es pagaria dues vegades.
-   *
-   * Per això la banda és qui es menja el retall de dalt, i aquesta alçada és
-   * la de la línia plegada i prou: desplegada creix, i mentre està desplegada
-   * ningú no està llegint el que hi ha a sota.
-   *
-   * L'alçada nua es fa servir un sol cop, a `.with-banner`, sumada al terra
-   * de `--ds-safe-top-min` —el mateix que es paga la banda. Aquí hi és perquè
-   * el número visqui al costat dels de la barra de baix i no dins d'una
-   * classe. */
+  /*
+   * La banda és `fixed` i `.with-banner` li reserva el lloc; ella es menja el retall de
+   * dalt.
+   */
   --ds-banner-h: 38px;
 
-  /* On s'enganxa la cromàtica `sticky` d'una pantalla.
-   *
-   * Zero de sèrie, i `.with-banner` la puja quan hi ha una banda a sobre.
-   * Ha de ser una variable i no un `top-0`: un element `sticky` s'enganxa al
-   * viewport i no al seu contenidor, o sigui que el coixí de `.with-banner`
-   * baixa el contingut però deixa la capçalera enganxant-se igualment sota la
-   * banda. I no es pot arreglar amb un `.with-banner .sticky {…}` a
-   * `base.css`, perquè allà les regles viuen a `@layer components` i les
-   * utilitats de Tailwind, `top-0` inclòs, van a `@layer utilities`, que
-   * guanya sempre —passi el que passi amb l'especificitat. */
+  /*
+   * Variable perquè `top-0` a una capa d'utilitats no es pot sobreescriure des de
+   * `.with-banner`.
+   */
   --ds-sticky-top: 0px;
 
   /* ─── BUTTONS ────────────────────────────────────────────────────────── */
@@ -297,19 +239,10 @@
   --ds-btn-fw: var(--ds-fw-bold);
   --ds-btn-leading: 1.15;
 
-  /* ─── MOVIMENT ─── quatre durades, i cap de mig ───────────────────────────
-   * N'hi havia vuit, a pocs mil·lisegons els uns dels altres, i ningú no sabia
-   * dir per què una cosa trigava 220 i la següent 280. Ara decideix fins on va:
-   *
-   *   micro  alguna cosa respon a un dit on és
-   *   func   alguna cosa apareix, marxa o canvia de lloc a la mateixa pantalla
-   *   space  alguna cosa creua la pantalla: un cartell que s'obre, un full
-   *   expr   els tres moments que valen la pena, i només aquests: ets dins,
-   *          una insígnia nova, un pla destapat
-   *
-   * Marxar és més curt que arribar, pel mateix factor a tot arreu: el que se'n
-   * va ja s'ha llegit. Tots els moviments es poden girar a mig camí
-   * (`src/ui/motion.ts`), i cap no retarda un toc. */
+  /*
+   * Quatre durades segons la distància; `expr` només per a tres moments. La sortida és
+   * més curta.
+   */
   --ds-dur-micro: 120ms;
   --ds-dur-func: 200ms;
   --ds-dur-space: 300ms;
@@ -393,11 +326,7 @@
     oklch(0.25 0.022 25) 7px 14px
   );
 
-  /* ─── TEXT ─── blancs càlids. Mai blanc pur sobre aquest fons. ───
-   * Les rampes 0.90/0.88/0.86/0.84 i 0.72/0.70/0.68/0.66 del prototip són una
-   * deriva, no una intenció: els passos queden per sota de la diferència
-   * perceptible. S'han reduït a un valor per a cada una. El contrast mesurat
-   * sobre --ds-bg-app és als comentaris. */
+  /* Blancs càlids; els números són el contrast sobre `--ds-bg-app`. */
   --ds-text-primary: oklch(0.97 0.008 60); /* 18.0:1 */
   --ds-text-secondary: oklch(0.88 0.01 55); /* 13.7:1 */
   --ds-text-muted: oklch(0.7 0.012 50); /* 7.4:1 */
@@ -445,19 +374,13 @@
   /* ─── end brand block ────────────────────────────────────────────────── */
 
   /* ─── ESTAT ─── la mateixa regla dura, i llums en lloc de tintes ──────────── */
-  /* Pujat des de L 0.78, on tenia exactament la mateixa lluminositat que
-   * --ds-brand-label: un delta verd i un enllaç vermell, un al costat de l'altre
-   * a la pantalla d'inici, idèntics en escala de grisos i per a qui té un
-   * dèficit de percepció del vermell i el verd. */
+  /* Lluminositat diferent de `--ds-brand-label`, perquè es distingeixin sense color. */
   --ds-success: oklch(0.84 0.16 145); /* scanner tick, positive deltas, points */
   --ds-success-hi: oklch(0.88 0.16 145);
   /* Taronja llum. Separat de la marca tant en lluminositat (0.62 a 0.74) com en
    * to (25 a 48), que és el que permet distingir-los amb poca lluminositat. */
   --ds-error: oklch(0.62 0.19 48);
-  /* «QR ja utilitzat», caducitats. Mogut del to 78 del prototip al 90. A 78
-   * quedava només a 30 graus de --ds-error, i a l'escàner aquests dos SÓN els
-   * dos estats de fracàs. A 90 la distància és de 42 graus. Una desviació
-   * deliberada del prototip. */
+  /* To 90 i no 78, per separar-lo de `--ds-error`. */
   --ds-warning: oklch(0.84 0.15 90);
   --ds-warning-deep: oklch(0.68 0.15 86); /* last places, "full up", pending */
   --ds-badge-past-bg: oklch(0.78 0.15 86); /* el xip de «ja ha passat» */

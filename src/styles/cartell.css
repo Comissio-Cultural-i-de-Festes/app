@@ -1,13 +1,4 @@
-/*  El cartell, la tira que se n'arrenca i el resguard.
- *
- *  Aquí i no en classes de Tailwind perquè són dibuixos i no composició: cada
- *  mida depèn de l'amplada del cartell (`cqw`), i una vora esquinçada és un
- *  polígon de quinze punts que no es llegiria millor dins d'un `className`.
- *
- *  LES TRES TINTES. `data-tinta` posa el paper, la lletra i l'ombra del número, i
- *  tot el que hi ha a dins les llegeix. La fitxa sencera es pinta amb la mateixa,
- *  i per això les variables van a l'atribut i no a `.cartell`.
- */
+/* CSS propi perquè tot es mesura en `cqw`. `data-tinta` posa paper, lletra i ombra. */
 
 @layer components {
   [data-tinta] {

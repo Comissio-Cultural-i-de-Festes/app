@@ -15,13 +15,8 @@ import type { Streak } from './streak'
  */
 
 /**
- * Els motius que el llibre major admet, i n'hi ha dos que resten.
- *
- * `avis` i `avis_retirat` arriben amb la migració 73 i NO els escriu mai
- * `award_points`: la seva porta és `avisa()` i `retira_avis()`. Aquí són un
- * motiu com qualsevol altre a posta —`byMotive()` ja documenta que una línia
- * pot quedar en negatiu i que s'hi queda igualment—, perquè el que el soci ha
- * de veure al perfil és la resta i la seva devolució, les dues, i no un forat.
+ * `avis` i `avis_retirat` (migració 73) els escriuen `avisa()` i `retira_avis()`, no
+ * `award_points`, i poden deixar un motiu en negatiu.
  */
 export type PointMotive =
   | 'asistencia'
@@ -57,13 +52,8 @@ export const profileScreenKeys = {
 }
 
 /**
- * La ratxa, calculada pel servidor a cada crida.
- *
- * No es desa enlloc a posta: un comptador desat es desquadraria el dia que la
- * junta desfés un fitxatge amb `admin_undo_checkin`. El que decideix quines
- * activitats compten viu tot a `private.streak_rows()`, i el client no en sap
- * res — ni ho ha de saber, perquè una regla que viu al navegador és una regla
- * que es pot reescriure.
+ * No es desa enlloc perquè un fitxatge desfet la desquadraria; la regla és a
+ * `private.streak_rows()`.
  */
 export async function fetchStreak(): Promise<Streak> {
   const { data, error } = await supabase.rpc('my_streak')
@@ -71,14 +61,7 @@ export async function fetchStreak(): Promise<Streak> {
   return data as unknown as Streak
 }
 
-/**
- * Les hores del curs, també calculades a cada crida.
- *
- * Igual que la ratxa: la regla de qui fa quantes hores viu tota a
- * `private.minuts_persona`, i el client rep el total ja fet. Aquí no es pot
- * passar cap paràmetre a posta — la funció es filtra sola per `auth.uid()`,
- * així que no hi ha cap manera de demanar les d'un altre.
- */
+/** Calculades al servidor (`private.minuts_persona`) i filtrades per `auth.uid()`. */
 export async function fetchHores(): Promise<Hores> {
   const { data, error } = await supabase.rpc('my_hores')
   if (error) throw new DbError(error)
@@ -86,29 +69,10 @@ export async function fetchHores(): Promise<Hores> {
 }
 
 /**
- * Les files d'una sola persona, i el filtre no és opcional.
- *
- * `points_log` té dues polítiques de lectura: una per a les teves pròpies files
- * i una que dona a un administrador tot el llibre major. Confiar en la seguretat
- * a nivell de fila per acotar-ho funciona perfectament per a un soci normal, i
- * mostra a algú de la junta tot l'historial de punts de l'associació com si fos
- * el seu propi — que és el que feia fins que es va afegir aquesta línia.
- *
- * Es diu `Of` i no `My` des que la junta llegeix el llibre major d'un altre
- * des de `/junta/socis/:id`: la consulta és exactament la mateixa, i el que
- * canvia entre les dues pantalles és quina política la deixa passar. Dues
- * còpies voldrien dir que el dia que el filtre s'hagi de tocar només se'n
- * toqui una.
+ * El filtre no és opcional: a la junta la RLS li deixa llegir tot el llibre major.
+ * També la fa servir la fitxa de junta.
  */
-/**
- * Quantes files baixa com a màxim.
- *
- * S'exporta perquè qui les SUMA ha de poder saber que n'hi podria haver més:
- * un total fet sobre una llista retallada és un número fals, i callar-ho a la
- * pantalla que existeix precisament per quadrar els punts seria pitjor que no
- * ensenyar-ne cap. Amb `rows.length === LIMIT_PUNTS` no se sap si n'hi ha 200
- * o 400, i és exactament el que la nota diu: que la llista s'ha acabat aquí.
- */
+/** Exportada perquè qui suma les files sàpiga que la llista pot estar tallada. */
 export const LIMIT_PUNTS = 200
 
 export async function fetchPointsOf(userId: string): Promise<PointRow[]> {
@@ -140,13 +104,7 @@ export interface MotiveTotal {
   readonly vegades: number
 }
 
-/**
- * Totals per motiu, del més gran al més petit.
- *
- * Les correccions són files negatives al mateix llibre, així que un motiu pot
- * sumar zero o menys; igualment han de sortir a la llista, perquè «muntatge 0»
- * després d'una discussió és informació, i una línia que falta no ho és.
- */
+/** Un motiu que suma zero o menys també s'ensenya. */
 export function byMotive(rows: readonly PointRow[]): MotiveTotal[] {
   const totals = new Map<PointMotive, MotiveTotal>()
 
@@ -169,26 +127,8 @@ export async function setHideFromRanking(userId: string, hidden: boolean): Promi
 }
 
 /**
- * El nom i l'Instagram, que és el que porta el botó «Desa».
- *
- * Van pel `update` directe i no per una RPC: `profiles` té el `grant update`
- * columna a columna des de la migració 03 i `profiles_update_self` a la 04, i
- * el disparador `private.profiles_guard()` refusa `role`, `estat`, `id` i
- * `created_at` encara que algú els afegeixi al mateix `update`. La barrera ja
- * hi és; una RPC només hi afegiria una signatura per mantenir.
- *
- * El `.select('id')` no és decoració: sense ell un `update` que cap fila
- * satisfà torna 200 amb un array buit, i això és indistinguible d'haver desat.
- *
- * UNA SOLA SENTÈNCIA I NO DUES. Les dues columnes són de la mateixa taula, així
- * que partir-ho en `setMyName` i `setMyInstagram` només compraria dues anades i
- * tornades i un estat impossible d'explicar: el nom desat, l'Instagram refusat
- * amb un 23514, i una pantalla que diu que ha fallat mentre la meitat ja hi és.
- * Amb una sentència, o hi són tots dos o no hi és cap.
- *
- * `instagram` s'envia sempre, també quan és null: és així com es treu, i
- * ometre'l voldria dir que un cop posat no es pot desar mai més la seva
- * absència.
+ * `update` directe: la barrera són els grants i `profiles_guard()`. El `.select('id')`
+ * detecta zero files. `instagram` s'envia també quan és null, per poder-lo treure.
  */
 export async function setMyNameAndInstagram(
   userId: string,
@@ -201,20 +141,8 @@ export async function setMyNameAndInstagram(
 }
 
 /**
- * Puja la foto i la deixa apuntada al perfil, en aquest ordre.
- *
- * Primer l'objecte i després la columna. A l'inrevés hi hauria un instant amb
- * `avatar_url` apuntant a un camí que encara no existeix, i durant aquell
- * instant la cara de la persona és un marc trencat a totes les llistes on
- * surt. Si la pujada falla, la columna no s'ha tocat i la foto d'abans encara
- * hi és.
- *
- * I l'anterior se'n va després, quan la columna ja apunta a la nova. Abans no
- * s'esborrava: era una segona operació que podia fallar tota sola i deixar
- * l'error a la pantalla d'algú que ja havia acabat. Però deixar-la volia dir
- * que cada canvi de foto quedava a Storage per sempre, i l'espai és un de sol
- * per a totes les fotos de l'app. `keepOnly` no llança mai i no s'espera: si
- * falla, l'objecte el recull l'escombrada diària (migració 91).
+ * Primer l'objecte i després la columna. L'anterior s'esborra sense esperar; si falla,
+ * ho fa l'escombrada (migració 91).
  */
 export async function setMyPhoto(userId: string, file: Blob): Promise<void> {
   const body = await avatarImage(file)
@@ -245,14 +173,7 @@ export async function revertToGooglePhoto(userId: string): Promise<void> {
   void keepOnly(AVATARS, userId, null)
 }
 
-/**
- * Treu la foto: la columna a null i la carpeta del bucket buida.
- *
- * La columna primer. Si l'esborrat de l'objecte falla —un permís, una fila que
- * ja no hi és— el que la persona ha demanat ja ha passat: la seva cara no surt
- * enlloc. Un objecte orfe al bucket és brossa; una foto que continua sortint
- * després de dir que la treguis és una promesa incomplerta.
- */
+/** Primer la columna: si falla l'esborrat, la foto ja no es veu. */
 export async function clearMyPhoto(userId: string): Promise<void> {
   await unwrap(supabase.from('profiles').update({ avatar_url: null }).eq('id', userId).select('id'))
   // Esperat, a diferència de canviar-la: aquí treure-la és la funció.

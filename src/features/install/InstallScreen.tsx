@@ -15,19 +15,8 @@ import {
 } from './installGate'
 
 /**
- * Afegir l'app a la pantalla d'inici.
- *
- * El brief diu que aquesta és la pantalla amb més efecte sobre l'adopció, així
- * que es construeix com a pantalla i no com un avís. Apareix abans d'entrar,
- * perquè a iOS l'app de la pantalla d'inici té el seu propi emmagatzematge: si
- * s'instal·la després d'entrar, la icona s'obre amb la sessió tancada.
- *
- * Excepte quan l'enllaç porta una invitació. Llavors la porta va primer, i això
- * torna després com a `InstallCard` a la pantalla d'inici: vegeu
- * `shouldPromptInstall` per saber per què el codi no sobreviuria el viatge.
- *
- * Es pot saltar. «Ara no» continua a Safari amb un avís d'una línia que caldrà
- * tornar a entrar des de la icona, i torna d'aquí a una setmana.
+ * Va abans d'entrar perquè a iOS l'app instal·lada té un magatzem propi. Amb invitació,
+ * després. Es pot saltar.
  */
 
 export interface InstallScreenProps {
@@ -42,29 +31,13 @@ export function InstallScreen({ onDone, onLater }: InstallScreenProps) {
   // diàleg gastat —l'ha descartat— la pantalla no ha de tornar als passos del
   // Safari: el que li queda és dir que ja ho té fet.
   const [spent, setSpent] = useState(false)
-  // «Ja ho tinc fet» a l'iPhone no pot portar a la porta: la porta d'aquí és la
-  // del Safari, i entrar-hi és deixar la sessió al magatzem que la icona no
-  // veu. El que toca és dir-li on ha d'anar, i deixar quedar-s'hi a qui vulgui.
+  // A iOS no es pot entrar des d'aquí: la sessió quedaria a Safari.
   const [opened, setOpened] = useState(false)
 
-  // Amb diàleg natiu no hi ha res a explicar: els dos passos d'aquesta
-  // pantalla són del Safari, i ensenyar-los a algú que té un botó que instal·la
-  // l'app de debò seria ensenyar-li com fer-ho al mòbil d'algú altre.
-  //
-  // Tampoc l'avís de tornar a entrar: allà on hi ha diàleg, la instal·lació no
-  // canvia de magatzem. És un fet de l'iPhone, no de totes les instal·lacions.
+  // Amb diàleg natiu no calen els passos de Safari ni l'avís de tornar a entrar.
   if (native) {
     return (
-      // `my-auto` en lloc de `justify-center`, i el motiu és una trampa, no un
-      // símptoma: `justify-center` en un flex que fa scroll retalla per dalt
-      // quan el contingut no hi cap, i el que queda amunt no es pot abastar ni
-      // amb `scrollTop = 0`. Mesurat aquí: −74 px, el titular sencer fora.
-      //
-      // Avui no passa, perquè `min-h-dvh` deixa créixer la caixa i qui fa
-      // scroll acaba sent el document. Però n'hi ha prou que algú fixi
-      // l'alçada —o que un navegador ho faci per ell amb el teclat obert— per
-      // caure-hi, i aquesta és l'única pantalla del camí d'Android. `my-auto`
-      // centra igual quan hi ha espai i no pot amagar res quan no n'hi ha.
+      // `my-auto` i no `justify-center`, que amb scroll retalla el contingut per dalt.
       <main
         className={
           'flex min-h-dvh flex-col overflow-y-auto bg-app px-[var(--ds-gutter)] ' +
@@ -160,21 +133,9 @@ export function InstallScreen({ onDone, onLater }: InstallScreenProps) {
   }
 
   return (
-    // Sense `overflow-y-auto`, a diferència de la branca d'Android: el peu és
-    // `sticky`, i un contenidor amb overflow passa a ser el seu marc de
-    // referència. Com que `min-h-dvh` el deixa créixer i qui fa scroll és el
-    // document, el peu es quedaria al final del contingut com si no hi fos.
+    // Sense `overflow-y-auto`: trencaria el `sticky` del peu.
     <main className="flex min-h-dvh flex-col bg-app">
-      <div
-        className={
-          // Vuit píxels per damunt del safe-area, com HomeScreen i ScannerScreen.
-          // Hi havia `pt-[var(--ds-safe-top)]` i, concatenat, un `pt-2`: guanyava
-          // el primer —surt més tard al CSS generat— i el segon era codi mort. El
-          // titular quedava enganxat a la barra d'estat sense cap coixí, i la
-          // branca nativa no tenia ni safe-area.
-          'px-[var(--ds-gutter)] pt-[max(calc(var(--ds-safe-top)+8px),12px)] pb-10'
-        }
-      >
+      <div className={'px-[var(--ds-gutter)] pt-[max(calc(var(--ds-safe-top)+8px),12px)] pb-10'}>
         <div className="@container max-w-[430px]">
           <Titol
             as="h1"
@@ -190,9 +151,6 @@ export function InstallScreen({ onDone, onLater }: InstallScreenProps) {
 
         <IosInstallSteps />
 
-        {/* El que estan a punt d'acabar tenint. El pas anterior els demana buscar una
-            fila en una fulla del sistema; aquest els diu com és l'èxit, perquè
-            sàpiguen quan l'han trobat. */}
         <section className="mt-[26px] flex items-center gap-8 border border-surface-7 bg-surface-2 px-[18px] py-8">
           <div className="flex flex-none flex-col items-center gap-4">
             <LogoMark size={62} />
@@ -218,10 +176,7 @@ export function InstallScreen({ onDone, onLater }: InstallScreenProps) {
         </p>
       </div>
 
-      {/* Fixats al peu. Al final del contingut quedaven a 936 i 1008 px d'una
-          pàgina de 1143, o sigui que en un iPhone qualsevol no es veia cap de
-          les dues sortides sense fer scroll, i qui no en veu cap tanca la
-          pestanya. El vel és el de la barra de punts de la porta. */}
+      {/* El peu és fix perquè les sortides es vegin sense fer scroll. */}
       <div
         className={
           'sticky bottom-0 z-10 mt-auto border-t border-surface-6 bg-[var(--ds-scrim-bar)] ' +

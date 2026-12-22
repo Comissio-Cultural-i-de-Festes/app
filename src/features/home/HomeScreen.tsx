@@ -46,15 +46,7 @@ import { type EventSummary, hiEs, summaryOf } from './summary'
 import { type Home, useHome } from './useHome'
 
 /**
- * La paret.
- *
- * L'app s'obre com es mira la paret d'una facultat: a veure què han penjat. A dalt
- * i sencer, el pla que ve, amb les tres respostes a sota; després, la resta dels
- * cartells; i a baix, com va anar l'últim.
- *
- * TOT EL QUE CAL PER DECIDIR CAP A LA PRIMERA PANTALLA, sense moure res: què és,
- * quan, on, quant val i les tres tires. L'alçada del cartell gran és la que en
- * queda (`.cartell-gran`), també en un iPhone petit.
+ * A dalt, el pla que ve amb les tres respostes, visible sencer a la primera pantalla.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -85,17 +77,12 @@ function useAcabatDeCanviar(id: string | null): boolean {
 export function HomeScreen() {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
-  // El que havies demanat que t'avisessin i ja es pot dir passa davant del que
-  // tocava: és la resposta a una cosa que vas demanar tu. El que hi havia baixa a
-  // la paret, i torna al seu lloc quan hagis contestat i tornis.
+  // Un pla revelat que havies demanat passa al davant fins que el contestis.
   const revealed = useRevealed()
   const home = useHome(revealed?.id)
   const now = useNow()
 
-  // Ja aprovat? Un perfil pendent pot llegir el calendari (això és el que la
-  // porta li promet), però totes les escriptures i totes les llistes de noms
-  // segueixen tancades, i les llistes tornen buides en lloc de fallar. Tot el
-  // que es compta a partir d'elles ha de quedar fora de la pantalla.
+  // Un perfil pendent rep llistes buides, no errors: el que en depèn no es pinta.
   const access = accessOf(home.profile)
   const answers: AnswersState = home.answersLoading
     ? 'waiting'
@@ -247,12 +234,7 @@ export function HomeScreen() {
 
 // ── la capçalera ────────────────────────────────────────────────────────────
 
-/**
- * La marca, tu, i si alguna cosa no va: res més.
- *
- * Sense salutació. «Bon dia, Alfa» era l'única línia que no servia per decidir
- * res i ocupava el lloc on ara es diu que no hi ha xarxa.
- */
+/** A la capçalera, només la marca, tu i els avisos d'estat. */
 function Header({ home }: { readonly home: Home }) {
   const { t } = useTranslation()
   const online = useOnline()
@@ -366,10 +348,7 @@ function Gran({
     event.tipo === 'reunio'
       ? null
       : (formatPrice(event.precio_cents, INTL_LOCALE[locale]) ?? t('event.facts.free'))
-  // Fitxar era el flux més car de l'app: obrir, tocar el cartell, recórrer avall
-  // i llavors «Soc aquí». Mentre la finestra és oberta i encara no consto dins, la
-  // tira porta directe a l'àncora del bloc: un toc, zero scroll. Una reunió no es
-  // fitxa: la seva pantalla no en té, de «Soc aquí».
+  // Amb la finestra oberta la tira porta a `#soc-aqui`.
   const cta = homeCta(
     mine,
     event.tipo !== 'reunio' && isOpen(checkinWindow(event.starts_at, event.ends_at), now),
@@ -498,12 +477,7 @@ function SocAqui({
   )
 }
 
-/**
- * La silueta del cartell i de les tires, amb la mida que tindran.
- *
- * Amb cobertura dolenta —el cas d'ús real— és la primera impressió de cada nit.
- * Paper i no vermell: encara no se sap de quina tinta serà.
- */
+/** La silueta, en color paper perquè encara no se sap la tinta. */
 function GranSkeleton() {
   return (
     <Skeleton>
@@ -524,12 +498,7 @@ function GranSkeleton() {
 
 // ── la resta de la paret ────────────────────────────────────────────────────
 
-/**
- * Els altres cartells, en dues columnes.
- *
- * Cada un va a la columna més curta, per ordre de data, i per això el que ve abans
- * sempre és més amunt que el que ve després, com a la paret de debò.
- */
+/** Cada cartell va a la columna més curta, en ordre de data. */
 function Mur({
   events,
   summaries,

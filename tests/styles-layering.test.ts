@@ -3,18 +3,8 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 /**
- * Cada regla de base.css ha de viure dins d'una capa de cascada.
- *
- * Això no és ordre estètic. Tailwind emet les seves utilitats dins de
- * `@layer utilities`, i el CSS sense capa guanya a totes les capes,
- * independentment de l'especificitat. Un `button { font: inherit }` sense capa a
- * base.css, per tant, guanya sobre `font-display` i `text-[24px]` en un botó: la
- * classe és al DOM, la regla és al full d'estils, i el botó continua renderitzant
- * la tipografia del cos a la mida heretada.
- *
- * Va costar una hora trobar-ho la primera vegada, perquè tot sembla correcte
- * excepte els píxels. Res del símptoma apunta a la causa, així que la causa
- * s'afirma aquí.
+ * El CSS sense capa guanya les utilitats de Tailwind, i no es nota si no és mirant els
+ * píxels.
  */
 
 const css = readFileSync('src/styles/base.css', 'utf8')

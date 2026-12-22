@@ -1,19 +1,6 @@
 /**
- * Els fitxatges que el servidor va refusar mentre ningú mirava.
- *
- * La cua s'envia sola: en carregar l'app, cada vint segons i quan torna la
- * xarxa. Fins ara, quan el servidor contestava «lluny» o «tancat», la cua
- * l'esborrava i no en quedava rastre —la persona havia premut el botó, havia
- * vist «ho enviarem sol», i mai sabia que no tenia els punts. Ho descobria
- * dies després al rànquing, que és exactament la desconfiança que mata una app
- * de punts.
- *
- * Va a `localStorage` i no a la cua d'IndexedDB perquè ja no és feina
- * pendent: és una cosa dita que s'ha de llegir un cop i prou. La cua és per al
- * que encara ha de sortir.
- *
- * No s'esborra sol amb el temps. Si algú no obre l'app en dues setmanes,
- * l'avís hi segueix sent quan torna, que és precisament quan importa.
+ * Refusos rebuts quan ningú mirava. A `localStorage` i no a la cua perquè ja no s'han
+ * d'enviar, i no caduquen.
  */
 
 const KEY = 'comi.checkin.failed'
@@ -86,13 +73,7 @@ export function forgetFailedAt(eventId: string, userId: string | undefined): voi
   write(read().filter((row) => row.eventId !== eventId || row.owner !== userId))
 }
 
-/**
- * En tancar sessió, com les cues.
- *
- * Diu on eres i quin dia, i el telèfon es comparteix: el motiu pel qual
- * `clearAllQueues()` existeix val igual aquí. Qui entra després no ha de
- * llegir la nit de qui va sortir. Els d'un altre compte es queden, com a les cues.
- */
+/** En tancar sessió s'esborren els del compte que surt: el telèfon es comparteix. */
 export function clearFailedCheckins(userId: string): void {
   write(read().filter((row) => row.owner !== undefined && row.owner !== userId))
 }

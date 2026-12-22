@@ -1,16 +1,6 @@
 /**
- * Un fotograma d'una càmera en marxa.
- *
- * Totes dues fotografies de l'app es fan a partir d'un `<video>` que ja està
- * emetent: la càmera posterior de l'escàner, i la frontal a la pantalla de
- * sortida. Així que no hi ha un segon `getUserMedia`, ni un segon permís, ni
- * cap flaix negre: la imatge és un fotograma que s'hauria dibuixat de totes
- * maneres, copiat a un canvas.
- *
- * Més petit que una portada a propòsit. `door-photos` té un sostre de dos
- * megabytes contra els cinc de `event-covers`, i una cara a la porta mai no es
- * mira més gran que una pantalla de telèfon, així que 1080 al costat llarg ja
- * és més del que ningú veu. Un cartell és el que s'amplia; això no.
+ * El fotograma surt del `<video>` en marxa i es redueix a 1080 px: `door-photos` té un
+ * límit de 2 MB.
  */
 
 const MAX_EDGE = 1080

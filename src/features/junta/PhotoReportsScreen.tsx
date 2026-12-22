@@ -10,18 +10,7 @@ import { useSignedUrls } from '@/lib/useSignedUrls'
 import { JuntaHeader } from './JuntaHeader'
 import { Button } from '@/ui/Button/Button'
 
-/**
- * Les fotos que algú ha demanat que mireu.
- *
- * Dos botons i cap tercer. «Despenja-la» l'amaga de tothom a l'instant;
- * «Deixa-la» diu que ja s'ha mirat. Les dues buiden la cua, perquè la feina de
- * la junta és mirar-la i mirar-la ja s'ha fet.
- *
- * QUI VA DENUNCIAR NO SURT ENLLOC, ni aquí. La junta no ho necessita per
- * decidir, i el dia que ho sabés algú, la funció deixaria de servir per al cas
- * que la justifica: surt gent a les fotos que no ha demanat sortir-hi, i ho ha
- * de poder dir sense quedar-hi retratada.
- */
+/** Es pot despenjar o deixar. No s'ensenya mai qui ha denunciat. */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 

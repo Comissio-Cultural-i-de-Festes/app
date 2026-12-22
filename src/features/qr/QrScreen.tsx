@@ -14,15 +14,6 @@ import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { QrCard } from './QrCard'
 import { qrQuery, readCachedToken } from './api'
 
-/**
- * La passada de la porta.
- *
- * Menys és tot el disseny aquí: un codi gran, un nom gran a sota i res que
- * competeixi amb cap dels dos. Algú el té aixecat en una cua, de nit, davant
- * d'una persona a qui encara en queden noranta per escanejar. La targeta en si
- * viu a `QrCard`.
- */
-
 /** La targeta blanca, la mateixa mida, mentre el codi arriba. */
 function QrSkeleton() {
   return (
@@ -43,13 +34,8 @@ export function QrScreen() {
   const { data: profile } = useMyProfile()
   const [asking, setAsking] = useState(false)
 
-  // Un perfil que no està actiu no té token de porta i no en pot obtenir cap: la
-  // porta el rebutjaria igualment. Es coneix ABANS de la petició, perquè la
-  // pantalla digui la veritat en lloc de preguntar al servidor una cosa la
-  // resposta NULL de la qual és indistingible d'una petició que no ha arribat.
-  //
-  // Només quan el perfil s'ha carregat de debò. Fora de línia no s'ha carregat,
-  // i fora de línia és exactament quan el token desat ha de guanyar.
+  // Un perfil no actiu no té token i es diu abans de demanar-lo. Només amb el perfil
+  // carregat: sense xarxa mana el token desat.
   const inactive = profile !== undefined && profile !== null && profile.estat !== 'actiu'
 
   const token = useQuery({
@@ -98,13 +84,7 @@ export function QrScreen() {
     .filter((part): part is string => part !== null)
     .join(' · ')
 
-  // La banda de dalt diu l'estat; això diu la conseqüència. Són dues meitats
-  // de la mateixa frase i per això la sortida —el codi d'invitació— surt als
-  // dos llocs: qui arriba aquí buscant el QR no ha de tornar amunt a buscar-la.
-  //
-  // El quadre discontinu manté la forma de la pantalla: un buit centrat sense
-  // res es llegeix com una targeta que no ha acabat de carregar, que és
-  // exactament el dubte que aquí no toca.
+  // La sortida (codi d'invitació) es repeteix aquí. El requadre manté la forma.
   if (inactive) {
     const pending = profile?.estat === 'pendent'
 
@@ -154,14 +134,8 @@ export function QrScreen() {
       <h1 className="sr-only">{t('qr.notYet.heading')}</h1>
       {token.data === undefined ? (
         view.unavailable ? (
-          // Darrere hi ha cua física. Un carreró sense sortida aquí és
-          // l'única pantalla de l'app on quedar-se encallat té gent esperant,
-          // així que diu les dues sortides que hi ha: tornar-ho a provar, i
-          // que l'alta manual existeix precisament per això.
-          //
-          // `view` i no `isError`: sense xarxa la consulta es posa en pausa en
-          // lloc de fallar, i qui obria el QR per primer cop sota terra veia
-          // la targeta grisa per sempre.
+          // `view` i no `isError`: sense xarxa la consulta es pausa i la targeta
+          // quedava grisa per sempre.
           <Nota
             alerta
             titol={t('qr.unavailable')}

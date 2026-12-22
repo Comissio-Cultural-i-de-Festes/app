@@ -1,57 +1,20 @@
 /**
- * Els escaneigs que encara no han arribat al servidor.
- *
- * Una porta és el pitjor lloc del món per al senyal d'un telèfon: un soterrani,
- * dos-cents persones, i les dades de tothom alhora. L'escàner no pot esperar un
- * viatge d'anada i tornada abans de deixar passar la següent persona, així que
- * un escaneig s'escriu aquí primer i s'envia després.
- *
- * IndexedDB i no localStorage: localStorage és síncron, així que cada escriptura
- * bloqueja el fotograma en què la càmera està dibuixant, i Safari el buida sota
- * pressió de memòria sense avisar. Això sobreviu a que l'app es tanqui, que és
- * el cas que importa: la cua no val res si mor amb la pestanya.
- *
- * Cada entrada porta un `client_request_id` generat una vegada, en el moment de
- * l'escaneig, i mai no es regenera. `check_in` és idempotent sobre aquest id, així
- * que reenviar la cua dues vegades atorga punts una vegada. Aquesta garantia viu
- * a la base de dades; la feina d'aquest fitxer és no perdre l'id.
+ * IndexedDB i no localStorage (asíncron i sobreviu). El `client_request_id` es genera
+ * un sol cop i `check_in` és idempotent.
  */
 
 const DB_NAME = 'comi'
 const DB_VERSION = 4
 
-/**
- * Quatre cues, una base de dades.
- *
- * La de l'escàner és la que importa i la que tot això es va escriure per a ella.
- * Les altres comparteixen la maquinària perquè la forma és idèntica —escriu-ho,
- * intenta enviar-ho, esborra-ho quan arriba—, i una segona IndexedDB amb el seu
- * propi protocol d'obertura seria el mateix codi dos cops.
- */
+/** Les quatre cues comparteixen base i maquinària. */
 export const SCANS = 'checkin-queue'
 export const IDEAS = 'idea-queue'
 export const HERE = 'here-queue'
 export const PROVES = 'gimcana-queue'
 
 /**
- * De qui és la feina que espera.
- *
- * UN MÒBIL DE L'ASSOCIACIÓ PASSA DE MÀ EN MÀ, i el que hi ha a les cues
- * s'atribueix a `auth.uid()` quan arriba al servidor: un fitxatge per ubicació
- * que surt amb la sessió d'algú altre fitxa algú altre. «Tanca la sessió» les
- * buidava per això, però una sessió també s'acaba sola —el refresc que caduca,
- * una altra pestanya—, i per aquell camí la cua es quedava i sortia a nom de
- * qui entrés després.
- *
- * Ara cada fila porta qui l'ha feta, i es llegeixen i s'envien només les de la
- * sessió d'ara. Les altres no s'esborren: esperen que torni el seu amo, que és
- * millor que perdre-li la nit, fins que passen `STALE_MS`.
- *
- * La de l'escàner és l'excepció: cada fila diu a qui es fitxa, i li val la sessió
- * de qualsevol de la junta. Un soci no les envia, i es queden on són.
- *
- * Les que no porten amo són d'abans d'això. Les idees ja deien de qui eren; un
- * fitxatge per ubicació no, i enviar-lo podria fitxar algú que no hi era.
+ * Cada fila porta qui l'ha fet i només s'envia amb aquella sessió (les de l'escàner,
+ * amb qualsevol de la junta). Les altres esperen fins a `STALE_MS`.
  */
 interface Owned {
   readonly owner?: string | undefined
@@ -76,11 +39,8 @@ export function setQueueJunta(isJunta: boolean): void {
 }
 
 /**
- * Si aquesta fila és de la sessió que hi ha ara.
- *
- * Els buidatges ho tornen a mirar abans de cada enviament i no només en llegir:
- * entre la primera fila i la segona hi pot haver vuit segons, i en vuit segons
- * la sessió pot haver canviat de persona.
+ * Es torna a mirar abans de cada enviament, perquè la sessió pot canviar a mig
+ * buidatge.
  */
 export function isMine(row: Owned): boolean {
   return row.owner === undefined || row.owner === owner
@@ -113,14 +73,7 @@ export interface QueuedScan extends Owned {
   readonly held?: Held | undefined
 }
 
-/**
- * Per què un escaneig encara és al telèfon malgrat que res no l'enviarà.
- *
- * Són totes dues una persona que ha entrat per la porta fiant-se de «desat», i
- * la targeta de la qual ningú no va veure perquè va ser contestada una hora més
- * tard per un flush. Es guarden en lloc d'eliminar-se, perquè la junta els pugui
- * veure i decidir.
- */
+/** Persones que han entrat fiant-se de «desat» i que la junta ha de mirar. */
 export type Held =
   /**
    * El servidor ha llançat un error sobre l'escaneig mateix, amb aquest SQLSTATE:
@@ -142,53 +95,21 @@ export type Held =
     }
 
 /**
- * Quant de temps pot tardar a obrir-se la base de dades abans que es digui a
- * qui ho demana que no s'ha pogut.
- *
- * L'obertura és un protocol de salutació sense termini propi, i Safari ha
- * enviat versions on senzillament no contesta mai. Tot aquí espera per ella,
- * així que sense un límit un escaneig es quedaria per sempre a `enqueue` i ni
- * tan sols provaria la xarxa. Tres segons és molt més que una obertura sana,
- * que triga mil·lisegons; una resposta tardana no es perd, perquè igualment
- * s'adopta.
- *
- * Només cobreix l'obertura i res més. Una lectura o una escriptura sobre una
- * connexió que ja és oberta no té límit aquí; mai no s'ha vist que es penjin, i
- * fer timeout a una escriptura que després es confirma diria «no desat» d'una
- * cosa que sí ho estava.
+ * Safari pot no contestar mai en obrir la base: sense límit l'escaneig ni s'enviaria.
+ * Només cobreix l'obertura.
  */
 export const OPEN_DEADLINE_MS = 3_000
 
 /**
- * La connexió, un cop n'hi ha una. No l'intent d'obtenir-la.
- *
- * ABANS ERA LA PROMESA, AMB ELS ERRORS INCLOSOS. La primera obertura es
- * guardava durant tota la vida de la pàgina, així que una que fallava o estava
- * bloquejada —el dia que surt una versió amb una pestanya antiga encara
- * oberta— deixava cada crida posterior resolent-se amb res, i `enqueue`
- * tornava com si hagués escrit. El mòbil de la porta deia «a la cua» d'escaneigs
- * que no eren enlloc. Ara només es guarda una connexió que funciona; un error
- * s'informa a qui ha fet la crida, i la següent ho torna a provar.
+ * Només es desa una connexió que funciona: desar la promesa fallida feia dir «a la cua»
+ * sense escriure res.
  */
 let connection: IDBDatabase | null = null
 /** Un intent a la vegada, compartit per qui ho demani mentre corre. */
 let opening: Promise<IDBDatabase | null> | null = null
 /**
- * Una obertura que encara està pendent després que a qui l'ha cridat se li
- * hagi dit que no: bloquejada per una altra pestanya amb una versió més
- * antiga, o passat `OPEN_DEADLINE_MS`.
- *
- * Els navegadors executen les obertures a una mateixa base de dades per ordre
- * d'arribada, així que una segona obertura només faria cua darrere de l'altra i
- * respondria no més tard que ella. Les crides es reben de seguida amb un no.
- * No s'abandona: si arriba a reeixir, s'adopta, i `onReconnect` ho diu.
- *
- * Un temps i no un senyal, perquè els dos casos no acaben igual. Una obertura
- * bloquejada espera que passi alguna cosa —que l'altra pestanya es tanqui— i
- * es manté fins que això passa. Una que ha superat el termini pot no estar
- * esperant res, així que després de `STALLED_RETRY_MS` la següent crida pot
- * provar una vegada més: una obertura nova és barata, i l'alternativa és un
- * mòbil de porta que no pot desar fins que algú el recarrega.
+ * Les obertures van en ordre, així que no se'n fa una segona fins que ha passat
+ * `STALLED_RETRY_MS`. Si la pendent arriba, s'adopta.
  */
 let heldBackUntil = 0
 
@@ -262,12 +183,8 @@ function connect(version: number | undefined): Promise<IDBDatabase | null> {
     }
     request.onerror = () => {
       heldBackUntil = 0
-      // Aquest codi de pestanya és més antic que la base de dades: una altra
-      // pestanya ja l'ha actualitzada. Totes les versions fins ara només afegeixen
-      // magatzems, així que la base de dades més nova té tots els que aquest codi
-      // coneix, i obrir-la a la versió que tingui manté una pestanya antiga desant
-      // en lloc de fallar fins a recarregar. Una versió que un dia n'elimini un
-      // fallarà a `transaction()`, i `run` ho informa com a no desat.
+      // Una pestanya antiga obre la base a la versió que tingui (només s'afegeixen
+      // magatzems).
       if (version !== undefined && request.error?.name === 'VersionError') {
         void connect(undefined).then(settle)
         return
@@ -296,30 +213,13 @@ function upgrade(db: IDBDatabase): void {
   if (!db.objectStoreNames.contains(HERE)) {
     db.createObjectStore(HERE, { keyPath: 'id' })
   }
-  // Versió 4: la gimcana. Aquest magatzem guarda un Blob, cosa que les altres
-  // tres no fan: una fotografia és el punt de cada prova, i una cua que guardés
-  // el peu de foto i tirés la imatge seria pitjor que no tenir cua. Quinze
-  // d'elles són desenes de megabytes a IndexedDB, i aquest és el preu de «sense
-  // cobertura també funciona».
+  // La versió 4 (gimcana) desa el Blob de la foto.
   if (!db.objectStoreNames.contains(PROVES)) {
     db.createObjectStore(PROVES, { keyPath: 'id' })
   }
 }
 
-/**
- * Es queda amb una connexió, i la deixa anar quan algú la necessita.
- *
- * `versionchange` és una pestanya més nova que demana actualitzar. Si aquí no
- * es tanca, aquella pestanya queda bloquejada mentre aquesta estigui oberta
- * —que en un mòbil vol dir fins que algú la fa lliscar fora de la pantalla— i
- * és la pestanya més nova, la que té les correccions, la que no pot desar.
- * Tancar no costa res a aquesta pestanya: la següent crida torna a obrir, a la
- * versió més nova (vegeu `connect`).
- *
- * `close` és el navegador que la deixa anar sense que li ho demanin: l'espai
- * d'emmagatzematge buidat sota pressió, que fa Safari. Oblidar-la és el que fa
- * que la següent crida torni a obrir en lloc de fallar sobre una connexió morta.
- */
+/** Cal tancar en `versionchange`, o la pestanya nova no pot desar. */
 function adopt(db: IDBDatabase): IDBDatabase {
   // Dos intents poden reeixir tots dos si un dels anteriors ha contestat tard.
   if (connection !== null && connection !== db) {
@@ -340,13 +240,7 @@ function adopt(db: IDBDatabase): IDBDatabase {
 
 type Outcome<T> = { readonly ok: true; readonly value: T } | { readonly ok: false }
 
-/**
- * Una petició, contestada quan la seva transacció s'ha confirmat.
- *
- * No quan la petició té èxit: una escriptura pot reeixir i la transacció
- * igualment avortar després —un disc ple es comunica en el moment de
- * confirmar—, i «desat» ha de voler dir que és al disc.
- */
+/** Es resol en confirmar la transacció, no la petició. */
 function run<T>(
   storeName: string,
   mode: IDBTransactionMode,
@@ -386,14 +280,7 @@ function run<T>(
   )
 }
 
-/**
- * No s'ha pogut escriure, i tampoc no ha arribat.
- *
- * Totes les cues aquí prometen el mateix —premut sense senyal, s'envia sol més
- * tard— i aquest és el cas en què la promesa és falsa. Una pantalla que ho
- * detecta ho diu i no diu «desat». El llancen les crides, no aquí: només elles
- * saben si la xarxa ho ha rebut igualment.
- */
+/** No desat ni arribat: la pantalla no pot dir «desat». */
 export class NotSaved extends Error {
   constructor(cause: unknown) {
     super('it could not be written to the on-device queue, and it was not sent', { cause })
@@ -421,14 +308,7 @@ export async function usable(): Promise<boolean> {
   return (await open()) !== null
 }
 
-/**
- * Escriu un escaneig. Cert només quan ja és al disc.
- *
- * La resposta és el que importa. `check_in` es pot enviar tant si això ha
- * funcionat com si no, així que un resultat fals aquí no atura l'escaneig; el
- * que atura és que la pantalla digui «a la cua» d'una cosa que cap enviament no
- * trobarà mai.
- */
+/** Cert només si és al disc; si és fals, la pantalla no pot dir «a la cua». */
 export async function enqueue(scan: QueuedScan): Promise<boolean> {
   return (await run(SCANS, 'readwrite', (store) => store.put(signed(scan)))).ok
 }
@@ -462,17 +342,8 @@ export async function count(storeName: string = SCANS): Promise<number> {
 }
 
 /**
- * Un intent fallit més, només si l'entrada encara hi és.
- *
- * ABANS ERA UN `put` SENSE MIRAR, i això reviu entrades. Qui envia té la fila
- * a la mà des d'abans d'enviar; si mentrestant algú l'ha treta —«Desfés» a la
- * porta, que la treu i fa enrere el fitxatge al servidor—, el `put` del
- * fracàs la tornava a escriure, i el buidatge següent fitxava la persona de
- * nou, amb punts, amb la pantalla dient «fet enrere».
- *
- * Llegir i escriure dins de la mateixa transacció és el que ho fa segur: les
- * transaccions d'escriptura sobre un mateix magatzem no s'encavalquen, així
- * que entre el `get` i el `put` no hi cap cap `delete`.
+ * Llegir i escriure en la mateixa transacció, perquè un intent fallit no revisqui una
+ * fila desfeta.
  */
 export async function bumpTries(scan: QueuedScan): Promise<void> {
   await retryLater(SCANS, scan.clientRequestId)
@@ -508,17 +379,8 @@ async function change<T>(storeName: string, key: string, edit: (row: T) => T): P
 }
 
 /**
- * Treu de les quatre cues el que hi ha de la sessió que es tanca.
- *
- * Qui tanca la sessió ho fa sabent-ho: el perfil li compta el que hi té pendent
- * i li ho pregunta abans. El que hi hagi d'un altre compte no es toca, perquè
- * aquí no se li ha preguntat a ningú (`Owned`).
- *
- * La de l'escàner també, encara que porti a qui es fitxa: una sola regla —una
- * cua és de la sessió que la va fer— s'entén i es pot comprovar, i quatre
- * excepcions no.
- *
- * `de` es diu quan la sessió ja no hi és i `owner` ja no és de ningú.
+ * En tancar sessió només es treu el d'aquest compte, també el de l'escàner. `de` quan
+ * la sessió ja no hi és.
  */
 export async function clearAllQueues(de: string | null = owner): Promise<void> {
   await Promise.all(

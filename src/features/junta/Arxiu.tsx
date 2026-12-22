@@ -12,11 +12,7 @@ import { avisosKeys, fetchProposats } from './avisosApi'
 import { fetchPendentsEsperen, pendentsKeys } from './pendentsApi'
 
 /**
- * La part de baix del rebedor: els avisos i les activitats que ja han passat.
- *
- * En un fitxer a part perquè el rebedor és a la instal·lació de TOTHOM: és el camí
- * cap a la porta, que ha de funcionar sense xarxa. Això d'aquí no hi funciona de cap
- * manera, i un soci que no serà mai de la junta no té per què baixar-ho.
+ * A part perquè el rebedor és a la precache de tothom i això no funciona sense xarxa.
  */
 export function Arxiu() {
   const { t } = useTranslation()

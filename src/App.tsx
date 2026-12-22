@@ -47,17 +47,8 @@ import { useOnline } from '@/lib/useOnline'
 import { useStorageSweep } from '@/lib/useStorageSweep'
 
 /**
- * La zona de junta, carregada quan s'hi entra i no abans.
- *
- * Són vint pantalles que arriben al cinc o deu per cent de la gent —qui és de
- * la junta— i fins ara viatjaven al mateix tros que l'Inici, o sigui a cada
- * telèfon de cada soci la primera vegada que obre l'app, per la wifi que hi
- * hagi. La partició natural ja existia: totes pengen d'una sola branca de
- * l'arbre de rutes.
- *
- * Una per una i no un mòdul que les reexporti: així el que es baixa en obrir
- * `/junta/registre` és el registre, i no també l'escàner i el formulari
- * d'esdeveniment.
+ * La zona de junta va a part perquè un soci no la baixi. Una importació per pantalla,
+ * sense mòdul que les reexporti.
  */
 const CheckinsScreen = lazy(() =>
   import('@/features/junta/CheckinsScreen').then((m) => ({ default: m.CheckinsScreen })),
@@ -140,30 +131,16 @@ const ViatgersScreen = lazy(() =>
 )
 const loadJuntaHome = () => import('@/features/junta/JuntaHome')
 const JuntaHome = lazy(() => loadJuntaHome().then((m) => ({ default: m.JuntaHome })))
-// El marc de la zona també és un tros, i el rebedor no es demanaria fins que el
-// marc ja hagués arribat i pintat el seu `Outlet`: dues voltes de xarxa una
-// darrere l'altra per entrar a `/junta`. Es demanen alhora. Si s'entra per una
-// altra pantalla de la zona, el rebedor ve igualment de franc: és a la precache
-// i és on porta la fletxa de tornada.
+// El marc i el rebedor es demanen alhora per no fer dues voltes de xarxa en entrar a
+// `/junta`.
 const JuntaLayout = lazy(() => {
   loadJuntaHome().catch(() => undefined)
   return import('@/features/shell/JuntaLayout').then((m) => ({ default: m.JuntaLayout }))
 })
 
 /**
- * Les pantalles de soci, també a demanda, totes menys l'Inici.
- *
- * El primer que baixa un telèfon era l'app sencera: qui arriba amb la
- * invitació, per la wifi de la casa rural, s'enduia el rànquing, la gimcana i
- * els cotxes per veure una porta amb un botó. Ara baixa la porta i l'Inici, i
- * la resta quan s'hi entra. Un cop instal·lada no costa res: el service worker
- * té tots aquests trossos a la precache, o sigui que sense xarxa s'obren igual.
- *
- * L'Inici no. Es va provar diferit i el LCP empitjorava: és la primera
- * pantalla de qui ja ha entrat, i fer-la esperar un tros que només es pot
- * demanar quan l'entrada ja s'ha executat és afegir un viatge sencer davant
- * del que es mesura. Tampoc la d'entrada ni la d'instal·lació, pel mateix
- * motiu des de l'altra banda: són el primer que veu qui encara no ha entrat.
+ * Pantalles de soci a demanda. L'Inici, l'entrada i la instal·lació van al paquet
+ * principal: diferir-les empitjora l'LCP.
  */
 const EventScreen = lazy(() =>
   import('@/features/event/EventScreen').then((m) => ({ default: m.EventScreen })),
@@ -234,11 +211,8 @@ const TermsScreen = lazy(() =>
 )
 
 /**
- * La porta de la sessió que no s'obre, també a demanda, i per un sol motiu: el
- * QR desat que ensenya porta el generador de QR sencer, i el generador era el
- * tros més gran que l'arrencada carregava per a una pantalla que no veu
- * gairebé ningú. Surt sense xarxa, però és a la precache com qualsevol altre
- * tros: el telèfon que la necessita ja l'ha baixat.
+ * A demanda perquè arrossega el generador de QR. És a la precache, així que sense xarxa
+ * també surt.
  */
 const SessionGateScreen = lazy(() =>
   import('@/features/shell/SessionGate').then((m) => ({ default: m.SessionGate })),
@@ -252,12 +226,7 @@ function SessionGate(props: ComponentProps<typeof SessionGateScreen>) {
   )
 }
 
-/**
- * Les dues rutes que es llegeixen sense sessió.
- *
- * Exportades perquè les enllacen tres pantalles i cap d'elles ha de repetir la
- * cadena: si un dia canvien de nom, canvien aquí i prou.
- */
+/** Les dues rutes que es llegeixen sense sessió. */
 export const PRIVACY_PATH = '/privadesa'
 export const TERMS_PATH = '/condicions'
 
@@ -265,11 +234,8 @@ export const TERMS_PATH = '/condicions'
 const OFFLINE_GRACE_MS = 500
 
 /**
- * Només per penjar els hooks de les cues a l'arbre.
- *
- * Un component i no una crida dins d'`App`: allà hi ha retorns condicionals
- * abans d'aquest punt —la pantalla d'instal·lació, la d'entrada— i un hook
- * darrere d'un `return` és un hook que unes vegades s'executa i altres no.
+ * Un component i no una crida dins d'`App`, que té retorns anticipats i trencaria
+ * l'ordre dels hooks.
  */
 function DrainCheckins() {
   useCheckinQueue()
@@ -303,11 +269,8 @@ function KeepPushFresh() {
 }
 
 /**
- * On s'espera una pantalla de soci que encara no ha arribat.
- *
- * Una ruta sense camí entre la barra de pestanyes i les pantalles, i no un
- * `Suspense` al voltant de tot l'arbre: així el que es substitueix mentre
- * arriba el tros és la pantalla, i la barra no desapareix i torna.
+ * Sense camí propi, perquè mentre arriba el tros es substitueixi la pantalla i no la
+ * barra.
  */
 function ScreenOutlet() {
   return (
@@ -318,16 +281,8 @@ function ScreenOutlet() {
 }
 
 /**
- * L'app, darrere de l'espera de l'idioma.
- *
- * Qui ha triat el castellà o l'anglès no el té dins del paquet (vegeu
- * `i18n/index.ts`), i fins que arriba `useTranslation` suspèn. Aquí es
- * pinta el fons de l'app i la marca bategant, sense cap paraula: qualsevol
- * frase, fins i tot «Un segon…», sortiria en català a qui no l'ha triat.
- *
- * Amb el català no s'arriba a veure; amb un altre ja desat, dura el que es
- * triga a llegir-lo de la memòria cau del service worker; i com a molt,
- * quatre segons (`i18n/backend.ts`).
+ * Qui ha triat castellà o anglès suspèn fins que arriba l'idioma. Sense text, que
+ * sortiria en català.
  */
 export default function App() {
   return (
@@ -344,23 +299,8 @@ export default function App() {
 }
 
 /**
- * L'ordre de les portes, i per què.
- *
- * A iOS l'app de la pantalla d'inici té el seu propi emmagatzematge, així que una
- * sessió creada a Safari no hi és quan es toca la icona. Demanar que la gent
- * s'instal·li abans d'iniciar sessió és l'única ordre que no acaba amb algú que
- * obre la icona i es troba sense sessió.
- *
- * Tret que l'enllaç porti una invitació. El codi només viu a la URL, i la icona
- * obre `/` en un magatzem que mai no l'ha vist; instal·lar primer volia dir arribar
- * a la porta de la icona com un desconegut. Amb un codi, la porta va primer, el
- * codi es canvia allà mateix a Safari, i el compte queda actiu al servidor abans
- * que ningú instal·li res. Des de la icona només cal un inici de sessió més amb
- * Google, i res més. `InstallCard` ofereix la instal·lació després, a la pantalla
- * d'inici. El diàleg natiu d'Android també es fa a un costat, perquè acceptar-lo
- * pot obrir igual l'app instal·lada a `/`.
- *
- * És una invitació, no un mur: saltar-la porta directament a la porta.
+ * A iOS l'app instal·lada té un magatzem propi, així que s'instal·la abans d'entrar.
+ * Amb codi d'invitació, primer es bescanvia: instal·lant abans, el codi es perdria.
  */
 function Gates() {
   const { t } = useTranslation()
@@ -375,25 +315,15 @@ function Gates() {
       setQueueOwner(lastUser.current)
     },
     onChange: (event, next) => {
-      // Aquí i no al botó del perfil: també es tanca sessió quan el token ja
-      // no es pot refrescar, o des d'una altra pestanya. Un codi que esperava
-      // el bescanvi era del compte que se'n va, i el següent que entri en
-      // aquesta pestanya no se l'ha de quedar, ni del desat ni de la barra.
-      //
-      // Només si algú l'havia començat a fer servir. Una sessió vella que no
-      // es pot refrescar també dona `SIGNED_OUT`, en arrencar i abans de tot:
-      // esborrar-hi el `?codi=` deixaria qui acaba d'obrir l'enllaç sense la
-      // invitació a la porta.
+      // Aquí i no al botó, perquè la sessió també es tanca sola. Només si el codi ja
+      // s'havia fet servir: en arrencar amb una sessió caducada no s'ha d'esborrar
+      // `?codi=`.
       if (event === 'SIGNED_OUT' && (signedIn.current || pendingInvite() !== null)) {
         discardInvite()
         forgetReturn()
       }
-      // Les portes de la junta desades per obrir l'escàner sense xarxa, sense
-      // cap condició: no hi ha cap cas en què hagin de sobreviure a una sessió
-      // tancada, tampoc la que no es pot refrescar en arrencar. I no les toca
-      // la falta de xarxa, que és quan fan falta: supabase-js només treu la
-      // sessió quan el servidor la refusa, no quan no contesta.
-      // El QR desat i la pista d'arrencada, igual.
+      // Portes, QR i pista d'arrencada són del compte que surt. Sense xarxa supabase-js
+      // no tanca la sessió, així que es conserven.
       if (event === 'SIGNED_OUT') {
         oblidaLesPortes()
         void dropOrphans()
@@ -438,21 +368,14 @@ function Gates() {
 
   useForgetReturn(session?.user.id ?? null)
 
-  // Tornar-ho a provar és recarregar, i no tornar a cridar `getSession()`: una
-  // renovació penjada no es deixa substituir —la biblioteca hi enganxa la
-  // crida nova— i la que ha fallat queda desada un minut. Recarregar és l'única
-  // manera de llançar-ne una de nova, i l'app la serveix el service worker
-  // també sense xarxa.
+  // Recarregar i no tornar a cridar `getSession()`: supabase-js enganxa la crida nova a
+  // la renovació penjada.
   const reload = (): void => {
     window.location.reload()
   }
 
-  // Sense xarxa, supabase-js s'hi passa uns vint-i-cinc segons reintentant la
-  // renovació abans de rendir-se. No cal esperar-lo per dir-ho: si el
-  // navegador diu que no hi ha xarxa, és que no n'hi ha. Però no al primer
-  // frame: amb una sessió vàlida `getSession()` contesta en mil·lisegons sense
-  // tocar la xarxa, i en mode avió tothom veia una frase vermella un instant
-  // abans d'entrar. Mig segon de «Un segon…» primer.
+  // Sense xarxa supabase-js triga ~25 s a rendir-se. Mig segon d'espera perquè en mode
+  // avió amb sessió vàlida no parpellegi l'error.
   if (phase === 'waiting') {
     if (offlineSettled) {
       return <SessionGate message={t('errors.sessionUnreachable')} onRetry={reload} />
@@ -464,20 +387,8 @@ function Gates() {
     )
   }
 
-  // ── El que es llegeix sense haver entrat ──────────────────────────────────
-  //
-  // Les dues pantalles legals van DAVANT dels dos porters de sota, i és tot el
-  // sentit que tenen: qui encara no ha entrat ha de poder saber què li passarà
-  // a les seves dades abans de decidir entrar-hi. Enllaçar-les des de la porta
-  // i declarar-les dins de l'arbre de sota no serviria de res —el `return` de
-  // la sessió mata l'enrutament abans d'arribar-hi, i el catch-all reboteria el
-  // visitant a l'Inici sense cap explicació.
-  //
-  // També van davant del porter d'instal·lació, que dispara encara abans que
-  // el de la sessió: si no, la primera visita des de Safari se les menjaria.
-  //
-  // El `*` torna l'arbre de sempre, o sigui que per a tota la resta això no hi
-  // és.
+  // Les pantalles legals es llegeixen sense sessió: van abans dels porters
+  // d'instal·lació i de sessió.
   if (pathname === PRIVACY_PATH || pathname === TERMS_PATH) {
     return (
       <Suspense fallback={<GateWaiting />}>
@@ -486,14 +397,8 @@ function Gates() {
     )
   }
 
-  // Hi ha una sessió desada que no s'ha pogut renovar. La pantalla d'entrada
-  // seria mentir —ja has entrat— i, a més, no hi ha res que s'hi pugui fer
-  // sense xarxa. Davant del porter d'instal·lació pel mateix motiu: aquell és
-  // per a qui encara no ha entrat.
-  //
-  // «Sense connexió» només si el navegador ho diu. La biblioteca també dona
-  // per reintentable un 502, 503 o 504 del servidor d'entrada, i allà la
-  // cobertura no hi té res a veure.
+  // Sessió desada que no s'ha pogut renovar. «Sense connexió» només si el navegador ho
+  // diu: un 502 del servidor també és reintentable.
   if (!session && phase === 'unreachable') {
     return (
       <SessionGate
@@ -537,9 +442,8 @@ function Gates() {
       <CapaDeVol />
       <RespostaPerduda />
       <Routes>
-        {/* Es pregunta una sola vegada, i ha de ser una ruta pròpia en lloc d'una guarda
-            davant de tot: una redirecció que es dispara a cada render atraparia
-            algú que hagi entrat per un enllaç compartit a un esdeveniment. */}
+        {/* Fora de les rutes perquè el cartell que vola es munti abans que la
+            pantalla decideixi com entra. */}
         <Route element={<ScreenOutlet />}>
           <Route path="/primer-cop" element={<OnboardingScreen />} />
         </Route>
@@ -595,10 +499,6 @@ function Gates() {
           <Route
             path="/junta"
             element={
-              // Un sol Suspense per a tota la branca: el que es carrega és una
-              // pantalla de junta, i totes entren pel mateix lloc. La frase és
-              // la mateixa que fa servir l'arrencada de l'app, perquè és la
-              // mateixa espera vista des de dins.
               <Suspense
                 fallback={
                   <main className="flex min-h-dvh items-center justify-center bg-app">

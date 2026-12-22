@@ -6,24 +6,8 @@ import { errorKey } from '@/lib/errors'
 import { fetchMemberStreak, sociKeys } from './api'
 
 /**
- * La ratxa d'una altra persona.
- *
- * DOS ESTATS I NO QUATRE, i és l'única diferència de debò amb `StreakCard`. Al
- * teu perfil n'hi ha quatre perquè un d'ells —«trencada»— és un avís que
- * arriba una vegada, es llegeix i marxa: està escrit per consolar qui en
- * portava nou i s'ha posat malalt. Aquell avís no és per a ningú més. Dir-li a
- * un tercer «la seva ratxa s'ha quedat a 9» és xafarderia, i el botó
- * d'«Entesos» seria tancar un avís que no és seu. El que queda és el número i
- * la millor marca, que és el que la gent ve a mirar.
- *
- * TRES SORTIDES BUIDES I NO UNA, que era el forat de la primera versió. Un
- * `streak.data == null` sol aplega «encara no ha arribat», «ha petat» i «ja no
- * és sòcia», i les tres desapareixien igual: si `member_streak` feia 500, el
- * bloc no hi era i el que es llegia era «no té ratxa». Dir un número que no
- * s'ha pogut llegir és pitjor que dir que no s'ha pogut llegir.
- *
- * Amb `null` de debò —la funció el torna quan la persona ja no és sòcia— sí que
- * no hi ha bloc: la capçalera de la pantalla ja ho ha dit una vegada.
+ * Només número i millor marca: l'avís de ratxa trencada és només per a qui la tenia. Un
+ * error es diu; `null` vol dir que ja no és soci.
  */
 export function MemberStreakCard({ userId }: { readonly userId: string }) {
   const { t } = useTranslation()

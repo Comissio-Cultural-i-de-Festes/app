@@ -5,19 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 import ca from '../src/i18n/locales/ca.json' with { type: 'json' }
 
-/**
- * Totes les claus que demana el codi existeixen.
- *
- * i18next no llança error per una clau que falta: renderitza la pròpia clau. Així
- * que `t('home.places.open')` en una pantalla que ningú no ha obert en català
- * posa el literal HOME.PLACES.OPEN en tipografia de display de quaranta píxels a
- * la pantalla d'inici, i l'única manera de saber-ho és mirar aquesta pantalla en
- * aquest estat. Esborrar una clau durant una reescriptura i deixar una crida sense
- * tocar és un error fàcil i lleig.
- *
- * El test de paritat del costat comprova que els tres idiomes coincideixen entre
- * ells. Aquest comprova que coincideixen amb el codi.
- */
+/** i18next no falla per una clau que no hi és: la pinta. */
 
 const SOURCES = globSync('src/**/*.{ts,tsx}').filter((f) => !f.includes('.test.'))
 
@@ -42,15 +30,7 @@ function resolves(key: string): boolean {
   return typeof lookup(`${key}_other`) === 'string'
 }
 
-/**
- * Els comentaris no són crides.
- *
- * Els comentaris de documentació d'aquest codi mostren com s'usen les coses, i un
- * exemple com `t('home.welcome', { association })` és il·lustratiu, no real. Una
- * comprovació que llegeix la seva pròpia documentació com a prova cau en l'error
- * contrari: aquí produeix una falsa alarma, i la solució a una falsa alarma sol
- * ser debilitar la comprovació.
- */
+/** Els comentaris no compten com a crides. */
 function stripComments(source: string): string {
   return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
 }

@@ -5,11 +5,7 @@ import { DbError } from '@/lib/db'
 import { supabase } from '@/lib/supabase'
 
 /**
- * Els noms de les primeres cares.
- *
- * El resum d'un esdeveniment porta les cares i no els noms, i «Hi van 9» no fa venir
- * ningú: el que fa venir és que hi vagi la Marta. Es demanen a part, i mentre no
- * arriben es diu el número, que ja és cert.
+ * Els noms de les primeres cares, a part del resum; mentre no arriben es diu el número.
  */
 const QUANTS = 2
 

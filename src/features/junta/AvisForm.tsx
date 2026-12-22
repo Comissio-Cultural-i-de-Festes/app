@@ -20,74 +20,9 @@ import { fetchAjustEvents, memberPointsKeys } from './memberPointsApi'
 import { useNormativa } from './useNormativa'
 
 /**
- * Registrar un avís, i dir abans què passarà.
- *
- * LA CONFIRMACIÓ DIU LES CONSEQÜÈNCIES PEL SEU NOM, i és la meitat que
- * justifica que aquest formulari no sigui un botó. Un avís fa tres coses alhora
- * —deixa una fila que no s'esborra mai, pot restar punts del rànquing, i la
- * persona ho llegirà amb el motiu escrit— i cap de les tres es veu apretant. La
- * frase de confirmació les diu totes tres amb el nom de qui les rebrà i amb el
- * número exacte de punts, perquè el moment de saber-ho és abans.
- *
- * DUES PASSES I NO UN `confirm()`. El diàleg del navegador no es pot traduir, no
- * es pot escriure en dues línies i a l'iPhone en mode standalone surt amb el
- * domini a dalt. El panell de sota és el mateix gest que ja fa «Dóna de baixa» a
- * la llista de socis.
- *
- * ELS PUNTS ES PRECARREGUEN DEL CATÀLEG I ES PODEN CANVIAR. `punts_suggerits`
- * només precarrega: un cop l'avís existeix, els seus punts són els seus, i
- * re-afinar el barem al juny no reescriu què va valer una nit d'octubre. Canviar
- * de tipus torna a precarregar mentre ningú no hagi tocat el camp; un cop tocat,
- * mana el que hi ha escrit, perquè sobreescriure el que algú acaba d'escriure és
- * pitjor que tenir un número vell.
- *
- * LA GRAVETAT ES PRECARREGA DEL TIPUS I ES POT CANVIAR, amb la mateixa regla
- * que els punts: mentre ningú no l'hagi tocada, canviar de tipus la torna a
- * precarregar; un cop tocada, mana la triada. Des de la migració 84 la gravetat
- * no és una etiqueta —decideix quant pesa l'avís i, per tant, si algú arriba a
- * risc— i la 85 deixa que sigui la junta qui la decideixi. Tres botons i no un
- * desplegable: són tres opcions que s'han de veure alhora, cadascuna amb el que
- * vol dir, i la suggerida marcada perquè canviar-la sigui un acte i no un
- * descuit.
- *
- * I LA CONFIRMACIÓ DIU L'ESCALÓ NOU, si n'hi ha: «amb aquest avís passa a
- * risc» és la conseqüència més gran que té el botó, i és la que no es veu. La
- * calcula `escaloNou()`, amb la mateixa regla que després pintarà el xip.
- *
- * `type="text"` I NO `type="number"`, com a `AdjustPointsBlock`: al teclat
- * numèric de l'iPhone no hi ha el signe menys i aquest camp és negatiu gairebé
- * sempre. El parseig viu a `avis.ts` —i el fitxer es diu així i no `avisForm`
- * perquè en un sistema de fitxers que no distingeix majúscules, `avisForm.ts` i
- * `AvisForm.tsx` són el mateix nom i TypeScript refusa el programa sencer.
- *
- * NOMÉS ELS TIPUS ACTIUS. Un tipus retirat continua posant nom als avisos vells
- * —per això la llista els llegeix tots— però no ha de sortir aquí: retirar-lo
- * del formulari sense trencar el que ja hi ha és exactament el que vol dir
- * `actiu = false`.
- *
- * NO NECESSITA `networkMode: 'always'`: aquesta mutació no escriu a cap cua.
- * Sense xarxa, React Query la deixa en pausa i el que la junta ha escrit es
- * queda al formulari, que és el que ha de passar quan no hi ha cap lloc on
- * desar-ho.
- *
- * PERÒ SÍ QUE HO HA DE DIR. Una pausa sense veu és un botó que no contesta: qui
- * premia «Sí, registra'l» sota terra veia el botó quedar-se ocupat i res més,
- * cap error, cap frase, i minuts després la fila apareixia sola quan tornava la
- * cobertura. No es perdia res —és el disseny— però l'única cosa que la junta
- * veia era una pantalla espatllada, i el remei que se li acut a qualsevol és
- * tornar-hi, que és com es registra dos cops el mateix. `isPaused` ho diu amb
- * una línia. La cua no hi entra: aquesta mutació no n'escriu cap i posar-n'hi
- * una voldria dir un cinquè magatzem a `queue.ts`, un `client_request_id` i una
- * RPC idempotent, que és molta màquina per a una pantalla que la junta fa
- * servir asseguda.
- *
- * LA VALIDACIÓ NO CRIDA, LA DESCRIU, i és la mateixa forma que `AdjustPointsBlock`
- * va trobar al costat: les dues frases anaven amb `role="alert"` i el que les fa
- * aparèixer és cada tecla, o sigui que escrivint «-900» el lector de pantalla
- * interrompia l'usuari al mig de la paraula i se'n tornava a anar al caràcter
- * següent. Ara pengen del camp per `aria-describedby`, que és el que
- * `aria-invalid` estava anunciant sense tenir. L'error de desar sí que continua
- * sent un `alert`: aquell no el produeix teclejar, el produeix apretar.
+ * La confirmació diu les conseqüències (punts, escaló, el text que llegirà). Punts i
+ * gravetat es precarreguen del tipus fins que es toquen. `text` perquè l'iPhone no té
+ * signe menys. Sense cua: la pausa sense xarxa es diu.
  */
 
 const BAD = 'border-warning focus:border-warning'
@@ -323,11 +258,7 @@ export function AvisForm({
       </Field>
 
       {confirmant && valid && avisValid(lectura) ? (
-        // El mateix panell que la baixa d'un soci i la retirada d'un avís, i no
-        // una caixa pròpia: el que canvia d'una confirmació a l'altra és què s'hi
-        // diu, i el que ha de ser igual és el parell de botons. La vora ambre es
-        // queda perquè aquest és l'únic dels quatre que s'obre dins d'un
-        // formulari, i sense ella es confon amb un camp més.
+        // El mateix panell de confirmació de la resta; la vora separa'l dels camps.
         <Confirm
           className="border border-warning p-7"
           cta={t('junta.soci.avis.sureCta')}

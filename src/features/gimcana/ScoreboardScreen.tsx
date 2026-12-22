@@ -9,17 +9,7 @@ import { Nota } from '@/ui/Nota/Nota'
 import { fetchBoard, fetchGimcana, gimcanaKeys } from './api'
 import { teamName } from './teamName'
 
-/**
- * El marcador.
- *
- * ÉS DE LA NIT I PROU. No toca el rànquing del curs ni escriu a `points_log`, i
- * això es diu a la pantalla perquè algú ho preguntarà. Si un dia ha de comptar,
- * serà una decisió de barem i no una pantalla nova.
- *
- * Es mou quan la junta valida, i per això diu quantes fotos hi ha a la cua: un
- * marcador aturat amb dotze fotos esperant s'entén; un marcador aturat sense
- * cap explicació sembla espatllat.
- */
+/** El marcador és d'aquella nit: no toca el rànquing ni `points_log`. */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 

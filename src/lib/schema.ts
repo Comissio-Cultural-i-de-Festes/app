@@ -1,26 +1,8 @@
 import type { Database } from './database.types'
 
 /**
- * Formes de les files, preses de l'esquema generat i després corregides.
- *
- * `npm run db:types` encerta quines columnes existeixen i gairebé encerta els
- * seus tipus. S'equivoca en la nul·litat en dues direccions, i totes dues
- * importen:
- *
- *   * Una VISTA esborra el NOT NULL. Postgres no pot demostrar que
- *     `events_public.id` mai és nul a través d'un join, així que cada columna
- *     de cada vista torna com a `| null`. Llegit al peu de la lletra, mostrar el
- *     títol d'un esdeveniment necessitaria una comprovació de nul que mai no
- *     saltarà, i després de la quarta algú arriba a `!` i els nuls de debò
- *     deixen de comprovar-se també.
- *
- *   * Una FUNCIÓ que RETORNA TABLE no té cap informació de nul·litat, així que
- *     el generador marca totes les columnes com a no nul·les. Aquesta és la
- *     direcció perillosa: `avatar_url` i `escola` són realment anul·lables, i
- *     els tipus diuen que no ho són.
- *
- * Així que el conjunt de columnes surt del fitxer generat —si n'esborres una,
- * això deixa de compilar— i la nul·litat es declara aquí, al costat del motiu.
+ * Els tipus generats fallen en la nul·litat: les vistes la perden i les funcions
+ * `TABLE` no en donen. Les columnes surten de l'esquema i la nul·litat es declara aquí.
  */
 
 /**
@@ -32,13 +14,7 @@ type Definite<T, K extends keyof T> = Omit<T, K> & { readonly [P in K]-?: NonNul
 type PublicEvent = Database['public']['Views']['events_public']['Row']
 
 /**
- * `titulo` NO hi és, i és el canvi de la migració 44.
- *
- * Abans hi era, perquè `events.titulo` era `not null`. Ara el títol viu a
- * `event_title`, que la revelació filtra, i per tant un esdeveniment no
- * revelat el torna NULL —que és tot el sentit de la funció. Deixar-lo a
- * aquesta llista compilaria igual i mentiria: cada pantalla el pintaria com si
- * sempre hi fos i el teaser sortiria en blanc en comptes de dir «? ? ?».
+ * `titulo` no hi és: ve d'`event_title` i és NULL fins a la revelació (migració 44).
  */
 export type EventRow = Definite<
   PublicEvent,

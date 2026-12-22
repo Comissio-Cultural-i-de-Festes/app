@@ -4,14 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { lazyLocales } from './backend'
 import { adoptLateLocale } from './late'
 
-/**
- * Un idioma que arriba després del temps límit pren la pantalla per si sol.
- *
- * Un i18next real i el backend real, amb un carregador que respon al cap de
- * sis segons: el telèfon ja mostrava català des de fa dos. El cas que va
- * fallar era un telèfon amb l'idioma `es-ES`, que és el que informa el
- * navegador, mentre que el tros que arriba és `es`.
- */
+/** Cas `es-ES` del navegador contra el tros `es`. */
 
 const CA = { state: { loading: 'Un segon…' } }
 const ES = { state: { loading: 'Un segundo…' } }

@@ -17,15 +17,7 @@ interface FieldShellProps {
    * perquè la cosa que falta es llegeixi com a absent.
    */
   readonly variant?: 'solid' | 'dashed'
-  /**
-   * La vora en ambre quan el que hi ha escrit no val. Ambre i no vermell: el
-   * vermell és el color de l'associació i no pot voler dir «malament» enlloc.
-   *
-   * Va a la CAIXA i no només al text de sota perquè és el que ja fan les
-   * pantalles de junta d'aquest mateix lot i el camp del telèfon de l'alta: el
-   * refús es veu on és el problema, i la frase de sota diu per què. Amb el
-   * color només al text, l'ull que torna al formulari no sap quin camp mirar.
-   */
+  /** Ambre i no vermell, a la caixa i no només al text. */
   readonly invalid?: boolean
 }
 
@@ -76,18 +68,8 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'cl
 }
 
 /**
- * `outline-none` a l'`<input>`, i què el substitueix. La regla global de
- * `base.css` dibuixa 2px de marca a `:focus-visible`, i aquesta classe l'apaga:
- * el focus d'un camp de text es marca amb la VORA de la caixa (`FieldShell`,
- * amb `focus-within`) en el color de marca, i el cursor també hi és.
- *
- * Vora i no contorn perquè `:focus-visible` casa també quan un camp de text es
- * toca amb el dit —és així per definició, perquè s'hi espera teclat—, i un
- * contorn de 2px amb separació a tot camp de l'app canviaria com es veu al
- * mòbil cada formulari. La vora ja hi és i només canvia de color. `focus-within` i no
- * `:has(:focus-visible)` perquè és el que entenen tots els iOS que es donen
- * suport. La mateixa vora (`focus:border-brand-strong`) la porten `INPUT` de
- * la junta i els camps inlinats: una sola regla per als camps de text.
+ * S'apaga el contorn global: el focus es marca amb la vora de `FieldShell`, perquè
+ * `:focus-visible` també salta en tocar.
  */
 export function TextField({ id, label, ref, prefix, ...rest }: TextFieldProps) {
   // Es llegeix d'`aria-invalid` i no d'un prop nou: el camp ja l'ha de portar

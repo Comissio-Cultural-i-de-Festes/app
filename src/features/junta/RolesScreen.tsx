@@ -28,27 +28,8 @@ import { TransferBlock } from './TransferBlock'
 import { Button } from '@/ui/Button/Button'
 
 /**
- * Qui la porta.
- *
- * ERA UN BLOC DINS DE PAGAMENTS i no és el mateix tema. Hi era perquè les dues
- * coses les fa la junta i cabien a la mateixa pantalla, i el resultat era que
- * l'única manera de nomenar algú passava per la llista de qui ha pagat. Pitjor:
- * aquell bloc només sabia *donar* `admin`. No hi havia cap control per baixar
- * ningú ni cap manera d'arribar a `owner` des de cap pantalla de l'app, o
- * sigui que el traspàs del juny s'havia de fer entrant a la base de dades.
- *
- * LES REGLES AL COSTAT DEL BOTÓ QUE LES TOCA. Cada opció del selector diu què
- * perd i què conserva la persona, perquè «treure-li l'admin» sona a expulsió i
- * no ho és: els punts, les assistències i les fotos es queden.
- *
- * UN ADMIN VEU LA MATEIXA PANTALLA sense «Canvia» a les files dels altres i
- * sense el bloc de traspàs. La base ho refusaria igualment —`admin_set_member_role`
- * no deixa tocar el rol owner a qui no ho és, i `admin_transfer_owner` demana
- * owner— i un botó que sempre falla és pitjor que cap. El que sí que veu és la
- * seva pròpia fila i el botó de nomenar, que sí que pot fer.
- *
- * AMBRE I NO VERMELL a tot el que desfà. El vermell és la comi, i un botó
- * vermell aquí es llegiria com a branding.
+ * Rols en pantalla pròpia. Cada opció diu què es perd. Un admin només pot nomenar; la
+ * base ho comprova igualment.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -399,13 +380,7 @@ function RecentChanges({
   )
 }
 
-/**
- * Una línia del registre en paraules.
- *
- * Quatre formes i no una amb interpolacions: «X ha fet Y admin» i «X li ha
- * tret l'admin a Y» no són la mateixa frase amb una paraula canviada en cap
- * dels tres idiomes, i el traspàs encara menys.
- */
+/** Quatre frases senceres perquè no es componen igual en els tres idiomes. */
 function sentence(row: RoleChange, t: Translate) {
   const actor = row.actor ?? t('junta.roles.someone')
   const target = row.target ?? t('junta.roles.someoneElse')

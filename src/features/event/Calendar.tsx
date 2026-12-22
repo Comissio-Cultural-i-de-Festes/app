@@ -14,36 +14,15 @@ import { Chevron } from '@/ui/Chevron/Chevron'
 import { ROW } from '@/ui/Row/Row'
 
 /**
- * Al calendari del telèfon: la proposta i la fila permanent.
- *
- * ES PROPOSA EN EL MOMENT QUE TÉ SENTIT —acabes de dir que sí— i després es
- * queda com una fila permanent, per si aquell dia vas de pressa. Les dues
- * coses són el mateix component amb dues cares, i no dues idees diferents.
- *
- * La proposta va després dels controls, dins del bloc de la resposta. Qui
- * acaba de dir que sí pot afegir-la i qui vol canviar el sí veu els botons
- * abans que el calendari.
- *
- * I «NO, GRÀCIES» ÉS PER SEMPRE per a aquest esdeveniment. No és un
- * ajornament: si tornés a sortir cada vegada que s'obre la pantalla, seria un
- * avís que la gent aprèn a saltar-se. La fila permanent, en canvi, no marxa
- * mai —és on hi tornarà qui canviï d'opinió.
- *
- * UN ESDEVENIMENT SENSE REVELAR NO EN TÉ. No hi ha res a posar-hi: ni títol,
- * ni lloc, ni hora de final. `titleIsHidden` és la mateixa comprovació que fa
- * la resta de la pantalla.
+ * Es proposa just després del sí, amb els controls a sobre, i després queda com a fila
+ * fixa. «No, gràcies» és per sempre. Sense títol revelat no n'hi ha.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 
 /**
- * La fila permanent, disponible després de la resposta.
- *
- * DUES CARES I CAP D'ELLES DIU «ÉS AL TEU CALENDARI» COM UN FET COMPROVAT.
- * L'app no pot llegir el calendari del telèfon —no hi ha cap API— o sigui que
- * el que se sap és que des d'aquest navegador es va baixar el fitxer. Per això
- * la cara d'«afegit» diu el que sap i porta «Torna-hi», que és inofensiu
- * perquè l'UID és el mateix i el calendari actualitza en comptes de duplicar.
+ * No es pot llegir el calendari del telèfon: només se sap que s'ha baixat el fitxer.
+ * «Torna-hi» no duplica (mateix UID).
  */
 export function CalendarRow({ event }: { readonly event: EventRow }) {
   const { t, i18n } = useTranslation()

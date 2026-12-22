@@ -24,21 +24,7 @@ import type { PostgrestError } from '@supabase/supabase-js'
 export class DbError extends Error {
   readonly code: string
 
-  /**
-   * El token que un refús de negoci es posa per nom.
-   *
-   * `raise ... using hint = 'avis_sostre'` omple el camp HINT de l'error, i
-   * PostgREST el reenvia tal qual al cos de la resposta —comprovat contra la
-   * passarel·la, no deduït—. Serveix per a la cosa que el codi sol no sap dir:
-   * `avisa()` té set refusos diferents i tots set són 22023, o sigui que pel
-   * codi són el mateix error i la pantalla no pot contestar cap dels dos que
-   * tenen remei. El missatge també hi arriba, i no s'hi mira: és prosa
-   * catalana d'una migració, i una frase es reescriu sense pensar que algú la
-   * comparava.
-   *
-   * Cadena buida quan no n'hi ha, pel mateix motiu que `code`: no coincideix
-   * amb cap entrada i el classificador continua avall.
-   */
+  /** El HINT distingeix refusos amb el mateix codi (`using hint`, migració 81). */
   readonly hint: string
 
   constructor(error: PostgrestError) {
@@ -83,14 +69,7 @@ export async function unwrapMaybe<T>(query: PromiseLike<Result<T>>): Promise<T |
   return data
 }
 
-/**
- * Igual que `unwrap`, per a les consultes el tipus generat de les quals se sap
- * que és incorrecte.
- *
- * Les formes corregides viuen a lib/schema.ts amb el motiu de cada correcció.
- * Aquest és l'únic lloc on passa l'afirmació, en lloc d'un `as` a cada crida
- * on ningú no llegiria el motiu.
- */
+/** El cast es fa només aquí; el perquè és a `lib/schema.ts`. */
 export async function unwrapAs<T>(query: PromiseLike<Result<unknown>>): Promise<T> {
   return (await unwrap(query)) as T
 }

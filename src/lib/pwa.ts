@@ -5,14 +5,8 @@ import { keepWhatCameFirst } from './firstControl'
 const UPDATE_INTERVAL_MS = 60 * 60 * 1000
 
 /**
- * S'activa quan la pestanya torna al primer pla, quan la xarxa torna, i una
- * vegada per hora.
- *
- * El service worker és només la meitat del problema de caducitat. «Algú amb
- * l'app oberta des d'ahir» és un estat de React caducat, no una memòria cau
- * caducada: el worker mai no hi entra. Les pantalles que mostren contingut
- * limitat per revelació s'hi subscriuen i tornen a demanar dades, així que el
- * comptador no obliga a tancar i tornar a obrir l'app.
+ * Refresca el que caduca per hora quan l'app ha estat oberta des d'ahir: el service
+ * worker no hi arriba.
  */
 export const appRevalidate = new EventTarget()
 export const APP_REVALIDATE = 'app:revalidate'

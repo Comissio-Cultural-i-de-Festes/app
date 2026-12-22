@@ -21,10 +21,6 @@ export function Free() {
   )
 }
 
-/**
- * L'última plaça no és la vintena. Té ambre i una línia que diu que no durarà;
- * el prototip li dona un estat propi a propòsit.
- */
 export function TheLastOne() {
   return (
     <Screen>

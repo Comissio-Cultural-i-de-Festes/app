@@ -2,21 +2,8 @@ import type { PersonRow } from '@/features/gimcana/api'
 import { fold } from '@/lib/nom'
 
 /**
- * La lògica de repartir la gent en equips, sense pantalla.
- *
- * EL GEST ÉS «TRIA EQUIP I TOCA NOMS». La junta sol arribar amb els grups
- * apuntats en un paper, equip per equip: triar l'equip una vegada i tocar-ne
- * els noms és un toc per persona. Un desplegable per fila n'eren tres, i amb
- * quaranta persones és la diferència entre un minut i cinc.
- *
- * TOCAR ALGÚ QUE JA ÉS A L'EQUIP ACTIU EL TREU. És el que fa una casella de
- * selecció, i la fila és dibuixada com una: si és marcada i la toques, es
- * desmarca. L'alternativa —que tocar-lo no fes res— deixava la junta sense
- * manera de treure ningú d'un equip.
- *
- * L'ORDRE ÉS ALFABÈTIC I NO CANVIA EN TOCAR. Ordenar per equip, o posar primer
- * qui no en té, faria saltar la fila de sota el dit just després de tocar-la, i
- * el toc següent cauria sobre una altra persona.
+ * Triar equip i tocar noms; tocar qui ja hi és el treu. Ordre alfabètic fix perquè la
+ * fila no salti.
  */
 
 /** Cap a on va algú quan la junta toca la seva fila. `null` és «sense equip». */

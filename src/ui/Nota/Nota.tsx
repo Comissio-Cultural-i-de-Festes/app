@@ -1,16 +1,6 @@
 import type { ReactNode } from 'react'
 
-/**
- * Una nota enganxada amb celo: el que la paret diu quan no hi ha res penjat.
- *
- * PER ALS BUITS I PER ALS ERRORS, que fins ara eren una línia de text sobre el
- * fons, cada pantalla a la seva manera. Una pantalla buida no és una pantalla
- * trencada, i ha de semblar que algú hi ha pensat: diu què passa, què s'hi pot
- * fer, i ho diu amb la mateixa veu a tot arreu.
- *
- * El títol d'un error va en tinta i no en vermell. El vermell és l'associació i no
- * pot voler dir «malament»; el que el fa un error és el que diu i el botó.
- */
+/** Per a buits i errors. El títol d'error no va en vermell, que és la marca. */
 export function Nota({
   titol,
   as: As = 'p',

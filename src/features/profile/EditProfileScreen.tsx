@@ -21,29 +21,8 @@ import { INSTAGRAM_MAX, isInstagramHandle, normaliseInstagram } from './instagra
 import { PhotoSheet } from './PhotoSheet'
 
 /**
- * La foto, el nom i l'Instagram.
- *
- * PER QUÈ NOMÉS AQUESTES TRES. L'escola, el curs i el grau van al rànquing i els
- * punts van a una escola: canviar-la a mig curs mouria la taula de tothom, i
- * no és una preferència sinó un fet que la junta va comprovar. Surten a la
- * pantalla, en gris i amb el motiu escrit, perquè treure-les del tot faria
- * buscar-les; el que no tenen és cap control.
- *
- * `JuntaHeader` I NO UN CAPÇAL PROPI. És el capçal de qualsevol pantalla sense
- * barra de pestanyes, i això inclou les de soci —ho diu el seu propi comentari.
- * El nom del component és herència de la primera pantalla que el va necessitar.
- *
- * LA FOTO ES DESA SOLA I EL NOM AMB EL BOTÓ. No és una incoherència: triar una
- * foto ja és la confirmació —s'ha obert un full, s'ha triat una imatge, es veu
- * el resultat— i deixar-la esperant un «Desa» vol dir que qui tanqui la
- * pantalla es queda sense. Escriure un nom no és cap confirmació: és un camp a
- * mig omplir fins que algú diu que ja està.
- *
- * EL BOTÓ PORTA DUES COSES I ÉS UNA SOLA SENTÈNCIA. Les dues viuen a `profiles`
- * i van juntes a `setMyNameAndInstagram`: dos botons voldrien dir dos «Desat»
- * en una pantalla de tres camps, i dues crides voldrien dir que el nom es pot
- * desar mentre l'Instagram peta. Per això el `disabled` mira si ha canviat
- * qualsevol de les dues, i no només el nom com feia abans.
+ * L'escola, el curs i el grau es mostren sense control perquè afecten el rànquing. La
+ * foto es desa sola; nom i Instagram, amb el botó i en una sola crida.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -71,13 +50,10 @@ export function EditProfileScreen() {
   const igMsgId = useId()
   const { data: profile, isPending } = useMyProfile()
 
-  // El nom desat és el valor per defecte del camp, i l'estat només guarda el
-  // que s'hagi escrit a sobre. Amb un `useState('')` sincronitzat per un
-  // efecte, el camp sortiria buit al primer render —el perfil arriba
-  // després— i «Desa» hauria esborrat el nom de qui premés de pressa.
+  // L'estat només guarda el que s'escriu a sobre: el perfil arriba després i un
+  // `useState('')` hauria pogut desar un nom buit.
   const [draft, setDraft] = useState<string | null>(null)
-  // El mateix per a l'Instagram, i pel mateix motiu. Aquí el valor desat pot ser
-  // null —no en té— i el camp l'ha de dibuixar buit, no «null».
+  // El mateix per a l'Instagram; desat pot ser null.
   const [igDraft, setIgDraft] = useState<string | null>(null)
   const [picking, setPicking] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -177,11 +153,7 @@ export function EditProfileScreen() {
         </p>
       </section>
 
-      {/* L'arrova dibuixada davant i no dins del valor: diu què s'hi espera
-          sense que ningú l'hagi d'escriure, i si algú l'escriu igualment
-          `normaliseInstagram` la treu abans d'enviar-la. El que es desa és el
-          nom d'usuari, mai una URL —la construeix `instagramUrl` en un sol
-          lloc, i per això a la columna no hi cap res a injectar. */}
+      {/* L'arrova és decorativa; es desa només el nom i l'URL la fa `instagramUrl`. */}
       <section className={`pt-9 ${GUTTER}`}>
         <TextField
           id={igId}
@@ -206,19 +178,8 @@ export function EditProfileScreen() {
           aria-invalid={!igOk}
           aria-describedby={igMsgId}
         />
-        {/* LA LÍNIA DE SOTA ÉS LA DESCRIPCIÓ DEL CAMP, I HO DIU. `aria-invalid`
-            sol anuncia «no vàlid» i cap manera de saber per què; és el mateix
-            que van corregir les tres pantalles de junta d'aquest lot, i aquesta
-            s'hi havia deixat.
-
-            APUNTA-HI SEMPRE, no només quan falla: aquest `<p>` és la descripció
-            del camp en els dos estats —què s'hi espera quan va bé, per què no
-            val quan no—, i penjar-l'hi només en el cas dolent voldria dir que
-            qui hi arribi amb el camp buit no sent res. `aria-live="polite"` i
-            no `role="alert"` perquè el que el fa canviar és cada tecla: un
-            `alert` interromp al mig de la paraula i se'n torna a anar a la tecla
-            següent. Amb `polite` es diu sola quan el text canvia de debò —que
-            és només en creuar la frontera— i espera torn. */}
+        {/* El `<p>` descriu el camp en els dos estats; `polite` i no `alert` perquè
+            canvia a cada tecla. */}
         <p
           id={igMsgId}
           aria-live="polite"
@@ -260,9 +221,6 @@ export function EditProfileScreen() {
         >
           {rename.isPending ? t('state.saving') : t('actions.save')}
         </Button>
-        {/* Una línia i no una caixa, com les quatre confirmacions de la junta;
-            i la línia la pinta `DoneLine`, que és qui sap que ha de ser una
-            regió viva. Escrita a mà aquí, era la cinquena còpia. */}
         {rename.isError ? (
           <p
             role="alert"
@@ -271,21 +229,10 @@ export function EditProfileScreen() {
             {t(errorKey(rename.error))}
           </p>
         ) : rename.isPaused ? (
-          /* SENSE XARXA, REACT QUERY NO FALLA: PAUSA. El botó es queda a
-             «Desant…» i desactivat fins que torni la cobertura, i abans d'això
-             la pantalla no deia absolutament res —un botó apagat per sempre,
-             sense cap `alert` ni cap `status`—.
-
-             EL QUE NO ES FA ÉS `networkMode: 'always'`: aquesta mutació no
-             escriu a cap cua —és un `update` directe a `profiles`— i amb
-             `always` la crida sortiria igualment, petaria amb un error de xarxa
-             i el que la persona ha escrit s'hauria perdut darrere d'un missatge
-             genèric. La regla del repo és per a les mutacions que SÍ que
-             escriuen a una cua, perquè allà la pausa amaga una feina ja feta;
-             aquí la pausa és el comportament correcte i el que faltava era
-             dir-ho.
-
-             `role="status"` i no `alert`: no és cap error, és una espera. */
+          /*
+           * Sense xarxa la mutació es pausa i cal dir-ho. No porta `networkMode:
+           * 'always'`: no hi ha cua i es perdria el que s'ha escrit.
+           */
           <p
             role="status"
             className="mt-5 text-center text-sm-lo text-fg-muted-lo [text-wrap:pretty]"

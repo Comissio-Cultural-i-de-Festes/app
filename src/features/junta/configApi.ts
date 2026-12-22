@@ -5,18 +5,7 @@ import { supabase } from '@/lib/supabase'
 
 import { toLocalInput, fromLocalInput } from './eventFormApi'
 
-/**
- * Les tres taules que configura la junta.
- *
- * Totes tres es podien escriure directament des del client fins a les
- * migracions 24 a 26, amb una política d'admin `for all` i sense rastre. Tota la
- * resta ja havia passat a funcions auditades: les invitacions a la 16, la
- * publicació a la 19, l'esborrat d'un esdeveniment a la 22. Aquestes eren
- * l'última manera de canviar el que significa l'app sense deixar cap marca.
- *
- * També són les tres que, fins ara, només podia tocar algú amb un compte al
- * tauler de Supabase. Això és una sola persona.
- */
+/** S'escriuen amb funcions auditades (migracions 24 a 26). */
 
 export const configKeys = {
   graus: () => ['junta', 'config', 'graus'] as const,
@@ -75,14 +64,7 @@ export async function savePeriods(periods: readonly Period[]): Promise<void> {
   if (error) throw new DbError(error)
 }
 
-/**
- * Un límit de terme és un dia, no un moment.
- *
- * `toLocalInput` ja fa la part difícil: convertir un instant UTC en el text
- * d'hora de rellotge que un input pot contenir, a la zona de l'associació i no
- * a la del visitant. Té set proves al darrere. Això és el mateix amb l'hora
- * retallada, així que ningú no ha de dir a quin minut comença el segon terme.
- */
+/** Un límit de període és un dia: `toLocalInput` sense l'hora. */
 export function toDateInput(iso: string | null, timeZone: string): string {
   return toLocalInput(iso, timeZone).slice(0, 10)
 }
@@ -93,17 +75,8 @@ export function fromDateInput(value: string, timeZone: string): string | null {
 }
 
 /**
- * La cadena de límits que la pantalla edita de fet.
- *
- * Quatre files amb un inici i un final cadascuna no és el que és un calendari.
- * El final d'un terme ÉS l'inici del següent, i editar-los com a camps separats
- * és com s'escriu un forat o una superposició en primer lloc, cosa que és
- * exactament el que `admin_save_periods` ara refusa.
- *
- * Així que la pantalla edita N+1 dates per a N termes, i això les torna a
- * convertir en files. La fila del curs complet segueix el primer límit en lloc
- * de tenir un camp propi: dos inputs que vulguin dir tots dos «quan comença el
- * curs» és un problema pitjor que el que resoldrien.
+ * La pantalla edita N+1 dates per a N períodes, perquè no hi hagi forats ni
+ * solapaments. El curs comença amb el primer.
  */
 export function periodsFromChain(
   periods: readonly Period[],

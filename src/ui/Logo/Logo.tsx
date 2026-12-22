@@ -3,16 +3,8 @@ import type { CSSProperties } from 'react'
 import { brand } from '@/config/brand'
 
 /**
- * EL LOGOTIP ÉS UNA MÀSCARA, NO UNA IMATGE. L'arts es distribueix una sola vegada,
- * en crema, per a les targetes que es pinten en un canvas; aquí la seva forma es
- * retalla del color que demani el fons: vermell al paper del dia, crema de nit i
- * sobre un camp vermell. Així és com ho fa servir el manual, i estalvia un segon
- * fitxer.
- *
- * Al component Wordmark, la mida és l'amplada pintada desitjada (mínim 48 px per
- * a COMI) o la mida del text de recanvi (limitada a 26 px). Cal mantenir el
- * marc original i completar l'espai lliure fora de la imatge, també quan una
- * etiqueta veïna fa salt de línia.
+ * El logotip és una màscara tenyida amb el color del fons. La mida mínima és 48 px; no
+ * retallar el marc.
  */
 export interface LogoProps {
   readonly size: number

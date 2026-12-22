@@ -9,12 +9,7 @@ export type PlaDeFitxa = Pick<
   'id' | 'titulo' | 'tipo' | 'starts_at' | 'ends_at' | 'teaser'
 >
 
-/**
- * El cartell de dalt de la fitxa.
- *
- * A part perquè el dibuixen dos: la fitxa, i la còpia que hi vola des de la paret
- * (`vol.tsx`). Si no són el mateix component, en aterrar es nota el salt.
- */
+/** Compartit amb la còpia que vola (`vol.ts`), perquè en aterrar no es noti el salt. */
 export function CartellFitxa({
   event,
   foto,

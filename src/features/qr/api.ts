@@ -3,23 +3,8 @@ import { queryOptions } from '@tanstack/react-query'
 import { rpc } from '@/lib/supabase'
 
 /**
- * La credencial de fitxatge, i l'única cosa d'aquesta app que ha de funcionar
- * sense cap senyal.
- *
- * Una cua a la porta d'un soterrani, una masia als Pirineus, cent mòbils en
- * una sola antena: l'especificació diu explícitament que el mòbil del soci no
- * ha de necessitar connexió, i que un sol aparell (l'escàner) carrega amb
- * aquesta feina per a tothom. Per això el token es demana una vegada i es
- * guarda.
- *
- * Es guarda a localStorage i no a la memòria cau de la consulta: la memòria de
- * React Query viu a la pestanya i mor amb ella, i la persona que obre l'app a
- * la porta acaba de recuperar el mòbil de la butxaca de l'abric.
- *
- * És una credencial al portador, així que se'n deriven dues regles. Es guarda
- * amb l'id del propi soci, perquè una PWA instal·lada és un sol perfil del
- * navegador que dues persones poden compartir; i s'esborra en tancar sessió,
- * que és l'únic moment en què un aparell deixa de ser teu.
+ * Ha de funcionar sense senyal: es desa a localStorage, amb l'id del soci, i s'esborra
+ * en tancar sessió.
  */
 
 const KEY_PREFIX = 'comi.qr.'
@@ -51,13 +36,8 @@ function writeCachedToken(userId: string, token: string): void {
 }
 
 /**
- * S'incrementa en tancar sessió, i es comprova abans d'escriure un token.
- *
- * La precàrrega en iniciar sessió fa que un `my_qr` pugui estar en vol quan
- * algú tanca sessió, i amb un sol senyal pot estar en vol molt de temps. La
- * seva resposta arribaria després de l'esborrat i tornaria el passi de porta
- * de l'anterior persona a un mòbil que ara és d'una altra. Un token es guarda
- * només si ningú no ha tancat sessió des que es va demanar.
+ * S'incrementa en tancar sessió, perquè un `my_qr` en vol no desi el passi de qui ha
+ * sortit.
  */
 let generation = 0
 
@@ -87,13 +67,7 @@ export function forgetCachedTokens(): void {
   }
 }
 
-/**
- * El token: del servidor quan n'hi ha, i de la butxaca quan no n'hi ha.
- *
- * Mai no llença error si ja existeix un token desat: a la porta, un token
- * caducat però vàlid val infinitament més que un missatge d'error correcte.
- * Els tokens només canvien quan algú en rota un de manera deliberada.
- */
+/** Si hi ha token desat no llança mai error. */
 export async function fetchQrToken(userId: string): Promise<string> {
   const cached = readCachedToken(userId)
   const asked = generation
@@ -108,13 +82,7 @@ export async function fetchQrToken(userId: string): Promise<string> {
   return data
 }
 
-/**
- * La consulta del QR, la mateixa per a la pantalla i per a la precàrrega.
- *
- * Compartida perquè la precàrrega deixi a la cau exactament el que la pantalla
- * espera trobar-hi: amb una clau o un `staleTime` diferents, obrir el QR
- * després de precarregar-lo tornaria a demanar-lo.
- */
+/** La mateixa consulta per a la pantalla i la precàrrega. */
 export function qrQuery(userId: string) {
   return queryOptions({
     queryKey: qrKeys.mine(userId),

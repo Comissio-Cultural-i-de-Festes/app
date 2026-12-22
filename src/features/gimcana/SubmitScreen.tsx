@@ -16,19 +16,8 @@ import { useProvesQueue } from './useProvesQueue'
 import { Button } from '@/ui/Button/Button'
 
 /**
- * Enviar una prova.
- *
- * La foto es fa al moment o es tria del carret, i s'envia a validar. L'input
- * NO porta `capture`: amb ell el telèfon obre directament la càmera i no deixa
- * triar res, i amb poca cobertura la gent fa les fotos abans i les puja quan
- * té senyal. Sense, iOS i Android ofereixen «Fer foto» i «Fototeca». Els punts
- * surten quan la junta digui que val, i això es diu aquí abans de prémer res:
- * el marcador que no es mou de seguida només decep si ningú havia avisat.
- *
- * SENSE COBERTURA TAMBÉ FUNCIONA. La foto es desa a la cua abans d'intentar
- * enviar-la, i surt sola quan torni la xarxa. `networkMode: 'always'` no és
- * decoració: sense això React Query posa la mutació en pausa quan
- * `navigator.onLine` diu que no, i la crida que escriu a la cua viu a dins.
+ * Sense `capture`, que no deixaria triar del carret. La foto es desa a la cua abans
+ * d'enviar: cal `networkMode: 'always'`.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -39,16 +28,9 @@ export function SubmitScreen() {
   const { back } = useBack(`/esdeveniment/${id}/gimcana`)
   const client = useQueryClient()
   const picker = useRef<HTMLInputElement>(null)
-  // Els dos van junts, i el blob-URL es crea al gestor que ha triat la foto —
-  // mai durant un render. Al cos del render, cada repintada mentre s'envia en
-  // creava un de nou sense alliberar l'anterior: amb fotos de 12 MP són megues
-  // que no tornen fins que es tanca la pestanya. Mateix patró que el
-  // `CoverPicker` del formulari d'esdeveniment.
+  // El blob-URL es crea en triar la foto i no al render, que en faria un per repintada.
   const [photo, setPhoto] = useState<{ readonly file: File; readonly url: string } | null>(null)
-  // El darrer URL viu en un ref i no a les dependències d'un efecte: amb
-  // `[photo]`, el doble muntatge de StrictMode revocaria l'URL just després de
-  // crear-lo i la previsualització sortiria trencada en desenvolupament. Aquí
-  // el revoca qui el substitueix, i el desmuntatge s'emporta el que quedi.
+  // En un ref i no en un efecte: StrictMode el revocaria només crear-lo.
   const lastUrl = useRef<string | null>(null)
   useEffect(
     () => () => {

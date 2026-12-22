@@ -5,21 +5,7 @@ import { SIGNED_TTL_SECONDS, signedKey } from './signedQuery'
 import { SWEEP_BATCH, SWEEP_ROUNDS, byBucket } from './sweep'
 import { supabase } from './supabase'
 
-/**
- * Imatges, i per què cap d'elles no té una URL simple.
- *
- * Els dos buckets són privats. Un bucket de Supabase «públic» és públic per a
- * tota la xarxa: el camí no es pot endevinar però no demana autenticació,
- * l'enllaç no caduca i continua funcionant molt després que algú hagi marxat
- * de l'associació. Per a una portada és un espòiler que no es pot desfer —el
- * cartell és d'un esdeveniment que encara pot estar darrere de `reveal_at`.
- * Per a una fotografia feta a la porta seria indefensable.
- *
- * Així que el que s'emmagatzema a la base de dades és el camí de l'objecte, i
- * una URL es genera en llegir-la amb una hora de vida. Una hora és més llarga
- * que el que ningú mira una pantalla i més curta que el que val la pena un
- * enllaç reenviat.
- */
+/** Buckets privats: es desa el camí i se signa en llegir, per una hora. */
 
 export const COVERS = 'event-covers'
 export const DOOR_PHOTOS = 'door-photos'
@@ -31,13 +17,7 @@ export const AVATARS = 'avatars'
 const MAX_EDGE = 1600
 const JPEG_QUALITY = 0.82
 
-/**
- * Una portada, més petita que una foto de galeria.
- *
- * És la primera imatge que es demana en obrir l'app, amb la cobertura que hi hagi, i
- * no s'amplia mai: al cartell va a una sola tinta i a l'amplada del mòbil. A 1600 px
- * eren uns quatre-cents kB; així en són menys de la meitat i no es nota.
- */
+/** És la primera imatge que es baixa i no s'amplia. */
 const COVER_EDGE = 1280
 const COVER_QUALITY = 0.75
 
@@ -62,15 +42,7 @@ const COVER_QUALITY = 0.75
  * mica de qualitat. Val la pena: és l'única manera que «traiem les metadades»
  * sigui una frase certa i no «gairebé sempre».
  */
-/**
- * El fitxer triat no és una imatge que aquest navegador sàpiga llegir.
- *
- * El cas real és un HEIC del carret d'un iPhone en un navegador que no el
- * descodifica. Abans això queia al `catch` de `shrinkImage` i tornava el
- * fitxer ORIGINAL, que se pujava sencer —dotze megues per la wifi de la sala—
- * i el rebutjava el servidor amb un 415. Aquí es para abans de sortir del
- * telèfon, i `errorKey()` en sap dir el motiu.
- */
+/** Un HEIC que el navegador no descodifica: es para abans de pujar. */
 export class UnreadableImage extends Error {
   constructor(cause: unknown) {
     super('the browser cannot decode this file as an image', { cause })
@@ -112,23 +84,7 @@ export async function shrinkImage(file: File): Promise<Blob> {
   }
 }
 
-/**
- * Amb què es torna a codificar, i per què no sempre JPEG.
- *
- * Treure la drecera va fer que TOT passés pel canvas, i el canvas sempre
- * escrivia JPEG. Però el selector de portada accepta PNG i WebP a posta, i el
- * JPEG no té canal alfa: un cartell exportat amb fons transparent sortia amb
- * tots els píxels transparents a negre, sense error i sense avís. La
- * previsualització no ho ensenyava perquè mostra el fitxer d'origen, no el
- * blob codificat.
- *
- * WebP i no PNG per a les que porten alfa: manté la transparència, comprimeix
- * com el JPEG —un PNG d'una foto de 1600 px se'n va a diversos megues i el
- * cubell de portades en talla a cinc— i els dos cubells que fan servir això
- * l'accepten (portades: jpeg, png i webp; avatars: jpeg i webp).
- *
- * Segueix sent una re-codificació, o sigui que les metadades marxen igual.
- */
+/** WebP per a les imatges amb transparència, que en JPEG quedaria negra. */
 function encodingFor(sourceType: string): string {
   return sourceType === 'image/png' || sourceType === 'image/webp' ? 'image/webp' : 'image/jpeg'
 }
@@ -185,16 +141,7 @@ export function galleryImage(file: Blob): Promise<Blob> {
   return encodeJpeg(file, MAX_EDGE, JPEG_QUALITY)
 }
 
-/**
- * L'avatar: un quadrat de 384 px, JPEG, sense metadades.
- *
- * Es pinta sempre en un cercle amb `object-cover`, de 20 a 40 px a les llistes
- * i 112 a la fitxa d'edició del perfil. 384 és els 112 px de la mida més gran a
- * 3x (336) arrodonits cap amunt; a les llistes en sobra el triple. Pujar-lo a
- * 1600 px com una foto de galeria feia pesar l'objecte quatre-cents kB per a
- * una cara de 40. Es retalla en quadrat aquí, i no en deixar-ho a `object-cover`,
- * perquè el que sobra no ha de viatjar.
- */
+/** 384 px: tres vegades la mida més gran a què es pinta. */
 const AVATAR_EDGE = 384
 const AVATAR_QUALITY = 0.8
 
@@ -202,18 +149,7 @@ export function avatarImage(file: Blob): Promise<Blob> {
   return encodeJpeg(file, AVATAR_EDGE, AVATAR_QUALITY, true)
 }
 
-/**
- * La miniatura, feta al telèfon abans de pujar res.
- *
- * El sostre de la galeria no és el que ocupa sinó el que es baixa: dues-centes
- * fotos recorregudes a mida completa són trenta-sis megues cada vegada que algú
- * passa la graella, i amb miniatures en són cinc. Quatre-cents píxels és el
- * triple del que ocupa una casella de la graella en un telèfon a 3x.
- *
- * Es fa aquí i no en cap servidor perquè no n'hi ha cap: la decisió de no
- * dependre de la màquina de ningú és el que fa que això hagi de viure al
- * navegador de qui puja.
- */
+/** Miniatura al telèfon perquè la graella no baixi les fotos senceres. */
 const THUMB_EDGE = 400
 const THUMB_QUALITY = 0.7
 
@@ -251,16 +187,8 @@ export async function uploadCover(file: File, eventId: string): Promise<string> 
 }
 
 /**
- * Puja un avatar i retorna el camí per guardar al perfil.
- *
- * `{uid}/{when}` —l'id com a carpeta, perquè la política d'emmagatzematge pugui
- * saber de qui és la cara sense consultar cap taula (migració 42, la mateixa
- * forma que les fotos de la porta a la 34). Un objecte nou cada vegada en lloc
- * d'un de reemplaçat: canviar la foto no ha de lluitar amb una còpia en memòria
- * cau de l'última sota el mateix nom.
- *
- * El bucket no admet PNG, així que tot el que no és ja webp es diu com
- * `avatarImage` l'haurà codificat (sempre JPEG).
+ * `{uid}/{quan}`: la carpeta és el permís (migració 42) i un nom nou evita la cau. El
+ * bucket no admet PNG.
  */
 export async function uploadAvatar(body: Blob, userId: string): Promise<string> {
   const type = body.type === 'image/webp' ? 'image/webp' : 'image/jpeg'
@@ -278,18 +206,7 @@ export async function uploadAvatar(body: Blob, userId: string): Promise<string> 
 /** Quina meitat del díptic, que també és quin permís. */
 export type DoorPhotoKind = 'entrada' | 'sortida'
 
-/**
- * Puja una fotografia de la porta i retorna el camí per guardar a l'assistència.
- *
- * El camí és el permís —vegeu la migració 34. `{kind}/{event}/{uid}/{when}`,
- * amb l'id del soci com a carpeta en lloc del nom del fitxer, perquè una política
- * pugui decidir qui pot tocar l'objecte sense consultar cap taula, i perquè tornar
- * a fer una fotografia escrigui un objecte nou en lloc de sobreescriure l'antic.
- *
- * El bucket no admet PNG, a diferència del de les portades, així que l'extensió
- * surt del que el blob és de debò i tot el que sigui inesperat es diu com es
- * codificarà.
- */
+/** El camí és el permís (migració 34). Sense PNG al bucket. */
 export async function uploadDoorPhoto(
   body: Blob,
   kind: DoorPhotoKind,
@@ -308,15 +225,7 @@ export async function uploadDoorPhoto(
   return path
 }
 
-/**
- * Treure objectes, i dir-ho a qui guarda les seves URL signades.
- *
- * Aquest mòdul no té la memòria cau de React Query —viu en un `useState` de
- * `QueryProvider`, perquè cada test en munti una de nova—, o sigui que ho
- * anuncia i `QueryProvider` hi esborra les entrades d'aquells camins. Sense
- * això, la URL d'un objecte que ja no existeix hi podria quedar fins a una
- * hora i pintar un marc trencat a la primera pantalla que encara la demanés.
- */
+/** S'anuncia l'esborrat perquè `QueryProvider` en tregui les URL signades. */
 export const STORAGE_REMOVED = 'storage-removed'
 export const storageRemovals = new EventTarget()
 
@@ -338,14 +247,8 @@ export async function removeObjects(bucket: string, paths: readonly string[]): P
 }
 
 /**
- * Deixa a la carpeta només `keep`, o res si és `null`. No llança mai.
- *
- * Es crida DESPRÉS que la fila apunti a l'objecte nou, mai abans: si es fes
- * abans i desar fallés, s'hauria esborrat la foto que la fila encara fa servir.
- * I no llança perquè quan arriba aquí el que la persona ha demanat ja ha
- * passat: un esborrat que falla sense cobertura és un objecte de més al bucket,
- * que l'escombrada diària (migració 91) acabarà traient, i no un error a la
- * pantalla d'algú que ja havia acabat.
+ * Es crida després que la fila apunti al nou. No llança: el que quedi ho treu
+ * l'escombrada (migració 91).
  */
 export async function keepOnly(bucket: string, folder: string, keep: string | null): Promise<void> {
   try {
@@ -358,19 +261,8 @@ export async function keepOnly(bucket: string, folder: string, keep: string | nu
 }
 
 /**
- * L'escombrada: el que la base diu que sobra i aquesta persona pot treure.
- *
- * `my_storage_garbage` ja filtra per les polítiques de qui crida, o sigui que
- * aquí no es decideix res: es demana i s'esborra, un bucket per crida. Torna
- * quants n'ha tret, o `null` si ni tan sols ha pogut preguntar. No llança mai:
- * es fa en segon pla i ningú no l'ha demanat.
- *
- * DE MIL EN MIL I TORNANT-HI. Una gimcana gran són milers de fotos, i totes
- * arriben a la junta el mateix dia trenta; a dos-cents per mòbil i dia
- * trigarien setmanes. Mil és el màxim que l'API esborra d'una crida, i mentre
- * la llista arriba plena es torna a demanar, fins a `SWEEP_ROUNDS` voltes. Si
- * una volta no treu res —una política que ha canviat, la xarxa que cau— es
- * para: tornar-hi donaria la mateixa llista.
+ * La base decideix què sobra. De mil en mil, fins a `SWEEP_ROUNDS`, i para si una volta
+ * no treu res.
  */
 export async function sweepStorage(): Promise<number | null> {
   let removed = 0
@@ -392,40 +284,9 @@ export async function sweepStorage(): Promise<number | null> {
 }
 
 /**
- * Les URL signades: una consulta per objecte, i les peticions juntes.
- *
- * UNA CLAU PER CAMÍ. Abans la galeria signava amb una sola clau feta de tots
- * els camins, o sigui que una foto nova —o una d'esborrada, o una d'amagada per
- * la junta— canviava la clau, i en tornar a l'app es tornaven a signar i a
- * baixar totes les miniatures. Una nit de casa rural amb dues-centes fotos són
- * gigues. Amb una entrada per camí, el que ja estava signat es queda com era i
- * la miniatura que surt a l'inici i a la galeria és la mateixa URL.
- *
- * UNA PETICIÓ PER CUBELL I MICROTASK. Una entrada per camí no vol dir una
- * petició per camí: tot el que React demana en un mateix pas de render entra
- * en una sola crida a `createSignedUrls`. És el lot que ja feien els avatars,
- * fet general.
- *
- * UN ERROR ÉS UN ERROR. `createSignedUrls` no llança quan falla la xarxa:
- * torna `{ data: null, error }`. Abans això acabava en un `Map` buit desat com
- * a èxit, que no es tornava a demanar fins al cap de cinquanta minuts, i la
- * portada quedava en blanc tota aquella estona. Ara la crida es reintenta, i si
- * tampoc així arriba la consulta falla, i una consulta fallida es torna a
- * demanar en tornar a l'app. Una fila sense URL —l'objecte ja no hi és, o no és teu de veure— sí
- * que és una resposta, i es desa com a `null`.
- *
- * ELS REINTENTS VIUEN AQUÍ, NO A REACT QUERY. Cada consulta reintentava en el
- * seu propi `setTimeout`, i cada reintent era una petició: amb sis camins i la
- * primera crida caiguda, [6, 1, 1, 1, 1, 1, 1]. Una galeria de dues-centes
- * fotos amb la xarxa caiguda un moment en feia centenars, justament quan la
- * xarxa és el que menys en pot aguantar. Reintentar dins del lot ho deixa en
- * una sola petició per reintent, i `withSignedDefaults` posa `retry: false`.
- * Es va descartar obrir el lot amb un `setTimeout(0)`: els reintents de cada
- * consulta venen de temporitzadors diferents, i res no garanteix que caiguin
- * dins de la mateixa finestra.
- *
- * No s'exporta res que signi fora d'aquí: l'única porta és `signedUrlQuery`,
- * que porta la marca de `signedKey` (vegeu `signedQuery.ts`).
+ * Una clau per camí i una petició per bucket i microtasca. Els reintents es fan al lot
+ * (`retry: false`) per no multiplicar peticions; una fila sense URL es desa com a
+ * `null`.
  */
 
 const batches = new Map<

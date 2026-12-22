@@ -11,16 +11,7 @@ import { ButtonLink } from '@/ui/Button/Button'
 import { NavRow } from '@/ui/Row/Row'
 
 /**
- * «La teva nit», a la pàgina d'un esdeveniment passat.
- *
- * La diferència entre això i la targeta de la pantalla d'inici és quant dura: la
- * targeta és un recordatori i desapareix fins a la nit següent, i això es queda
- * per sempre. Algú que hi pensa una quinzena més tard ha de poder trobar-ho, i
- * l'únic lloc on mirarà és l'esdeveniment.
- *
- * No dibuixa res per a una nit en què no vas ser fitxat. No és un estat buit:
- * no hi ha res a dir a qui no hi va ser, i dir-ho igualment a cada esdeveniment
- * passat seria soroll a cada esdeveniment passat.
+ * A diferència de la targeta de l'Inici, es queda per sempre. No surt si no vas fitxar.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'

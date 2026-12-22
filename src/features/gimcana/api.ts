@@ -5,18 +5,8 @@ import { isSessionOf } from '@/lib/queueSession'
 import { supabase } from '@/lib/supabase'
 
 /**
- * La gimcana.
- *
- * LA FOTO VA A LA CUA AMB LA RESTA, i és el que fa diferent aquesta cua de les
- * altres tres: una prova sense foto no és una prova. Guardar-ne quinze són
- * desenes de megues a IndexedDB, i és el preu de «sense cobertura també
- * funciona» — que a una sala amb dues-centes persones i una sola antena no és
- * cap cas rebuscat.
- *
- * L'IDENTIFICADOR DE PETICIÓ ES GENERA UN COP, quan es prem el botó, i no es
- * torna a generar mai. `submit_prova` és idempotent sobre ell, o sigui que
- * reenviar la cua sencera dues vegades deixa una sola fila. Aquesta garantia
- * viu a la base; aquí l'única feina és no perdre l'identificador.
+ * La foto va a la cua amb la resta de dades. L'id de petició es genera un cop:
+ * `submit_prova` és idempotent.
  */
 
 export interface GimcanaProva {
@@ -118,14 +108,7 @@ export async function fetchGimcana(eventId: string): Promise<Gimcana> {
   return data as unknown as Gimcana
 }
 
-/**
- * Si un esdeveniment té gimcana, i res més.
- *
- * Per a la fitxa de l'esdeveniment, que només ha de saber si dibuixa el camí a
- * la cua. NO VA PER `gimcana_for_event`: aquella RPC és volàtil i, de passada,
- * pot posar a un equip qui la crida si encara no en té cap. Obrir la fitxa d'un
- * esdeveniment no pot ser apuntar-se a la seva gimcana.
- */
+/** No fa servir `gimcana_for_event`, que pot posar en un equip qui la crida. */
 export async function fetchTeGimcana(eventId: string): Promise<boolean> {
   const { data, error } = await supabase
     .from('gimcanes')
@@ -149,12 +132,8 @@ export async function fetchBoard(gimcanaId: string): Promise<ScoreRow[]> {
 }
 
 /**
- * La gimcana d'una activitat tal com la veu la junta: quina és i com es fan
- * els equips.
- *
- * NO VA PER `gimcana_for_event`, pel mateix motiu que `fetchTeGimcana`: en
- * mode sorteig aquella RPC posa a l'equip més petit qui la crida. Obrir la
- * pantalla de repartir no pot ser apuntar-hi qui reparteix.
+ * Com `fetchTeGimcana`: sense `gimcana_for_event`, que en mode sorteig apunta qui la
+ * crida.
  */
 export async function fetchGimcanaRow(
   eventId: string,
@@ -216,7 +195,7 @@ export async function pickTeam(equipId: string): Promise<string> {
   return (data as { estat?: string } | null)?.estat ?? 'fet'
 }
 
-// ── la cua ──────────────────────────────────────────────────────────────────
+// La cua
 
 interface QueuedProva extends Queued {
   /** L'identificador de petició, i també la clau de la cua. */
@@ -225,21 +204,8 @@ interface QueuedProva extends Queued {
   readonly photo: Blob
 }
 
-/**
- * Envia una prova, i abans de res la desa.
- *
- * L'ordre no és casual: primer a la cua i després a la xarxa, com els
- * fitxatges. Si el mòbil no té cobertura —o l'app es mor a mig enviar— la foto
- * ja és a IndexedDB i sortirà sola. Al revés, prémer el botó sense cobertura no
- * deixaria cap rastre enlloc.
- */
-/**
- * La foto no ha arribat a ser a la cua: el canvas no ha pogut codificar-la o
- * IndexedDB ha dit que no. «Desada, s'enviarà sola» seria mentida, i la
- * pantalla ho ha de dir amb un error i no amb l'avís de la cua. És la mateixa
- * classe que fan servir les altres tres cues; es reexporta perquè la pantalla
- * la importa d'aquí.
- */
+/** Primer a la cua i després a la xarxa: així la foto no es perd. */
+/** No s'ha pogut codificar o desar: s'ha de dir com a error, no com a «a la cua». */
 export { NotSaved }
 
 export async function submitProva(provaId: string, photo: Blob): Promise<string> {
@@ -277,11 +243,7 @@ export async function isQueued(provaId: string): Promise<boolean> {
 }
 
 /**
- * Les files que ara mateix s'estan pujant, tant si les ha enviat el botó com la
- * cua. Sense això, amb una wifi saturada (la pujada triga més que el
- * temporitzador de la cua) o tirant enrere mentre s'envia, la mateixa foto
- * sortiria dues vegades, i si una falla fa `put` d'una fila que l'altra ja
- * havia esborrat: la foto torna a la cua i es puja una tercera.
+ * Les que s'estan pujant, perquè la cua i el botó no enviïn la mateixa dues vegades.
  */
 const inFlight = new Set<string>()
 
@@ -302,13 +264,8 @@ async function upload(item: QueuedProva): Promise<string> {
     .from(GIMCANA_PHOTOS)
     .upload(path, item.photo, { contentType: 'image/jpeg', upsert: false })
 
-  // `upsert` no serveix aquí: el bucket no té cap política d'UPDATE —a posta,
-  // com `door-photos`— i la meitat d'actualitzar d'un upsert la rebutja RLS amb
-  // un 403. La cua reintenta el mateix camí, o sigui que la segona provatura
-  // xocava per sempre.
-  //
-  // Amb `upsert: false`, un segon intent dóna 409: la foto ja és a dalt, que és
-  // exactament el que cal per seguir. L'identificador de petició fa la resta.
+  // Sense `upsert`: el bucket no té política d'UPDATE. Un 409 en reintentar vol dir que
+  // la foto ja hi és.
   if (up.error && !alreadyThere(up.error)) throw up.error
 
   const { data, error } = await supabase.rpc('submit_prova', {
@@ -319,22 +276,14 @@ async function upload(item: QueuedProva): Promise<string> {
   if (error) throw new DbError(error)
 
   const estat = (data as { estat?: string } | null)?.estat ?? 'enviada'
-  // Encara sense equip: en mode junta, fins que la junta no t'hi posa; o la
-  // junta t'ha tret d'un equip amb una foto a la cua. No és un refús de la
-  // foto —quan tinguis equip, valdrà—, o sigui que es queda a la cua i surt
-  // sola a la propera volta. Treure-la aquí era perdre-la sense dir res.
+  // Sense equip no és un refús: es queda a la cua fins que en tingui.
   if (estat === 'sense_equip') throw new NoTeamYet()
 
   await drop(PROVES, item.id)
   return estat
 }
 
-/**
- * La foto és a la cua però no pot entrar fins que tinguis equip.
- *
- * Sense codi de Postgres a propòsit: `flushProves` la deixa a la cua i
- * `isPermanent` no la considera un refús, que és exactament el que és.
- */
+/** Sense codi de Postgres, perquè `flushProves` la deixi a la cua. */
 export class NoTeamYet extends Error {
   constructor() {
     super('sense equip')
@@ -343,17 +292,8 @@ export class NoTeamYet extends Error {
 }
 
 /**
- * Qui puja la foto, llegit de la sessió d'aquest mòbil i no del servidor.
- *
- * `getUser()` és una crida a /auth/v1/user per cada prova i per cada
- * reintent, i els endpoints d'Auth tenen límit per IP: dues-centes persones
- * darrere la mateixa wifi s'esgoten la quota entre elles. Aquí no cal validar
- * res —el servidor ja ho fa amb el JWT que acompanya la pujada i
- * `submit_prova` atribueix per `auth.uid()`—, només saber quin camí escriure.
- *
- * Sense sessió llegible no s'envia: l'error no porta codi de Postgres, de
- * manera que `flushProves` deixa la foto a la cua per a la propera volta en
- * comptes de pujar-la a un camí sense propietari.
+ * Sessió local i no `getUser()`, per la quota d'Auth per IP a la wifi compartida. Sense
+ * sessió la foto es queda a la cua.
  */
 async function localUserId(): Promise<string> {
   const { data } = await supabase.auth.getSession()
@@ -368,14 +308,7 @@ function alreadyThere(error: unknown): boolean {
   return e?.statusCode === '409' || (e?.message ?? '').includes('already exists')
 }
 
-/**
- * Buida la cua i diu quantes n'han entrat.
- *
- * Una que falli es queda: la següent vegada hi tornarà. Una que el servidor
- * refusa per sempre —la prova ja no hi és, la gimcana s'ha tancat— també es
- * treu, perquè reintentar-la eternament és guardar una foto que no arribarà
- * mai enlloc.
- */
+/** Les refusades per sempre es treuen de la cua; la resta es reintenten. */
 export function flushProves(): Promise<number> {
   flushing ??= drainOnce().finally(() => {
     flushing = null
@@ -397,11 +330,7 @@ async function drainOnce(): Promise<number> {
       sent += 1
     } catch (cause) {
       const code = (cause as { code?: string } | null)?.code ?? ''
-      // NO EL 42501. A `submit_prova` és sempre de qui crida —«nomes socis», o
-      // la sessió perduda que surt com a `anon` i no té permís per executar-la,
-      // comprovat contra la passarel·la—, mai de la foto. Esborrar-la amb
-      // cobertura dolenta i el refresc del token perdut era llençar la prova
-      // d'algú que, quan torna la sessió, l'hauria vist entrar.
+      // El 42501 aquí és sempre de la sessió, no de la foto: no s'esborra.
       if (code.startsWith('22') || code.startsWith('23')) {
         await drop(PROVES, row.id)
       } else {
@@ -412,7 +341,7 @@ async function drainOnce(): Promise<number> {
   return sent
 }
 
-// ── la junta ────────────────────────────────────────────────────────────────
+// La junta
 
 export async function fetchQueue(eventId: string): Promise<QueueRow[]> {
   const { data, error } = await supabase.rpc('admin_gimcana_queue', { p_event_id: eventId })
@@ -474,12 +403,8 @@ export interface TeamDraft {
 }
 
 /**
- * Desa els equips per identificador (migració 97).
- *
- * NO PER POSICIÓ, que és el que feia `admin_save_teams`: treure el primer
- * equip d'una llista de tres feia que la gent del primer passés a dir-se com
- * el segon. Ara cada equip que segueix a la llista conserva la seva gent i les
- * seves fotos, i l'ordre de la llista és el número dels que no tenen nom.
+ * Per id i no per posició, perquè en treure un equip els altres no canviïn de nom
+ * (migració 97).
  */
 export async function saveTeams(gimcanaId: string, equips: readonly TeamDraft[]): Promise<string> {
   const { data, error } = await supabase.rpc('admin_edit_teams', {

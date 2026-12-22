@@ -6,14 +6,7 @@ import { SCAN_PRESENTATION } from '@/design/states'
 import type { CheckInResult } from './api'
 import { displacedWorthSaying, shownOf, verdictFill, verdictText } from './verdict'
 
-/**
- * Les paraules de la targeta del veredicte.
- *
- * El que hi ha en joc és el que es llegeix en mig segon amb una cua al davant.
- * «No ha pagat» sota el nom d'algú que ve a una activitat de franc és una
- * acusació que ningú no pot respondre: no hi havia res a pagar, i qui té el
- * telèfon no té manera de saber-ho des d'aquí.
- */
+/** «No ha pagat» en una activitat de franc és una acusació falsa. */
 
 const PLA = { gone: false, undoNote: null }
 
@@ -87,12 +80,7 @@ describe('la capçalera de qui es presenta sense estar apuntat', () => {
     expect(w.actionKey).toBe('scanner.action.okWalkinReviewFree')
   })
 
-  // LES DUES MEITATS ALHORA. Primer el `null` es quedava la còpia de diners i
-  // una porta gratuïta amb la xarxa lenta acusava d'un deute inexistent;
-  // després se li va prestar la de la gratuïta i llavors una porta DE PAGAMENT
-  // amb la consulta caiguda deixava de dir que s'ha de cobrar. Cap de les dues
-  // frases de sempre no és certa aquí, perquè totes dues afirmen un fet de
-  // l'esdeveniment que no consta. La tercera pregunta en comptes d'afirmar.
+  // Sense saber el preu, la frase no afirma ni que es degui ni que no.
   it('i mentre no se sap el preu diu la seva, que no és cap de les altres dues', () => {
     const w = verdictText(SCAN_PRESENTATION.ok_walkin_review, walkin, { ...PLA, priceCents: null })
     expect(w.headlineKey).toBe('scanner.okWalkinReviewUnknown')

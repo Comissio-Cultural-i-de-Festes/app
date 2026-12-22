@@ -4,15 +4,7 @@ import { createClient, type PostgrestError } from '@supabase/supabase-js'
 
 import type { Database } from '../../src/lib/database.types'
 
-/**
- * La segona capa de tests: les mateixes polítiques, però accedides com les
- * accedeix l'app — a través de Kong i PostgREST, amb un token real de GoTrue.
- *
- * pgTAP no pot veure res d'això. Una vista que es va oblidar de `security_invoker`
- * retorna exactament les files que esperen aquests tests, i també les retorna per
- * a taules que el cridant no pot llegir; a la inversa, una fuita per embedding de
- * PostgREST no té cap signatura a nivell SQL. Cap de les dues capes és redundant.
- */
+/** A través de Kong i PostgREST amb un token real: cobreix el que pgTAP no veu. */
 
 interface StackEnv {
   apiUrl: string

@@ -5,33 +5,8 @@ import { globSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 /**
- * La service role salta totes les polítiques de `supabase/`. És l'única
- * credencial que fa irrellevant tota la seguretat d'aquest repo, així que la
- * pregunta no és si s'usa bé avui, sinó si es manté fora dels llocs on seria una
- * drecera demà.
- *
- * És una drecera sempre que RLS resulti incòmode: una consulta no retorna res, la
- * manera més ràpida de fer-la retornar alguna cosa és la clau de servei, i la
- * solució sembla que funciona. Aquest test és el que impedeix que això passi en
- * silenci.
- *
- * Hi ha dos arbres absolutament vetats:
- *
- *   src/                  s'executa al navegador. Una clau de servei aquí
- *                         aniria dins del bundle, cosa que també detecta el grep
- *                         de la sortida del build al CI — però per aleshores ja
- *                         s'ha escrit, revisat i fusionat.
- *   supabase/functions/   s'executa al servidor, on la clau hi és disponible i
- *                         on agafar-la és genuïnament temptador. La funció de
- *                         fitxada no la usa a propòsit: l'escalada viu en una
- *                         funció SECURITY DEFINER que fa exactament una cosa, i
- *                         la base de dades fa complir el contracte en lloc del
- *                         TypeScript.
- *
- * `tests/rls/` sí que la pot usar, però només contra l'stack local, perquè per
- * demostrar que el recompte d'un soci està filtrat cal conèixer el no filtrat.
- * Aquella clau la genera `supabase start` i es llegeix en execució; mai no
- * s'escriu enlloc.
+ * La service role se salta la RLS: no pot ser a `src/` ni a `supabase/functions/`.
+ * `tests/rls` només amb la clau local.
  */
 
 const FORBIDDEN = /service_role|SERVICE_ROLE|sb_secret_/

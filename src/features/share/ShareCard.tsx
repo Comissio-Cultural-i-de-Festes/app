@@ -6,21 +6,8 @@ import { cardFilename, canShareFiles, shareCard } from '@/lib/share'
 import { Button } from '@/ui/Button/Button'
 
 /**
- * El botó que fa una targeta i la lliura.
- *
- * Quatre pantalles l'usen, i cap no dibuixa res fins que es prem: un llenç de
- * 1080×1920 més la càrrega d'un tipus de lletra no és quelcom per fer per si de
- * cas, en un mòbil, mentre algú llegeix.
- *
- * L'etiqueta és la confirmació, igual que el botó de compartir de `EventScreen`
- * ja funciona: 2500 ms i sense avís emergent. I diu la veritat sobre quina de
- * les dues coses farà: en un mòbil que no pot compartir fitxers ja diu «desa-la
- * al carret» des del principi, en lloc de prometre un full de compartir i
- * produir una descàrrega.
- *
- * Ningú no publica res més que la persona que ho prem. Val la pena dir-ho en
- * veu alta perquè és la diferència entre això i cada altra app que s'ofereix a
- * publicar en nom teu.
+ * No es dibuixa res fins que es prem. L'etiqueta diu des del principi si es compartirà
+ * o es baixarà.
  */
 
 const CONFIRM_MS = 2500
@@ -42,10 +29,7 @@ export function ShareCard({
 }) {
   const { t } = useTranslation()
   const [state, setState] = useState<State>('idle')
-  // Si aquest mòbil pot rebre un fitxer, es decideix abans de la primera
-  // pulsació perquè el botó digui la cosa correcta des del principi. Es
-  // pregunta una vegada, amb un PNG real: `canShare` inspecciona la càrrega,
-  // i un objecte pla rep un no.
+  // `canShare` es prova amb un PNG real: un objecte pla rep un no.
   const [canShare] = useState(() =>
     canShareFiles(
       new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], { type: 'image/png' }),

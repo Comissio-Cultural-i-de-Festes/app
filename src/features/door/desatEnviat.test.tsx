@@ -7,14 +7,7 @@ import { installFakeIndexedDb } from '../../../tests/fakeIndexedDb'
 
 import type { RosterRow } from './api'
 
-/**
- * Una alta feta sense xarxa i enviada després.
- *
- * Amb la cua de debò i el `flushQueue` de debò, perquè el que es prova és
- * justament el pas que cap pantalla esperava: el buidatge acaba, la cua queda
- * a zero i la fila i la tira de l'últim fitxat han de deixar de dir «desat».
- * Vist a Staging: es quedaven així fins que es recarregava la pàgina.
- */
+/** Amb la cua de debò: en acabar el buidatge, la fila ha de deixar de dir «desat». */
 
 installFakeIndexedDb()
 

@@ -29,17 +29,8 @@ import { Button } from '@/ui/Button/Button'
 import { INPUT_BOX } from './formBits'
 
 /**
- * Muntar la gimcana, des de dins de l'activitat.
- *
- * Penja de la festa: es destapa quan comenci i es tanca quan acabi, sense cap
- * interruptor que algú s'hagi de recordar de moure la nit que hi ha dues-centes
- * persones esperant.
- *
- * ELS EQUIPS SÓN QUATRE MANERES I NO UNA. Les tres escoles no necessiten
- * configurar res i no deixen ningú fora; les altres tres es fan aquí. Aquesta
- * part no la va dibuixar el dissenyador —el brief li deia que els equips eren
- * les escoles— i està feta amb la forma de llista editable que ja tenen els
- * graus i els períodes.
+ * Penja de la festa: s'obre i es tanca amb ella. Quatre maneres de fer equips; les
+ * escoles no es configuren.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -144,9 +135,7 @@ export function GimcanaFormScreen() {
   const names: readonly TeamDraft[] =
     teamNames ?? (teams.data ?? []).map((team) => ({ id: team.id, nom: team.nom ?? '' }))
 
-  // Qui es quedarà sense equip si es desa la llista tal com està. Treure un
-  // equip amb gent no està prohibit —potser s'han de fusionar—, però no es pot
-  // fer sense saber-ho.
+  // Treure un equip amb gent es permet, però s'ha de saber.
   const kept = new Set(names.map((n) => n.id))
   const orphaned = (teams.data ?? [])
     .filter((team) => !kept.has(team.id))
@@ -270,9 +259,7 @@ export function GimcanaFormScreen() {
                 </p>
               </Confirm>
             ) : null}
-            {/* `.data === 'ja_jugada'` és el refús que arriba com a èxit; això és
-                el fracàs de debò. Sense la segona línia, un nom d'equip buit o
-                un nombre fora de rang no deixaven cap senyal a la pantalla. */}
+            {/* `ja_jugada` arriba com a èxit; això és l'error de debò. */}
             {shuffle.data === 'ja_jugada' ? (
               <p role="alert" className="mt-5 text-md font-bold text-warning [text-wrap:pretty]">
                 {t('junta.gimcana.alreadyPlayed')}
@@ -289,10 +276,7 @@ export function GimcanaFormScreen() {
           </div>
         ) : null}
 
-        {/* Els noms també després d'un sorteig: hi neixen sense nom, i des de
-            la migració 97 posar-n'hi no mou ningú. Només amb el mode desat:
-            amb un mode triat i encara no desat, els equips de sota serien els
-            de l'altre mode. */}
+        {/* Noms també després d'un sorteig (migració 97), només amb el mode desat. */}
         {existing !== null && chosen !== 'escoles' && chosen === existing.mena_equips ? (
           <div className="mt-7 border border-surface-5 bg-surface-1 px-8 py-7">
             <p className="text-base font-bold">{t('junta.gimcana.namesTitle')}</p>

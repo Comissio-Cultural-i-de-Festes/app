@@ -1,24 +1,8 @@
 import { type RefObject, useEffect } from 'react'
 
 /**
- * Fer que una capa sigui un diàleg de debò.
- *
- * Escape que tanca, el tabulador que no se'n va a passejar per la pantalla de
- * sota, el fons que no fa scroll sota el dit, i el focus que torna al botó que
- * el va obrir. Res d'això es veu a cap disseny i tot es nota quan falta.
- *
- * Existia sencer al `Sheet` i no existia gens al visor de fotos, que és
- * `role="dialog"` igualment: dos diàlegs, dos comportaments, i el segon
- * mentint als lectors de pantalla. La feina difícil ja estava feta —només
- * estava feta en un sol lloc.
- *
- * LA PILA. El visor obre el full de denúncia a dins seu, així que hi ha dos
- * diàlegs oberts alhora amb un escoltador cadascun a `window`: sense la pila,
- * una sola pulsació d'Escape els tancava tots dos, i el tabulador quedava
- * atrapat per dues trampes que es contradeien. Només el de dalt escolta.
- *
- * No gestiona les fletxes ni cap altra tecla: qui les vulgui es posa el seu
- * propi escoltador al costat, que és el que fa el visor per passar de foto.
+ * Escape, tabulador, scroll i retorn del focus. Amb diàlegs apilats només escolta el de
+ * dalt.
  */
 
 const FOCUSABLE =

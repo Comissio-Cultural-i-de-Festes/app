@@ -13,29 +13,12 @@ export function Notice({
   /** `tight` per als avisos que ja viuen dins d'un bloc amb coixí propi. */
   readonly size?: 'default' | 'tight'
   /**
-   * Un paràgraf, o una caixa amb coses a dins.
-   *
-   * I la diferència no és només l'etiqueta: **un avís que és un paràgraf porta
-   * la seva pròpia tipografia; un que és una caixa la deixa als seus fills**,
-   * que ja la porten. Posar-hi `text-md` i un color a la caixa canviaria el que
-   * hereten un títol i un cos que ja s'havien decidit.
-   *
-   * `span` hi és perquè un dels avisos viu dins d'una cadena de `<span>` i un
-   * `<div>` allà seria HTML invàlid.
+   * El paràgraf porta tipografia pròpia i la caixa la deixa als fills. `span` per no
+   * posar un `div` dins d'un `span`.
    */
   readonly as?: 'p' | 'div' | 'span'
   /**
-   * Si apareix mentre algú mira la pantalla, i per tant s'ha d'anunciar.
-   *
-   * Per defecte no. `role="status"` de sèrie volia dir que a l'Inici hi
-   * podien coincidir quatre regions live i que obrir l'app eren tres anuncis
-   * seguits abans de saber quin esdeveniment ve. El que ja hi és en carregar
-   * no s'ha d'anunciar: només s'ha de poder llegir en ordre.
-   *
-   * El criteri és «entra sol o ja hi era», no «és important o no». L'avís d'un
-   * fitxatge refusat és el cas que ho aclareix: no és el més greu de la
-   * pantalla, però és l'únic que apareix mentre algú mira —el drenatge de la
-   * cua li porta el veredicte— i per això sí que en porta.
+   * `role="status"` només per al que apareix mentre es mira, no per al que ja hi era.
    */
   readonly live?: boolean
   /** Només per al marge i la posició. */

@@ -6,22 +6,7 @@ import { errorKey } from './errors'
 import { NotSaved } from './queue'
 import { UnreadableImage } from './storage'
 
-/**
- * Quina frase rep una fallada.
- *
- * Quaranta-set pantalles criden aquesta funció per decidir què se li diu a una
- * persona quan alguna cosa va malament, i no tenia cap test. La conseqüència
- * no és una excepció que algú notaria: és un soci a qui es diu que comprovi
- * la cobertura quan el que ha passat és que l'esdeveniment ja no existeix.
- *
- * El mapa de sota és el punt central del fitxer: els codis són els que usen
- * de fet els 169 `raise` de `supabase/migrations`, comptats a partir de les
- * migracions i no imaginats. Si una migració comença a llançar un codi que no
- * hi és, aquest test no ho detectarà —res no ho pot fer, tret d'enumerar els
- * codis a l'esquema—, però sí que fixa cada codi que existeix avui, de manera
- * que una refactorització de l'ordre de les branques no pot redirigir-ne cap
- * en silenci.
- */
+/** Els codis són els dels `raise` de les migracions. */
 
 // La classe de debo i no un objecte literal: `PostgrestError` estén `Error`,
 // aixi que cap literal la satisfa, i fabricar-ne un amb un cast provaria que
@@ -68,23 +53,7 @@ describe('errorKey', () => {
     })
   })
 
-  /**
-   * Els dos refusos d'`avisa()` que la junta ha de poder llegir.
-   *
-   * ELS DOS SÓN 22023, i pel codi sol són indistingibles dels altres
-   * cinquanta-dos: «tipus d'avís desconegut», «punts fora de rang», «aquesta
-   * persona no és de l'associació». La branca de la classe 22 els dóna a tots
-   * «No ha sortit bé. Torna-ho a provar d'aquí un moment», i per a aquests dos
-   * aquell consell no pot funcionar mai —tornar-hi torna a topar amb el mateix
-   * sostre—, que és el mateix defecte que `errors.behindServer` va arreglar per
-   * al desplegament que va per davant de la base.
-   *
-   * La prova que mossega és la segona: amb la taula `HINTS` buida, un 22023
-   * amb token torna `errors.generic` i la junta continua llegint el consell
-   * fals. Per això s'afirmen les dues meitats —que el token guanya, i que el
-   * mateix codi SENSE token continua sent genèric—: si només s'afirmés la
-   * primera, esborrar la branca de la classe 22 també la faria passar.
-   */
+  /** Tots dos són 22023: el HINT ha de guanyar, i sense HINT segueix sent genèric. */
   describe('the refusals that name themselves', () => {
     it('reads the ceiling and the out-of-course refusal off the hint', () => {
       expect(errorKey(dbHint('22023', 'avis_sostre'), true)).toBe('errors.avisSostre')
@@ -162,13 +131,7 @@ describe('errorKey', () => {
   })
 
   /**
-   * Un fitxer que el navegador no pot decodificar: un HEIC d'un iPhone, a la
-   * pràctica.
-   *
-   * Va ABANS de la comprovació sense connexió a propòsit: que el fitxer sigui
-   * il·legible no té res a veure amb la cobertura, i «comprova la cobertura»
-   * envia algú a mirar la cosa equivocada. Així que guanya fins i tot amb la
-   * ràdio apagada.
+   * Va abans de la comprovació sense xarxa: el fitxer il·legible no hi té res a veure.
    */
   it('names an unreadable image, offline or not', () => {
     const bad = new UnreadableImage(new Error('decode failed'))
@@ -176,13 +139,7 @@ describe('errorKey', () => {
     expect(errorKey(bad, false)).toBe('errors.notAnImage')
   })
 
-  /**
-   * No desat al telèfon i no enviat. «Necessites connexió» és cert, però
-   * inútil aquí: no diu que res no s'enviarà sol, i això és l'única cosa
-   * que la persona ha de saber per tornar-ho a provar més tard.
-   * no diu que res no s'enviarà sol, i això és l'única cosa que la persona ha de
-   * saber per tornar-ho a provar més tard.
-   */
+  /** Ni desat ni enviat: cal dir que no sortirà sol. */
   it('names something that was neither saved nor sent, offline or not', () => {
     const lost = new NotSaved(new TypeError('Failed to fetch'))
     expect(errorKey(lost, false)).toBe('errors.notSaved')
@@ -195,17 +152,7 @@ describe('errorKey', () => {
     expect(errorKey('a string', true)).toBe('errors.network')
   })
 
-  /**
-   * Una resposta d'error sense codi, que és la que petava.
-   *
-   * `PostgrestError.code` és obligatori per al compilador i opcional a la
-   * realitat: el que hi arriba és el que venia al cos, i un 500 de la
-   * passarel·la no en porta cap. Amb `undefined`, `code.startsWith('PGRST')`
-   * llançava un TypeError des de dins del render, o sigui que el bloc que
-   * havia d'ensenyar «no hi ha manera de connectar» tombava l'app sencera cap
-   * a la pantalla de trencat. Es va veure obrint `/soci/:id` amb
-   * `member_badges` retornant un 500 sense codi.
-   */
+  /** Un 500 de la passarel·la no porta `code` i no ha de petar. */
   it('un error que ha contestat el servidor no culpa la cobertura', () => {
     for (const code of ['XX000', '57014', '53300']) {
       expect(errorKey(db(code), true), code).toBe('errors.generic')
@@ -220,15 +167,7 @@ describe('errorKey', () => {
     expect(errorKey(sense, true)).toBe('errors.network')
   })
 
-  /**
-   * L'ordre importa, i això és l'afirmació que el fixa.
-   *
-   * `42501` també coincidiria amb la branca de la classe 42 de més avall, i
-   * `PGRST116` coincidiria amb el `startsWith('PGRST')` de reserva. Les dues
-   * branques específiques van per sobre de les generals a propòsit, i
-   * intercanviar dues línies en una refactorització canviaria el que llegeix
-   * un soci bloquejat sense fallar res més.
-   */
+  /** L'ordre de les branques importa: les específiques van abans. */
   it('prefers the specific branch over the class it belongs to', () => {
     expect(errorKey(db('42501'), true)).toBe('errors.forbidden')
     expect(errorKey(db('42P01'), true)).toBe('errors.generic')

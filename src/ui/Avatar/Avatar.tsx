@@ -1,19 +1,6 @@
 /**
- * La cara d'un soci, o el marcador de ratlles del prototip.
- *
- * Les imatges vénen de Google i s'allotgen allà, així que poden no carregar
- * darrere d'un portal captiu o quan algú ha esborrat la seva foto després
- * d'entrar. Una icona d'imatge trencada en un rànquing de dues-centes files
- * sembla que l'app estigui trencada, així que un error cau al mateix marcador
- * que quan no hi ha cap imatge.
- *
- * Decorativa per defecte: cada avatar d'aquesta app és al costat del nom al
- * qual pertany, i un lector de pantalla que l'anunciï dues vegades és soroll.
- *
- * `src` és o una URL absoluta —la de Google, que és el que hi ha per a tothom
- * que no s'hagi canviat la foto— o un camí del bucket `avatars`, que s'ha de
- * signar. Ho resol `useAvatarUrl` aquí dins i no cada pantalla: n'hi ha
- * vint-i-cinc, i la que s'oblidés de signar ensenyaria el marc trencat.
+ * Si la imatge falla o no n'hi ha, les ratlles. Decorativa per defecte. `src` pot ser
+ * una URL o un camí d'`avatars`, que se signa aquí.
  */
 import { useState } from 'react'
 

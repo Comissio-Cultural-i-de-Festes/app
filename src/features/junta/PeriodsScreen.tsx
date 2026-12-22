@@ -13,17 +13,8 @@ import { JuntaHeader } from './JuntaHeader'
 import { Button } from '@/ui/Button/Button'
 
 /**
- * Quan comença cada terme.
- *
- * S'edita com una cadena i no com quatre files amb dues dates cadascuna, perquè
- * el final d'un terme ÉS l'inici del següent, i tenir dos camps per a una data
- * és com s'escriu un forat o una superposició. Una superposició compta els
- * mateixos punts en dos termes; un forat els fa desaparèixer de tots els
- * termes mentre continuen al total del curs, que és el pitjor dels dos perquè
- * no sembla que res estigui trencat.
- *
- * La migració 24 refusa les dues coses. Aquesta és la meitat que fa que ningú
- * hagi de descobrir el rebuig.
+ * S'editen les fronteres i no dos camps per període, perquè no hi hagi forats ni
+ * solapaments (migració 24 els refusa).
  */
 function PeriodsBlock() {
   const { t } = useTranslation()

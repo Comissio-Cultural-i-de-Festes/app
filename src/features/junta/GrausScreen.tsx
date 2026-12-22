@@ -13,13 +13,8 @@ import { JuntaHeader } from './JuntaHeader'
 import { Button } from '@/ui/Button/Button'
 
 /**
- * La llista de graus que ofereix la pantalla de primera vegada.
- *
- * Canviar el nom és l'única operació aquí que no és comptabilitat: `profiles.grau`
- * guarda el nom com a text lliure, així que una errada corregida s'ha de
- * traslladar a tothom que ja l'havia escollit, o la llista i la gent es
- * desfasen per sempre, sense res que ho avisi. `admin_save_grau` fa aquesta
- * feina; aquesta pantalla només ha de deixar escriure.
+ * Canviar el nom s'ha de propagar perquè `profiles.grau` és text lliure; ho fa
+ * `admin_save_grau`.
  */
 
 interface Draft {

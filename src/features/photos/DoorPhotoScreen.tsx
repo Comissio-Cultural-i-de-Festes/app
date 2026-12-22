@@ -18,19 +18,8 @@ import { fetchNights, photoKeys, saveEntryPhoto, saveExitPhoto } from './api'
 import { useSelfie } from './useSelfie'
 
 /**
- * Les dues fotos de la nit, amb la mateixa càmera.
- *
- * Quina, ho diu `?half=`. Des de la migració 36 totes dues te les fas tu: la
- * d'arribada la disparava l'escàner tot sol i ja no, o sigui que l'única
- * diferència entre les dues és el text i on va a parar el fitxer.
- *
- * La càmera es demana aquí i no en obrir l'app: un objectiu que s'encén sol a
- * les onze del matí és una emboscada. Sempre a un toc d'un botó que diu per
- * què.
- *
- * A la de sortida, la d'arribada surt a la cantonada mentre te la fas, que és
- * tota la gràcia del díptic. Només la teva: la política d'storage refusaria la
- * de qualsevol altre.
+ * `?half=` diu quina foto és. La càmera només s'obre amb un toc; a la de sortida es veu
+ * la teva d'arribada.
  */
 
 const NO_FRAME = 'no_frame'

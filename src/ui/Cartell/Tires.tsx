@@ -14,21 +14,8 @@ import { ample } from './lletra'
 import type { Tinta } from './tinta'
 
 /**
- * Les tires de sota del cartell: s'arrenca la teva.
- *
- * ÉS EL GEST DE L'APP, i per això porta les regles a dins i no a cada pantalla:
- *
- *   - Tocar és el mateix que estirar. Estirar és un extra per a qui ho prova;
- *     ningú no l'ha de descobrir per poder contestar.
- *   - MENTRE EL SERVIDOR NO CONTESTA, LA TIRA PENJA. No s'arrenca abans: mig
- *     arrencada vol dir «ho he demanat», i arrencada vol dir «ja és teva». Si la
- *     resposta és que no, o no arriba, torna al seu lloc.
- *   - Tot es pot girar a mig camí. Cap estat no espera que n'acabi un altre: són
- *     transicions de CSS, que surten d'on la tira és ara.
- *
- * EL DIT CAP AVALL ARRENCA, I NOMÉS A DALT DE TOT. Més avall, baixar el dit és com es
- * torna a pujar la pàgina, i les tires són on el polze comença a fer-ho: allà el gest és
- * del navegador. Es decideix amb els primers píxels del moviment.
+ * Tocar és igual que estirar. La tira penja fins que contesta el servidor. Estirar
+ * només val a dalt de tot, perquè més avall és scroll.
  */
 
 export interface Tira {

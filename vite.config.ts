@@ -38,14 +38,8 @@ export default defineConfig(({ mode, command }) => {
     console.warn(`\n[app-comi] ${message}\n`)
   }
 
-  // Tot el que serveix Supabase — PostgREST, GoTrue, Realtime, Storage i Edge
-  // Functions — viu en aquest mateix origen.
-  //
-  // Ha de ser una RegExp, no una arrow function. Workbox serialitza una
-  // urlPattern en forma de funció dins de sw.js tal qual, així que un closure
-  // sobre una variable de temps de build arriba com un identificador no definit,
-  // i tot el worker mor amb un ReferenceError abans de registrar cap ruta. Una
-  // RegExp es serialitza amb el seu valor inclòs.
+  // RegExp i no funció: Workbox serialitza les funcions a sw.js i les variables del
+  // build hi arriben sense definir.
   const supabaseOrigin = env.VITE_SUPABASE_URL ? new URL(env.VITE_SUPABASE_URL).origin : ''
   // Un origen és scheme://host[:port]; l'únic caràcter de la regex que hi pot
   // aparèixer i té significat especial és el punt.
@@ -96,14 +90,8 @@ export default defineConfig(({ mode, command }) => {
         },
       },
       {
-        // `og:image` ha de ser una URL absoluta: WhatsApp i Facebook no
-        // resolen la relativa contra la pàgina. L'origen no surt de res de
-        // l'HTML estàtic, així que ve de VITE_SITE_URL. Buida, no fa petar el
-        // build: cau a la ruta relativa, que és pitjor per als rastrejadors
-        // però millor que un marcador literal.
-        //
-        // La descripció cau al nom si no n'hi ha: un `og:description` buit fa
-        // que alguns rastrejadors se n'inventin una a partir de la pàgina.
+        // `og:image` ha de ser absoluta i ve de `VITE_SITE_URL`; buida, cau a la ruta
+        // relativa. La descripció cau al nom.
         name: 'app-comi:link-preview',
         transformIndexHtml(html: string) {
           const site = (env.VITE_SITE_URL ?? '').trim().replace(/\/+$/, '')
@@ -149,19 +137,8 @@ export default defineConfig(({ mode, command }) => {
           ],
         },
         workbox: {
-          // El tros de service worker que rep l'avís de la revelació.
-          //
-          // `generateSW` —que és el que aquest bloc `workbox` tria— escriu el
-          // service worker sencer i no deixa cap lloc on posar un
-          // `addEventListener('push')` propi. L'alternativa era `injectManifest`,
-          // o sigui escriure i mantenir tot el service worker (precaching,
-          // rutes, neteja de memòries cau, el `NetworkOnly` que protegeix la
-          // revelació) per afegir-hi vint línies. `importScripts` l'enganxa al
-          // que Workbox ja genera.
-          //
-          // El fitxer viu a `public/` perquè aquesta ruta la resol el service
-          // worker en temps d'execució: no és una importació que el bundler
-          // pugui reescriure, i per tant el nom no pot portar hash.
+          // `generateSW` no deixa afegir un `push` propi: s'enganxa amb
+          // `importScripts`. A `public/` perquè el nom no pot portar hash.
           importScripts: ['push.js'],
 
           // El precache és només sortida del build: aquests globs mai no veuen res
@@ -170,17 +147,8 @@ export default defineConfig(({ mode, command }) => {
           // per sempre, cosa més lleugera que precachear tots els subconjunts en
           // la instal·lació.
           globPatterns: ['**/*.{js,css,html,png,ico,webmanifest}'],
-          // Només la veuen els rastrejadors dels enllaços; un soci no la baixa
-          // mai i al precache seria pes mort a cada instal·lació.
-          //
-          // Les dues icones de 512, tampoc: uns 21 KiB gzip. Les fa servir el
-          // navegador en instal·lar l'app a la pantalla d'inici, i aleshores
-          // les baixa ell, amb la xarxa amb què acaba d'obrir la pàgina; un cop
-          // instal·lada, la icona i la pantalla d'arrencada són del sistema.
-          // Cap pàgina ni cap avís no les demana. La de 192 sí que es queda:
-          // és la de les notificacions (`public/push.js`), juntament amb la
-          // insígnia monocroma. I l'iPhone fa servir `apple-touch-icon.png`,
-          // que també es queda.
+          // No es precarreguen la imatge OG ni les icones de 512; la de 192 la fan
+          // servir les notificacions.
           globIgnores: ['og-image.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
           // Les pantalles d'escriptori de la junta i els seus textos, el mapa,
           // el castellà i l'anglès, fora: el perquè i com es decideix són a
@@ -193,27 +161,8 @@ export default defineConfig(({ mode, command }) => {
           navigateFallbackDenylist: [/^\/_/, /\/[^/?]+\.[^/]+$/],
 
           runtimeCaching: [
-            // ───────────────────────────────────────────────────────────────
-            //  Contingut amb programació horària. Es registra PRIMER perquè Workbox
-            //  fa coincidir les rutes en ordre de registre, així que això eclipsa
-            //  qualsevol cosa que un commit futur afegeixi al final.
-            //
-            //  Estrictament parlant, Workbox ja no guarda res de l'origen creuat sense
-            //  una regla, així que això avui és redundant. És aquí perquè la
-            //  redundància és invisible: d'aquí a sis mesos algú afegirà un
-            //  StaleWhileRevalidate per a /rest/v1/* etiquetat «suport offline» i
-            //  trencarà la revelació sense fer soroll.
-            //
-            //  NetworkOnly, no NetworkFirst. NetworkFirst encara escriu una còpia
-            //  a Cache Storage i la serveix quan no hi ha xarxa — i aquesta còpia és
-            //  exactament la instantània anterior a la revelació, que mai no s'ha de
-            //  mostrar. Fallar en veu alta deixa que la UI mostri un estat sense xarxa
-            //  honest.
-            //
-            //  Segon motiu, independent de la revelació: aquestes respostes estan
-            //  autenticades. /auth/v1/token porta refresh tokens, i Cache Storage es
-            //  pot llegir per qualsevol script de l'origen i sobreviu al sign-out.
-            // ───────────────────────────────────────────────────────────────
+            // `NetworkOnly` i registrada primer: una còpia a la cau ensenyaria l'estat
+            // d'abans de la revelació i desaria tokens.
             ...(supabaseOrigin
               ? [{ urlPattern: supabasePattern, handler: 'NetworkOnly' as const }]
               : []),
@@ -264,23 +213,12 @@ export default defineConfig(({ mode, command }) => {
               handler: 'CacheFirst' as const,
               options: {
                 cacheName: 'chunks',
-                // Un build en deixa fora una vintena llarga; n'hi caben uns quants
-                // seguits, i els vells marxen primer. L'edat és la de les altres
-                // regles: amb `CacheFirst` caducar vol dir tornar a la xarxa.
-                //
-                // Sense `purgeOnQuotaError`: buidaria aquesta memòria cau quan
-                // el navegador s'escanyés d'espai per qualsevol altre motiu,
-                // sense dir-ho, i el que no hi hauria després no es veu fins que
-                // s'obre sense xarxa.
+                // `CacheFirst` amb edat; sense `purgeOnQuotaError`, que la buidaria
+                // sense avisar.
                 expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 365 },
                 cacheableResponse: { statuses: [200] },
-                // El que desa `src/lib/firstControl.ts` arriba amb un `fetch()`,
-                // i el que el busca després és un `import()`, que porta
-                // `Origin`. Amb un `Vary: Origin` a la resposta —el de
-                // `vite preview`, i el de qualsevol servidor que faci CORS— les
-                // dues peticions no casen: el tros és a la memòria cau, però
-                // sense xarxa no en surt. Porten hash i no canvien, o sigui que
-                // no hi ha cap variant que distingir.
+                // `ignoreVary`: el `fetch` i l'`import` difereixen en `Origin` i sense
+                // xarxa no casarien.
                 matchOptions: { ignoreVary: true },
                 plugins: [neverHtml],
               },
@@ -306,16 +244,8 @@ export default defineConfig(({ mode, command }) => {
       sourcemap: true,
       rolldownOptions: {
         output: {
-          // EL QUE FAN SERVIR SIS TROSSOS O MÉS VA JUNT. Per defecte cada peça
-          // compartida és un fitxer: en sortien cinquanta-dos per obrir la primera
-          // pantalla, la majoria de menys d'un kilobyte, i cadascun es comprimeix
-          // sol i paga la seva petició. Junts són cinc i 15 KB menys, i 24 KB menys
-          // de tota la instal·lació.
-          //
-          // Sis i no dos: amb un llindar baix hi entraria el que només comparteixen
-          // dues pantalles, i ho baixaria tothom en obrir. Ni la junta ni la porta hi
-          // són: els seus trossos es queden fora del precache pel que tenen a dins
-          // (`build/precache.ts`), i un tros barrejat els hi tornaria a ficar.
+          // El que comparteixen sis trossos o més va junt, per estalviar peticions. Ni
+          // junta ni porta, que van fora del precache.
           codeSplitting: {
             groups: [
               {
@@ -337,16 +267,8 @@ export default defineConfig(({ mode, command }) => {
       // configuració i el seu propi script. `npm test` ha de funcionar només amb
       // node_modules.
       exclude: ['tests/rls/**'],
-      // I ha de funcionar només amb node_modules, cosa que vol dir no llegir el .env
-      // de ningú. Dues raons, i la segona és la que mossega: config/env.ts llança
-      // error si falta VITE_APP_NAME, així que en un clon net i al CI cada suite
-      // que l'importa de manera transitiva no es carrega mai. I la zona horària
-      // es llegeix de la configuració, així que els tests de dates afirmarien en
-      // silenci la zona que tingui posada qui els executa, en lloc de la de
-      // l'associació.
-      //
-      // Valors clarament sintètics, la mateixa regla que les dades de prova de la
-      // base de dades: cap associació real, cap campus real, cap clau real.
+      // Valors sintètics: les proves no llegeixen cap `.env`, o fallarien al CI i la
+      // zona horària dependria de qui les executa.
       env: {
         VITE_APP_NAME: 'Associació de Proves',
         VITE_APP_SHORT_NAME: 'proves.',

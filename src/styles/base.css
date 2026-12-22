@@ -1,18 +1,4 @@
-/*  Restabliments d'elements i les poques classes compartides.
- *
- *  TOT EL QUE HI HA AQUÍ ESTÀ DINS D'UNA CASCADE LAYER, i això és essencial.
- *
- *  Tailwind emet les seves utilitats dins de `@layer utilities`. El CSS sense
- *  capa guanya a totes les capes independentment de l'especificitat, així que
- *  un `button { font: inherit }` sense capa en aquest fitxer guanya en silenci
- *  a `font-display` i `text-[24px]` en un botó —la classe és al DOM, la regla
- *  és a la fulla d'estils, i l'element es renderitza igualment amb la tipografia
- *  del cos a la mida heretada. Sembla que Tailwind estigui trencat.
- *
- *  Els restabliments d'elements van a `base`, i les classes compartides a
- *  `components`. Tots dos queden per sota de `utilities`, que és l'ordre que fa
- *  que una utilitat faci el que diu.
- */
+/* Tot dins d'una `@layer`: el CSS sense capa guanya les utilitats de Tailwind. */
 
 @layer base {
   *,
@@ -42,17 +28,10 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Shell només per a mòbil. L'encàrrec diu dissenyar a 390px i només per a
-   * telèfons, així que en un portàtil això centra una columna d'amplada de
-   * mòbil en lloc d'estirar un disseny de mòbil per 1440px.
-   *
-   * Sense marge interior a dalt ni a baix. A baix el té `.with-tabbar`, al qual
-   * només s'hi acullen les pantalles sota la barra de pestanyes. A dalt el té
-   * cada pantalla, perquè no hi ha una única resposta correcta: una capçalera
-   * fixa ha de pintar PER DARRERE de la barra d'estat i mantenir el contingut
-   * per sota, i la càmera de l'escàner ha d'arribar a la part més alta del
-   * vidre. El marge interior de l'arrel no pot fer cap de les dues coses, i en
-   * silenci afegia la seva pròpia alçada a cada `min-h-dvh` que hi havia dins. */
+  /*
+   * Columna de mòbil centrada. L'espai de dalt i de baix el posa cada pantalla, no
+   * l'arrel.
+   */
   #root {
     position: relative;
     isolation: isolate;
@@ -84,12 +63,7 @@
     }
   }
 
-  /* Focus del teclat, per a tot el que no és un camp de text. Un toc a un botó o
-   * un enllaç mai no el dibuixa (:focus-visible); en un portàtil és la diferència
-   * entre poder fer servir la zona de la junta sense ratolí o no poder-ho fer.
-   * Els camps de text ho desactiven amb `outline-none` i marquen el focus amb
-   * una vora del color de la marca, perquè :focus-visible sempre coincideix en
-   * un camp, toc o no. */
+  /* Focus de teclat. Els camps de text el marquen amb la vora. */
   html:has(.with-tabbar) {
     scroll-padding-bottom: calc(var(--tabbar-height, var(--ds-tabbar-offset)) + 6px);
   }
@@ -169,12 +143,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* El nom d'una secció, i un nivell més avall, d'un camp o d'un xip.
-   *
-   * Eren majúscules d'onze píxels amb la lletra molt espaiada, que és l'etiqueta
-   * de qualsevol tauler. A la cara de cartell, a una mida que es pugui llegir,
-   * són el que havien de ser: un encapçalament. El color és el que li dona cada
-   * pantalla. */
+  /* Encapçalament de secció, camp o xip. */
   .eyebrow {
     font-family: var(--ds-font-display);
     font-size: var(--ds-label-size);
@@ -223,36 +192,19 @@
     padding-bottom: var(--tabbar-height, var(--ds-tabbar-offset));
   }
 
-  /* I les que van sota la banda de pendent, igual, però per dalt.
-   *
-   * Va al contenidor de l'`Outlet` i no a cada pantalla: `TabLayout` sap si la
-   * banda hi és i les cinc pestanyes no ho han de saber. Fa dues coses, i la
-   * segona és la que costa de veure: reserva el lloc, i puja el punt on
-   * s'enganxa la cromàtica `sticky` de dins. Sense la segona, la capçalera de
-   * l'Inici es continua enganxant al viewport i queda sota la banda en desar,
-   * amb el títol tapat.
-   *
-   * El coixí de dalt va amb terra i no amb el retall cru, i les dues meitats
-   * han de dir el mateix: la banda es paga `--ds-safe-top-min` i això reserva
-   * `--ds-banner-h` a sobre. Amb el cru aquí i el terra allà, en un telèfon
-   * sense retall es reservarien dotze píxels menys dels que la banda ocupa i
-   * el contingut passaria per sota. */
+  /*
+   * `.with-banner` reserva el lloc i baixa el punt `sticky`. Amb `--ds-safe-top-min`,
+   * igual que la banda.
+   */
   .with-banner {
     --ds-sticky-top: calc(var(--ds-banner-h) + var(--ds-safe-top-min));
     padding-top: var(--ds-sticky-top);
   }
 
-  /* El control lliscant del radi al formulari d'esdeveniment.
-   *
-   * Un input de tipus range no es pot estilitzar amb utilitats: la pista i la
-   * maneta són pseudoelements amb un nom diferent a cada motor, i Tailwind no
-   * té cap variant per a ells. S'escriu aquí en lloc de deixar el valor per
-   * defecte del navegador, que en una pantalla fosca és una barra gris clara
-   * d'una altra aplicació.
-   *
-   * La maneta fa 28px perquè s'arrossega amb el dit, en un mòbil, i l'objectiu
-   * de 44px ve del marge que hi ha al voltant i no de la maneta mateixa: un
-   * cercle de 44px amagaria la pista que es vol assenyalar. */
+  /*
+   * `range` només s'estilitza amb pseudoelements. Maneta de 28 px; l'àrea de toc ve del
+   * marge.
+   */
   .radius-slider {
     appearance: none;
     background: transparent;

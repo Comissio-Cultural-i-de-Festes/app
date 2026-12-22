@@ -19,37 +19,9 @@ import { fetchAllMembers, memberKeys } from './membersApi'
 import { useNormativa } from './useNormativa'
 
 /**
- * Who is in the association.
- *
- * DUES COSES PER FILA: la fila porta al full de la persona —el llibre major i
- * l'ajust— i el botó del costat la dóna de baixa. Fins ara només hi havia el
- * botó, i la llista era un cul-de-sac: es veia qui hi és i no s'hi podia fer
- * res més que treure'l.
- *
- * Signing somebody out is the other action here, and the wording around it does
- * the real work: "donar de baixa" sounds like deleting somebody, and it is
- * not. Their points stay, their attendance stays, the ranking history stays.
- * What stops is the app letting them in. Saying that next to the button is the
- * difference between a junta that uses this and a junta that never dares.
- *
- * `pendent` is not shown. Approving somebody is the invitations screen's whole
- * purpose, and two places to approve from is two behaviours that drift.
- *
- * EL COMPTADOR D'AVISOS I L'ESCALÓ. Cada persona amb avisos vius aquest curs
- * porta quants en té, quant pesen i en quin dels quatre escalons és —ok, avís,
- * risc o expulsió a votació—, amb el color del xip de `design/states.ts`. La
- * normativa que ho decideix és la de la migració 84 i qui la llegeix és
- * `estatDe()`.
- *
- * L'ESCALÓ NO FA RES, i això s'ha de poder llegir de la pantalla. No dona de
- * baixa, no bloqueja, no envia res; tampoc el d'expulsió, que és una votació de
- * la junta a la reunió següent. Donar de baixa és a la fitxa de la persona, amb
- * la seva confirmació i el seu registre.
- *
- * I ELS NÚMEROS NO ATUREN LA LLISTA. Els comptadors i la normativa són dues
- * consultes més, i si triguen o fallen la llista surt igual sense la marca. Qui
- * ve a buscar una persona no ha d'esperar un número que no ha demanat — és la
- * mateixa regla que el rebedor de `/junta` es va escriure per a les seves files.
+ * Cada fila obre la fitxa. Donar de baixa no esborra res (es diu al botó). Els pendents
+ * s'aproven a Invitacions. L'escaló d'avisos només informa, i si no arriba la llista
+ * surt igual.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -199,13 +171,7 @@ export function MembersScreen() {
   )
 }
 
-/**
- * Cinc files de soci: rodona, nom, i la línia d'escola i curs.
- *
- * Les classes de la fila són les de la fila de debò, copiades. Una silueta que
- * s'assembla de lluny torna a moure-ho tot quan arriben les dades, i el que es
- * volia evitar era exactament aquest salt.
- */
+/** Les classes són les de la fila de debò perquè res no salti. */
 function MembersSkeleton() {
   return (
     <Skeleton className="mt-8">

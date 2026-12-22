@@ -9,24 +9,8 @@ import { NavRow } from '@/ui/Row/Row'
 import { einesDe, estatPorta, rutaDe } from './eines'
 
 /**
- * Les eines d'aquesta activitat, a la seva fitxa.
- *
- * Quines i per què és a `eines.ts`. Aquí només hi ha una decisió més: LLEGEIX
- * LA FILA DESADA, no el formulari. Les eines treballen sobre l'esdeveniment que
- * hi ha a la base —l'escàner d'un esborrany que ara mateix diu «publica» no
- * fitxa ningú fins que es desa—, i una fila que aparegués en tocar el tipus i
- * portés a una pantalla que encara no el veu seria una promesa falsa.
- *
- * LA FILA DE LA CUA DE LA GIMCANA ESPERA LA SEVA CONSULTA, i les altres no.
- * Mentre no se sap si n'hi ha, o si la consulta falla, simplement no hi és: la
- * gimcana té la seva pròpia fila just a sobre, i des d'allà s'hi arriba igual.
- * Aturar tot el bloc per una fila seria tornar a amagar l'escàner, que és el
- * defecte que aquest bloc existeix per treure.
- *
- * LES HORES DE LA MEMÒRIA NO HI SÓN, i és a posta. El seu camí viu dins de la
- * tira de les hores, al costat de si les han visat, perquè és allà on es mira
- * abans d'entrar-hi; repetir-lo aquí seria dos enllaços al mateix lloc a un
- * pam de distància, i en una casa rural, que no té hores, no hi pinta res.
+ * Llegeix la fila desada i no el formulari. La de la cua de la gimcana no surt fins que
+ * la consulta respon, sense aturar la resta.
  */
 export function EinesBlock({ event }: { readonly event: EventRow }) {
   const { t } = useTranslation()

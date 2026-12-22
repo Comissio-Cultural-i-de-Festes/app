@@ -2,14 +2,7 @@ import { DbError, unwrapAs } from '@/lib/db'
 import type { Escola, MemberRole } from '@/lib/model'
 import { supabase } from '@/lib/supabase'
 
-/**
- * Tothom que és o ha estat a l'associació.
- *
- * `pendent` és deliberadament absent: aquestes persones són feina de la
- * pantalla d'invitacions, on aprovar algú és tot el sentit i hi ha una frase
- * que explica què no poden fer mentre esperen. Mostrar-les aquí també seria
- * dos llocs on aprovar, que es desviarien l'un de l'altre.
- */
+/** Sense `pendent`: aquests s'aproven a Invitacions. */
 
 export interface MemberRow {
   readonly id: string

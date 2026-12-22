@@ -24,17 +24,7 @@ import { teamName } from './teamName'
 import { useProvesQueue } from './useProvesQueue'
 import { Chevron } from '@/ui/Chevron/Chevron'
 
-/**
- * Les proves d'una nit.
- *
- * L'ESTAT D'UNA PROVA ÉS DEL TEU EQUIP, no teu. Si un company ja l'ha feta, ja
- * està feta: cinc persones enviant la mateixa foto no multipliquen els punts, i
- * la pantalla ho ha de dir abans que algú perdi deu minuts fent-la.
- *
- * I DIU QUANTES N'HI HA A LA CUA. La junta valida abans de puntuar —decisió
- * presa— i el cost és que el marcador va un pas enrere. Amagar-ho faria que
- * semblés que la teva prova s'ha perdut; dir-ho fa que s'entengui.
- */
+/** L'estat d'una prova és el de l'equip. Es diu quantes esperen validació. */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 const ROW = 'flex items-center gap-5 border-b border-surface-4 py-7 px-[var(--ds-gutter)]'
@@ -66,9 +56,7 @@ export function ProvesScreen() {
 
   const open = gimcana.data?.estat === 'oberta' ? gimcana.data : null
 
-  // Canviar d'equip torna a obrir la llista amb el teu marcat. Només s'ofereix
-  // quan el servidor diu que es pot (`pots_canviar`), que és el mateix que
-  // comprovarà `pick_team`: un botó que després diu que no és pitjor que cap.
+  // Només s'ofereix canviar si `pots_canviar`, el mateix que comprova `pick_team`.
   const [changing, setChanging] = useState(false)
   const picking =
     open !== null && open.mena_equips === 'lliure' && (open.equip === null || changing)
@@ -117,9 +105,7 @@ export function ProvesScreen() {
           }}
         />
       ) : open.equip === null ? (
-        // Mode junta (o un sorteig encara per fer): no es tria, s'espera. La
-        // consulta es refresca cada vint segons, o sigui que quan la junta et
-        // posa en un equip, aquesta pantalla canvia sola.
+        // En mode junta o sorteig pendent s'espera; la consulta es refresca cada 20 s.
         <Buida titol={t('gimcana.wait.title')}>{t('gimcana.wait.lead')}</Buida>
       ) : (
         <>
@@ -253,16 +239,7 @@ function Buida(props: ComponentProps<typeof Nota>) {
   )
 }
 
-/**
- * Triar equip, quan la gimcana és de les que se'ls fan ells.
- *
- * L'única pantalla dels quatre modes que demana res: als altres tres, o l'equip
- * surt del teu perfil, o te l'ha posat la junta, o te l'ha tocat el sorteig.
- *
- * TAMBÉ PER CANVIAR, amb el teu equip marcat i una sortida per quedar-t'hi.
- * Abans la llista només sortia a qui no tenia equip, i el text que deia «el
- * pots canviar» prometia un botó que no existia.
- */
+/** Triar o canviar d'equip, només quan la gimcana ho permet. */
 function TeamPicker({
   gimcanaId,
   current,

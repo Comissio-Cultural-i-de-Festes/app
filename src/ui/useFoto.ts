@@ -11,15 +11,8 @@ let primeres = 0
 const esperen = new Set<() => void>()
 
 /**
- * Quan s'ha de demanar una foto de la paret.
- *
- * PRIMER LA DE DALT, I LES ALTRES QUAN S'HI ARRIBI. `loading="lazy"` no serveix per a
- * això: amb una connexió lenta el navegador obre el marge fins a 2.500 píxels, que és
- * tota la paret i més, i les fotos de sota li prenien l'amplada de banda a l'única que
- * es veu. Amb 1,6 Mbps la primera trigava deu segons en lloc de cinc.
- *
- * Una foto surt quan és a punt de veure's i ja no se n'està baixant cap de prioritària.
- * Un cop posada es queda: tornar amunt no treu res.
+ * `loading="lazy"` no serveix: demana massa lluny. Primer la prioritària i la resta en
+ * acostar-s'hi.
  */
 export function useFoto<T extends Element>(
   foto: string | null,

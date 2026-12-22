@@ -28,14 +28,7 @@ export const onboardingKeys = {
   allDegrees: () => ['onboarding', 'degrees'] as const,
 }
 
-/**
- * Els graus que s'ofereixen en una escola.
- *
- * Des de la base de dades i no una constant aquí: la llista és de la
- * universitat i no d'aquesta app, canvia quan la universitat obre un programa,
- * i la junta la pot editar sense un deploy. La pot llegir un perfil que encara
- * és pendent, que és exactament qui mira aquesta pantalla.
- */
+/** A la base perquè la junta l'editi sense desplegar. La llegeix també un pendent. */
 export async function fetchDegrees(escola: Escola): Promise<Degree[]> {
   return unwrapAs<Degree[]>(
     supabase.from('graus').select('id, nom').eq('escola', escola).order('ordre').order('nom'),
@@ -80,14 +73,7 @@ export async function saveFirstRun(userId: string, answers: FirstRunAnswers): Pr
   )
 }
 
-/**
- * Un número de telèfon tal com l'escriu algú, conservat com l'ha escrit.
- *
- * Sense normalitzar ni lògica de país: la junta els llegeix per trobar gent en
- * un grup de WhatsApp, no per marcar-los des del programari, i un número
- * desfigurat a E.164 per una suposició sobre el país és pitjor que un amb
- * espais. Només es refusa la brossa evident.
- */
+/** Sense normalitzar: la junta els llegeix, no els marca el programari. */
 export function looksLikePhone(value: string): boolean {
   const digits = value.replace(/\D/g, '')
   return digits.length >= 9 && digits.length <= 15

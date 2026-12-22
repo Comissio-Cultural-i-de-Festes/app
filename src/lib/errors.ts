@@ -3,25 +3,8 @@ import { NotSaved } from './queue'
 import { UnreadableImage } from './storage'
 
 /**
- * Els refusos que es diuen pel seu nom.
- *
- * TOT UN GRAPAT DE REFUSOS COMPARTEIXEN UN SOL CODI. Les migracions aixequen
- * 22023 cinquanta-quatre vegades i volen dir coses ben diferents: «aquesta
- * persona no és de l'associació», «punts fora de rang», «sostre de punts del
- * curs». La branca de la classe 22 els dóna a tots la mateixa frase —«No ha
- * sortit bé. Torna-ho a provar d'aquí un moment»— i per als que tenen remei
- * aquell consell és fals: tornar-hi torna a passar pel mateix sostre.
- *
- * Canviar-los el codi no era una opció: el SQLSTATE d'una RPC és part del seu
- * contracte i tres fitxers de proves l'asseguren. El que fa la migració 81 és
- * posar-hi un token al camp HINT, que era buit a tot el repositori, i aquí hi
- * ha la taula que el tradueix. Un refús sense token continua avall i es
- * classifica pel codi, com sempre.
- *
- * NO ES MIRA EL MISSATGE. També arriba, i també distingiria els casos, però és
- * prosa catalana escrita dins d'una migració: es reescriu el dia que algú la
- * troba poc clara, i aquell dia la pantalla tornaria a dir «torna-ho a provar»
- * sense que res es posés vermell.
+ * Molts refusos comparteixen 22023: la migració 81 els posa un token al HINT. No es
+ * mira el missatge.
  */
 const HINTS: Readonly<Record<string, string>> = {
   // Migració 95: el camí de la foto d'una prova no és el que fa el client, o
@@ -43,20 +26,7 @@ const HINTS: Readonly<Record<string, string>> = {
   viatger_invalid: 'errors.viatgerInvalid',
 }
 
-/**
- * Quina frase rep una fallada.
- *
- * Els fitxers d'idiomes han tingut un vocabulari honest des del primer commit
- * —`errors.forbidden`, `errors.notFound`, `errors.offline`,
- * `errors.rateLimited`— i cada pantalla mostrava `errors.network` o
- * `errors.generic` en lloc d'aquests, perquè res no aplicava un codi d'error
- * de Postgres a una frase. Així que a un soci la sessió del qual havia caducat
- * li deien que la xarxa no funcionava, i a algú en un soterrani li deien que
- * tornés a provar com si tornar a provar pogués funcionar.
- *
- * La distinció no és cosmètica. Cadascun porta a un lloc diferent: esperar,
- * tornar a entrar, demanar-ho a la junta, o parar.
- */
+/** Cada codi porta a una frase i a una acció diferent. */
 export function errorKey(error: unknown, online = navigator.onLine): string {
   // Abans que l'offline: triar un fitxer que no es pot llegir no té res a
   // veure amb la cobertura, i dir-li «mira la xarxa» és enviar algú a
@@ -84,12 +54,7 @@ export function errorKey(error: unknown, online = navigator.onLine): string {
     // «proposta inexistent». Dotze llocs, i cadascun deia a la persona que la
     // xarxa estava caiguda.
     if (error.code === 'P0002') return 'errors.notFound'
-    // P0001 és el valor per defecte de plpgsql per a un `raise` sense codi, i els
-    // dos llocs que l'usen són negatives de negoci: un esdeveniment que encara té
-    // punts, i un perfil que no és actiu. Cap de les dues no va exactament de
-    // permisos, així que aquesta és la clau més honesta a l'abast, però no la
-    // correcta: una frase per cas necessitaria que aquestes dues RPC portessin
-    // codis propis.
+    // P0001 (`raise` sense codi) són dos refusos de negoci; la clau és aproximada.
     if (error.code === 'P0001') return 'errors.forbidden'
     // 55000 object_not_in_prerequisite_state: un sol lloc, i és el generador
     // d'invitacions que no troba un codi lliure. Aquest sí que es recupera a la
@@ -97,11 +62,7 @@ export function errorKey(error: unknown, online = navigator.onLine): string {
     if (error.code === '55000') return 'errors.generic'
     // Els de PostgREST: cap fila on n'hi calia una, i els seus errors d'anàlisi.
     if (error.code === 'PGRST116') return 'errors.notFound'
-    // 202 és una funció que la memòria cau de l'esquema no té, 203 és una els
-    // arguments de la qual ja no coincideixen. A la pràctica volen dir el mateix:
-    // l'app es va desplegar i les migracions no. «Torna a provar d'aquí un moment»
-    // és un consell que mai no pot funcionar en aquest cas, i qui el llegeix sol
-    // ser qui ho pot arreglar.
+    // Funció o arguments desconeguts: l'app s'ha desplegat sense les migracions.
     if (error.code === 'PGRST202' || error.code === 'PGRST203') return 'errors.behindServer'
     if (error.code.startsWith('PGRST')) return 'errors.generic'
     if (error.code === '429') return 'errors.rateLimited'

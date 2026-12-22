@@ -5,24 +5,11 @@ import { env } from '@/config/env'
 import type { Database } from './database.types'
 
 /**
- * El client del navegador. La clau anon és pública per disseny —viatja en
- * aquest paquet i es veu a les eines de desenvolupament. La seguretat a nivell
- * de fila (Row Level Security) és el límit.
- *
- * Es manté PKCE (el valor per defecte de supabase-js) en lloc del flux implícit:
- * manté els tokens fora del fragment de la URL i fora de l'historial del
- * navegador. El cost és que el verificador de codi viu a l'emmagatzematge
- * d'aquest context, així que un enllaç màgic demanat aquí i obert en un altre
- * lloc no es pot completar —cosa que a iOS no és un cas rar, és el camí normal.
- * Vegeu features/entry: el mateix correu també porta un codi de sis dígits, i és
- * això el que el cobreix.
+ * La clau anon és pública; la barrera és la RLS. Amb PKCE, un enllaç màgic obert en un
+ * altre lloc no es completa: per això hi ha el codi.
  */
 /**
- * On es desa la sessió. És exactament la clau que supabase-js tria per defecte
- * —`sb-<primer tros del host>-auth-token`—, escrita aquí perquè la porta de
- * l'app la necessita llegir sense passar per la biblioteca: amb el testimoni
- * caducat i sense xarxa, `getSession()` torna `null`, però la sessió segueix
- * desada i diu de qui és el mòbil, que és el que cal per ensenyar el QR.
+ * La clau que supabase-js tria per defecte, escrita per llegir la sessió sense xarxa.
  * Canviar-la tancaria la sessió de tothom.
  */
 export const AUTH_STORAGE_KEY = `sb-${new URL(env.supabaseUrl).hostname.split('.')[0] ?? ''}-auth-token`

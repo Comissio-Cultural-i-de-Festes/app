@@ -12,25 +12,8 @@ import { type RoleRow, roleKeys, transferOwner } from './rolesApi'
 import { Button } from '@/ui/Button/Button'
 
 /**
- * Traspassar la propietat, en dos passos i amb una casella.
- *
- * AL JUNY, QUAN LA JUNTA CANVIA, i una sola vegada. Per això no és un selector
- * de rol com els altres: hi ha d'haver sempre exactament un owner, i donar-la
- * vol dir deixar de tenir-la. Una sola RPC (migració 43) perquè pujar l'altre i
- * baixar-te en dos passos deixaria l'associació amb dos owners o amb cap.
- *
- * LA CASELLA NO ÉS BUROCRÀCIA. És l'única manera que el pas 2 sigui una
- * decisió i no una segona pantalla que es passa amb el dit. El que hi ha
- * escrit al costat és el que de debò no es pot desfer: des d'aquest moment
- * només ella pot tornar-la, i si perd el compte de Google caldrà entrar a la
- * base de dades.
- *
- * NOMÉS ADMINS A LA LLISTA. Passar la propietat a algú que no porta res seria
- * donar-la a qui no sap que la té, i la base ho refusa igualment.
- *
- * DESPRÉS DEL TRASPÀS AQUEST BLOC DESAPAREIX SOL: qui el mira ja no és owner, i
- * `RolesScreen` només el dibuixa per a qui ho és. Per això la invalidació
- * inclou el propi perfil i no només les llistes.
+ * Traspàs en dos passos i amb casella perquè no es pot desfer. Una sola RPC (migració
+ * 43) per no quedar amb zero o dos owners.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -76,8 +59,7 @@ export function TransferBlock({ admins }: { readonly admins: readonly RoleRow[] 
       <p className="eyebrow-sm text-fg-muted">{t('junta.roles.transfer.step1')}</p>
 
       {admins.length === 0 ? (
-        // Sense cap admin no hi ha res a triar, i el motiu no és evident: cal
-        // nomenar-ne un primer, amb el botó que hi ha just a sobre.
+        // Sense cap admin cal nomenar-ne un primer, amb el botó de sobre.
         <p className="mt-6 text-md text-fg-muted [text-wrap:pretty]">
           {t('junta.roles.transfer.noAdmins')}
         </p>

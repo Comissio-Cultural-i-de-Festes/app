@@ -20,16 +20,8 @@ import { eventTitle } from './title'
 import { useShareEvent } from './useShareEvent'
 
 /**
- * El tros de cartell que t'emportes: ets dins.
- *
- * UN DELS TRES MOMENTS que l'app s'atura a celebrar, amb la insígnia nova i la
- * revelació. Només surt quan el servidor ha dit que sí a aquesta persona, i
- * mentre mira la pantalla: ni en obrir l'app l'endemà, ni si el que ha contestat
- * és que hi ha cua (`Resposta`).
- *
- * I FA FEINA. El que ve just després de dir que sí és apuntar-s'ho i dir-ho a
- * algú, i són els dos botons. Abans la confirmació era una caixa grisa i el
- * calendari, una proposta més avall que gairebé ningú no trobava.
+ * Surt només amb el sí del servidor i amb la pantalla davant. Porta els dos botons
+ * següents: calendari i compartir.
  */
 export default function Resguard({
   event,

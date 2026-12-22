@@ -5,12 +5,8 @@ import { errorKey } from '@/lib/errors'
 import { type DoorOutcome, MaybeSent, undo, undoTargetOf } from './api'
 
 /**
- * Desfer l'últim, en qualsevol de les dues pantalles de la porta.
- *
- * L'estat queda lligat al resultat al qual pertany, en lloc de netejar-se a
- * mà, perquè el reinici que importa és el que ningú no recorda d'escriure: una
- * segona persona que entra mentre «fet enrere» encara és a la pantalla, que
- * semblaria una afirmació sobre la nova.
+ * L'estat va lligat al resultat, així no cal recordar netejar-lo quan entra la persona
+ * següent.
  */
 export type UndoState =
   | 'idle'
@@ -106,12 +102,8 @@ export function useUndo(
 }
 
 /**
- * La línia sota el veredicte un cop algú ha premut desfer.
- *
- * Compartida per les dues pantalles de la porta perquè la distinció que fa és
- * la mateixa a les dues i és fàcil de perdre: estar sense xarxa no és «no ha
- * funcionat», és «no ho hem pogut preguntar», i només un dels dos val la pena
- * tornar a provar en cinc segons.
+ * Sense xarxa no és el mateix que ha fallat: només un val la pena tornar a provar de
+ * seguida.
  */
 export function undoNoteKey(state: UndoState, error: unknown): string | null {
   if (state === 'undone') return 'door.undone'

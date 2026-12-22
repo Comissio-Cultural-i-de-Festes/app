@@ -16,18 +16,8 @@ import { BadgeSheet } from './BadgeSheet'
 import { Falten, Plafo } from './Plafo'
 
 /**
- * Les deu, totes a la vista.
- *
- * ES VEUEN ELS QUE FALTEN, i porten la condició escrita en comptes d'un
- * cadenat. La graella sencera és el mapa del que es pot fer aquí, i al gener
- * molta gent l'obrirà sense tenir-ne cap: aquella pantalla ha de dir que és el
- * punt de partida de tothom, no que vas tard.
- *
- * Els nous no es celebren aquí sinó al perfil, que és on s'enganxen.
- *
- * Cap compta enrere i cap caduca. Una insígnia guanyada no es retira mai, ni
- * quan les condicions deixen de complir-se — això ho garanteix la base — i aquí
- * no hi ha res que ho pugui desdir.
+ * Els que falten es veuen amb la condició, sense cadenat. Els nous s'enganxen al
+ * perfil.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'

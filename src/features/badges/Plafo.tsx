@@ -31,11 +31,7 @@ const GIRS = [-8, 6, -4, 9, -6, 4, -10, 7, -3, 8]
 const SALTS = [0, 14, 4, 10, -4, 8, 2, 12, -2, 6]
 
 /**
- * El plafó vermell amb els adhesius enganxats.
- *
- * Torts i una mica desalineats, que és com queden els adhesius quan els enganxa
- * algú. La inclinació surt de la posició i no de l'atzar: si a cada obertura
- * caiguessin diferent no semblarien enganxats, semblarien llançats.
+ * La inclinació surt de la posició i no de l'atzar, perquè no canviï a cada obertura.
  */
 export function Plafo({
   title,

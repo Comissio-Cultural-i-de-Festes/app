@@ -12,20 +12,9 @@ const MAX_ESPERA_MS = 6_000
 const camiDe = (id: string) => `/esdeveniment/${id}`
 
 /**
- * El cartell petit de la paret es fa gran fins a ser la fitxa, i torna.
- *
- * COM. En tocar-lo es navega de seguida, com qualsevol enllaç, i per sobre de la
- * pantalla nova hi vola una còpia del cartell des d'on era fins a dalt de tot, que
- * és on la fitxa hi té el seu. Quan arriba, la còpia marxa i el que queda és la
- * fitxa. No s'ha esperat res: a sota la pantalla ja carregava.
- *
- * I ES GIRA A MIG CAMÍ. Tornar enrere abans que arribi no salta al final ni espera
- * que acabi: la còpia surt d'on és en aquell instant cap al seu lloc a la paret.
- * Per això no és una View Transition, que a mitges només es pot saltar.
- *
- * QUAN NO. Amb moviment reduït; si la fitxa estava desplaçada i el seu cartell ja
- * no es veia; i en el gest d'enrere de l'iPhone, que ja porta la seva animació i
- * dues alhora es trepitgen (`hasUAVisualTransition`).
+ * Una còpia del cartell vola fins a la fitxa mentre carrega. No és una View Transition
+ * perquè s'ha de poder invertir a mig camí. No s'executa amb moviment reduït ni amb el
+ * gest d'enrere d'iOS.
  */
 
 export function CapaDeVol() {
@@ -175,12 +164,7 @@ export function CapaDeVol() {
   )
 }
 
-/**
- * La paret d'on surt el cartell, que s'esvaeix a sota mentre ell creix.
- *
- * En navegar, la paret de debò desapareix en el mateix fotograma, i el cartell
- * creixia sobre un buit. Aquesta és una còpia sense vida: ni es toca ni s'escolta.
- */
+/** Còpia inert de la paret a sota, perquè el cartell no creixi sobre un buit. */
 function Fons({ vol }: { readonly vol: Vol }) {
   const ref = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {

@@ -7,12 +7,8 @@ import { Button } from '@/ui/Button/Button'
 import { GateUnreachable } from './Gate'
 
 /**
- * La porta de la sessió quan no es pot obrir, amb l'única cosa que encara es
- * pot fer: ensenyar el QR desat.
- *
- * Aquesta pantalla surt sobretot a qui ha tingut el mòbil tancat més d'una
- * hora i l'obre sense cobertura, que a la casa rural vol dir a la porta. Dir-li
- * «sense connexió» i prou el deixava sense el codi que porta a la butxaca.
+ * Surt sense cobertura amb la sessió caducada, sovint a la porta: per això ensenya el
+ * QR desat.
  */
 export function SessionGate({
   message,

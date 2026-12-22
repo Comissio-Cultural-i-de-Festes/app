@@ -11,16 +11,8 @@ import { useExitOffer } from './useExitOffer'
 import { ButtonLink } from '@/ui/Button/Button'
 
 /**
- * L'endemà al matí.
- *
- * El primer lloc on l'app demana res, i ho demana una sola vegada. Mai una
- * càmera que s'obre sola: els dibuixos són explícits, «una càmera que s'obre
- * sola a les onze del matí és una emboscada», així que és una targeta amb un
- * botó i una manera de dir que no.
- *
- * De quina nit és la cosa es calcula a partir del que el soci va fer de fet, no
- * del que hi ha al calendari: l'esdeveniment més recent al qual va ser fitxat,
- * dins de la finestra, sense cap fotografia pròpia encara.
+ * La targeta de l'endemà: un botó i un «no», mai la càmera sola. La nit surt de l'últim
+ * fitxatge sense foto.
  */
 
 export function ExitPhotoCard({ event: candidate }: { readonly event: EventRow | null }) {

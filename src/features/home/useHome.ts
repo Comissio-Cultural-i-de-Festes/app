@@ -81,7 +81,7 @@ export function useHome(revelat?: string): Home {
   const upcoming = useQuery({
     queryKey: homeKeys.upcoming(horizon),
     queryFn: () => fetchUpcoming(horizon),
-    // La clau canvia a cada hora en punt, i la paret no s'ha de buidar mentre torna.
+    // La clau canvia cada hora: es manté la llista anterior mentre torna.
     placeholderData: keepPreviousData,
   })
   const previous = useQuery({
@@ -106,10 +106,7 @@ export function useHome(revelat?: string): Home {
     placeholderData: keepPreviousData,
   })
 
-  // La franja de resum mostra la classificació de tot el curs, que és la primera
-  // fila de període. La mateixa clau de consulta que el valor per defecte de la
-  // pantalla de rànquing, així que obrir aquella pestanya és immediat i no
-  // costa res.
+  // La mateixa clau que la pantalla de rànquing, perquè obrir-la sigui immediat.
   const periods = usePeriods()
   const period = defaultPeriod(periods.data)
   const bounds = periodBounds(period)
@@ -132,13 +129,7 @@ export function useHome(revelat?: string): Home {
 
   const events = upcoming.data ?? NOTHING
 
-  // Una reunió no competeix amb una festa pel hero. El hero és la decisió de
-  // la nit —hi vaig o no— i una reunió de tres persones un dimarts a les 18:30
-  // hi ocuparia el lloc de la festa del divendres. Va a «Què més ve», que és
-  // on el disseny la posa, amb el seu xip i sense la portada.
-  //
-  // Si NOMÉS hi ha reunions, la primera sí que és el hero: val més el que ve
-  // que la pantalla buida de «res, de moment».
+  // Una reunió no va al lloc principal si hi ha cap festa.
   const hero = events.find((e) => e.tipo !== 'reunio') ?? events[0] ?? null
 
   return {
@@ -151,12 +142,7 @@ export function useHome(revelat?: string): Home {
     total: ranking.data?.length ?? 0,
     schools: schools.data ?? [],
     period,
-    // Els esdeveniments són la pantalla. El rànquing i els recomptes de respostes
-    // s'omplen al darrere, en lloc de mantenir tota la pàgina en un spinner.
-    //
-    // Via `useAvailability` i no `isPending`/`isError`: sense xarxa les dues
-    // consultes es pausen en lloc de fallar, i l'esquelet de l'heroi es quedava
-    // a la pantalla mentre no hi havia senyal.
+    // Amb `useAvailability`: sense xarxa les consultes es pausen i no fallen.
     isPending: view.loading,
     isError: view.unavailable,
     messageKey: view.messageKey,
@@ -292,10 +278,8 @@ export function useAnswer(eventId?: string) {
     mutationKey,
     // Una fallada s'ha de poder dir encara que es trigui a tornar a mirar l'app.
     gcTime: Infinity,
-    // Una a una, de totes les pantalles: una resposta vella que arribés
-    // després d'una de nova la sobreescriuria al servidor. Una sola cua i no
-    // una per esdeveniment perquè `scope` és estàtic i la clau depèn de la
-    // crida; dir «sí» a dos esdeveniments alhora no és un cas que valgui més.
+    // Una a una, perquè una resposta vella no sobreescrigui la nova. `scope` és
+    // estàtic, d'aquí una sola cua.
     scope: { id: 'answer' },
     mutationFn: ({ eventId, estado }: AnswerVars) => setAnswer(eventId, estado),
     onMutate: async ({

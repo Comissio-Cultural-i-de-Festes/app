@@ -65,11 +65,7 @@ describe.each<Theme>(['dia', 'nit'])('state colours, %s', (theme) => {
     const BRAND_TEXT = ['brand-accent', 'brand-label', 'brand-icon', 'link'] as const
 
     it('keeps a state tone from reading as an ordinary red label', () => {
-      // El to no n'hi ha prou. `error` estava a 23 graus de `--ds-brand-accent` i
-      // a menys de 0,02 de la seva lluminositat; en escala de grisos, això és
-      // 1,13:1. L'etiqueta de dalt del veredicte de l'escàner i el veredicte
-      // mateix eren el mateix color per a qui no separa els tons càlids. Girar
-      // el to no ajuda amb la mateixa lluminositat; separar la lluminositat, sí.
+      // No n'hi ha prou amb el to: en escala de grisos cal separar la lluminositat.
       for (const tone of tones) {
         for (const brandish of BRAND_TEXT) {
           // Un dels dos ha de complir. Una bona distància de to n'hi ha prou tota sola
@@ -89,9 +85,7 @@ describe.each<Theme>(['dia', 'nit'])('state colours, %s', (theme) => {
     })
 
     it('keeps paid and pending apart in lightness as well as in hue', () => {
-      // Aquestes dues són les files d'una mateixa llista. Estaven a 59 graus de
-      // distància i tenien la MATEIXA luminància relativa (1,000:1), així que
-      // la llista es llegia bé en color i en blanc en escala de grisos.
+      // Mateixa llista: en escala de grisos es confonien (1,000:1).
       const gap = Math.abs(lightnessOf('success') - lightnessOf('warning-deep'))
       expect(gap, `success and warning-deep are ${gap.toFixed(3)} apart`).toBeGreaterThan(0.055)
     })

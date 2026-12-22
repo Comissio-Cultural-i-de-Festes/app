@@ -26,17 +26,8 @@ const EVENT_COLUMNS =
 const HOUR_MS = 3_600_000
 
 /**
- * Un esdeveniment sense final es queda com a «el següent» durant sis hores
- * després de començar; un que té final es queda fins que acaba (`finestra.ts`).
- *
- * Si no, la festa on ets desapareix de la pantalla d'inici a mig camí i és
- * substituïda per la que ve a l'octubre, que és el moment en què l'app és més
- * probable que estigui oberta. Arrodonit a l'hora perquè el límit sigui una
- * clau de caché estable i no una de nova a cada render.
- *
- * Les sis hores viuen a `@/lib/eventEnd` i no aquí, que és on van néixer:
- * aquesta és la pregunta «què ve ara» i allà hi ha la inversa, «ja s'ha
- * acabat», que quatre pantalles es feien cadascuna pel seu compte.
+ * L'horitzó s'arrodoneix a l'hora per a una clau de cau estable; el marge és a
+ * `@/lib/eventEnd`.
  */
 export function horizonIso(now: number = Date.now()): string {
   return new Date(Math.floor((now - IN_PROGRESS_MS) / HOUR_MS) * HOUR_MS).toISOString()
@@ -85,14 +76,8 @@ export async function fetchPrevious(horizon: string): Promise<EventRow[]> {
 }
 
 /**
- * El resum de les assistències dels esdeveniments que hi ha a la pantalla.
- *
- * Una fila per esdeveniment i no totes les respostes amb el perfil de
- * cadascú: per pintar un número, tres cares i la meva resposta, l'Inici
- * baixava unes sis-centes files a cada obertura. La funció és `security
- * invoker`, o sigui que compta el que la RLS deixa llegir a qui pregunta: tots
- * els sí i els fitxats, més les meves respostes, siguin quines siguin; a un
- * pendent, només les seves. `desde` és l'inici del meu «avui» (`dayStartIso`).
+ * Una fila per esdeveniment en lloc de centenars. La funció és `security invoker`;
+ * `desde` és l'inici d'«avui».
  */
 export async function fetchSummaries(
   eventIds: readonly string[],
@@ -105,13 +90,8 @@ export async function fetchSummaries(
 }
 
 /**
- * No `.upsert()`.
- *
- * PostgREST escriu totes les columnes del cos a la branca ON CONFLICT, i el
- * client només pot actualitzar `estado`. Moure la teva fila cap al user_id
- * d'una altra persona és precisament el que els permisos de columna impedeixen.
- * L'upsert genèric es rebutja amb 42501 abans que s'executi cap política.
- * Vegeu la migració 12.
+ * Sense `.upsert()`: escriu totes les columnes i el client només pot actualitzar
+ * `estado` (migració 12).
  */
 export interface AnswerResult {
   /** El que es va registrar de veritat. Demanar 'si' en un esdeveniment ple

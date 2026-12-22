@@ -4,16 +4,8 @@ import { inflateSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 
 /**
- * La targeta que WhatsApp o Instagram construeixen a partir d'un enllaç enganxat.
- *
- * Els crawlers no executen JavaScript, així que veuen index.html i res més, a
- * cada URL. Aquesta és la propietat que cal protegir: les etiquetes són
- * estàtiques i idèntiques per a /esdeveniment/<id> i per a /, per això un
- * esdeveniment que encara no s'ha destapat no mostra res de si mateix en una
- * vista prèvia.
- *
- * No s'escriu res de l'associació a les etiquetes: el nom i la descripció vénen
- * de VITE_* com la resta del head.
+ * Els rastrejadors no executen JS: les etiquetes són iguals per a totes les rutes i no
+ * filtren un esdeveniment tapat.
  */
 
 const html = readFileSync('index.html', 'utf8')

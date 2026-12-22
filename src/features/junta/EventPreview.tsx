@@ -12,13 +12,7 @@ import { Titol } from '@/ui/Cartell/Titol'
 import { tintaDe } from '@/ui/Cartell/tinta'
 import { useModalFocus } from '@/ui/Modal/useModalFocus'
 
-/**
- * El cartell tal com quedarà, abans de desar-lo.
- *
- * Amb els mateixos components que la paret i la fitxa i a la mateixa amplada: si
- * el títol es parteix lleig o la foto no aguanta la tinta, es veu aquí i no al
- * grup de WhatsApp. Un pla programat es pot mirar tapat i destapat.
- */
+/** Els mateixos components i amplada que la paret i la fitxa. */
 export interface PreviewData {
   readonly tipo: string
   readonly titulo: string

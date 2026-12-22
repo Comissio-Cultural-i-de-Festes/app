@@ -17,9 +17,8 @@ export function Escoles({ home, closed }: { readonly home: Home; readonly closed
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   const comeback = useComeback(!closed)
-  // Fins que arriba tot el que el bloc pot dir hi ha l'esquelet: entrava en tres
-  // temps i cada un empenyia el que hi havia a sota. Qui és pendent o s'ha amagat
-  // del rànquing no hi surt mai, i per a ell no s'hi reserva res.
+  // L'esquelet fins que hi és tot, perquè res no salti. A pendents i amagats no se'ls
+  // reserva lloc.
   const hidden = home.profile?.hide_from_ranking === true
   if (!closed && !hidden && (home.rankingLoading || comeback.loading)) return <EscolesSkeleton />
   if (!home.me || home.schools.length === 0) return null

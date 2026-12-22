@@ -6,21 +6,8 @@ import { Titol } from './Titol'
 import type { Tinta } from './tinta'
 
 /**
- * Un pla, imprès.
- *
- * TOT EN `cqw`. El cartell es mesura amb la seva pròpia amplada i no amb la
- * pantalla: el petit de la paret i el gran de la fitxa són el mateix dibuix a
- * dues mides, i per això l'un pot créixer fins a ser l'altre sense que res canviï
- * de lloc pel camí.
- *
- * EL QUE VE ÉS TINTA; EL QUE HAS VISCUT ÉS COLOR. La foto d'un pla que encara no
- * ha passat s'imprimeix a una tinta: és una promesa, i a més fa que una foto
- * fosca de mòbil i una de bona semblin del mateix lloc. Multiplicar sobre el
- * vermell només pot enfosquir-lo, o sigui que el títol crema es llegeix sobre
- * qualsevol foto. Les del record surten senceres, a tot color (`Record`).
- *
- * SENSE FOTO TAMBÉ ÉS UN CARTELL. Hi va el número del dia, gegant i mig sortit
- * del paper. No és un «sense imatge»: és l'altra manera de fer-lo.
+ * Tot en `cqw`, perquè el petit i el gran siguin el mateix dibuix. El que ve va a una
+ * tinta i el record a color. Sense foto, el número del dia.
  */
 export function Cartell({
   id,

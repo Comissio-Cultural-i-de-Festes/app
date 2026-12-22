@@ -2,26 +2,7 @@ import { Fragment, type ReactNode, type Ref } from 'react'
 
 import { QrIcon } from './icons'
 
-/**
- * La barra de pestanyes inferior.
- *
- * Una PWA no té cap element de navegació nadiu, així que això és l'única
- * navegació persistent de l'app. Cinc espais, amb Les meves QR al mig com a acció
- * de color de la marca i no com a pestanya, perquè és l'única cosa que la gent
- * obre l'app per fer mentre està plantada a una porta.
- *
- * El contingut deixa lloc a la barra amb la classe `.with-tabbar` de base.css, a
- * la qual s'hi acullen les pantalles que en tenen una. El token del desplaçament
- * es deriva dels mateixos valors de marge que s'usen aquí, perquè no es puguin
- * desviar l'un de l'altre —i les pantalles sense barra, com la porta i els passos
- * d'instal·lació, no deixen una franja morta a baix.
- *
- * És un `<nav>` d'enllaços, no `role="tablist"`: les pestanyes ARIA impliquen
- * panells de la mateixa pàgina i segresten les tecles de fletxa. Qui crida passa
- * `href` i `current` ell mateix, i `renderLink` si aquests href els ha de gestionar
- * un router en lloc del navegador —la barra en si no sap res d'encaminament, així
- * que es pot renderitzar en un test o en una galeria sense cap router.
- */
+/** Els enllaços i no `role="tablist"`. L'espai el reserva `.with-tabbar`. */
 
 export type TabId = 'home' | 'ranking' | 'qr' | 'proposals' | 'profile'
 
@@ -73,19 +54,7 @@ const ITEM =
   'flex min-w-0 min-h-[var(--ds-tabbar-item-h)] items-center justify-center bg-transparent p-0 ' +
   '[touch-action:manipulation] [-webkit-tap-highlight-color:transparent]'
 
-/**
- * La barra: lletra de cartell, i el QR al mig.
- *
- * SENSE ICONES. Una quadrícula, un globus, unes barres i una silueta són els
- * quatre dibuixos que porten totes les apps, i aquí feien la lletra tan petita que
- * era el dibuix el que s'havia d'entendre. Cinc paraules es llegeixen a la
- * primera. El QR sí que en porta: és l'única cosa de la barra que no és un lloc
- * sinó una eina, i un codi dibuixat es reconeix amb la cua darrere i sense mirar.
- *
- * LA MARCA ES MOU D'UNA PESTANYA A L'ALTRA, i es pot canviar d'idea a mig camí: és
- * una transició, que surt d'on és ara. El QR no la porta, que tot ell ja és la
- * marca.
- */
+/** Paraules i no icones; només el QR porta dibuix. */
 export function TabBar({
   ref,
   current,

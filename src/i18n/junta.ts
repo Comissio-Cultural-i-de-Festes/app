@@ -3,46 +3,12 @@ import i18next, { type i18n as I18n, type ResourceKey } from 'i18next'
 import { SUPPORTED_LOCALES } from './locales'
 
 /**
- * Les cadenes de les pantalles de l'escriptori de la junta, que es carreguen
- * quan algú n'obre una.
- *
- * No són al paquet amb la resta del català, ni als trossos de l'espanyol i
- * l'anglès: tots els socis les descarregaven i cap no les llegeix. Què es
- * queda i què ve d'aquí ho decideix la compilació, a `build/localeSplit.ts`;
- * les cadenes que usa la porta no són aquí, perquè la porta ha d'obrir-se
- * sense cobertura després de qualsevol desplegament.
- *
- * Una promesa per idioma, que es manté, perquè `use()` veu la mateixa en cada
- * render i una segona pantalla no torna a descarregar.
- *
- * COM FALLA. Cada manera de no arribar acaba com un `JuntaStringsUnavailable`,
- * que `JuntaScreenBoundary` converteix en «aquesta pantalla necessita
- * connexió»:
- *
- * - SENSE COBERTURA. El tros no és a la memòria cau del service worker i la
- *   descàrrega falla.
- * - UN WIFI SENSE INTERNET. El telèfon està connectat, així que
- *   `navigator.onLine` diu que sí, i la descàrrega falla o no contesta mai.
- *   Abans, una fallada aquí es tractava com un tros que un desplegament
- *   havia esborrat: el límit de tota l'app tornava a carregar la pàgina i
- *   després anunciava una versió nova que no existia.
- * - ES PENJA. Passat `JUNTA_TIMEOUT_MS` es dona per perduda. Si arriba més
- *   tard, es guarda igualment, i la pantalla següent la té de seguida.
- *
- * Una fallada es guarda fins que el límit l'ha mostrat, i després s'oblida,
- * perquè la pantalla següent que algú obri torni a provar. Oblidar-la abans,
- * aquí, mai no va acabar sense cobertura: React torna a renderitzar una
- * pantalla suspesa quan la seva promesa s'assenta, el render en demanava una
- * de nova, aquesta també va fallar, i la pantalla mai no arribava a dir que
- * necessitava connexió.
+ * Les cadenes de junta van a part (`build/localeSplit.ts`); les de la porta no. Una
+ * promesa per idioma per a `use()`. Una fallada s'oblida després de mostrar-se: abans,
+ * React hi tornaria sense parar.
  */
 
-/**
- * Vuit segons, el doble del que té un idioma (`i18n/index.ts`). Aquell
- * aguanta una pantalla en blanc per a tothom; aquest aguanta l'espera d'una
- * pantalla que algú ha triat obrir, i el que ve després és un missatge, no la
- * pantalla. Uns deu KiB, així que en una connexió que funciona és prou llarg.
- */
+/** Vuit segons: és una pantalla que algú ha triat obrir i després ve un missatge. */
 export const JUNTA_TIMEOUT_MS = 8000
 
 export class JuntaStringsUnavailable extends Error {
@@ -123,14 +89,8 @@ export const juntaStrings = juntaStringsFrom(
 )
 
 /**
- * Per avançat, per a l'idioma en pantalla. Tant perquè el service worker en
- * guardi una còpia com per a la velocitat: les pantalles de l'escriptori que
- * precarrega la porta s'obririen sense cobertura i després esperarien unes
- * cadenes que no arriben (`door/preload.ts`).
- *
- * Una fallada aquí s'oblida de seguida: no hi ha res en pantalla que la
- * mostri, i si es guardés, la primera pantalla de l'escriptori que s'obrís
- * més tard amb una bona connexió diria que n'hi cal una.
+ * Es demanen per avançat perquè les pantalles precarregades funcionin sense cobertura.
+ * Aquí una fallada s'oblida de seguida.
  */
 export function preloadJuntaStrings(): Promise<void> {
   if (!i18next.isInitialized) return Promise.resolve()

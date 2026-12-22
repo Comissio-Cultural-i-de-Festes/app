@@ -22,27 +22,9 @@ import { meetingListKeys } from './meetingsApi'
 import { Button, ButtonLink } from '@/ui/Button/Button'
 
 /**
- * Tanca la reunió, i és aquí on es donen els punts.
- *
- * NO ELS DÓNA CAP QR I MAI EN CONFIRMAR. «Qui diu que hi serà i no hi és, no
- * en fa»: el que compta és qui hi era de debò, i això només ho sap qui hi era.
- * Per això aquesta pantalla existeix en comptes de deixar que la porta ho
- * resolgui com amb una festa.
- *
- * LA LLISTA ARRENCA AMB QUI HAVIA DIT QUE SÍ, i no en blanc ni amb tothom
- * marcat. En blanc obliga a marcar tres persones que ja havien contestat; amb
- * tothom marcat, el camí ràpid és premre el botó i pagar a qui no hi era. El
- * que havien dit és la millor conjectura, i canviar-la és un toc.
- *
- * ES POT TORNAR A TANCAR. `points_log_asistencia_unic` fa que no es pagui dues
- * vegades, i la RPC posa a 'no' qui ja no hi surti. Els punts que ja havia
- * rebut, en canvi, es queden.
- *
- * I PER AIXÒ EL QUADRE DE L'ACTA ARRENCA AMB EL QUE HI HA DESAT. Arrencava en
- * blanc, i tornar a entrar a corregir una assistència esborrava l'acta sense
- * dir res —la RPC rebia NULL i el sobreescrivia—. Amb l'acta a la vista també
- * es pot corregir, que abans no es podia de cap manera. L'altra meitat és a la
- * migració 62: absent vol dir «no la toquis» i buida vol dir «treu-la».
+ * Els punts es donen en tancar, a qui hi era. La llista arrenca amb qui va dir que sí.
+ * Es pot tornar a tancar sense pagar dos cops, i l'acta arrenca amb la desada (migració
+ * 62).
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -85,10 +67,7 @@ export function CloseMeetingScreen() {
   // `null` fins que la llista arriba: així el valor per defecte es calcula un
   // sol cop des de les dades i no cal cap efecte que el sincronitzi.
   const [picked, setPicked] = useState<ReadonlySet<string> | null>(null)
-  // I l'acta igual, pel mateix motiu i per un de més gros: arrencava en blanc
-  // sempre, i com que tornar a tancar sense acta l'esborrava, entrar aquí a
-  // corregir una assistència s'enduia el que hi havia escrit. Ara el quadre
-  // surt amb el que hi ha desat.
+  // L'acta arrenca amb la desada; si no, tornar a tancar l'esborraria.
   const [acta, setActa] = useState<string | null>(null)
   const [now] = useState(() => Date.now())
   const written = acta ?? event.data?.acta ?? ''

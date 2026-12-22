@@ -2,18 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { installFakeIndexedDb } from '../../../tests/fakeIndexedDb'
 
-/**
- * La cua de la porta quan dues coses hi toquen alhora.
- *
- * Amb la cua de debò (sobre un IndexedDB de prova) i no la imitada de
- * `api.test.ts`, perquè el que es prova és precisament què queda escrit.
- *
- * EL CAS QUE VA OBRIR AIXÒ: la junta toca «Desfés» mentre un buidatge té
- * aquell fitxatge en curs. El desfer treu l'entrada i fa enrere la fila; el
- * buidatge, quan se li acaba el temps, apuntava un intent més amb un `put`
- * sense mirar, i l'entrada tornava a la cua. El buidatge següent fitxava la
- * persona de nou, amb punts, i la pantalla deia «fet enrere».
- */
+/** Amb la cua de debò: «Desfés» durant un buidatge no ha de reviure l'entrada. */
 
 installFakeIndexedDb()
 

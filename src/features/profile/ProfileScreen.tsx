@@ -47,16 +47,7 @@ import {
   setHideFromRanking,
 } from './api'
 
-/**
- * La teva pàgina: qui ets, per on has estat i què t'ha quedat.
- *
- * PRIMER LA HISTÒRIA I DESPRÉS EL LLIBRE DE COMPTES. Abans eren vuit blocs
- * de xifres, i el més destacat, per a la majoria de gent durant la major
- * part de l'any, era un zero («cap ratxa en marxa»). El que algú vol veure
- * de si mateix són les nits en què va despegar un cartell i els adhesius que
- * va rebre per haver-s'hi presentat. Els punts, les hores i d'on ve cadascun
- * encara són aquí, plegats: importen quan hom els vagi a buscar.
- */
+/** Primer les nits i els adhesius; punts i hores, plegats. */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 
@@ -117,10 +108,7 @@ export function ProfileScreen() {
   const [pending, setPending] = useState<number | null>(null)
   const [closing, setClosing] = useState(false)
 
-  // `signOut()` buida les quatre cues a posta —el telèfon es comparteix— però
-  // fer-ho sense dir-ho vol dir que els punts d'aquella nit s'evaporen amb un
-  // toc. Es compta abans, i només si hi ha res es demana confirmació: el cas
-  // normal és cua buida i un sol toc, com fins ara.
+  // `signOut()` buida les cues: si n'hi ha, abans es demana confirmació.
   async function askSignOut(): Promise<void> {
     const counts = await Promise.all([SCANS, IDEAS, HERE, PROVES].map((store) => count(store)))
     const total = counts.reduce((sum, n) => sum + n, 0)
@@ -180,8 +168,7 @@ export function ProfileScreen() {
         />
       )}
 
-      {/* La junta hi ve cada dia que hi ha alguna cosa, i la porta era al final dels
-          ajustos. */}
+      {/* A dalt perquè la junta hi entra sovint. */}
       {isJunta(profile) ? (
         <div className={`pt-7 ${GUTTER}`}>
           <ButtonLink to="/junta" variant="secondary">
@@ -264,11 +251,7 @@ export function ProfileScreen() {
                     {t('profile.breakdown.times', { count: row.vegades })}
                   </p>
                 </div>
-                {/* El color el decideix el signe, com a la llista de sota i
-                    com al llibre major de la junta. Aquí hi havia un
-                    `text-success` fix, i des que `manual` i `avis` són motius
-                    del llibre major un total per motiu pot quedar en negatiu:
-                    «Avís · 1 vegada · −25» es pintava en verd d'encert. */}
+                {/* El color segueix el signe: un motiu pot sumar en negatiu. */}
                 <p className={`tabular flex-none text-xl font-extrabold ${puntsColor(row.punts)}`}>
                   {row.punts > 0 ? '+' : ''}
                   {row.punts}
@@ -290,10 +273,6 @@ export function ProfileScreen() {
         ) : null}
       </Plegat>
 
-      {/* I just sota el registre, els avisos. En aquest ordre perquè la fila
-          «Avís −25» del registre és el que fa venir aquí: la targeta és qui diu
-          de què era, quant pesava i si s'ha retirat. Es busca les seves pròpies
-          dades i no surt gens quan no n'hi ha cap. */}
       <AvisosCard userId={userId} />
 
       <section className={`pt-12 pb-8 ${GUTTER}`}>
@@ -350,11 +329,8 @@ export function ProfileScreen() {
 
         <NavRow to="/perfil/editar" title={t('profile.settings.photo')} sub={photoSub} />
 
-        {/* Una fila pròpia i no una menció a la de dalt: qui ja hi era no
-            tornarà a passar per l'alta, i la columna li neix buida. Sense
-            aquesta línia, una funció que existeix perquè et trobin viuria
-            amagada dins d'una pantalla que es diu «la teva foto i el teu nom».
-            Hi és sempre i el que canvia és el subtítol, com la de la foto. */}
+        {/* Fila pròpia perquè qui ja hi era no torna a passar per l'alta i no
+            sabria que hi ha Instagram. */}
         <NavRow
           to="/perfil/editar"
           title={t('profile.settings.instagram')}
@@ -411,9 +387,6 @@ export function ProfileScreen() {
             {t('actions.signOut')}
           </button>
         ) : (
-          // El mateix panell que la baixa d'un soci i la retirada d'un avís:
-          // s'obre on s'era, no atrapa el focus i el botó de fugir fa la mateixa
-          // alçada que el de fer. Abans eren dos botons de 46px escrits a mà.
           <Confirm
             className="pt-9 pb-4"
             cta={t('profile.signOutPending.anyway')}
@@ -436,14 +409,7 @@ export function ProfileScreen() {
   )
 }
 
-/**
- * Els adhesius: el plafó, el que acaba d'arribar i els tres següents.
- *
- * L'adhesiu nou s'ensenya una vegada i s'enganxa aquí: surt de la pantalla del
- * moment i cau al seu lloc, que és on el trobaràs sempre. `mark_badges_seen` va
- * quan s'ha enganxat i no abans, perquè qui tanqui l'app a mig mirar-ho el torni a
- * trobar.
- */
+/** `mark_badges_seen` va quan l'adhesiu ja s'ha enganxat, no abans. */
 function Adhesius({ attended }: { readonly attended: number | undefined }) {
   const { t } = useTranslation()
   const userId = useUserId()

@@ -6,11 +6,8 @@ export const SUPPORTED_LOCALES = ['ca', 'es', 'en'] as const
 export type Locale = (typeof SUPPORTED_LOCALES)[number]
 
 /**
- * A què recorre una primera visita quan l'idioma del telèfon no és cap dels
- * tres, i a què recorre qualsevol cadena que falti. Era un `'ca'` literal
- * mentre `.env.example` i el README ja oferien la variable, així que una
- * bifurcació que la fixava canviava el manifest i res a la pantalla. Un valor
- * que no és cap dels tres s'ignora en lloc de confiar-hi.
+ * Llengua per defecte de `VITE_DEFAULT_LOCALE`; un valor que no és cap dels tres
+ * s’ignora.
  */
 export const DEFAULT_LOCALE: Locale = isLocale(env.defaultLocale) ? env.defaultLocale : 'ca'
 
@@ -29,23 +26,8 @@ export function fallbackLocales(defaultLocale: Locale): Locale[] {
 export const LOCALE_STORAGE_KEY = 'comi.locale'
 
 /**
- * D'on surt l'idioma en arrencar, i on es guarda una elecció.
- *
- * Primer localStorage, després el navegador. El brief diu «detecta l'idioma
- * del navegador, guarda l'elecció», però les dues coses no poden valer en
- * aquest ordre: el detector retorna la primera font que dona un idioma
- * suportat, i `navigator` sempre en dona un. Amb navigator primer, el valor
- * guardat s'escriu a cada canvi i mai no es llegeix, i el selector d'idioma
- * sembla que no fa res després de recarregar. Aquest ordre és el que el
- * requisit descriu de debò: recórrer a l'idioma del telèfon en una primera
- * visita, i recordar una elecció explícita després.
- *
- * NOMÉS CODIS CURTS. El navegador diu `es-ES`, i i18next guarda el que li
- * donen com a `i18n.language` i ho escriu tal qual a `comi.locale`. Les
- * cadenes que llegeix són `es` de totes maneres, però l'idioma demanat era
- * aleshores un nom que cap tros té, i un `es` tardà no es reconeixia
- * (`late.ts`). Tallat aquí, un tag guardat abans per una versió anterior es
- * repara a l'arrencada següent.
+ * Primer localStorage i després el navegador, que sempre en dona un. Només codis curts,
+ * perquè `es-ES` no coincidia amb cap tros.
  */
 export const DETECTION = {
   order: ['localStorage', 'navigator'],

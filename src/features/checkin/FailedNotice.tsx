@@ -10,18 +10,8 @@ import { checkinQueueKeys } from './useCheckinPending'
 import { useFailedCheckin } from './useFailedCheckin'
 
 /**
- * «El fitxatge de dijous no es va poder validar.»
- *
- * Viu a l'Inici i no al bloc de fitxatge a posta: el bloc només existeix
- * mentre la finestra és oberta, i això es descobreix l'endemà. És l'única cosa
- * d'aquesta pantalla que parla del passat, i per això va a sobre de tot.
- *
- * Un de cada vegada, el més vell. Dues persones amb tres fitxatges refusats no
- * existeixen; qui en té un, en té un, i una llista faria semblar que hi ha un
- * problema amb l'app quan el que hi ha és una nit que no va comptar.
- *
- * El to és pla i no acusa. No diu «no eres al lloc», diu on eres i que no
- * s'han sumat punts — és la mateixa regla de copy que la porta.
+ * A l'Inici i no al bloc de fitxatge, que ja no hi és quan la cua rep el refús. D'un en
+ * un, el més vell.
  */
 
 /** L'estat del servidor és `snake_case`; les claus d'i18n, no. */

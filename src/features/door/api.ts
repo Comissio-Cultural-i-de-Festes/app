@@ -15,12 +15,8 @@ import {
 import { supabase } from '@/lib/supabase'
 
 /**
- * La porta.
- *
- * Tot passa per `check_in`, que és idempotent sobre `client_request_id`: el
- * mateix id enviat dos cops atorga punts un sol cop i torna el que havia
- * retornat la primera vegada. Això és el que fa segura una cua fora de línia
- * en reenviar-la, i ho fa complir un índex únic parcial, no res d'aquest fitxer.
+ * Tot passa per `check_in`, idempotent sobre `client_request_id` (índex únic parcial):
+ * per això reenviar la cua és segur.
  */
 
 export interface CheckInResult {
@@ -61,23 +57,8 @@ export interface ScanRequest {
 }
 
 /**
- * Quant espera la porta el servidor abans de deixar d'esperar.
- *
- * Vuit segons. En una connexió que funciona, `check_in` respon molt per sota
- * d'un; amb una sola barra compartida amb una sala, un paquet perdut costa un
- * segon, el següent dos, el següent quatre; així que vuit permeten que una
- * connexió que cau dos cops seguits encara respongui. Molt més, i la persona
- * davant del mòbil es rendeix i torna a aixecar el QR. Molt menys, i una
- * resposta lenta esdevé «en cua», cosa que costa el veredicte: un QR que no ha
- * arribat al servidor no té nom ni estat, només «desat».
- *
- * Rendir-se no perd l'escaneig: ja és a la cua, i el buidatge el torna a enviar
- * amb el mateix id, que `check_in` atorga un sol cop. El que rendir-se no pot
- * fer és retirar una petició que ja és en camí. Un fitxatge abandonat pot
- * arribar després que algú hagi premut «Desfés», i aleshores la persona torna
- * a ser dins sense res a la pantalla que ho digui. Tancar això necessita que
- * `check_in` reconegui un id que ha estat desfet, i això és una migració, no
- * quelcom que aquest fitxer pugui prometre.
+ * 8 s: aguanta paquets perduts sense fer esperar la cua. L'escaneig ja és desat. Un
+ * fitxatge abandonat pot arribar després d'un «Desfés»; evitar-ho demana una migració.
  */
 export const DOOR_TIMEOUT_MS = 8_000
 
@@ -91,17 +72,8 @@ export class DoorTimeout extends Error {
 }
 
 /**
- * Una crida que no pot durar més que `DOOR_TIMEOUT_MS`, sigui el que sigui
- * que estigui fent.
- *
- * L'ABORT SOL NO L'APLICAVA. supabase-js demana el token d'accés abans de fer
- * el fetch, i un token amb menys de noranta segons de vida espera un refresc
- * de `/token` sense límit propi. Durant aquesta espera no hi ha cap petició que
- * el senyal pugui cancel·lar: l'abort es dispara, ningú no escolta, i la crida
- * es queda penjada tant com duri el refresc (cada hora, i cada vegada que un
- * iPhone torna a l'app amb un token caducat). Per això el termini és una cursa
- * que qui truca perd sempre a temps, i l'abort es conserva per al cas en què el
- * fetch sí que ha començat, perquè no continuï gastant l'única barra que hi ha.
+ * L'abort no atura l'espera del refresc del token que supabase-js fa abans del fetch;
+ * per això el termini és també una cursa.
  */
 export async function withDeadline<T>(call: (signal: AbortSignal) => PromiseLike<T>): Promise<T> {
   const controller = new AbortController()
@@ -139,49 +111,24 @@ export async function checkIn(request: ScanRequest): Promise<CheckInResult> {
 }
 
 /**
- * Tothom qui podria passar per aquesta porta.
- *
- * Qui no és admin rep zero files en lloc d'un error, i això és una trampa que
- * cal anomenar: una llista buida aquí pot voler dir «ningú no ve» o «no tens
- * permís per preguntar», i la pantalla no ha de llegir el segon com el primer.
+ * A qui no és admin li torna zero files, no un error: una llista buida no vol dir que
+ * no vingui ningú.
  */
 export async function fetchRoster(eventId: string): Promise<RosterRow[]> {
   return unwrapAs<RosterRow[]>(supabase.rpc('checkin_roster', { p_event_id: eventId }).select('*'))
 }
 
 /**
- * Si `check_in` ha refusat l'escaneig en si mateix, i no qui l'ha enviat.
- *
- * NO `isPermanent`, QUE COMPTA 42501, i a `check_in` aquest codi mai no va
- * sobre l'escaneig: és `private.is_admin()` dient que no. És el que rep un
- * mòbil quan la seva sessió ha caducat amb una connexió dolenta i la petició
- * ha sortit com a `anon`, o quan s'ha retirat el rol de junta d'algú. Tractar-
- * ho com a culpa de l'escaneig apartava tots els escaneigs vàlids de la cua
- * durant un buidatge amb el refresc del token perdut, i ningú no els tornava a
- * enviar un cop tornava la sessió. És una fallada com una connexió caiguda:
- * l'entrada es queda i el següent buidatge la prova.
- *
- * El que queda fa referència a la petició: classe 22 (un QR que no és un uuid,
- * 22P02; un QR i un nom alhora, 22023) i classe 23, una restricció que la fila
- * no pot complir. Tornar-los a enviar rep la mateixa resposta.
+ * No és `isPermanent`: aquí 42501 vol dir sessió caducada o rol retirat, i l'escaneig
+ * s'ha de conservar. Només les classes 22 i 23 són culpa de la petició.
  */
 export function refusesTheScan(cause: unknown): cause is DbError {
   return cause instanceof DbError && /^(?:22|23)/.test(cause.code)
 }
 
 /**
- * Un escaneig, tingui o no senyal.
- *
- * La cua s'escriu primer i s'esborra en tenir èxit, en lloc de ser un pla de
- * reserva després d'una fallada: una petició que expira als trenta segons es
- * perdria entre les dues coses.
- *
- * Una cua que no es pot escriure no atura l'escaneig. S'envia igualment
- * (`check_in` és idempotent sobre l'id, existeixi o no una còpia al mòbil) i si
- * arriba, la resposta és tan bona com qualsevol altra. Només si no arriba val
- * la pena dir-ho, i aleshores és `NotSaved`: ningú no l'enviarà més tard, i
- * «en cua» seria una mentida explicada a algú que deixarà passar la persona
- * amb aquesta excusa.
+ * La cua s'escriu primer i s'esborra en tenir resposta. Si no es pot escriure s'envia
+ * igual, i si tampoc arriba és `NotSaved`: ningú el reenviarà.
  */
 export async function scan(request: ScanRequest): Promise<CheckInResult> {
   const queued: QueuedScan = {
@@ -238,15 +185,8 @@ async function scanOnce(request: ScanRequest, queued: QueuedScan): Promise<Check
 }
 
 /**
- * Què va passar quan algú va ser deixat entrar.
- *
- * `queued` no és una fallada. La persona ha passat la porta; només la fila va
- * tard. Dir a la junta que «ho torni a provar» hi seria un consell que empitjora
- * les coses, així que és un resultat propi amb les seves paraules.
- *
- * Cada resultat porta la petició que el va produir. Desfer-ho necessita el
- * `clientRequestId`, i l'escaneig que el va generar ja ha acabat quan algú
- * arriba al botó: mantenir separats els dos és com es va deixar de perdre l'id.
+ * `queued` no és una fallada: la persona entra i la fila arriba tard. Cada resultat
+ * porta la seva petició per poder desfer-lo.
  */
 export type DoorOutcome =
   | { readonly kind: 'sent'; readonly request: ScanRequest; readonly result: CheckInResult }
@@ -276,12 +216,7 @@ export type DoorOutcome =
   | { readonly kind: 'unsaved'; readonly request: ScanRequest }
 
 /**
- * Quin dels dos era un escaneig llançat. Fora de línia és la cua treballant.
- *
- * Un temps esgotat també és la cua treballant, i `navigator.onLine` no ho veu:
- * una xarxa saturada continua sent una xarxa. Dir-ne «fallat» faria que la
- * junta tornés a provar, i tornar a provar és una segona petició per una cosa
- * que el buidatge ja anirà a enviar.
+ * Un termini vençut també compta com a cua encara que `navigator.onLine` digui que sí.
  */
 export function outcomeFromFailure(request: ScanRequest, cause: unknown): DoorOutcome {
   if (cause instanceof NotSaved) return { kind: 'unsaved', request }
@@ -303,25 +238,15 @@ export function settleOutcome(outcome: DoorOutcome, answer: Settled): DoorOutcom
   return { kind: 'sent', request: outcome.request, result: answer.result }
 }
 
-/**
- * Treure un escaneig enrere, que no és una sola operació.
- *
- * On és la fila decideix què ha de passar, i equivocar-s'hi és pitjor que no
- * oferir el botó: desfer un escaneig en cua contra el servidor tocaria una fila
- * que encara no existeix, i desfer-ne un d'arribat esborrant la cua informaria
- * d'èxit sense canviar res.
- */
+/** Desfer depèn d'on és la fila: a la cua, al servidor o potser a tots dos. */
 export type UndoTarget =
   /** Va arribar. Hi ha una fila, i la RPC auditada és l'única manera de moure-la. */
   | { readonly kind: 'row'; readonly eventId: string; readonly userId: string }
   /** Mai no va sortir. Treure l'entrada de la cua és tot. */
   | { readonly kind: 'queued'; readonly clientRequestId: string }
   /**
-   * Es va enviar i mai no va tenir resposta, així que és a la cua I PODRIA ser
-   * al servidor: `scan()` deixa una fallada en cua a propòsit, i el buidatge de
-   * vint segons pot haver-la fet passar des de llavors. Les dues coses, en
-   * aquest ordre. Un temps esgotat també és aquest cas, encara que la seva
-   * targeta digui «en cua».
+   * Enviat sense resposta: és a la cua i potser al servidor (el buidatge també el pot
+   * haver enviat). Es treu de tots dos, en aquest ordre.
    */
   | {
       readonly kind: 'unsure'
@@ -338,12 +263,8 @@ const UNDOABLE: ReadonlySet<CheckInStatus> = new Set<CheckInStatus>([
 ])
 
 /**
- * El que desferia aquest resultat, o null quan la resposta és res.
- *
- * `already_checked_in` és el que sembla desfeable i no ho ha de ser: aquell
- * escaneig no va canviar res, així que el botó desfaria en silenci un fitxatge
- * anterior fet per una altra persona mentre diu que desfà el toc que s'acaba
- * de fer.
+ * `already_checked_in` no es desfà: aquell escaneig no va canviar res i esborraria un
+ * fitxatge anterior.
  */
 export function undoTargetOf(outcome: DoorOutcome): UndoTarget | null {
   const { request } = outcome
@@ -358,17 +279,8 @@ export function undoTargetOf(outcome: DoorOutcome): UndoTarget | null {
     return { kind: 'row', eventId: request.eventId, userId: user_id }
   }
 
-  // Un QR que mai no va arribar al servidor tampoc no es va resoldre mai a ningú:
-  // el token només es converteix en persona dins de `check_in`, així que la cua
-  // és tot el que hi ha per guiar-se. Un nom tocat a la llista manual és el cas
-  // que pot fer més.
-  //
-  // Excepte un QR que ha sortit i no ha tingut resposta, per temps o per un
-  // tall. Aquell pot haver arribat al
-  // servidor, sovint prou per haver quedat fet (es va veure fent-ho mentre això
-  // es provava), i esborrar-ne l'entrada de la cua diria «no ha arribat» d'algú
-  // que sí és dins. Cap botó és la resposta honesta aquí: la persona es treu de
-  // la llista de fitxatges quan la fila aparegui al servidor.
+  // Un QR en cua no té nom. Si ha sortit sense resposta pot ser al servidor, i treure'l
+  // de la cua mentiria: no s'ofereix «Desfés».
   const neverLeft = outcome.kind === 'queued' && outcome.unanswered !== true
   if (!neverLeft && request.userId === null) return null
   if (neverLeft || request.userId === null) {
@@ -413,9 +325,8 @@ export async function undo(target: UndoTarget): Promise<Undone> {
   // enviat necessita saber com acaba.
   const wire = target.kind === 'queued' && onTheWire?.id === id ? onTheWire : null
   const answer = wire === null ? null : await wire.answer
-  // Primer, fora de la cua. L'altre ordre deixa una finestra on el buidatge
-  // recull l'entrada de nou després que el servidor ja hagi rebut l'ordre
-  // d'oblidar-la.
+  // Primer fora de la cua: al revés, el buidatge la podria recollir després d'haver
+  // demanat desfer-la.
   const row = (await pending()).find((item) => item.clientRequestId === id)
   await dequeue(id)
 
@@ -450,12 +361,8 @@ async function undoRow(eventId: string, userId: string, mayBeMissing: boolean): 
       .abortSignal(signal),
   )
   if (error === null) return
-  // P0002 és la RPC dient que ningú no va ser fitxat. Per a un escaneig del qual
-  // dubtàvem, aquesta és la resposta que esperàvem, i l'entrada de la cua que
-  // acabem d'esborrar era tota la feina, PER ALT QUE SÀPIGA ARA QUALSEVOL. Una
-  // petició abandonada per un temps esgotat pot encara estar de camí, i si arriba
-  // després d'això la persona torna a ser dins. Vegeu `DOOR_TIMEOUT_MS`: tancar-ho
-  // és una migració.
+  // P0002: no s'havia fitxat ningú, que és el que s'esperava d'un dubtós. Una petició
+  // vençuda encara pot arribar després (vegeu `DOOR_TIMEOUT_MS`).
   if (mayBeMissing && error.code === 'P0002') return
   throw new DbError(error)
 }
@@ -466,17 +373,8 @@ export interface FlushOutcome {
 }
 
 /**
- * Les respostes que un buidatge no ha de tragar.
- *
- * A la porta, aquestes van a la targeta perquè algú hi actuï. Des d'un buidatge
- * no hi ha targeta: l'escaneig es va «desar» fa una hora i la persona fa estona
- * que és dins. Esborrar-lo deixaria un desconegut, o algú que ningú no ha
- * cobrat, sense cap rastre a cap pantalla.
- *
- * No `already_checked_in`. Un QR aixecat davant la lent sense senyal es llegeix
- * cada dos segons i es posa a la cua cada cop; el primer arriba i la resta
- * tornen «ja és dins». Guardar-les enterraria els de dalt sota soroll sobre una
- * sola persona que, en realitat, és dins.
+ * Respostes que el buidatge ha de guardar perquè algú les miri. `already_checked_in`
+ * no: un QR aguantat davant la càmera en genera moltes.
  */
 const NEEDS_A_LOOK: ReadonlySet<CheckInStatus> = new Set<CheckInStatus>([
   'not_a_member',
@@ -486,25 +384,8 @@ const NEEDS_A_LOOK: ReadonlySet<CheckInStatus> = new Set<CheckInStatus>([
 ])
 
 /**
- * Envia tot el que espera. S'atura al primer error en lloc de martellejar.
- *
- * EXCEPTE UN ERROR QUE MAI NO DEIXARÀ DE FALLAR. Un escaneig sobre el qual
- * `check_in` aixeca un error (un token que no és un uuid, llegit del QR d'algú
- * altre sense senyal) solia quedar al davant i acabava cada execució en el
- * mateix lloc, així que mai no s'enviava res de darrere. Ara es posa a part,
- * marcat amb el codi que ha rebut, i l'execució continua. Un escaneig que no és
- * nostre però ben format no aixeca res: `check_in` respon `not_a_member`, i
- * això és l'altra cosa que es posa a part, amb totes les respostes de
- * `NEEDS_A_LOOK`. Es guarden totes dues en lloc d'esborrar-les: algú ha passat
- * per la porta i la junta ha de veure qui (`HeldScans`).
- *
- * UN A UN. El crida un temporitzador de vint segons, l'esdeveniment `online` i
- * les dues pantalles de porta, i amb un termini de vuit segons per element dues
- * execucions es solapen fàcilment. Dues execucions llegeixen la mateixa
- * instantània i envien les mateixes entrades dos cops. `check_in` ho fa
- * inofensiu per als punts, però la segona còpia és una petició que pot encara
- * estar de camí després d'un desfer. Qui arriba durant una execució rep la
- * resposta d'aquella execució.
+ * Els que `check_in` refusa o necessiten mirar-se s'aparten en lloc d'aturar la cua. Un
+ * sol buidatge alhora: dos enviarien el mateix i un podria arribar després d'un desfer.
  */
 export function flushQueue(): Promise<FlushOutcome> {
   flushing ??= drain().finally(() => {
@@ -526,12 +407,7 @@ let onTheWire: {
 const dropped = new Set<string>()
 
 /**
- * Què va dir finalment el servidor sobre un escaneig que havia quedat a la cua.
- *
- * `scan()` respon «desat» i la pantalla ho dibuixa; la resposta arriba més
- * tard, en un buidatge que cap pantalla no espera. Sense això, la fila seguia
- * dient «desat, s'enviarà» fins que es recarregava la pàgina, molt després que
- * el comptador de la cua hagués arribat a zero.
+ * El que respon el servidor a un escaneig que la pantalla encara mostra com a «desat».
  */
 export type Settled =
   | { readonly clientRequestId: string; readonly result: CheckInResult }
@@ -606,31 +482,16 @@ async function drain(): Promise<FlushOutcome> {
 }
 
 /**
- * Si tornar a enviar un escaneig retingut podria obtenir una altra resposta.
- *
- * `event_not_open` sí que pot: és sobre l'esdeveniment, no sobre l'escaneig.
- * Despublicat durant deu minuts per error, cada escaneig buidat en aquests
- * deu minuts va tornar amb ell, i sense manera de tornar-los a enviar es van
- * quedar apartats per sempre. `check_in` el contesta abans d'escriure res, de
- * manera que el mateix id passa quan l'esdeveniment ja és obert.
- *
- * Les altres respostes no: o bé ja han quedat registrades, i el mateix id
- * torna la mateixa resposta, o bé són errors de la petició, que també haurien
- * de tornar iguals. Es deixen passar pel cas que ningú no hagi pensat encara,
- * al preu d'una petició cadascuna.
+ * `event_not_open` es pot reenviar: parla de l'esdeveniment, no escriu res i passa quan
+ * s'obre. Les respostes ja registrades tornarien iguals.
  */
 export function resendable(held: Held): boolean {
   return held.kind === 'refused' || held.status === 'event_not_open'
 }
 
 /**
- * Els escaneigs retinguts que podrien obtenir una altra resposta
- * (`resendable`), enviats una vegada més.
- *
- * DESPRÉS DEL BUIDATGE QUE ES FA, NO DINS D'ELL. Un buidatge ja en marxa havia
- * llegit la seva llista abans que es treguessin les marques, i `flushQueue`
- * dona a qui el crida el buidatge en curs, així que el botó no hauria fet res
- * de visible.
+ * Després del buidatge en curs i no a dins: aquell ja havia llegit la llista amb les
+ * marques.
  */
 export async function resendHeld(): Promise<FlushOutcome> {
   for (const item of await pending()) {
@@ -655,9 +516,8 @@ export async function awardPoints(
   /** Per a cada persona que ja els té, abans de passar a la següent. */
   onGiven?: (userId: string) => void,
 ): Promise<void> {
-  // Una crida per cada un, i no una sola amb un array: award_points és la
-  // unitat auditada, i un error parcial que ja hagi acreditat quatre persones
-  // ha de deixar aquestes quatre acreditades.
+  // Una crida per persona: `award_points` és la unitat auditada i un error a mitges no
+  // ha de desfer les fetes.
   for (const userId of userIds) {
     const { error } = await supabase.rpc('award_points', {
       p_user_id: userId,
@@ -670,13 +530,7 @@ export async function awardPoints(
   }
 }
 
-/**
- * Com es dibuixa un resultat, en qualsevol lloc on es dibuixi.
- *
- * Sense resposta del servidor no s'ha comprovat res: ni és un sí ni és un
- * error, i per això no porta ni el ✓ d'un estat ni les paraules de cap. Si la
- * persona passa o no ho decideix la junta.
- */
+/** Sense resposta no s'ha comprovat res: ni ✓ ni error. */
 export function presentationOf(outcome: DoorOutcome): ScanPresentation {
   if (outcome.kind === 'sent') return SCAN_PRESENTATION[outcome.result.status]
   // El color i el senyal de l'error, i paraules pròpies: aquest no s'enviarà sol.

@@ -7,14 +7,7 @@ import * as iceberg from './noIceberg'
 import * as realtime from './noRealtime'
 
 /**
- * Tres peces de Supabase que no van al paquet, comprovades contra la versió
- * instal·lada: que qui les importa no en demana res que no hi hagi, i que ningú a
- * l'app no les fa servir.
- *
- * Es llegeix el codi de les biblioteques i no es construeix cap client: a les
- * proves les dependències no passen per l'àlies de Vite, i un client de prova
- * duria les de debò. Quan una versió nova en demani alguna cosa més, això falla
- * abans que falli en obrir l'app.
+ * Llegeix el codi de les biblioteques, perquè a les proves no hi ha l'àlies de Vite.
  */
 
 const code = (path: string) =>

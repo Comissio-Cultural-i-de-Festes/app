@@ -14,21 +14,8 @@ import { fetchJuntaAnteriors, juntaEventKeys, juntaHorizonIso } from './eventsAp
 import { Button } from '@/ui/Button/Button'
 
 /**
- * Les activitats que ja s'han acabat, plegades al rebedor (issue #29).
- *
- * EL QUE FALTAVA ERA EL CAMÍ, NO LA PANTALLA. Des de l'issue #28 cada activitat
- * té les seves eines a la fitxa —punts, pagaments, qui ha fitxat—, però l'única
- * llista que hi portava era «els que venen», i una festa en surt l'endemà. El
- * diumenge a la tarda no es podia arribar a la de dissabte per donar els punts
- * del desmuntatge; el dilluns, a la casa rural per cobrar qui va pagar en mà.
- *
- * PLEGADA I SENSE DEMANAR RES FINS QUE S'OBRE. El rebedor s'obre a la porta,
- * amb la xarxa de la casa rural, i aquesta llista no és el que es busca allà;
- * una consulta més a cada obertura per a una cosa que es fa el dilluns no
- * compensa. Oberta, se'n demanen deu, i deu més cada cop que cal.
- *
- * SENSE REUNIONS, com «els que venen»: tenen el seu bloc al rebedor, que ja
- * ensenya les tancades, i no tenen eines a la fitxa més enllà de qui ha fitxat.
+ * Plegades i sense consultar fins que s'obren, perquè el rebedor s'obre amb mala xarxa.
+ * Sense reunions, que tenen bloc propi.
  */
 
 const PAGE = 10

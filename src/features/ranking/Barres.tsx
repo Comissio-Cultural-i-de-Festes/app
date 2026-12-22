@@ -6,12 +6,8 @@ import type { Escola } from '@/lib/model'
 import type { SchoolRow } from './api'
 
 /**
- * Les escoles, amb una barra cadascuna.
- *
- * EL NÚMERO ÉS LA MITJANA PER PERSONA, que és el que les ordena
- * (`ranking_escoles_period`). Es veia el total, i amb el total al davant semblava
- * que una escola gran guanyés per mida, que és just el que la mitjana evita. La
- * barra fa el mateix número i en proporció exacta: a mitja mitjana, mitja barra.
+ * La barra i el número són la mitjana per persona, que és el que ordena
+ * (`ranking_escoles_period`).
  */
 export function Barres({
   schools,

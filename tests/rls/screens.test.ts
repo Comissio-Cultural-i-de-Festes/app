@@ -2,20 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 
 import { type Client, as } from './helpers'
 
-/**
- * Les formes que realment reben les pantalles d'inici i de rànquing.
- *
- * Aquests no són tests de polítiques. Són aquí perquè és l'únic nivell que passa
- * per PostgREST, i tot el que s'afirma a sota és un fet sobre PostgREST que cap
- * SQL no pot demostrar: si una fila incrustada arriba com a objecte o com a array,
- * si les columnes d'una RPC tenen els noms que espera qui crida, o si un filtre
- * sobre una vista s'aplica abans o després de la política.
- *
- * Equivocar-se en la forma de l'embed és silenciós. `row.profiles?.nombre` sobre
- * un array és `undefined`, així que els avatars es renderitzen com a marcadors
- * de posició i la línia «s'han apuntat avui» simplement no apareix, sense cap
- * error enlloc.
- */
+/** La forma que PostgREST torna de debò (embeds, noms de columna), que SQL no veu. */
 
 const EVENT_REVEALED = '00000000-0000-4000-8000-0000000000e1'
 
@@ -125,16 +112,8 @@ describe('answering from the home screen', () => {
   })
 
   it('is why the obvious upsert is not used: PostgREST writes every column', async () => {
-    // Aquest és l'error amb què la pantalla va sortir durant una tarda. `.upsert()`
-    // genera `on conflict do update set user_id = …, event_id = …, estado =
-    // …` — tot el cos — i el client només té concedit UPDATE sobre `estado`,
-    // perquè moure la teva fila a l'user_id d'una altra persona és exactament
-    // el que existeixen per impedir els grants de columna. Els privilegis es
-    // comproven abans que les polítiques, així que falla amb 42501 i cap
-    // política no arriba a consultar-se.
-    //
-    // Fixat aquí i no només corregit, perquè `.upsert()` és el que qualsevol
-    // agafaria la pròxima vegada, i res més del build s'hi oposaria.
+    // `.upsert()` escriu totes les columnes i el client només pot actualitzar `estado`:
+    // 42501.
     const hotel = await as('hotel')
     const userId = (await hotel.auth.getUser()).data.user?.id ?? ''
 
@@ -301,18 +280,8 @@ describe('the ranking screen queries', () => {
 })
 
 /**
- * El comptador d'hores, a través de Kong.
- *
- * pgTAP ja demostra l'aritmètica i les portes des de dins de la base de dades.
- * El que no pot veure és això: que `my_hores()` torna com un sol objecte i no
- * com un conjunt de files, que les seves claus s'escriuen com les llegeix la
- * targeta, i que les dues columnes noves de `events` hereten el filtre de files
- * que ja hi havia, en lloc d'obrir una porta pròpia.
- *
- * Res d'aquí afirma un total exacte. La suite escriu a la mateixa base de dades
- * i no fa rollback de res, així que un número que és correcte en un reset net és
- * el tipus d'asserció que falla tres execucions més tard per un motiu que ningú
- * no pot trobar.
+ * Forma i claus de `my_hores()` a través de Kong. Sense totals exactes: la base és
+ * compartida.
  */
 interface HoresRow {
   readonly event_id: string

@@ -1,29 +1,8 @@
 import { brand } from '@/config/brand'
 
 /**
- * Les targetes de Stories, dibuixades en un canvas.
- *
- * 1080×1920, que és el que volen Instagram i TikTok, i sense DOM: un canvas
- * fora de pantalla és l'única manera de produir un fitxer que el full de
- * compartir pot acceptar. Tot aquí es mesura contra aquest marc fix, així que
- * els números són els dels dibuixos i no proporcions de res.
- *
- * LA LLETRA HA D'ESTAR-HI PRIMER. Les cares estan autoallotjades i no són a la
- * precàrrega del service worker —només hi ha una regla CacheFirst en temps
- * d'execució—, així que en una primera visita són una petició de xarxa. Un
- * canvas que demana una lletra que no té usa en silenci la de reserva, i la
- * targeta surt en una altra cara: és la fallada que ningú no nota fins que és
- * a la història d'algú. Cada dibuix espera les mateixes cares i pesos que usa
- * l'app abans de mesurar el text. La imatge també es decodifica abans.
- *
- * ELS COLORS VENEN DELS TOKENS, resolts a través del mateix canvas. La marca
- * és configuració —tot el sentit de `config/brand`—, així que llegir un vermell
- * escrit aquí seria l'única cosa fixa de l'app. Però un token és `oklch(...)`,
- * part del qual és deliberadament fora de sRGB, i un canvas que no pot
- * analitzar una cadena de color no llança error: es queda amb el que tenia
- * `fillStyle`, i la targeta surt amb el color anterior. Així que cada un es
- * fixa contra un centinella i es comprova, i tot el que el navegador no
- * accepta cau en un valor escrit aquí.
+ * 1080×1920 per a Stories. Cal esperar les lletres abans de mesurar, i els colors
+ * surten dels tokens amb un valor de reserva.
  */
 
 export const CARD_W = 1080
@@ -51,22 +30,8 @@ interface Palette {
 }
 
 /**
- * Tots els colors, agafats dels tokens CSS i convertits en bytes sRGB simples.
- *
- * Llegir `ctx.fillStyle` de nou no n'hi ha prou. Un navegador serialitza un
- * color amb la sintaxi que vol —`#rrggbb` aquí, `color(srgb …)` allà, de
- * vegades el `oklch(…)` que li van donar—, i un punt de degradat necessita un
- * alfa, cosa que vol dir o empalmar una cadena de forma desconeguda o treure'n
- * els números.
- *
- * Així, cada token es pinta en un canvas d'un píxel i es llegeix amb
- * `getImageData`. És l'analitzador propi del navegador i la seva pròpia
- * correcció de gamut, i el que surt són tres bytes que tota superfície de
- * dibuix entén. Són una dotzena d'omplerts d'un píxel per targeta, que no és
- * res comparat amb els 1080×1920 que pinta la resta d'aquest fitxer.
- *
- * Un color que no pot analitzar deixa el píxel al centinella, i en lloc seu
- * s'usa el valor escrit aquí.
+ * Es pinta un píxel i es llegeix amb `getImageData`, perquè el navegador resolgui
+ * `oklch` i el gamut.
  */
 const SENTINEL = { r: 255, g: 0, b: 255 }
 
@@ -105,12 +70,7 @@ function fade(colour: string, alpha: number): string {
 }
 
 /**
- * Els valors de la nit, sigui quina hora sigui.
- *
- * Una targeta és una imatge que surt de l'app, i la mateixa nit no pot sortir
- * crema si es comparteix al migdia i fosca si es comparteix des de la festa.
- * El tema es posa a l'arrel, es llegeix i es torna a posar en el mateix
- * instant, de manera que mai no es pinta amb ell.
+ * Sempre el tema de nit, perquè la targeta no depengui de l'hora en què es comparteix.
  */
 function palette(): Palette {
   const root = document.documentElement
@@ -204,18 +164,8 @@ export interface DiptychCard {
 export type Card = CheckinCard | RankingCard | RecapCard | DiptychCard
 
 /**
- * Una fotografia, carregada perquè un canvas la pugui llegir després.
- *
- * Es descarrega com a blob i es converteix en un `ImageBitmap`, en lloc
- * d'assignar-la a un `<img>`. Una URL d'emmagatzematge signada és un altre
- * origen, i dibuixar en un canvas una imatge d'un altre origen el contamina:
- * `toBlob` llavors llança SecurityError i no hi ha targeta. Un bitmap
- * decodificat d'un blob que aquesta pàgina ja té no porta aquest senyal.
- * `crossOrigin = "anonymous"` també funcionaria, i posaria l'arranjament a una
- * petició de distància de la fallada.
- *
- * Null en qualsevol error, perquè cada targeta té una versió sense fotografia,
- * i això és millor resultat que un error.
+ * Es carrega com a blob i `ImageBitmap`: un `<img>` d'un altre origen contaminaria el
+ * canvas. `null` si falla.
  */
 export async function loadCardImage(url: string | null | undefined): Promise<CardImage> {
   if (url === null || url === undefined || url === '') return null
@@ -230,12 +180,7 @@ export async function loadCardImage(url: string | null | undefined): Promise<Car
 
 // ── drawing ─────────────────────────────────────────────────────────────────
 
-/**
- * La targeta com a PNG.
- *
- * PNG i no JPEG: són colors plans i text gran, que el JPEG embruta amb
- * ressalts, i el full de compartir no es preocupa del megabyte de més.
- */
+/** PNG perquè el JPEG embruta el text sobre colors plans. */
 export async function drawCard(card: Card): Promise<Blob> {
   const [mark] = await Promise.all([loadLogo(), loadFonts()])
 
@@ -410,18 +355,7 @@ function tracked(
   }
 }
 
-/**
- * Text que hi cap, cosa que els dibuixos mai no havien hagut de vigilar.
- *
- * «Benvinguda 25/26» a 172px hi cap. «Festa Major de Primavera del
- * TecnoCampus» no, i tampoc el nom complet de l'associació a 38px. I un canvas
- * no fa salts de línia, ni talla, ni avisa: dibuixa directament fora de la
- * vora, que en una story és un títol amb les darreres lletres que falten.
- *
- * Així que la mida baixa fins que la línia més llarga hi cap i no n'hi ha
- * massa. Passos del 6% en lloc d'una cerca binària: una dotzena de
- * `measureText` sobre una cadena no és res, i el bucle és més fàcil d'assegurar.
- */
+/** El canvas no parteix ni talla el text: s'encongeix fins que hi cap. */
 function fitLines(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -463,13 +397,7 @@ function fitOne(
   return size
 }
 
-/**
- * Text de títol amb salts de línia, dibuixat cap amunt des d'una línia de base.
- *
- * Cap amunt perquè cada titular dels dibuixos està ancorat a la part inferior
- * del seu bloc: un títol de dues línies ha de créixer cap a l'espai de dalt,
- * en lloc d'empènyer els fets de sota fora de la targeta.
- */
+/** Creix cap amunt perquè els titulars s'ancoren per baix. */
 function wrapUp(
   ctx: CanvasRenderingContext2D,
   text: string,

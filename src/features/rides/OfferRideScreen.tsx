@@ -19,16 +19,8 @@ import { rideReward } from './reward'
 import { Button } from '@/ui/Button/Button'
 
 /**
- * Quatre coses, i una frase sobre els números de telèfon.
- *
- * El nombre de seients és el que estàs oferint, no el que caben al cotxe: el
- * dibuix hi afegeix el conductor. Oferir d'un a quatre és el que dibuixa el
- * disseny i el que hi cap a la imatge; la columna admet fins a vuit, i el dia
- * que algú porti una furgoneta, tant aquest formulari com CarDrawing hauran
- * d'actualitzar-se.
- *
- * L'hora de sortida s'omple des de l'esdeveniment, perquè «una hora i mitja
- * abans» és el que tothom vol dir i ningú no té ganes d'escriure-ho.
+ * S'ofereixen d'1 a 4 seients (la columna en admet 8). L'hora ve omplerta amb la de
+ * l'esdeveniment menys 1 h 30.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'

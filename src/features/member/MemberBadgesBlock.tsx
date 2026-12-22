@@ -9,25 +9,8 @@ import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { fetchMemberBadges, sociKeys } from './api'
 
 /**
- * Les insígnies que ha guanyat, i només aquestes.
- *
- * LA DIFERÈNCIA AMB `BadgesScreen` NO ÉS DE MIDA, ÉS DE SENTIT. La graella del
- * teu perfil ensenya les deu targetes, també les que et falten, amb la condició
- * escrita a sota: és el mapa del que es pot fer aquí, i al gener molta gent
- * l'obrirà sense tenir-ne cap. Ensenyar-li a algú les que li falten a un altre
- * és una llista del que aquell altre no ha fet, que és una cosa ben diferent i
- * que ningú ha demanat. Aquí només hi surten les guanyades.
- *
- * Tampoc hi ha full de detall ni «qui més la té»: qui vulgui saber què vol dir
- * una insígnia la té explicada a la seva pròpia graella, amb la condició i el
- * recompte, i duplicar-ho aquí seria mantenir dues versions del mateix text.
- *
- * L'ESCALA ÉS LA DE `MemberNightsBlock` i no una comprovació sola. Amb un
- * `badges.data === undefined` per a tot, un 500 de `member_badges()` treia el
- * bloc de la pantalla i el soci llegia el mateix que si la persona no en
- * tingués cap: «encara no en té cap» és una frase que aquí no es podia
- * distingir de «no s'ha pogut llegir». El títol es dibuixa des del primer
- * moment perquè és el que fa que el que arribi no salti.
+ * Només les guanyades: les que falten a un altre no s'ensenyen. El títol es dibuixa
+ * d'entrada i un error no es confon amb «cap».
  */
 export function MemberBadgesBlock({ userId }: { readonly userId: string }) {
   const { t } = useTranslation()

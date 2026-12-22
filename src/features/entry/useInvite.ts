@@ -3,12 +3,8 @@ import { useEffect, useState } from 'react'
 import { rpc } from '@/lib/supabase'
 
 /**
- * La invitació amb què ha arribat la persona.
- *
- * La junta enganxa un enllaç al grup de WhatsApp, així que el codi viatja a la
- * query string. Qui és al grup té l'enllaç; qui no hi és, no. Aquesta és tota
- * la porta, i és una traducció fidel de la regla real de socis: el domini de
- * correu deixaria entrar els 3.500 estudiants del campus.
+ * El codi d'invitació ve a la query. Qui té l'enllaç del grup entra; el domini de
+ * correu deixaria entrar tot el campus.
  */
 
 export const INVITE_PARAM = 'codi'
@@ -17,23 +13,12 @@ export type InviteState =
   | { status: 'checking' }
   /** No hi ha cap codi a la URL. */
   | { status: 'none' }
-  /** Hi havia un codi i el servidor no l'ha acceptat.
-   *
-   *  Quina de les quatre raons (mai no ha existit, revocat, esgotat, caducat)
-   *  és desconeguda, i això és deliberat: `invite_preview` respon igual a les
-   *  quatre perquè un codi no es pugui sondejar per haver estat real alguna
-   *  vegada. Però *que* ha fallat sí que es pot saber aquí, des de la URL, i
-   *  dir-ho no filtra res que la pantalla no filtri ja mostrant la variant
-   *  convidada quan un codi és bo. Unificar això amb `none` era l'error: algú
-   *  que arribava amb l'enllaç de WhatsApp de la setmana passada veia la
-   *  pantalla de «demana accés» sense cap indici que l'enllaç que havia fet
-   *  servir havia fallat. */
+  /**
+   * No es diu per què falla: `invite_preview` no ho revela per no permetre sondejar
+   * codis.
+   */
   | { status: 'invalid' }
-  /** Hi havia un codi però la pregunta no va obtenir resposta: sense senyal, o
-   *  un servidor que no va contestar. Dir-hi «ja no és vàlid» aquí enviava la
-   *  gent a demanar un enllaç que no els feia falta. Del codi no se'n sap res,
-   *  així que la porta el mostra tal com ha arribat i deixa que decideixi el
-   *  canvi. */
+  /** Hi ha codi però no s'ha pogut comprovar: no s'ha de dir que no val. */
   | { status: 'unverified' }
   | { status: 'valid'; code: string; expiresAt: Date | null }
 

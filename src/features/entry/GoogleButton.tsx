@@ -1,18 +1,6 @@
 import type { ButtonHTMLAttributes } from 'react'
 
-/**
- * L'única decisió de la pantalla.
- *
- * Blanc amb text fosc, que és el requisit de Google i no una opció d'estil:
- * les seves guies només permeten la seva marca sobre un botó blanc o fosc, i en
- * cap altre lloc, i un logotip de quatre colors sobre vermell de marca es
- * llegeix com a soroll de totes maneres. Així és l'únic botó de l'app que no
- * és ple de color de marca, i el que no fa servir la lletra de display: és el
- * control de Google, dins de la nostra pantalla.
- *
- * Quadrat i amb min-height com tot el que pren una decisió aquí, perquè una
- * etiqueta més llarga en castellà la faci créixer en lloc de tallar-la.
- */
+/** Blanc i sense la lletra ni el color de marca: ho exigeixen les guies de Google. */
 
 function GoogleMark() {
   return (

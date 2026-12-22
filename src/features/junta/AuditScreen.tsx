@@ -20,17 +20,8 @@ import { JuntaHeader } from './JuntaHeader'
 import { fetchAllMembers, memberKeys } from './membersApi'
 
 /**
- * Què ha fet l'associació, en ordre.
- *
- * Cada fila té una frase, i cada fila també té el seu registre exacte a
- * demanda. Les dues meitats fan falta, i per a persones diferents: la frase és
- * per a la junta que vol saber qui va publicar quelcom el setembre passat, i el
- * detall en brut és per al dia que algú pregunti què es guarda sobre ell i la
- * resposta honesta sigui l'objecte emmagatzemat de veritat, i no una paràfrasi.
- *
- * Una acció sense frase encara es renderitza (amb el seu nom i el seu detall),
- * perquè un registre que descarta en silenci el que no reconeix és un registre
- * en què no es pot confiar per a res.
+ * Cada fila té una frase i el registre cru. Una acció sense frase es pinta igualment:
+ * un registre no pot amagar entrades.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -168,28 +159,8 @@ function Entry({
     defaultValue: t('junta.audit.other', { actor, accio: row.accio }),
   })
 
-  // ELS NOMS D'AQUÍ NO PORTEN AL PERFIL, i és una decisió i no un oblit.
-  //
-  // A tota la resta de l'app una cara porta a `/soci/:id` —el rànquing, «qui hi
-  // ha dins», els cotxes, les idees, els convidats d'una activitat—, i aquesta
-  // és l'excepció. El motiu és que aquí un nom no és una fila: és una paraula
-  // enmig d'una frase traduïda, «{{actor}} ha donat punts a {{target}}», i
-  // convertir-la en enllaç vol dir passar les onze frases dels tres locales a
-  // `<Trans>` amb interpolació de components. Trenta-tres cadenes reescrites, la
-  // prova de paritat a sobre, i cap de les tres llengües podent moure el nom de
-  // lloc dins de la frase sense tocar el marcatge.
-  //
-  // I no compraria gaire: la meitat de les accions no tenen persona a l'altra
-  // banda —esborrar un esdeveniment, decidir una idea, tancar una reunió— i
-  // `actor_id` és `on delete set null`, així que en un registre de dos cursos
-  // una part dels noms són «algú» i no porten enlloc per definició. El que sí
-  // que calia aquí —saber DE QUI parla la fila— ja hi és des que `targetNom`
-  // posa el nom del destinatari a les frases que en tenen un.
-  //
-  // DESCARTAT TAMBÉ: fer de tota la fila un enllaç cap al destinatari. La fila
-  // ja conté un `<details>` amb el registre cru, i un control dins d'un enllaç
-  // no és HTML vàlid; i la frase parla de dues persones, així que una fila que
-  // portés a una de les dues seria una endevinalla.
+  // Aquí els noms no enllacen al perfil: són dins d'una frase traduïda i caldria
+  // `<Trans>` a totes les accions.
 
   return (
     <li className={`border-b border-surface-4 py-6 ${GUTTER}`}>
@@ -214,7 +185,6 @@ function Entry({
   )
 }
 
-/** La data en petit i la frase a sota, sis vegades: el registre és això. */
 function AuditSkeleton() {
   return (
     <Skeleton>

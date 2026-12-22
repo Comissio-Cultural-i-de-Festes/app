@@ -1,28 +1,6 @@
 /**
- * Moviment que cal iniciar des de l'script.
- *
- * La major part del moviment de l'app és CSS: un element neix amb una classe i
- * els seus keyframes es reprodueixen una vegada. Hi ha tres coses que no poden
- * funcionar així. Un canvi de pantalla manté el mateix contenidor i només canvia
- * el que hi ha dins, així que no neix res; un full que es tanca ha de fer la
- * seva sortida abans que React l'elimini; i tot el que un dit pot girar a mig
- * camí ha de començar des d'on és ara, cosa que un keyframe escrit per endavant
- * no sap. Les tres usen la Web Animations API i llegeixen la temporització dels
- * mateixos tokens `--ds-*` que el CSS, així hi ha un sol lloc on ajustar-les.
- *
- * SENSE LLIBRERIA, I TAMPOC VIEW TRANSITIONS. Una view transition interrompuda
- * salta al seu final: es pot saltar, però no invertir. Si s'obre un cartell i
- * es prem enrere abans que hagi acabat d'obrir-se, ha de tornar a la paret des
- * d'on era.
- *
- * La reducció de moviment es comprova aquí i no es deixa al full d'estils. La
- * sobreescriptura del full d'estils escurça les animacions CSS a res, però no
- * arriba a una animació iniciada des de script, que sonaria sencera per a algú
- * que ha demanat al seu mòbil que pari exactament això.
- *
- * Quan `Element.animate` no existeix (jsdom, WebViews molt antics), cada helper
- * es comporta com si el moviment estigués desactivat: la pantalla simplement
- * apareix i el full simplement es tanca.
+ * Web Animations per al que CSS no pot: sortides i moviments que s'inverteixen a mig
+ * camí (les View Transitions no). Comprova aquí la reducció de moviment.
  */
 
 export function motionAllowed(): boolean {

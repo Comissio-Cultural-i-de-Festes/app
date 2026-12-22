@@ -3,16 +3,8 @@ import { DOOR_PHOTOS, keepOnly, removeObjects, uploadDoorPhoto } from '@/lib/sto
 import { supabase } from '@/lib/supabase'
 
 /**
- * Les nits en què vas ser, i les dues fotografies de cadascuna.
- *
- * Una RPC i un lot d'URLs signades, perquè la pantalla del díptic mostra una
- * nit i una llista de les nits anteriors, i fer-ho amb una petició per nit
- * seria una petició per nit.
- *
- * `my_photos()` retorna cada nit a què vas quedar fitxat, tingui fotografies o
- * no. Sembla massa fins que llegeixes els dibuixos: hi ha un cas per a «no en
- * tens cap», quan la junta tenia la càmera de la porta apagada i tu no vas fer
- * la teva, i la pantalla per a això ha de ser accessible a qui hi va ser.
+ * `my_photos()` torna totes les nits fitxades, amb foto o sense, per poder ensenyar el
+ * cas «cap».
  */
 
 export interface Night {
@@ -51,18 +43,8 @@ export function shapeOf(night: Night): NightShape {
 }
 
 /**
- * La teva fotografia al final d'una nit.
- *
- * Primer es puja i després s'apunta la fila cap a ella: el mateix ordre que a la
- * porta, i per la mateixa raó, que el camí no existeix fins que existeix
- * l'objecte. Si la RPC refusa, l'objecte s'esborra de seguida; una fotografia
- * de la cara d'algú no es deixa per allà perquè una escriptura ha fallat.
- *
- * I quan la fila ja apunta a la nova, la que reemplaça també se'n va. Fins ara
- * un selfie refet deixava l'antic al bucket per sempre: una fotografia de la
- * cara d'algú que ja no apuntava a res. No s'espera i mai no llança errors: la
- * imatge ja s'ha desat en aquest punt, i tot el que sobrevisqui a una connexió
- * caiguda ho recull la neteja diària (migració 91).
+ * Primer es puja i després s'apunta la fila; si falla, l'objecte s'esborra. La
+ * substituïda també (l'escombrada diària recull el que quedi, migració 91).
  */
 export async function saveExitPhoto(eventId: string, userId: string, photo: Blob): Promise<void> {
   const path = await uploadDoorPhoto(photo, 'sortida', eventId, userId)
@@ -85,15 +67,7 @@ export async function saveExitPhoto(eventId: string, userId: string, photo: Blob
   void keepOnly(DOOR_PHOTOS, `sortida/${eventId}/${userId}`, path)
 }
 
-/**
- * La d'arribada, que des de la migració 36 també te la fas tu.
- *
- * Mateixa forma que la de sortida i pel mateix motiu: el camí no existeix fins
- * que l'objecte hi és, o sigui que primer puja i després la fila hi apunta. Si
- * la RPC diu que no, l'objecte se'n va tot seguit — una foto solta de la cara
- * d'algú no es deixa per allà perquè una escriptura ha fallat. I la que
- * substitueix se'n va un cop la fila apunta a la nova, com a la de sortida.
- */
+/** Com la de sortida: puja, apunta la fila i esborra la que substitueix. */
 export async function saveEntryPhoto(eventId: string, userId: string, photo: Blob): Promise<void> {
   const path = await uploadDoorPhoto(photo, 'entrada', eventId, userId)
 

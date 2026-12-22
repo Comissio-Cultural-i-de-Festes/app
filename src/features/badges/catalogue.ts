@@ -15,22 +15,8 @@ import {
 } from './adhesius'
 
 /**
- * Les deu targetes, i per què no són dotze.
- *
- * La base guarda dotze codis perquè `cinc`, `deu` i `vint_i_cinc` són tres
- * insígnies de debò: cada una té la seva data i la seva activitat, i el full de
- * detall les ensenya totes tres amb el mes en què van caure. Però a la graella
- * són UNA targeta que puja de nivell — «no cal col·leccionar-ne tres» — perquè
- * tres caselles gairebé idèntiques enmig d'una graella de deu semblen un error.
- *
- * O sigui que la base no canvia i el que canvia és qui les agrupa, que és
- * aquest fitxer. `nivells` és el que fa la diferència entre les dues menes de
- * targeta, i no cal cap altra bandera.
- *
- * EL CATÀLEG NO ÉS UNA TAULA, i tampoc ho és a la base. La condició de cada
- * insígnia és SQL i el dibuix és TSX; tenir l'etiqueta en una tercera banda
- * seria garantir que algun dia diguin coses diferents. Els noms que es llegeixen
- * surten de les traduccions, com tot el text de l'app.
+ * `cinc`, `deu` i `vint_i_cinc` són tres insígnies a la base i una sola targeta amb
+ * nivells a la graella. L'agrupació només és aquí.
  */
 
 /** Els codis tal com els guarda `public.badges`. */
@@ -79,12 +65,6 @@ export const CATALOGUE: readonly BadgeCard[] = [
 
 export const TOTAL_CARDS = CATALOGUE.length
 
-/**
- * Una targeta té insígnia si en té alguna de les seves.
- *
- * Amb nivells n'hi ha prou amb el primer: qui en porta deu ja ha passat pel
- * cinc, i la targeta és vermella des d'aleshores.
- */
 export function isEarned(card: BadgeCard, earned: ReadonlySet<string>): boolean {
   return card.codes.some((c) => earned.has(c))
 }

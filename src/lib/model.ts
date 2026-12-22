@@ -12,14 +12,7 @@
 export const ESCOLES = ['politecnica', 'empresa', 'salut'] as const
 export type Escola = (typeof ESCOLES)[number]
 
-/**
- * El quart va arribar amb la migració 48.
- *
- * Una reunió no és una festa amb un interruptor posat —no té places, ni preu,
- * ni portada, ni cotxes, i el que demana no és «hi vens?» sinó «hi pots
- * ser?»— i per això és un valor de `tipo` i no un booleà més, a diferència de
- * `cal_confirmacio` i `te_cotxes`.
- */
+/** Una reunió és un `tipo` i no un booleà: no té places, preu ni portada. */
 export type EventType = 'fiesta' | 'casa_rural' | 'actividad' | 'reunio'
 
 /**
@@ -31,15 +24,7 @@ export type EventType = 'fiesta' | 'casa_rural' | 'actividad' | 'reunio'
  */
 export type Abast = 'comi' | 'junta'
 
-/**
- * Els vuit estats que `attendances.estado` pot tenir de debò.
- *
- * `sollicitat` i `rebutjat` van arribar amb la migració 27 —els esdeveniments
- * que la junta ha d'aprovar— i aquest tipus es va quedar amb sis. La pantalla
- * de l'esdeveniment els comparava igualment, i només compilava perquè allà el
- * camp estava declarat `string`: el compilador no podia dir que faltaven.
- * L'ordre és el del CHECK de la base.
- */
+/** L'ordre és el del CHECK de la base. */
 export type AttendanceState =
   'si' | 'potser' | 'no' | 'espera' | 'asistio' | 'cancelado' | 'sollicitat' | 'rebutjat'
 

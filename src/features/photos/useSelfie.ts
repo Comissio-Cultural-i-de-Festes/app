@@ -3,17 +3,8 @@ import { type RefObject, useEffect, useState } from 'react'
 import type { CameraError } from '@/features/door/useCamera'
 
 /**
- * La càmera, apuntant cap a tu.
- *
- * No `useCamera`: aquest existeix per executar un detector de QR a cada
- * fotograma, que és el més car de tota l'app i exactament el que aquesta
- * pantalla no ha de fer. El que queda un cop tret el detector és prou curt
- * per llegir-lo d'una tirada, i tenir-ho separat vol dir que el bucle de la
- * porta no es pot trencar des d'aquí.
- *
- * Tampoc no es torna el flux: el fotograma es llegeix de l'element `<video>`
- * amb `captureFrame`, així que a qui ho crida no li queda res a fer amb un
- * `MediaStream` més que oblidar d'aturar-lo.
+ * No fa servir `useCamera`, que porta el detector de QR. El fotograma es llegeix amb
+ * `captureFrame`.
  */
 export function useSelfie(
   videoRef: RefObject<HTMLVideoElement | null>,

@@ -5,12 +5,7 @@ import { type QueuedScan, onReconnect, pending, usable } from '@/lib/queue'
 import { type Settled, flushQueue, onSettled } from './api'
 
 /**
- * Quants escaneigs queden encara pendents d'enviar.
- *
- * Es comparteix entre les dues pantalles de la porta en lloc de viure a
- * l'escàner, perquè una nit es pot fer tota des de la llista manual (una
- * bateria morta, un QR que no es llegeix), i una cua que només es buida en
- * una pantalla que ningú no ha obert és una cua que mai no es buida.
+ * Compartit amb l'alta pel nom, perquè la cua també es buidi en una nit sense escàner.
  */
 export interface QueueState {
   /** Esperant per ser enviat. */
@@ -46,11 +41,8 @@ export function useQueue(): QueueState {
     void usable().then(setCanWrite)
   }, [])
 
-  // Una obertura que va respondre després del termini, o quan una pestanya més
-  // antiga va deixar anar. Sense això, «no es pot desar la cua» quedava visible
-  // sobre una cua que funciona. I cada resposta, perquè el buidatge no és sempre
-  // d'aquest hook: l'arrel també n'executa un (`useScanDrain`), i el comptador
-  // ha de seguir-lo.
+  // Refresca quan la base s'obre tard i després de cada resposta: també buida
+  // `useScanDrain`.
   useEffect(() => {
     refresh()
     const offs = [onReconnect(refresh), onSettled(refresh)]
@@ -91,13 +83,8 @@ export function useQueue(): QueueState {
 }
 
 /**
- * Sent la resposta a un escaneig que només estava «desat» quan es va fer.
- *
- * Sigui quina pantalla hagi executat el buidatge, s'avisa a totes les que
- * estan muntades: la fila que deia «desat, quan hi hagi senyal s'enviarà» no
- * és necessàriament a la pantalla que la va enviar. El handler es llegeix a
- * través d'una ref perquè una pantalla pugui passar una closure nova a cada
- * render sense tornar a subscriure's.
+ * Avisa totes les pantalles muntades, les hagi enviat qui sigui. La ref evita
+ * resubscriure a cada render.
  */
 export function useSettled(handler: (answer: Settled) => void): void {
   const latest = useRef(handler)
@@ -114,13 +101,8 @@ export function useSettled(handler: (answer: Settled) => void): void {
 }
 
 /**
- * La línia al costat del comptador de les dues pantalles de la porta, o null
- * quan tot va bé.
- *
- * Una cua que no es pot escriure va primer, digui el que digui el comptador:
- * «0 a la cua, sense xarxa» sembla una porta que s'ho apanya, i sense cua és
- * una porta on cada escaneig no va enlloc. Aquestes dues claus no reben cap
- * comptador: no són plurals, i passar-ne un faria que i18next busqués `_one`.
+ * La cua que no es pot escriure va primer: cap escaneig sense senyal s'enviarà.
+ * Aquestes dues claus no són plurals.
  */
 export function queueNotice(
   state: QueueState,

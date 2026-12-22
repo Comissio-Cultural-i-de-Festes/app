@@ -5,17 +5,8 @@ import { isSessionOf } from '@/lib/queueSession'
 import { supabase } from '@/lib/supabase'
 
 /**
- * Idees, entre esdeveniments.
- *
- * La llista sencera torna en una sola consulta. No cal cap funció definer, i
- * això no és casual: `proposals.vots` el manté un disparador i és dins del
- * grant de lectura, mentre que els vots individuals no ho són — així la llista
- * es pot ordenar per un recompte que ningú no pot inflar ni llegir fila a fila.
- *
- * Què veu cada soci ho decideix `prop_select_member`, no aquí: les idees
- * obertes i acceptades són de tothom, i una de rebutjada arriba al seu autor
- * i a ningú més. Filtrar també al client seria una segona còpia d'aquesta
- * regla, i acabarien desviant-se.
+ * `proposals.vots` el manté un disparador i els vots individuals no es llegeixen. La
+ * visibilitat la decideix `prop_select_member`.
  */
 
 export interface Proposal {
@@ -86,14 +77,8 @@ export async function vote(proposalId: string, userId: string, on: boolean): Pro
 }
 
 /**
- * Una idea en camí, tingui o no senyal.
- *
- * S'apunta abans d'enviar-la i s'esborra quan arriba: el mateix ordre que un
- * escaneig a la porta, i per la mateixa raó. Una petició que es penja trenta
- * segons es perdria entremig.
- *
- * L'id es genera aquí i s'envia, així que un reenviament és la mateixa idea i
- * no una segona. Per això el grant d'inserció es va obrir a la migració 30.
+ * S'apunta abans d'enviar. L'id es genera aquí perquè reenviar no dupliqui (migració
+ * 30).
  */
 export interface QueuedIdea extends Queued {
   readonly id: string
@@ -155,15 +140,7 @@ export async function queuedIdeas(): Promise<number> {
   return (await waiting<QueuedIdea>(IDEAS)).length
 }
 
-/**
- * Envia el que espera. S'atura al primer error en lloc de martellejar.
- *
- * Excepte els que el servidor rebutja pel que diuen (classe 22 o 23): es
- * tornarien a rebutjar cada vegada, i, com que van primer, retenen cada
- * idea que tenen darrere.
- *
- * Un buidatge a la vegada: qui arriba segon rep el resultat del primer.
- */
+/** Les classes 22 i 23 no aturen la cua. Un sol buidatge alhora. */
 export function flushIdeas(): Promise<number> {
   flushing ??= drain().finally(() => {
     flushing = null

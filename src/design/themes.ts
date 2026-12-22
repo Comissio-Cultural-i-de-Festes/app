@@ -1,10 +1,4 @@
-/**
- * Els dos temes de `tokens.css`, llegits com a text.
- *
- * Per als tests que vetllen pels colors. Des de disc i no importats: `?raw`
- * sobre un full d'estil torna buit quan el plugin de Tailwind ja és dins del
- * procés de build.
- */
+/** Llegits de disc per als tests: `?raw` torna buit amb el plugin de Tailwind. */
 
 export type Theme = 'dia' | 'nit'
 

@@ -1,15 +1,5 @@
-/*  Entrada de Tailwind per al build de design-sync.
- *
- *  El full d'estils de l'app és escrit, no compilat: `src/styles/index.css`
- *  és codi font de Tailwind. Els dissenys renderitzats només reben CSS compilat,
- *  així que aquest fitxer és el que es compila: l'entrada de l'app tal qual, més
- *  els globs de codi font que ha de cobrir l'escaneig d'utilitats.
- *
- *  Les línies @source importen més aquí que a l'app: les targetes de
- *  previsualització fan servir valors arbitraris (`bg-[oklch(...)]`,
- *  `text-[27px]`) que només existeixen a la sortida si l'escàner ha vist el
- *  fitxer que els va escriure. `previews/` és on viuen les targetes escrites, així
- *  que cal escanejar-lo juntament amb src/.
+/*
+ * Entrada de Tailwind per a design-sync: els `@source` inclouen les previsualitzacions.
  */
 
 @import '../src/styles/index.css';

@@ -95,9 +95,8 @@ export function desfaLaParet(pla: Vol, lloc: HTMLElement): void {
 export const actual = (): Vol | null => vol
 
 /**
- * Quan ja no l'escolta ningú, el vol s'acaba: si no, el cartell d'una sessió es
- * tornaria a pintar a la de qui entra després. Fora del hook perquè no s'hi torni a
- * subscriure a cada render.
+ * Sense oients el vol s'acaba, perquè no passi a la sessió següent. Fora del hook per
+ * no resubscriure's.
  */
 function escolta(o: () => void): () => void {
   oients.add(o)

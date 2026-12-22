@@ -7,17 +7,7 @@ import { Avatar } from '@/ui/Avatar/Avatar'
 import { fetchRides, rideKeys } from './api'
 import { NavRow } from '@/ui/Row/Row'
 
-/**
- * El camí cap als cotxes, des de l'esdeveniment.
- *
- * Els cotxes no són una pestanya: només existeixen per a esdeveniments als
- * quals algú ha d'arribar conduint, i obren una pantalla pròpia perquè tres
- * cotxes amb les seves cares no caben sota una descripció.
- *
- * Aquí hi va el mínim que fa que algú toqui: quants cotxes, quants seients, i
- * una filera de cares perquè es llegeixi com a gent i no com a logística. La
- * resta és a un toc de distància.
- */
+/** Els cotxes tenen pantalla pròpia; aquí només el recompte i les cares. */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 const FACES = 6

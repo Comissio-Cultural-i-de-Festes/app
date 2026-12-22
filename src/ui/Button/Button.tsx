@@ -1,22 +1,7 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, Ref } from 'react'
 import { Link } from 'react-router'
 
-/**
- * L'acció principal.
- *
- * Dues regles del briefing estan codificades aquí en lloc de confiar en la
- * disciplina:
- *
- * 1. Els CTA són QUADRATS. `--ds-radius-cta` és 0. Els botons sí/potser/no i els
- *    de motiu del punt no tenen cap arrodoniment al prototip, i això és l'aspecte,
- *    no un descuit.
- *
- * 2. Els CTA CRESSEN, mai no es retallen. El català és un 15-20% més llarg que
- *    l'anglès, i el castellà pot ser encara més llarg, així que no hi ha cap
- *    `height`, cap `nowrap` ni cap punts suspensius en tot el que hi ha a sota
- *    —només `min-height`. «Confirma l'assistència» ha de fer salt de línia en
- *    dues línies i fer el botó més alt.
- */
+/** Dues regles: els botons són quadrats i creixen amb el text (només `min-height`). */
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive'
 export type ButtonSize = 'md' | 'sm' | 'hero'

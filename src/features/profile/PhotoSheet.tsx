@@ -6,22 +6,8 @@ import { Sheet, SheetClose } from '@/ui/Sheet/Sheet'
 import { CameraIcon, GalleryIcon } from './icons'
 
 /**
- * D'on surt la foto: la càmera, la galeria, la de Google, o cap.
- *
- * SOBRE `Sheet` I NO UN MODAL PROPI. Ja porta l'Escape, la trampa del
- * tabulador, el bloqueig del scroll i el focus que torna al botó que l'ha
- * obert, i està ancorat a la columna de 430 px en comptes del top layer.
- *
- * LA CÀMERA ÉS UN `capture="user"` I NO UNA PANTALLA. `DoorPhotoScreen` sí que
- * obre la càmera dins de l'app, perquè allà la foto s'ha de fer en aquell
- * moment i en aquell lloc i el resultat no ha de passar pel rodet. Una foto de
- * perfil no té res d'això: al telèfon `capture="user"` obre la càmera del
- * sistema, que enfoca millor, deixa tornar a provar i és el gest que la gent ja
- * coneix. Al portàtil cau al selector de fitxers, que és el que hi ha.
- *
- * «TREU-LA» EN AMBRE. És l'acció que desfà, i ambre és el que fan servir totes
- * —el vermell és la marca. No demana confirmació: tornar-hi és un toc i el que
- * es perd és un fitxer que la persona ja té al telèfon.
+ * Sobre `Sheet`, que ja porta focus i Escape. `capture="user"` obre la càmera del
+ * sistema. «Treu-la» no demana confirmació.
  */
 
 export function PhotoSheet({

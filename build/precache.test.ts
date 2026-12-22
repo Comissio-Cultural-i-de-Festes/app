@@ -21,20 +21,7 @@ import {
   type BundleItem,
 } from './precache'
 
-/**
- * El que es baixa a la instal·lació, comprovat sobre un build de debò.
- *
- * Un build i no el `vite.config.ts` llegit com a text: el que importa és quins
- * trossos acaben a la llista del service worker, i això depèn de com els parteix
- * rolldown, que no es veu al fitxer de configuració. Llegint noms de fitxer s'hi
- * cau de seguida: `Button-*.js` és un tros a part, però l'importa l'Inici i ha
- * de ser a la precache.
- *
- * Els dos sentits fallen. Una pantalla d'escriptori de la junta o el mapa que
- * tornen a la llista són pes a cada telèfon que instal·la l'app; un tros d'un
- * soci o de la porta que en surt és una pantalla que no s'obre sense cobertura,
- * i això no ho veu ningú fins que és a la casa rural.
- */
+/** Es fa un build de debò perquè la llista depèn de com parteix rolldown. */
 
 type Chunk = Extract<BundleItem, { type: 'chunk' }> & {
   readonly name: string

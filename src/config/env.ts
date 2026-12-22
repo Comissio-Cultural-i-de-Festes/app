@@ -1,7 +1,6 @@
 /**
- * L'únic mòdul que llegeix `import.meta.env`. Tot el que hi ha aquí
- * s'incrusta al bundle del navegador en compilar, així que aquí no hi pot
- * viure cap secret.
+ * Responsable del tractament, per a la política de privadesa. Si és buit, la pantalla
+ * ho ha de dir.
  */
 
 function read(key: keyof ImportMetaEnv): string | undefined {
@@ -68,16 +67,8 @@ export const env = {
   supabaseUrl: required('VITE_SUPABASE_URL'),
   supabaseAnonKey: required('VITE_SUPABASE_ANON_KEY'),
   /**
-   * La clau PÚBLICA de VAPID, per subscriure el navegador als avisos.
-   *
-   * Pública de debò: el navegador l'ha d'enviar al servei de push i va al
-   * paquet, com la clau `anon`. La privada, que és la que signa, viu com a
-   * secret de l'Edge Function i no apareix mai per aquí —`npm run check:keys`
-   * escaneja el build i la trobaria.
-   *
-   * `optional` i no `required`: sense clau no hi ha avisos i l'app funciona
-   * igual. La targeta «Ja es pot dir» de l'Inici és el camí i el push l'extra,
-   * o sigui que una instal·lació sense configurar-ho ha d'arrencar i no petar.
+   * Sense domini propi no hi ha remitent i l'SMTP integrat deixa dos correus per hora.
+   * Es conserva per si OAuth no torna a l'app instal·lada a iOS.
    */
   vapidPublicKey: optional('VITE_VAPID_PUBLIC_KEY', ''),
 } as const

@@ -19,18 +19,7 @@ import { fetchPhotos, galleryKeys, uploadPhoto } from './api'
 import { Viewer } from './Viewer'
 import { Button } from '@/ui/Button/Button'
 
-/**
- * La graella d'una nit.
- *
- * AQUÍ TOT SÓN MINIATURES. La bona, amb tot el detall, només es baixa quan
- * s'obre una. És la meitat del disseny que fa que recórrer dues-centes fotos
- * siguin cinc megues i no trenta-sis, i és la raó per la qual això va a
- * Supabase sense cap servidor pel mig.
- *
- * PUGEN ELS QUE HI VAN FITXAR. No els que van dir que hi anirien: els que hi
- * eren. El botó no surt a ningú més, i la base ho torna a dir per si el botó
- * s'equivoca.
- */
+/** A la graella només miniatures. Puja qui va fitxar; la base ho comprova. */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 
@@ -78,13 +67,7 @@ export function GalleryScreen() {
   })
   const wasThere = summaryOf(mine.data ?? [], id).mine === 'asistio'
 
-  /**
-   * D'una en una i no totes alhora.
-   *
-   * Quinze peticions en paral·lel sobre el wifi d'una sala amb dues-centes
-   * persones és la manera de fer que no n'arribi cap. Les que fallin es queden
-   * a la llista amb el seu «torna-hi» en comptes de desaparèixer.
-   */
+  /** D'una en una per la wifi del local; les que fallen es queden amb «torna-hi». */
   // Cada fitxer va amb el lloc que té a la cua: en reintentar-ne uns quants,
   // s'ha de marcar la seva fila.
   async function run(files: readonly (readonly [number, File])[]): Promise<void> {
@@ -224,14 +207,7 @@ export function GalleryScreen() {
   )
 }
 
-/**
- * Pujant.
- *
- * La barra és de fitxers acabats i no de bytes: `upload` de Supabase no diu
- * quant en porta, i dibuixar una barra que avanci sola seria inventar-se una
- * xifra. Amb quinze fotos, quinze passos ja és prou moviment per saber que no
- * s'ha penjat.
- */
+/** La barra compta fitxers: `upload` no diu els bytes enviats. */
 function Progress({
   queue,
   done,

@@ -3,16 +3,7 @@ import { useEffect, useState } from 'react'
 import { inAppBrowser, isIos, isStandalone } from '@/lib/platform'
 
 /**
- * Quan mostrar la pantalla d'instal·lació.
- *
- * El brief diu que és la pantalla amb més efecte sobre si la gent acaba tenint
- * l'app, així que apareix abans d'entrar i no després: a iOS l'app de la
- * pantalla d'inici té el seu propi emmagatzematge, i dir-li a algú que
- * instal·li després d'entrar vol dir que toca la icona i es troba desconnectat.
- *
- * No és un mur. Saltar-la continua a Safari, amb un avís d'una línia que caldrà
- * tornar a entrar des de la icona. Bloquejar la porta a la reunió d'octubre
- * seria pitjor que el problema que resol.
+ * Va abans d'entrar perquè a iOS l'app instal·lada té un magatzem propi. Es pot saltar.
  */
 
 const SNOOZE_KEY = 'comi.install.snoozedUntil'
@@ -54,19 +45,8 @@ export function clearInstallSnooze(): void {
 }
 
 /**
- * El diàleg natiu d'instal·lació, quan el navegador l'ofereix.
- *
- * Android era la meitat del públic i no tenia cap camí: aquesta pantalla només
- * sortia a iOS, amb raó —els dos mock-ups són del Safari— però el resultat era
- * que a Android no sortia res, i el mini-infobar del Chrome es perd de seguida.
- *
- * `beforeinstallprompt` s'ha de capturar aviat i s'ha de guardar: el navegador
- * el dispara un cop, i `prompt()` només es pot cridar sobre l'esdeveniment
- * original. `preventDefault()` és el que amaga l'infobar del navegador perquè
- * el botó d'aquesta app sigui l'única oferta, en lloc de dues alhora.
- *
- * El listener es registra en importar el mòdul i no des d'un component:
- * l'esdeveniment arriba abans que React hagi muntat res.
+ * `beforeinstallprompt` salta un cop i abans de muntar React: es captura en importar el
+ * mòdul.
  */
 interface InstallPromptEvent extends Event {
   prompt: () => Promise<void>
@@ -74,12 +54,8 @@ interface InstallPromptEvent extends Event {
 }
 
 /**
- * El diàleg concret que encara es pot obrir. Es gasta en obrir-lo.
- *
- * Va separat d'`everOffered` a posta: si la branca de la pantalla es tria amb
- * això, descartar el diàleg i tornar-hi ensenya a un Android els dos passos del
- * Safari i l'avís de tornar a entrar, cap dels dos cert al seu mòbil. Una cosa
- * que es consumeix no pot decidir qui ets.
+ * Separat d'`everOffered`: el diàleg es gasta i això no pot decidir quina pantalla
+ * surt.
  */
 let deferred: InstallPromptEvent | null = null
 
@@ -119,20 +95,8 @@ export function onNativeInstallPrompt(cb: () => void): () => void {
 }
 
 /**
- * El mateix, per a una pantalla que ha de canviar de branca a mig camí.
- *
- * Chrome dispara `beforeinstallprompt` quan li va bé —poc després de la
- * càrrega, i més tard encara amb connexió lenta, que és el supòsit de tota
- * aquesta app. Llegint-ho un sol cop al muntatge, un Android que arribi un
- * instant abans que l'esdeveniment es quedava mirant dos passos de la barra
- * del Safari i un avís de tornar a entrar, cap dels dos cert al seu mòbil,
- * amb el botó bo desat a la memòria.
- *
- * Mateix patró que `useOnline`: primera lectura a l'inicialitzador i la
- * subscripció a un efecte que es dona de baixa.
- *
- * Llegeix `offersNativeInstall()` i no `hasNativeInstallPrompt()`: la branca ha
- * de dir quin navegador és, no si en aquest instant queda diàleg per obrir.
+ * Chrome pot disparar l'esdeveniment després de muntar. Llegeix
+ * `offersNativeInstall()`: cal saber quin navegador és, no si queda diàleg.
  */
 export function useNativeInstallPrompt(): boolean {
   const [offers, setOffers] = useState(offersNativeInstall)
@@ -159,31 +123,8 @@ export async function promptNativeInstall(): Promise<boolean> {
 }
 
 /**
- * iOS sempre, perquè allà la instal·lació ha d'anar ABANS del login —l'app de
- * la pantalla d'inici té el seu propi magatzem— i el navegador no hi ofereix
- * cap diàleg. A la resta, només quan n'hi ha un: sense diàleg no hi ha res a
- * ensenyar que no siguin instruccions d'un altre navegador.
- *
- * Dins del navegador integrat d'Instagram o Facebook, mai: els passos parlen
- * del Safari i allà no n'hi ha. La porta ja hi diu què fer.
- *
- * Tampoc si l'enllaç porta una invitació. El codi només viu a la
- * URL, la icona obre l'arrel (`start_url: '/'`) i el seu magatzem no veu res
- * del Safari: instal·lar primer era perdre el codi i entrar com a pendent. Amb
- * codi, doncs, la porta va primer i el bescanvi es fa aquí mateix, al Safari;
- * el compte queda actiu al servidor, i a la icona n'hi ha prou d'entrar un cop
- * més amb Google. La instal·lació torna a l'Inici, com a targeta.
- *
- * L'opció descartada era desar el codi i recuperar-lo a la icona. No hi ha on:
- * cap dels dos magatzems veu l'altre, i demanar a algú que el torni a enganxar
- * és exactament el pas que es perdia.
- *
- * A Android tampoc, encara que allà el magatzem sigui el mateix: acceptar el
- * diàleg natiu pot obrir l'app instal·lada, que arrenca a `/` igual que la
- * icona de l'iPhone, i el `?codi=` es queda a la pestanya que s'ha deixat
- * enrere. Android perd l'oferta en aquest primer pas —la hi torna a fer la
- * pròxima visita sense codi, i el navegador la té al menú—, i és el preu
- * acceptable: qui ha vingut amb una invitació ha vingut a entrar.
+ * A iOS va abans del login; a la resta, només amb diàleg natiu. Mai dins d'altres apps
+ * ni amb codi d'invitació, que es perdria en obrir la icona.
  */
 export function shouldPromptInstall(
   now = Date.now(),
@@ -197,18 +138,8 @@ export function shouldPromptInstall(
 }
 
 /**
- * La mateixa oferta, a l'Inici i amb la sessió ja oberta.
- *
- * Només a l'iPhone i al Safari: és on hi ha passos a explicar i on qui ha entrat
- * amb una invitació no ha vist la pantalla. A Android el navegador té el seu
- * diàleg i la seva entrada de menú, i des de la icona no hi ha res a demanar.
- *
- * Comparteix el repòs amb la pantalla, a posta: «ara no» i «ja ho tinc fet» són
- * respostes a la pregunta, no a la forma que tenia.
- *
- * Tampoc mentre el codi de l'enllaç espera el bescanvi: instal·lar llavors és
- * obrir la icona sense codi i encara pendent, el forat que la porta davant de la
- * instal·lació tapava.
+ * Només a l'iPhone amb Safari, on qui ha entrat amb invitació no l'ha vista. Comparteix
+ * el repòs amb la pantalla i espera que el codi es bescanviï.
  */
 export function shouldOfferInstallCard(
   now = Date.now(),

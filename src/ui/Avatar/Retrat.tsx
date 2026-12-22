@@ -2,12 +2,7 @@ import { useState } from 'react'
 
 import { useAvatarUrl } from './useAvatarUrl'
 
-/**
- * La cara, gran i quadrada, al costat del nom.
- *
- * Com la foto d'un cartell i no com la d'un compte. Als perfils i prou: en una
- * llista de quaranta, la rodona es troba abans.
- */
+/** Retrat quadrat, només als perfils. */
 export function Retrat({
   src,
   className = '',

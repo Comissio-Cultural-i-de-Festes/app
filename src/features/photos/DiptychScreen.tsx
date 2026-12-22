@@ -17,20 +17,8 @@ import { ButtonLink } from '@/ui/Button/Button'
 import { Chevron } from '@/ui/Chevron/Chevron'
 
 /**
- * Les teves nits, dues fotografies cada vegada.
- *
- * Tres casos, tots dibuixats, i la diferència entre ells és tota la pantalla:
- *
- *   both      el díptic. Una arribada i una sortida, i el buit entre elles.
- *   entryOnly l'escàner t'ha deixat entrar i no vas fer la teva. Encara hi ha
- *             temps.
- *   neither   la junta tenia la càmera de la porta apagada. Res a arreglar,
- *             així que no hi ha botó.
- *
- * El tercer és el que val la pena tractar amb cura. No hi ha res a tornar a
- * provar i ningú no ha fet res malament, així que no rep cap botó taronja ni
- * «torna-ho a provar»: un estat buit que ofereix una acció fa pensar que el
- * buit és culpa teva.
+ * Tres casos: amb les dues fotos, només l'arribada o cap. Sense cap no hi ha botó,
+ * perquè no hi ha res a fer.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -286,16 +274,7 @@ function Chip({ src }: { readonly src: string | null }) {
  *  reduir a una signatura escrita a mà. */
 type T = ReturnType<typeof useTranslation>['t']
 
-/**
- * Una festa, com a màxim. Més llarg que això no és quant de temps hi va ser
- * algú.
- *
- * La pantalla només coneix dos moments: quan l'escàner et va deixar entrar, i
- * quan vas fer la teva fotografia. Són la mateixa nit si la vas fer de camí a
- * la sortida, i l'app t'ho diu explícitament: pots fer-la una quinzena més
- * tard. Així que el buit és una durada només quan plausiblement ho és, i si no,
- * la línia simplement no hi és. «Hi vas ser 1080 h» és pitjor que no dir res.
- */
+/** Només es mostra la durada si és plausible: la foto es pot fer dies després. */
 const SAME_NIGHT_MS = 14 * 3_600_000
 
 /** «4 h 31», que és una durada i no una lectura de rellotge. */

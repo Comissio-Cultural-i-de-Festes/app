@@ -7,34 +7,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import i18n from '@/i18n'
 
 /**
- * Els quatre blocs de `/soci/:id` quan la consulta peta.
- *
- * PER QUÈ EXISTEIX AQUEST FITXER. Els quatre blocs van néixer amb una sola
- * sortida per a «encara no ha arribat», «ha petat» i «no en té cap», i les
- * tres es llegien igual: un 500 de `member_badges()` treia el bloc i el soci
- * llegia «Encara no en té cap». Es va arreglar afegint una branca d'error a
- * cadascun, i l'arreglament no tenia cap prova a cap dels tres nivells —ni
- * pgTAP, ni RLS, ni unitària—: l'únic aval era haver-ho mirat. Una branca sense
- * prova és una branca que el primer refactor es menja sense que res ho digui,
- * i el que queda enrere és una frase falsa dita amb tota la confiança.
- *
- * PER QUÈ NO ES POT PROVAR MÉS AVALL. No és cap propietat de l'esquema: la base
- * fa exactament el mateix en tots dos casos —torna files o torna un error— i el
- * que es prova aquí és què en fa la pantalla. pgTAP no veu cap pantalla i la
- * suite d'RLS no en renderitza cap.
- *
- * CADA CAS ÉS UNA PARELLA, i la parella és tot el sentit del fitxer: de cada
- * bloc se'n comprova l'error I el buit de debò, perquè el defecte no era que
- * l'error no es veiés, era que no es distingia del buit. Una prova que només
- * mirés l'error seguiria verda el dia que la branca del buit tornés a
- * empassar-se les dues.
- *
- * LA XARXA ES TALLA A `@/lib/supabase`, que és el pis on de debò arriba un 500:
- * així la prova passa per `unwrapAs`, per `DbError` i per `errorKey`, que és la
- * cadena sencera que decideix quina frase es llegeix. Substituir les funcions
- * de `./api` provaria que React Query pinta el que li donen i prou.
- *
- * Gent i dades inventades, com a tot el repositori.
+ * L'error i el buit s'han de distingir a cada bloc. La xarxa es talla a
+ * `@/lib/supabase` per passar per `errorKey`.
  */
 
 interface Resposta {
@@ -89,16 +63,7 @@ const Nits = () => <Penja userId={SOCI} title="On ha estat" empty={frase('member
 
 const SOCI = '00000000-0000-4000-8000-00000000fb01'
 
-/**
- * Les frases s'agafen del catàleg i no s'escriuen aquí.
- *
- * El detector d'idioma mira `navigator`, que a jsdom diu anglès, i una prova
- * amb la frase catalana escrita a mà fallava per l'idioma i no pel que volia
- * dir. Es fixa la llengua per tenir una sortida estable, i el que s'espera es
- * demana per clau: així això prova que el bloc ensenya LA FRASE D'AQUELLA CLAU
- * —o sigui que `errorKey()` hi és pel mig— i no que algú hagi encertat a
- * copiar un text que demà es pot reescriure.
- */
+/** Les frases es demanen per clau, per no dependre de l'idioma de jsdom. */
 const frase = (clau: string) => i18n.t(clau)
 
 beforeAll(async () => {

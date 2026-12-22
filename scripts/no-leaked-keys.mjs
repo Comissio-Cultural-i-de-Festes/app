@@ -1,21 +1,7 @@
 #!/usr/bin/env node
 /**
- * Falla si hi ha una credencial privilegiada al bundle compilat.
- *
- * Busca *valors* de clau, no les paraules. Fer grep de `dist/` per «service_role»
- * o «sb_secret_» troba supabase-js mateix: la llibreria porta una comprovació de
- * format `startsWith('sb_secret_')` i menciona el rol de servei per tot el seu
- * JSDoc. Així que aquesta versió de la comprovació fallaria en cada build net, i
- * una guarda que sempre falla s'esborra en lloc d'arreglar-se.
- *
- * Hi ha dues formes de clau de debò:
- *   1. una clau secreta de format nou: sb_secret_ seguit del cos de la clau;
- *   2. una clau antiga, que és un JWT el payload del qual diu role: service_role.
- *      Aquestes no es poden detectar textualment, així que tot token amb forma de
- *      JWT que es trobi es decodifica i se'n llegeix el rol.
- *
- * Els source maps també hi entren. Lliurar-ne un que contingui la clau la filtra
- * igual de completament que lliurar la clau.
+ * Busca valors de clau (`sb_secret_` i JWT amb `service_role`), no les paraules, que
+ * surten a supabase-js. També als source maps.
  */
 import { readFileSync } from 'node:fs'
 import { globSync } from 'node:fs'

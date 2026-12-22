@@ -9,10 +9,8 @@ import { Heading } from './Heading'
 let loaded: ComponentType | null = null
 
 /**
- * Els avisos i les anteriors, que arriben a part (`Arxiu.tsx` diu per què).
- *
- * Sense `lazy()`, que recorda la primera fallada fins que es recarrega la pàgina, i
- * una app instal·lada no té botó de recarregar. Aquí es torna a demanar.
+ * Sense `lazy()`, que recorda la fallada fins que es recarrega; una app instal·lada no
+ * té botó de recarregar.
  */
 export function ArxiuADemanda() {
   const { t } = useTranslation()

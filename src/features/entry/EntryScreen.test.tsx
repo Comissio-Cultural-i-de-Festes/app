@@ -4,15 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { EntryScreen } from './EntryScreen'
 
 /**
- * El codi viatja a Google sigui quin sigui l'estat de la comprovació.
- *
- * `invite_preview` només decideix la cara de la porta. Qui decideix si el codi
- * val és `redeem_invite`, en tornar, i un codi dolent allà no fa cap mal: torna
- * `ok: false` i prou. En canvi, deixar-lo fora del `redirectTo` perquè la
- * comprovació encara no havia contestat —o no havia arribat— és tornar de
- * Google com a pendent amb l'enllaç bo a la mà. Amb la porta davant de la
- * instal·lació a l'iPhone, el primer toc arriba just quan la comprovació
- * encara és pel camí, amb la wifi d'una casa rural.
+ * El codi viatja a Google sigui quin sigui l'estat de la comprovació: qui decideix és
+ * `redeem_invite`.
  */
 
 vi.mock('react-i18next', () => ({

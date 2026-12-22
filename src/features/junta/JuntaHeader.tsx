@@ -3,21 +3,9 @@ import { Link } from 'react-router'
 import { useBack } from '@/lib/useBack'
 
 /**
- * La sortida de les pantalles de la junta.
- *
- * Aquestes pantalles no tenen barra de pestanyes: són un lloc on s'entra i
- * d'on es surt, així que cadascuna ha de dibuixar la seva pròpia sortida, i el
- * prototip dibuixa la mateixa a totes: una fletxa cap enrere amb on porta.
+ * Les pantalles de junta no tenen barra de pestanyes: cadascuna porta la seva fletxa.
  */
-/*
- * S'enganxa a `--ds-sticky-top` i no a zero. Amb `top-0` es pinta al capdamunt
- * de la finestra, que és on hi ha la banda de pendent quan algú encara espera
- * que la junta l'accepti: el títol quedava a sota d'ella. La funció 1 va
- * introduir el token i va arreglar l'Inici i el Rànquing, i aquest capçal
- * —que és el de les altres tretze pantalles— es va quedar enrere.
- *
- * Quan no hi ha banda, `--ds-sticky-top` val zero i això és exactament `top-0`.
- */
+/* A `--ds-sticky-top` perquè la banda de pendent no tapi el títol. */
 export function JuntaHeader({
   to,
   label,
@@ -35,14 +23,7 @@ export function JuntaHeader({
   readonly senseTornar?: boolean
   /** Per amagar-la sencera on la pantalla ja pinta el seu títol. */
   readonly className?: string
-  /**
-   * La fletxa torna d'on s'ha vingut quan hi ha historial de l'app, i `to` és
-   * el destí només si no n'hi ha (un enllaç compartit). Sense això, una
-   * pantalla a què s'arriba des de molts llocs —la fitxa d'un esdeveniment, la
-   * junta— portava sempre al mateix lloc, i pujar a un pare amb un `<Link>`
-   * afegia una entrada més i feia un bucle entre pare i filla. Només cal
-   * deixar-lo apagat si la pantalla vol un destí fix passi el que passi.
-   */
+  /** Torna per l'historial i només fa servir `to` si no n'hi ha, per no fer bucles. */
   readonly viaHistory?: boolean
 }) {
   const { onClick } = useBack(to)

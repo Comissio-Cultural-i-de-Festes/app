@@ -20,13 +20,6 @@ import type { Period, RankingRow } from './api'
 import { Barres } from './Barres'
 import { defaultPeriod, useBoard, usePeriods } from './useRanking'
 
-/**
- * The leaderboard.
- *
- * La posició del soci és una referència de lectura. Les files tenen el
- * mateix pes i l'ordre continua venint del servidor, també quan hi ha empats.
- */
-
 const GUTTER = 'px-[var(--ds-gutter)]'
 const LIST_LIMIT = 100
 
@@ -71,9 +64,7 @@ export function RankingScreen() {
     lastPosition === undefined
       ? board.rows
       : board.rows.filter((row) => row.posicio <= lastPosition)
-  // ELS TRES PRIMERS I EL TEU TRAM, i la llista sencera a un toc. Obrir-la per dalt
-  // i haver de baixar vint files per trobar-se és com es fa que algú no hi torni.
-  // Amb la gent que tens a dues places a cada banda, el que es veu és amb qui vas.
+  // Els tres primers i el teu tram, perquè no calgui baixar fins a trobar-te.
   const [all, setAll] = useState(false)
   const indexOf = (row: RankingRow | undefined) => (row === undefined ? -1 : listed.indexOf(row))
   const at = me === null ? -1 : listed.indexOf(me)
@@ -207,8 +198,6 @@ export function RankingScreen() {
                     card={async (): Promise<Card> => ({
                       kind: 'ranking',
                       photo: await loadCardImage(me.avatar_url),
-                      // La mateixa etiqueta que mostren els xips de període, perquè la targeta i la
-                      // pantalla no puguin discrepar sobre quines setmanes són.
                       eyebrow:
                         period == null
                           ? t('share.ranking')
@@ -349,11 +338,7 @@ function MemberLine({
         (mine ? 'bg-brand-cta text-on-brand' : '')
       }
     >
-      {/* Tota la fila és la porta al perfil d'aquesta persona, i no un botó
-          afegit al final: la cara i el nom ja són el que la gent prem, i un
-          objectiu de 44 px d'alçada que ocupa l'amplada sencera és el que fa que
-          no calgui apuntar. `text-fg` perquè `a` porta el color d'enllaç i
-          aquesta llista no n'és una. */}
+      {/* Tota la fila és l'enllaç al perfil. */}
       <MemberLink
         userId={row.user_id}
         label={t('nav.ranking')}

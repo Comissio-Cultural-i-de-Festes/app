@@ -5,16 +5,7 @@ on:
   push:
     branches: [main]
 
-# MAI pull_request_target. Aquest repo és públic, així que qualsevol pot obrir una
-# petició de canvis des d'un fork; pull_request_target executaria el workflow en el
-# context del repo base amb un token de lectura i escriptura i tots els secrets a
-# l'abast, i el pas següent habitual (fer checkout del sha del head) posa el
-# postinstall d'un desconegut amb tot al seu abast.
-#
-# `pull_request` fa checkout de la ref de fusió i executa el codi de la PR amb un
-# token de només lectura i sense secrets. Hi corre codi no fiable, però no hi ha
-# res que pugui endur-se. La norma que ho manté així: cap job d'aquest fitxer no
-# pot referenciar `secrets.*`.
+# Mai `pull_request_target`: el repo és públic. Cap job no pot fer servir `secrets.*`.
 permissions:
   contents: read
 
@@ -92,19 +83,8 @@ jobs:
 
       - run: npm ci
 
-      # Sense acció setup-cli: la CLI és una devDependency, així que el `npm ci` de
-      # dalt ja ha instal·lat la versió exacta de package-lock.json, i `npx` la
-      # troba. No hi ha una segona versió a mantenir sincronitzada amb la primera.
-      #
-      # Abans era `supabase/setup-cli@v1` sota un comentari que deia que la versió
-      # venia de package-lock. No era així: l'acció instal·lava la seva pròpia
-      # versió per defecte, una CLI 1.x que rebutja la meitat de
-      # supabase/config.toml com a claus desconegudes, i el job moria abans que
-      # Postgres arrenqués.
-      #
-      # L'acoblament és més estret que el parsing de la configuració: supabase/seed/
-      # 00_test_helpers.sql escriu auth.users a mà i depèn de l'esquema intern de
-      # GoTrue, així que CI ha d'executar la mateixa CLI que un portàtil.
+      # La CLI ve de `package-lock.json`: `setup-cli` n'instal·lava una altra i els
+      # seeds depenen de la versió.
 
       # No afegeixis `auth` a les exclusions. GoTrue és el que crea l'esquema auth,
       # auth.users i auth.uid() quan arrenca; sense ell, cada prova falla amb

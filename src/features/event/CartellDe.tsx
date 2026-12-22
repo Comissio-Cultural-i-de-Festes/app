@@ -15,13 +15,7 @@ import { eventTitle } from './title'
 
 type Pla = Pick<EventRow, 'id' | 'titulo' | 'tipo' | 'starts_at' | 'ends_at'>
 
-/**
- * El cartell d'un pla de debò: les seves dades, posades al dibuix.
- *
- * Una sola traducció de l'esdeveniment al paper, perquè la paret, la fitxa, el
- * vol de l'una a l'altra i la vista prèvia de la junta no puguin dir coses
- * diferents del mateix pla.
- */
+/** L'única traducció d'esdeveniment a cartell: paret, fitxa, vol i vista prèvia. */
 export function CartellDe({
   event,
   foto = null,

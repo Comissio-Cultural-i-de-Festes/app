@@ -9,13 +9,7 @@ import { rememberReturn, takeReturn } from './features/entry/returnTo'
 import { PORTA_TRIADA_KEY } from './features/junta/portes'
 import type * as Platform from './lib/platform'
 
-/**
- * L'ordre dels porters a l'iPhone, muntat de debò.
- *
- * `installGate.test.ts` prova que la funció sap què fer amb una invitació;
- * això prova que `App` li diu que n'hi ha una. Sense aquesta peça, la funció
- * podia ser perfecta i la pantalla d'instal·lació seguir davant de la porta.
- */
+/** Prova que `App` passa la invitació a `installGate`, no només la funció. */
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({

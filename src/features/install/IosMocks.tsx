@@ -1,16 +1,6 @@
 /**
- * Les dues maquetes de Safari del prototip.
- *
- * Cap de les dues no dibuixa la barra d'eines ni els veïns de la fila. On és
- * Compartir (barra de baix, barra de dalt) i què envolta «Afegir a la pantalla
- * d'inici» van canviar entre iOS 16, 17 i 18, així que una imatge de qualsevol
- * dels dos seria correcta per a alguns iPhone i incorrecta per a la resta. Només
- * es dibuixen les dues coses que es mantenen fixes.
- *
- * Es dibuixen en lloc de fer una captura perquè segueixin el tema, es vegin
- * nets a qualsevol densitat i pesin res. Són decoració per a un lector de
- * pantalla (els passos es descriuen en el text al costat), així que totes dues
- * són aria-hidden.
+ * No es dibuixa la barra ni les files veïnes: canvien entre versions d'iOS. Decoratives
+ * (`aria-hidden`).
  */
 
 /** Pas 1: la icona de Compartir, destacada en vermell de marca, sense barra. */

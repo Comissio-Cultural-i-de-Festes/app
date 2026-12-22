@@ -4,12 +4,8 @@ import { unwrapAs } from '@/lib/db'
 import { supabase } from '@/lib/supabase'
 
 /**
- * El rànquing, sobre una finestra de temps.
- *
- * Les files tornen exactament com les anomena la base de dades. Intencionadament
- * no hi ha cap capa de traducció a camelCase: seria un lloc més on un canvi de
- * nom de columna pot passar el comprovador de tipus i acabar donant `undefined`
- * a la pantalla.
+ * Sense passar a camelCase: un canvi de columna passaria els tipus i donaria
+ * `undefined`.
  */
 
 export type Period = PeriodRow
@@ -30,14 +26,7 @@ export interface Bounds {
 const HOUR_MS = 3_600_000
 const WEEK_MS = 7 * 24 * HOUR_MS
 
-/**
- * Un timestamp arrodonit a l'hora baixa.
- *
- * «Ara» i «fa una setmana» són objectius que es mouen, i un objectiu que es
- * mou dins d'una clau de consulta és una memòria cau que mai no encerta i una
- * petició a cada renderitzat. Arrodonir fa la clau estable durant una hora,
- * que és també amb la freqüència que l'app revalida de totes maneres.
- */
+/** Arrodonit a l'hora perquè la clau de consulta sigui estable. */
 export function hourFloorIso(now: number = Date.now()): string {
   return new Date(Math.floor(now / HOUR_MS) * HOUR_MS).toISOString()
 }
@@ -51,30 +40,8 @@ export function periodBounds(period: Period | null): Bounds {
 }
 
 /**
- * La fila del curs: la mateixa que tria `private.periode_curs()`, per
- * construcció i no per sort.
- *
- * NO ÉS `defaultPeriod`, I LA DIFERÈNCIA VA COSTAR DE VEURE. `defaultPeriod`
- * és la primera fila per `ordre`, sigui quina sigui la seva `mena`: és una
- * preferència de pantalla —quina pestanya surt oberta al rànquing— i la junta
- * l'ha de poder moure. La finestra del sostre d'avisos i la del comptador
- * d'avisos NO són una preferència: han de dir el mateix que
- * `where mena = 'global' order by ordre, codi limit 1`, que és el que la base
- * mira dins d'`avisa()`. Avui les dues coincideixen només perquè la fila
- * sembrada `curs` és `global` i té `ordre` 0, i `admin_save_periods` no exigeix
- * ni que existeixi cap fila `global` ni que vagi primera: només refusa dos
- * `ordre` repetits. O sigui que un dia la junta podria posar un trimestre
- * davant i el comptador de la pantalla es separaria del sostre de la base
- * sense que res ho digués.
- *
- * SENSE CAP FILA `global` TORNA NULL, i no la primera que hi hagi. És el mateix
- * que fa la funció de la base —sense fila, els dos límits són NULL i la
- * finestra és oberta— i és millor que inventar-se un curs: qui ho llegeix ja
- * sap distingir «no hi ha períodes configurats» de «el curs va d'aquí a aquí».
- *
- * L'EMPAT PER `codi` és el desempat de la funció. Amb dues files `global` amb
- * el mateix `ordre` —que `admin_save_periods` no permet, però la taula sí—
- * les dues bandes han de triar la mateixa, i el criteri ha de ser el mateix.
+ * El mateix criteri que `private.periode_curs()`: la primera fila `global` per `ordre`
+ * i `codi`, o null. No és `defaultPeriod`, que la junta pot reordenar.
  */
 export function cursPeriod(periods: readonly Period[] | undefined): Period | null {
   const globals = (periods ?? []).filter((p) => p.mena === 'global')
@@ -137,13 +104,7 @@ export async function fetchSchools(bounds: Bounds): Promise<SchoolRow[]> {
 }
 
 /**
- * Quantes posicions ha guanyat o perdut algú des de la setmana passada,
- * positiu si puja.
- *
- * Es calcula demanant el mateix rànquing amb el rellotge enrere, en lloc
- * d'emmagatzemar-lo: una taula d'instantànies setmanals seria una segona font
- * de veritat sobre les posicions, i les dues es contradirien la primera vegada
- * que un punt es corregeixi amb efecte retroactiu.
+ * Es demana el mateix rànquing amb el rellotge set dies enrere; no hi ha instantànies.
  */
 export function positionDeltas(
   now: readonly RankingRow[],

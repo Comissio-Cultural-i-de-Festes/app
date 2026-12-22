@@ -9,15 +9,8 @@ import { eventKeys } from './api'
 import { titleIsHidden } from './title'
 
 /**
- * El que es va revelar mentre no miraves, si ho havies demanat.
- *
- * LA XARXA DE SEGURETAT D'«AVISA'M». El botó promet dues coses, i només una depèn
- * d'una notificació. La que s'ha de complir sempre és la segona —seràs dels
- * primers a saber-ho— perquè el push es perd: el permís es denega, el telèfon
- * està en silenci, iOS descarta la subscripció al cap d'unes setmanes.
- *
- * TRES COSES QUE JA ES GUARDEN i cap estat nou al servidor: hi ha una fila teva a
- * `event_interest`, l'esdeveniment ja està revelat, i encara no has contestat.
+ * Recupera el que s'havia demanat amb «Avisa'm» i no s'ha contestat: el push es pot
+ * perdre.
  */
 
 const COLUMNS =
@@ -43,9 +36,8 @@ async function fetchRevealed(): Promise<EventRow[]> {
 }
 
 /**
- * El pla que toca destapar, i que es queda on és mentre la pantalla segueix
- * oberta: contestar-lo el treu de la llista del servidor, i sense això el cartell
- * que acabes de respondre desapareixeria de sota del resguard.
+ * Es queda fix mentre la pantalla és oberta: en contestar-lo surt de la llista i el
+ * cartell desapareixeria.
  */
 export function useRevealed(): EventRow | null {
   const revealed = useQuery({ queryKey: eventKeys.revealed(), queryFn: fetchRevealed })

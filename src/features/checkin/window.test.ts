@@ -3,25 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { CLOSES_AFTER_MS, OPENS_BEFORE_MS, checkinWindow, isOpen } from './window'
 
 /**
- * La finestra de fitxatge, fixada a la regla que el servidor aplica de veritat.
- *
- * El comentari d'aquest mòdul diu que la regla existeix dues vegades i que les
- * dues còpies han de coincidir, i que si divergeixen el símptoma és un botó que
- * hi és i respon «tancat». No tenia cap test, i aquesta era la meitat de la
- * frase que ningú no vigilava.
- *
- * La regla al servidor, de la migració 36, citada perquè una divergència es
- * vegi aquí i no la nit d'una festa:
- *
- *   select tsrange(
- *     (e.starts_at - interval '1 hour') at time zone 'UTC',
- *     (coalesce(d.ends_at, e.starts_at + interval '6 hours') + interval '1 hour')
- *       at time zone 'UTC'
- *   )
- *
- * Se'n deriven tres coses, i les tres s'afirmen a sota: una hora a cada costat,
- * sis hores de durada assumida quan no hi ha fi, i els límits `[)` per defecte
- * de `tsrange`: inclusiu a l'inici, exclusiu al final.
+ * La finestra de fitxatge ha de coincidir amb la del servidor (migració 36): una hora a
+ * cada costat, 6 h sense final i `[)`.
  */
 
 const HOUR = 3_600_000
@@ -71,15 +54,7 @@ describe('isOpen', () => {
     expect(isOpen(w, w.opens)).toBe(true)
   })
 
-  /**
-   * El límit que importa, i la raó per la qual s'afirma dos cops.
-   *
-   * `tsrange` és `[)` si no se li diu el contrari, així que l'instant de
-   * tancament queda FORA de la finestra al servidor. `isOpen` usa
-   * `now < w.closes`, que hi coincideix. Canviar aquell caràcter per `<=`
-   * donaria a l'última hora de cada festa un botó que el servidor refusa, i la
-   * resta de la suite no ho notaria.
-   */
+  /** `tsrange` és `[)`: l'instant de tancament queda fora. */
   it('is open the millisecond before it closes and shut on the instant', () => {
     expect(isOpen(w, w.closes - 1)).toBe(true)
     expect(isOpen(w, w.closes)).toBe(false)
@@ -94,15 +69,7 @@ describe('isOpen', () => {
   })
 })
 
-/**
- * Horari d'estiu.
- *
- * La finestra és aritmètica sobre mil·lisegons epoch, així que una festa que
- * travessa el canvi d'octubre dura cinc hores de rellotge i sis de reals.
- * És el mateix comportament que té el servidor (fa la mateixa aritmètica
- * d'interval sobre `timestamptz`) i val la pena fixar-lo, perquè la correcció
- * òbvia de treballar en hora local faria que els dos no coincidissin.
- */
+/** Canvi d'hora: es compta en mil·lisegons, com el servidor. */
 describe('across the October clock change', () => {
   it('counts real hours, not clock hours', () => {
     // Europe/Madrid passa de les 03:00 a les 02:00 el 2026-10-25.

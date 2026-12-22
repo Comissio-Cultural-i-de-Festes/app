@@ -6,19 +6,8 @@ import { Button, ButtonLink } from '@/ui/Button/Button'
 import { Notice } from '@/ui/Notice/Notice'
 
 /**
- * Què diu la porta en lloc del botó de Google, dins del navegador d'una altra app.
- *
- * L'enllaç és la pàgina tal com està ara mateix, amb query i tot: el codi de la
- * invitació va a `?codi=`, i una còpia que l'hagués perdut enviaria algú a la
- * porta de «demana accés» davant de la qual ja l'havien convidat. El hash se'n
- * va, perquè aquí ningú no el llegeix i una URL d'intent no en pot portar cap.
- *
- * Android obté un botó que demana Chrome. iOS no té cap equivalent que funcioni
- * (un esquema `x-safari-https://` és mort en les webviews actuals), així que
- * allà fan la feina les paraules i el botó de copiar, i el botó de copiar ha
- * de demostrar que ha funcionat: l'etiqueta es converteix en la confirmació, i
- * quan el portapapers es rebutja l'enllaç es mostra en un camp que es selecciona
- * sol, que és l'única alternativa que no pot fallar.
+ * L'enllaç conserva el `?codi=`. Android pot obrir Chrome; iOS no, així que es copia
+ * l'enllaç i, si el porta-retalls falla, es mostra en un camp.
  */
 
 function currentLink(): string {
@@ -27,12 +16,7 @@ function currentLink(): string {
   return url.toString()
 }
 
-/**
- * Primer l'API Clipboard asíncrona; si falla, el vell `execCommand` sobre un
- * textarea de mentida, que les webviews incrustades respecten més sovint que
- * exposar `navigator.clipboard`. Només quan fallen les dues, la persona rep el
- * camp per copiar a mà.
- */
+/** `execCommand` de reserva: algunes webviews no exposen `navigator.clipboard`. */
 async function writeClipboard(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text)

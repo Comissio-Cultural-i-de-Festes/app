@@ -14,19 +14,8 @@ import { Avatar } from '@/ui/Avatar/Avatar'
 import { fetchInside, insideKeys } from './insideApi'
 
 /**
- * Qui és a la sala.
- *
- * El rectangle de la presidència, llegit de la manera que no costa res: la
- * caixa és el local i les bombolles són les persones que l'escàner ha deixat
- * entrar. Sense un plànol amb zones (això necessita que tothom s'hi posi i es
- * torni a posar cada mitja hora, i a les dues de la matinada ningú no ho fa),
- * així que un plànol caducat menteix més del que informa.
- *
- * UN CANVI RESPECTE AL DIBUIX. El disseny diu «els que han fitxat i encara no
- * han marxat». No es registra cap sortida (no hi ha escaneig de sortida, i la
- * foto de sortida tampoc), així que la frase aquí diu el que és realment cert:
- * els que l'escàner ha deixat entrar. El número principal és el mateix en tots
- * dos casos.
+ * La caixa és el local i les bombolles són qui ha fitxat. No hi ha sortida registrada,
+ * així que no es diu «encara hi són».
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -42,13 +31,8 @@ const BOTTOM = TOP + BOX_H + GAP
 const RING_H = BOTTOM + BUBBLE + LABEL
 
 /**
- * L'anella al voltant de la caixa, en sentit horari des de dalt a l'esquerra.
- *
- * Ancorada a la vora més propera en lloc de la x absoluta del dibuix, perquè
- * l'anella mantingui la seva forma des d'un telèfon de 360 px fins a un de
- * 430 px. Les dues files es queden fora de la caixa en lloc de seure sobre la
- * seva vora: el dibuix no tenia noms per encabir sota les cares, i els reals
- * necessiten el seu espai.
+ * Ancorada a la vora més propera perquè l'anella aguanti de 360 a 430 px. Les files
+ * queden fora de la caixa per als noms.
  */
 const EDGE = 6
 const RING = [
@@ -209,14 +193,7 @@ export function InsideScreen() {
 
 type Slot = { readonly top: number } & ({ readonly left: number } | { readonly right: number })
 
-/**
- * Una cara del rotllo, i ara també la porta al seu perfil.
- *
- * Aquesta pantalla és el cas que millor explica per què l'enllaç ha de recordar
- * d'on ve: qui toca una cara aquí ve de «qui hi ha dins» d'una festa concreta, i
- * la fletxa de tornar ha de dir el nom d'aquella festa. Per això el títol viatja
- * fins aquí en comptes que el perfil s'ho imagini.
- */
+/** El títol viatja amb l'enllaç perquè la fletxa de tornada digui de quina festa ve. */
 function Bubble({
   slot,
   userId,

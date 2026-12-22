@@ -8,14 +8,8 @@ import { useNit } from '@/ui/nit'
 import { esNitDeFesta } from './nitDeFesta'
 
 /**
- * L'app fosca mentre dura la festa, mirat des de l'arrel.
- *
- * Mira la llista de la paret, que l'arrencada ja porta per a tothom. Només la demana
- * des d'aquí a la fitxa: qui hi arriba per un enllaç no passa per la paret, i la fitxa
- * d'una festa en marxa es quedava de dia. Des de l'escàner no, que és on menys sobren
- * les peticions, i ja és fosc sempre.
- *
- * El rellotge és d'un minut: la festa comença amb l'app oberta a la mà.
+ * A la fitxa demana la llista de la paret, perquè qui hi arriba per un enllaç no la té.
+ * A l'escàner no.
  */
 
 const MINUTE = 60_000

@@ -1,19 +1,6 @@
 /**
- * Quan surt la targeta «encara et deus una fotografia» a la pantalla d'inici.
- *
- * Dues regles, ambdues dels dibuixos. Apareix quan l'esdeveniment ha acabat:
- * mai durant, i mai abans. I desapareix per la nit següent. El botó de la pàgina
- * de l'esdeveniment passat és el permanent; això és el recordatori, i un
- * recordatori que es queda per sempre no és un recordatori.
- *
- * La finestra són 36 hores des del final de l'esdeveniment, no «el final del
- * dia de calendari següent a la zona horària de l'associació», que és el que
- * promet el text literalment. La diferència són unes quantes hores a la vora
- * d'una targeta que ningú no cronometra, i la versió honesta necessitaria
- * aritmètica de dates amb zona horària, per a la qual aquesta app no té cap
- * llibreria. Escrit i no amagat: una festa que acaba a les quatre del dissabte
- * al matí té la seva targeta fins a la tarda de diumenge, i «es tanca aquesta
- * nit» és cert quan es llegeix el dissabte.
+ * Surt quan l'esdeveniment ha acabat i durant 36 hores, per no fer aritmètica de dies
+ * amb zona horària.
  */
 
 const KEY = 'comi.exitPhoto.dismissed'

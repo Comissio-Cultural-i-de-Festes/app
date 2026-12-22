@@ -1,9 +1,4 @@
-/**
- * Per buscar un nom: sense majúscules i sense accents.
- *
- * Amb el mòbil a la mà, «Joan» es busca com «joan» i «Martí» com «marti». Una
- * cerca que demanés l'accent exacte faria dir «no hi és» d'algú que hi és.
- */
+/** Per buscar noms sense majúscules ni accents. */
 export function fold(text: string): string {
   return text
     .normalize('NFD')

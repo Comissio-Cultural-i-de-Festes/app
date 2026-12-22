@@ -13,20 +13,8 @@ import { Field } from './formBits'
 import { fetchApuntats, setDemana, viatgersKeys } from './viatgersApi'
 
 /**
- * La casella «demana dades de viatger», al formulari de l'esdeveniment.
- *
- * ES DESA A L'ACTE, i no amb el «Desa» del formulari. No és un camp
- * d'`admin_save_event` sinó la seva pròpia RPC (vegeu la migració 90), i el que
- * fa en treure-la —esborrar les dades que ja hi ha— no pot esperar que algú
- * premi un altre botó al final de la pantalla sense saber que també feia això.
- * Per això treure-la, si hi ha dades, demana confirmació amb el nombre de
- * persones; posar-la no esborra res i no en demana.
- *
- * NOMÉS D'UN ESDEVENIMENT QUE EXISTEIX. La RPC necessita l'id; en un de nou, el
- * bloc diu que primer s'ha de desar. Una reunió no en demana: ningú no hi dorm.
- *
- * MOSTRA'L EN UNA CASA RURAL, o on ja estigui posada. En una festa no hi pinta
- * res, però si algú l'hi va posar s'ha de poder treure.
+ * Es desa a l'acte amb la seva RPC (migració 90). Treure-la esborra dades i demana
+ * confirmació. Només en esdeveniments ja desats, i no en reunions.
  */
 
 export function DemanaViatgerBlock({

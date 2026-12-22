@@ -17,23 +17,8 @@ import {
 import { Button } from '@/ui/Button/Button'
 
 /**
- * El que es pot dir d'un esdeveniment que encara no es pot dir.
- *
- * TOT EN VIOLETA. `--ds-unknown` és el color que l'escàner fa servir per
- * «aquest QR no és nostre», i vol dir exactament el mateix aquí: encara no se
- * sap. Ni ambre —no és cap perill— ni vermell, que és la marca. Aquesta és
- * l'única funció de l'app que fa servir aquell to fora de la porta, i és a
- * posta: qui l'ha vist una vegada el reconeix.
- *
- * EL COMPTE ENRERE NO ES REFRESCA SOL. Un `setInterval` d'un segon a l'Inici
- * vol dir un render per segon mentre algú mira la pantalla, i el que la xifra
- * guanya és un minut que baixa sol —que ningú no s'està mirant. Es calcula al
- * muntar i prou; qui torni a obrir l'app en veurà el nou. Els minuts hi són
- * perquè l'última hora tingui alguna cosa a dir, no perquè facin tic-tac.
- *
- * «AVISA'M» NO ÉS APUNTAR-SE, i el text ho diu perquè el botó sol no ho pot
- * dir: està al lloc on normalment hi ha «M'hi apunto» i, sense la línia de
- * sota, la gent premeria pensant que ja té plaça.
+ * En violeta (`--ds-unknown`): encara no se sap. El compte enrere es calcula en muntar,
+ * sense interval. «Avisa'm» no és apuntar-se i el text ho ha de dir.
  */
 
 /** El xip de la cantonada, a la pantalla de l'esdeveniment. */
@@ -80,17 +65,7 @@ export function BigCountdown({ revealAt }: { readonly revealAt: string }) {
   )
 }
 
-/**
- * El botó, el recompte i la línia que explica què fa.
- *
- * Es busca les seves pròpies dades i entra a la pantalla en una línia, com
- * `ExitPhotoCard` i `StreakCard`.
- *
- * `networkMode` es queda com és: això no escriu a cap cua i sense connexió no
- * hi ha res a guardar —a diferència del fitxatge o les idees, que sí. Prémer
- * «Avisa'm» en un soterrani no ha de deixar cap rastre que després caldria
- * reconciliar amb el recompte del servidor.
- */
+/** Sense `networkMode` especial: aquí no hi ha cua i sense xarxa no cal guardar res. */
 export function InterestBlock({
   eventId,
   size = 'default',
@@ -211,24 +186,8 @@ export function InterestCount({ eventId }: { readonly eventId: string }) {
 }
 
 /**
- * «Vols que el mòbil t'avisi?», i el permís just després del sí.
- *
- * SURT DESPRÉS D'HAVER PREMUT «AVISA'M» i no abans. El diàleg del sistema es
- * demana des del botó d'aquí dins, quan la persona ja ha dit dues vegades que
- * aquell esdeveniment li interessa. A Chrome i a Safari un «no» és per sempre
- * —la pàgina no pot tornar a demanar-ho— i per això `pushAvailable()` també
- * amaga el bloc quan el permís ja està denegat: oferir una cosa que no es pot
- * tornar a demanar és pitjor que no oferir-la.
- *
- * I «NO CAL» NO ÉS UN «NO» DEL SISTEMA. Tancar el bloc no toca cap permís: la
- * propera vegada tornarà a sortir, perquè no haver-ho volgut al setembre no
- * vol dir no voler-ho al desembre. El que sí que és per sempre és el diàleg
- * del sistema, i aquest botó no l'obre.
- *
- * QUE FALLI NO ÉS UN ERROR VERMELL. Un navegador sense push, iOS sense l'app
- * instal·lada, una instal·lació sense clau VAPID: en tots aquests casos
- * l'avís no arribarà i la targeta «Ja es pot dir» de l'Inici sí. Es diu en una
- * línia grisa i s'acaba.
+ * El permís es demana després d'«Avisa'm», perquè un «no» del sistema és per sempre.
+ * «No cal» no toca cap permís. Si no hi ha push es diu en gris.
  */
 function PushOffer() {
   const { t } = useTranslation()
@@ -237,14 +196,8 @@ function PushOffer() {
   const [busy, setBusy] = useState(false)
   const [broken, setBroken] = useState(false)
 
-  // «PERMÍS CONCEDIT» NO ÉS «SUBSCRIT», i tractar-ho com si ho fos és el que va
-  // deixar el push trencat en silenci a producció: el desat al servidor fallava
-  // amb 42501, el navegador es quedava amb el permís donat, i com que aquesta
-  // línia sortia d'aquí amb un `null`, el missatge de fracàs de sota no es
-  // podia veure mai. Setmanes amb l'avís apagat i ningú per dir-ho.
-  //
-  // Ara, amb el permís ja donat, es torna a desar en silenci —és idempotent— i
-  // només si això falla es diu alguna cosa.
+  // Permís concedit no vol dir subscrit (ja va fallar en silenci amb un 42501): es
+  // torna a desar i només es diu si falla.
   useEffect(() => {
     if (!pushGranted()) return
     let viu = true
@@ -261,8 +214,6 @@ function PushOffer() {
   // Ja subscrit i desat, o encara comprovant-ho: no hi ha res a oferir.
   if (pushGranted() && !broken) return null
 
-  // Concedit però sense desar: no s'ofereix res —el permís ja el tenim— però
-  // es diu que l'avís no arribarà, que és l'única cosa útil en aquest estat.
   if (pushGranted()) {
     return (
       <p className="pt-8 text-sm-lo leading-[1.4] text-fg-muted-lo [text-wrap:pretty]">

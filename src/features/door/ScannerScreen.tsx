@@ -38,18 +38,8 @@ import { useWaitlisted } from './useWaitlisted'
 import { useWakeLock } from './useWakeLock'
 
 /**
- * La porta.
- *
- * Tot el que hi ha en aquesta pantalla s'ordena al voltant d'un fet: hi ha una
- * cua darrere la persona que tens davant, i tens mig segon per llegir la
- * resposta. Per això el veredicte ocupa la meitat de la pantalla, pintat del
- * color de la resposta, amb una icona, el nom tan gran com càpiga, i una
- * vibració; i la càmera mai no s'atura per això. Res no es mou tret per dir
- * que hi ha alguna cosa nova.
- *
- * Un escaneig s'escriu a una cua del dispositiu abans d'enviar-se i s'esborra
- * quan arriba. No és un pla de reserva després d'una fallada: una petició que
- * es queda penjada trenta segons en un soterrani es perdria pel mig.
+ * El veredicte ocupa mitja pantalla perquè es llegeixi en mig segon amb cua. Cada
+ * escaneig va a la cua abans d'enviar-se.
  */
 
 const COOLDOWN_MS = 2200
@@ -127,11 +117,8 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
         userId: null,
       }
 
-      // La càmera no espera la resposta, així que n'hi pot haver dues en vol. La
-      // targeta és de qui s'ha escanejat per últim, i mentre no se sàpiga res
-      // d'ell no ensenya res del d'abans. Una resposta que arriba tard va a la
-      // línia de sobre, amb el seu nom. La línia és de l'escaneig del mig, així
-      // que un escaneig nou la neteja.
+      // La càmera no espera, així que pot haver-hi dues peticions en vol. La targeta és
+      // de l'última; una resposta tardana va a la línia de sobre.
       latestRequest.current = request.clientRequestId
       const isLatest = () => latestRequest.current === request.clientRequestId
       setCard({ request, outcome: null })
@@ -153,11 +140,8 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
           arrived({ kind: 'sent', request, result })
         })
         .catch((cause: unknown) => {
-          // En cua, no perduda. La persona entra de totes dues maneres, així que la
-          // targeta diu el que va passar de veritat i no diu a la junta que ho
-          // torni a provar. Excepte si no és a la cua de cap manera: aquest és
-          // el que un escaneig posterior no ha d'enterrar, perquè no és a cap
-          // comptador i ningú no l'enviarà.
+          // Si no ha arribat es diu «a la cua», no que ho tornin a provar. Si tampoc
+          // s'ha pogut desar, un escaneig posterior no l'ha de tapar.
           const failed = outcomeFromFailure(request, cause)
           // Res no el va retenir, així que tenir el mateix QR davant ha de tornar a provar.
           if (failed.kind === 'unsaved') token.lost = true
@@ -256,9 +240,7 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
           {camera.error === null ? (
             <Reticle />
           ) : (
-            // El missatge ja apunta a l'alta pel nom, que és el botó del peu. El
-            // que faltava era poder tornar-hi a provar: fins ara l'error es
-            // quedava fins que algú sortia de la pantalla, amb cua al davant.
+            // El missatge remet a l'alta pel nom; aquí es torna a provar la càmera.
             <>
               <p
                 role="alert"
@@ -363,10 +345,7 @@ function Verdict({
   const nombre = result?.nombre ?? t('door.unknownPerson')
   const undoNote = undoNoteKey(undo.state, undo.error)
 
-  // Una targeta desfeta no pot seguir afirmant que la persona és dins. Deixar el
-  // verd «ja és dins» i els punts sobre una línia que diu el contrari és el
-  // fracàs que tota aquesta pantalla vol evitar: d'un cop d'ull llegeixes el
-  // color i el titular, i tots dos mentirien.
+  // Una targeta desfeta no pot seguir en verd amb els punts.
   const gone = undo.state === 'undone' || undo.state === 'dropped'
   const fill = outcome === null || shown === null ? null : verdictFill(outcome, gone, shown)
 

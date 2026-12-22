@@ -15,22 +15,8 @@ import { type HoresSoci, fetchHoresPendents, fetchHoresSocis, horesKeys } from '
 import { Chevron } from '@/ui/Chevron/Chevron'
 
 /**
- * El recompte del curs, soci per soci. El que va a la memòria.
- *
- * DOS NÚMEROS A DALT I PROU: les hores de l'associació i quants socis en tenen.
- * Passen el filtre del tauler —«un número que no en canvia cap no hi hauria de
- * ser»— perquè el primer és el que la junta acaba dient a la universitat.
- *
- * AMB CERCADOR, perquè la feina real d'aquesta pantalla és «quantes hores porta
- * en Tal» quan en Tal ho pregunta, i buscar-lo a ull entre dues-centes files és
- * el fracàs.
- *
- * NO S'ENTRA A NINGÚ i les files no són enllaços. El desglossament d'una
- * persona ja existeix: és el seu propi bloc del perfil. Fer-ne una còpia aquí
- * voldria dir una consulta nova, una pantalla nova i un segon lloc on la
- * mateixa llista pot derivar. El que la junta necessita d'una fila —el total i
- * si en queda res per visar— ja hi és, i quan la pregunta és «de quines
- * activitats?», la resposta viu a l'activitat, que és on es corregeix igualment.
+ * Dos totals i una llista amb cercador. Les files no enllacen: el detall ja és al
+ * perfil i a l'activitat.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'

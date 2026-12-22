@@ -17,13 +17,8 @@ import { supabase } from '@/lib/supabase'
 import { forgetFailedAt, rememberFailed } from './failed'
 
 /**
- * Fitxar des d'on ets.
- *
- * El servidor decideix, no aquest fitxer: envia la posició tal com la dóna el
- * navegador i el veredicte torna dient si val. No hi ha cap comparació de
- * distàncies aquí a posta — una regla que viu al client és una regla que es
- * pot reescriure, i les coordenades de l'esdeveniment no surten mai de la base
- * justament per això.
+ * Fitxar des d'on ets. La distància no es calcula aquí perquè les coordenades de
+ * l'esdeveniment no surten de la base.
  */
 
 /** El que pot sortir malament abans d'arribar a preguntar-ho al servidor. */
@@ -49,15 +44,8 @@ export interface Fix {
 }
 
 /**
- * On ets, o per què no se sap.
- *
- * Els tres errors separats i no un de sol: porten a consells diferents.
- * «Denegat» vol dir anar als ajustos, «no disponible» vol dir sortir a fora, i
- * «temps esgotat» vol dir tornar-ho a provar. «No s'ha pogut» no és cap consell.
- *
- * `enableHighAccuracy` encén el GPS de debò en comptes de deduir-ho de les
- * antenes, que és la diferència entre vint metres i cinc-cents — i cinc-cents
- * dins d'un edifici és no saber en quin edifici ets.
+ * Els errors van separats perquè cadascun porta a un consell diferent. Alta precisió:
+ * amb antenes el marge és de centenars de metres.
  */
 export function getFix(timeoutMs = 15_000): Promise<Fix> {
   if (typeof navigator.geolocation === 'undefined') {
@@ -101,11 +89,8 @@ export class PositionFailure extends Error {
 }
 
 /**
- * Un fitxatge esperant cobertura.
- *
- * El moment i la posició queden gravats aquí i s'envien tal com eren, perquè
- * el que val és on eres quan hi eres i no on ets quan torna la xarxa. El
- * servidor no es creu l'hora: la refusa si cau fora de la finestra.
+ * Moment i posició es graven aquí: compta on eres en prémer. El servidor refusa hores
+ * fora de la finestra.
  */
 export interface QueuedCheckin extends Queued {
   readonly id: string
@@ -144,12 +129,8 @@ async function send(item: QueuedCheckin): Promise<Verdict> {
 const byButton = new Set<string>()
 
 /**
- * Fitxa, i si no hi arriba, s'ho apunta.
- *
- * La cua s'escriu primer i s'esborra en aterrar, igual que a la porta: una
- * petició que es penja trenta segons en una masia quedaria perduda entre les
- * dues. L'`id` es genera un sol cop i és el que fa que reenviar-ho no pagui
- * dues vegades.
+ * La cua s'escriu primer i s'esborra en aterrar. L'`id` fa que reenviar no pagui dues
+ * vegades.
  */
 export async function checkInHere(eventId: string, fix: Fix): Promise<Verdict> {
   const item: QueuedCheckin = {
@@ -192,15 +173,8 @@ export async function queuedCheckins(): Promise<QueuedCheckin[]> {
 }
 
 /**
- * Envia el que hi ha esperant. S'atura a la primera que no hi arriba.
- *
- * Una que el servidor refusa per com és —classes 22 i 23— no atura les altres:
- * tornarà a dir el mateix cada vegada, i al davant de la fila deixava sense
- * enviar tot el que hi havia al darrere. El 42501 no, que és de qui crida i no
- * del fitxatge: una sessió perduda que tornarà.
- *
- * Un buidatge a la vegada, com el de la porta: el criden un temporitzador i `online`,
- * i dos alhora enviarien el mateix.
+ * Les classes 22 i 23 no aturen la cua (tornarien a fallar igual); el 42501 sí, perquè
+ * és de la sessió. Un sol buidatge alhora.
  */
 export function flushCheckins(): Promise<number> {
   flushing ??= drain().finally(() => {
@@ -219,11 +193,7 @@ async function drain(): Promise<number> {
       break
     try {
       const verdict = await send(item)
-      // Enviat no vol dir fitxat. El servidor pot contestar «lluny», «tancat»,
-      // «sense lloc» o «no hi és», i aleshores la cua ja no hi té res a fer
-      // però la persona sí que ha de saber-ho: sense això, esborràvem la
-      // prova que havia premut el botó i mai no s'assabentava que no tenia els
-      // punts.
+      // Enviat no vol dir fitxat: el refús del servidor s'ha de dir a qui va prémer.
       if (verdict.estat !== 'fet' && verdict.estat !== 'ja_hi_ets') {
         rememberFailed({
           owner: item.owner,

@@ -11,17 +11,8 @@ import type { BadgeCard } from './catalogue'
 import { Dibuix } from './Plafo'
 
 /**
- * Una insígnia, de prop.
- *
- * Dues coses que la graella no pot dir. La primera són els nivells: qui en
- * porta disset ha de veure que el cinc va caure a l'octubre, el deu al desembre
- * i quina activitat va fer caure cadascun — tres dates que a la targeta
- * petita no hi caben.
- *
- * La segona és quanta gent la té, i és la que fa que una insígnia sigui una
- * cosa compartida i no un adhesiu privat. Surt d'una funció i no de la taula:
- * `badges` només és llegible per un mateix, igual que `points_log`, i el
- * recompte viatja com viatja el rànquing.
+ * Els nivells amb data i activitat, i quanta gent la té (per RPC: `badges` només deixa
+ * llegir les pròpies).
  */
 
 export function BadgeSheet({
@@ -81,9 +72,7 @@ export function BadgeSheet({
           </div>
         )
       ) : (
-        // Els tres nivells d'una sola insígnia. El pendent porta el número que
-        // hi ha ara, que és l'única part que empeny — i empeny dient on ets, no
-        // el que et falta.
+        // El pendent diu quants en portes, no quants en falten.
         <ul className="mt-7">
           {card.levels.map((level, i) => {
             const code = card.codes[i]

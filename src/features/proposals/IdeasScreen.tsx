@@ -24,19 +24,7 @@ import { type Proposal, fetchMyVotes, fetchProposals, proposalKeys, vote, withdr
 import { useIdeaQueue } from './useIdeaQueue'
 import { Button, ButtonLink } from '@/ui/Button/Button'
 
-/**
- * Idees, que hi són per omplir les setmanes en què no hi ha res.
- *
- * L'estat buit és el que importa. Si els esdeveniments van separats dues o
- * tres setmanes, aquesta pantalla és l'única raó per obrir l'app entremig —
- * i una pantalla que diu «res per aquí» el dia que s'estrena és una pantalla
- * on ningú no proposa mai res. Així que el buit convida, amb tres idees per
- * començar.
- *
- * «Ha fallat» diu una cosa diferent a propòsit. No saber quantes idees hi ha
- * no és el mateix que no n'hi hagi cap, i només un d'aquests dos casos és un
- * motiu per desconfiar de la pantalla.
- */
+/** L'estat buit convida amb tres suggeriments; «ha fallat» es diu diferent. */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 const SEEDS = ['ideas.emptySeed1', 'ideas.emptySeed2', 'ideas.emptySeed3'] as const
@@ -435,13 +423,7 @@ function Mine({
 
 // ── els tres estats ───────────────────────────────────────────────────────────
 
-/**
- * Buit, i convidant.
- *
- * Els tres suggeriments no són farciment: un camp de títol en blanc en una
- * pantalla que algú ha obert per curiositat és on una idea es mor. Tocar-ne un
- * omple el títol, i el formulari continua sent editable.
- */
+/** Els suggeriments omplen el títol, que es pot editar. */
 function Empty({ points }: { readonly points: string }) {
   const { t } = useTranslation()
 
@@ -477,16 +459,8 @@ function Empty({ points }: { readonly points: string }) {
 }
 
 /**
- * No és «cap idea».
- *
- * Aquesta pantalla mai no diu que la llista és buida quan no s'ha pogut
- * llegir, perquè les dues coses porten a llocs diferents: una convida i
- * l'altra avisa. Proposar continua funcionant, i dir-ho també.
- *
- * «No s'ha pogut llegir» inclou no haver-ho demanat mai. Fora de línia la
- * consulta es posa en pausa en lloc de fallar, i això solia quedar-se a
- * l'esquelet mentre no hi havia senyal — `useAvailability` també ho compta
- * com a no disponible.
+ * Sense haver llegit la llista no es diu que és buida; `useAvailability` hi compta la
+ * pausa sense xarxa.
  */
 function Failed({
   messageKey,

@@ -15,23 +15,8 @@ import { JuntaStrings } from './JuntaStrings'
 import { prefetchJunta } from './startPrefetch'
 
 /**
- * L'àrea de la junta.
- *
- * Sense barra de pestanyes: aquestes pantalles són un lloc on s'entra i del
- * qual es torna, i cadascuna dibuixa la seva manera de sortir («‹ Junta»,
- * «Deixa-ho», una creu).
- *
- * La guarda aquí no és el límit de seguretat. Ho és la seguretat a nivell de
- * fila, i es manté faci el que faci aquest component: un soci que escrigui
- * /junta a la barra rep llistes buides i errors 42501 de cada escriptura. Això
- * existeix perquè el que rep en lloc d'això sigui la pantalla d'inici, ja que
- * una pantalla plena de panells buits i fallades silencioses es llegeix com
- * «l'app està trencada» en lloc de «això no és per a tu».
- *
- * També és on s'allibera la columna de 430 píxels. Tot el que veu un soci la
- * manté a cada amplada; les tres pantalles de taula de la junta no, perquè
- * passar quaranta pagaments en una columna d'amplada de mòbil en un portàtil
- * és el tipus de cosa que fa que la gent es quedi amb el full de càlcul.
+ * La guarda no és seguretat (ho és la RLS): només evita ensenyar pantalles buides. Aquí
+ * s'allibera la columna de 430 px.
  */
 export function JuntaLayout() {
   const { t } = useTranslation()
@@ -45,11 +30,7 @@ export function JuntaLayout() {
   const juntaProfile = isJunta(profile.data)
   const atDoor = scanner !== null || alta !== null
 
-  // Només al rebedor. Les altres pantalles de la zona no el necessiten, i
-  // l'escàner té la cua `SCANS` competint per la mateixa barra de cobertura.
-  // Quan s'hi entra des d'una altra pantalla el perfil ja hi és, però les
-  // dades de l'entrada encara no. En arrencada en fred ja les ha demanat la
-  // porta de fora, i això no fa res (la cau les té o ja hi són en vol).
+  // Només al rebedor, per no competir amb la cua de l'escàner.
   const atLobby = lobby !== null
   useEffect(() => {
     if (juntaProfile && atLobby) void prefetchJunta(client)
@@ -110,11 +91,7 @@ export function JuntaLayout() {
   const unknown = !profile.data && view.state !== 'ready'
   if (!juntaProfile && !unknown) return <Navigate to="/" replace />
 
-  // Cada pantalla, dins de la seva xarxa: una d'escriptori que no és al mòbil,
-  // sense cobertura, ho diu aquí i no recarrega. El perquè, al fitxer.
-  //
-  // La barra surt quan arriba el perfil i sempre davant de la pantalla: si la
-  // pantalla canviés de lloc a l'arbre, l'escàner s'apagaria i es tornaria a engegar.
+  // L'ordre de l'arbre ha de ser estable o l'escàner s'apagaria en sortir la barra.
   return (
     <>
       {juntaProfile ? <JuntaNav /> : null}

@@ -6,22 +6,8 @@ import { Titol } from '@/ui/Cartell/Titol'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 /**
- * El nom, la cara i la línia de sota: com es presenta una persona.
- *
- * COM EL CARTELL D'ALGÚ. El nom omple l'amplada que té, en vermell, i la cara va
- * al costat, retallada recta. Era un cercle de 72 píxels i un nom de llista, que
- * és com es presenta un compte.
- *
- * ES DIU `PersonHead` I NO PEL NOM DE CAP DE LES PANTALLES QUE L'USEN. N'hi ha
- * tres i cap no mana sobre les altres: el teu propi perfil (`/perfil`), el perfil
- * públic d'un altre soci (`/soci/:id`) i la fitxa de la junta d'una persona
- * (`/junta/socis/:id`). Que la cara i el nom facin el mateix a totes tres és el
- * que diu que és la mateixa persona.
- *
- * EL FINAL DE LA LÍNIA ARRIBA FET. La línia la compon `memberSubtitle`
- * —escola · curs · grau · cua— i el quart tros no és el mateix a totes tres: al
- * perfil públic és «soci des de 2024» i a la fitxa de la junta és «De baixa».
- * Aquesta capçalera rep la cadena ja muntada i no decideix res sobre ella.
+ * Capçalera compartida per `/perfil`, `/soci/:id` i la fitxa de junta. La línia arriba
+ * muntada.
  */
 export function PersonHead({
   src,
@@ -74,13 +60,7 @@ export function PersonHead({
   )
 }
 
-/**
- * La silueta de la capçalera, amb la mida exacta del que ve.
- *
- * Les mides d'aquí són les de dalt, i per això viuen al mateix fitxer: separades,
- * la que es quedés enrere faria saltar la pantalla i ningú no ho notaria fins a
- * veure-ho.
- */
+/** Les mateixes mides que la capçalera, per això al mateix fitxer. */
 export function PersonHeadSkeleton({ className = '' }: { readonly className?: string }) {
   return (
     <Skeleton className={className}>

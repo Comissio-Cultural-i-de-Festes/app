@@ -1,19 +1,6 @@
 /**
- * L'entrada del bundle per a design-sync (`--entry`), i l'únic fitxer d'aquest
- * repo escrit per a ell. L'app mai no l'importa.
- *
- * app-comi és una aplicació, no una llibreria de components publicada: no hi ha
- * cap `dist/` de components compilats ni cap mapa `exports`, així que res no li
- * diu al convertidor què és el sistema de disseny. Aquest fitxer sí: una llista
- * explícita de tot el que es converteix en component de la llibreria publicada.
- * Afegir un component vol dir afegir-hi una línia i una entrada a
- * `componentSrcMap` de `.design-sync/config.json`.
- *
- * També porta `DesignPreviewProviders`, el wrapper que `cfg.provider` posa al
- * voltant de cada targeta de previsualització: diverses de les peces de sota
- * llegeixen context (i18n per al seu text, el router per a `<Link>`, react-query
- * per a les dades en memòria cau) i es renderitzarien en blanc o fallarien sense
- * ell.
+ * Llista del que design-sync publica; afegir un component és una línia aquí i una a
+ * `config.json`.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
@@ -58,15 +45,8 @@ const previewQueryClient = new QueryClient({
 })
 
 /**
- * Dades en memòria cau per a una cel·la de previsualització, des del react-query
- * del propi bundle.
- *
- * Una previsualització no pot portar el seu propi `QueryClientProvider`: importar
- * @tanstack/react-query dins la targeta compila una SEGONA còpia de la llibreria,
- * el context de la qual el component del bundle mai no llegeix; el proveïdor hi
- * seria i la memòria cau semblaria buida. Omplir la memòria cau ha de passar a
- * aquest costat de la frontera del bundle, i per cel·la, perquè dues cel·les
- * puguin mostrar dos estats de la mateixa consulta.
+ * La cau s'omple des del bundle: importar react-query a la targeta en crearia una
+ * segona còpia.
  */
 export function PreviewQuery({
   seed,
@@ -101,15 +81,7 @@ export function AppComiProviders({ children }: { readonly children: ReactNode })
   )
 }
 
-/**
- * `AppComiProviders` més el marc propi de la targeta de previsualització,
- * **només per a la graella de targetes**, mai per a una pantalla.
- *
- * El fons fosc amb padding no és decoració: una targeta conté un component sense
- * res al voltant, i aquests es dibuixen per a `--ds-bg-app` sense tema clar. Una
- * cel·la sense pintar mostraria colors que l'app mai no posa a la pantalla. Una
- * pantalla obté aquest fons de `base.css`.
- */
+/** Com `AppComiProviders` amb el fons de l'app, només per a la graella de targetes. */
 export function DesignPreviewProviders({ children }: { readonly children: ReactNode }) {
   return (
     <AppComiProviders>

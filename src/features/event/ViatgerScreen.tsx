@@ -49,28 +49,9 @@ import {
 } from './viatgerApi'
 
 /**
- * Les dades del registre de viatgers, per omplir o revisar.
- *
- * EL TEXT DE DALT NO ÉS LLETRA PETITA. Diu per a què són, qui les veu i quin
- * dia s'esborren, amb la data, abans del primer camp: és el que algú vol saber
- * abans d'escriure el número del DNI en una app, i posar-ho al final o darrere
- * d'un enllaç seria demanar-li confiança a cegues.
- *
- * VALIDACIÓ AMABLE. Cap camp es posa en ambre mentre s'escriu: un camp es
- * revisa quan se'n surt, i tots quan es prem «Desa». La frase de cada camp diu
- * què hi falta, no «invàlid», i el camp hi apunta amb `aria-describedby`.
- *
- * SENSE XARXA NO S'ENVIA, I ES DIU. Són dades personals i no van a cap cua: ni
- * IndexedDB ni cap mutació en pausa que surti sola quan torni la cobertura,
- * potser quan la persona ja ha tancat la pantalla pensant que no s'havia desat.
- * Per això `networkMode: 'always'`, al revés que a la resta de formularis
- * d'aquesta app: la crida surt, falla, i la frase és la de «sense connexió». El
- * que hi ha escrit es queda al formulari.
- *
- * L'AUTOCOMPLETAT, NOMÉS ON ÉS DE LA PERSONA. Nom, cognom, sexe, data de
- * naixement i adreça són seus i el navegador els pot posar. El telèfon
- * d'emergència NO: és el d'algú altre, i `autocomplete="tel"` hi posaria el
- * seu, que és exactament el número que no serveix si li passa alguna cosa.
+ * A dalt es diu per què, qui ho veu i quan s'esborra. Es valida en sortir del camp.
+ * Sense cua per ser dades personals (`networkMode: 'always'`). Sense autocompletar al
+ * telèfon d'emergència.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -100,9 +81,7 @@ export function ViatgerScreen() {
   const meves = useQuery({
     queryKey: viatgerKeys.meves(id, userId),
     queryFn: () => fetchMevesDades(id, userId),
-    // Ni un segon a la cau quan la pantalla es tanca, i sempre de la base en
-    // obrir-la: són els tretze camps sencers, i en un mòbil compartit la cau
-    // és el lloc on sobreviurien a qui els va escriure.
+    // Sense cau: dades personals en un mòbil que pot ser compartit.
     gcTime: 0,
     staleTime: 0,
   })

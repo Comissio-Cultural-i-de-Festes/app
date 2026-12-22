@@ -2,17 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { flushIdeas, queuedIdeas } from './api'
 
-/**
- * Idees apuntades sense senyal, i fer que s'enviïn.
- *
- * La mateixa forma que la cua de la porta, per un motiu més petit: no hi ha
- * ningú davant teu, però una idea escrita en un tren i perduda en un túnel és
- * una idea que ningú no torna a escriure.
- *
- * Viu a la pantalla de la llista en lloc del formulari, perquè el formulari es
- * tanca en el moment que algú prem publicar — una cua que només es buida en una
- * pantalla que ningú no té oberta és una cua que mai no es buida.
- */
+/** Viu a la llista i no al formulari, que es tanca en publicar. */
 
 const RETRY_MS = 20_000
 

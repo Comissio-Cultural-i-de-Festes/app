@@ -3,19 +3,8 @@ import { existsSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 /**
- * Els enllaços directes i les recàrregues han de continuar funcionant.
- *
- * Cloudflare Pages decideix si un projecte és una aplicació d'una sola pàgina
- * mirant si hi ha un 404.html de primer nivell. Sense un, serveix index.html per
- * a qualsevol cosa que no coincideixi amb un recurs, que és exactament el que
- * necessita un router del costat del client. Afegeix un 404.html i això s'atura,
- * en silenci: l'app encara funciona quan es clica, i només es trenca quan algú
- * obre /ranquing directament o fa refresh.
- *
- * L'altra meitat és que la regla habitual de `_redirects` no és la solució.
- * Pages rebutja "/*  /index.html  200" com un bucle infinit i l'ignora, perquè
- * index.html també coincideix amb /*. Enviar-la produeix un avís de build i cap
- * comportament.
+ * Un `404.html` desactivaria el comportament SPA de Pages, i la regla de `_redirects`
+ * la ignora per bucle.
  */
 
 const PUBLIC_DIR = 'public'

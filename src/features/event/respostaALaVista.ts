@@ -1,9 +1,6 @@
 import { type RefObject, useEffect, useSyncExternalStore } from 'react'
 
-/**
- * De quins plans es veuen ara les tires. Si es veuen, una fallada la diuen elles; si no,
- * la diu `RespostaPerduda`. I la que ja s'ha vist en un lloc no es repeteix a l'altre.
- */
+/** Si les tires es veuen, la fallada la diuen elles; si no, `RespostaPerduda`. */
 
 let aLaVista: readonly string[] = []
 const vistes = new Set<number>()

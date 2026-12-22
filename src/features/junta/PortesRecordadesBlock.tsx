@@ -9,21 +9,7 @@ import { toLocale } from '@/i18n/locales'
 import { portesRecordades } from './portesRecordades'
 import { ButtonLink } from '@/ui/Button/Button'
 
-/**
- * L'escàner de les portes desades, quan no se'n sap res de més nou.
- *
- * Surt on el rebedor no pot dir quina és la porta: a la pantalla que diu que
- * no hi ha xarxa abans d'entrar a la junta, i a la porta mateixa quan carrega
- * o falla sense cap altra pista. Per què es desen i què se'n desa és a
- * `portesRecordades.ts`.
- *
- * DIU QUE SÓN DESADES, i de quan. Sense la línia, la llista sembla la porta
- * d'ara, i el que sap aquest mòbil és el que sabia l'última vegada que va tenir
- * xarxa.
- *
- * Es llegeix un cop en muntar-se: és la pantalla de quan no hi ha xarxa, i
- * quan torna la porta de debò la substitueix.
- */
+/** Surt quan no se sap quina és la porta, i diu que és desada i de quan. */
 export function PortesRecordadesBlock({ className = '' }: { readonly className?: string }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)

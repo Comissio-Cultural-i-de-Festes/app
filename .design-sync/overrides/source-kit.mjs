@@ -1,18 +1,4 @@
-// bifurcat de design-sync lib/source-kit.mjs; repo d'app, no una llibreria de
-// components: les rutes de src són carpetes de funcionalitat, així que l'agrupació
-// surt de la frontmatter `category` de .design-sync/docs
-// Adaptador `package` que no és de storybook. Empaqueta dist/ quan hi és (la
-// llista de components autoritativa surt dels .d.ts enviats; sense dist en
-// sintetitza una entrada des de src/ com a últim recurs) i enriqueix cada
-// component opcionalment des de src/: JSDoc i grup derivat del directori. Cada
-// fallada d'enriquiment es degrada al comportament plain-dist.
-//
-// La descoberta es basa en heurístiques; cada heurística té una sobreescriptura
-// a `.design-sync/config.json` (els comentaris ASSUMPTION de sota en diuen el
-// nom), així que els repos que no encaixen amb els valors per defecte escriuen
-// configuració, no codi. `componentSrcMap` és l'única peça de control per a la
-// inclusió de components: valor no nul = afegeix o fixa la ruta de src; null =
-// exclou un intern exportat al .d.ts.
+// Còpia modificada de design-sync `lib/source-kit.mjs`.
 
 import { existsSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -141,17 +127,8 @@ export async function resolvePackage(ctx) {
       if (!hit || !existsSync(hit)) continue;
       c.srcPath = hit;
       c.doc = leadingJsdoc(readText(hit), c.name) || undefined;
-      // FORK: aquí no es deriva cap grup de la ruta del codi font.
-      //
-      // Upstream agafa l'últim segment de directori significatiu. Això funciona
-      // per a una llibreria de components, on la carpeta on viu un component ÉS el
-      // seu grup. app-comi és una aplicació: aquests fitxers són a `src/ui/<Name>/`
-      // i a `src/features/<feature>/`, així que la derivació dona un grup per
-      // carpeta de funcionalitat (disset per a vint-i-un components, la majoria amb
-      // un sol membre: share, rides, junta, logo, tabbar…) i sobreescriu en silenci
-      // la frontmatter `category` de .design-sync/docs/. Deixar-ho com a 'general'
-      // és el que permet que les categories decideixin, que és on l'agrupació està
-      // realment curada.
+      // FORK: sense grup derivat de la ruta, perquè manin les categories de
+      // `.design-sync/docs`.
       c.group = 'general';
     }
   }

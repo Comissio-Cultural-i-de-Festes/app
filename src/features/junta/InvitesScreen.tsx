@@ -27,14 +27,7 @@ import {
 import { Confirm } from '@/ui/Confirm/Confirm'
 import { Button } from '@/ui/Button/Button'
 
-/**
- * Qui hi entra.
- *
- * Un sol codi viu alhora, i el model que hi ha darrere és el punt: una sola
- * cadena per enganxar al grup, i invalidar-la és una acció en lloc d'una
- * investigació de quin dels nou codis s'ha filtrat. Qui ja hi és, s'hi queda:
- * revocar només tanca la porta darrere d'ells.
- */
+/** Un sol codi viu: revocar-lo tanca la porta sense fer fora ningú. */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 const CODE_DAYS = 7
@@ -62,10 +55,7 @@ export function InvitesScreen() {
     },
   })
 
-  // La fila desapareix en el moment que es decideix, així que la confirmació
-  // s'ha de prendre abans que la llista es torni a carregar, o no quedaria
-  // res a qui anomenar. El mateix truc que la pantalla de punts, que fa una
-  // foto del recompte abans de buidar la selecció.
+  // La fila desapareix en decidir: el nom es copia abans.
   const [decided, setDecided] = useState<{ nombre: string; estat: 'actiu' | 'baixa' } | null>(null)
   const [deciding, setDeciding] = useState<string | null>(null)
   const [refusing, setRefusing] = useState<string | null>(null)
@@ -114,10 +104,7 @@ export function InvitesScreen() {
         title={t('junta.invites.title')}
       />
 
-      {/* El mòbil posa el títol de la pàgina a la capçalera per on es torna enrere.
-          En un portàtil aquesta capçalera és la barra de dalt, així que el
-          títol necessita una fila pròpia; i la pàgina necessita un h1 de tota
-          manera. */}
+      {/* A l'ordinador no hi ha capçalera mòbil: cal un títol propi. */}
       <div className="hidden items-center border-b border-surface-5 px-14 py-7 lg:flex">
         <h1 className="display text-d-md">{t('junta.invites.title')}</h1>
       </div>
@@ -169,11 +156,7 @@ export function InvitesScreen() {
             </>
           )}
 
-          {/* Amb codi viu, dos temps. Aquest botó revoca a l'instant l'enllaç
-              que hi ha enganxat al grup de WhatsApp: un toc per error i deixa
-              de funcionar per a cent persones que no se n'assabenten fins que
-              algú es queixa. Sense codi viu no hi ha res a perdre i queda d'un
-              toc, com abans. */}
+          {/* Amb codi viu demana confirmació: revoca l'enllaç del grup a l'instant. */}
           {invites.data === undefined ? null : confirming ? (
             <div className="mt-9">
               <p className="text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
@@ -342,13 +325,7 @@ export function InvitesScreen() {
   )
 }
 
-/**
- * El plafó del codi viu: la caixa, el codi en gran, les dues línies de sota, el
- * text per enganxar i el botó de copiar.
- *
- * És la meitat de la pantalla que decideix l'alçada de tot. Amb un «Carregant…»
- * de vuit píxels, el botó de copiar apareixia de cop dos-cents més avall.
- */
+/** La silueta té l'alçada del plafó perquè el botó de copiar no salti. */
 function CodeSkeleton() {
   return (
     <Skeleton>

@@ -5,14 +5,7 @@ import { Link } from 'react-router'
 import { fetchGimcana, gimcanaKeys } from './api'
 import { Chevron } from '@/ui/Chevron/Chevron'
 
-/**
- * La porta de la gimcana, al detall de l'activitat.
- *
- * Només surt quan n'hi ha una i està oberta, que és la mateixa finestra que la
- * de fitxar: mentre la festa passa. Una fila que digués «gimcana» tot el mes
- * abans seria una promesa que la pantalla del darrere no pot complir, perquè
- * fins que la festa no comença no es veu res.
- */
+/** Només mentre és oberta: abans de la festa no s'hi veu res. */
 export function GimcanaLink({ eventId }: { readonly eventId: string }) {
   const { t } = useTranslation()
 

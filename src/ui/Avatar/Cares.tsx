@@ -1,15 +1,6 @@
 import { Avatar } from './Avatar'
 
-/**
- * Unes quantes cares, l'una sobre l'altra.
- *
- * Cada una retallada del fons amb una vora del seu color, perquè es llegeixin com
- * una pila de persones i no com una taca. La vora és `--vora`, que la posa qui
- * les pinta sobre un color; sense, la de la paret.
- *
- * Hi eren escrites a mà a quatre pantalles, amb quatre mides de vora i dos
- * solapaments.
- */
+/** Cares apilades amb vora (`--vora`). */
 export function Cares({
   faces,
   size,

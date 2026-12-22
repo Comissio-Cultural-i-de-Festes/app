@@ -4,14 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { type Theme, contrast, valueOf } from './themes'
 
-/**
- * Tot el que és text es pot llegir, de dia i de nit.
- *
- * Es mesura sobre els fons on el text hi cau de debò: la paret i els tres papers
- * de sobre. Els valors es van triar amb aquests números al davant i no a ull, i
- * un to que algú aclareixi perquè «queda millor» ha de fallar aquí i no a la
- * pantalla d'algú que no hi veu tant.
- */
+/** Contrast mesurat sobre la paret i els papers, de dia i de nit. */
 
 const css = readFileSync('src/styles/tokens.css', 'utf8')
 const THEMES: readonly Theme[] = ['dia', 'nit']

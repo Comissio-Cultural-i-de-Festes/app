@@ -3,18 +3,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 /**
- * Els correus d'inici de sessió també són microcopy.
- *
- * És fàcil oblidar-los perquè gairebé ningú de l'equip els veu mai: en local
- * `enable_confirmations` està desactivat, així que la plantilla de confirmació
- * no s'activa mai, i la primera vegada que ho fa és al projecte allotjat, davant
- * d'algú que acaba de registrar-se a l'esdeveniment de benvinguda. Si no es toca,
- * és el text en anglès per defecte de Supabase.
- *
- * Aquests tests cobreixen les dues coses que de debò es trenquen: que el text
- * torni a un valor per defecte, i que desaparegui el codi de sis dígits — cosa
- * que deixaria encallats en silenci tots els socis d'iOS que haguessin obert
- * l'app des de la pantalla d'inici.
+ * La plantilla de confirmació només s'activa al projecte allotjat: es vigila que no
+ * torni al text per defecte ni perdi el codi.
  */
 
 const config = readFileSync('supabase/config.toml', 'utf8')
@@ -23,16 +13,7 @@ interface Template {
   key: string
   subject: string
   path: string
-  /**
-   * El que realment s'envia per correu: el fitxer sense els comentaris HTML.
-   *
-   * Totes les comprovacions de contingut s'executen sobre això i no sobre el
-   * fitxer en brut. Aquestes plantilles expliquen les seves regles en comentaris,
-   * així que una comprovació que llegeix el fitxer sencer queda satisfeta per la
-   * documentació en lloc de per la cosa que documenta — esborrar {{ .Token }} del
-   * cos va deixar la suite en verd, perquè el comentari de sobre encara
-   * esmentava la variable.
-   */
+  /** Sense comentaris HTML, que mencionen les mateixes variables. */
   body: string
 }
 

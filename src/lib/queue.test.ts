@@ -4,18 +4,7 @@ import { type FakeControl, installFakeIndexedDb } from '../../tests/fakeIndexedD
 
 import type * as Queue from './queue'
 
-/**
- * Obrir la base local, i dir si s'ha pogut desar.
- *
- * EL QUE VA OBRIR AIXÒ: l'obertura es memoritzava per a tota la vida de la
- * pàgina, l'error inclòs. Un cop que fallava o quedava bloquejada —el dia que
- * es puja la versió amb una pestanya vella oberta— no es tornava a provar, no
- * es desava res més, i `enqueue` tornava igual de content. La porta deia «en
- * cua» d'escanejos que no eren enlloc.
- *
- * Cada prova fa un IndexedDB nou i torna a importar el mòdul, perquè el que es
- * prova és precisament l'estat que el mòdul es guarda entre crides.
- */
+/** Una obertura fallida no es pot memoritzar. Cada prova torna a importar el mòdul. */
 
 let control: FakeControl
 let queue: typeof Queue

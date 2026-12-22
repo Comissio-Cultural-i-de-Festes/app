@@ -7,16 +7,8 @@ import type { EventRow } from '@/lib/schema'
 import { after, move } from '@/ui/motion'
 
 /**
- * Un pla que encara no es pot dir, i el moment en què es pot.
- *
- * UN CARTELL TAPAT AMB UN FULL. «? ? ?» sobre un fons gris és una dada que
- * falta; un full enganxat amb celo a sobre d'un cartell de debò és una cosa que
- * algú ha tapat a posta, i diu quan el traurà. La data i la pista hi són sempre:
- * la gràcia és no saber què és, no que l'app sembli trencada.
- *
- * A sota no hi ha res per descobrir. El títol no arriba al mòbil fins que
- * l'hora no arriba (`event_title`, migració 44), i el cartell de sota és el paper
- * en blanc: qui miri el codi de la pàgina veu el mateix que tothom.
+ * Un full sobre el cartell, amb data i pista. El títol no arriba al mòbil abans d'hora
+ * (`event_title`, migració 44).
  */
 export function Full({
   event,
@@ -81,12 +73,8 @@ function vistos(): readonly string[] {
 }
 
 /**
- * El full que cau, una sola vegada i mentre algú mira.
- *
- * Es posa a sobre d'un cartell que ja és sencer a sota: si l'animació no pot
- * córrer —moviment reduït, un navegador vell, l'app en segon pla— el que queda és
- * el pla revelat, que és el que importa. I es recorda en aquest mòbil que ja s'ha
- * vist: destapar-lo cada cop que s'obre l'app seria tornar-lo a tapar.
+ * El full cau sobre un cartell ja sencer: sense animació queda revelat. Es recorda que
+ * s'ha vist.
  */
 export function Destapa({ event }: { readonly event: Pick<EventRow, 'id' | 'teaser'> }) {
   const [fora, setFora] = useState(() => vistos().includes(event.id))

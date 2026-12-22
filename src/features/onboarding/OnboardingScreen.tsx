@@ -33,9 +33,7 @@ import { Button } from '@/ui/Button/Button'
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
-// Cinc, no quatre. Les carreres simples duren quatre anys i totes les dobles
-// i simultànies en duren cinc, així que un estudiant de cinquè no tenia cap
-// botó per prémer. Reflecteix profiles_curs_check, que va de l'1 al 5.
+// Cinc i no quatre: les dobles titulacions; és el `profiles_curs_check`.
 const COURSES = [1, 2, 3, 4, 5] as const
 /**
  * Valor sentinella per a l'opció «no és a la llista».
@@ -46,15 +44,7 @@ const COURSES = [1, 2, 3, 4, 5] as const
  */
 const OTHER = '__altre__'
 
-/**
- * Puja el camp a mitja pantalla quan rep el focus.
- *
- * A iOS instal·lat el teclat tapa els últims camps i el botó de desar, i la
- * pantalla no es pot saltar. `scrollIntoView` no serveix —el teclat no canvia
- * l'alçada del viewport de disposició, així que el navegador es creu que el
- * camp ja es veu— i per això és un desplaçament a mà, i només si el camp ha
- * quedat a la meitat de sota.
- */
+/** A iOS instal·lat el teclat tapa els últims camps i `scrollIntoView` no els mou. */
 function keepAboveKeyboard(el: HTMLElement): void {
   const box = el.getBoundingClientRect()
   const half = window.innerHeight / 2
@@ -455,12 +445,7 @@ export function OnboardingScreen() {
             // no hi compta, així que el camp n'admet una més.
             maxLength={INSTAGRAM_MAX + 1}
             aria-invalid={!igOk}
-            // La línia de sota és la descripció del camp en els dos estats —per
-            // què el demanem quan va bé, per què no val quan no—, així que hi
-            // apunta sempre i no només quan falla: `aria-invalid` tot sol diu
-            // «no vàlid» i cap manera de saber per què. `aria-live="polite"` i
-            // no `role="alert"` perquè el que la fa canviar és cada tecla, i un
-            // `alert` interrompria al mig de la paraula.
+            // `aria-live` i no `alert`, perquè canvia a cada tecla.
             aria-describedby={igMsgId}
             placeholder={t('onboarding.instagram.placeholder')}
             className={
@@ -489,14 +474,8 @@ export function OnboardingScreen() {
             save.mutate()
           }}
         >
-          {/* TRES ETIQUETES I NO DUES. Amb «apagat» i «encès» com a únics
-              estats, el botó deia «Tria l'escola i entres» també quan l'escola
-              ja estava triada i el que fallava era el telèfon o l'Instagram:
-              enviava a fer una cosa ja feta, i l'única pista de què passava de
-              debò era la línia de sota d'un camp que pot quedar fora de
-              pantalla. En una pantalla que no es pot saltar, això és un
-              cul-de-sac. Es mira l'escola per separat perquè és l'únic camp
-              obligatori; la resta només pot ser buida —vàlida— o mal escrita. */}
+          {/* Tres etiquetes: amb l'escola triada no pot dir «Tria l'escola» si el
+              que falla és un altre camp. */}
           {save.isPending
             ? t('state.updating')
             : origen === null

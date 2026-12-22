@@ -35,34 +35,8 @@ import {
 } from './verdict'
 
 /**
- * Fitxar algú pel nom.
- *
- * La sortida quan el mòbil s'ha quedat sense bateria, un QR no es llegeix, o
- * ha aparegut algú que mai no ha obert l'app. Passa pel mateix `check_in`, així
- * que una entrada manual i una d'escanejada són la mateixa fila, amb els mateixos
- * punts i la mateixa traça d'auditoria.
- *
- * Aquí és també on és més probable un error: un escaneig és la persona correcta
- * per construcció, i un nom en una llista de dos-cents és a una ungla de la
- * equivocada. Per això l'última persona deixada entrar es queda a la pantalla
- * amb una manera de desfer-ho, que és la tira que el prototip dibuixa sobre la
- * llista.
- *
- * Una trampa que cal anomenar: `checkin_roster` torna zero files a qui no és a
- * la junta en lloc d'un error, així que una llista buida aquí pot voler dir
- * «no tens permís per preguntar». La pantalla només diu «ningú no ve» quan la
- * petició ha reeixit de veritat i l'esdeveniment no té ningú.
- *
- * LES PARAULES DEL VEREDICTE VÉNEN DE `verdict.ts`, LES MATEIXES QUE LES DE
- * L'ESCÀNER. Aquesta pantalla llegia `presentationOf(outcome).messageKey` tal
- * qual, i per a `ok_walkin_review` aquella clau parla de cobrar: a una
- * activitat de franc —on el que fa saltar l'estat són les places, no el preu—
- * l'alta pel nom acusava d'un deute que no existeix, dues vegades, a la tira
- * de l'últim fitxat i a la fila que s'acaba de tocar. L'escàner ja ho tenia
- * arreglat i aquesta pantalla, que és la del costat, no.
- *
- * Per això `fetchEvent` ja no serveix només per al títol: el preu hi baixa
- * fins als dos llocs que diuen alguna cosa sobre algú.
+ * Alta a mà amb el mateix `check_in`. `checkin_roster` torna zero files (no error) a
+ * qui no és de la junta. Les paraules surten de `verdict.ts`, com a l'escàner.
  */
 
 interface LastIn {
@@ -366,13 +340,7 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
   )
 }
 
-/**
- * L'última persona deixada entrar, i la manera de desfer-ho.
- *
- * Pintada com el veredicte de l'escàner i no com una fila: és la resposta al
- * darrer toc, i té uns quatre segons per ser vista abans del nom següent. La
- * regió viva hi és sempre i el de dins és nou a cada toc.
- */
+/** L'últim fitxat, amb «Desfés», pintat com el veredicte de l'escàner. */
 function LastInStrip({
   last,
   undo,

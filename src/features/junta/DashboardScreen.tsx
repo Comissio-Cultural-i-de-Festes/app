@@ -22,22 +22,7 @@ import { splitPoints } from './dashboardPoints'
 import { JuntaHeader } from './JuntaHeader'
 import { ButtonLink } from '@/ui/Button/Button'
 
-/**
- * El tauler.
- *
- * L'ÚNIC DE LA FASE PENSAT PER A PANTALLA GRAN, i l'únic que no es mira des
- * d'una festa. Al mòbil es queda en una columna, com tota la zona junta.
- *
- * UNA SOLA PREGUNTA: qui s'està despenjant i què hi fem. Un número que no
- * canvia cap decisió no hi hauria de ser — per això no hi ha ni un total de
- * socis ni un compte d'activitats fetes. Només la llista de despenjats porta
- * un recordatori, perquè és l'única que demana una acció; la resta són dades
- * i no pretenen concloure res.
- *
- * I EL ZERO TAMBÉ ES DIU. «Ningú despenjat ara mateix. Millor.» és informació;
- * una targeta que desapareix quan tot va bé fa que la junta no sàpiga mai si ho
- * ha mirat o si no hi havia res.
- */
+/** Pensat per a pantalla gran: qui es despenja i què s'hi fa. El zero també es diu. */
 
 const GUTTER = 'px-[var(--ds-gutter)] lg:px-14'
 const CARD = 'border-t-[3px] border-fg pt-6 pb-4'
@@ -119,32 +104,8 @@ function Cards({
   const maxType = Math.max(1, ...data.per_tipus.map((r) => r.mitjana))
 
   /*
-   * D'on surten els punts, i el que no en surt.
-   *
-   * Des de la migració 80 aquesta llista porta motius que NO sumen: un `avis`
-   * que es manté és negatiu, un ajust a mà pot baixar-li a algú, i un avís
-   * posat i retirat surt com un zero que existeix. Abans no en portava cap
-   * —la funció els filtrava— i el gràfic donava per fet que tot el que hi
-   * arribava sumava.
-   *
-   * ELS QUE NO SUMEN SURTEN DEL GRÀFIC I VAN A UNA LÍNIA DE TEXT A SOTA. La
-   * targeta contesta «d'on surten els punts d'aquest curs» d'un cop d'ull, i
-   * una sanció no és una font de punts: dibuixar-la al costat del muntatge la
-   * posaria a competir amb la resposta. Fora del gràfic es veu que existeix
-   * —amb el seu número i el seu signe— sense reclamar l'ull.
-   *
-   * LES DUES DESCARTADES. Una barra cap a l'altra banda demana un eix al mig,
-   * o sigui partir l'amplada en dues meitats i deixar la de «venir» a la
-   * meitat del que ocupa avui per fer lloc a una fila que gairebé sempre serà
-   * zero; i a sobre el zero no es pot dibuixar. Una secció a part dins la
-   * targeta costava un títol, un eyebrow i una segona graella per dir una
-   * xifra, i partia en dues una targeta que es llegeix d'una tirada.
-   *
-   * LA PARTICIÓ I ELS PERCENTATGES VIUEN A `dashboardPoints.ts`, amb la seva
-   * prova al costat. Escrits aquí dins no es podien provar sense muntar la
-   * pantalla sencera, i les dues coses que hi van fallar —que el signe no
-   * decideix què és una font, i que arrodonir cada fila pel seu compte no suma
-   * 100— són lògica pura que una prova de quatre línies hauria vist.
+   * Els motius que no sumen (migració 80) van en text sota el gràfic. La partició i els
+   * percentatges són a `dashboardPoints.ts`.
    */
   const { sources, notSources } = splitPoints(data.punts_per_motiu)
 
@@ -182,9 +143,8 @@ function Cards({
         {/* Assistència: el que es llegeix és la forma de la corba. */}
         <section className={CARD}>
           <h2 className="display text-d-s">{t('junta.dashboard.attendance.title')}</h2>
-          {/* `title` nomes parla amb el ratoli: al mobil —on aquest tauler
-              tambe es mira— i a un lector de pantalla, les barres eren
-              decoracio muda. Una llista amb nom per barra es recorrible. */}
+          {/* Llista amb nom per barra: `title` no serveix al mòbil ni amb lector de
+              pantalla. */}
           <p className="tabular mt-3 text-sm font-bold text-fg-secondary [text-wrap:pretty]">
             {t('junta.dashboard.attendance.avg', {
               n: averageLabel.format(average(data.assistencia)),
@@ -328,13 +288,8 @@ function Cards({
                     key={r.motivo}
                     className="flex items-baseline justify-between gap-6 text-sm text-fg-secondary"
                   >
-                    {/* Quantes vegades, al costat del número. La migració 80 el
-                        calcula i el filtra amb cura —un avís retirat són dues
-                        files i un sol avís— i fins ara no el mirava ningú. Va
-                        aquí i no a les barres perquè aquí és on desfà una
-                        lectura ambigua: «avisos −25» pot ser un avís gros o
-                        cinc de petits, i la junta que llegeix això vol saber a
-                        quantes persones ha d'escriure. */}
+                    {/* El nombre de casos, perquè «−25» pot ser un avís gros o cinc
+                        de petits. */}
                     <span className="[text-wrap:pretty]">
                       {t(`motive.${r.motivo}`)}
                       <span className="text-fg-dim">
@@ -460,12 +415,7 @@ function average(points: readonly { readonly quants: number }[]): number {
   return Math.round(points.reduce((n, p) => n + p.quants, 0) / points.length)
 }
 
-/**
- * El tauler no és una llista: és una targeta ampla i després dues graelles.
- *
- * Per això la silueta no repeteix una fila. Repetir-ne una hauria promès una
- * llista i hauria hagut de desfer-la sencera en arribar les dades.
- */
+/** La silueta té la forma del tauler, no la d'una llista. */
 function CardsSkeleton() {
   return (
     <Skeleton>

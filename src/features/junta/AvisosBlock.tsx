@@ -24,63 +24,9 @@ import { useNormativa } from './useNormativa'
 import { ValidacioAvis } from './ValidacioAvis'
 
 /**
- * Els avisos d'una persona, i la manera de retirar-ne un.
- *
- * LA MEITAT OPERATIVA QUE FALTAVA. La migració 73 va deixar `avisa()` i
- * `retira_avis()` escrites, provades i sense cap cridador: la junta podia editar
- * el catàleg a `/junta/barem` i no podia registrar ni un avís. Aquest bloc i
- * `AvisForm` són la porta.
- *
- * EL REGISTRE A SOBRE I EL FORMULARI A SOTA, com el llibre major i l'ajust de la
- * pantalla que l'allotja. Ningú no ha d'avisar algú sense haver mirat abans què
- * porta: posar el formulari a dalt és convidar a registrar el segon avís d'una
- * cosa que ja té el seu.
- *
- * EL RETIRAT ES RATLLA I ES QUEDA. No desapareix ni es mou al final: la fila és
- * el que explica el `-25` i el `+25` que hi ha al llibre major just a sobre, i
- * una retirada que s'endugués la fila deixaria els dos moviments orfes. Ratllat
- * vol dir «això ja no compta», que és diferent de «això no va passar».
- *
- * LA LLISTA ÉS L'HISTÒRIC I EL NÚMERO ÉS EL DEL CURS, i no és cap descuit. Qui
- * obre una fitxa hi ve a entendre què porta una persona abans de registrar-li
- * res, i «què porta» inclou el que va passar fa dos cursos: fitar la llista pel
- * curs amagaria justament el que aquesta pantalla existeix per ensenyar. El
- * comptador de la capçalera, en canvi, ha de dir el mateix que el de
- * `/junta/socis`, que és el del curs —«al setembre torna a zero tot sol»—, i per
- * això el fa `compta()` i no un `filter` escrit aquí. Abans n'hi havia un, sobre
- * la lectura sencera: les dues pantalles deien «avisos» i comptaven coses
- * diferents, i quadraven només perquè cap fila no era d'abans d'aquest curs.
- *
- * I LES FILES DE FORA DEL CURS PORTEN L'ANY. Amb el número acotat i la llista
- * no, una fila vella datada «4 de nov.» és una trampa. Ho fa `Data`, a baix.
- *
- * EL CATÀLEG ES BAIXA SENCER, retirats inclosos, i per això no es reaprofita la
- * llista del formulari. Un avís de fa dos cursos pot fer servir un tipus que
- * avui ja no s'ofereix, i la seva fila s'ha de poder pintar amb nom igualment.
- *
- * LA NOTA DE LA RETIRADA ÉS OBLIGATÒRIA i ho diu abans d'apretar. La garantia
- * viu a `retira_avis()` —una nota en blanc torna 22023— i aquí es repeteix
- * perquè un 22023 es tradueix a «alguna cosa ha anat malament» i no a «falta
- * dir per què».
- *
- * PROPOSAT, VALIDAT, REBUTJAT I RETIRAT (migració 93). Un avís neix proposat i
- * no compta fins que el valida una segona persona de la junta: surt a la llista
- * amb l'etiqueta ambre i els botons de `ValidacioAvis`, i el comptador de dalt
- * no el suma. Un de rebutjat es ratlla com un de retirat, amb la seva pròpia
- * frase: no va comptar mai.
- *
- * LA TEVA FITXA NO TÉ BOTONS. Ningú no es pot posar, retirar, validar ni editar
- * un avís a si mateix —la base ho refusa amb 42501—, i per això qui obre la
- * seva pròpia fitxa veu els seus avisos i cap formulari, amb una frase que diu
- * per què en comptes d'un botó que fallaria.
- *
- * I LA PAUSA TÉ VEU, com al formulari de sota. Sense xarxa, React Query no
- * crida `mutationFn` i no falla: deixa la mutació aturada fins que torni la
- * cobertura. `Confirm` desactiva els dos botons amb `busy`, o sigui que sense
- * dir-ho el panell es quedava obert i mort, i el remei que se li acut a
- * qualsevol davant d'un botó que no contesta és tornar-hi. Aquesta mutació
- * tampoc no escriu a cap cua —no li cal `networkMode: 'always'`—, i per això el
- * que ha de dir és que espera, no que ha fallat.
+ * El retirat es ratlla i es queda: explica els moviments del llibre major. La llista és
+ * tot l'historial i el comptador només el curs (`compta()`). Ningú es gestiona els
+ * avisos propis (42501). Sense xarxa la mutació es pausa i es diu.
  */
 
 export function AvisosBlock({
@@ -135,11 +81,7 @@ export function AvisosBlock({
   })
 
   const rows = avisos.data ?? []
-  // El MATEIX recompte que la llista de socis, i per la mateixa funcio: vius i
-  // d'aquest curs. Aqui hi havia un rows.filter(retirat_at === null).length
-  // sobre una lectura sense finestra, o sigui que les dues pantalles deien
-  // «avisos» i comptaven coses diferents. Quadraven per les dades d'avui i el
-  // setembre que ve el de la llista tornaria a zero i el d'aqui no.
+  // El mateix recompte que la llista de socis: vius i d'aquest curs.
   const compte = compta(rows, des_de, fins_a, pesos).get(userId)
   const vius = compte?.quants ?? 0
   // L'escaló, amb el mateix `estatDe()` que la llista de socis: les dues
@@ -269,12 +211,7 @@ export function AvisosBlock({
         </ul>
       )}
 
-      {/* En pausa i no fallada, com al formulari de sota: `role="status"` i no
-          `alert`, i en ambre i no en vermell. React Query atura la mutació
-          sense xarxa —no crida `mutationFn`, no falla, no fa res—, o sigui que
-          prémer «Retira l'avís» sota terra deixava el botó ocupat i cap frase
-          enlloc. No es perd res, però l'únic remei que se li acut a ningú
-          davant d'un botó que no contesta és tornar-hi. */}
+      {/* En pausa, no fallada: es diu perquè ningú torni a prémer. */}
       {retira.isPaused ? (
         <p role="status" className="pt-6 text-sm font-bold text-warning [text-wrap:pretty]">
           {t('junta.soci.avisos.withdrawPaused')}
@@ -299,21 +236,8 @@ export function AvisosBlock({
 }
 
 /**
- * La data de la fila, amb l'any quan no és d'aquest curs.
- *
- * «4 de nov.» AL COSTAT D'UN «12 de set.» es llegeix com el novembre que ve,
- * i aquesta llista baixa l'històric sencer: una fila de fa tres cursos hi
- * sortia amb la mateixa pinta que la d'ahir, just a sota d'un comptador que
- * ara només compta les d'aquest curs. Amb el número acotat i la llista no,
- * dir de quin any és cada fila deixa de ser un detall.
- *
- * L'ANY ARRIBA I EL DIA SE'N VA. La columna fa 52px i el dia, el mes i l'any
- * no hi caben en una línia; de les tres coses, la que importa d'un avís vell
- * és de quin curs era. El dia exacte continua a la base i a l'auditoria.
- *
- * LA CONDICIÓ ÉS `dinsDelCurs`, la mateixa que decideix què compta el número
- * de la capçalera. Escrita dues vegades, hi hauria files datades amb l'any que
- * el comptador sí que compta, o al revés.
+ * Fora del curs es mostra l'any en lloc del dia, amb el mateix `dinsDelCurs` que el
+ * comptador.
  */
 function Data({
   quan,
@@ -334,14 +258,7 @@ function Data({
   )
 }
 
-/**
- * Els punts de l'avís, quan en va restar.
- *
- * NO ES RATLLEN QUAN ESTÀ RETIRAT, i és a posta: el `-25` continua sent el que
- * va passar aquell dia, i el que el desfà és la fila `+25` del llibre major, que
- * es veu a sobre. Ratllar-lo aquí diria que aquells punts no es van restar mai,
- * que és fals i és justament el que la doctrina de les dues files evita.
- */
+/** Retirat no es ratlla: aquells punts es van restar i la fila `+25` els torna. */
 function Punts({ row }: { readonly row: AvisRow }) {
   const fase = faseDe(row)
   // Un proposat encara no ha restat res: el número és el que restarà, en gris.

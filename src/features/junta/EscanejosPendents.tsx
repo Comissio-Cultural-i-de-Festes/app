@@ -4,16 +4,7 @@ import { Link } from 'react-router'
 import { useQueue } from '@/features/door/useQueue'
 import { Notice } from '@/ui/Notice/Notice'
 
-/**
- * El que s'ha escanejat i el servidor encara no sap, dit al rebedor.
- *
- * Fins ara només ho deia la pantalla de l'escàner. Qui la tancava amb dotze
- * escanejos a la cua no tenia cap lloc on veure que hi eren, i qui mirava la
- * llista de fitxats hi trobava dotze persones de menys sense saber per què.
- *
- * Els que demanen que algú els miri porten a l'escàner del seu esdeveniment,
- * que és on hi ha la llista amb noms i el que s'hi pot fer (`HeldScans`).
- */
+/** El que s’ha escanejat i el servidor encara no sap, també al rebedor. */
 export function EscanejosPendents() {
   const { t } = useTranslation()
   const { queued, held, online } = useQueue()

@@ -11,17 +11,7 @@ import { errorKey } from '@/lib/errors'
 import { ample, parteix } from '@/ui/Cartell/lletra'
 import { tintaDe } from '@/ui/Cartell/tinta'
 
-/**
- * Les tires que has anat arrencant, penjades.
- *
- * LA HISTÒRIA ABANS QUE EL TOTAL. El perfil obria amb una xifra i vuit blocs de
- * registre; el que algú vol veure de si mateix és on ha estat. Cada tira és una
- * nit, de la tinta del seu pla, i hi porta.
- *
- * El que ja has dit que sí hi és amb la vora de punts: encara no s'ha arrencat del
- * tot. I al final sempre hi ha el lloc de la pròxima, que és tota la invitació que
- * fa falta. Sense comptar quantes en fan falta ni des de quan no n'hi ha.
- */
+/** Cada tira és una nit i hi porta; les que només tenen el sí, amb vora de punts. */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 /** El que hi ha per al títol dins d'una tira, en píxels. */
@@ -114,8 +104,7 @@ export function Penja({
 }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
-  // Congelat al muntatge: una llista que es retalla sola mentre la mires perquè un
-  // `Date.now()` nou ha creuat el tall és pitjor que una que espera que hi tornis.
+  // `now` congelat al muntatge perquè la llista no es retalli mentre es mira.
   const [now] = useState(() => Date.now())
   const nights = useQuery({
     queryKey: sociKeys.nights(userId),

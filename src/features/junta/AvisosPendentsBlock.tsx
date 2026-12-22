@@ -25,26 +25,8 @@ import {
 import { ButtonLink } from '@/ui/Button/Button'
 
 /**
- * Els avisos pendents, al rebedor de `/junta`: qui espera, per què, i què s'hi
- * pot fer.
- *
- * AQUÍ I NO A UNA PANTALLA PRÒPIA perquè la major part del temps la llista és
- * curta o buida, i el que la junta ha de veure és si n'hi ha algun que demana
- * una decisió —ambigu o bloquejat—. El formulari sí que té pantalla pròpia: són
- * vuit camps.
- *
- * ELS QUE ESPEREN SEMPRE, ELS RESOLTS A DEMANDA. Els resolts són història i
- * creixen cada curs; baixar-los cada cop que s'obre el rebedor seria pagar per
- * una llista que ningú no ha demanat.
- *
- * DUES ACCIONS PER FILA, i cap no esborra: RETIRAR, amb un motiu escrit com
- * `retira_avis`, i ENLLAÇAR A MÀ, per als casos que l'enganxada no decideix
- * sola. El cercador de l'enllaç busca entre els socis actius pel nom; el
- * telèfon no hi surt perquè la junta el té a la fila i el que ha de decidir és
- * QUI és.
- *
- * El telèfon es pinta mentre espera i desapareix quan es resol, que és el que fa
- * la base: n'hi ha prou amb saber a qui es va enllaçar.
+ * Els resolts només a demanda. Cap acció esborra: retirar amb motiu o enllaçar a mà
+ * quan l'enganxada no decideix.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'

@@ -29,20 +29,8 @@ import {
 } from './viatgersApi'
 
 /**
- * Qui ha posat les dades de viatger, i les dades quan calen.
- *
- * LA LLISTA NO PORTA CAP DADA. Qui hi va, en quin estat i si les ha posat: és
- * el que la junta mira deu vegades la setmana abans de marxar, i no ha de
- * deixar cap rastre al registre cada cop.
- *
- * LES DADES, AMB UN BOTÓ I AMB EL REGISTRE AL DAVANT. Mirar-les i exportar-les
- * són dues crides a `admin_dades_viatgers`, i cadascuna és una fila a
- * `audit_log` amb el teu nom; la pantalla ho diu abans del botó i no després.
- * No es desen a la cau: viuen a l'estat de la pantalla i se'n van en sortir-ne.
- *
- * NOMÉS ES TREUEN LES DE QUI TÉ PLAÇA. Qui espera o encara no s'ha decidit surt
- * a la llista —ha de poder posar-les—, però no a l'exportació: a l'allotjament
- * s'hi envia qui hi dormirà.
+ * La llista no porta dades. Veure-les o exportar-les queda al registre i no es desa a
+ * la cau. Només s'exporten els que tenen plaça.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -252,10 +240,7 @@ function Llista({ apuntats }: { readonly apuntats: UseQueryResult<Apuntat[]> }) 
   )
 }
 
-/**
- * Les dades, una fitxa per persona. Per a un mòbil a la recepció d'una casa:
- * es llegeixen de dalt a baix, no en una taula de tretze columnes.
- */
+/** Fitxes i no taula: es llegeix al mòbil. */
 function Fitxes({ dades }: { readonly dades: readonly DadesAmbQui[] }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)

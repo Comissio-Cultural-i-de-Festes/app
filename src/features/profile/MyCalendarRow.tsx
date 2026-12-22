@@ -8,26 +8,7 @@ import type { CalendarEvent } from '@/lib/ics'
 import { useMyEvents } from './useMyEvents'
 import { Chevron } from '@/ui/Chevron/Chevron'
 
-/**
- * «Les meves al calendari»: tot el que has dit que sí, d'una tirada.
- *
- * BAIXA UN FITXER I NO OBRE UNA PANTALLA. El disseny hi dibuixa un xevró, que
- * normalment vol dir «aquí es va a algun lloc»; una pantalla que llista quatre
- * esdeveniments i té un sol botó a sota no afegeix res que la fila no pugui
- * dir. Un `.ics` amb quatre `VEVENT` és una sola descàrrega i el calendari els
- * posa tots.
- *
- * NOMÉS ELS QUE VÉNEN i només els sí. Un calendari ple de coses que ja han
- * passat no serveix de res, i «potser» no és una cita —posar-la al calendari
- * seria decidir per la persona.
- *
- * I ELS NO REVELATS NO HI SÓN: no tenen ni títol ni lloc. Es filtren aquí i no
- * a la consulta perquè és el mateix `titleIsHidden` que fa servir la resta de
- * la funció, i perquè el servidor ja no els dóna el títol de totes maneres.
- *
- * La fila no surt quan no hi ha res a baixar: un botó que baixa un fitxer buit
- * és pitjor que cap botó.
- */
+/** Baixa un `.ics` amb els sí que vénen i estan revelats. No surt si no hi ha res. */
 
 export function MyCalendarRow({ className = '' }: { readonly className?: string }) {
   const { t } = useTranslation()

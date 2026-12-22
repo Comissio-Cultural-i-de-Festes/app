@@ -1,12 +1,7 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-/**
- * La llista que no ha arribat, amb el botó de tornar-la a demanar.
- *
- * Si n'hi ha una d'abans, la pantalla la deixa a sota: els noms continuen servint
- * per fitxar, i el que hi pot faltar és l'última persona que ha entrat.
- */
+/** Amb una llista d’abans es deixa a sota: els noms serveixen per fitxar. */
 export function RosterNotice({
   roster,
   messageKey,

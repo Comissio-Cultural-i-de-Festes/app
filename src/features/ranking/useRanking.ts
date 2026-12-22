@@ -34,30 +34,13 @@ export function usePeriods() {
   })
 }
 
-/**
- * La primera fila per `ordre`, que és la pestanya on s'obre el rànquing.
- *
- * És una preferència de pantalla i res més: la junta reordena les files i el
- * rànquing s'obre on les han posat. Tot el que hagi de coincidir amb
- * `private.periode_curs()` (el comptador d'avisos, el sostre d'avisos) vol
- * `cursPeriod` en lloc d'aquesta, que filtra per `mena`. Abans es descrivien
- * com la mateixa funció i mai no ho van ser.
- */
+/** La pestanya on s'obre el rànquing. Per als límits d'avisos cal `cursPeriod`. */
 export function defaultPeriod(periods: readonly Period[] | undefined): Period | null {
   return periods?.[0] ?? null
 }
 
 /**
- * La finestra del curs, i si ja se sap quina és.
- *
- * DOS BLOCS LA DEMANEN des de dues bandes de l'aplicació —el comptador d'avisos
- * de la junta i la targeta d'avisos del perfil— i han de respondre el mateix.
- * És la mateixa raó per la qual `useNormativa` existeix, un pis més avall.
- *
- * `llest` NO ÉS COSMÈTIC. Amb els períodes encara a mig arribar, `des_de` és
- * null, i null vol dir «sense fitar»: una consulta llançada abans d'hora baixa
- * l'històric sencer i el pinta sota una frase que diu «aquest curs». Qui fita
- * per aquesta finestra espera `llest`.
+ * `llest` és necessari: sense períodes `des_de` és null i es llegiria tot l'històric.
  */
 export function useCurs(): {
   readonly des_de: string | null
@@ -92,24 +75,14 @@ export interface Board {
 
 const NO_DELTAS: ReadonlyMap<string, number> = new Map()
 
-/**
- * Classificació d'un període, i com s'ha mogut tot aquesta setmana.
- *
- * El moviment no s'emmagatzema enlloc. És el mateix rànquing demanat una segona
- * vegada amb el rellotge enrere set dies, cosa que costa una petició més i no
- * pot desviar-se de la taula en directe com ho faria una instantània setmanal.
- */
 export function useBoard(period: Period | null): Board {
   const bounds = periodBounds(period)
   const current = periodIsCurrent(period)
   const weekAgo = weekAgoIso()
 
   const priorBounds: Bounds = { from: bounds.from, to: weekAgo }
-  // Limitat a ara, no al final del període. Els punts es poden adjuntar a un
-  // esdeveniment que encara no ha passat (la junta de vegades atorga punts de
-  // preparació per endavant), i tenen la data de l'esdeveniment. Així, un límit
-  // superior obert comptaria la nit del mes que ve com a moviment d'aquesta
-  // setmana.
+  // Límit a ara i no al final del període: hi ha punts amb data d'un esdeveniment
+  // futur.
   const weekBounds: Bounds = { from: weekAgo, to: hourFloorIso() }
 
   const rows = useQuery({
@@ -144,13 +117,8 @@ export function useBoard(period: Period | null): Board {
     schools: schools.data ?? [],
     deltas,
     weekly,
-    // Les dues consultes de moviment no en formen part a propòsit: el tauler es
-    // pot fer servir sense elles, i una segona petició lenta no ha de deixar
-    // tota la taula darrere d'un spinner.
-    //
-    // `useAvailability` i no `isPending`: fora de línia totes dues es posen
-    // en pausa en lloc de fallar, i la taula deia «Un segon…» mentre no hi
-    // havia senyal.
+    // El moviment va a part perquè la taula no l'esperi. `useAvailability` compta la
+    // pausa sense xarxa.
     isPending: view.loading,
     isError: view.unavailable,
     messageKey: view.messageKey,

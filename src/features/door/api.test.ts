@@ -3,14 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CheckInStatus } from '@/design/states'
 import type * as Queue from '@/lib/queue'
 
-/**
- * La cua de darrere de l'escàner.
- *
- * El que s'aferma aquí és l'ordre: un escaneig s'escriu ABANS d'enviar-se i
- * s'esborra després que arribi. Escriure-ho després d'una fallada perdria totes
- * les peticions que es queden penjades en lloc de fallar, que en un soterrani
- * amb dos-cents mòbils són la majoria.
- */
+/** L'ordre: s'escriu abans d'enviar i s'esborra en arribar. */
 
 const rpc = vi.fn()
 const store = new Map<string, unknown>()
@@ -469,10 +462,7 @@ describe('a check-in that never answers', () => {
   })
 
   it('offers no undo for a QR that left and never answered', () => {
-    // Vist a la porta en proves: la fila havia arribat, la resposta no, i «Desfés»
-    // hauria esborrat l'entrada de la cua i hauria dit que el fitxatge no va
-    // arribar, amb la persona encara fitxada. Un QR només es converteix en un nom
-    // dins de `check_in`, així que no hi ha ningú a qui treure des d'aquí.
+    // La fila pot haver arribat sense resposta: per a un QR no hi ha nom per desfer-ho.
     expect(undoTargetOf(outcomeFromFailure(request('h6'), new DoorTimeout()))).toBeNull()
   })
 })

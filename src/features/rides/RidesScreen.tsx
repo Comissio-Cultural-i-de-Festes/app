@@ -21,17 +21,7 @@ import { CarDrawing } from './CarDrawing'
 import { rideReward } from './reward'
 import { deNom } from './deNom'
 
-/**
- * Qui condueix, i qui va amb qui.
- *
- * Un cotxe per fila en lloc d'un desplaçament lateral: tres cotxes plens és el
- * cas normal per a una casa rural, i una fila que llisca és una fila de la qual
- * ningú no llegeix la segona meitat.
- *
- * Buit i fallat diuen coses diferents, i el buit és el que fa la feina. «Encara
- * no hi ha cotxes» el dia que s'anuncia el viatge és el moment en què algú amb
- * cotxe decideix si ho ofereix, així que pregunta.
- */
+/** Una fila per cotxe, sense desplaçament lateral. Buit i fallat es diuen diferent. */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 
@@ -314,13 +304,7 @@ function Card({
 
       <Resposta note={note} error={error} />
 
-      {/*
-        El conductor ja sap que veurà els telèfons —ho diu `phoneNote` al
-        formulari d'oferir el cotxe— i el passatger no sabia que el donava.
-        `ride_phones()` només comprova qui condueix, o sigui que pujar a un
-        cotxe és cedir el número, i això s'ha de saber ABANS de prémer, no
-        després. No canvia qui veu què: només deixa de ser una sorpresa.
-      */}
+      {/* El passatger ha de saber abans de prémer que cedeix el telèfon. */}
       {iDrive ? null : (
         <p className="mt-5 text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
           {t('rides.phoneToDriver')}
@@ -339,14 +323,7 @@ function Fact({ label, value }: { readonly label: string; readonly value: string
   )
 }
 
-/**
- * Ningú no n'ha ofert cap.
- *
- * El dia que es publica un viatge és el dia en què algú amb cotxe decideix si
- * ho esmenta, així que això pregunta en lloc d'informar. La línia dels punts
- * és aquí i no en una nota a peu de pàgina perquè, per a una persona en
- * concret, és tot l'argument.
- */
+/** Pregunta en lloc d’informar i diu els punts, perquè algú s’ofereixi. */
 function Empty({ points, eventId }: { readonly points: string; readonly eventId: string }) {
   const { t } = useTranslation()
   return (
@@ -366,13 +343,7 @@ function Empty({ points, eventId }: { readonly points: string; readonly eventId:
   )
 }
 
-/**
- * No és «cap cotxe».
- *
- * I diu la sola cosa que algú en aquest estat necessita: un seient que ja
- * tenies continua sent teu. La sortida és el grup de xat, que és on s'arregla
- * això quan l'app no pot ajudar.
- */
+/** Si ha fallat, es diu que el seient que tenies continua sent teu. */
 function Failed({ error, onRetry }: { readonly error: unknown; readonly onRetry: () => void }) {
   const { t } = useTranslation()
   return (

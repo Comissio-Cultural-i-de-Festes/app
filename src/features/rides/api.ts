@@ -2,16 +2,8 @@ import { DbError, unwrapAs } from '@/lib/db'
 import { supabase } from '@/lib/supabase'
 
 /**
- * Com arribar-hi, quan no hi ha tren.
- *
- * `places` és el nombre de seients que s'ofereixen a altres persones: el
- * conductor no n'és un. El dibuix mostra `places + 1` al cotxe, perquè és la
- * capacitat real del cotxe; el número del formulari és el que algú està cedint.
- *
- * Els seients es llegeixen directament de `ride_seats`, la política de la qual
- * els publica a qualsevol soci un cop revelat l'esdeveniment: qui va amb qui és
- * tot el sentit. Agafar-ne un passa per `join_ride`, que és l'única entrada:
- * la comprovació de places s'ha de fer dins del mateix bloqueig que l'escriptura.
+ * `places` són els seients oferts, sense el conductor. Agafar-ne passa per `join_ride`,
+ * que comprova les places amb bloqueig.
  */
 
 export type Sentit = 'anada' | 'tornada' | 'anada_tornada'
@@ -120,14 +112,7 @@ export interface Phone {
   readonly telefon: string | null
 }
 
-/**
- * Els números dels passatgers, i només per al seu conductor.
- *
- * Torna buit per a qualsevol altre (ho decideix la funció, no aquesta crida),
- * així que una llista buida aquí vol dir «no és teu per veure» o «ningú no
- * s'ha unit». La pantalla només demana un cotxe que ja sap que és de qui ho
- * crida.
- */
+/** Només per al conductor; ho decideix la funció, i a la resta li torna buit. */
 export async function fetchPhones(rideId: string): Promise<Phone[]> {
   return unwrapAs<Phone[]>(supabase.rpc('ride_phones', { p_ride_id: rideId }).select('*'))
 }

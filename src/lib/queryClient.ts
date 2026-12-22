@@ -8,15 +8,7 @@ const MINUTE = 60_000
 /** Exportat per a les pantalles que han de dir quant de vell és el que mostren. */
 export const STALE_TIME_MS = MINUTE
 
-/**
- * Valors per defecte de totes les consultes de l'app.
- *
- * El problema: un telèfon que fa un dia que és a la butxaca, obert a la porta
- * d'un esdeveniment, en una xarxa d'una barra de 4G compartida amb dos-cents
- * persones. Mostrar de seguida les dades en memòria cau i refrescar-les
- * després guanya a un spinner cada vegada, però les dades d'un comptador de
- * revelació o d'un número de places lliures caduquen en minuts, no en hores.
- */
+/** Es mostra la cau i es refresca: les places i la revelació caduquen en minuts. */
 export function createQueryClient(): QueryClient {
   const client = new QueryClient({
     defaultOptions: {

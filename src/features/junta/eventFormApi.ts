@@ -4,15 +4,7 @@ import type { EventRow } from '@/lib/schema'
 import { COVERS, keepOnly } from '@/lib/storage'
 import { supabase } from '@/lib/supabase'
 
-/**
- * Crear i editar un esdeveniment.
- *
- * Tot passa per `admin_save_event`, que escriu `events` i `event_details` en
- * una sola transacció. Dos viatges d'anada i tornada podrien deixar un
- * esdeveniment sense la fila de detall que no va arribar mai, i una fila de
- * detall absent és exactament el que sembla una revelació que encara no ha
- * passat: la pantalla es veuria bé i la ubicació hauria desaparegut.
- */
+/** Per `admin_save_event`, que escriu `events` i `event_details` en una transacció. */
 
 export interface EventDraft {
   readonly id: string | null
@@ -104,13 +96,6 @@ export async function saveEvent(draft: EventDraft): Promise<string> {
   return data
 }
 
-/**
- * Esdeveniments passats, per partir d'ells en lloc de partir de zero.
- *
- * L'encàrrec ho demana explícitament: duplicar el de l'any passat és com una
- * comissió que es reuneix entre classes aconsegueix tenir un esdeveniment en
- * cinc minuts en lloc d'abandonar-lo a mig escriure.
- */
 export async function fetchTemplates(): Promise<EventRow[]> {
   return unwrapAs<EventRow[]>(
     supabase
@@ -126,13 +111,7 @@ export async function fetchTemplates(): Promise<EventRow[]> {
 }
 
 /**
- * Posa un esdeveniment a la pantalla d'inici de cada soci, o el treu.
- *
- * Té la seva pròpia RPC en lloc d'un flag `published` a admin_save_event, per
- * dues raons: és un toc des d'una pantalla que de la resta no desa res, i és el
- * canvi que més convé tenir a audit_log en una línia pròpia. El GRANT d'UPDATE
- * directe sobre `events` es va revocar en la mateixa migració, així que aquesta
- * és ara l'única manera que la columna es mou.
+ * Per RPC: l'UPDATE directe sobre `events` està revocat i el canvi queda a `audit_log`.
  */
 export async function setPublished(eventId: string, published: boolean): Promise<void> {
   const { error } = await supabase.rpc('admin_set_published', {
@@ -153,10 +132,8 @@ export async function setPublished(eventId: string, published: boolean): Promise
 export async function deleteEvent(eventId: string): Promise<void> {
   const { error } = await supabase.rpc('admin_delete_event', { p_event_id: eventId })
   if (error) throw new DbError(error)
-  // La portada, que `admin_delete_event` no pot treure: l'storage no deixa
-  // esborrar des de SQL. Després i sense esperar-la, com totes les
-  // substitucions: l'esdeveniment ja no hi és, i si això falla l'escombrada
-  // diària (migració 91) troba la carpeta d'un esdeveniment que no existeix.
+  // L'storage no deixa esborrar des de SQL; si falla, ho neteja l'escombrada diària
+  // (migració 91).
   void keepOnly(COVERS, eventId, null)
 }
 

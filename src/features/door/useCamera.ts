@@ -3,21 +3,9 @@ import { type RefObject, useEffect, useRef, useState } from 'react'
 import { loadDetector } from './decoder'
 
 /**
- * La càmera posterior, i un QR llegit a partir d'ella.
- *
- * `BarcodeDetector` és natiu a Chrome d'Android i no existeix a cap iPhone, així
- * que el ponyfill s'importa sempre: fa servir la implementació nativa quan n'hi
- * ha una i un descodificador wasm quan no n'hi ha. Importar-lo de manera
- * peresosa evita que un descodificador acabi al paquet que baixa tothom.
- *
- * El bucle va sobre requestAnimationFrame i no sobre un temporitzador. Un
- * temporitzador segueix disparant-se amb el telèfon a la butxaca i la pantalla
- * apagada, i executar el detector és la cosa més cara que fa aquesta app.
- *
- * La referència de l'element s'hi passa des de fora i no es torna enrere, així
- * que el que retorna aquest hook és estat i res més. Un hook que retorna una
- * referència al costat de l'estat fa que cada lectura d'aquell objecte sigui
- * una lectura de referència, segons el que el compilador pot veure.
+ * `barcode-detector` fa de ponyfill (iOS no té `BarcodeDetector`). rAF i no un
+ * temporitzador, que seguiria amb la pantalla apagada. La ref ve de fora per al
+ * compilador.
  */
 
 export type CameraError = 'denied' | 'missing' | 'failed'
@@ -33,10 +21,8 @@ export function useCamera(
   onCode: (value: string) => void,
 ): Camera {
   const [error, setError] = useState<CameraError | null>(null)
-  // Un «failed» transitori —una altra app tenia la càmera, l'iPhone acabat de
-  // desbloquejar— deixava la porta morta fins que algú sortia de la pantalla i
-  // hi tornava, amb cua al davant. Aquest comptador és l'única dependència que
-  // fa tornar a executar l'efecte; canviar-lo és tornar a demanar la càmera.
+  // Comptador per tornar a demanar la càmera sense sortir de la pantalla després d'un
+  // error passatger.
   const [attempt, setAttempt] = useState(0)
 
   // La funció de callback canvia a cada render de la pantalla de dalt. Es guarda

@@ -2,18 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { androidChromeIntent, detectInAppBrowser } from './platform'
 
-/**
- * Cadenes representatives dels formats que cada app documenta o que se sap que
- * envia. Les formes (el token `Instagram NNN`, el bloc `FBAN/FBAV`, el marcador
- * `FB_IAB`, el `; wv)` d'un WebView d'Android) són les que el detector fa
- * servir com a clau; els models de dispositiu, els números de compilació i les
- * versions són inventats, perquè el detector no hi pot dependre. Fonts: la
- * guia de l'user agent del WebView d'Android a developer.chrome.com, les
- * cadenes del navegador intern de Facebook publicades als catàlegs d'user
- * agents (useragents.io, WhatIsMyBrowser), i la pàgina de política
- * `disallowed_useragent` de Google, que explica per què es refusa un webview.
- * Torneu-les a comprovar amb un telèfon real quan s'afegeixi una app nova.
- */
+/** Cadenes amb el format que envia cada app; models i versions inventats. */
 const IOS =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)'
 const DROID = 'Mozilla/5.0 (Linux; Android 14; SM-S911B Build/UP1A.231005.007'

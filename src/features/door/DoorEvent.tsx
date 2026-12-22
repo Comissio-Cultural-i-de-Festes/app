@@ -21,29 +21,14 @@ export interface DoorIdentity extends Pick<EventRow, 'titulo' | 'starts_at'> {
 }
 
 /**
- * Quant s'espera el servidor abans d'obrir amb la porta desada en aquest mòbil.
- *
- * Molt menys que els deu segons de la resta de l'app: aquí hi ha cua, i el que
- * es pot ensenyar mentrestant —el títol i l'hora de l'últim cop— ja serveix per
- * escanejar. Una wifi que contesta, encara que vagi lenta, hi arriba abans.
+ * Menys que els 10 s de la resta: a la porta hi ha cua i amb les dades desades ja es
+ * pot escanejar.
  */
 export const DOOR_PATIENCE_MS = 4_000
 
 /**
- * Mount operational controls only after the current route has a known identity.
- *
- * UN REFRESC QUE FALLA NO TANCA LA PORTA. Abans el tancava: amb una wifi que no
- * contesta, als vint-i-pocs segons d'esgotar els reintents desapareixien la
- * càmera, l'últim veredicte i el «Desfés», amb les dades de l'esdeveniment
- * encara a la memòria. Saber qui és la porta no caduca perquè la xarxa se'n
- * vagi, i l'escàner és justament l'eina que funciona sense: cada lectura va a
- * la cua abans de sortir.
- *
- * I `navigator.onLine` NO DECIDEIX SOL. Diu que hi ha una interfície aixecada,
- * no que contesti ningú (`useOnline.ts`), o sigui que la porta desada també val
- * quan la consulta ha fallat per la xarxa o fa massa que espera. El que no
- * l'obre és una resposta: si el servidor diu que l'esdeveniment no hi és, o que
- * qui pregunta no pot, la còpia del mòbil no hi té res a dir.
+ * Un refresc fallit no tanca la porta: l'escàner funciona sense xarxa. La còpia desada
+ * també val si la consulta triga; no si el servidor diu que no.
  */
 export function DoorSession({
   id,
@@ -74,10 +59,8 @@ export function DoorSession({
     return children({ ...live, priceCents: live.precio_cents, savedAt: null })
   }
 
-  // Una porta recordada pertany a aquest compte i a aquesta ruta, i només
-  // substitueix una resposta que encara no ha arribat. Un cop oberta, només la
-  // tanca una resposta: en tornar a l'app la consulta fallida torna a començar,
-  // i esperar-la un altre cop apagava la càmera amb gent al davant.
+  // La porta desada és d'aquest compte i ruta. Un cop oberta només la tanca una
+  // resposta, perquè la càmera no s'apagui en reintentar.
   const refused = query.isError && isPermanent(query.error)
   const unanswered =
     live === undefined && !refused && (!online || slow || query.isError || opened === id)

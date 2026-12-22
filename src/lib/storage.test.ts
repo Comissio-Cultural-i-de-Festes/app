@@ -3,18 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { UnreadableImage, avatarImage, galleryImage, shrinkImage } from './storage'
 
 /**
- * `shrinkImage`, i sobretot que no torni mai el fitxer tal com va arribar.
- *
- * El defecte que això fixa: hi havia un camí ràpid que, si la imatge ja cabia i
- * no calia escalar-la, se saltava el canvas i pujava el fitxer original amb les
- * metadades EXIF a dins —model del mòbil i, amb la ubicació encesa, les
- * coordenades d'on es va fer la foto—. Afectava els avatars i les portades, que
- * són justament els dos casos on la imatge surt del carret.
- *
- * jsdom no porta canvas, així que aquí es fingeixen les tres peces del camí:
- * `createImageBitmap`, `getContext` i `toBlob`. El que es comprova no és la
- * imatge que en surt, que seria provar el navegador, sinó **la decisió**: si hi
- * passa pel damunt o no. Que és exactament el que fallava.
+ * jsdom no té canvas: es fingeix i es comprova que sempre s'hi passa, perquè és el que
+ * treu l'EXIF.
  */
 
 interface Fingit {

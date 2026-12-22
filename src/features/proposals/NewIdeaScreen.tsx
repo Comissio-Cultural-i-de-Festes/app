@@ -19,17 +19,7 @@ import { useQuery } from '@tanstack/react-query'
 import { propose, proposalKeys } from './api'
 import { Button } from '@/ui/Button/Button'
 
-/**
- * Dos camps, i dues frases sobre què passa després.
- *
- * El títol pot arribar ja omplert des dels suggeriments de l'estat buit, i
- * continua sent editable — el suggeriment és una manera de superar un camp en
- * blanc, no una elecció.
- *
- * Les dues notes són aquí i no després de publicar, perquè totes dues canvien
- * si algú prem el botó: es publica amb el teu nom, i si tira endavant, en
- * pagues el cost.
- */
+/** El títol pot venir d'un suggeriment. Les dues notes van abans de publicar. */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 
@@ -53,11 +43,8 @@ export function NewIdeaScreen() {
   const reward = values.data?.find((v) => v.mena === 'motiu' && v.clau === 'propuso')?.punts ?? null
 
   const save = useMutation({
-    // Sense això no s'executa gens sense cobertura, i és justament el cas
-    // per al qual existeix. React Query, per defecte, posa les mutacions en
-    // pausa quan `navigator.onLine` diu que no: no falla, no llança, no
-    // crida `mutationFn` — no fa res. La cua d'IndexedDB viu a dins, o sigui
-    // que la pausa se l'empassa sencera.
+    // Sense `networkMode: 'always'` React Query pausa la mutació sense cobertura i la
+    // cua d'IndexedDB no s'escriu mai.
     networkMode: 'always',
     mutationFn: () => propose(titol, descripcio, userId),
     onSuccess: async () => {

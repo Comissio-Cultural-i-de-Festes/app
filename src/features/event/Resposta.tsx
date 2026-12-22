@@ -20,24 +20,9 @@ import { useDadesPosades } from './useDadesPosades'
 import { esApuntat } from './viatger'
 
 /**
- * «Hi vaig», «potser» i «no puc», sota el cartell.
- *
- * LA MATEIXA PEÇA A L'INICI I A LA FITXA. Eren dues: un botó a l'Inici que només
- * sabia dir que sí i tres botons a la fitxa, cadascun amb la seva llista d'estats.
- * Ara es pot contestar des de la paret sense entrar enlloc, i el que diu cada tira
- * es decideix en un sol lloc.
- *
- * EL QUE DIU LA TIRA GRAN NO ÉS SEMPRE «HI VAIG». Amb el pla ple, arrencar-la és
- * posar-se a la cua, i en un viatge on decideix la junta és demanar plaça.
- * Prometre una altra cosa seria la mena d'èxit que després no ho era. I la línia
- * petita diu el que cal saber abans de tocar: si es veurà que hi vas.
- *
- * UNA REUNIÓ EN TÉ DUES. Sou pocs i un «potser» no ajuda a decidir si es fa. I no
- * porta resguard: qui hi serà ho diu la llista de sobre, que es veu sencera.
- *
- * EL RESGUARD SURT NOMÉS D'UN SÍ DEL SERVIDOR A AQUESTA CRIDA. No de `mine`, que
- * també canvia quan torna una recàrrega o quan has contestat des d'un altre
- * mòbil: aplaudir una resposta de fa tres dies no és un moment, és soroll.
+ * Les mateixes tires a la paret i a la fitxa. La gran diu cua o sol·licitud quan toca.
+ * Una reunió en té dues i no té resguard. El resguard només surt del sí d'aquesta
+ * crida.
  */
 
 const loadResguard = () => import('./Resguard')

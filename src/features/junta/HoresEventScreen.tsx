@@ -29,27 +29,8 @@ import { type CampsHores, campsDesDeMinuts, minutsDesDeCamps } from './horesForm
 import { Button } from '@/ui/Button/Button'
 
 /**
- * Les hores d'una activitat, persona a persona.
- *
- * L'ORDRE: capçalera, llista, i el botó de visar a baix de tot. Visar és signar
- * el que hi ha a la llista, i un botó a sobre del que aprova és un botó que es
- * prem abans de llegir. L'estat sí que va a dalt, perquè s'ha de saber en
- * entrar.
- *
- * LES HORES D'ENTRADA I SORTIDA ES VEUEN perquè són d'on surt el número: sense
- * elles la junta no pot dir si un «4 h 05» és plausible.
- *
- * L'EXCEPCIÓ ÉS INFORMACIÓ, NO COLOR. «A mà» i, tot seguit, què deia el càlcul.
- * Ni ambre —no és feina pendent— ni la marca de la comi, que aquí no vol dir
- * res. L'únic canvi de to és el fons de la fila oberta, i és de l'edició.
- *
- * ELS CAMPS NO SÓN A TOTES LES FILES. Vint-i-dues files amb dues caixetes cada
- * una són un formulari que ningú no llegeix: es desplega tocant «Canvia», com
- * la confirmació de Socis.
- *
- * I UN COP VISAT no hi ha cap «Canvia»: per tocar una hora signada s'ha de
- * desfer el vist primer. Aquesta és la fricció, i la RPC la torna a demanar per
- * si algú se salta la pantalla.
+ * El botó de visar va a sota del que aprova. Els camps només es despleguen amb
+ * «Canvia», i un cop visat cal desfer el vist primer.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -95,10 +76,8 @@ export function HoresEventScreen() {
   const dades = hores.data
   const visat = dades?.visat_at ?? null
 
-  // Visar una activitat que encara no s'ha acabat és signar un número que
-  // continuarà movent-se: les hores es calculen a cada lectura, i qui fitxi
-  // després apareixeria com a visat sense que ningú ho hagi mirat. La marca no
-  // congela res, i per això la porta és el temps i no un candau.
+  // No es pot visar abans que acabi: les hores es calculen a cada lectura i la marca no
+  // les congela.
   const acabada = dades === undefined ? false : ara >= Date.parse(dades.ends_at ?? dades.starts_at)
 
   return (

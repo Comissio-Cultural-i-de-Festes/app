@@ -14,12 +14,8 @@ import { JuntaHeader } from './JuntaHeader'
 import { Button } from '@/ui/Button/Button'
 
 /**
- * La mateixa llista que veu tothom, amb dos botons més.
- *
- * Rebutjar obre un panell que no es tanca fins que hi hagi un motiu escrit,
- * perquè el motiu és l'única cosa que rep la persona: és la diferència entre
- * que algú en proposi una altra o que no en proposi mai més. La RPC també en
- * refusa un de buit; aquesta és la meitat que fa que ningú hagi de descobrir-ho.
+ * Rebutjar demana motiu, que és l'única cosa que rep la persona; la RPC també ho
+ * exigeix.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -64,10 +60,7 @@ export function IdeasReviewScreen() {
 
       <div className={`pt-8 ${GUTTER}`}>
         <p className="text-md text-fg-secondary [text-wrap:pretty]">{t('ideas.juntaLede')}</p>
-        {/* Mentre carrega, `rows` és una llista buida i això deia «0
-            obertes» amb la mateixa cara amb què després en dirà set. Un número
-            inventat es llegeix com un número, i el rebedor de la junta ja
-            s'estalvia el seu pel mateix motiu. */}
+        {/* Mentre carrega no es diu «0 obertes». */}
         {list.isPending ? null : (
           <p className="mt-3 text-sm text-[var(--ds-text-muted-lo)]">
             {t('ideas.juntaOpen', { count: rows.length })}
@@ -172,14 +165,7 @@ function Row({ proposal }: { readonly proposal: Proposal }) {
   )
 }
 
-/**
- * El motiu, i on va.
- *
- * En rebutjar: la nota és obligatòria i el botó es manté apagat sense ella.
- * En acceptar: cal triar un esdeveniment, perquè «acceptat» sense cap és una
- * paraula i no una data. La nota és opcional en aquest cas: un «per què sí»
- * és bonic i no sosté res.
- */
+/** En rebutjar, nota obligatòria; en acceptar, esdeveniment obligatori. */
 function Panel({
   accepta,
   nota,
@@ -194,9 +180,7 @@ function Panel({
   readonly accepta: boolean
   readonly nota: string
   readonly event: string
-  // El títol pot ser null des de la migració 44 —la junta el veu sempre, però
-  // el tipus ve de la vista i no de la política— i aquí és un `<option>` d'un
-  // selector: una etiqueta buida deixaria una línia clicable sense text.
+  // El títol pot venir null pel tipus de la vista (migració 44).
   readonly events: readonly { readonly id: string; readonly titulo: string | null }[]
   readonly busy: boolean
   readonly onNota: (v: string) => void

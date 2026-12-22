@@ -19,15 +19,8 @@ import { JuntaHeader } from './JuntaHeader'
 import { Button } from '@/ui/Button/Button'
 
 /**
- * Validar la gimcana.
- *
- * ESTÀ FETA PERQUÈ COSTI SEGONS, NO LA NIT. La junta va escollir validar abans
- * de puntuar, i el preu és que algú ha de mirar les fotos mentre la festa
- * passa. Per això n'ensenya UNA, amb dos botons grans, i la següent surt sola:
- * a dues per minut, una cua de dotze són sis minuts entre tots.
- *
- * I per això hi ha «desfés»: anar de pressa vol dir equivocar-se de tant en
- * tant, i sense una manera de tornar enrere la gent va a poc a poc.
+ * D'una foto en una amb dos botons grans, perquè validar durant la festa costi segons.
+ * Amb «desfés».
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -37,10 +30,7 @@ export function GimcanaValidateScreen() {
   const { eventId = '' } = useParams()
   const client = useQueryClient()
   const [motiu, setMotiu] = useState('')
-  // El «no val» en dos temps. El camp del motiu era sota els botons, o sigui
-  // que en l'ordre de lectura ningú l'omplia: el codi mateix deia que era
-  // «opcional al camp i obligatori a l'esperit». Ara el primer toc l'ensenya i
-  // el segon confirma. Pot quedar buit, però s'ha vist.
+  // El primer toc ensenya el camp del motiu i el segon confirma; pot quedar buit.
   const [refusing, setRefusing] = useState(false)
   const why = useRef<HTMLInputElement>(null)
   const [last, setLast] = useState<{ id: string; prova: string } | null>(null)
@@ -51,10 +41,7 @@ export function GimcanaValidateScreen() {
     enabled: eventId !== '',
   })
 
-  // De quin esdeveniment és la cua. Quan només s'hi arribava des de la porta,
-  // la porta ja ho deia; des de l'issue #28 s'hi arriba també des de la fitxa
-  // de cada esdeveniment, i amb dues gimcanes el mateix cap de setmana una cua
-  // sense nom és una cua que pot ser l'altra.
+  // La cua diu de quin esdeveniment és: hi pot haver dues gimcanes.
   const event = useQuery({
     queryKey: eventKeys.one(eventId),
     queryFn: () => fetchEvent(eventId),
@@ -184,11 +171,7 @@ export function GimcanaValidateScreen() {
               </p>
             </div>
             <p className="mt-2 text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
-              {current.qui} ·{' '}
-              {/* `?? 1` perquè el paquet i la base es despleguen per separat:
-                  contra una base d'abans de la migració 64 la columna no hi és,
-                  i `undefined - 1` és NaN — «Equip NaN», pitjor que l'«Equip 1»
-                  que això venia a arreglar. */}
+              {current.qui} · {/* `?? 1` per a bases d'abans de la migració 64. */}
               {teamName(
                 { nom: current.equip, escola: current.escola },
                 (current.equip_ordre ?? 1) - 1,
@@ -223,8 +206,7 @@ export function GimcanaValidateScreen() {
               </Button>
             </div>
 
-            {/* El perquè és opcional al camp i obligatori a l'esperit: sense
-                ell, «no val» és una porta tancada sense explicació. */}
+            {/* El perquè és opcional. */}
             {refusing ? (
               <input
                 ref={why}
@@ -272,13 +254,7 @@ export function GimcanaValidateScreen() {
   )
 }
 
-/**
- * Una sola prova, no una llista: la foto de 250 px, la prova amb els punts, qui
- * la va enviar i els dos botons grossos.
- *
- * Aquesta és la pantalla on el salt costava més car: els botons són de 62 px i
- * apareixien sota el dit de qui ja estava esperant per validar.
- */
+/** La silueta té la mida real perquè els botons no apareguin sota el dit. */
 function QueueSkeleton() {
   return (
     <Skeleton className="py-8">

@@ -2,15 +2,7 @@ import { useEffect } from 'react'
 
 import { brand } from '@/config/brand'
 
-/**
- * El títol de la pestanya, copiat de l'encapçalament de la pantalla.
- *
- * És com un lector de pantalla diu on has anat a parar, i com es troba una pantalla
- * a l'historial. En una app d'una sola pàgina no canvia sol: totes es deien igual.
- *
- * ES LLEGEIX DEL `h1` I NO ES DEMANA A CADA PANTALLA. Són més de cinquanta i n'hi
- * hauria sempre una que se'n descuida; un `h1`, en canvi, ja n'han de tenir totes.
- */
+/** Es llegeix del `h1` perquè cap pantalla s'oblidi el títol de la pestanya. */
 export function useTitolDePagina(): void {
   useEffect(() => {
     const read = () => {

@@ -10,28 +10,8 @@ import { discardHeld, resendHeld, resendable } from './api'
 import { statusWords } from './verdict'
 
 /**
- * Els escaneigs que un buidatge no va poder esborrar, encara al mòbil.
- *
- * Ningú no va veure la seva targeta. Estaven en cua fa una hora sense senyal,
- * la persona va entrar fiant-se del «desat», i la resposta va arribar a una
- * pantalla buida: un QR que el servidor va refusar de tot, o un que va acceptar
- * i va dir alguna cosa (no és soci, no és actiu, dins sense estar apuntat).
- * Aquesta llista és el que queda per dir-ho, i es manté fins que algú hi actua.
- *
- * CADA LÍNIA DIU QUI ÉS, en la mesura que se sàpiga. Un nom marcat a la llista
- * manual porta el seu `userId`, i el cens que la pantalla ja té el converteix
- * en un nom. Un QR només és un token fins que el servidor el llegeix, així que
- * el seu nom és el que `check_in` hagi respost, si ha respost; si no, l'hora és
- * l'única referència, i a una porta és una referència prou bona. Sense res
- * d'això, «Descarta» era un botó que llençava algú que ningú no podia anomenar.
- *
- * Només s'ofereix tornar a enviar el que podria rebre una altra resposta
- * (`resendable`): els refusats, i un esdeveniment que no estava obert.
- *
- * UNA LÍNIA AMB EL COMPTADOR, I LA LLISTA DARRERE D'UN TOC. A l'escàner això va
- * per sobre de la càmera, i amb les files a la vista, en un mòbil petit el nom i
- * els botons del veredicte quedaven fora de la pantalla. Oberta, la llista fa
- * scroll dins seu.
+ * Escaneigs que el buidatge no ha pogut esborrar i que ningú ha vist. Plegats en una
+ * línia perquè no tapin el veredicte en mòbils petits.
  */
 export function HeldScans({
   rows,

@@ -158,14 +158,7 @@ describe('check-in over HTTP', () => {
     const { data, error } = await rpc<unknown[]>(member, 'checkin_roster', {
       p_event_id: F.e1,
     })
-    // is_admin() és fals, així que la funció que retorna conjunts no retorna res
-    // en lloc de llançar un error. Qualsevol de les dues formes és una negativa,
-    // i l'asserció ha d'acceptar totes dues: `expect(error ?? data).toEqual([])`
-    // ho deia en la prosa i en el codi feia el contrari, perquè una negativa que
-    // va començar a LLANÇAR — la seguretat fent-se més forta — posava l'objecte
-    // d'error a l'esquerra de la comparació i el test fallava.
-    //
-    // El que no ha de passar mai són files. Aquesta és l'asserció.
+    // Error o llista buida són tots dos una negativa; el que no pot passar són files.
     if (error === null) {
       expect(data).toEqual([])
     } else {

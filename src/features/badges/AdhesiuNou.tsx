@@ -10,17 +10,8 @@ import { Dibuix } from './Plafo'
 import { Button } from '@/ui/Button/Button'
 
 /**
- * El moment de tenir-ne un de nou, i d'enganxar-lo.
- *
- * UN DELS TRES MOMENTS DE L'APP, i per això surt a tota pantalla: l'adhesiu es
- * desenganxa del paper, i amb un toc se'n va al perfil i s'hi queda. Diu què vas
- * fer i no quants punts val. És el reconeixement el que fa tornar, i no el número.
- *
- * Al perfil i no a la porta. Allà hi ha cua, i el que hi surt és una targeta que
- * porta cap aquí (`NewBadgeCard`).
- *
- * Un, encara que n'hi hagi quatre de nous: els altres ja són al plafó. Una pila de
- * pantalles plenes no és una celebració, és una safata d'entrada.
+ * A tota pantalla i d'un en un, encara que n'hi hagi més de nous. Surt al perfil, no a
+ * la porta.
  */
 export function AdhesiuNou({
   card,

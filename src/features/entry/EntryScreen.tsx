@@ -21,37 +21,9 @@ import { looksStranded, signInWithGoogle } from './useGoogleSignIn'
 import { INVITE_PARAM, readInviteCode, useInvite } from './useInvite'
 
 /**
- * La porta.
- *
- * Dues formes d'una mateixa pantalla. Amb un codi vàlid a l'enllaç és la
- * disposició que va aprovar la junta: què és això, el codi amb la seva data de
- * caducitat, i un botó. Sense codi desapareix el bloc d'invitació i el botó
- * demana accés en lloc (mateixa disposició, mateix ordre), i la persona queda
- * com a «pendent» perquè un admin l'aprovi.
- *
- * El codi de l'enllaç viatja cap a Google passi el que passi amb la comprovació.
- * La comprovació només tria la cara de la porta; `redeem_invite` decideix, i un
- * codi dolent allà només costa un `ok: false`. Retenir-lo fins que la
- * comprovació contestava feia que un toc durant una comprovació lenta (la
- * primera cosa que veu un iPhone ara que la porta va abans de la instal·lació)
- * tornés com a pendent.
- *
- * Hi ha una tercera cara, des de la icona de la pantalla d'inici sense codi: la
- * icona obre `/` i mai no en porta cap, i qui hi sigui pot perfectament haver
- * entrat pel navegador amb una invitació ja, tant en un iPhone com en un
- * Android. «Demana accés» diria a un soci actiu que la junta encara l'ha de
- * deixar entrar, així que la porta diu les dues coses sense endevinar quina.
- *
- * Google identifica la gent; no la deixa entrar. La porta encara és la
- * invitació, canjejada per public.redeem_invite() quan ja hi ha sessió. Un
- * domini de correu deixaria entrar els 3.500 estudiants del campus, i un compte
- * de Google deixaria entrar tothom que en tingui un.
- *
- * Ningú no escriu ja un nom: Google el retorna, i el trigger sobre auth.users
- * se n'encarrega.
- *
- * L'entrada per correu encara és aquí, darrere de VITE_AUTH_EMAIL_FALLBACK.
- * Vegeu config/env.ts per saber quan torna.
+ * Amb codi vàlid, porta d'invitació; sense, «demana accés»; des de la icona sense codi,
+ * les dues coses. El codi va a Google encara que la comprovació no hagi contestat:
+ * decideix `redeem_invite`.
  */
 
 type Phase =
@@ -131,9 +103,7 @@ export function EntryScreen() {
 
   return (
     <main className="flex min-h-dvh flex-col bg-app">
-      {/* EL CARTELL DE L'ENTRADA. La primera cosa que algú veu de la comi no pot ser
-          un formulari: és un cartell com els de dins, i el que hi ha a sota de la
-          línia de tall és l'entrada, amb el codi i el botó. */}
+      {/* La primera pantalla és un cartell, no un formulari. */}
       <div
         data-tinta="vermell"
         className="flex flex-1 flex-col bg-[var(--paper)] px-[var(--ds-gutter)] pt-[calc(var(--ds-safe-top-min)+10px)] pb-9 text-[var(--lletra)] [@media(max-height:620px)]:pb-4"
@@ -180,28 +150,20 @@ export function EntryScreen() {
       </div>
 
       <div className="border-t-[3px] border-dashed border-brand px-[var(--ds-gutter)] pt-7 pb-[calc(var(--ds-safe-bottom)+24px)]">
-        {/* Just després de la introducció, abans de qualsevol altre avís i de la
-            targeta del codi: en un mòbil petit amb una invitació vàlida, qualsevol
-            cosa per sobre empeny l'única que es pot tocar, sota el plec. Google es
-            nega a iniciar sessió des del navegador d'una altra app, així que el seu
-            botó només duria a un 403, i això el substitueix. */}
+        {/* A dalt de tot: Google refusa el login dins d'altres apps i en mòbils
+            petits quedaria sota el plec. */}
         {inApp && <InAppBrowserNotice className="mb-7" />}
 
         {/* De tornada en una app instal·lada sense sessió: el viatge d'anada i tornada
             ha acabat en un altre lloc. Àmbar, mai el vermell de la marca. */}
         {stranded && <Notice className="mb-7">{t('entry.stranded')}</Notice>}
 
-        {/* Portava un codi i no val. La pantalla és la de «demana accés» —el
-            camí de sortida és el mateix— però dient-ho, que és el que faltava:
-            sense aquesta línia, qui arriba amb l'enllaç de la setmana passada
-            entra, queda pendent, i no sap que el seu codi ha fallat. El motiu
-            no es diu perquè el servidor no el diu. */}
+        {/* Codi dolent: es diu que ha fallat. El motiu no, perquè el servidor no el
+            diu. */}
         {invite.status === 'invalid' && <Notice className="mb-7">{t('entry.invite.stale')}</Notice>}
 
-        {/* El mateix bloc en els dos estats, perquè la porta tingui una sola forma. Amb
-            un codi hi va el codi; sense codi hi va l'absència de codi, en guions, i
-            diu qui el resol. Un espai buit allà només es llegiria com una pantalla
-            que no ha acabat de carregar. */}
+        {/* El mateix bloc amb codi o sense, perquè un buit semblaria que no ha
+            carregat. */}
         {/* A qui pot ser que ja sigui soci no se li diu que ve sense codi. */}
         {known ? null : (
           <dl className="flex flex-wrap items-end justify-between gap-x-6">
@@ -280,9 +242,7 @@ export function EntryScreen() {
           </form>
         )}
 
-        {/* Amb codi, on aconseguir-ne un altre. Sense codi, què fer si en tens un i has
-            arribat aquí escrivint l'adreça. El segon és èmfasi i no un enllaç: no hi
-            ha on portar-lo més enllà de la invitació als seus propis missatges. */}
+        {/* No és un enllaç: la invitació és als missatges de la persona. */}
         {invited ? (
           <p className="mt-[18px] text-md font-bold [text-wrap:pretty]">
             {t('entry.noInvite.question')}{' '}
@@ -316,14 +276,7 @@ interface SentPanelProps {
   readonly onBack: () => void
 }
 
-/**
- * «Revisa el teu correu», només per al camí de l'entrada per correu.
- *
- * L'ordre de les dues opcions canvia segons el context. Des d'una app de la
- * pantalla d'inici l'enllaç és mal consell: tocar-lo a Mail obre Safari, la
- * sessió aterra allà, i la icona continua desconnectada. Llavors el codi va
- * primer. A Safari l'enllaç funciona, així que va primer.
- */
+/** Correu: en app instal·lada va primer el codi, perquè l'enllaç obriria Safari. */
 function SentPanel({ email, onBack }: SentPanelProps) {
   const { t } = useTranslation()
   const [token, setToken] = useState('')

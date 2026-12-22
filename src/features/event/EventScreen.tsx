@@ -63,16 +63,8 @@ import { whenText } from './whenText'
 const GUTTER = 'px-[var(--ds-gutter)]'
 
 /**
- * Un pla, sencer: ets a dins del cartell.
- *
- * La mateixa tinta que a la paret pinta el tros de dalt de la pantalla —qui hi va,
- * on, quant i què— i les tires pengen a baix, sempre a la vista. El que ve després
- * ja no és el cartell sinó el que hi pots fer: el calendari, els cotxes, les dades
- * de viatger. Va sobre la paret.
- *
- * TRES PANTALLES EN UNA, i el que les separa és el temps. Abans, tinta i tires.
- * Mentre passa, una sola tira: ja hi ets? I després, la foto a tot color i el que
- * en queda. Una reunió no té cartell, i un pla tapat és el cartell amb el full.
+ * Abans: cartell i tires. Mentre passa: una tira. Després: foto i record. Reunió i pla
+ * tapat tenen la seva variant.
  */
 export function EventScreen() {
   const { id = '' } = useParams()
@@ -125,10 +117,7 @@ function Fitxa({ id }: { readonly id: string }) {
   const coverPath = titleIsHidden(event.data?.titulo) ? null : (event.data?.cover_url ?? null)
   const covers = useCovers([coverPath])
 
-  // L'Inici hi envia amb `#soc-aqui` quan la finestra és oberta: un toc i cap
-  // scroll, que és el que demana algú a la porta amb una mà lliure. L'àncora
-  // no existeix fins que hi ha dades, i el bloc de fitxatge depèn també de la
-  // meva resposta, així que espera les dues consultes en lloc del muntatge.
+  // Espera les dues consultes: l'àncora `#soc-aqui` no existeix fins que hi són.
   useEffect(() => {
     if (locationHash !== '#soc-aqui') return
     document.getElementById('soc-aqui')?.scrollIntoView({ block: 'center' })
@@ -177,9 +166,7 @@ function Fitxa({ id }: { readonly id: string }) {
   const summary = summaryOf(summaries.data ?? [], id)
   const { going, faces, mine, attended } = summary
   const noms = facesNames(faces, names.data)
-  // Començada i acabada no són el mateix. El que es fa ABANS —dir que hi vas,
-  // compartir-la, desar-la al calendari— es tanca en començar; el que DESCRIU la
-  // nit —el temps del verb, la foto en color— espera que acabi.
+  // El que es fa abans es tanca en començar; el que descriu la nit espera que acabi.
   const phase = eventPhase(e.starts_at, e.ends_at, now.getTime())
   const started = phase !== 'upcoming'
   const ended = phase === 'over'
@@ -300,8 +287,6 @@ function Fitxa({ id }: { readonly id: string }) {
         </article>
       )}
 
-      {/* La finestra de fitxar és d'unes hores: mentre és oberta, el primer que hi
-          ha sota el cartell és això. */}
       {checkin}
       {checkin === null || isMeeting ? null : peu}
 
@@ -486,12 +471,7 @@ function Envia({ event }: { readonly event: EventRow }) {
   )
 }
 
-/**
- * Un pla que ja ha passat: la foto sencera i a tot color.
- *
- * Tot el que la paret ensenya del futur és a una tinta. Aquí la tinta marxa, que
- * és com es nota, sense cap rètol, que això ja ho has viscut.
- */
+/** Passat el pla, la foto va a tot color. */
 function Viscut({
   event,
   cover,
@@ -642,13 +622,7 @@ function Buida({ id, titol, ...nota }: ComponentProps<typeof Nota> & { readonly 
   )
 }
 
-/**
- * «Ja sóc dins», amb la fotografia que va fer l'escàner.
- *
- * Té component propi perquè la consulta de les nits només s'executi en un
- * esdeveniment on algú està fitxat, en lloc de a cada pàgina d'esdeveniment
- * per al botó que normalment no hi és.
- */
+/** Component propi perquè la consulta de les nits només corri si has fitxat. */
 function CheckinShare({
   event,
   cover,
@@ -677,9 +651,7 @@ function CheckinShare({
         // La teva pròpia foto de la porta si n'hi ha, i el cartell si no:
         // totes dues són imatges d'aquella nit, i sempre n'existeix una.
         photo: await loadCardImage(entry === null ? cover : (urls.data?.get(entry) ?? cover)),
-        // El dia i l'hora en què vas entrar, no el dia i l'hora en què va començar:
-        // `formatDateLong` ja acaba en «a les 22:00», així que usar-lo aquí
-        // imprimia dues hores diferents una al costat de l'altra.
+        // `formatDateLong` ja porta l'hora d'inici i en sortirien dues.
         when:
           at === null
             ? `${formatWeekdayLong(starts, locale)} ${formatDayMonth(starts, locale)}`

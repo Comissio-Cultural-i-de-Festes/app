@@ -38,20 +38,7 @@ import {
 } from './paymentsApi'
 import { Button } from '@/ui/Button/Button'
 
-/**
- * Qui ha pagat, i qui porta això.
- *
- * Els diners es mouen en un altre lloc i sempre ha estat així. Això substitueix
- * el full de càlcul del mòbil del tresorer, així que una fila és un toc i el
- * total se'n deriva. Verd per a pagat, ambre per a pendent: el vermell de la
- * marca mai significa un problema en aquesta app, i a les quatre del matí amb
- * una llum dolenta les dues coses han de ser diferents en més que el to, així
- * que el pagat també porta un disc ple i el pendent un anell buit.
- *
- * Nomenar els administradors viu a la mateixa pantalla perquè el prototip ho
- * posa allà, i perquè les dues coses es fan assegut després d'un esdeveniment,
- * no dret a una porta.
- */
+/** Verd pagat i ambre pendent, amb disc ple o anella per distingir-los sense color. */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 
@@ -65,12 +52,7 @@ export function PaymentsScreen() {
     queryFn: () => fetchJuntaEvents(horizon),
   })
 
-  // UN ESDEVENIMENT DE FORA DE LA LLISTA ES VA A BUSCAR. Des de l'issue #28 s'hi
-  // arriba des de la fitxa de qualsevol esdeveniment, i la llista només arriba
-  // vuit hores enrere: cobrar la festa de la setmana passada a qui va pagar en
-  // mà deia «ja no surt a la llista». Es busca sol i s'afegeix al selector, al
-  // seu lloc del calendari. Si no existeix —esborrat, o un enllaç vell— sí que
-  // queda la frase d'abans.
+  // Si l'esdeveniment és més antic que la llista, es demana a part.
   const fromList = events.data ?? []
   const outside =
     eventId !== undefined && events.isSuccess && !fromList.some((e) => e.id === eventId)
@@ -121,12 +103,8 @@ export function PaymentsScreen() {
           ) : events.isError || (outside && single.isError) ? (
             <LecturaFallida query={events.isError ? events : single} />
           ) : event === null ? (
-            // DUES BUIDORS DIFERENTS. «Encara no hi ha res al calendari» amb el
-            // selector de set esdeveniments dibuixat just a sobre era la frase
-            // que es llegia quan l'id de la URL no era a la llista, i deia una
-            // cosa que la mateixa pantalla desmentia. Qui hi arriba així ve
-            // d'una fila del rebedor, o sigui que el que li falta és per on
-            // continuar, no que se li digui que creï el primer esdeveniment.
+            // Si l’id de la URL no és a la llista, no es diu que no hi ha
+            // esdeveniments.
             <p className={`pt-10 text-md text-fg-muted [text-wrap:pretty] ${GUTTER}`}>
               {t(list.length === 0 ? 'junta.noEvents' : 'junta.payments.notInList')}
             </p>
@@ -156,16 +134,7 @@ export function PaymentsScreen() {
   )
 }
 
-/**
- * Les persones que han demanat una plaça, i les dues paraules que els responen.
- *
- * Per sobre de la llista d'espera i no barrejades amb ella, perquè no són la
- * mateixa pregunta. La llista és «algú altre tenia l'última plaça, la deixes
- * entrar?»; això és «qui ve, en absolut», i té un no tant com un sí.
- *
- * Sense numerar. La llista és per ordre d'arribada i això no ho és, i un rang
- * a l'esquerra afirmaria una regla que ningú no ha acordat.
- */
+/** Sense numerar: les sol·licituds no van per ordre d'arribada. */
 function Requests({ eventId }: { readonly eventId: string }) {
   const { t } = useTranslation()
   const client = useQueryClient()
@@ -253,13 +222,8 @@ function Requests({ eventId }: { readonly eventId: string }) {
               </span>
             )}
 
-            {/* DIR QUE NO SÍ QUE PREGUNTA, i dir que sí no. No és simetria mal
-                entesa: acceptar algú es pot desfer traient-lo de la llista, i
-                refusar-lo el treu d'aquesta secció per sempre —no hi ha cap
-                pantalla que torni a posar una petició refusada—. I els dos
-                botons són germans en una fila de 390px.
-                El mateix panell que la baixa d'un soci: s'obre a la fila, sense
-                diàleg i sense atrapar el focus. */}
+            {/* Refusar demana confirmació perquè no es pot desfer des de cap
+                pantalla. */}
             {refusing === r.id ? (
               <Confirm
                 className="w-full"
@@ -297,14 +261,7 @@ function Requests({ eventId }: { readonly eventId: string }) {
   )
 }
 
-/**
- * La llista d'espera, i deixar-hi entrar algú.
- *
- * La vista del soci és deliberadament cega: veus la teva pròpia posició i
- * quants n'hi ha esperant, mai qui. Aquesta és l'altra meitat: l'únic lloc on
- * la cua existeix com a llista de noms, i l'únic on algú pot treure algú de
- * la cua, cosa que la junta fa a mà a posta.
- */
+/** L'únic lloc on la cua té noms; el soci només veu la seva posició. */
 function Queue({
   eventId,
   places,
@@ -429,19 +386,8 @@ function Queue({
 }
 
 /**
- * Which event is being settled up.
- *
- * A native select on purpose: on a phone it is the system wheel, which beats
- * anything a list of forty events could be made to do with one thumb, and on a
- * laptop it takes the keyboard for free.
- *
- * I QUAN EL TRIAT NO ÉS A LA LLISTA, HI VA UN BUIT I NO EL PRIMER. Un `select`
- * amb un `value` que no és cap de les seves opcions ensenya la primera, o sigui
- * que la pantalla que diu «aquest esdeveniment ja no surt a la llista» tenia a
- * sobre el títol d'un altre esdeveniment pintat com si estigués triat. Les dues
- * coses no poden ser certes alhora, i la que la junta creurà és la de dalt,
- * perquè és la que sembla un estat i no un avís. L'opció buida va deshabilitada
- * perquè és un lloc on el selector es troba, no un lloc on es pot anar.
+ * Un `select` natiu. Si el triat no és a la llista, opció buida en lloc d'ensenyar el
+ * primer.
  */
 function Picker({
   list,
@@ -509,14 +455,8 @@ function PaidList({
   const each = formatPrice(priceCents, INTL_LOCALE[locale])
   const total = each === null ? null : formatMoney(head.n * priceCents, INTL_LOCALE[locale])
 
-  // EL NÚMERO GRAN NOMÉS SURT QUAN ESTÀ COMPTAT. `rows` arriba buit mentre la
-  // consulta d'apuntats vola i també quan ha petat, i a la branca de franc
-  // aquell número ÉS la gent: es llegia «QUI VE / 0 / que han dit que sí», un
-  // zero indistingible de la veritat, amb la silueta de la llista a sota i cap
-  // avís. El títol i l'avís sí que es queden: els decideix el preu, que ja ha
-  // tornat amb l'esdeveniment.
-  // Amb error no hi va silueta: la silueta promet que allò arribarà, i no
-  // arribarà. Hi va el buit, i l'avís de sota diu què ha passat.
+  // El número només surt quan s'ha comptat: mentre carrega o amb error, un zero seria
+  // fals.
 
   const toggle = useMutation({
     mutationFn: ({ id, pagado }: { id: string; pagado: boolean }) => setPaid(id, pagado),
@@ -667,25 +607,12 @@ function PaidRow({
 }
 
 /**
- * La mateixa persona quan no hi ha res a cobrar: un nom, i prou.
- *
- * NO ÉS UN BOTÓ. Marcar algú com a pagat en una activitat de franc no vol dir
- * res, i un botó que no vol dir res és pitjor que cap: es toca sense voler i
- * escriu. El que hi havia a la segona línia —PAGAT o PENDENT— el substitueixen
- * l'escola i el curs, que és el que la junta mira quan repassa qui ve.
- *
- * `attendances.pagado` no es toca: si l'activitat passa a tenir preu, el que
- * s'hagués marcat abans hi continua sent i aquestes files tornen a ser botons.
+ * No és un botó: en una activitat de franc no hi ha res a marcar. `pagado` no es toca.
  */
 function GuestRow({ row }: { readonly row: AttendeeRow }) {
   const { t } = useTranslation()
 
-  // LA CARA PORTA AL PERFIL, com al rànquing, a «qui hi ha dins», als cotxes i a
-  // les idees. Aquesta fila era l'excepció i no per cap motiu: és l'única del
-  // repositori que pinta un soci sencer —cara, nom, escola i curs— i el deixava
-  // com a text mort. La fila de qui ha pagat no pot fer-ho, perquè aquella fila
-  // JA és un botó —marcar el pagament— i un enllaç a dins d'un botó el navegador
-  // el treu de dins; aquesta no fa res, i per això pot ser una porta.
+  // Aquesta fila enllaça al perfil; la de pagament no, perquè ja és un botó.
   return (
     <li>
       <MemberLink
@@ -730,15 +657,7 @@ function PaymentMemberName({ profile }: { readonly profile: AttendeeRow['profile
   )
 }
 
-/**
- * El número gran mentre encara s'està comptant.
- *
- * La mateixa silueta que porta `PaidSkeleton head` a dins, treta fora perquè
- * aquí es fa servir sola: el títol i l'avís ja se saben —els decideix el preu—
- * i l'únic que falta és el recompte. La meitat dels diners hi surt o no segons
- * si n'hi ha, perquè una barra verda a una activitat de franc prometria un
- * import que no arribarà mai.
- */
+/** La barra verda només surt si hi ha preu. */
 function CountSkeleton({ money }: { readonly money: boolean }) {
   return (
     <div className="mt-7 flex items-end gap-7">
@@ -756,14 +675,7 @@ function CountSkeleton({ money }: { readonly money: boolean }) {
   )
 }
 
-/**
- * Els qui han pagat, i —amb `head`— també la capçalera que hi va a sobre.
- *
- * Són dos estats de càrrega diferents amb la mateixa silueta a sota: el de
- * fora espera l'esdeveniment i encara no sap ni el títol; el de dins ja el té
- * i només li falten els assistents. Un sol component amb un interruptor, i no
- * dos que es poden separar.
- */
+/** Amb `head` inclou la capçalera, per a quan encara no se sap ni el títol. */
 function PaidSkeleton({ head = false }: { readonly head?: boolean }) {
   return (
     <Skeleton>
@@ -799,17 +711,7 @@ function PaidSkeleton({ head = false }: { readonly head?: boolean }) {
 
 /** Qui la porta: cara amb anella, nom, escola, i el xip del càrrec. */
 
-/**
- * Qui la porta, en una línia.
- *
- * Aquí hi havia el bloc sencer: la llista d'admins, el cercador de socis i
- * l'únic botó de tota l'app que sabia nomenar algú. Els rols i els diners no
- * tenen res a veure —hi eren junts perquè les dues coses les fa la junta i
- * cabien a la mateixa pantalla— i el resultat era que per nomenar un admin
- * calia passar per la llista de qui ha pagat.
- *
- * Es queda l'enllaç, i no res, perquè és on la gent ho ha après a buscar.
- */
+/** Només l'enllaç: els rols tenen pantalla pròpia. */
 function WhoRuns() {
   const { t } = useTranslation()
 

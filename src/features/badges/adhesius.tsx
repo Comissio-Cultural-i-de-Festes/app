@@ -1,18 +1,8 @@
 import type { ReactNode } from 'react'
 
 /**
- * Els deu adhesius.
- *
- * RETALLATS I A DUES TINTES, amb la vora crema que deixa la màquina quan talla.
- * Eren deu icones d'un sol traç, i una guanyada i una pendent es diferenciaven per
- * un gris: no hi havia res a voler tenir. Un adhesiu és una cosa, té forma pròpia
- * i s'enganxa a algun lloc, que és el que fa el perfil.
- *
- * Els colors van escrits i no per token: és un objecte imprès i no canvia de nit.
- * El que hi posa és el dibuix i no text de la pantalla —«A MUNTAR», «DIES»—, i
- * per això no es tradueix; el nom de debò el diu qui el pinta.
- *
- * `buit` és el mateix retall sense tinta: el forat que té el que encara no hi és.
+ * Colors literals i text dins del dibuix, sense token ni traducció: és un objecte
+ * imprès que no canvia de nit. `buit` és el retall sense tinta.
  */
 
 const V = '#db0815'

@@ -5,13 +5,7 @@ import { Avatar } from '@/ui/Avatar/Avatar'
 
 import type { Ride } from './api'
 
-/**
- * El cotxe de costat i, a sota, en una fila, qui condueix i els seients. Una
- * llista de noms diu qui; el dibuix diu qui va amb qui.
- *
- * La bombolla és l'avatar i no la foto de la porta: no canvia qui pot veure la
- * cara de cadascú.
- */
+/** La bombolla és l'avatar, no la foto de la porta. */
 
 export function CarDrawing({
   ride,
@@ -98,13 +92,7 @@ export function CarDrawing({
   )
 }
 
-/**
- * Una cara del cotxe, i la porta al perfil de qui és.
- *
- * L'enllaç embolcalla la bombolla sencera —cara, nom i la paraula «condueix»—
- * i no només la imatge: a 46 px, un objectiu que és només la cara es falla, i
- * el nom de sota és el que la gent mira.
- */
+/** L'enllaç inclou cara i nom perquè l'objectiu no sigui només 46 px. */
 function Bubble({
   userId,
   from,

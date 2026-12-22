@@ -20,23 +20,8 @@ import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { countByTeam, tapTarget, visiblePeople, withTeam } from './teamsBoard'
 
 /**
- * Qui va a cada equip: la junta tria un equip a dalt i toca els noms.
- *
- * NO HI HA BOTÓ DE DESAR. Cada toc es desa sol i la fila canvia a l'instant,
- * abans que contesti el servidor; si el servidor diu que no, la fila torna on
- * era i es diu per què. Un botó de desar al final d'una llista de quaranta
- * és el que fa que algú tanqui la pantalla pensant que ja estava.
- *
- * L'ÚLTIM CANVI ES POT DESFER. Amb el mòbil a una mà i la llista que es mou
- * sota el dit, un toc a la fila del costat és el més fàcil del món. La franja
- * de dalt diu què ha passat i el desfà d'un toc, que és el patró de la porta.
- *
- * ELS CANVIS VAN D'UN EN UN (`scope`). Tocar tres noms seguits són tres crides,
- * i sense cua la segona podria arribar abans que la primera; amb una fila
- * tocada dues vegades, l'estat final seria el del toc que ha arribat tard.
- *
- * L'equip de cadascú no es demana a `gimcana_for_event`: en mode sorteig
- * aquella crida posa a un equip qui la fa, i la junta no és qui juga aquí.
+ * Cada toc es desa sol i es pot desfer. Van d'un en un (`scope`) perquè no s'avancin.
+ * No fa servir `gimcana_for_event`, que apuntaria la junta.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -84,10 +69,8 @@ export function GimcanaTeamsBlock({
   const [pending, setPending] = useState<ReadonlySet<string>>(new Set())
   const [last, setLast] = useState<LastChange | null>(null)
   const [refused, setRefused] = useState(false)
-  // Qui s'ha tocat amb el filtre posat. Amb «Sense equip», posar algú en un
-  // equip el trauria de la llista just sota el dit, la fila de sota pujaria, i
-  // el toc següent cauria sobre una altra persona. Es queden a la vista fins
-  // que canvia el filtre o la cerca.
+  // Els tocats es queden visibles fins que canvia el filtre, perquè la llista no es
+  // mogui sota el dit.
   const [kept, setKept] = useState<ReadonlySet<string>>(new Set())
 
   const teamList: readonly TeamRow[] = teams.data ?? []

@@ -1,13 +1,8 @@
 import type { ScanIcon } from '@/design/states'
 
 /**
- * Les vuit formes en què pot tornar un escaneig.
- *
- * Són les que porten el veredicte. El color reforça la forma i mai no la
- * substitueix: a les quatre del matí, amb poca brillantor, dos tons càlids
- * s'assemblen, i una marca de sí i una creu no. Es dibuixen en lloc
- * d'escriure'ls com a caràcters perquè es vegin bé a 34 píxels en qualsevol
- * telèfon.
+ * La forma porta el veredicte i el color només reforça. Dibuixades, no caràcters,
+ * perquè es vegin bé a 34 px.
  */
 
 const STROKE = {

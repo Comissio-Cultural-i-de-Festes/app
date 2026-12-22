@@ -8,16 +8,6 @@ import {
 } from 'react'
 
 /**
- * Les dues peces de què està feta tota forma de la junta.
- *
- * Vivien dins de EventFormScreen fins que la pantalla de configuració va
- * necessitar la mateixa etiqueta i el mateix input. Copiar-les hauria estat
- * tres línies i una divergència lenta: la correcció del nom accessible de més
- * avall és exactament el tipus de cosa que es fa una vegada i mai no es porta
- * a les altres.
- */
-
-/**
  * El camp sense amplada, per al que en vol una de fixa. Afegir `w-[96px]` a
  * `INPUT` no fa res: `.w-full` va després de les amplades arbitràries al full
  * d'estils i guanya sigui quin sigui l'ordre del `className`.
@@ -53,34 +43,15 @@ export function Field({
   readonly label: string
   readonly hint?: string
   /**
-   * L'identificador del `<p>` de la pista, quan qui crida vol que el seu camp
-   * hi apunti amb `aria-describedby`.
-   *
-   * SENSE AIXÒ LA PISTA NO ARRIBA A QUI NO LA VEU. És un germà del grup, o
-   * sigui que no entra al nom accessible del camp ni a la seva descripció: qui
-   * navega amb lector de pantalla sent «Per què» i prou, i la frase que diu
-   * que allò es publicarà al perfil del soci —la decisió més delicada
-   * d'aquesta pantalla— no es diu enlloc.
-   *
-   * ÉS OPCIONAL I NO OBLIGATORI perquè `Field` el fan servir deu pantalles i
-   * la majoria hi posen un únic control amb `aria-label` propi; obligar-les
-   * totes a passar un id per fer-hi apuntar un `aria-describedby` que no
-   * escriuen hauria estat tocar-ne deu per arreglar-ne una. Qui vulgui la
-   * pista descrita, la demana.
+   * Perquè el camp pugui apuntar a la pista amb `aria-describedby`; si no, el lector de
+   * pantalla no la diu.
    */
   readonly hintId?: string
   readonly children: ReactNode
 }) {
-  // I no `<label htmlFor>`: l'id anava a parar al `div` de fora, que no és cap
-  // control, i ni el camp tenia nom ni l'etiqueta el feia més gran de tocar. Un grup
-  // amb nom serveix igual per a un camp sol que per a una fila de tres botons.
-  //
-  // El nom del control, per tant, el posa `Field`: cada `input`, `textarea` o
-  // `select` fill directe que no en dugui apunta a la mateixa etiqueta. Així
-  // els quaranta-quatre camps que passen per aquí en tenen sense que cadascun
-  // hagi de repetir l'`aria-label`, que és el que s'oblidava. Amb nom propi no es
-  // toca. UN CONTROL DINS D'UN ALTRE ELEMENT (un `div`, un fragment) NO ES
-  // COBREIX: no es recorre l'arbre, i qui el posi així ha de portar el seu nom.
+  // `Field` posa el nom al control fill directe que no en tingui. Un control
+  // embolcallat ha de portar el seu. No és `<label htmlFor>` perquè l'id aniria al
+  // `div`.
   const id = useId()
   const named = Children.map(children, (child) =>
     isUnnamedControl(child) ? cloneElement(child, { 'aria-labelledby': id }) : child,

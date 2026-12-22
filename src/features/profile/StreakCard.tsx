@@ -8,18 +8,7 @@ import { Notice } from '@/ui/Notice/Notice'
 import { fetchStreak, profileScreenKeys } from './api'
 import { ackStreakBreak, streakShape } from './streak'
 
-/**
- * La ratxa, al perfil.
- *
- * Viu entre els tres números i d'on venen els punts: un fet més sobre tu, al
- * costat dels altres fets sobre tu. No és una alarma i no té color d'alarma.
- *
- * QUATRE ESTATS I NO UN AMB VARIANTS. Zero, una, unes quantes, i trencada. El
- * de trencada és el que decideix si tot això val la pena o fa mal: algú que en
- * portava nou i s'ha posat malalt ha de llegir que nou segueixen sent nou, no
- * que ha perdut alguna cosa. Gris neutre, ni vermell ni ambre — no és cap error
- * ni cap feina pendent — i un botó que el fa marxar per sempre.
- */
+/** A la trencada: gris i no vermell, i un botó que el tanca per sempre. */
 
 const NOTE = 'mt-4 text-sm-lo text-fg-muted-lo [text-wrap:pretty]'
 
@@ -45,9 +34,7 @@ export function StreakCard() {
   // gairebé tothom gairebé sempre, i no diu res que algú vulgui saber.
   if (actual === 0 && shape !== 'trencada') return null
 
-  // Quatre frases i no tres. «En marxa» amb zero seria dir-li a algú que té
-  // una ratxa quan acaba de perdre-la, i «Comença a la primera que vinguis» a
-  // qui en portava dotze seria fer com si no hagués passat res.
+  // Quatre frases: a qui l’acaba de trencar no se li diu «en marxa» ni «comença».
   const sub =
     actual === 0
       ? millor > 0

@@ -20,41 +20,8 @@ import { avisosKeys, fetchAvisTipus, saveAvisTipus } from './avisosApi'
 import { Field, INPUT } from './formBits'
 
 /**
- * El catàleg d'avisos, al costat de la resta del barem.
- *
- * VIU AQUÍ I NO EN UNA PANTALLA PRÒPIA perquè és la mateixa pregunta que ja
- * respon `/junta/barem`: quant val una cosa. Que els punts d'una proposta i el
- * pes d'un avís s'editin a dos llocs diferents seria dues pantalles que la
- * junta ha d'aprendre en comptes d'una.
- *
- * PER QUÈ AQUÍ SÍ QUE ES POT AFEGIR UNA FILA, i a `ScaleBlock` no. Allà un
- * `clau` nou necessita també una CHECK i una allowlist dins `award_points`, o
- * sigui que la fila sola seria un botó que falla el dia que algú el premi —hi
- * ha una frase al peu de la pantalla que ho diu—. Aquí `avisos.tipus` és una
- * clau forana i prou: no hi ha cap allowlist enlloc, i una fila nova és tot el
- * que cal perquè el tipus funcioni.
- *
- * ELS PUNTS SUGGERITS NO SÓN ELS PUNTS DE L'AVÍS. Només precarreguen el
- * formulari; un cop l'avís existeix, els seus són els seus. Re-afinar això al
- * juny no reescriu què va valer una nit d'octubre, i la frase del peu ho diu
- * perquè és la mena de cosa que s'assumeix al revés.
- *
- * ELS CAMPS DE PUNTS SÓN `type="text"` I NO `type="number"`. Al teclat numèric
- * de l'iPhone no hi ha el signe menys, i aquest camp val de -500 a 0: amb un
- * camp numèric, la meitat útil del catàleg quedava darrere d'un canvi de teclat
- * en un telèfon, que és on s'obre aquesta app. `AdjustPointsBlock` ja ho havia
- * trobat i ho havia escrit al costat del seu camp; això és la mateixa solució.
- * La gravetat sí que es queda numèrica: va d'1 a 3 i mai no és negativa.
- *
- * I LA VALIDACIÓ SE'N VA ANAR A `avisTipusForm.ts`. Aquí n'hi havia dues còpies
- * —una per a la fila que s'edita i una per a la que s'afegeix— amb les mateixes
- * tres regles escrites dos cops i cap prova a sobre. Dues còpies d'una regla són
- * dues regles.
- *
- * AFEGIR-NE UN TAMBÉ CONFIRMA. Editar una fila deia «Desat» i afegir-ne una no
- * deia res: el formulari es buidava i el tipus nou apareixia vuit files més
- * avall, fora de pantalla en un telèfon, o sigui que la resposta a «ha anat bé?»
- * era baixar a buscar-lo.
+ * Viu al barem. Aquí sí que es poden afegir files (`tipus` és clau forana); els punts
+ * suggerits només precarreguen. `text` perquè l'iPhone no té signe menys.
  */
 
 interface Draft {
@@ -68,15 +35,8 @@ export function AvisTipusBlock() {
   const client = useQueryClient()
 
   /**
-   * La traducció d'un tipus, o cadena buida si no en té.
-   *
-   * ES PREGUNTA AMB `i18n.exists` I NO AMB `defaultValue: ''`. Aquesta app
-   * arrenca amb `returnEmptyString: false` (`src/i18n/index.ts`), i amb aquesta
-   * opció i18next descarta una cadena buida i torna LA CLAU. O sigui que el
-   * `defaultValue: ''` que hi havia aquí no tornava mai '' i el recanvi de
-   * `nomDelTipus` no s'arribava a disparar: un tipus afegit per la junta sortia
-   * a la pantalla com «avisos.tipus.se_en_va_aviat». Es va veure afegint-ne un
-   * de debò a la pantalla, no llegint el codi.
+   * Amb `i18n.exists`: amb `returnEmptyString: false`, `defaultValue: ''` torna la
+   * clau.
    */
   const traduccio = (clau: string): string =>
     i18n.exists(`avisos.tipus.${clau}`) ? t(`avisos.tipus.${clau}`) : ''
@@ -135,9 +95,6 @@ export function AvisTipusBlock() {
   const lecturaNova = llegeixTipus({ gravetat: nou.gravetat, punts: nou.punts })
   const potCrear = clauNova !== '' && malaClau === null && tipusValid(lecturaNova)
 
-  // La ratlla de dalt separa el catàleg del barem de punts. Sense ella, el
-  // títol d'aquí queia enganxat a l'última línia del bloc anterior i les dues
-  // seccions es llegien com una de sola. Es va veure obrint la pantalla.
   return (
     <section className="mt-9 border-t border-surface-4 pt-9 pb-9">
       <h2 className="eyebrow text-fg">{t('junta.config.avisos.heading')}</h2>
@@ -239,10 +196,7 @@ export function AvisTipusBlock() {
                 </label>
 
                 {draft === undefined ? (
-                  // La ranura es reserva l'amplada encara que no digui res, o la
-                  // fila balla cada cop que apareix i desapareix el «Desat».
-                  // `min-w-` i no `w-`: si un dia el mot és més llarg en una
-                  // llengua, la ranura creix en comptes de tallar-lo.
+                  // `min-w` perquè la fila no balli en aparèixer «Desat».
                   <div className="min-w-[90px] flex-none pt-7 text-right">
                     <DoneLine
                       size="sm"
@@ -250,9 +204,7 @@ export function AvisTipusBlock() {
                     />
                   </div>
                 ) : (
-                  // Dins d'una ranura, com el barem del costat: `<Button>` porta
-                  // `w-full` i com a fill directe de la fila s'enduia l'amplada
-                  // sencera.
+                  // `<Button>` porta `w-full`: per això la ranura.
                   <div className="min-w-[90px] flex-none">
                     <Button
                       disabled={!valid || busy}
@@ -319,9 +271,6 @@ export function AvisTipusBlock() {
             aria-describedby={malaClau === null ? undefined : errClau}
             className={malaClau === null ? INPUT : `${INPUT} border-warning focus:border-warning`}
           />
-          {/* Abans, una clau amb majúscules o accents només apagava el botó. La
-              regla era a la CHECK de la base i al text d'ajuda, i qui escrivia
-              «Se'n va aviat» es quedava amb un botó mort i cap explicació. */}
           {malaClau === null ? null : (
             <p id={errClau} aria-live="polite" className="mt-4 text-sm font-bold text-warning">
               {malaClau === 'forma'
@@ -382,9 +331,7 @@ export function AvisTipusBlock() {
             </label>
           </div>
 
-          {/* Per què no es pot crear, i no només un botó apagat. Els dos números
-              tenen la mateixa frase que la fila de dalt i cap dels dos la deia:
-              amb una gravetat de 7, el botó s'apagava i prou. */}
+          {/* Diu per què no es pot crear, no només apaga el botó. */}
           {typeof lecturaNova === 'string' ? (
             <p id={errNou} aria-live="polite" className="mt-4 text-sm font-bold text-warning">
               {lecturaNova === 'gravetat'

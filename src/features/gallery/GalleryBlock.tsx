@@ -9,16 +9,7 @@ import { useSignedUrls } from '@/lib/useSignedUrls'
 import { fetchPhotoCount, fetchPhotos, galleryKeys } from './api'
 import { NavRow } from '@/ui/Row/Row'
 
-/**
- * On comença la galeria: tres miniatures al detall d'una activitat passada.
- *
- * No és la graella retallada, és la porta. Tres caselles i «+39» diuen que hi
- * ha alguna cosa a mirar sense baixar-ne quaranta-dues, que és exactament el
- * problema que aquesta funció existeix per no tenir.
- *
- * Amb zero fotos el bloc segueix sortint: qui hi va ser ha de poder pujar la
- * primera, i qui no hi va ser ha de saber que d'aquí a una estona n'hi haurà.
- */
+/** Tres miniatures i el recompte. Amb zero fotos també surt. */
 
 const PEEK = 3
 
@@ -43,10 +34,7 @@ export function GalleryBlock({ eventId }: { readonly eventId: string }) {
 
   const total = count.data?.quantes ?? 0
   const rest = Math.max(0, total - PEEK)
-  // Un fallo de xarxa deixava `total` a zero i es pintava «encara no hi ha cap
-  // foto», que és el contrari del que ha passat: potser n'hi ha quaranta i no
-  // s'han pogut demanar. `GalleryScreen` sí que distingeix els tres estats;
-  // aquest bloc no ho feia.
+  // Un error de xarxa no és «encara no hi ha cap foto».
   const failed = count.isError || photos.isError
 
   return (

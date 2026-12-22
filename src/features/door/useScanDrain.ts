@@ -7,22 +7,8 @@ import { invalidateData } from '@/lib/signedQuery'
 import { flushQueue } from './api'
 
 /**
- * Enviar els escanejos pendents, encara que ningú torni a obrir l'escàner.
- *
- * A L'ARREL, com els fitxatges (`useCheckinQueue`) i pel mateix motiu. La cua
- * només es buidava amb l'escàner o l'alta pel nom oberts: s'escanejava una nit
- * sense cobertura, es tornava al rebedor, es guardava el mòbil, i l'endemà a
- * casa amb wifi no sortia res fins que algú tornava a entrar en una porta que
- * ja s'havia acabat. Mentrestant faltaven les assistències i els punts de tota
- * aquella gent, i enlloc es deia.
- *
- * Per a un soci no costa res: mirar si la cua és buida és una lectura al mòbil.
- * Els que hi hagi deixat algú de la junta no els veu, i esperen: per això aquí es
- * diu si qui mira n'és, i es torna a buidar quan se sap.
- *
- * Els dos camins poden coincidir —l'escàner obert també buida— i no passa res:
- * `flushQueue` en fa un de sol a la vegada i qui arriba segon rep la resposta
- * del primer.
+ * Buida la cua des de l'arrel, encara que ningú torni a l'escàner. `junta` diu si es
+ * poden enviar els escaneigs de la junta. `flushQueue` ja evita buidatges dobles.
  */
 
 const RETRY_MS = 20_000

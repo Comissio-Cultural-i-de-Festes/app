@@ -25,17 +25,8 @@ import {
 import { Button, ButtonLink } from '@/ui/Button/Button'
 
 /**
- * El cotxe propi del conductor, amb els números.
- *
- * És l'única pantalla de l'app que mostra el telèfon d'una altra persona, i ho
- * fa en una sola direcció: un conductor veu els seus passatgers, els passatgers
- * no veuen ningú, i un administrador que mira el mateix cotxe tampoc no veu
- * ningú. La regla és `ride_phones`, no aquest fitxer: una llista buida aquí
- * vol dir que la funció ha dit que no, i no hi ha res a filtrar.
- *
- * Avisar tothom a la vegada es fa per WhatsApp, que és el canal d'anuncis de
- * l'associació i l'únic que arriba a tothom avui. Quan arribin les notificacions
- * push serà el mateix botó amb un motor diferent al darrere.
+ * Només el conductor veu telèfons; la regla és `ride_phones`, i una llista buida vol
+ * dir que ha dit que no.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'

@@ -5,30 +5,8 @@ import { useModalFocus } from '@/ui/Modal/useModalFocus'
 import { exitSheet } from '@/ui/motion'
 
 /**
- * Un full que puja de baix.
- *
- * El primer d'aquesta app, i el va demanar la fase 3 per duplicat: el detall
- * d'una insígnia i la denúncia d'una foto són el mateix gest —una cosa que
- * s'obre sobre el que estaves mirant, sense marxar-ne— i fer-los dos cops seria
- * fer dues vegades la part difícil, que no és el dibuix.
- *
- * La part difícil —Escape, la trampa del tabulador, el fons bloquejat i el
- * focus que torna— viu a `useModalFocus`, perquè el visor de fotos és l'altre
- * diàleg d'aquesta app i la tenia a mitges.
- *
- * NO ÉS UN `<dialog>`. L'element natiu porta tot això de sèrie, però el seu
- * `::backdrop` i el seu top-layer es pinten per sobre de tot i no hi ha manera
- * d'ancorar-lo a la columna de 430 px de l'app: en una finestra ampla, el full
- * sortiria a mitja pantalla en comptes de sota el telèfon dibuixat.
- *
- * EL MOVIMENT. Puja des de sota la pantalla i el vel s'enfosqueix (CSS, en
- * néixer), i en tancar-se torna a baixar abans de desaparèixer. La sortida és
- * l'única animació de l'app que fa esperar res, un cinquè de segon, i només el tancament
- * d'una capa que ja no mires: el que el full confirma (una denúncia enviada, un
- * codi bescanviat) ja ha passat quan comença. Per això el tancament passa per
- * aquí i no directament pel pare: Escape, el vel i la creu de `SheetClose`
- * criden `close`, que anima i després crida `onClose`. Si el pare tanca el full
- * pel seu compte (un `onSuccess`), desapareix de cop, i és el que toca.
+ * Focus i Escape els porta `useModalFocus`. No és `<dialog>` perquè no es pot ancorar a
+ * la columna de 430 px. Tancar passa per `close`, que anima abans d'`onClose`.
  */
 
 /** El tancament animat del full on es troba, per a `SheetClose`. */

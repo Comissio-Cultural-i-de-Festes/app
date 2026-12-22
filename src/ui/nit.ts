@@ -1,23 +1,8 @@
 import { useLayoutEffect } from 'react'
 
 /**
- * Quan l'app es fa fosca, i qui ho demana.
- *
- * NO HI HA CAP INTERRUPTOR. De dia l'app és paper crema; mentre dura una festa,
- * i sempre a la porta, darrere la càmera i al visor de fotos, és fosca, perquè
- * una pantalla crema aixecada en una sala a les fosques és un llum a la cara de
- * qui hi ha davant. Ho decideix el que s'està fent i l'hora, i ningú no n'ha de
- * saber res.
- *
- * A L'ARREL I NO AL CONTENIDOR DE LA PANTALLA. Els valors de nit són al
- * selector `:root[data-tema='nit']` (`tokens.css`): així canvien alhora el que
- * és fora de la columna, el rebot del scroll, els fulls que surten per sobre i
- * els tokens que en citen un altre, que en un subarbre es quedarien amb el valor
- * de dia.
- *
- * COMPTAT I NO UN BOOLEÀ. L'escàner s'obre sobre un rebedor que ja és de nit, i
- * en tancar-se no l'ha d'encendre: la nit s'acaba quan no la demana ningú. En un
- * `useLayoutEffect` perquè el primer fotograma de l'escàner ja surti fosc.
+ * La nit és automàtica i va a l'arrel (`:root[data-tema='nit']`). Es compta, perquè
+ * tancar l'escàner no encengui el rebedor. `useLayoutEffect` pel primer fotograma.
  */
 
 const asking = new Set<symbol>()

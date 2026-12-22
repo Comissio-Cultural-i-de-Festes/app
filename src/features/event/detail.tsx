@@ -16,23 +16,9 @@ import { endsOnOtherDay } from './interval'
 import type { EventPhase } from './phase'
 import { whenText } from './whenText'
 
-/**
- * Les parts del detall de l'esdeveniment que només dibuixen.
- *
- * Viuen fora de la pantalla perquè la vista prèvia de la junta mostra el mateix
- * a partir de valors de formulari no desats, i l'alternativa (reutilitzar la
- * pantalla) és impossible: no rep cap prop i penja de quatre consultes i del
- * paràmetre de la ruta.
- *
- * Aquí res no fa fetch, i res no sap on està muntat.
- */
+/** Parts que només dibuixen, compartides amb la vista prèvia de la junta. */
 
-/**
- * La fletxa de tornar, a la cantonada del cartell.
- *
- * Enganxada a dalt mentre es baixa: la fitxa no porta capçalera, i amb les tires
- * al lloc de la barra de pestanyes és l'única sortida que es veu.
- */
+/** Enganxada a dalt: amb les tires, és l'única sortida visible. */
 export function Torna() {
   const { t } = useTranslation()
   const { onClick } = useBack()
@@ -69,12 +55,7 @@ export function Fact({
   readonly value: string
   /** Una frase i no una dada: a la lletra del text, que en majúscules no es llegeix. */
   readonly frase?: boolean
-  /**
-   * El valor és un «encara no se sap» i no un fet.
-   *
-   * En violeta, com tot el que la revelació tapa: un «Encara no» del mateix color
-   * que una adreça es llegeix com si fos l'adreça.
-   */
+  /** En violeta, com tot el tapat, perquè no sembli una dada. */
   readonly unknown?: boolean
 }) {
   return (
@@ -129,15 +110,7 @@ export function FetsDe({
   )
 }
 
-/**
- * Qui hi va i si hi queda lloc: les cares, i una frase.
- *
- * ABANS QUE LA DESCRIPCIÓ. Que hi vagi algú que coneixes pesa tant com el que s'hi
- * fa, i a la pantalla era a sota de tot.
- *
- * SENSE PRESSES INVENTADES. L'última plaça deia «Corre. Això no dura ni mitja
- * hora», que l'app no pot saber. Diu que en queda una, que ja és prou.
- */
+/** L’app no pot saber si l’última plaça durarà: només diu que en queda una. */
 export function Qui({
   phase,
   faces,

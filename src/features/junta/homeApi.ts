@@ -2,28 +2,8 @@ import { DbError } from '@/lib/db'
 import { supabase } from '@/lib/supabase'
 
 /**
- * What the rebedor knows before it draws anything.
- *
- * One call rather than six, so the screen has one loading state and one thing
- * that can fail. Which parts are allowed to wait is a design decision the
- * prototype states out loud: the door panel and the numbers, never the
- * navigation rows.
- *
- * AQUÍ NO HI HA `de_pagament`, I ÉS A POSTA. La funció el torna des de la
- * migració 28 i el client no l'ha llegit mai. Quan una activitat és de franc,
- * qui ho respon és `no_pagats`, que des de la 69 ja val zero: l'avís, el
- * subtítol, la rodona de la fila de Pagaments i la suma de «hi ha feina» surten
- * les quatre d'aquest mateix número i no s'han de tornar a preguntar res.
- *
- * L'ALTRA OPCIÓ ERA DECLARAR-LO I NO FER-LO SERVIR, que és on era. Un camp
- * tipat que ningú no llegeix és una invitació: la cinquena superfície que
- * s'afegeixi el trobarà i es dibuixarà la seva pròpia guarda, i llavors hi
- * haurà dues regles per a la mateixa pregunta i un dia no diran el mateix.
- *
- * I no s'ha tret del `jsonb`: seria un `create or replace` sobre una funció
- * `security definer` —que torna a donar EXECUTE a PUBLIC, i en aquest repo això
- * ja s'ha pagat un cop— a canvi de res que es vegi. El que enganyava era el
- * tipus, i el tipus diu el que la pantalla llegeix.
+ * Una sola crida per al rebedor. `de_pagament` no es declara a posta: amb `no_pagats`
+ * n'hi ha prou.
  */
 
 export interface DoorNow {

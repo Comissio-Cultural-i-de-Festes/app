@@ -2,13 +2,7 @@ import { DbError, unwrapAs } from '@/lib/db'
 import type { Escola, MemberRole } from '@/lib/model'
 import { supabase } from '@/lib/supabase'
 
-/**
- * Qui ha pagat, i qui porta això.
- *
- * Els diners en si es mouen en un altre lloc: Bizum, efectiu, el que el
- * tresorer hagi fet sempre. El que substitueix l'app és el full de càlcul del
- * mòbil d'algú, així que l'única escriptura aquí és un booleà.
- */
+/** El pagament es fa fora de l'app; aquí només es marca. */
 
 export interface AttendeeRow {
   readonly id: string
@@ -80,13 +74,8 @@ export async function fetchQueue(eventId: string): Promise<AttendeeRow[]> {
 }
 
 /**
- * Deixar entrar algú des de la llista d'espera.
- *
- * Un update simple en lloc d'una RPC, perquè `att_update_admin` és exactament
- * això: la junta pot fixar l'estat, la capacitat o l'absència de capacitat
- * d'una assistència. La protecció contra saltar la cua viu a la política del
- * propi soci, que és on ha d'estar: decidir que la trentena persona entra és
- * una decisió de la junta, no una norma per esquivar.
+ * `att_update_admin` ja ho permet; la protecció contra saltar la cua és a la política
+ * del soci.
  */
 export async function letInFromQueue(attendanceId: string): Promise<void> {
   const { error } = await supabase
@@ -135,14 +124,7 @@ export async function setRole(userId: string, role: MemberRole): Promise<void> {
   if (error) throw new DbError(error)
 }
 
-/**
- * Les persones que han demanat una plaça en un esdeveniment que cal decidir.
- *
- * Deliberadament NO ordenades com una cua a la interfície que l'usa, encara que
- * arribin la més antiga primer. El primer que arriba és primer servit és la
- * regla de la llista d'espera, i aquesta no ho és: la junta tria, i numerar les
- * files els diria una regla que no existeix.
- */
+/** Sense numerar: la junta tria, no és per ordre d’arribada. */
 export async function fetchRequests(eventId: string): Promise<AttendeeRow[]> {
   return unwrapAs<AttendeeRow[]>(
     supabase

@@ -1,16 +1,6 @@
 /**
- * Treure una targeta del mòbil.
- *
- * Dos camins, i quin té un mòbil no és una cosa per endevinar. La Web Share de
- * nivell 2 —`navigator.share({ files })`— obre el full del sistema, que és
- * l'única manera d'arribar a Instagram o TikTok des d'un navegador. Quan no
- * existeix, el fitxer passa a la maquinària de descàrrega i el botó canvia el
- * que diu en lloc de desaparèixer: «el botó no desapareix mai, canvia de feina».
- *
- * `canShare({ files })` i no `typeof navigator.share`. Un Chrome d'escriptori té
- * `share` i rebutja fitxers; el Safari d'iOS en una finestra privada el té i ho
- * rebutja tot. Preguntar pel contingut real és l'única pregunta amb una resposta
- * útil, i s'ha de fer amb un File de veritat —un objecte pla rep un fals negatiu.
+ * Web Share quan accepta fitxers (`canShare` amb un File de debò); si no, descàrrega i
+ * el botó ho diu.
  */
 
 export type ShareOutcome = 'shared' | 'saved' | 'cancelled' | 'failed'
@@ -55,15 +45,8 @@ export async function shareCard(
 }
 
 /**
- * El pla B: a les descàrregues, i la persona ho publica ella mateixa.
- *
- * La URL d'objecte es revoca al següent fotograma en lloc de fer-ho de seguida
- * —revocar-la dins de la mateixa tasca cancel·la la descàrrega a WebKit— i
- * l'ancora no es deixa mai al document.
- *
- * Exportada perquè el fitxer de dades de viatger de la junta hi va directe,
- * sense passar pel full de compartir: són dades personals, i el camí per
- * defecte no ha de ser oferir-les a totes les apps del mòbil.
+ * L'URL es revoca més tard perquè WebKit no cancel·li. Exportada per al fitxer de
+ * viatgers, que no ha d'anar al full de compartir.
  */
 export function download(blob: Blob, filename: string): ShareOutcome {
   try {

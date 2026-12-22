@@ -1,39 +1,8 @@
 name: Supabase keepalive
 
-# Els projectes gratuïts es pausen després d'una setmana sense activitat, i Supabase
-# demana activitat cada dia, no cada set: un ping setmanal no deixa marge per a una
-# sola execució fallida. Així que això corre cada dia, contra producció i Staging,
-# i una lectura autenticada és inequívocament activitat del projecte, cosa que un
-# endpoint de salut potser no és.
-#
-# Les URL són a variables d'Actions i les claus anon a secrets d'Actions
-# (Settings -> Secrets and variables -> Actions): SUPABASE_URL i SUPABASE_ANON_KEY
-# per a producció, STAGING_SUPABASE_URL i STAGING_SUPABASE_ANON_KEY per a Staging.
-# Una de buida fa fallar el job dient quina, en lloc d'un error de curl sobre una
-# URL sense host. Els dos projectes són entrades separades de la matriu amb
-# fail-fast desactivat, així que la caiguda d'un no salta mai l'altre, i l'execució
-# es posa en vermell mostrant quin.
-#
-# Les claus no són a la matriu perquè `secrets` no està disponible a `strategy`
-# (només github, needs, vars i inputs ho estan). Les dues arriben al pas, i el
-# script tria pel projecte. Una expressió `cond && a || b` seria més curta, però
-# cau a la clau de l'altre projecte quan la triada és buida: una clau de Staging
-# que falti pingejaria Staging amb la de producció i sortiria en verd.
-#
-# La trampa que val la pena saber: GitHub desactiva els workflows programats en un
-# repo públic després de 60 dies sense commits, i envia un correu al propietari.
-# Així que la cosa que manté la base de dades despert s'adorm primer si el
-# desenvolupament s'atura. Tracta aquest correu com una acció pendent.
-#
-# LA SEGONA TRAMPA, I ÉS SILENCIOSA. El job de sota depèn que el repositori es digui
-# `Comissio-Cultural-i-de-Festes/app`. Aquesta condició és deliberada (evita que un
-# fork toqui el projecte d'un altre), però falla de la manera equivocada: si
-# reanomenes o mous aquest repositori, el job segueix corrent, segueix en verd i no
-# fa absolutament res. No hi ha cap fallada que notar, i el primer senyal és que
-# Supabase pausi el projecte a l'agost.
-#
-# Així que: REANOMENAR AQUEST REPOSITORI VOL DIR EDITAR EL `if:` DEL JOB `ping`.
-# Res més del build t'ho dirà.
+# Ping diari a producció i Staging, perquè Supabase no pausi. Les claus van al pas
+# perquè `strategy` no veu `secrets`. GitHub desactiva el cron amb 60 dies sense
+# commits, i si es reanomena el repo cal editar el `if:`.
 on:
   schedule:
     - cron: '17 6 * * *'

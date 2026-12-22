@@ -6,15 +6,8 @@ import type { DoorOutcome } from './api'
 import { shownOf, statusWords } from './verdict'
 
 /**
- * El que ha dit un escaneig anterior, i el «Desfés» que ha fallat quan la
- * targeta ja era d'un altre.
- *
- * Una línia del color del veredicte, per sobre de la targeta i més petita que
- * ella, perquè la mirada encara trobi la persona de davant. No es desfà: el botó
- * de la targeta és per a la targeta, i el que demana aquesta línia és que algú
- * passi, no un toc.
- *
- * La regió viva hi és sempre: una que neix amb el text a dins no sempre es diu.
+ * Resposta d'un escaneig anterior, fora de la targeta actual. La regió viva és sempre
+ * muntada perquè s'anunciï.
  */
 export function DisplacedLine({
   outcome,

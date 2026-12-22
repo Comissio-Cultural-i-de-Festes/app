@@ -5,24 +5,8 @@ import { rememberReturn } from './returnTo'
 import { INVITE_PARAM } from './useInvite'
 
 /**
- * Entrar amb Google, i l'únic que pot anar malament a iOS.
- *
- * L'enllaç màgic deixava gent penjada perquè s'obria des de Mail (una altra
- * app, sense manera de tornar a la icona de la pantalla d'inici), així que la
- * sessió aterrava a l'emmagatzematge de Safari i l'app instal·lada seguia
- * desconnectada.
- *
- * OAuth és una forma diferent. L'app mateixa navega cap a fora i el proveïdor
- * redirigeix de tornada al nostre propi origen, que està dins de l'àmbit del
- * manifest, i iOS torna una navegació dins de l'àmbit a l'app instal·lada en
- * lloc de deixar-la al full del navegador. El verificador PKCE es queda al
- * context que va iniciar el viatge, que és el mateix que rep el codi.
- *
- * Aquesta és la teoria, i en principi es compleix a tots els iOS des de la
- * 12.2, segons la documentació. Aquí no s'ha provat en un telèfon real, així
- * que hi ha el marcador de sota: si tornem a una app instal·lada sense sessió,
- * és que el viatge ha acabat en un altre lloc, i val la pena dir-ho en veu alta
- * en lloc de mostrar una pantalla que sembli que no ha passat res.
+ * A iOS l’enllaç màgic obria Safari; OAuth torna a l’app instal·lada. Si es torna sense
+ * sessió, el marcador de sota ho detecta.
  */
 
 const STARTED_KEY = 'comi.oauth.startedAt'
@@ -83,9 +67,8 @@ export async function signInWithGoogle(inviteCode: string | null): Promise<Googl
     provider: 'google',
     options: {
       redirectTo: redirect.toString(),
-      // Sense skipBrowserRedirect i sense finestra emergent, a propòsit. supabase-js
-      // fa un window.location.assign a la mateixa pestanya, i una finestra
-      // emergent no s'obriria mai en una app iOS instal·lada de totes maneres.
+      // `assign` a la mateixa pestanya: en una app iOS instal·lada no s'obren finestres
+      // emergents.
       queryParams: { prompt: 'select_account' },
     },
   })

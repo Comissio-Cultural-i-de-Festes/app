@@ -24,16 +24,7 @@ import { checkinQueueKeys } from './useCheckinPending'
 import { ButtonLink } from '@/ui/Button/Button'
 import { useFailedCheckin } from './useFailedCheckin'
 
-/**
- * «Soc aquí».
- *
- * Substitueix la pregunta de «hi vens?» mentre la festa passa: quan ja hi ets,
- * dir si vindràs no és la pregunta.
- *
- * Un sol botó i un veredicte. Res es decideix aquí — la distància la calcula
- * el servidor, que és l'únic que sap on és l'esdeveniment — i cada resposta
- * porta a un consell diferent, perquè «no s'ha pogut» no és cap consell.
- */
+/** «Soc aquí», mentre la festa passa. La distància la calcula el servidor. */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 
@@ -57,12 +48,8 @@ export function CheckinBlock({
 }: {
   readonly event: EventRow
   /**
-   * Avisa que ja s'ha fitxat.
-   *
-   * Cal perquè fitxar canvia `mine` a `asistio`, i el detall decideix amb això
-   * si aquest bloc hi va. Sense l'avís, el bloc es desmunta amb el veredicte a
-   * dins: prems, funciona, i desapareix abans que puguis llegir-lo o fer-te la
-   * foto.
+   * Fitxar canvia `mine` i el detall desmuntaria el bloc abans que es llegís el
+   * veredicte.
    */
   readonly onDone: () => void
 }) {
@@ -72,11 +59,8 @@ export function CheckinBlock({
   const [state, setState] = useState<State>({ kind: 'idle' })
 
   const go = useMutation({
-    // Sense això no s'executa gens sense cobertura, i és justament el cas
-    // per al qual existeix. React Query, per defecte, posa les mutacions en
-    // pausa quan `navigator.onLine` diu que no: no falla, no llança, no
-    // crida `mutationFn` — no fa res. La cua d'IndexedDB viu a dins, o sigui
-    // que la pausa se l'empassa sencera.
+    // Sense `networkMode: 'always'` React Query pausa la mutació sense cobertura i la
+    // cua d'IndexedDB no s'escriu mai.
     networkMode: 'always',
     mutationFn: async () => {
       setState({ kind: 'locating' })
@@ -94,9 +78,7 @@ export function CheckinBlock({
           queryClient.invalidateQueries({ queryKey: insideKeys.list(event.id) }),
           queryClient.invalidateQueries({ queryKey: homeKeys.summariesFor([event.id]) }),
           queryClient.invalidateQueries({ queryKey: photoKeys.nights() }),
-          // Fitxar pot haver-ne guanyat una —la primera, la cinquena, la de
-          // fitxar dels cinc primers— i és `my_badges()` qui la reparteix. Sense
-          // aquesta línia la targeta de sota surt de la cau i no ensenya res.
+          // Fitxar pot donar una insígnia; sense invalidar, la targeta surt de la cau.
           queryClient.invalidateQueries({ queryKey: badgeKeys.all() }),
         ])
       }
@@ -115,12 +97,7 @@ export function CheckinBlock({
       // la cua i sortirà sol quan torni la xarxa.
       setState({ kind: 'queued' })
     },
-    // Els tres camins mouen el comptador de la cua: `checkInHere` hi escriu
-    // sempre i n'esborra la fila només si el servidor contesta. Fitxar bé el
-    // baixa, quedar-se sense cobertura el puja, i un «lluny» el baixa deixant
-    // un refús. Per això va a `onSettled` i no repartit entre les dues
-    // branques — el rètol de l'Inici es quedava congelat fins que el drenatge
-    // de l'arrel enviava alguna cosa.
+    // A `onSettled` perquè les tres sortides mouen el comptador de la cua.
     onSettled: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: checkinQueueKeys.pending() }),

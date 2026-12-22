@@ -1,17 +1,6 @@
 import { ShareCard } from 'app-comi'
 
-/**
- * El botó no dibuixa res fins que es prem (un llenç de 1080×1920 i una càrrega de
- * tipografia no és quelcom per fer per si de cas), així que el thunk `card` de
- * sota mai no es crida en una previsualització. El que mostren les targetes és
- * l'estat de repòs del botó, que és tot el component fins que algú el toca.
- *
- * L'etiqueta diu la veritat sobre quina de les dues coses pot fer el telèfon: en
- * un que no pot compartir fitxers diu «desa-ho al rul·lo de fotos» des del
- * principi, en lloc de prometre un full de compartir i produir una descàrrega.
- * El chromium sense interfície és un d'aquests, així que aquesta és l'etiqueta
- * que capturen aquestes targetes.
- */
+/** No es dibuixa res fins que es prem: a la previsualització només es veu el botó. */
 const card = () =>
   Promise.resolve({
     kind: 'checkin',

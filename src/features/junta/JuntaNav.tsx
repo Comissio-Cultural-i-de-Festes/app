@@ -4,19 +4,7 @@ import { NavLink } from 'react-router'
 import { useMyProfile } from '@/features/session/useMyProfile'
 import { Wordmark } from '@/ui/Logo/Logo'
 
-/**
- * La barra superior que té la junta en un portàtil.
- *
- * Només a partir de `lg` i només dins de /junta. Tot el que veu un soci manté
- * la seva columna de 430 píxels a cada amplada: el prototip és explícit que
- * l'app del soci no canvia en una pantalla gran, només es centra. El que sí
- * canvia és la feina: escriure la descripció d'un esdeveniment, repassar una
- * llista de pagaments de quaranta persones, decidir qui entra. Això es fa
- * assegut.
- *
- * L'escàner i el fitxatge manual hi són absents a posta. Es fan a una porta,
- * amb una mà, i un enllaç a ells des d'un portàtil només seria un toc erroni.
- */
+/** Només a `lg` i a /junta. Sense escàner ni alta a mà, que es fan a la porta. */
 
 const LINK =
   'flex min-h-[44px] items-center px-[13px] py-4 text-md font-semibold no-underline ' +
@@ -41,9 +29,6 @@ export function JuntaNav() {
       </NavLink>
 
       <ul className="flex items-center gap-1">
-        {/* /junta és ara la rebedor, i tota la resta d'aquesta barra s'hi arriba des
-            d'allà, així que té el nom del que és, i les files de configuració hi
-            viuen en lloc de ser una cinquena entrada. */}
         <Item to="/junta" end label={t('junta.title')} />
         <Item to="/junta/invitacions" label={t('junta.invites.title')} />
         <Item to="/junta/pagaments" label={t('junta.payments.title')} />

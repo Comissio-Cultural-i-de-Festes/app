@@ -18,17 +18,8 @@ import { doorMotives } from './motives'
 import { RosterNotice } from './RosterNotice'
 
 /**
- * Donar punts a les persones que han fet la feina.
- *
- * Dos tocs, tal com demana el disseny: marcar els quatre que han portat els
- * altaveus i després tocar el motiu. Quins motius existeixen, quant val cadascun
- * i en quin ordre apareixen ho dona `point_values` (vegeu `motives.ts` per
- * saber per què la llista no s'escriu aquí), perquè l'escala es pugui reajustar
- * al juny sense desplegar.
- *
- * La llista és de qui va venir de veritat, no de qui va dir que sí, perquè això
- * es fa mentre s'apilen les cadires al final, i les persones que van ajudar són,
- * per definició, les que hi eren.
+ * Punts per a qui ha ajudat: es marquen i es tria el motiu. L'escala surt de
+ * `point_values`; la llista, dels que han fitxat.
  */
 
 export function PointsScreen() {
@@ -249,27 +240,14 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
         </div>
 
         {motives.length === 0 ? (
-          // Sense escala no hi ha botons, i no tres botons apagats amb un punt
-          // a dins: un botó que no es pot prémer i un botó que no hi és diuen
-          // la mateixa cosa, i el primer convida a prémer-lo.
-          //
-          // MENTRE ARRIBA, LA SEVA SILUETA. Aquí hi havia «Un segon…», i la
-          // frase ocupa una línia mentre la graella n'ocupa dues de 56px: la
-          // barra de baix creixia de cop just quan la mà ja hi era a sobre. I
-          // quan la consulta fallava —o quan el barem no té cap motiu— la frase
-          // es quedava per sempre dient que encara arribava alguna cosa; ara la
-          // silueta només surt mentre de debò s'espera, i l'error el diu
-          // l'avís de sota.
+          // Sense escala no hi ha botons: silueta mentre s'espera i, si falla, l'avís
+          // de sota.
           values.isPending ? (
             <MotivesSkeleton />
           ) : null
         ) : (
           <div className="mt-6 grid grid-cols-2 gap-[9px]">
             {motives.map(({ clau, punts, wide }) => (
-              // El botó de la casa, amb el contingut en dues línies: aquests són
-              // els únics CTA de l'app que porten una xifra a sobre de
-              // l'etiqueta, i el que ha de ser igual que la resta és l'alçada
-              // mínima, el cantell quadrat i que creixin amb el text.
               <Button
                 key={clau}
                 className={`flex-col gap-1 ${wide ? 'col-span-2' : ''}`}
@@ -307,9 +285,7 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
 }
 
 /**
- * Cinc files amb la forma de les de debò: el rodó de marcar, la cara, el nom i
- * l'escola. Les classes són les de la fila de dalt, copiades — una silueta que
- * s'assembla de lluny torna a moure-ho tot quan arriben les dades.
+ * Les classes són les de la fila de debò perquè res no es mogui quan arriben les dades.
  */
 function RosterSkeleton() {
   return (

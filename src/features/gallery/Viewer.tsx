@@ -14,18 +14,7 @@ import { useNit } from '@/ui/nit'
 import { deletePhoto, type GalleryPhoto, galleryKeys } from './api'
 import { ReportSheet } from './ReportSheet'
 
-/**
- * Una foto, a tota pantalla.
- *
- * És l'únic lloc de la galeria on es baixa la foto de debò: la graella són
- * miniatures i prou, i aquesta és la meitat del disseny que fa que dues-centes
- * fotos siguin cinc megues i no trenta-sis. Per això la foto gran també se
- * signa aquí, quan s'obre, i no amb la graella: signar-les totes per endavant
- * no baixava res, però era una firma per foto que ningú no havia de mirar.
- *
- * «Esborra-la» només surt a qui la va pujar i a la junta, i la base ho torna a
- * dir: la política d'esborrat no es fia d'aquest botó.
- */
+/** L'únic lloc on es baixa la foto sencera, i se signa en obrir-la. */
 
 /** El dit no va recte: menys que això és un scroll, no un gest. */
 const SWIPE_PX = 40
@@ -78,15 +67,12 @@ export function Viewer({
     },
   })
 
-  // Escape, la trampa del tabulador, el scroll bloquejat i el retorn del focus:
-  // el mateix que el Sheet, que fins ara era l'únic que ho tenia.
+  // La mateixa gestió de focus i Escape que el Sheet (`useModalFocus`).
   const panel = useRef<HTMLDivElement>(null)
   useModalFocus(panel, onClose)
 
-  // La pila de `useModalFocus` governa Escape i el tabulador, però les fletxes
-  // se les posa qui les vulgui —i per tant no hi passen. Amb el full de
-  // denúncia obert, ArrowRight canviava la foto de sota mentre el full seguia
-  // apuntant a la que hi havia: es denunciava una i se'n mirava una altra.
+  // `useModalFocus` no gestiona les fletxes: amb el full obert canviaven la foto de
+  // sota.
   useEffect(() => {
     if (reporting) return
     const onKey = (e: KeyboardEvent) => {
@@ -107,12 +93,7 @@ export function Viewer({
     asked.current = sure
   }, [sure])
 
-  // El comptador «3 de 42» promet una navegació que amb fletxes de teclat no
-  // existeix en un mòbil, que és el 100% del públic: mirar les quaranta fotos
-  // de la nit eren vuitanta tocs, tancant i reobrint des de la graella.
-  //
-  // Dues maneres, perquè cap de les dues es descobreix sola: els botons es
-  // veuen i el dit ja ho prova.
+  // Botons i lliscada, perquè en un mòbil no hi ha fletxes de teclat.
   const go = (delta: number) => {
     setConfirming(null)
     setAt((i) => Math.min(photos.length - 1, Math.max(0, i + delta)))

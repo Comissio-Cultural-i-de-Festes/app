@@ -1,24 +1,12 @@
 /**
- * Com es presenta a la porta el resultat d'un fitxatge.
- *
- * Hi ha exactament un d'aquests mapes i tot el que pinta un resultat d'escaneig
- * el llegeix, així que les regles de sota es compleixen per construcció i no
- * per disciplina.
- *
- * L'ICONA I L'HÀPTIC PORTEN EL SENYAL. El color el reforça.
- * De nit, amb la pantalla al mínim i una cua darrere teu, dos tons càlids
- * poden semblar el mateix color: una creu i una doble vibració no. Per això
- * `icon` va primer a cada entrada, i el test comprova que les icones són
- * úniques abans de comprovar res sobre el color.
- *
- * EL VERMELL DE MARCA MAI NO ÉS UN ESTAT. El color de l'associació és el
- * vermell, i el vermell és el color de fallada per defecte a totes les
- * interfícies; si fossin les dues coses, l'escàner seria ambigu en el mig
- * segon que tens per llegir-lo. Aquí la fallada és ambre, taronja o violeta.
- * Ho fa complir states.test.ts.
+ * Sense nom: l'associació encara l'està triant. A part de `brand.ts` perquè només es
+ * carregui on es dibuixa.
  */
 
-/** Què retorna `public.check_in()`. Reflecteix exactament el discriminant SQL. */
+/**
+ * L'escàner es llegeix per la icona i la vibració; el color només reforça. El vermell
+ * de marca no és mai un estat. Ho comprova `states.test.ts`.
+ */
 export type CheckInStatus =
   /** Registered, first scan. Points awarded. */
   | 'ok'
@@ -168,25 +156,8 @@ export function fillOf(shown: Pick<ScanPresentation, 'tone' | 'admitted'>): Fill
 export const toneVar = (tone: StateTone): string => `var(--ds-${tone})`
 
 /**
- * Com es dibuixa el pas d'avisos d'un soci: la xip a la llista de socis, a la
- * seva fitxa i a la porta de la junta.
- *
- * ELS MATEIXOS QUATRE TONS QUE LA PORTA, i per la mateixa raó: el vermell de
- * marca és l'associació, no un veredicte, i una llista on una xip vermella pot
- * voler dir «en risc» o «un dels nostres» és una llista que ningú no pot llegir
- * d'un cop d'ull. `risc` és el `error` taronja, `expulsio` el `unknown` violeta.
- * El violeta per a l'últim pas és deliberat: «expulsió a votació» és una
- * decisió que ningú no ha pres encara, i això és exactament el que vol dir
- * aquest to a la porta.
- *
- * `filled` ÉS EL QUE FA QUE L'ÚLTIM PAS SIGUI EL PITJOR, no el to. L'ordre dels
- * tons no vol dir res per a qui no separa els colors càlids; una xip sòlida al
- * costat de tres amb contorn es veu més pesant també en escala de grisos. Només
- * un pas va ple, i states.test.ts ho comprova.
- *
- * `ok` és verd amb contorn, i només es dibuixa al costat d'algú que té avisos
- * vius: una xip verda al costat de cada nom convertiria la llista de socis en
- * un registre de tothom.
+ * Mateixos tons que la porta. Només l'últim pas va ple, perquè es distingeixi també
+ * sense color; `ok` només surt al costat d'algú amb avisos vius.
  */
 export const ESTAT_AVIS_PRESENTATION = {
   ok: { tone: 'success', filled: false },

@@ -14,16 +14,8 @@ function stillStored(): boolean {
 }
 
 /**
- * Tanca la sessió d'aquest mòbil, i només després n'esborra la feina pendent.
- *
- * Amb el testimoni caducat, `signOut()` primer el vol renovar; sense xarxa torna
- * un error al cap de mig minut i deixa la sessió desada. Per això se li treu aquí
- * i se'l torna a cridar: sense sessió ja no té res a preguntar, i avisa totes les
- * pestanyes. El QR i la resta del que és de la sessió ho oblida `App` amb aquest avís.
- *
- * `local`, i no el valor per defecte, que tanca també la dels altres mòbils.
- *
- * Torna si la sessió ja no hi és.
+ * Sense xarxa, `signOut()` no pot renovar el testimoni i deixa la sessió desada:
+ * s'esborra aquí i es torna a cridar. `local` per no tancar els altres mòbils.
  */
 export async function signOutHere(userId: string): Promise<boolean> {
   let timer: ReturnType<typeof setTimeout> | undefined

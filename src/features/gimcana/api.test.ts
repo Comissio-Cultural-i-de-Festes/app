@@ -4,14 +4,7 @@ import { isPermanent } from '@/lib/db'
 import { errorKey } from '@/lib/errors'
 import type * as Queue from '@/lib/queue'
 
-/**
- * La cua de proves i el compte d'Auth.
- *
- * El que es fixa aquí és que enviar una foto no pregunta mai a /auth/v1/user:
- * aquell endpoint té límit per IP, i darrere la wifi d'una sala amb
- * dues-centes persones cada reintent hi gastaria quota. L'usuari es llegeix de
- * la sessió local, i sense sessió la foto es queda a la cua.
- */
+/** Enviar una foto no crida `/auth/v1/user`, que té límit per IP. */
 
 const getUser = vi.fn()
 const getSession = vi.fn()

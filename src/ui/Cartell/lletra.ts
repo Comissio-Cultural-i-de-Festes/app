@@ -1,19 +1,6 @@
 /**
- * Un títol que omple el cartell, línia per línia.
- *
- * QUÈ FA. Parteix el títol en línies i diu quant fa cada una, perquè la fulla
- * d'estil la pugui posar a l'amplada justa: `font-size: 100cqw / amplada`. La
- * paraula curta surt enorme i la frase llarga, petita, que és com es compon un
- * cartell de debò i no com es compon una llista.
- *
- * SENSE MESURAR RES. La manera habitual de fer-ho és pintar, llegir la mida i
- * tornar a pintar, i això és un salt a la vista i un `layout` forçat per cartell.
- * L'amplada d'una paraula en una lletra que portem nosaltres no canvia: són els
- * avanços de Barlow Condensed Bold, llegits del fitxer de la font una vegada i
- * escrits aquí. El primer fotograma ja surt bé, i el del servidor també sortiria.
- *
- * Mentre la lletra no ha arribat es veu la de reserva, que a `index.css` va
- * encongida fins a fer el mateix ample.
+ * Calcula l'amplada de cada línia amb els avanços de la font, sense mesurar al DOM,
+ * perquè surti bé al primer fotograma.
  */
 
 /** Avanç de cada lletra, en em. Llegit de `barlow-condensed-latin-700-normal`. */
@@ -87,13 +74,7 @@ function agrupa(mots: readonly string[]): string[] {
   return out
 }
 
-/**
- * Els talls que fan el bloc més semblant a l'alçada demanada.
- *
- * Es proven tots, que amb onze mots són mil, i es queda el més bo de tres coses:
- * acostar-se a `alt` —l'alçada volguda, en part de l'amplada—, no passar-se'n,
- * que compta molt més, i que la línia gran no deixi la petita en no res.
- */
+/** Prova tots els talls i tria el més proper a `alt` sense passar-se'n. */
 export function parteix(titol: string, alt = 0.95, maxim = 4): Linia[] {
   const mots = agrupa(titol.trim().split(/\s+/))
   const talls = mots.length - 1

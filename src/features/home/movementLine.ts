@@ -5,19 +5,8 @@ import { firstName } from '@/features/session/profile'
 type Translate = ReturnType<typeof useTranslation>['t']
 
 /**
- * «S'hi han apuntat avui: Marc, Júlia i 3 més», és a dir, dos noms i després
- * un recompte.
- *
- * El prototip ho escriu a l'inrevés, amb els noms primer i els seus articles:
- * «En Marc, la Júlia i 3 més s'han apuntat avui». El català necessita saber si
- * cada persona és en o la, i aquesta app no guarda el gènere de ningú. Demanar
- * el gènere, en dues caselles, per guanyar un article no val la pena. Després
- * de dos punts, els noms nus es llegeixen com una llista i no com una frase
- * amb alguna cosa que falta.
- *
- * El verb encara concorda amb quantes persones hi ha en total, no amb quantes
- * se'n citen. El servidor envia els dos noms més recents i el total, no tots
- * els noms: l'endemà d'una festa gran es va anunciar que n'eren 245.
+ * «Marc, Júlia i 3 més»: sense articles perquè no es guarda el gènere. El verb concorda
+ * amb el total.
  */
 export function movementLine(names: readonly string[], total: number, t: Translate): string {
   return t('home.movement.line', {

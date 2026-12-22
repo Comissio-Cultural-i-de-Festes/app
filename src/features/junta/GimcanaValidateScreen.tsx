@@ -9,7 +9,8 @@ import { decideProva, fetchQueue, gimcanaKeys, undoProva } from '@/features/gimc
 import { teamName } from '@/features/gimcana/teamName'
 import { useAvailability } from '@/lib/useAvailability'
 import { SendNote } from '@/features/shell/SendNote'
-import { GIMCANA_PHOTOS } from '@/lib/storage'
+import { GIMCANA_PHOTOS, signedUrlQuery } from '@/lib/storage'
+import { errorKey } from '@/lib/errors'
 import { useSignedUrls } from '@/lib/useSignedUrls'
 import { Notice } from '@/ui/Notice/Notice'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
@@ -70,7 +71,18 @@ export function GimcanaValidateScreen() {
   // Una prova de fa més de trenta dies no es demana: la foto ja no hi és o està
   // a punt de marxar, i la pantalla pintaria un requadre buit sense dir per què.
   const gone = (current?.foto_esborrada_at ?? null) !== null
-  const urls = useSignedUrls(GIMCANA_PHOTOS, [gone ? null : (current?.path ?? null)])
+  const path = gone ? null : (current?.path ?? null)
+  const urls = useSignedUrls(GIMCANA_PHOTOS, [path])
+  const url = path === null ? undefined : urls.data.get(path)
+  // La mateixa consulta, per saber si la firma ha fallat i tornar-la a demanar.
+  const signing = useQuery({
+    ...signedUrlQuery(GIMCANA_PHOTOS, path ?? ''),
+    enabled: path !== null,
+  })
+  // Només es decideix amb la foto a la vista.
+  const [shown, setShown] = useState<{ readonly url: string; readonly ok: boolean } | null>(null)
+  const seen = shown?.ok === true && shown.url === url
+  const broken = url === undefined ? signing.isError : shown?.url === url && !shown.ok
 
   const decide = useMutation({
     mutationFn: ({ id, val }: { id: string; val: boolean }) =>
@@ -130,14 +142,36 @@ export function GimcanaValidateScreen() {
           <>
             {gone ? (
               <Notice>{t('junta.gimcana.photoGone')}</Notice>
+            ) : broken ? (
+              <div className="flex h-[250px] w-full flex-col items-center justify-center gap-5 bg-surface-3 px-7 text-center">
+                <p role="alert" className="text-md font-bold [text-wrap:pretty]">
+                  {t('junta.gimcana.photoFailed')}
+                </p>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setShown(null)
+                    void signing.refetch()
+                  }}
+                >
+                  {t('actions.retry')}
+                </Button>
+              </div>
             ) : (
               <div className="h-[250px] w-full bg-surface-3">
-                {urls.data?.get(current.path) === undefined ? null : (
+                {url === undefined ? null : (
                   <img
-                    src={urls.data.get(current.path)}
+                    src={url}
                     alt=""
                     referrerPolicy="no-referrer"
                     className="size-full object-contain"
+                    onLoad={() => {
+                      setShown({ url, ok: true })
+                    }}
+                    onError={() => {
+                      setShown({ url, ok: false })
+                    }}
                   />
                 )}
               </div>
@@ -164,7 +198,7 @@ export function GimcanaValidateScreen() {
 
             <div className="mt-7 grid grid-cols-2 items-stretch gap-5">
               <Button
-                disabled={decide.isPending}
+                disabled={decide.isPending || !(gone || seen)}
                 onClick={() => {
                   decide.mutate({ id: current.id, val: true })
                 }}
@@ -173,7 +207,7 @@ export function GimcanaValidateScreen() {
               </Button>
               <Button
                 variant="secondary"
-                disabled={decide.isPending}
+                disabled={decide.isPending || !(gone || seen)}
                 onClick={() => {
                   if (refusing) {
                     decide.mutate({ id: current.id, val: false })
@@ -211,6 +245,12 @@ export function GimcanaValidateScreen() {
             <SendNote send={decide} className="mt-5" />
           </>
         )}
+
+        {undo.isError ? (
+          <p role="alert" className="mt-7 text-md font-bold text-error [text-wrap:pretty]">
+            {t(errorKey(undo.error))}
+          </p>
+        ) : null}
 
         {last === null ? null : (
           <p className="mt-7 text-sm text-fg-muted [text-wrap:pretty]">

@@ -1450,7 +1450,8 @@
       "no": "Doesn't count",
       "confirmNo": "Confirm the no",
       "whyPlaceholder": "If it doesn't count, say why. Whoever sent it will read this.",
-      "justDid": "You have just decided on “{{prova}}”."
+      "justDid": "You have just decided on “{{prova}}”.",
+      "photoFailed": "The photo couldn’t load."
     },
     "photos": {
       "title": "Reported photos",

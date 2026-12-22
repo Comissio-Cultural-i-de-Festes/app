@@ -1450,7 +1450,8 @@
       "no": "No vale",
       "confirmNo": "Confirma el no",
       "whyPlaceholder": "Si no vale, di por qué. Lo leerá quien la ha enviado.",
-      "justDid": "Acabas de decidir «{{prova}}»."
+      "justDid": "Acabas de decidir «{{prova}}».",
+      "photoFailed": "No se ha podido cargar la foto."
     },
     "photos": {
       "title": "Fotos denunciadas",

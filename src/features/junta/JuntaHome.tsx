@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { type ReactNode, Suspense, lazy, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 
@@ -21,6 +21,7 @@ import { Titol } from '@/ui/Cartell/Titol'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { eventTitle } from '@/features/event/title'
 
+import { ArxiuADemanda } from './ArxiuADemanda'
 import { avisosKeys, fetchProposats } from './avisosApi'
 import { type Stale, doorView, minutesAgo } from './doorView'
 import { EscanejosPendents } from './EscanejosPendents'
@@ -60,15 +61,6 @@ import { useNormativa } from './useNormativa'
  * L'ORDRE ÉS EL D'UN DIA: la porta si n'hi ha, el que espera algú, el que ve. Les
  * eines, els avisos i com funciona la comi són a sota, que és on es va a posta.
  */
-
-// Si el tros no arriba —sense xarxa, que és quan la porta fa més falta— el rebedor
-// es queda igual i ho diu, en lloc de caure sencer.
-const Arxiu = lazy(() =>
-  import('./Arxiu').then(
-    (m) => ({ default: m.Arxiu }),
-    () => ({ default: SenseArxiu }),
-  ),
-)
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 const DAY_MS = 86_400_000
@@ -438,9 +430,7 @@ export function JuntaHome() {
 
       {/* Els avisos i les anteriors, a demanda: tots es llegeixen de la xarxa, i el
           rebedor s'ha de poder obrir sense. El perquè, a `Arxiu.tsx`. */}
-      <Suspense fallback={null}>
-        <Arxiu />
-      </Suspense>
+      <ArxiuADemanda />
 
       {/* ── Com funciona la comi ── */}
       <Heading title={t('junta.home.how')} sub={t('junta.home.howSub')} />
@@ -894,11 +884,6 @@ function CalendarSkeleton() {
 }
 
 // ── les peces de què estan fetes les seccions ───────────────────────────────
-
-function SenseArxiu() {
-  const { t } = useTranslation()
-  return <Heading title={t('junta.home.estats.title')} sub={t('state.offline')} />
-}
 
 /** Un lloc de la zona junta: on porta, i què s'hi fa. */
 function Tool({

@@ -1259,6 +1259,7 @@
       "workNone": "Nada que hacer",
       "workNoneSub": "Nadie espera aprobación y no hay borradores.",
       "workFailed": "No hemos podido contar qué queda por hacer",
+      "arxiuFailed": "No se han podido cargar los avisos ni las actividades anteriores.",
       "pending_one": "espera que lo dejes entrar",
       "pending_other": "esperan que los dejes entrar",
       "pendingSub": "Mientras esperan no se pueden apuntar a nada",

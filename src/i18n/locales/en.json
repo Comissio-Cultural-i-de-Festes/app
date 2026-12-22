@@ -1259,6 +1259,7 @@
       "workNone": "Nothing to do",
       "workNoneSub": "Nobody is waiting to be approved and there are no drafts.",
       "workFailed": "We couldn't count what is left to do",
+      "arxiuFailed": "We couldn't load the warnings or the past activities.",
       "pending_one": "is waiting to be let in",
       "pending_other": "are waiting to be let in",
       "pendingSub": "While they wait they can't sign up for anything",

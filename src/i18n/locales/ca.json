@@ -1259,6 +1259,7 @@
       "workNone": "Res a fer",
       "workNoneSub": "Ningú espera aprovació i no hi ha esborranys.",
       "workFailed": "No hem pogut comptar què queda per fer",
+      "arxiuFailed": "No s'han pogut carregar els avisos ni les activitats d'abans.",
       "pending_one": "espera que el deixis entrar",
       "pending_other": "esperen que els deixis entrar",
       "pendingSub": "Mentre esperen no es poden apuntar a res",

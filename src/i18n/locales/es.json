@@ -110,7 +110,7 @@
     "sending": "Un segundo…",
     "invited": {
       "title": "Te han invitado",
-      "lede": "Alguien del grupo te ha pasado el enlace. Entra con tu cuenta de Google y ya eres de los nuestros. Ninguna contraseña nueva.",
+      "lede": "Alguien del grupo te ha pasado el enlace. Entra con tu cuenta de Google.",
       "cta": "Entra con Google",
       "reassurance": "De la cuenta solo cogemos el nombre, el correo y la foto."
     },
@@ -151,7 +151,7 @@
       "lede": "Lo hemos enviado a {{email}}. Si no está, mira en spam.",
       "link": "Toca el enlace del correo y ya estás dentro.",
       "orCode": "O, si lo prefieres, escribe el código de seis cifras que viene en el mismo correo.",
-      "linkOpensSafari": "El enlace del correo abre Safari, y desde ahí no entrarías aquí. Escribe el código y lo resuelves a la primera.",
+      "linkOpensSafari": "El enlace del correo se abre en Safari y no te haría entrar aquí. Escribe el código.",
       "codeLabel": "Código del correo",
       "verify": "Adelante",
       "verifying": "Comprobando…",
@@ -227,7 +227,7 @@
       "pushWhenSub": "El permiso del sistema sale después de este «Sí».",
       "pushFail": {
         "unsupported": "Este navegador no hace avisos. En el iPhone hay que tener la app añadida a la pantalla de inicio. Igualmente lo tendrás en la pared el día que se abra.",
-        "unconfigured": "Los avisos al móvil todavía no están enchufados. Lo tendrás en la pared el día que se abra.",
+        "unconfigured": "Los avisos en el móvil todavía no están activados. Lo verás en la pared el día que se destape.",
         "denied": "Dijiste que no a los avisos, y desde aquí ya no se puede volver a pedir. Lo tendrás en la pared el día que se abra.",
         "failed": "No hemos podido activar el aviso del móvil. Lo tendrás en la pared el día que se abra."
       },
@@ -289,7 +289,7 @@
       "refused": "Esta vez no entras.",
       "refusedSub": "No había sitio para todos. Si se mueve algo, puedes volver a pedirla."
     },
-    "shareText": "{{title}} — ¿te vienes? {{link}}",
+    "shareText": "{{title}}: ¿vienes? {{link}}",
     "shared": "Copiado",
     "left_one": "Queda {{count}} plaza de {{total}}.",
     "left_other": "Quedan {{count}} plazas de {{total}}.",
@@ -707,7 +707,7 @@
       "willPaste": "Se pegará esto",
       "copy": "Cópialo para el WhatsApp",
       "copied": "Copiado · ya puedes pegarlo",
-      "shareText": "Entra en la comi: {{link}} — el código es {{code}}. Entras con Google y listos.",
+      "shareText": "Entra en la comi: {{link}} El código es {{code}}. Entras con la cuenta de Google.",
       "killAndRemake": "Mata este código y haz otro",
       "makeFirst": "Haz el primer código",
       "killExplains": "Quien ya ha entrado se queda dentro. Solo deja de funcionar para los nuevos.",
@@ -762,11 +762,11 @@
         "junta": "No sale en la pared de nadie. Los socios no la ven ni sabiendo el enlace, y no da puntos ni racha a nadie.",
         "comi": "Sale en la pared de todos, debajo de las fiestas, y todos pueden decir si estarán."
       },
-      "pointsMeetingHint": "Se dan cuando cierres la reunión, no al confirmar: quien dice que estará y no está, no suma puntos.",
+      "pointsMeetingHint": "Se dan al cerrar la reunión, a quien estuvo.",
       "meetingHasNo": "Una reunión no tiene plazas, ni precio, ni portada, ni coches",
-      "meetingHasNoSub": "Si te has equivocado de tipo, vuelve y los recuperas.",
+      "meetingHasNoSub": "Si vuelves a cambiar el tipo, los campos vuelven a salir.",
       "leaveIt": "Déjalo",
-      "newTitle": "Crear evento",
+      "newTitle": "Crea un evento",
       "editTitle": "Editar",
       "templates": "No empieces de cero",
       "copyIt": "Cópialo",
@@ -878,7 +878,7 @@
         "nums": "El tope de puntos",
         "pesos": "Lo que pesa cada gravedad",
         "escalons": "Los escalones",
-        "escalonsLede": "Cada persona suma el peso de sus avisos vigentes de este curso. Al llegar a un escalón, la ficha lo marca; la app no expulsa ni bloquea a nadie. Un escalón a 0 queda apagado.",
+        "escalonsLede": "Cada persona suma el peso de sus avisos vigentes de este curso. Al llegar a un escalón, la ficha lo marca. Un escalón a 0 queda apagado.",
         "num": {
           "pes_lleu": "Peso de una leve",
           "pes_greu": "Peso de una grave",
@@ -1120,7 +1120,7 @@
       "searchMember": "Busca un socio",
       "noMembers": "Ningún socio para nombrar.",
       "demoteTitle": "{{name}} pasa a ser socio",
-      "demoteBody": "Pierde el panel de junta, el escáner y los pagos. No es una baja: sigue en la asociación, con sus puntos y su QR. Se puede deshacer desde aquí con otro toque.",
+      "demoteBody": "Pierde el panel de junta, el escáner y los pagos. Conserva los puntos y el QR. Lo puedes deshacer desde aquí.",
       "demote": "Quítale el admin",
       "now": "{{name}} · {{role}}",
       "recent": "Los últimos cambios",
@@ -1266,7 +1266,7 @@
       "avisosSub": "Peso {{total}} o más este curso",
       "estats": {
         "title": "Los avisos de este curso",
-        "sub": "Cuánta gente hay en cada escalón. La expulsión es una votación de la junta, no una baja.",
+        "sub": "Cuánta gente hay en cada escalón. La expulsión la vota la junta.",
         "aria": "Los escalones de avisos de este curso. Abre la lista de socios",
         "cap": "Nadie ha llegado a ningún escalón."
       },
@@ -1308,7 +1308,7 @@
         "never": "Sin ninguna actividad todavía",
         "write": "Escríbele",
         "noPhone": "Sin teléfono",
-        "action": "Repartíos la lista y escribidles en privado."
+        "action": "Repartíos la lista. «Escríbele» abre WhatsApp y el mensaje lo envías tú."
       },
       "attendance": {
         "title": "Asistencia a lo largo del curso",
@@ -1331,11 +1331,6 @@
         "cases_one": "{{count}} caso",
         "cases_other": "{{count}} casos",
         "notSourcesNote": "Restan o se compensan, y por eso no salen en el gráfico."
-      },
-      "limits": {
-        "title": "Límites y datos",
-        "years": "«Quién llevaba años viniendo» todavía no se puede decir: los datos empiezan en septiembre. El panel lee el ritmo dentro del curso.",
-        "write": "«Escríbele» abre WhatsApp con el teléfono que la junta ya ve. No se envía nada automático."
       }
     },
     "gimcana": {
@@ -1422,7 +1417,7 @@
     },
     "photos": {
       "title": "Fotos denunciadas",
-      "empty": "Ninguna. Nadie ha pedido que miréis nada.",
+      "empty": "No hay ninguna foto denunciada.",
       "by": "{{event}} · subida por {{name}}",
       "times_one": "{{count}} persona lo ha pedido",
       "times_other": "{{count}} personas lo han pedido",
@@ -1505,7 +1500,7 @@
     "hores": {
       "title": "Horas",
       "stripTitle": "Horas en la universidad",
-      "why": "Para el informe de final de curso solo cuentan las horas que se hacen en la universidad. Las de fuera, no.",
+      "why": "Para el informe de final de curso solo cuentan las horas que se hacen en la universidad.",
       "atUniOn": "Se hace en la universidad",
       "atUniOff": "No se hace en la universidad",
       "hours": "Horas",
@@ -1845,8 +1840,8 @@
   "onboarding": {
     "titlePending": "Ya casi está",
     "title": "Ya estás dentro",
-    "lede": "Cinco cosas y entras. El nombre y la foto ya los tenemos de tu Google, mira que estén bien.",
-    "ledePending": "Cinco cosas y lo tienes todo listo. El nombre y la foto ya los tenemos de tu Google; la junta te tiene que aceptar antes de que puedas apuntarte a nada.",
+    "lede": "Revisa el nombre y la foto, que vienen de Google, y rellena el resto.",
+    "ledePending": "Revisa el nombre y la foto, que vienen de Google. Después la junta te tiene que aceptar.",
     "nameHint": "Si no es tu nombre de verdad, cámbialo en el perfil: la junta te tiene que encontrar en la lista.",
     "school": {
       "label": "Tu escuela",
@@ -1986,7 +1981,7 @@
     },
     "name": {
       "label": "Cómo te llamas",
-      "hint": "Como te llaman de verdad, no un alias: la junta te tiene que encontrar en la lista de pagos.",
+      "hint": "Escribe tu nombre real: la junta te tiene que encontrar en la lista de pagos.",
       "saved": "Guardado",
       "waiting": "Sin cobertura. Se guarda solo cuando vuelva la red: no hace falta que lo vuelvas a pulsar.",
       "everywhere": "Se verá en todas partes enseguida."
@@ -2216,7 +2211,7 @@
     "timePast": "Esta hora ya ha pasado. ¿Seguro?",
     "howMany": "Cuántas plazas ofreces",
     "notes": "Algo más",
-    "notesPlaceholder": "Si fumas en el coche, si el maletero va lleno, si vuelves el domingo por la tarde… cuatro palabras.",
+    "notesPlaceholder": "Maletero lleno, vuelta el domingo por la tarde…",
     "phoneNote": "Verás el teléfono de quien suba, por si tienes que esperar cinco minutos. Ellos no ven el tuyo.",
     "phoneToDriver": "Si te subes, el conductor verá tu teléfono por si tiene que esperarte. El resto de pasajeros, no.",
     "offerCta": "Ofrece el coche",

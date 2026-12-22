@@ -354,16 +354,6 @@ function Cards({
             </div>
           )}
         </section>
-
-        {/* El que el tauler encara no pot dir, escrit a la pantalla i no en un
-            comentari: la junta canvia cada any i algú preguntarà. */}
-        <section className="border-t-[3px] border-fg pt-6 pb-4">
-          <h2 className="eyebrow text-fg">{t('junta.dashboard.limits.title')}</h2>
-          <ul className="mt-5 grid gap-4 text-sm text-fg-secondary">
-            <li className="[text-wrap:pretty]">— {t('junta.dashboard.limits.years')}</li>
-            <li className="[text-wrap:pretty]">— {t('junta.dashboard.limits.write')}</li>
-          </ul>
-        </section>
       </div>
     </>
   )

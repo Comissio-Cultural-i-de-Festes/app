@@ -110,7 +110,7 @@
     "sending": "One sec…",
     "invited": {
       "title": "You're invited",
-      "lede": "Somebody in the group sent you the link. Sign in with your Google account and you're one of us. No new password.",
+      "lede": "Somebody in the group sent you the link. Sign in with your Google account.",
       "cta": "Sign in with Google",
       "reassurance": "We only take your name, email and photo from the account."
     },
@@ -151,7 +151,7 @@
       "lede": "We sent it to {{email}}. If it isn't there, check spam.",
       "link": "Tap the link in the email and you're in.",
       "orCode": "Or, if you prefer, type the six-digit code in that same email.",
-      "linkOpensSafari": "The link opens Safari, and from there you wouldn't end up in here. Type the code and it works first time.",
+      "linkOpensSafari": "The link in the email opens in Safari and wouldn't sign you in here. Type the code instead.",
       "codeLabel": "Code from the email",
       "verify": "Go",
       "verifying": "Checking…",
@@ -227,7 +227,7 @@
       "pushWhenSub": "The system prompt comes after this “Yes”.",
       "pushFail": {
         "unsupported": "This browser doesn't do notifications. On iPhone the app has to be added to the home screen. You'll still find it on the wall the day it opens.",
-        "unconfigured": "Phone notifications aren't plugged in yet. You'll find it on the wall the day it opens.",
+        "unconfigured": "Phone notifications aren't switched on yet. You'll see it on the wall the day it's revealed.",
         "denied": "You said no to notifications, and this page can't ask again. You'll still find it on the wall the day it opens.",
         "failed": "We couldn't turn the phone notification on. You'll still find it on the wall the day it opens."
       },
@@ -289,7 +289,7 @@
       "refused": "Not this time.",
       "refusedSub": "There wasn't room for everyone. If something changes, you can ask again."
     },
-    "shareText": "{{title}} — coming? {{link}}",
+    "shareText": "{{title}}: are you coming? {{link}}",
     "shared": "Copied",
     "left_one": "{{count}} place left of {{total}}.",
     "left_other": "{{count}} places left of {{total}}.",
@@ -707,7 +707,7 @@
       "willPaste": "This gets pasted",
       "copy": "Copy it for WhatsApp",
       "copied": "Copied · paste it anywhere",
-      "shareText": "Join the comi: {{link}} — the code is {{code}}. Sign in with Google and you're done.",
+      "shareText": "Join the comi: {{link}} The code is {{code}}. You sign in with your Google account.",
       "killAndRemake": "Kill this code and make another",
       "makeFirst": "Make the first code",
       "killExplains": "Anybody already in stays in. It only stops working for new people.",
@@ -762,9 +762,9 @@
         "junta": "It appears on nobody's wall. Members can't see it even with the link, and it gives nobody points or streak.",
         "comi": "It appears on everybody's wall, under the parties, and everyone can say whether they will be there."
       },
-      "pointsMeetingHint": "They're given when you close the meeting, not when people confirm: whoever says they'll be there and isn't, earns none.",
+      "pointsMeetingHint": "They're given when you close the meeting, to whoever was there.",
       "meetingHasNo": "A meeting has no places, no price, no cover and no cars",
-      "meetingHasNoSub": "If you picked the wrong type, switch back and you'll get them back.",
+      "meetingHasNoSub": "If you change the type back, the fields come back.",
       "leaveIt": "Leave it",
       "newTitle": "Create an event",
       "editTitle": "Edit",
@@ -878,7 +878,7 @@
         "nums": "The points cap",
         "pesos": "What each severity weighs",
         "escalons": "The steps",
-        "escalonsLede": "Each person adds up the weight of their standing warnings this year. On reaching a step, their record is marked; the app never expels or blocks anyone. A step set to 0 is off.",
+        "escalonsLede": "Each person adds up the weight of their standing warnings this year. On reaching a step, their record is marked. A step set to 0 is off.",
         "num": {
           "pes_lleu": "Weight of a minor one",
           "pes_greu": "Weight of a serious one",
@@ -1120,7 +1120,7 @@
       "searchMember": "Find a member",
       "noMembers": "No member to name.",
       "demoteTitle": "{{name}} becomes an ordinary member",
-      "demoteBody": "They lose the board panel, the scanner and the payments. It doesn't mean leaving: they stay in the association, with their points and their QR. It can be undone from here with another tap.",
+      "demoteBody": "They lose the board panel, the scanner and the payments. They keep their points and their QR. You can undo it from here.",
       "demote": "Take the admin away",
       "now": "{{name}} · {{role}}",
       "recent": "The last changes",
@@ -1266,7 +1266,7 @@
       "avisosSub": "Weight {{total}} or more this year",
       "estats": {
         "title": "Warnings this year",
-        "sub": "How many people are on each step. Expulsion is a board vote, not the same as leaving.",
+        "sub": "How many people are on each step. The board votes on expulsion.",
         "aria": "Warning steps this year. Opens the member list",
         "cap": "Nobody has reached any step."
       },
@@ -1308,7 +1308,7 @@
         "never": "No events yet",
         "write": "Message them",
         "noPhone": "No phone number",
-        "action": "Split the list between you and message them privately."
+        "action": "Split the list between you. “Message them” opens WhatsApp and you send the message."
       },
       "attendance": {
         "title": "Attendance through the year",
@@ -1331,11 +1331,6 @@
         "cases_one": "{{count}} case",
         "cases_other": "{{count}} cases",
         "notSourcesNote": "They subtract or cancel out, so they aren't in the chart."
-      },
-      "limits": {
-        "title": "Limits and data",
-        "years": "“Who had been coming for years” can't be said yet: the data starts in September. The dashboard reads the rhythm within the year.",
-        "write": "“Message them” opens WhatsApp with the number the board already sees. Nothing is sent automatically."
       }
     },
     "gimcana": {
@@ -1422,7 +1417,7 @@
     },
     "photos": {
       "title": "Reported photos",
-      "empty": "None. Nobody has asked you to look at anything.",
+      "empty": "No photos have been reported.",
       "by": "{{event}} · added by {{name}}",
       "times_one": "{{count}} person asked",
       "times_other": "{{count}} people asked",
@@ -1505,7 +1500,7 @@
     "hores": {
       "title": "Hours",
       "stripTitle": "Hours at the university",
-      "why": "Only hours spent at the university count towards the end-of-year report. Anything elsewhere doesn't.",
+      "why": "Only hours spent at the university count towards the end-of-year report.",
       "atUniOn": "Happens at the university",
       "atUniOff": "Doesn't happen at the university",
       "hours": "Hours",
@@ -1845,8 +1840,8 @@
   "onboarding": {
     "titlePending": "Nearly there",
     "title": "You're in",
-    "lede": "Five things and you're in. We already have your name and photo from Google — check they look right.",
-    "ledePending": "Five things and you're all set. We already have your name and photo from Google; the board has to accept you before you can sign up for anything.",
+    "lede": "Check your name and photo, which come from Google, and fill in the rest.",
+    "ledePending": "Check your name and photo, which come from Google. Then the board has to accept you.",
     "nameHint": "If it isn't your real name, change it in your profile: the board has to find you on the list.",
     "school": {
       "label": "Your school",
@@ -1986,7 +1981,7 @@
     },
     "name": {
       "label": "What you are called",
-      "hint": "What people actually call you, not a nickname: the board has to find you on the payments list.",
+      "hint": "Use your real name: the board has to find you on the payments list.",
       "saved": "Saved",
       "waiting": "No signal. It saves itself when the network is back: no need to press again.",
       "everywhere": "It'll show everywhere right away."
@@ -2216,7 +2211,7 @@
     "timePast": "That time has already gone. Sure?",
     "howMany": "How many seats",
     "notes": "Anything else",
-    "notesPlaceholder": "If you smoke in the car, if the boot is full, if you're coming back Sunday afternoon… a few words.",
+    "notesPlaceholder": "Boot is full, coming back Sunday afternoon…",
     "phoneNote": "You'll see the number of whoever gets in, in case you have to wait five minutes. They don't see yours.",
     "phoneToDriver": "If you get in, the driver sees your phone in case they have to wait. The other passengers don't.",
     "offerCta": "Offer the car",

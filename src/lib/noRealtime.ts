@@ -12,7 +12,7 @@
  * cada vegada que la sessió canvia. La resta peta amb una frase i no en silenci:
  * qui un dia vulgui un canal ha de treure l'àlies, i ho ha de saber de seguida.
  *
- * `noRealtime.test.ts` comprova les dues coses que això dona per fetes: que
+ * `supabaseAlias.test.ts` comprova les dues coses que això dona per fetes: que
  * supabase-js no en demana res més, i que ningú a `src/` obre un canal.
  */
 const absent = (): never => {

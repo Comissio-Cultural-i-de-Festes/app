@@ -81,7 +81,7 @@ vi.mock('@/lib/supabase', async (original) => ({
     from: () => ({
       select: () => ({
         in: () => ({
-          order: () => Promise.resolve({ data: [EVENT], error: null }),
+          order: () => Promise.resolve({ data: REVELATS, error: null }),
         }),
       }),
     }),
@@ -119,6 +119,9 @@ const EVENT: EventRow = {
   hores_verificat_at: null,
   hores_verificat_per: null,
 }
+
+/** El que torna `events_public` per als plans revelats. */
+const REVELATS: EventRow[] = [EVENT]
 
 function renderScreen({ home = false, hash = '' } = {}) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -376,4 +379,37 @@ describe('una resposta que et fa perdre alguna cosa', () => {
     expect(await screen.findByText(/tires\.perd\.(dades|potserDades)/)).toBeInTheDocument()
     expect(setAnswer).not.toHaveBeenCalled()
   })
+})
+
+it('si la revelació arriba amb la resposta a l’aire, el resguard és del pla tocat', async () => {
+  const altre = { ...EVENT, id: 'event-bravo', titulo: 'Festa Bravo' }
+  let revela!: () => void
+  revealedRpc.mockImplementation((name: string) =>
+    name === 'my_revealed_interests'
+      ? new Promise((resolve) => {
+          revela = () => {
+            resolve({ data: [altre.id], error: null })
+          }
+        })
+      : (Promise.resolve({ data: null, error: null }) as never),
+  )
+  REVELATS.splice(0, REVELATS.length, altre)
+  let respon!: (r: AnswerResult) => void
+  vi.mocked(setAnswer).mockReturnValue(
+    new Promise((resolve) => {
+      respon = resolve
+    }),
+  )
+  renderScreen({ home: true })
+  fireEvent.click(await screen.findByRole('button', { name: /actions\.yes/ }))
+  await waitFor(() => {
+    expect(setAnswer).toHaveBeenCalledExactlyOnceWith(EVENT.id, 'si')
+  })
+  revela()
+  expect(await screen.findByText('Festa Bravo')).toBeInTheDocument()
+  respon({ estado: 'si', ple: false, posicio: null })
+  const resguard = await screen.findByRole('dialog', { name: 'resguard.title' })
+  expect(resguard).toHaveTextContent('Festa Alfa')
+  expect(resguard).not.toHaveTextContent('Festa Bravo')
+  REVELATS.splice(0, REVELATS.length, EVENT)
 })

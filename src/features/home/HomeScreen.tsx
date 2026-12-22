@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
@@ -60,6 +60,26 @@ const GUTTER = 'px-[var(--ds-gutter)]'
 /** Els dos candidats a ocupar l'únic lloc que hi ha sobre el cartell. */
 type HomeNotice = 'failed' | 'exit'
 
+/** Un dit que ja baixava quan ha canviat el cartell no pot contestar el nou. */
+const CANVI_MS = 700
+
+/** Cert mentre el pla de dalt acaba de deixar el lloc a un altre. */
+function useAcabatDeCanviar(id: string | null): boolean {
+  const [assentat, setAssentat] = useState(id)
+  if (assentat === null && id !== null) setAssentat(id)
+  const canviant = assentat !== null && id !== assentat
+  useEffect(() => {
+    if (!canviant) return
+    const timer = window.setTimeout(() => {
+      setAssentat(id)
+    }, CANVI_MS)
+    return () => {
+      window.clearTimeout(timer)
+    }
+  }, [canviant, id])
+  return canviant
+}
+
 export function HomeScreen() {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
@@ -85,10 +105,14 @@ export function HomeScreen() {
   // Menys si n'hi ha un en marxa: aquest és per a ara, i l'altre pot esperar.
   const ara =
     home.hero !== null && eventPhase(home.hero.starts_at, home.hero.ends_at, now) === 'live'
-  const hero = ara ? home.hero : (revealed ?? home.hero)
-  const rest = [...(home.hero === null ? [] : [home.hero]), ...home.rest].filter(
-    (e) => e.id !== hero?.id,
-  )
+  const events = [...(home.hero === null ? [] : [home.hero]), ...home.rest]
+  if (revealed !== null && !events.some((e) => e.id === revealed.id)) events.push(revealed)
+  // El que ja s'ha tocat es queda a dalt fins que se'n surti: la revelació pot arribar
+  // amb la resposta a mig enviar, i el resguard sortiria amb el nom d'un altre pla.
+  const [tocat, setTocat] = useState<string | null>(null)
+  const hero = events.find((e) => e.id === tocat) ?? (ara ? home.hero : (revealed ?? home.hero))
+  const rest = events.filter((e) => e.id !== hero?.id)
+  const canviant = useAcabatDeCanviar(hero?.id ?? null)
 
   // Una sola ronda de signatura per a totes les portades de la pantalla, en lloc
   // d'una per imatge. Els buckets són privats, així que una ruta guardada no
@@ -138,12 +162,16 @@ export function HomeScreen() {
         </div>
       ) : hero !== null ? (
         <Gran
+          key={hero.id}
           event={hero}
           foto={cover(hero)}
           summary={summaryOf(home.summaries, hero.id)}
           access={access}
-          answers={answers}
+          answers={canviant && answers === 'known' ? 'waiting' : answers}
           onRetry={home.retryAnswers}
+          onToca={() => {
+            setTocat(hero.id)
+          }}
           destapa={hero.id === revealed?.id}
           locale={locale}
           now={now}
@@ -251,6 +279,7 @@ function Gran({
   access,
   answers,
   onRetry,
+  onToca,
   destapa,
   locale,
   now,
@@ -261,6 +290,8 @@ function Gran({
   readonly access: Access
   readonly answers: AnswersState
   readonly onRetry: () => void
+  /** S'ha posat el dit a les tires. */
+  readonly onToca: () => void
   /** S'acaba de poder dir, i l'havies demanat. */
   readonly destapa: boolean
   readonly locale: Locale
@@ -359,16 +390,18 @@ function Gran({
       {access.closed ? null : cta === 'checkin' || mine === 'asistio' ? (
         <SocAqui event={event} dins={mine === 'asistio'} attended={attended} />
       ) : (
-        <Resposta
-          event={event}
-          summary={summary}
-          left={left}
-          answers={answers}
-          position={
-            waitlist.data?.posicio == null ? null : formatOrdinal(waitlist.data.posicio, locale)
-          }
-          onRetry={onRetry}
-        />
+        <div onPointerDownCapture={onToca} onClickCapture={onToca}>
+          <Resposta
+            event={event}
+            summary={summary}
+            left={left}
+            answers={answers}
+            position={
+              waitlist.data?.posicio == null ? null : formatOrdinal(waitlist.data.posicio, locale)
+            }
+            onRetry={onRetry}
+          />
+        </div>
       )}
 
       <div className={`${GUTTER} pt-8`}>

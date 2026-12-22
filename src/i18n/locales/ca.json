@@ -728,7 +728,9 @@
       "askFirst": "Si no coneixes el nom, pregunta al grup abans d'acceptar.",
       "reject": "No",
       "letInDone": "{{name}} ja és dins. Pot entrar amb el codi.",
-      "rejectDone": "{{name}} no entra. No rebrà res."
+      "rejectDone": "{{name}} no entra. No rebrà res.",
+      "rejectSure": "Si dius que no, {{name}} no entra. Es desfà a Socis, a «De baixa».",
+      "rejectCta": "No entra"
     },
     "payments": {
       "title": "Pagaments i junta",
@@ -760,7 +762,10 @@
       "refuse": "Aquest cop no",
       "refuseSure": "Si dius que no, {{nombre}} surt de la llista i no hi torna. Confirmar-ho no li envia res.",
       "noRoomLeft": "No queden places. Si en vols encabir un més, puja el límit al formulari de l'esdeveniment.",
-      "gone": "Aquesta persona ja no ho demana."
+      "gone": "Aquesta persona ja no ho demana.",
+      "seats": "{{going}} de {{total}} places",
+      "fullSure": "Ja és ple: {{going}} de {{total}} places. Si entra, se supera el límit.",
+      "seatsUnknown": "No se sap quantes places queden. Potser ja és ple."
     },
     "form": {
       "who": "Qui hi ha de venir",

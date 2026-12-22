@@ -24,6 +24,7 @@ import {
   setMemberState,
   usesOf,
 } from './invitesApi'
+import { Confirm } from '@/ui/Confirm/Confirm'
 import { Button } from '@/ui/Button/Button'
 
 /**
@@ -67,6 +68,7 @@ export function InvitesScreen() {
   // foto del recompte abans de buidar la selecció.
   const [decided, setDecided] = useState<{ nombre: string; estat: 'actiu' | 'baixa' } | null>(null)
   const [deciding, setDeciding] = useState<string | null>(null)
+  const [refusing, setRefusing] = useState<string | null>(null)
 
   const decide = useMutation({
     mutationFn: ({ id, estat }: { id: string; estat: 'actiu' | 'baixa'; nombre: string }) =>
@@ -74,6 +76,7 @@ export function InvitesScreen() {
     onSuccess: async (_data, variables) => {
       setDecided({ nombre: variables.nombre, estat: variables.estat })
       setDeciding(null)
+      setRefusing(null)
       await client.invalidateQueries({ queryKey: juntaKeys.pending() })
     },
     onError: () => {
@@ -271,7 +274,7 @@ export function InvitesScreen() {
               {pending.data?.map((p) => (
                 <li
                   key={p.id}
-                  className="flex items-center gap-4 border-b border-surface-4 py-[15px]"
+                  className="flex flex-wrap items-center gap-4 border-b border-surface-4 py-[15px]"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-base font-bold">{p.nombre}</p>
@@ -281,29 +284,50 @@ export function InvitesScreen() {
                       {formatDateTime(new Date(p.created_at), locale)}
                     </p>
                   </div>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    className="flex-none"
-                    disabled={deciding !== null}
-                    onClick={() => {
-                      setDeciding(p.id)
-                      decide.mutate({ id: p.id, estat: 'baixa', nombre: p.nombre })
-                    }}
-                  >
-                    {t('junta.invites.reject')}
-                  </Button>
-                  <Button
-                    size="sm"
-                    className="flex-none"
-                    disabled={deciding !== null}
-                    onClick={() => {
-                      setDeciding(p.id)
-                      decide.mutate({ id: p.id, estat: 'actiu', nombre: p.nombre })
-                    }}
-                  >
-                    {t('junta.invites.letIn')}
-                  </Button>
+                  {refusing === p.id ? (
+                    <Confirm
+                      className="w-full"
+                      cta={t('junta.invites.rejectCta')}
+                      cancel={t('actions.cancel')}
+                      busy={deciding !== null}
+                      onConfirm={() => {
+                        setDeciding(p.id)
+                        decide.mutate({ id: p.id, estat: 'baixa', nombre: p.nombre })
+                      }}
+                      onCancel={() => {
+                        setRefusing(null)
+                      }}
+                    >
+                      <p className="text-sm-lo text-fg-muted-lo [overflow-wrap:anywhere] [text-wrap:pretty]">
+                        {t('junta.invites.rejectSure', { name: p.nombre })}
+                      </p>
+                    </Confirm>
+                  ) : (
+                    <>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className="flex-none"
+                        disabled={deciding !== null}
+                        onClick={() => {
+                          setRefusing(p.id)
+                        }}
+                      >
+                        {t('junta.invites.reject')}
+                      </Button>
+                      <Button
+                        size="sm"
+                        className="flex-none"
+                        disabled={deciding !== null}
+                        onClick={() => {
+                          setDeciding(p.id)
+                          decide.mutate({ id: p.id, estat: 'actiu', nombre: p.nombre })
+                        }}
+                      >
+                        {t('junta.invites.letIn')}
+                      </Button>
+                    </>
+                  )}
                 </li>
               ))}
             </ul>

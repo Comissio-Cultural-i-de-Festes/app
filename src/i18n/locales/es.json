@@ -728,7 +728,9 @@
       "askFirst": "Si no conoces el nombre, pregunta en el grupo antes de aceptar.",
       "reject": "No",
       "letInDone": "{{name}} ya está dentro. Puede entrar con el código.",
-      "rejectDone": "{{name}} no entra. No recibirá nada."
+      "rejectDone": "{{name}} no entra. No recibirá nada.",
+      "rejectSure": "Si dices que no, {{name}} no entra. Se deshace en Socios, en «De baja».",
+      "rejectCta": "No entra"
     },
     "payments": {
       "title": "Pagos y junta",
@@ -760,7 +762,10 @@
       "refuse": "Esta vez no",
       "refuseSure": "Si dices que no, {{nombre}} sale de la lista y no vuelve. Confirmarlo no le envía nada.",
       "noRoomLeft": "No quedan plazas. Si quieres meter una más, sube el límite en el formulario del evento.",
-      "gone": "Esta persona ya no lo pide."
+      "gone": "Esta persona ya no lo pide.",
+      "seats": "{{going}} de {{total}} plazas",
+      "fullSure": "Ya está lleno: {{going}} de {{total}} plazas. Si entra, se supera el límite.",
+      "seatsUnknown": "No se sabe cuántas plazas quedan. Puede que ya esté lleno."
     },
     "form": {
       "who": "Quién tiene que venir",

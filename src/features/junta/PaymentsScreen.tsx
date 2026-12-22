@@ -132,6 +132,13 @@ export function PaymentsScreen() {
             </p>
           ) : (
             <Fragment key={event.id}>
+              {/* A dalt: sota la llista de qui ve quedarien pantalles avall. */}
+              <Requests eventId={event.id} />
+              <Queue
+                eventId={event.id}
+                places={event.plazas}
+                going={attendees.data?.length ?? null}
+              />
               <PaidList
                 event={event}
                 rows={[...(attendees.data ?? [])].sort((a, b) =>
@@ -140,8 +147,6 @@ export function PaymentsScreen() {
                 loading={attendees.isPending && !noLlegida(attendees)}
                 failed={noLlegida(attendees) || attendees.isError ? attendees : null}
               />
-              <Requests eventId={event.id} />
-              <Queue eventId={event.id} />
             </Fragment>
           )}
         </div>
@@ -300,9 +305,21 @@ function Requests({ eventId }: { readonly eventId: string }) {
  * la cua existeix com a llista de noms, i l'únic on algú pot treure algú de
  * la cua, cosa que la junta fa a mà a posta.
  */
-function Queue({ eventId }: { readonly eventId: string }) {
+function Queue({
+  eventId,
+  places,
+  going,
+}: {
+  readonly eventId: string
+  readonly places: number | null
+  /** `null` mentre no se sap qui ve. */
+  readonly going: number | null
+}) {
   const { t } = useTranslation()
   const client = useQueryClient()
+  const [asking, setAsking] = useState<string | null>(null)
+  // La base no mira el límit en aquest camí: passar-ne es pregunta aquí.
+  const full = places !== null && (going === null || going >= places)
 
   const queue = useQuery({
     queryKey: paymentKeys.queue(eventId),
@@ -312,6 +329,7 @@ function Queue({ eventId }: { readonly eventId: string }) {
   const letIn = useMutation({
     mutationFn: (attendanceId: string) => letInFromQueue(attendanceId),
     onSuccess: async () => {
+      setAsking(null)
       await client.invalidateQueries({ queryKey: paymentKeys.queue(eventId) })
       await client.invalidateQueries({ queryKey: paymentKeys.attendees(eventId) })
     },
@@ -338,6 +356,11 @@ function Queue({ eventId }: { readonly eventId: string }) {
       <p className="mt-4 text-sm text-fg-muted [text-wrap:pretty]">
         {t('junta.payments.queueSub')}
       </p>
+      {places === null || going === null ? null : (
+        <p className="mt-3 text-md font-bold">
+          {t('junta.payments.seats', { going, total: places })}
+        </p>
+      )}
 
       <ul className="mt-7">
         {queue.data?.map((r, index) => (
@@ -360,16 +383,38 @@ function Queue({ eventId }: { readonly eventId: string }) {
                 </span>
               </MemberLink>
             </div>
-            <Button
-              size="sm"
-              className="ml-auto"
-              disabled={letIn.isPending}
-              onClick={() => {
-                letIn.mutate(r.id)
-              }}
-            >
-              {t('junta.invites.letIn')}
-            </Button>
+            {asking === r.id ? (
+              <Confirm
+                className="w-full"
+                cta={t('junta.invites.letIn')}
+                cancel={t('actions.cancel')}
+                busy={letIn.isPending}
+                onConfirm={() => {
+                  letIn.mutate(r.id)
+                }}
+                onCancel={() => {
+                  setAsking(null)
+                }}
+              >
+                <p className="text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
+                  {going === null
+                    ? t('junta.payments.seatsUnknown')
+                    : t('junta.payments.fullSure', { going, total: places })}
+                </p>
+              </Confirm>
+            ) : (
+              <Button
+                size="sm"
+                className="ml-auto"
+                disabled={letIn.isPending}
+                onClick={() => {
+                  if (full) setAsking(r.id)
+                  else letIn.mutate(r.id)
+                }}
+              >
+                {t('junta.invites.letIn')}
+              </Button>
+            )}
           </li>
         ))}
       </ul>

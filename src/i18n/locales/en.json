@@ -728,7 +728,9 @@
       "askFirst": "If you don't know the name, ask in the group before accepting.",
       "reject": "No",
       "letInDone": "{{name}} is in. They can join with the code.",
-      "rejectDone": "{{name}} doesn't get in. They aren't told anything."
+      "rejectDone": "{{name}} doesn't get in. They aren't told anything.",
+      "rejectSure": "If you say no, {{name}} won’t get in. You can undo it in Members, under “Left”.",
+      "rejectCta": "Don’t let in"
     },
     "payments": {
       "title": "Payments and board",
@@ -760,7 +762,10 @@
       "refuse": "Not this time",
       "refuseSure": "Saying no takes {{nombre}} off the list for good. Confirming doesn't send them anything.",
       "noRoomLeft": "No places left. Raise the cap on the event form if you want to fit one more.",
-      "gone": "That person is no longer asking."
+      "gone": "That person is no longer asking.",
+      "seats": "{{going}} of {{total}} places",
+      "fullSure": "It’s already full: {{going}} of {{total}} places. Letting them in goes over the limit.",
+      "seatsUnknown": "We don’t know how many places are left. It may already be full."
     },
     "form": {
       "who": "Who has to come",

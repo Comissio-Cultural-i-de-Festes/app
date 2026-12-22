@@ -1404,6 +1404,7 @@
       "teamsSavedOrphaned_other": "Saved. {{count}} people are now without a team.",
       "shuffleConfirm_one": "{{count}} person is already in a team. Shuffling splits up everyone who checked in again and undoes what you did by hand.",
       "shuffleConfirm_other": "{{count}} people are already in teams. Shuffling splits up everyone who checked in again and undoes what you did by hand.",
+      "shuffleConfirmUnknown": "Couldn’t check whether anyone is in a team yet. Shuffling splits up everyone who checked in again and undoes what you did by hand.",
       "shuffleAnyway": "Shuffle anyway",
       "teamsTitle": "Who’s in each team",
       "teamsRowLead": "Split people up, and fix anyone in the wrong team",

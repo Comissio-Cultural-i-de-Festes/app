@@ -8,6 +8,9 @@ import type * as GimcanaApi from '@/features/gimcana/api'
 // Desar el formulari sense saber què hi ha esborra les proves i les fotos.
 
 const fetchGimcana = vi.fn()
+const fetchTeams = vi.fn()
+const fetchPeople = vi.fn()
+const shuffleTeams = vi.fn()
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { resolvedLanguage: 'ca' } }),
@@ -25,8 +28,9 @@ vi.mock('@/features/event/api', () => ({
 vi.mock('@/features/gimcana/api', async (importOriginal) => ({
   ...(await importOriginal<typeof GimcanaApi>()),
   fetchGimcana: () => fetchGimcana() as unknown,
-  fetchTeams: () => Promise.resolve([]),
-  fetchPeople: () => Promise.resolve([]),
+  fetchTeams: () => fetchTeams() as unknown,
+  fetchPeople: () => fetchPeople() as unknown,
+  shuffleTeams: () => shuffleTeams() as unknown,
 }))
 
 const { GimcanaFormScreen } = await import('./GimcanaFormScreen')
@@ -42,6 +46,9 @@ function munta() {
 
 beforeEach(() => {
   fetchGimcana.mockReset()
+  fetchTeams.mockReset().mockResolvedValue([])
+  fetchPeople.mockReset().mockResolvedValue([])
+  shuffleTeams.mockReset().mockResolvedValue({ estat: 'remenats' })
 })
 
 describe('el formulari de la gimcana sense saber què hi ha', () => {
@@ -62,5 +69,43 @@ describe('el formulari de la gimcana sense saber què hi ha', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'actions.retry' }))
     expect(await screen.findByRole('button', { name: 'junta.gimcana.publish' })).toBeInTheDocument()
+  })
+})
+
+const oberta = { estat: 'oberta', id: 'g1', mena_equips: 'sorteig', proves: [] }
+
+describe('els equips sense haver-los llegit', () => {
+  it('mentre llegeix no es poden desar els noms', async () => {
+    fetchGimcana.mockResolvedValue(oberta)
+    fetchTeams.mockReturnValue(new Promise(() => undefined))
+    munta()
+
+    await screen.findByText('junta.gimcana.namesTitle')
+    expect(screen.queryByRole('button', { name: 'junta.gimcana.saveTeams' })).toBeNull()
+  })
+
+  it('si falla, ho diu, deixa reintentar i no deixa desar', async () => {
+    fetchGimcana.mockResolvedValue(oberta)
+    fetchTeams.mockRejectedValueOnce(new Error('500'))
+    munta()
+
+    await screen.findByRole('alert')
+    expect(screen.queryByRole('button', { name: 'junta.gimcana.saveTeams' })).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'actions.retry' }))
+    expect(
+      await screen.findByRole('button', { name: 'junta.gimcana.saveTeams' }),
+    ).toBeInTheDocument()
+  })
+
+  it('sense saber si hi ha gent repartida, remenar es pregunta', async () => {
+    fetchGimcana.mockResolvedValue(oberta)
+    fetchPeople.mockRejectedValue(new Error('500'))
+    munta()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'junta.gimcana.shuffle' }))
+
+    expect(screen.getByText('junta.gimcana.shuffleConfirmUnknown')).toBeInTheDocument()
+    expect(shuffleTeams).not.toHaveBeenCalled()
   })
 })

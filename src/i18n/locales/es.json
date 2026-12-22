@@ -1404,6 +1404,7 @@
       "teamsSavedOrphaned_other": "Guardados. {{count}} personas se han quedado sin equipo.",
       "shuffleConfirm_one": "Ya hay {{count}} persona en un equipo. Barajar vuelve a repartir a todo el que ha fichado y deshace lo que hayáis hecho a mano.",
       "shuffleConfirm_other": "Ya hay {{count}} personas repartidas. Barajar vuelve a repartir a todo el que ha fichado y deshace lo que hayáis hecho a mano.",
+      "shuffleConfirmUnknown": "No se ha podido comprobar si ya hay gente repartida. Barajar vuelve a repartir a todo el que ha fichado y deshace lo que hayáis hecho a mano.",
       "shuffleAnyway": "Baraja igualmente",
       "teamsTitle": "Quién va en cada equipo",
       "teamsRowLead": "Repartid a la gente, y arreglad a quien se ha equivocado",

@@ -234,7 +234,7 @@ export function GimcanaFormScreen() {
                 onClick={() => {
                   // Remenar refà tots els equips. Si ja hi ha gent posada —a mà
                   // o per un sorteig anterior—, es pregunta abans de perdre-ho.
-                  if (placed > 0) setConfirmShuffle(true)
+                  if (people.data === undefined || placed > 0) setConfirmShuffle(true)
                   else shuffle.mutate()
                 }}
               >
@@ -255,7 +255,9 @@ export function GimcanaFormScreen() {
                 }}
               >
                 <p className="text-sm text-fg-muted [text-wrap:pretty]">
-                  {t('junta.gimcana.shuffleConfirm', { count: placed })}
+                  {people.data === undefined
+                    ? t('junta.gimcana.shuffleConfirmUnknown')
+                    : t('junta.gimcana.shuffleConfirm', { count: placed })}
                 </p>
               </Confirm>
             ) : null}
@@ -280,83 +282,99 @@ export function GimcanaFormScreen() {
         {existing !== null && chosen !== 'escoles' && chosen === existing.mena_equips ? (
           <div className="mt-7 border border-surface-5 bg-surface-1 px-8 py-7">
             <p className="text-base font-bold">{t('junta.gimcana.namesTitle')}</p>
-            <div className="mt-5 grid grid-cols-1 gap-4">
-              {names.map((n, i) => (
-                <div key={n.id ?? `nou-${String(i)}`} className="flex items-center gap-3">
-                  <input
-                    type="text"
-                    value={n.nom}
-                    maxLength={40}
-                    aria-label={t('junta.gimcana.teamLabel', { n: i + 1 })}
-                    placeholder={t('junta.gimcana.teamLabel', { n: i + 1 })}
-                    onChange={(e) => {
-                      const next = [...names]
-                      next[i] = { ...n, nom: e.target.value }
-                      setTeamNames(next)
-                    }}
-                    className={`${INPUT_BOX} min-w-0 flex-1`}
-                  />
-                  {/* Surt de la llista ara i s'esborra en desar, i només si no
+            {/* Desar substitueix la llista: sense haver-la llegida, els esborraria tots. */}
+            {teams.data === undefined ? (
+              noLlegida(teams) ? (
+                <LecturaFallida query={teams} className="mt-5" />
+              ) : (
+                <Skeleton className="mt-5">
+                  <SkeletonBar w="w-full" h="h-[56px]" />
+                </Skeleton>
+              )
+            ) : (
+              <>
+                <div className="mt-5 grid grid-cols-1 gap-4">
+                  {names.map((n, i) => (
+                    <div key={n.id ?? `nou-${String(i)}`} className="flex items-center gap-3">
+                      <input
+                        type="text"
+                        value={n.nom}
+                        maxLength={40}
+                        aria-label={t('junta.gimcana.teamLabel', { n: i + 1 })}
+                        placeholder={t('junta.gimcana.teamLabel', { n: i + 1 })}
+                        onChange={(e) => {
+                          const next = [...names]
+                          next[i] = { ...n, nom: e.target.value }
+                          setTeamNames(next)
+                        }}
+                        className={`${INPUT_BOX} min-w-0 flex-1`}
+                      />
+                      {/* Surt de la llista ara i s'esborra en desar, i només si no
                       té cap foto. La gent dels altres equips no es mou. */}
-                  <button
-                    type="button"
-                    aria-label={t('junta.gimcana.removeTeam', { n: i + 1 })}
+                      <button
+                        type="button"
+                        aria-label={t('junta.gimcana.removeTeam', { n: i + 1 })}
+                        onClick={() => {
+                          setTeamNames(names.filter((_, j) => j !== i))
+                        }}
+                        className="flex min-h-[44px] min-w-[44px] flex-none items-center justify-center text-2xl text-fg-muted"
+                      >
+                        <span aria-hidden="true">×</span>
+                      </button>
+                    </div>
+                  ))}
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     onClick={() => {
-                      setTeamNames(names.filter((_, j) => j !== i))
+                      setTeamNames([...names, { nom: '' }])
                     }}
-                    className="flex min-h-[44px] min-w-[44px] flex-none items-center justify-center text-2xl text-fg-muted"
                   >
-                    <span aria-hidden="true">×</span>
-                  </button>
+                    {t('junta.gimcana.addTeam')}
+                  </Button>
                 </div>
-              ))}
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  setTeamNames([...names, { nom: '' }])
-                }}
-              >
-                {t('junta.gimcana.addTeam')}
-              </Button>
-            </div>
-            {orphaned > 0 ? (
-              <p className="mt-5 text-sm font-bold text-[var(--ds-warning-deep)] [text-wrap:pretty]">
-                {t('junta.gimcana.willOrphan', { count: orphaned })}
-              </p>
-            ) : null}
-            <Button
-              variant="secondary"
-              className="mt-5"
-              disabled={named.isPending}
-              onClick={() => {
-                named.mutate({ equips: names, orphaned })
-              }}
-            >
-              {t('junta.gimcana.saveTeams')}
-            </Button>
-            {named.data === 'equip_amb_fotos' ? (
-              <p role="alert" className="mt-5 text-md font-bold text-warning [text-wrap:pretty]">
-                {t('junta.gimcana.teamHasPhotos')}
-              </p>
-            ) : null}
-            <DoneLine
-              className="mt-5"
-              message={
-                named.data !== 'desats' || teamNames !== null
-                  ? null
-                  : (named.variables?.orphaned ?? 0) > 0
-                    ? t('junta.gimcana.teamsSavedOrphaned', {
-                        count: named.variables?.orphaned ?? 0,
-                      })
-                    : t('junta.gimcana.teamsSaved')
-              }
-            />
-            {named.isError ? (
-              <p role="alert" className="mt-5 text-md font-bold text-error [text-wrap:pretty]">
-                {t(errorKey(named.error))}
-              </p>
-            ) : null}
+                {orphaned > 0 ? (
+                  <p className="mt-5 text-sm font-bold text-[var(--ds-warning-deep)] [text-wrap:pretty]">
+                    {t('junta.gimcana.willOrphan', { count: orphaned })}
+                  </p>
+                ) : null}
+                <Button
+                  variant="secondary"
+                  className="mt-5"
+                  disabled={named.isPending}
+                  onClick={() => {
+                    named.mutate({ equips: names, orphaned })
+                  }}
+                >
+                  {t('junta.gimcana.saveTeams')}
+                </Button>
+                {named.data === 'equip_amb_fotos' ? (
+                  <p
+                    role="alert"
+                    className="mt-5 text-md font-bold text-warning [text-wrap:pretty]"
+                  >
+                    {t('junta.gimcana.teamHasPhotos')}
+                  </p>
+                ) : null}
+                <DoneLine
+                  className="mt-5"
+                  message={
+                    named.data !== 'desats' || teamNames !== null
+                      ? null
+                      : (named.variables?.orphaned ?? 0) > 0
+                        ? t('junta.gimcana.teamsSavedOrphaned', {
+                            count: named.variables?.orphaned ?? 0,
+                          })
+                        : t('junta.gimcana.teamsSaved')
+                  }
+                />
+                {named.isError ? (
+                  <p role="alert" className="mt-5 text-md font-bold text-error [text-wrap:pretty]">
+                    {t(errorKey(named.error))}
+                  </p>
+                ) : null}
+              </>
+            )}
           </div>
         ) : null}
 

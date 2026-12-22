@@ -1404,6 +1404,7 @@
       "teamsSavedOrphaned_other": "Desats. {{count}} persones s’han quedat sense equip.",
       "shuffleConfirm_one": "Ja hi ha {{count}} persona en un equip. Remenar torna a repartir tothom qui ha fitxat i desfà el que hàgiu fet a mà.",
       "shuffleConfirm_other": "Ja hi ha {{count}} persones repartides. Remenar torna a repartir tothom qui ha fitxat i desfà el que hàgiu fet a mà.",
+      "shuffleConfirmUnknown": "No s’ha pogut comprovar si ja hi ha gent repartida. Remenar torna a repartir tothom qui ha fitxat i desfà el que hàgiu fet a mà.",
       "shuffleAnyway": "Remena igualment",
       "teamsTitle": "Qui va a cada equip",
       "teamsRowLead": "Repartiu la gent, i arregleu qui s’ha equivocat",

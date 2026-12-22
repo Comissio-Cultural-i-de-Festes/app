@@ -212,7 +212,7 @@ export function AvisTipusBlock() {
                     onChange={(e) => {
                       change({ gravetat: e.target.value })
                     }}
-                    className="mt-2 min-h-[46px] w-full border-[1.5px] border-surface-7 bg-surface-1 px-4 text-center text-lg font-bold text-fg outline-none focus:border-brand-strong"
+                    className="mt-2 min-h-[46px] w-full border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 px-4 text-center text-lg font-bold text-fg outline-none focus:border-brand-strong"
                   />
                 </label>
 
@@ -355,7 +355,7 @@ export function AvisTipusBlock() {
                   setNou((p) => ({ ...p, gravetat: e.target.value }))
                   setAfegit(null)
                 }}
-                className="mt-2 min-h-[46px] w-full border-[1.5px] border-surface-7 bg-surface-1 px-4 text-center text-lg font-bold text-fg outline-none focus:border-brand-strong"
+                className="mt-2 min-h-[46px] w-full border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 px-4 text-center text-lg font-bold text-fg outline-none focus:border-brand-strong"
               />
             </label>
             <label className="min-w-0 flex-1">

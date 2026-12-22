@@ -23,7 +23,7 @@ import {
  * d'estils i guanya sigui quin sigui l'ordre del `className`.
  */
 export const INPUT_BOX =
-  'mt-4 min-h-[50px] border-[1.5px] border-surface-7 bg-surface-1 px-[14px] py-[13px] ' +
+  'mt-4 min-h-[50px] border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 px-[14px] py-[13px] ' +
   'text-lg font-semibold text-fg outline-none caret-[var(--ds-brand-strong)] ' +
   'focus:border-brand-strong ' +
   'placeholder:font-medium placeholder:text-fg-faint'

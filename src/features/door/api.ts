@@ -101,7 +101,7 @@ export class DoorTimeout extends Error {
  * que qui truca perd sempre a temps, i l'abort es conserva per al cas en què el
  * fetch sí que ha començat, perquè no continuï gastant l'única barra que hi ha.
  */
-async function withDeadline<T>(call: (signal: AbortSignal) => PromiseLike<T>): Promise<T> {
+export async function withDeadline<T>(call: (signal: AbortSignal) => PromiseLike<T>): Promise<T> {
   const controller = new AbortController()
   let timer: ReturnType<typeof setTimeout> | undefined
   const deadline = new Promise<never>((_resolve, reject) => {
@@ -190,6 +190,29 @@ export async function scan(request: ScanRequest): Promise<CheckInResult> {
     at: Date.now(),
     tries: 0,
   }
+  const id = request.clientRequestId
+  asking.set(id, null)
+  try {
+    return await scanOnce(request, queued)
+  } catch (cause) {
+    // Un buidatge pot tenir la resposta abans que aquesta crida venci, i llavors la
+    // targeta encara no hi era per sentir-la.
+    const answer = asking.get(id) ?? null
+    if (answer === null) throw cause
+    if ('refused' in answer) throw answer.cause
+    return answer.result
+  } finally {
+    asking.delete(id)
+  }
+}
+
+/** Els que esperen resposta, amb la que els hagi donat un buidatge mentrestant. */
+const asking = new Map<string, Answer | null>()
+
+type Answer =
+  { readonly result: CheckInResult } | { readonly refused: true; readonly cause: DbError }
+
+async function scanOnce(request: ScanRequest, queued: QueuedScan): Promise<CheckInResult> {
   const saved = await enqueue(queued)
 
   try {
@@ -462,7 +485,11 @@ export function onSettled(listener: (answer: Settled) => void): () => void {
   }
 }
 
-function announce(answer: Settled): void {
+function announce(answer: Settled, cause?: DbError): void {
+  if (asking.has(answer.clientRequestId)) {
+    if ('result' in answer) asking.set(answer.clientRequestId, { result: answer.result })
+    else if (cause !== undefined) asking.set(answer.clientRequestId, { refused: true, cause })
+  }
   for (const listener of settledListeners) listener(answer)
 }
 
@@ -489,7 +516,7 @@ async function drain(): Promise<FlushOutcome> {
     } catch (cause) {
       if (refusesTheScan(cause)) {
         await setHeld(item.clientRequestId, { kind: 'refused', code: cause.code })
-        announce({ clientRequestId: item.clientRequestId, refused: true })
+        announce({ clientRequestId: item.clientRequestId, refused: true }, cause)
         refused += 1
         continue
       }

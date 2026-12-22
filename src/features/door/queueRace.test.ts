@@ -33,7 +33,7 @@ vi.mock('@/lib/supabase', () => ({
 }))
 
 const { bumpTries, clearAllQueues, enqueue, pending, setQueueOwner } = await import('@/lib/queue')
-const { DOOR_TIMEOUT_MS, flushQueue, undo } = await import('./api')
+const { DOOR_TIMEOUT_MS, flushQueue, scan, undo } = await import('./api')
 
 const EVENT = '00000000-0000-4000-8000-0000000000e1'
 const USER = '00000000-0000-4000-8000-0000000000a1'
@@ -118,5 +118,32 @@ describe('desfer mentre el buidatge espera resposta', () => {
     rpc.mockClear()
     await expect(flushQueue()).resolves.toEqual({ sent: 0, left: 0 })
     expect(rpc).not.toHaveBeenCalledWith('check_in', expect.anything())
+  })
+})
+
+describe('el buidatge té la resposta abans que l’escaneig venci', () => {
+  const request = { clientRequestId: 'q', eventId: EVENT, qrToken: 'token', userId: null }
+
+  async function scanAnsweredByFlush(answer: unknown) {
+    rpc.mockImplementationOnce(hanging).mockResolvedValueOnce(answer)
+    const scanning = scan(request)
+    scanning.catch(() => undefined)
+    await vi.advanceTimersByTimeAsync(10)
+    await flushQueue()
+    await vi.advanceTimersByTimeAsync(DOOR_TIMEOUT_MS)
+    return scanning
+  }
+
+  it('la targeta rep el nom, i no «desat»', async () => {
+    const result = { status: 'ok', nombre: 'Alfa' }
+    await expect(scanAnsweredByFlush({ data: result, error: null })).resolves.toEqual(result)
+    expect(await pending()).toEqual([])
+  })
+
+  it('i un refús, com a refús', async () => {
+    const error = { code: '22P02', message: 'invalid input' }
+    await expect(scanAnsweredByFlush({ data: null, error })).rejects.toMatchObject({
+      code: '22P02',
+    })
   })
 })

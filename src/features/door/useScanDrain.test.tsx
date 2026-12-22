@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { render, waitFor } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
 
@@ -93,4 +93,29 @@ it('el que va deixar algú de la junta surt amb una altra sessió de junta, i am
     expect(rpc).toHaveBeenCalledOnce()
   })
   setQueueOwner(null)
+})
+
+it.each([
+  ['/junta', 1],
+  ['/junta/escaner/e1', 0],
+])('en acabar refresca el que es veu, i a la porta no: %s', async (path, refetches) => {
+  window.history.replaceState({}, '', path)
+  const list = vi.fn(() => Promise.resolve([]))
+  const client = new QueryClient()
+  function Screen() {
+    useQuery({ queryKey: ['llista'], queryFn: list, staleTime: Infinity })
+    return null
+  }
+  await enqueue(entry)
+  render(
+    <QueryClientProvider client={client}>
+      <Root junta={false} />
+      <Screen />
+    </QueryClientProvider>,
+  )
+  await waitFor(() => {
+    expect(client.getQueryState(['llista'])?.isInvalidated).toBe(refetches === 0)
+    expect(list).toHaveBeenCalledTimes(1 + refetches)
+  })
+  window.history.replaceState({}, '', '/')
 })

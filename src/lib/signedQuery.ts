@@ -73,12 +73,18 @@ export function revalidates(query: Query): boolean {
  * signada es refresca pels seus temps i prou. Si l'objecte canvia, el camí
  * canvia amb ell (portades, avatars i fotos porten la marca de temps al nom),
  * i un camí nou és una clau nova.
+ *
+ * Sense `now` només queden marcades com a velles, i cada una es torna a demanar quan
+ * la seva pantalla s'obre.
  */
-export function invalidateData(client: QueryClient): Promise<void> {
+export function invalidateData(client: QueryClient, now = true): Promise<void> {
   // `predicate`, i no una llista de claus a excloure: la regla és la de
   // `revalidates`, la mateixa per a la tornada a l'app i per a qualsevol
   // mutació que ho vulgui refrescar tot.
-  return client.invalidateQueries({ predicate: revalidates })
+  return client.invalidateQueries({
+    predicate: revalidates,
+    refetchType: now ? 'active' : 'none',
+  })
 }
 
 /**

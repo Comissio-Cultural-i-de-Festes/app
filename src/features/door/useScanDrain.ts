@@ -37,7 +37,10 @@ export function useScanDrain(junta: boolean): void {
     const drain = async (): Promise<void> => {
       if ((await pending()).length === 0) return
       const { sent } = await flushQueue()
-      if (alive && sent > 0) await invalidateData(client)
+      // L'escàner i l'alta ja refresquen la llista a cada resposta, i la resta no es
+      // veu des d'allà, on la cobertura va justa.
+      const atDoor = /^\/junta\/(?:escaner|alta)\//.test(window.location.pathname)
+      if (alive && sent > 0) await invalidateData(client, !atDoor)
     }
     const wentOnline = () => {
       void drain()

@@ -51,6 +51,23 @@ export function useCamera(
     let stream: MediaStream | null = null
     let frame = 0
     let stopped = false
+    let starting = true
+    let denied = false
+
+    // El sistema pot prendre la càmera (una trucada, el mòbil bloquejat) i la
+    // imatge es queda negra. Amagada no es torna a demanar: ho fa el retorn.
+    const restart = () => {
+      if (!stopped && document.visibilityState === 'visible') setAttempt((n) => n + 1)
+    }
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible' || starting || denied) return
+      if (stream === null || stream.getTracks().some((track) => track.readyState === 'ended')) {
+        restart()
+      } else {
+        void videoRef.current?.play().catch(() => undefined)
+      }
+    }
+    document.addEventListener('visibilitychange', onVisible)
 
     async function start() {
       const video = videoRef.current
@@ -69,6 +86,8 @@ export function useCamera(
       } catch (cause) {
         if (stopped) return
         const name = cause instanceof DOMException ? cause.name : ''
+        denied = name === 'NotAllowedError'
+        starting = false
         setError(
           name === 'NotAllowedError' ? 'denied' : name === 'NotFoundError' ? 'missing' : 'failed',
         )
@@ -79,6 +98,7 @@ export function useCamera(
         return
       }
 
+      for (const track of stream.getTracks()) track.addEventListener('ended', restart)
       video.srcObject = stream
       await video.play().catch(() => undefined)
 
@@ -94,6 +114,7 @@ export function useCamera(
         return
       }
 
+      starting = false
       let busy = false
       const tick = () => {
         frame = requestAnimationFrame(tick)
@@ -119,6 +140,7 @@ export function useCamera(
 
     return () => {
       stopped = true
+      document.removeEventListener('visibilitychange', onVisible)
       cancelAnimationFrame(frame)
       if (stream !== null) for (const track of stream.getTracks()) track.stop()
     }

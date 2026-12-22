@@ -169,6 +169,7 @@ describe('veredictes de l’escàner', () => {
     await openScanner()
 
     expect(screen.getByRole('alert')).toHaveTextContent('door.camera.denied')
+    expect(screen.queryByText('door.aim')).toBeNull()
     expect(screen.getByRole('link', { name: 'door.manual' })).toHaveAttribute(
       'href',
       `/junta/alta/${EVENT}`,

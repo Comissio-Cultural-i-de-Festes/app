@@ -35,6 +35,7 @@ import { useCamera } from './useCamera'
 import { queueNotice, useQueue, useSettled } from './useQueue'
 import { type Undo, useUndo, undoNoteKey } from './useUndo'
 import { useWaitlisted } from './useWaitlisted'
+import { useWakeLock } from './useWakeLock'
 
 /**
  * La porta.
@@ -182,6 +183,7 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
   })
 
   const camera = useCamera(videoRef, onCode)
+  useWakeLock()
 
   // La persona equivocada, amb una cua darrere teu. Desfer-ho necessita que el
   // cens torni (deixen d'estar fitxats) i que el comptador de la cua torni,
@@ -292,6 +294,7 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
         undo={undoLast}
         priceCents={identity.priceCents}
         waitlisted={waitlisted}
+        blind={camera.error !== null}
       />
     </main>
   )
@@ -330,7 +333,10 @@ function Verdict({
   undo,
   priceCents,
   waitlisted,
+  blind,
 }: {
+  /** Sense càmera no hi ha res per apuntar. */
+  readonly blind: boolean
   readonly waitlisted: ReadonlySet<string>
   readonly eventId: string
   /** La petició de la targeta; sense res escanejat, cap. */
@@ -393,12 +399,14 @@ function Verdict({
         <div key={request ?? ''} className="flex flex-1 flex-col">
           {shown === null || text === null || outcome === null ? (
             request === undefined ? (
-              <>
-                <p className="text-2xl font-bold">{t('door.aim')}</p>
-                {typeof navigator.vibrate === 'function' ? (
-                  <p className="mt-3 text-base text-fg-muted">{t('door.buzzes')}</p>
-                ) : null}
-              </>
+              blind ? null : (
+                <>
+                  <p className="text-2xl font-bold">{t('door.aim')}</p>
+                  {typeof navigator.vibrate === 'function' ? (
+                    <p className="mt-3 text-base text-fg-muted">{t('door.buzzes')}</p>
+                  ) : null}
+                </>
+              )
             ) : (
               <div className="@container flex max-w-[480px] flex-1 flex-col justify-center py-5">
                 <Titol as="p" text={t('door.checking')} alt={0.34} linies={2} />

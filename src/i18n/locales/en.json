@@ -80,8 +80,11 @@
     "chosen_other": "{{count}} people ticked",
     "gave_one": "Done: {{count}} person, +{{points}}",
     "gave_other": "Done: {{count}} people, +{{points}} each",
+    "gaveSome_one": "{{count}} person already has the points. Tap the reason again for whoever is still ticked.",
+    "gaveSome_other": "{{count}} people already have the points. Tap the reason again for whoever is still ticked.",
     "tapReason": "Tap a reason",
     "rosterRefused": "The list came back empty, which is what happens when you no longer have access. Sign in again, and if it stays like this ask somebody on the board.",
+    "rosterOld": "We couldn't refresh the list. This is the earlier one.",
     "pointsUnavailable": "We couldn't read what each reason is worth. Without that the points would be wrong.",
     "areIn": "are in",
     "big": {

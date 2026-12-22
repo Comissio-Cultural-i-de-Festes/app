@@ -548,6 +548,8 @@ export async function awardPoints(
   eventId: string,
   motivo: string,
   puntos: number,
+  /** Per a cada persona que ja els té, abans de passar a la següent. */
+  onGiven?: (userId: string) => void,
 ): Promise<void> {
   // Una crida per cada un, i no una sola amb un array: award_points és la
   // unitat auditada, i un error parcial que ja hagi acreditat quatre persones
@@ -560,6 +562,7 @@ export async function awardPoints(
       p_puntos: puntos,
     })
     if (error) throw new DbError(error)
+    onGiven?.(userId)
   }
 }
 

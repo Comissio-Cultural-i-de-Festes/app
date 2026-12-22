@@ -80,8 +80,11 @@
     "chosen_other": "{{count}} personas marcadas",
     "gave_one": "Hecho: {{count}} persona, +{{points}}",
     "gave_other": "Hecho: {{count}} personas, +{{points}} cada una",
+    "gaveSome_one": "{{count}} persona ya tiene los puntos. Vuelve a tocar el motivo para quien sigue marcado.",
+    "gaveSome_other": "{{count}} personas ya tienen los puntos. Vuelve a tocar el motivo para quien sigue marcado.",
     "tapReason": "Toca un motivo",
     "rosterRefused": "La lista ha vuelto vacía, que es lo que pasa cuando ya no tienes acceso. Vuelve a entrar; si sigue igual, que te lo mire alguien de la junta.",
+    "rosterOld": "No hemos podido actualizar la lista. Esta es la de antes.",
     "pointsUnavailable": "No hemos podido leer cuántos puntos vale cada motivo. Sin eso no los podemos dar bien.",
     "areIn": "están dentro",
     "big": {

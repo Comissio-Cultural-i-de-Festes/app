@@ -19,6 +19,7 @@ import {
 import { DoorEvent, type DoorIdentity, DoorSession } from './DoorEvent'
 import { ScanGlyph } from './icons'
 import { HeldScans } from './HeldScans'
+import { RosterNotice } from './RosterNotice'
 import { queueNotice, useQueue, useSettled } from './useQueue'
 import { type Undo, undoNoteKey, useUndo } from './useUndo'
 import { statusWords, verdictFill } from './verdict'
@@ -232,13 +233,13 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
 
       {last === null ? null : <LastInStrip last={last} undo={undoLast} priceCents={priceCents} />}
 
+      {view.unavailable ? (
+        <RosterNotice roster={roster} messageKey={view.messageKey} onRetry={view.retry} />
+      ) : null}
+
       {view.loading ? (
         <p className="px-[var(--ds-gutter)] pt-10 text-fg-muted">{t('state.loading')}</p>
-      ) : view.unavailable ? (
-        <p role="alert" className="px-[var(--ds-gutter)] pt-10 text-md font-bold text-error">
-          {t(view.messageKey)}
-        </p>
-      ) : rows.length === 0 ? (
+      ) : roster.data === undefined ? null : rows.length === 0 ? (
         // checkin_roster torna zero files, en lloc d'un error, a qui no és a la junta,
         // i en cas contrari torna TOTS els socis actius. Així que un cens buit
         // no vol dir una associació buida: és una negativa amb la mateixa cara

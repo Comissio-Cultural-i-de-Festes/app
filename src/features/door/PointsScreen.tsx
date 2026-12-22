@@ -14,6 +14,7 @@ import { useBack } from '@/lib/useBack'
 import { awardPoints, doorKeys, fetchRoster } from './api'
 import { DoorEvent, type DoorIdentity, DoorSession } from './DoorEvent'
 import { doorMotives } from './motives'
+import { RosterNotice } from './RosterNotice'
 
 /**
  * Donar punts a les persones que han fet la feina.
@@ -45,6 +46,8 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
 
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
   const [given, setGiven] = useState<{ people: number; points: number } | null>(null)
+  /** Quants l'han rebut ja de la tanda que hi ha en marxa, o de la que s'ha tallat. */
+  const [done, setDone] = useState(0)
 
   const roster = useQuery({
     queryKey: doorKeys.roster(id),
@@ -65,12 +68,20 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
       userIds: string[]
       motivo: string
       punts: number
-    }) => awardPoints(userIds, id, motivo, punts),
-    onSuccess: async (_data, variables) => {
-      setGiven({ people: variables.userIds.length, points: variables.punts })
-      setPicked(new Set())
-      await client.invalidateQueries({ queryKey: ['ranking'] })
+    }) => {
+      setGiven(null)
+      setDone(0)
+      // Qui ja els té surt de la tria de seguida: si la tanda es talla, tornar a
+      // tocar el motiu no l'hi torna a sumar.
+      return awardPoints(userIds, id, motivo, punts, (userId) => {
+        setDone((n) => n + 1)
+        setPicked((previous) => new Set([...previous].filter((other) => other !== userId)))
+      })
     },
+    onSuccess: (_data, variables) => {
+      setGiven({ people: variables.userIds.length, points: variables.punts })
+    },
+    onSettled: () => client.invalidateQueries({ queryKey: ['ranking'] }),
   })
 
   function toggle(userId: string) {
@@ -119,16 +130,17 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
           <p className="eyebrow text-fg-muted">{t('door.whoIsHere', { count: here.length })}</p>
         </div>
 
+        {roster.isError ? (
+          <RosterNotice
+            roster={roster}
+            messageKey={errorKey(roster.error)}
+            onRetry={() => void roster.refetch()}
+          />
+        ) : null}
+
         {roster.isPending ? (
           <RosterSkeleton />
-        ) : roster.isError ? (
-          <p
-            role="alert"
-            className="px-[var(--ds-gutter)] pt-10 text-md font-bold text-error [text-wrap:pretty]"
-          >
-            {t(errorKey(roster.error))}
-          </p>
-        ) : (roster.data?.length ?? 0) === 0 ? (
+        ) : roster.data === undefined ? null : roster.data.length === 0 ? (
           // La mateixa trampa que la llista manual: zero files és el que sembla una
           // negativa.
           <p
@@ -255,6 +267,11 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
         {award.isError ? (
           <p role="alert" className="mt-4 text-md font-bold text-error">
             {t(errorKey(award.error))}
+            {done === 0 ? null : (
+              <span className="mt-2 block text-fg [text-wrap:pretty]">
+                {t('door.gaveSome', { count: done })}
+              </span>
+            )}
           </p>
         ) : null}
       </footer>

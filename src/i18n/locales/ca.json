@@ -80,8 +80,11 @@
     "chosen_other": "{{count}} persones marcades",
     "gave_one": "Fet: {{count}} persona, +{{points}}",
     "gave_other": "Fet: {{count}} persones, +{{points}} cadascuna",
+    "gaveSome_one": "{{count}} persona ja té els punts. Torna a tocar el motiu per a qui continua marcat.",
+    "gaveSome_other": "{{count}} persones ja tenen els punts. Torna a tocar el motiu per a qui continua marcat.",
     "tapReason": "Toca un motiu",
     "rosterRefused": "La llista ha tornat buida, que és el que passa quan ja no hi tens accés. Torna a entrar; si segueix igual, que t'ho miri algú de la junta.",
+    "rosterOld": "No hem pogut posar la llista al dia. Aquesta és la d'abans.",
     "pointsUnavailable": "No hem pogut llegir quants punts val cada motiu. Sense això no els podem donar bé.",
     "areIn": "són dins",
     "big": {

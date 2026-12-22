@@ -301,7 +301,32 @@ export default defineConfig(({ mode, command }) => {
       },
     },
     server: { host: true, port: 5173 },
-    build: { sourcemap: true },
+    build: {
+      sourcemap: true,
+      rolldownOptions: {
+        output: {
+          // EL QUE FAN SERVIR SIS TROSSOS O MÉS VA JUNT. Per defecte cada peça
+          // compartida és un fitxer: en sortien cinquanta-dos per obrir la primera
+          // pantalla, la majoria de menys d'un kilobyte, i cadascun es comprimeix
+          // sol i paga la seva petició. Junts són cinc i 15 KB menys, i 24 KB menys
+          // de tota la instal·lació.
+          //
+          // Sis i no dos: amb un llindar baix hi entraria el que només comparteixen
+          // dues pantalles, i ho baixaria tothom en obrir. Ni la junta ni la porta hi
+          // són: els seus trossos es queden fora del precache pel que tenen a dins
+          // (`build/precache.ts`), i un tros barrejat els hi tornaria a ficar.
+          codeSplitting: {
+            groups: [
+              {
+                name: 'comu',
+                test: /src\/(ui|lib|i18n|config|design)\/(?!locales)|src\/features\/(session|event|home|photos|checkin|share)\//,
+                minShareCount: 6,
+              },
+            ],
+          },
+        },
+      },
+    },
     test: {
       environment: 'jsdom',
       globals: true,

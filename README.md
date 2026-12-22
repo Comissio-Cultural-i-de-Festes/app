@@ -14,8 +14,7 @@ It is live at <https://comi-app.pages.dev>. Getting in needs an invitation from
 the committee, so a visitor reaches the door and stops there. The screenshots
 below are the local seed instead, whose members are named after the NATO
 alphabet and whose addresses are `@example.test`: no real member appears in
-this repository, and CI fails the build if one ever does. The screenshots
-predate the current design.
+this repository, and CI fails the build if one ever does.
 
 ## What it does
 
@@ -49,7 +48,7 @@ id the client generates once. Pressing a button in a basement leaves a trace.
 <td width="25%"><img src=".github/media/event.png" alt="An event: date, venue, price, places left, and who is going"></td>
 <td width="25%"><img src=".github/media/points.png" alt="The points screen: a person, and a reason worth twenty points"></td>
 <td width="25%"><img src=".github/media/payments.png" alt="The payments screen: who has paid and who has not"></td>
-<td width="25%"><img src=".github/media/badges.png" alt="The badge grid, with the unearned ones showing their condition"></td>
+<td width="25%"><img src=".github/media/badges.png" alt="The stickers a member has earned, and the ones still missing"></td>
 </tr>
 <tr>
 <td>An event, with its price and the places left.</td>

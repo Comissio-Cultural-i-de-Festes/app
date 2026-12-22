@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useState } from 'react'
 import { MemoryRouter } from 'react-router'
-import { expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 
 import { setAnswer } from '@/features/home/api'
 import type * as HomeApi from '@/features/home/api'
@@ -26,6 +26,12 @@ vi.mock('@/features/home/api', async (original) => ({
 }))
 
 const EVENT = { id: 'e1', titulo: 'Festa Alfa', tipo: 'fiesta', puntos: 0 } as EventRow
+
+// Un sol client per a tot el fitxer, perquè els ids de mutació no es repeteixin
+const client = new QueryClient()
+afterEach(() => {
+  client.clear()
+})
 
 function Pantalles() {
   const [fitxa, setFitxa] = useState(true)
@@ -62,7 +68,7 @@ function obre() {
     }),
   )
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={client}>
       <UserIdContext.Provider value="alfa">
         <MemoryRouter>
           <Pantalles />

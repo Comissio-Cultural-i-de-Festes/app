@@ -16,14 +16,18 @@ import es from './locales/es.json'
  * espera que arribi en lloc de pintar claus o l'idioma de reserva.
  */
 
+// Es llegeix abans de cap prova: després n'hi ha que carreguen altres idiomes
+const caAlPrincipi: unknown = i18n.getResourceBundle('ca', 'translation')
+const esAlPrincipi = i18n.hasResourceBundle('es', 'translation')
+
 afterAll(async () => {
   await i18n.changeLanguage('ca')
 })
 
 describe('the languages', () => {
   it('starts with Catalan in memory and Spanish not', () => {
-    expect(i18n.getResourceBundle('ca', 'translation')).toEqual(bundled)
-    expect(i18n.hasResourceBundle('es', 'translation')).toBe(false)
+    expect(caAlPrincipi).toEqual(bundled)
+    expect(esAlPrincipi).toBe(false)
   })
 
   it("leaves most of the junta's strings to the junta's screens", () => {

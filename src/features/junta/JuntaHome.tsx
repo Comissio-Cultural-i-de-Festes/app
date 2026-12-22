@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, Suspense, lazy, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 
@@ -21,13 +21,10 @@ import { Titol } from '@/ui/Cartell/Titol'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { eventTitle } from '@/features/event/title'
 
-import { AnteriorsBlock } from './AnteriorsBlock'
-import { AvisosEstatsBlock } from './AvisosEstatsBlock'
-import { AvisosPendentsBlock } from './AvisosPendentsBlock'
-import { AvisosProposatsBlock } from './AvisosProposatsBlock'
 import { avisosKeys, fetchProposats } from './avisosApi'
 import { type Stale, doorView, minutesAgo } from './doorView'
 import { EscanejosPendents } from './EscanejosPendents'
+import { Heading } from './Heading'
 import { fetchJuntaEvents, juntaEventKeys, juntaHorizonIso } from './eventsApi'
 import { accionsSobre } from './estatAvisos'
 import { type DoorNow, fetchJuntaHome, juntaHomeKeys, placesLeft } from './homeApi'
@@ -64,6 +61,15 @@ import { useNormativa } from './useNormativa'
  * L'ORDRE ÉS EL D'UN DIA: la porta si n'hi ha, el que espera algú, el que ve. Les
  * eines, els avisos i com funciona la comi són a sota, que és on es va a posta.
  */
+
+// Si el tros no arriba —sense xarxa, que és quan la porta fa més falta— el rebedor
+// es queda igual i ho diu, en lloc de caure sencer.
+const Arxiu = lazy(() =>
+  import('./Arxiu').then(
+    (m) => ({ default: m.Arxiu }),
+    () => ({ default: SenseArxiu }),
+  ),
+)
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 const DAY_MS = 86_400_000
@@ -137,11 +143,11 @@ export function JuntaHome() {
   const proposats = useQuery({ queryKey: avisosKeys.proposats(), queryFn: fetchProposats })
   const perValidar = (proposats.data ?? []).filter((a) => accionsSobre(a, jo).valida).length
 
-  // La fila de feina porta al bloc de més avall, a la mateixa pantalla. El
-  // canvi de `hash` no fa baixar la pàgina sol en una SPA, i per això es fa aquí.
+  // El canvi de `hash` no fa baixar la pàgina sol en una SPA. Els altres dos blocs
+  // on porta una fila de feina ho fan ells, a `Arxiu.tsx`, quan ja hi són.
   const { hash } = useLocation()
   useEffect(() => {
-    if (hash === '#avisos-pendents' || hash === '#avisos-proposats' || hash === '#els-que-venen') {
+    if (hash === '#els-que-venen') {
       document.getElementById(hash.slice(1))?.scrollIntoView()
     }
   }, [hash])
@@ -430,46 +436,11 @@ export function JuntaHome() {
         <Tool to="/junta/rols" title={t('junta.roles.title')} sub={t('junta.roles.rowSub')} />
       </ul>
 
-      {/* ── Els avisos per validar ──
-          Abans que els escalons: un proposat encara no hi compta, i el que el
-          fa comptar és que algú d'aquí el validi. */}
-      <span id="avisos-proposats" />
-      <Heading
-        title={t('junta.proposats.title')}
-        sub={t('junta.proposats.lede')}
-        aside={
-          proposats.data === undefined
-            ? undefined
-            : t('junta.proposats.count', { count: proposats.data.length })
-        }
-      />
-      <AvisosProposatsBlock />
-
-      {/* ── Els avisos del curs ──
-          Quanta gent hi ha a cada escaló. Viu fora de «Hi ha feina» a posta:
-          «ok» no és feina, i els quatre números es llegeixen junts o no es
-          llegeixen. */}
-      <Heading title={t('junta.home.estats.title')} sub={t('junta.home.estats.sub')} />
-      <AvisosEstatsBlock />
-
-      {/* ── Els avisos pendents ──
-          Per a gent sense compte. El número de la dreta és quants esperen;
-          els que demanen una decisió també surten a «Hi ha feina». */}
-      <span id="avisos-pendents" />
-      <Heading
-        title={t('junta.pendents.title')}
-        sub={t('junta.pendents.lede')}
-        aside={
-          esperen.data === undefined
-            ? undefined
-            : t('junta.pendents.count', { count: esperen.data.length })
-        }
-      />
-      <AvisosPendentsBlock />
-
-      {/* ── Les que ja s'han acabat ──
-          Just sota les que venen: és la mateixa llista, cap enrere. */}
-      <AnteriorsBlock />
+      {/* Els avisos i les anteriors, a demanda: tots es llegeixen de la xarxa, i el
+          rebedor s'ha de poder obrir sense. El perquè, a `Arxiu.tsx`. */}
+      <Suspense fallback={null}>
+        <Arxiu />
+      </Suspense>
 
       {/* ── Com funciona la comi ── */}
       <Heading title={t('junta.home.how')} sub={t('junta.home.howSub')} />
@@ -918,28 +889,9 @@ function CalendarSkeleton() {
 
 // ── the pieces the sections are made of ─────────────────────────────────────
 
-function Heading({
-  title,
-  sub,
-  aside,
-}: {
-  readonly title: string
-  readonly sub?: string
-  readonly aside?: string | undefined
-}) {
-  return (
-    <div className={`pt-14 ${GUTTER}`}>
-      <div className="flex items-baseline justify-between gap-5">
-        <h2 className="display text-d-s">{title}</h2>
-        {aside === undefined ? null : (
-          <span className="flex-none text-md font-semibold text-fg-muted">{aside}</span>
-        )}
-      </div>
-      {sub === undefined ? null : (
-        <p className="mt-3 text-md text-fg-muted [text-wrap:pretty]">{sub}</p>
-      )}
-    </div>
-  )
+function SenseArxiu() {
+  const { t } = useTranslation()
+  return <Heading title={t('junta.home.estats.title')} sub={t('state.offline')} />
 }
 
 /** Un lloc de la zona junta: on porta, i què s'hi fa. */

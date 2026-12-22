@@ -24,17 +24,35 @@ const AVANCOS: Readonly<Record<string, number>> = {
   S: 0.444, T: 0.468, U: 0.479, V: 0.488, W: 0.689, X: 0.475, Y: 0.474, Z: 0.412,
   0: 0.453, 1: 0.284, 2: 0.438, 3: 0.436, 4: 0.484, 5: 0.439, 6: 0.44, 7: 0.407, 8: 0.44, 9: 0.435,
   ' ': 0.2, "'": 0.17, '’': 0.188, '·': 0.225, '.': 0.223, ',': 0.211, ':': 0.275, '-': 0.331,
-  '+': 0.438, '?': 0.437, '!': 0.279,
+  '+': 0.438, '?': 0.437, '!': 0.279, '%': 0.766, '@': 0.759, '…': 0.709, '#': 0.616, '&': 0.603,
+  '"': 0.346, '“': 0.352, '”': 0.352, '‘': 0.188, '«': 0.459, '»': 0.459, '(': 0.311, ')': 0.311,
+  '[': 0.345, ']': 0.345, '/': 0.415, '–': 0.38, '—': 0.593, ';': 0.232, '*': 0.361, '€': 0.5,
+  '$': 0.444, '=': 0.438, '|': 0.186, '_': 0.421, '¡': 0.279, '¿': 0.437, 'º': 0.295, 'ª': 0.292,
+  '°': 0.359, '•': 0.306, '×': 0.399, 'Ø': 0.554, 'Æ': 0.755, 'Œ': 0.691,
 }
-/** Una lletra que no és a la taula: una mica més ampla que la mitjana, que no es talli. */
-const DESCONEGUDA = 0.5
+/** Un signe que no és a la taula ve d'una altra lletra: més val que sobri paper que tallar-lo. */
+const DESCONEGUDA = 0.8
+/** Un emoji, que també ve d'una altra lletra, i que és un de sol encara que en porti tres. */
+const EMOJI = 1.25
+const DIBUIX = /[\p{Extended_Pictographic}\p{Regional_Indicator}\u20e3]/u
+/** El que enganxa o acoloreix un emoji i no ocupa lloc. */
+const RES = /^[\p{Mark}\p{Emoji_Modifier}\u200d]$/u
 
 const sense = (c: string) => c.normalize('NFD').charAt(0)
+
+/** Lletra per lletra, i amb els emojis compostos sencers si el navegador els sap partir. */
+function lletres(text: string): Iterable<string> {
+  if (!DIBUIX.test(text) || !('Segmenter' in Intl)) return text
+  return Array.from(new Intl.Segmenter().segment(text), (s) => s.segment)
+}
 
 /** Quant fa una línia, en em, tal com es pintarà: en majúscules. */
 export function ample(text: string): number {
   let total = 0
-  for (const c of text.toUpperCase()) total += AVANCOS[c] ?? AVANCOS[sense(c)] ?? DESCONEGUDA
+  for (const c of lletres(text.toUpperCase())) {
+    total +=
+      AVANCOS[c] ?? (DIBUIX.test(c) ? EMOJI : RES.test(c) ? 0 : (AVANCOS[sense(c)] ?? DESCONEGUDA))
+  }
   return total
 }
 
@@ -42,7 +60,7 @@ export interface Linia {
   readonly text: string
   /** L'amplada en em: `100cqw / em` és la mida que l'omple. */
   readonly em: number
-  /** Porta un accent a sobre i li cal una mica més d'aire a dalt. */
+  /** Porta un accent o un emoji i li cal una mica més d'aire a dalt. */
   readonly accent: boolean
 }
 
@@ -101,6 +119,6 @@ export function parteix(titol: string, alt = 0.95, maxim = 4): Linia[] {
   return (millor?.linies ?? [titol]).map((text) => ({
     text,
     em: Number(ample(text).toFixed(3)),
-    accent: /[À-Ý]/.test(text.toUpperCase()),
+    accent: /[À-Ý]/.test(text.toUpperCase()) || DIBUIX.test(text),
   }))
 }

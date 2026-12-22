@@ -33,6 +33,19 @@ describe('un títol que omple el cartell', () => {
     expect(parteix('Quiz')[0]?.accent).toBe(false)
   })
 
+  it('un emoji compta sencer, i un de compost no compta per tres', () => {
+    expect(ample('🎃🎃')).toBeCloseTo(2.5)
+    expect(ample('🏳️‍🌈')).toBeCloseTo(1.25)
+    expect(ample('👍🏽')).toBeCloseTo(1.25)
+    expect(ample('🇪🇸')).toBeCloseTo(1.25)
+  })
+
+  it('els signes fan el que fan a la lletra, i un de desconegut no es queda curt', () => {
+    expect(ample('%')).toBeCloseTo(0.766)
+    expect(ample('@…')).toBeCloseTo(1.468)
+    expect(ample('→')).toBeGreaterThanOrEqual(0.8)
+  })
+
   it('un títol buit no peta', () => {
     expect(linies('')).toEqual([''])
   })

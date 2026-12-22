@@ -70,6 +70,11 @@ export function forgetFailed(id: string): void {
   write(read().filter((row) => row.id !== id))
 }
 
+/** Quan ja s'ha fitxat, el refús d'abans no té res a dir. */
+export function forgetFailedAt(eventId: string, userId: string | undefined): void {
+  write(read().filter((row) => row.eventId !== eventId || row.owner !== userId))
+}
+
 /**
  * En tancar sessió, com les cues.
  *

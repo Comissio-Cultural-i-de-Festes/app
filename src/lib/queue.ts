@@ -66,6 +66,10 @@ export function setQueueOwner(userId: string | null): void {
   owner = userId
 }
 
+export function queueOwner(): string | undefined {
+  return owner ?? undefined
+}
+
 /** I si és de la junta, quan arriba el perfil. */
 export function setQueueJunta(isJunta: boolean): void {
   junta = isJunta

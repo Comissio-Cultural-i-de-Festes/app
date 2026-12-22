@@ -1,9 +1,20 @@
+import { withDeadline } from '@/features/door/api'
 import { DbError, isPermanent } from '@/lib/db'
-import { HERE, NotSaved, type Queued, drop, isMine, put, retryLater, waiting } from '@/lib/queue'
+import {
+  HERE,
+  NotSaved,
+  type Queued,
+  drop,
+  isMine,
+  put,
+  queueOwner,
+  retryLater,
+  waiting,
+} from '@/lib/queue'
 import { isSessionOf } from '@/lib/queueSession'
 import { supabase } from '@/lib/supabase'
 
-import { rememberFailed } from './failed'
+import { forgetFailedAt, rememberFailed } from './failed'
 
 /**
  * Fitxar des d'on ets.
@@ -106,20 +117,31 @@ export interface QueuedCheckin extends Queued {
 }
 
 async function send(item: QueuedCheckin): Promise<Verdict> {
-  const { data, error } = await supabase.rpc('check_in_here', {
-    p_event_id: item.eventId,
-    p_lat: item.lat,
-    p_lng: item.lng,
-    // Els tipus generats diuen `number | undefined` perquè el paràmetre té
-    // valor per defecte. Null i undefined arriben igual a Postgres, però amb
-    // exactOptionalPropertyTypes s'han de dir diferent.
-    ...(item.precisio === null ? {} : { p_precisio_m: item.precisio }),
-    p_client_request_id: item.id,
-    p_taken_at: new Date(item.takenAt).toISOString(),
-  })
+  const { data, error } = await withDeadline((signal) =>
+    supabase
+      .rpc('check_in_here', {
+        p_event_id: item.eventId,
+        p_lat: item.lat,
+        p_lng: item.lng,
+        // Els tipus generats diuen `number | undefined` perquè el paràmetre té
+        // valor per defecte. Null i undefined arriben igual a Postgres, però amb
+        // exactOptionalPropertyTypes s'han de dir diferent.
+        ...(item.precisio === null ? {} : { p_precisio_m: item.precisio }),
+        p_client_request_id: item.id,
+        p_taken_at: new Date(item.takenAt).toISOString(),
+      })
+      .abortSignal(signal),
+  )
   if (error) throw new DbError(error)
   return data as unknown as Verdict
 }
+
+/**
+ * Els que envia el botó. El veredicte es llegeix a la pantalla: si la cua també els
+ * enviés, un «lluny» que ja s'ha vist tornaria com a avís. Només en surten els que
+ * es queden a la cua.
+ */
+const byButton = new Set<string>()
 
 /**
  * Fitxa, i si no hi arriba, s'ho apunta.
@@ -140,11 +162,15 @@ export async function checkInHere(eventId: string, fix: Fix): Promise<Verdict> {
     at: Date.now(),
     tries: 0,
   }
+  byButton.add(item.id)
   const saved = await put(HERE, item)
 
   try {
     const verdict = await send(item)
     if (saved) await drop(HERE, item.id)
+    if (verdict.estat === 'fet' || verdict.estat === 'ja_hi_ets') {
+      forgetFailedAt(eventId, queueOwner())
+    }
     return verdict
   } catch (cause) {
     // Un refús del servidor es diu com a tal, desat o no: «no s'ha pogut
@@ -156,6 +182,7 @@ export async function checkInHere(eventId: string, fix: Fix): Promise<Verdict> {
     // Es queda a la cua a posta. Si el veredicte hagués estat «lluny» el
     // servidor ja hauria contestat: arribar aquí vol dir que no hi ha arribat.
     await retryLater(HERE, item.id)
+    byButton.delete(item.id)
     throw cause
   }
 }
@@ -171,11 +198,25 @@ export async function queuedCheckins(): Promise<QueuedCheckin[]> {
  * tornarà a dir el mateix cada vegada, i al davant de la fila deixava sense
  * enviar tot el que hi havia al darrere. El 42501 no, que és de qui crida i no
  * del fitxatge: una sessió perduda que tornarà.
+ *
+ * Un buidatge a la vegada, com el de la porta: el criden un temporitzador i `online`,
+ * i dos alhora enviarien el mateix.
  */
-export async function flushCheckins(): Promise<number> {
+export function flushCheckins(): Promise<number> {
+  flushing ??= drain().finally(() => {
+    flushing = null
+  })
+  return flushing
+}
+
+let flushing: Promise<number> | null = null
+
+async function drain(): Promise<number> {
   let sent = 0
   for (const item of await queuedCheckins()) {
-    if (!isMine(item) || !(await isSessionOf(item.owner))) break
+    if (byButton.has(item.id)) continue
+    if (!isMine(item) || !(await withDeadline(() => isSessionOf(item.owner)).catch(() => false)))
+      break
     try {
       const verdict = await send(item)
       // Enviat no vol dir fitxat. El servidor pot contestar «lluny», «tancat»,

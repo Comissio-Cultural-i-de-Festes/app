@@ -1536,6 +1536,7 @@
       "undoConfirm": "Quita el fichaje",
       "undoSure": "Se le quitan a {{nombre}} el fichaje y los puntos que le dio. No se puede deshacer desde aquí; queda en el registro.",
       "walkin": "no estaba apuntado",
+      "late": "llegó al servidor {{quan}}",
       "metres_one": "a {{count}} m",
       "metres_other": "a {{count}} m",
       "via": {

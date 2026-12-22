@@ -46,6 +46,8 @@ const FILES: CheckinsApi.CheckinRow[] = [ALFA, BRAVO].map((user_id, i) => ({
   checkin_precisio_m: 10,
   was_registered: true,
   pagado: null,
+  // Charlie va fitxar sense cobertura i va arribar mitja hora més tard.
+  arribat_at: i === 0 ? '2026-09-18T20:01:00Z' : '2026-09-18T20:30:00Z',
 }))
 
 afterEach(() => {
@@ -67,6 +69,11 @@ function munta() {
     </QueryClientProvider>,
   )
 }
+
+it('diu quan va arribar un fitxatge només si va arribar tard', async () => {
+  munta()
+  expect(await screen.findAllByText(/junta\.checkins\.late/)).toHaveLength(1)
+})
 
 describe('CheckinsScreen, treient un fitxatge', () => {
   it('cada «Treu-ho» diu de qui és', async () => {

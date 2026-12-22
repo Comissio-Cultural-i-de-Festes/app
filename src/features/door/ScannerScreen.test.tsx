@@ -90,8 +90,8 @@ describe('veredictes de l’escàner', () => {
 
       act(() => capture?.(TOKEN))
 
-      const verdict = await screen.findByRole('status')
-      expect(verdict).toHaveTextContent(messageKey)
+      await screen.findByText(messageKey)
+      const verdict = screen.getByRole('status')
       const expected = render(<ScanGlyph icon={icon} />)
       expect(verdict.querySelector('svg')?.innerHTML).toBe(
         expected.container.querySelector('svg')?.innerHTML,

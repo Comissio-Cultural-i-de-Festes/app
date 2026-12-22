@@ -293,9 +293,10 @@ export function outcomeFromFailure(request: ScanRequest, cause: unknown): DoorOu
  * resposta per a ell, o el mateix resultat quan és sobre un altre escaneig.
  */
 export function settleOutcome(outcome: DoorOutcome, answer: Settled): DoorOutcome {
-  if (outcome.kind !== 'queued' || outcome.request.clientRequestId !== answer.clientRequestId) {
-    return outcome
-  }
+  // Un tall amb la xarxa aixecada és `failed`, i també és a la cua.
+  const waiting =
+    outcome.kind === 'queued' || (outcome.kind === 'failed' && outcome.refused !== true)
+  if (!waiting || outcome.request.clientRequestId !== answer.clientRequestId) return outcome
   if ('refused' in answer) return { kind: 'failed', request: outcome.request, refused: true }
   return { kind: 'sent', request: outcome.request, result: answer.result }
 }
@@ -360,15 +361,14 @@ export function undoTargetOf(outcome: DoorOutcome): UndoTarget | null {
   // és tot el que hi ha per guiar-se. Un nom tocat a la llista manual és el cas
   // que pot fer més.
   //
-  // Excepte un QR que ha esgotat el temps d'espera. Aquell sí que va arribar al
+  // Excepte un QR que ha sortit i no ha tingut resposta, per temps o per un
+  // tall. Aquell pot haver arribat al
   // servidor, sovint prou per haver quedat fet (es va veure fent-ho mentre això
   // es provava), i esborrar-ne l'entrada de la cua diria «no ha arribat» d'algú
   // que sí és dins. Cap botó és la resposta honesta aquí: la persona es treu de
   // la llista de fitxatges quan la fila aparegui al servidor.
-  if (outcome.kind === 'queued' && outcome.unanswered === true && request.userId === null) {
-    return null
-  }
   const neverLeft = outcome.kind === 'queued' && outcome.unanswered !== true
+  if (!neverLeft && request.userId === null) return null
   if (neverLeft || request.userId === null) {
     return { kind: 'queued', clientRequestId: request.clientRequestId }
   }
@@ -381,21 +381,70 @@ export function undoTargetOf(outcome: DoorOutcome): UndoTarget | null {
   }
 }
 
-export async function undo(target: UndoTarget): Promise<void> {
+/**
+ * L'entrada ja no és a la cua, o un reintent l'ha pogut fer arribar, i sense nom
+ * no hi ha a qui treure del servidor.
+ */
+export class MaybeSent extends Error {
+  constructor() {
+    super('the scan may have reached the server')
+    this.name = 'MaybeSent'
+  }
+}
+
+/**
+ * `undone`: s'ha desfet al servidor un escaneig que es donava per no enviat.
+ * `nothing`: el buidatge ha portat una resposta que no deixava res per desfer.
+ * Sense valor, ha passat el que deia l'objectiu.
+ */
+export type Undone = 'undone' | 'nothing' | undefined
+
+export async function undo(target: UndoTarget): Promise<Undone> {
+  if (target.kind === 'row') {
+    await undoRow(target.eventId, target.userId, false)
+    return
+  }
+  const id = target.clientRequestId
+  // Perquè un buidatge que ja ha llegit la cua no l'enviï després d'això.
+  dropped.add(id)
+  // Un de dubtós es demana al servidor igualment; un que es donava per no
+  // enviat necessita saber com acaba.
+  const wire = target.kind === 'queued' && onTheWire?.id === id ? onTheWire : null
+  const answer = wire === null ? null : await wire.answer
   // Primer, fora de la cua. L'altre ordre deixa una finestra on el buidatge
   // recull l'entrada de nou després que el servidor ja hagi rebut l'ordre
   // d'oblidar-la.
-  if (target.kind !== 'row') await dequeue(target.clientRequestId)
-  if (target.kind === 'queued') return
+  const row = (await pending()).find((item) => item.clientRequestId === id)
+  await dequeue(id)
 
+  if (target.kind === 'unsure') {
+    await undoRow(target.eventId, target.userId, true)
+    return
+  }
+  if (wire !== null && answer !== null) {
+    if ('refused' in answer) return 'nothing'
+    const { status, user_id } = answer.result
+    if (!UNDOABLE.has(status) || user_id === undefined) return 'nothing'
+    await undoRow(wire.eventId, user_id, false)
+    return 'undone'
+  }
+  if (row === undefined) throw new MaybeSent()
+  // El primer intent és el de `scan()` sense xarxa. A partir del segon, un
+  // buidatge l'ha enviat amb xarxa i pot haver arribat.
+  if (row.tries > 1) {
+    if (row.userId === null) throw new MaybeSent()
+    await undoRow(row.eventId, row.userId, true)
+    return 'undone'
+  }
+  return
+}
+
+async function undoRow(eventId: string, userId: string, mayBeMissing: boolean): Promise<void> {
   // Sota el mateix termini que el fitxatge: un refresc de token que no torna mai
   // deixaria el botó en «desfent» per sempre.
   const { error } = await withDeadline((signal) =>
     supabase
-      .rpc('admin_undo_checkin', {
-        p_event_id: target.eventId,
-        p_user_id: target.userId,
-      })
+      .rpc('admin_undo_checkin', { p_event_id: eventId, p_user_id: userId })
       .abortSignal(signal),
   )
   if (error === null) return
@@ -405,7 +454,7 @@ export async function undo(target: UndoTarget): Promise<void> {
   // petició abandonada per un temps esgotat pot encara estar de camí, i si arriba
   // després d'això la persona torna a ser dins. Vegeu `DOOR_TIMEOUT_MS`: tancar-ho
   // és una migració.
-  if (target.kind === 'unsure' && error.code === 'P0002') return
+  if (mayBeMissing && error.code === 'P0002') return
   throw new DbError(error)
 }
 
@@ -464,6 +513,16 @@ export function flushQueue(): Promise<FlushOutcome> {
 
 let flushing: Promise<FlushOutcome> | null = null
 
+/** L'escaneig que el buidatge té en camí, per a qui el vulgui desfer. */
+let onTheWire: {
+  readonly id: string
+  readonly eventId: string
+  readonly answer: Promise<Settled | null>
+} | null = null
+
+/** Els que s'han desfet: un buidatge amb la llista ja llegida no els envia. */
+const dropped = new Set<string>()
+
 /**
  * Què va dir finalment el servidor sobre un escaneig que havia quedat a la cua.
  *
@@ -499,7 +558,17 @@ async function drain(): Promise<FlushOutcome> {
   let refused = 0
 
   for (const item of waiting) {
+    if (dropped.has(item.clientRequestId)) continue
     if (!canSendScan(item)) break
+    let settle: (answer: Settled | null) => void = () => undefined
+    onTheWire = {
+      id: item.clientRequestId,
+      eventId: item.eventId,
+      answer: new Promise((resolve) => {
+        settle = resolve
+      }),
+    }
+    let answer: Settled | null = null
     try {
       const result = await checkIn(item)
       if (NEEDS_A_LOOK.has(result.status)) {
@@ -511,17 +580,22 @@ async function drain(): Promise<FlushOutcome> {
       } else {
         await dequeue(item.clientRequestId)
       }
-      announce({ clientRequestId: item.clientRequestId, result })
+      answer = { clientRequestId: item.clientRequestId, result }
+      announce(answer)
       sent += 1
     } catch (cause) {
       if (refusesTheScan(cause)) {
         await setHeld(item.clientRequestId, { kind: 'refused', code: cause.code })
-        announce({ clientRequestId: item.clientRequestId, refused: true }, cause)
+        answer = { clientRequestId: item.clientRequestId, refused: true }
+        announce(answer, cause)
         refused += 1
         continue
       }
       await bumpTries(item)
       break
+    } finally {
+      settle(answer)
+      onTheWire = null
     }
   }
 

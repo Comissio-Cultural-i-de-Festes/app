@@ -187,11 +187,9 @@ function detailOf(result: CheckInResult, priceCents: number | null): DetailPart[
  *
  * La càmera no espera, i amb la xarxa lenta la resposta d'un escaneig pot
  * arribar quan la targeta ja és de la persona següent. No se li torna la
- * targeta —seria posar un altre nom sobre qui hi ha davant—, però tampoc es
- * pot llençar sencera: «no és de la comi», «ja havia entrat» o «no estava
- * apuntat» demanen que algú faci alguna cosa, i ningú no ho sabria. Una entrada
- * normal no demana res i calla; una que no ha arribat ja surt al comptador de
- * la cua.
+ * targeta —seria posar un altre nom sobre qui hi ha davant—, però ningú no l'ha
+ * vista: es diu a part, també quan és un sí. Una que no ha arribat ja surt al
+ * comptador de la cua.
  *
  * TRET DE LES DUES QUE NO HI SURTEN. Una que no s'ha pogut desar no és a cap
  * comptador ni l'enviarà ningú, i una que el servidor ha refusat tampoc no hi
@@ -201,7 +199,15 @@ function detailOf(result: CheckInResult, priceCents: number | null): DetailPart[
 export function displacedWorthSaying(outcome: DoorOutcome): boolean {
   if (outcome.kind === 'unsaved') return true
   if (outcome.kind === 'failed') return outcome.refused === true
-  return outcome.kind === 'sent' && SCAN_PRESENTATION[outcome.result.status].tone !== 'success'
+  return outcome.kind === 'sent'
+}
+
+const isFine = (outcome: DoorOutcome): boolean =>
+  outcome.kind === 'sent' && SCAN_PRESENTATION[outcome.result.status].tone === 'success'
+
+/** Només hi ha una línia, i un sí no tapa una cosa per resoldre. */
+export function keepDisplaced(shown: DoorOutcome | null, next: DoorOutcome): DoorOutcome {
+  return shown !== null && isFine(next) && !isFine(shown) ? shown : next
 }
 
 /** Desat en aquest mòbil i de camí: no ha contestat ningú, i no cal tornar-hi. */

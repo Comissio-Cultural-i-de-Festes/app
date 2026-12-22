@@ -612,3 +612,86 @@ describe('what a queued scan becomes when the flush answers', () => {
     expect(settleOutcome(queued, answer)).toBe(queued)
   })
 })
+
+describe('desfer el que encara és a la cua', () => {
+  const USER = '00000000-0000-4000-8000-0000000000a1'
+  const cue = (id: string) => ({ kind: 'queued', clientRequestId: id }) as const
+  const row = (id: string, tries: number, userId: string | null = null) => {
+    store.set(id, {
+      ...request(id),
+      qrToken: userId === null ? TOKEN : null,
+      userId,
+      at: 1,
+      tries,
+    })
+  }
+
+  it('també pinta el que s’havia quedat sense resposta per un tall', () => {
+    const failed = { kind: 'failed', request: request('s1') } as const
+    expect(settleOutcome(failed, { clientRequestId: 's1', result: { status: 'ok' } }).kind).toBe(
+      'sent',
+    )
+    expect(undoTargetOf(failed)).toBeNull()
+  })
+
+  it('si ja no hi és, no diu que no s’havia enviat', async () => {
+    await expect(undo(cue('gone'))).rejects.toMatchObject({ name: 'MaybeSent' })
+  })
+
+  it('un QR reintentat amb xarxa pot haver arribat', async () => {
+    row('u2', 2)
+    await expect(undo(cue('u2'))).rejects.toMatchObject({ name: 'MaybeSent' })
+    expect(store.has('u2')).toBe(false)
+  })
+
+  it('un nom reintentat es desfà també al servidor', async () => {
+    row('u3', 2, USER)
+    rpc.mockResolvedValue({ data: null, error: null })
+    await expect(undo(cue('u3'))).resolves.toBe('undone')
+    expect(rpc).toHaveBeenCalledWith('admin_undo_checkin', expect.anything())
+  })
+
+  it('espera el buidatge que l’està enviant i desfà de debò', async () => {
+    row('u4', 1)
+    let answer: (value: unknown) => void = () => undefined
+    rpc.mockReturnValueOnce(
+      new Promise((resolve) => {
+        answer = resolve
+      }),
+    )
+    const drain = flushQueue()
+    await vi.waitFor(() => {
+      expect(rpc).toHaveBeenCalledTimes(1)
+    })
+    rpc.mockResolvedValue({ data: null, error: null })
+    const taken = undo(cue('u4'))
+    answer({ data: { status: 'ok', user_id: USER }, error: null })
+
+    await expect(taken).resolves.toBe('undone')
+    await drain
+    expect(rpc).toHaveBeenLastCalledWith('admin_undo_checkin', {
+      p_event_id: EVENT,
+      p_user_id: USER,
+    })
+  })
+
+  it('el que s’ha desfet no surt amb un buidatge que ja l’havia llegit', async () => {
+    row('u5', 1)
+    row('u6', 1)
+    let answer: (value: unknown) => void = () => undefined
+    rpc.mockReturnValueOnce(
+      new Promise((resolve) => {
+        answer = resolve
+      }),
+    )
+    const drain = flushQueue()
+    await vi.waitFor(() => {
+      expect(rpc).toHaveBeenCalledTimes(1)
+    })
+    await undo(cue('u6'))
+    answer({ data: { status: 'ok' }, error: null })
+    await drain
+
+    expect(rpc).toHaveBeenCalledTimes(1)
+  })
+})

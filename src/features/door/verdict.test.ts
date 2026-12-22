@@ -173,9 +173,9 @@ describe('una resposta que arriba quan ja s’ha escanejat algú altre', () => {
     }
   })
 
-  it('i calla si era una entrada normal', () => {
-    expect(displacedWorthSaying(sent('ok'))).toBe(false)
-    expect(displacedWorthSaying(sent('ok_walkin'))).toBe(false)
+  it('també una entrada normal: ningú no n’ha vist la targeta', () => {
+    expect(displacedWorthSaying(sent('ok'))).toBe(true)
+    expect(displacedWorthSaying(sent('ok_walkin'))).toBe(true)
   })
 
   it('i calla si no ha arribat: ja surt al comptador de la cua', () => {

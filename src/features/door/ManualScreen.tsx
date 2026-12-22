@@ -16,6 +16,7 @@ import {
   scan,
   settleOutcome,
 } from './api'
+import { DisplacedLine } from './DisplacedLine'
 import { DoorEvent, type DoorIdentity, DoorSession } from './DoorEvent'
 import { ScanGlyph } from './icons'
 import { HeldScans } from './HeldScans'
@@ -122,7 +123,7 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
     void roster.refetch()
     refreshQueue()
   }, [last, roster, refreshQueue])
-  const undoLast = useUndo(last?.outcome ?? null, afterUndo)
+  const undoLast = useUndo(last?.outcome ?? null, afterUndo, last?.nombre)
 
   // La resposta del buidatge fa el que `scan` només podia desar. La fila i la
   // tira es tornen a dibuixar des de la resposta, i el cens es torna a demanar
@@ -230,6 +231,8 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
         onChange={refreshQueue}
         className="mx-[var(--ds-gutter)] mt-4 pl-6"
       />
+
+      <DisplacedLine outcome={null} stray={undoLast.stray} priceCents={priceCents} />
 
       {last === null ? null : <LastInStrip last={last} undo={undoLast} priceCents={priceCents} />}
 

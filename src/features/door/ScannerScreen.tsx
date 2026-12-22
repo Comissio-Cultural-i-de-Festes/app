@@ -4,13 +4,13 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
 import { brand } from '@/config/brand'
-import { SCAN_PRESENTATION, toneVar } from '@/design/states'
 import { useBack } from '@/lib/useBack'
 import { Titol } from '@/ui/Cartell/Titol'
 import { move } from '@/ui/motion'
 
 import {
   type DoorOutcome,
+  type ScanRequest,
   doorKeys,
   fetchRoster,
   outcomeFromFailure,
@@ -18,10 +18,11 @@ import {
   scan,
   settleOutcome,
 } from './api'
+import { DisplacedLine } from './DisplacedLine'
 import { DoorEvent, type DoorIdentity, DoorSession } from './DoorEvent'
 import { ScanGlyph } from './icons'
 import { HeldScans } from './HeldScans'
-import { displacedWorthSaying, isSaved, statusWords, verdictFill, verdictText } from './verdict'
+import { displacedWorthSaying, isSaved, keepDisplaced, verdictFill, verdictText } from './verdict'
 import { useCamera } from './useCamera'
 import { queueNotice, useQueue, useSettled } from './useQueue'
 import { type Undo, useUndo, undoNoteKey } from './useUndo'
@@ -42,6 +43,14 @@ import { type Undo, useUndo, undoNoteKey } from './useUndo'
  */
 
 const COOLDOWN_MS = 2200
+/** Més curta que qualsevol veredicte: només diu que el QR s'ha llegit. */
+const READ_BUZZ = [20]
+
+/** La targeta és d'una petició. Sense resultat, encara s'està mirant. */
+interface Card {
+  readonly request: ScanRequest
+  readonly outcome: DoorOutcome | null
+}
 
 export function ScannerScreen() {
   const { eventId: id = '' } = useParams()
@@ -64,9 +73,15 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
   })
 
   const videoRef = useRef<HTMLVideoElement>(null)
-  const [outcome, setOutcome] = useState<DoorOutcome | null>(null)
+  const [card, setCard] = useState<Card | null>(null)
+  const outcome = card?.outcome ?? null
   const [displaced, setDisplaced] = useState<DoorOutcome | null>(null)
-  const lastToken = useRef<{ value: string; at: number; lost: boolean } | null>(null)
+  const lastToken = useRef<{
+    value: string
+    at: number
+    lost: boolean
+    pending: boolean
+  } | null>(null)
   const latestRequest = useRef<string | null>(null)
   const queue = useQueue()
   const { refresh: refreshQueue } = queue
@@ -78,14 +93,21 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
     (value: string) => {
       const now = Date.now()
       const previous = lastToken.current
-      if (previous !== null && previous.value === value && now - previous.at < COOLDOWN_MS) {
+      // Mentre no hi ha resposta, tornar-lo a llegir només faria que la segona
+      // petició digués «ja fet servir» d'algú que acaba d'entrar.
+      if (
+        previous !== null &&
+        previous.value === value &&
+        (previous.pending || now - previous.at < COOLDOWN_MS)
+      ) {
         // Vist un altre cop, així que no ha marxat: l'espera torna a començar.
         // Si es comptés des de la primera lectura, algú que aixequés el mòbil
         // durant dos segons veuria com el seu verd es convertia en «ja usat».
         if (!previous.lost) previous.at = now
         return
       }
-      lastToken.current = { value, at: now, lost: false }
+      const token = { value, at: now, lost: false, pending: true }
+      lastToken.current = token
 
       const request = {
         clientRequestId: crypto.randomUUID(),
@@ -94,28 +116,30 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
         userId: null,
       }
 
-      // La càmera no espera la resposta, així que en una nit lenta n'hi pot haver
-      // dues en vol alhora. La targeta és de qui s'ha escanejat per últim: una
-      // resposta antiga que arribi tard posaria el nom d'una altra persona sobre
-      // la que hi ha dempeus. Però el que deia l'anterior no es descarta. Si
-      // demana alguna cosa (no és soci, ja és dins, no està apuntat), va a la
-      // línia de sobre de la targeta; un «dins» sec no té res a dir, i un que
-      // mai no ha arribat és al comptador de la cua. La línia és de l'escaneig
-      // del mig, així que un escaneig nou la neteja.
+      // La càmera no espera la resposta, així que n'hi pot haver dues en vol. La
+      // targeta és de qui s'ha escanejat per últim, i mentre no se sàpiga res
+      // d'ell no ensenya res del d'abans. Una resposta que arriba tard va a la
+      // línia de sobre, amb el seu nom. La línia és de l'escaneig del mig, així
+      // que un escaneig nou la neteja.
       latestRequest.current = request.clientRequestId
       const isLatest = () => latestRequest.current === request.clientRequestId
+      setCard({ request, outcome: null })
       setDisplaced(null)
+      buzz(READ_BUZZ)
+
+      const arrived = (answer: DoorOutcome) => {
+        if (!isLatest()) {
+          if (displacedWorthSaying(answer)) setDisplaced((shown) => keepDisplaced(shown, answer))
+          return
+        }
+        setCard({ request, outcome: answer })
+        buzz(presentationOf(answer).haptic)
+      }
 
       void scan(request)
         .then((result) => {
           void roster.refetch()
-          const sent: DoorOutcome = { kind: 'sent', request, result }
-          if (!isLatest()) {
-            if (displacedWorthSaying(sent)) setDisplaced(sent)
-            return
-          }
-          setOutcome(sent)
-          buzz(SCAN_PRESENTATION[result.status].haptic)
+          arrived({ kind: 'sent', request, result })
         })
         .catch((cause: unknown) => {
           // En cua, no perduda. La persona entra de totes dues maneres, així que la
@@ -125,16 +149,13 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
           // comptador i ningú no l'enviarà.
           const failed = outcomeFromFailure(request, cause)
           // Res no el va retenir, així que tenir el mateix QR davant ha de tornar a provar.
-          if (failed.kind === 'unsaved' && lastToken.current?.value === value)
-            lastToken.current.lost = true
-          if (!isLatest()) {
-            if (displacedWorthSaying(failed)) setDisplaced(failed)
-            return
-          }
-          setOutcome(failed)
-          buzz(presentationOf(failed).haptic)
+          if (failed.kind === 'unsaved') token.lost = true
+          arrived(failed)
         })
-        .finally(refreshQueue)
+        .finally(() => {
+          token.pending = false
+          refreshQueue()
+        })
     },
     [id, roster, refreshQueue],
   )
@@ -142,8 +163,11 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
   // Una targeta que deia «desat» es torna a dibuixar quan el buidatge
   // porti la resposta.
   useSettled((answer) => {
-    setOutcome((previous) => (previous === null ? null : settleOutcome(previous, answer)))
-    setDisplaced((previous) => (previous === null ? null : settleOutcome(previous, answer)))
+    setCard((previous) =>
+      previous?.outcome == null
+        ? previous
+        : { ...previous, outcome: settleOutcome(previous.outcome, answer) },
+    )
     void roster.refetch()
   })
 
@@ -242,13 +266,17 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
         </div>
       </div>
 
-      {displaced === null ? null : (
-        <DisplacedLine outcome={displaced} priceCents={identity.priceCents} />
-      )}
+      <DisplacedLine outcome={displaced} stray={undoLast.stray} priceCents={identity.priceCents} />
 
       {/* El preu, i null mentre no hagi arribat: la targeta no ha de dir que
           ningú deu res fins que sap que hi ha alguna cosa a deure. */}
-      <Verdict eventId={id} outcome={outcome} undo={undoLast} priceCents={identity.priceCents} />
+      <Verdict
+        eventId={id}
+        request={card?.request.clientRequestId}
+        outcome={outcome}
+        undo={undoLast}
+        priceCents={identity.priceCents}
+      />
     </main>
   )
 }
@@ -281,19 +309,21 @@ function bigWords(outcome: DoorOutcome): string {
 
 function Verdict({
   eventId,
+  request,
   outcome,
   undo,
   priceCents,
 }: {
   readonly eventId: string
-  /** Null fins que s'escaneja algú: el plafó hi és igual, i no salta res. */
+  /** La petició de la targeta; sense res escanejat, cap. */
+  readonly request: string | undefined
+  /** Amb `request` i sense resultat, encara s'està mirant. */
   readonly outcome: DoorOutcome | null
   readonly undo: Undo
   readonly priceCents: number | null
 }) {
   const { t } = useTranslation()
   const words = useRef<HTMLDivElement>(null)
-  const request = outcome?.request.clientRequestId
   // Dues persones seguides poden tenir el mateix color i les mateixes paraules.
   // La sacsejada és el que diu que és una resposta nova, i a 120 ms ja s'ha
   // acabat abans de ser mirada.
@@ -304,31 +334,8 @@ function Verdict({
     })
   }, [request])
 
-  const manual = (
-    <Link
-      to={`/junta/alta/${eventId}`}
-      className="flex min-h-[60px] items-center justify-center px-5 text-center text-lg leading-[1.15] font-bold text-inherit no-underline shadow-[inset_0_0_0_2px_currentColor] [text-wrap:balance]"
-    >
-      {t('door.manual')}
-    </Link>
-  )
-  const frame =
-    'flex min-h-[max(46svh,352px)] flex-none flex-col px-[var(--ds-gutter)] pt-7 pb-[calc(var(--ds-safe-bottom)+16px)]'
-
-  if (outcome === null) {
-    return (
-      <div className={`${frame} bg-surface-3`}>
-        <p className="text-2xl font-bold">{t('door.aim')}</p>
-        {typeof navigator.vibrate === 'function' ? (
-          <p className="mt-3 text-base text-fg-muted">{t('door.buzzes')}</p>
-        ) : null}
-        <div className="mt-auto pt-6">{manual}</div>
-      </div>
-    )
-  }
-
-  const shown = presentationOf(outcome)
-  const result = outcome.kind === 'sent' ? outcome.result : null
+  const shown = outcome === null ? null : presentationOf(outcome)
+  const result = outcome?.kind === 'sent' ? outcome.result : null
   const nombre = result?.nombre ?? t('door.unknownPerson')
   const undoNote = undoNoteKey(undo.state, undo.error)
 
@@ -337,87 +344,84 @@ function Verdict({
   // fracàs que tota aquesta pantalla vol evitar: d'un cop d'ull llegeixes el
   // color i el titular, i tots dos mentirien.
   const gone = undo.state === 'undone' || undo.state === 'dropped'
-  const fill = verdictFill(outcome, gone)
+  const fill = outcome === null ? null : verdictFill(outcome, gone)
 
   // Quines paraules hi van: viu a `verdict.ts`, que es pot provar sense càmera.
-  const text = verdictText(shown, result, { gone, undoNote, priceCents })
-  const detail = text.detail.map((p) => t(p.key, p.params)).join(' · ')
+  const text = shown === null ? null : verdictText(shown, result, { gone, undoNote, priceCents })
+  const detail = text?.detail.map((p) => t(p.key, p.params)).join(' · ') ?? ''
 
   return (
     <div
-      style={{
-        backgroundColor: `var(--ds-fill-${fill})`,
-        color: `var(--ds-fill-${fill}-fg)`,
-      }}
-      className={frame}
+      style={
+        fill === null
+          ? undefined
+          : { backgroundColor: `var(--ds-fill-${fill})`, color: `var(--ds-fill-${fill}-fg)` }
+      }
+      className={`flex min-h-[max(46svh,352px)] flex-none flex-col px-[var(--ds-gutter)] pt-7 pb-[calc(var(--ds-safe-bottom)+16px)] ${fill === null ? 'bg-surface-3' : ''}`}
     >
+      {/* La regió no canvia mai; el de dins és nou a cada petició, que és el que fa
+          que dos veredictes iguals es diguin tots dos. */}
       <div ref={words} role="status" aria-live="assertive" className="flex flex-1 flex-col">
-        <p className="flex items-center gap-5 text-2xl leading-[1.15] font-bold">
-          <ScanGlyph icon={shown.icon} />
-          <span className="min-w-0 [text-wrap:balance]">{t(text.headlineKey, { nombre })}</span>
-        </p>
-        <div className="@container flex max-w-[480px] flex-1 flex-col justify-center py-5">
-          <Titol as="p" text={result?.nombre ?? t(bigWords(outcome))} alt={0.34} linies={2} />
-          {detail === '' ? null : (
-            <p className="mt-5 text-xl font-semibold [text-wrap:pretty]">{detail}</p>
-          )}
-          {text.actionKey === null ? null : (
-            <p
-              className={`${detail === '' ? 'mt-5' : 'mt-2'} text-lg leading-[1.3] font-semibold [text-wrap:pretty]`}
-            >
-              {t(text.actionKey, { nombre })}
-            </p>
+        <div key={request ?? ''} className="flex flex-1 flex-col">
+          {shown === null || text === null || outcome === null ? (
+            request === undefined ? (
+              <>
+                <p className="text-2xl font-bold">{t('door.aim')}</p>
+                {typeof navigator.vibrate === 'function' ? (
+                  <p className="mt-3 text-base text-fg-muted">{t('door.buzzes')}</p>
+                ) : null}
+              </>
+            ) : (
+              <div className="@container flex max-w-[480px] flex-1 flex-col justify-center py-5">
+                <Titol as="p" text={t('door.checking')} alt={0.34} linies={2} />
+              </div>
+            )
+          ) : (
+            <>
+              <p className="flex items-center gap-5 text-2xl leading-[1.15] font-bold">
+                <ScanGlyph icon={shown.icon} />
+                <span className="min-w-0 [text-wrap:balance]">
+                  {t(text.headlineKey, { nombre })}
+                </span>
+              </p>
+              <div className="@container flex max-w-[480px] flex-1 flex-col justify-center py-5">
+                <Titol as="p" text={result?.nombre ?? t(bigWords(outcome))} alt={0.34} linies={2} />
+                {detail === '' ? null : (
+                  <p className="mt-5 text-xl font-semibold [text-wrap:pretty]">{detail}</p>
+                )}
+                {text.actionKey === null ? null : (
+                  <p
+                    className={`${detail === '' ? 'mt-5' : 'mt-2'} text-lg leading-[1.3] font-semibold [text-wrap:pretty]`}
+                  >
+                    {t(text.actionKey, { nombre })}
+                  </p>
+                )}
+              </div>
+            </>
           )}
         </div>
       </div>
-      <div className="grid flex-none grid-cols-2 gap-4">
-        {manual}
-        <button
-          type="button"
-          onClick={undo.run ?? undefined}
-          disabled={undo.run === null || undo.state === 'busy'}
-          className="min-h-[60px] border-0 bg-transparent px-5 text-lg font-bold text-inherit shadow-[inset_0_0_0_2px_currentColor] disabled:opacity-40"
+      <div
+        className={outcome === null ? 'grid flex-none pt-6' : 'grid flex-none grid-cols-2 gap-4'}
+      >
+        <Link
+          to={`/junta/alta/${eventId}`}
+          className="flex min-h-[60px] items-center justify-center px-5 text-center text-lg leading-[1.15] font-bold text-inherit no-underline shadow-[inset_0_0_0_2px_currentColor] [text-wrap:balance]"
         >
-          {undo.state === 'busy' ? t('door.undoing') : t('actions.undo')}
-        </button>
+          {t('door.manual')}
+        </Link>
+        {outcome === null ? null : (
+          <button
+            type="button"
+            onClick={undo.run ?? undefined}
+            disabled={undo.run === null || undo.state === 'busy'}
+            className="min-h-[60px] border-0 bg-transparent px-5 text-lg font-bold text-inherit shadow-[inset_0_0_0_2px_currentColor] disabled:opacity-40"
+          >
+            {undo.state === 'busy' ? t('door.undoing') : t('actions.undo')}
+          </button>
+        )}
       </div>
     </div>
-  )
-}
-
-/**
- * El que havia dit un escaneig anterior, quan la targeta ja és d'un altre.
- *
- * Una línia del color del veredicte anterior, per sobre de la targeta i més
- * petita que ella, perquè la mirada encara trobi la persona de davant. No es
- * desfà: el botó de la targeta és per a la targeta, i el que demana aquesta
- * línia és que algú passi, no un toc.
- */
-function DisplacedLine({
-  outcome,
-  priceCents,
-}: {
-  readonly outcome: DoorOutcome
-  readonly priceCents: number | null
-}) {
-  const { t } = useTranslation()
-  const shown = presentationOf(outcome)
-  const result = outcome.kind === 'sent' ? outcome.result : null
-  const nombre = result?.nombre
-  const verdict = t(statusWords(shown, result, priceCents).headlineKey, {
-    nombre: nombre ?? t('door.unknownPerson'),
-  })
-
-  return (
-    <p
-      role="status"
-      style={{ color: toneVar(shown.tone) }}
-      className="flex-none bg-surface-2 px-[var(--ds-gutter)] py-5 text-base font-bold [text-wrap:pretty]"
-    >
-      {nombre === undefined
-        ? t('door.displacedUnknown', { verdict })
-        : t('door.displaced', { nombre, verdict })}
-    </p>
   )
 }
 

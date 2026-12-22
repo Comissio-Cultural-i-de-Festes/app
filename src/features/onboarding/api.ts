@@ -3,12 +3,11 @@ import type { Escola } from '@/lib/model'
 import { supabase } from '@/lib/supabase'
 
 /**
- * The five first-run answers.
+ * Les cinc respostes del primer cop.
  *
- * Two statements, not one, because the phone number lives in a different table
- * from everything else — `profile_contact`, alongside the email the provider
- * gave us, so that `select('*')` on `profiles` can be handed to any member
- * without leaking anybody's number.
+ * Són dues escriptures perquè el telèfon és en una altra taula,
+ * `profile_contact`, al costat del correu: així `select('*')` sobre `profiles`
+ * es pot donar a qualsevol soci sense ensenyar el número de ningú.
  *
  * L'Instagram és la cinquena i no costa cap petició: viu a `profiles`, o sigui
  * que és una clau més al `update` que ja hi havia. És també la raó per la qual

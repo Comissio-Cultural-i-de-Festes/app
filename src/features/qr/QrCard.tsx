@@ -11,9 +11,8 @@ import { Titol } from '@/ui/Cartell/Titol'
  * qui obre l'app amb la sessió caducada i sense cobertura no arriba a la
  * pantalla del QR, i és just qui més la necessita.
  *
- * White card on a dark app on purpose. Scanners read dark-on-light far more
- * reliably, and inverting a QR is the kind of clever that costs you a second
- * per person at the door.
+ * Targeta blanca encara que l'app sigui fosca: els lectors llegeixen molt millor
+ * fosc sobre clar, i un QR invertit costa un segon per persona a la porta.
  */
 
 interface QrCardProps {

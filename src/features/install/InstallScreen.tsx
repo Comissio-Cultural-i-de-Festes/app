@@ -210,10 +210,9 @@ export function InstallScreen({ onDone, onLater }: InstallScreenProps) {
           </p>
         </section>
 
-        {/* The reason skipping is allowed at all, said out loud rather than
-            discovered later at the icon. Al final del contingut i no al peu:
-            allà eren tres línies més tapant la pantalla tota l'estona, i
-            quan s'arriba aquí a baix queda just damunt del botó que explica. */}
+        {/* Per què es pot saltar, dit abans que es descobreixi a la icona. Va al
+            final del contingut i no al peu, on taparia la pantalla; aquí queda
+            just sobre el botó que explica. */}
         <p className="mt-9 text-center text-sm text-fg-muted-lo [text-wrap:pretty]">
           {t('install.laterWarning')}
         </p>

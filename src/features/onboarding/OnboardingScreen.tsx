@@ -20,50 +20,16 @@ import { fetchDegrees, looksLikePhone, onboardingKeys, saveFirstRun } from './ap
 import { Button } from '@/ui/Button/Button'
 
 /**
- * The five questions asked once, right after the door.
+ * Les cinc preguntes que es fan un sol cop, en entrar.
  *
- * Only the school is required, and it is required because points go to a
- * school: somebody without one is missing from half of what the app is for.
- * The rest is useful and can wait, which is why the last line says so.
+ * Només l'escola és obligatòria, perquè els punts van a una escola. «Vinc de
+ * fora» no és una quarta escola: es desa `extern` amb l'escola buida, compta al
+ * rànquing individual i no té grau ni curs. Les targetes porten els números de
+ * cada escola.
  *
- * «VINC DE FORA» ÉS LA QUARTA RESPOSTA, I NO ÉS UNA QUARTA ESCOLA. A la casa
- * rural i a les activitats obertes hi ve gent que no és de cap de les tres, i
- * amb només tres botons s'inventaven una escola que després sumava al rànquing
- * de debò. Ara ho poden dir: es desa `extern` amb l'escola a null (migració
- * 96), compten al rànquing individual i no a cap escola, i el grau i el curs
- * desapareixen perquè no en tenen. La targeta va separada de les tres i sense
- * números a sota: no és un equip al qual t'apuntes.
- *
- * The school cards carry live numbers — how many members, what position — so
- * the choice reads as joining a side rather than filling in a form.
- *
- * L'INSTAGRAM ES DEMANA AQUÍ encara que la pantalla on es veu sigui una altra.
- * Aquest és el moment en què algú s'està donant d'alta i vol precisament que el
- * trobin, i és de franc: viu a `profiles`, o sigui una clau més al `update` que
- * ja hi havia. Demanar-lo només a `/perfil/editar` voldria dir que la columna
- * neix buida per a tothom qui ja hi és i gairebé buida per als nous.
- *
- * DEPARTURE FROM THE SPEC. L'issue #6 demana dues vegades que el camp nou no
- * toqui la porta: «la porta no es mou: `ready = escola !== null && phoneOk`
- * queda igual», i a la taula del que s'ha de tocar, «el cinquè camp, sense
- * tocar el `ready`». Aquí el `ready` porta un tercer terme, `igOk`, i això és
- * un canvi d'un criteri d'acceptació, no un detall d'implementació: es declara
- * aquí perquè cap altre lloc del repo el declarava.
- *
- * El que es demanava continua complint-se: l'Instagram NO és obligatori. Buit
- * val, `igOk` és cert amb el camp en blanc i `escola !== null` segueix sent
- * l'única cosa que de debò es demana. L'únic estat nou en què el botó s'apaga
- * és el d'un nom d'usuari impossible —una URL enganxada, un espai, trenta-un
- * caràcters—, i s'apaga amb la línia de sota explicant per què.
- *
- * L'opció descartada era deixar el `ready` literalment com deia l'issue. El
- * preu hauria estat que prémer «Entrar» amb `https://instagram.com/algu` al
- * camp envia l'`update` i torna un 23514 de PostgREST: la pantalla dibuixaria
- * el text d'error genèric, ningú no sabria quin dels cinc camps l'ha provocat i
- * l'alta —l'única pantalla que no es pot saltar— quedaria encallada fins que
- * algú endevinés que era l'Instagram. El telèfon ja porta aquesta mateixa
- * comprovació a `phoneOk` pel mateix motiu; això només fa que el cinquè camp es
- * comporti com el quart.
+ * L'Instagram es demana aquí perquè és quan la gent vol que la trobin. És
+ * opcional, però si està mal escrit el botó s'apaga com amb el telèfon: el
+ * servidor el rebutjaria amb un error que no diu quin camp és.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'

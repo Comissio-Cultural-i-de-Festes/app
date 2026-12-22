@@ -9,16 +9,14 @@ import { enterScreen } from '@/ui/motion'
 import { TabBar, type TabId } from '@/ui/TabBar/TabBar'
 
 /**
- * Everything that sits above the tab bar.
+ * El que va sobre la barra de pestanyes.
  *
- * A layout route rather than a wrapper per screen: with a dozen routes the
- * wrapper version means the bar is re-mounted on every navigation, which on a
- * backdrop-blurred fixed element is a visible flicker, and it means twelve
- * places to forget it.
+ * És una ruta que embolcalla i no un component a cada pantalla: així la barra no
+ * es torna a muntar a cada navegació, que en un element fix amb desenfocament
+ * parpelleja.
  *
- * The event screen lives under here too even though it is not a tab. It is
- * reached from the home screen and the bar has to stay put — a screen that
- * loses the navigation is a screen people leave by closing the app.
+ * La fitxa d'un esdeveniment també hi és encara que no sigui cap pestanya: s'hi
+ * arriba des de l'inici i sense la barra la gent sortia tancant l'app.
  *
  * La banda de pendent hi és pel mateix motiu que la barra: és cromàtica de
  * l'aplicació i no d'una pantalla. Aquí es munta un sol cop i les cinc

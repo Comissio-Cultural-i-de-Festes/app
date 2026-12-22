@@ -42,13 +42,11 @@ const COVER_EDGE = 1280
 const COVER_QUALITY = 0.75
 
 /**
- * Shrinks a photo before it leaves the phone.
+ * Encongeix una foto abans que surti del telèfon.
  *
- * A modern phone camera produces eight to twelve megabytes a frame. Uploading
- * that over the venue's wifi is a minute of somebody standing still, it blows
- * the bucket's five-megabyte ceiling, and nothing on a 430-pixel screen can
- * tell the difference. If anything goes wrong the original is used, because a
- * slow upload beats no cover.
+ * Una càmera de mòbil fa fotos de vuit a dotze megues: pujar-ne una per la wifi
+ * d'una sala és un minut d'espera, passa del límit de cinc megues del cubell i en
+ * una pantalla de 430 píxels no es nota la diferència.
  *
  * I SEMPRE PASSA PEL CANVAS, encara que no calgui encongir-la. Abans hi havia
  * un camí ràpid —si ja cabia i no calia escalar, es tornava el fitxer tal com

@@ -1,12 +1,12 @@
 import type { PostgrestError } from '@supabase/supabase-js'
 
 /**
- * A PostgREST failure, as a thrown error.
+ * Una fallada de PostgREST, com a error llançat.
  *
- * supabase-js returns `{ data, error }` rather than rejecting, which means a
- * forgotten `if (error)` reads as an empty result — a leaderboard with nobody
- * in it, a home screen with no events. Every query goes through here so a
- * failure is a failure and the screens can show it.
+ * supabase-js retorna `{ data, error }` en lloc de rebutjar, i un `if (error)`
+ * oblidat es llegeix com un resultat buit: un rànquing sense ningú, un inici
+ * sense esdeveniments. Totes les consultes passen per aquí perquè les pantalles
+ * puguin ensenyar la fallada.
  *
  * `code` ÉS `string` PER AL COMPILADOR I POT NO ARRIBAR MAI. El tipus de
  * supabase-js el declara obligatori, però el que hi posa és el que venia al

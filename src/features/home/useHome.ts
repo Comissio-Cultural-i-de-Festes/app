@@ -169,12 +169,11 @@ export function useHome(revelat?: string): Home {
 }
 
 /**
- * Saying yes, from any of the three places that has the button.
+ * Contestar, des de qualsevol dels llocs que tenen el botó.
  *
- * Through set_attendance(), because the row may not exist yet or may say
- * 'potser' and PostgREST's own upsert cannot express that with the privileges
- * the client has. RLS allows exactly si/potser/no, so there is no way for this
- * path to mark somebody as having attended.
+ * Passa per `set_attendance()` perquè la fila pot no existir o dir `potser`, i
+ * l'upsert de PostgREST no ho pot fer amb els permisos del client. La RLS només
+ * admet si, potser i no, o sigui que per aquí ningú es marca com a assistent.
  *
  * OPTIMISTA, I EL SERVIDOR TÉ L'ÚLTIMA PARAULA. En prémer, el resum de
  * l'esdeveniment ja diu la resposta demanada —la meva resposta, el

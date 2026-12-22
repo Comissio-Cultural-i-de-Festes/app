@@ -77,11 +77,10 @@ export function JuntaLayout() {
   // termini (`DOOR_PATIENCE_MS`), i sumar-hi el d'aquí eren catorze segons de cua.
   if (view.loading && !atDoor) return <GateWaiting />
 
-  // A profile that failed to load is not a profile that says "not junta".
-  // Redirecting on it bounces an admin out of the door they are standing at,
-  // on one bar of signal, with nothing on screen to explain why. The same goes
-  // for one that never arrived: offline the query pauses instead of failing,
-  // and this used to wait on it for ever.
+  // Un perfil que no s'ha pogut carregar no diu «no és de la junta». Redirigir
+  // fa fora una administradora de la porta amb una ratlla de cobertura, sense cap
+  // explicació. Igual si no arriba mai: sense xarxa la consulta es posa en pausa
+  // i no falla.
   //
   // L'escàner és l'excepció. Funciona sense xarxa —cada lectura va a la cua
   // `SCANS` abans de sortir i el servidor la valida quan arriba—, i la porta

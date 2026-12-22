@@ -7,6 +7,8 @@ import { doorKeys } from '@/features/door/api'
 import { fetchPointValues } from '@/features/junta/eventFormApi'
 import { Field, INPUT } from '@/features/junta/formBits'
 import { JuntaHeader } from '@/features/junta/JuntaHeader'
+import { PendingNote } from '@/features/session/PendingNote'
+import { useAccess } from '@/features/session/useMyProfile'
 import { useUserId } from '@/features/session/useUserId'
 import { isPermanent } from '@/lib/db'
 import { errorKey } from '@/lib/errors'
@@ -35,6 +37,7 @@ export function NewIdeaScreen() {
   const { t } = useTranslation()
   const { back } = useBack('/idees')
   const userId = useUserId()
+  const { closed } = useAccess()
   const client = useQueryClient()
   const [params] = useSearchParams()
 
@@ -78,6 +81,15 @@ export function NewIdeaScreen() {
   // haver dit abans.
   const clean = titol.trim()
   const valid = clean.length >= 3 && clean.length <= 120
+
+  if (closed) {
+    return (
+      <main className="with-tabbar min-h-dvh bg-app">
+        <JuntaHeader viaHistory to="/idees" label={t('ideas.title')} title={t('ideas.newTitle')} />
+        <PendingNote className={`${GUTTER} py-16 text-center`} />
+      </main>
+    )
+  }
 
   return (
     <main className="with-tabbar min-h-dvh bg-app">

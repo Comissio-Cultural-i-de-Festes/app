@@ -6,6 +6,8 @@ import { Link } from 'react-router'
 import { doorKeys } from '@/features/door/api'
 import { fetchPointValues } from '@/features/junta/eventFormApi'
 import { MemberLink } from '@/features/member/MemberLink'
+import { PendingNote } from '@/features/session/PendingNote'
+import { useAccess } from '@/features/session/useMyProfile'
 import { useUserId } from '@/features/session/useUserId'
 import { formatDateLong } from '@/i18n/format'
 import { type Locale, toLocale } from '@/i18n/locales'
@@ -44,6 +46,8 @@ export function IdeasScreen() {
   const locale = toLocale(i18n.resolvedLanguage)
   const userId = useUserId()
   const client = useQueryClient()
+  // Un pendent no llegeix les idees: la llista li arriba buida i proposar li fallaria.
+  const { closed } = useAccess()
 
   const list = useQuery({ queryKey: proposalKeys.list(), queryFn: fetchProposals })
   const view = useAvailability(list)
@@ -70,6 +74,9 @@ export function IdeasScreen() {
 
   const remove = useMutation({ mutationFn: withdraw, onSuccess: refresh })
 
+  const failedId = toggle.isError ? toggle.variables.id : remove.isError ? remove.variables : null
+  const failure = failedId === null ? null : t(errorKey(toggle.error ?? remove.error))
+
   const rows = list.data ?? []
   const open = rows.filter((p) => p.estat === 'oberta')
   const accepted = rows.filter((p) => p.estat === 'acceptada')
@@ -86,9 +93,11 @@ export function IdeasScreen() {
           <h1 className="display text-d-md">{t('ideas.title')}</h1>
           {/* Mai no espera la llista. Algú que ha obert aquesta pantalla per dir
               alguna cosa no s'ha de retardar per un recompte. */}
-          <ButtonLink size="sm" className="flex-none" to="/idees/nova">
-            {t('ideas.propose')}
-          </ButtonLink>
+          {closed ? null : (
+            <ButtonLink size="sm" className="flex-none" to="/idees/nova">
+              {t('ideas.propose')}
+            </ButtonLink>
+          )}
         </div>
         <p className="mt-3 max-w-[340px] text-md text-fg-muted [text-wrap:pretty]">
           {t('ideas.lede')}
@@ -106,7 +115,9 @@ export function IdeasScreen() {
         </p>
       )}
 
-      {view.loading ? (
+      {closed ? (
+        <PendingNote className={`${GUTTER} py-16 text-center`} />
+      ) : view.loading ? (
         <>
           <p className={`pb-6 text-sm-lo font-semibold text-fg-muted ${GUTTER}`}>
             {t('ideas.loading')}
@@ -130,10 +141,13 @@ export function IdeasScreen() {
               mine={p.user_id === userId}
               voted={votes.data?.has(p.id) ?? false}
               busy={toggle.isPending || remove.isPending}
+              error={p.id === failedId ? failure : null}
               onToggle={(on) => {
+                remove.reset()
                 toggle.mutate({ id: p.id, on })
               }}
               onWithdraw={() => {
+                toggle.reset()
                 remove.mutate(p.id)
               }}
             />
@@ -146,15 +160,6 @@ export function IdeasScreen() {
           {mine.length === 0 ? null : <Mine rows={mine} points={points} locale={locale} />}
         </>
       )}
-
-      {toggle.isError || remove.isError ? (
-        <p
-          role="alert"
-          className={`pt-8 text-md font-bold text-error [text-wrap:pretty] ${GUTTER}`}
-        >
-          {t(errorKey(toggle.error ?? remove.error))}
-        </p>
-      ) : null}
     </main>
   )
 }
@@ -168,6 +173,7 @@ function OpenRow({
   mine,
   voted,
   busy,
+  error,
   onToggle,
   onWithdraw,
 }: {
@@ -177,6 +183,7 @@ function OpenRow({
   readonly mine: boolean
   readonly voted: boolean
   readonly busy: boolean
+  readonly error: string | null
   readonly onToggle: (on: boolean) => void
   readonly onWithdraw: () => void
 }) {
@@ -237,6 +244,16 @@ function OpenRow({
       </button>
     ) : null
 
+  const avis =
+    error === null ? null : (
+      <p
+        role="alert"
+        className={`mt-3 text-md font-bold [text-wrap:pretty] ${first ? '' : 'text-error'}`}
+      >
+        {error}
+      </p>
+    )
+
   // La que va guanyant ja és un cartell: és el que li passarà si tira endavant.
   if (first) {
     return (
@@ -258,6 +275,7 @@ function OpenRow({
           <div className="min-w-0">{autor}</div>
           {vota}
         </div>
+        {avis}
         {esborra}
       </article>
     )
@@ -283,6 +301,7 @@ function OpenRow({
         <div className="min-w-0">{autor}</div>
         {vota}
       </div>
+      {avis}
       {esborra}
       <span
         aria-hidden="true"

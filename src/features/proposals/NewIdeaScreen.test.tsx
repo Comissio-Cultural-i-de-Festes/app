@@ -15,6 +15,7 @@ vi.mock('react-i18next', () => ({
 }))
 vi.mock('@/lib/supabase', () => ({ supabase: {} }))
 vi.mock('@/features/junta/eventFormApi', () => ({ fetchPointValues: () => Promise.resolve([]) }))
+vi.mock('@/features/session/useMyProfile', () => ({ useAccess: () => ({ closed: false }) }))
 const propose = vi.hoisted(() => vi.fn<() => Promise<void>>())
 vi.mock('./api', async (original) => ({ ...(await original<typeof Api>()), propose }))
 

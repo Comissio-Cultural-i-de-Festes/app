@@ -65,8 +65,10 @@ export default function Resguard({
           {diaDeCartell(new Date(event.starts_at), locale)},{' '}
           {formatTime(new Date(event.starts_at), locale)}
         </p>
-        <div className={mascot === null ? '' : 'pr-[104px]'}>
-          <Titol as="h2" text={t('resguard.title')} alt={0.62} linies={2} />
+        <div className={mascot === null ? '' : 'pr-[136px]'}>
+          <div className="@container">
+            <Titol as="h2" text={t('resguard.title')} alt={0.9} linies={2} />
+          </div>
         </div>
         <p className="display mt-6 text-d-sm [overflow-wrap:anywhere]">
           {eventTitle(event.titulo)}

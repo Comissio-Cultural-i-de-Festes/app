@@ -1691,7 +1691,7 @@
     "termsSub": "Les normes, en curt.",
     "acceptNote": "En continuar acceptes com tractem les teves dades.",
     "privacyBody": {
-      "lead": "Aquesta app guarda el teu nom, la teva cara i on vas els divendres. Val la pena que sàpigues què n'hi ha i qui ho veu, així que aquí ho tens sense embuts.",
+      "lead": "Aquesta app guarda el teu nom, la teva cara i a quines festes vas. Aquí tens què hi ha i qui ho veu.",
       "who": {
         "title": "Qui respon",
         "p1": "De les dades que hi ha aquí en respon {{entity}}, amb NIF {{taxId}} i adreça a {{address}}. No en respon qui va fer l'app.",
@@ -1700,7 +1700,7 @@
       "identity": {
         "title": "Qui ets",
         "p1": "Entres amb el compte de Google, i d'allà agafem el nom, el correu i la foto de perfil. Després tu hi poses l'escola, el grau, el curs i el telèfon. El nom i la foto els pots canviar quan vulguis.",
-        "p2": "El teu nom, la foto, l'escola, el grau i el curs els veu qualsevol soci actiu. Això és a posta —això és una associació i no una llista de correu— però val més que ho sàpigues que no que ho descobreixis."
+        "p2": "El teu nom, la foto, l'escola, el grau i el curs els veu qualsevol soci actiu."
       },
       "contact": {
         "title": "El correu i el telèfon",
@@ -1733,14 +1733,14 @@
       },
       "keep": {
         "title": "Quant de temps ho guardem",
-        "p1": "Ara mateix, i dit clar: tret del registre i de les dades de viatger, res no s'esborra sol. Ni el perfil, ni el telèfon, ni les fotos, ni l'històric. Si et dones de baixa deixes de sortir a tot arreu, però les dades es queden fins que algú les tregui a mà.",
-        "p2": "És una cosa que volem arreglar abans que això creixi, i mentrestant no et direm cap termini que no complim."
+        "p1": "Tret del registre i de les dades de viatger, res no s'esborra sol: ni el perfil, ni el telèfon, ni les fotos, ni l'històric. Si et dones de baixa deixes de sortir a tot arreu, però les dades es queden fins que algú les tregui a mà.",
+        "p2": "Ho volem arreglar, però encara no hi ha data."
       },
       "others": {
         "title": "Qui més ho toca",
         "p1": "La base de dades i les fotos són a Supabase, en servidors d'Irlanda. La pàgina la serveix Cloudflare. Google fa d'entrada quan hi entres, i com que la foto de perfil ve del seu servidor, Google sap quan obres l'app.",
         "p2": "Si actives els avisos, el missatge viatja xifrat pel servei del teu navegador —Google, Apple, Mozilla o Microsoft, segons el mòbil—, que veu que t'arriba alguna cosa però no què diu.",
-        "p3": "No hi ha cap sistema d'analítica, ni de publicitat, ni cap altre script de ningú. No venem res a ningú perquè no hi ha res a vendre."
+        "p3": "No hi ha cap sistema d'analítica ni de publicitat, i no venem dades. Quan la junta crea una activitat, busca el lloc amb Komoot i OpenStreetMap."
       },
       "minors": {
         "title": "Si encara no tens 18",
@@ -1749,7 +1749,7 @@
       },
       "rights": {
         "title": "El que pots demanar",
-        "p1": "Pots veure i canviar el teu perfil des de l'app, deixar de sortir al rànquing, esborrar la teva foto de sortida i donar-te de baixa. Això funciona sol i és immediat.",
+        "p1": "Pots veure i canviar el teu perfil des de l'app, deixar de sortir al rànquing i esborrar la teva foto de sortida. Té efecte de seguida. Per donar-te de baixa, digues-ho a la junta.",
         "p2": "Per a la resta —una còpia de tot el que tenim de tu, una correcció, o que ho esborrem— escriu a {{contact}}. Encara no hi ha cap botó que ho faci: ho fa una persona a mà, i per això pot trigar uns dies."
       },
       "changes": {
@@ -1758,10 +1758,10 @@
       }
     },
     "termsBody": {
-      "lead": "Poca cosa i sense lletra petita. Això és l'app d'una associació d'estudiants, la porten quatre persones entre classe i classe, i les regles són les que ja et pensaves.",
+      "lead": "Això és l'app d'una associació d'estudiants. La porten quatre persones entre classe i classe.",
       "what": {
         "title": "Què és això",
-        "p1": "Una app per a saber què es fa, apuntar-s'hi, entrar per la porta i veure com va el rànquing. No és un servei que hàgim venut a ningú i no en cobrem res."
+        "p1": "Una app per saber què es fa, apuntar-s'hi, entrar per la porta i veure com va el rànquing. No en cobrem res."
       },
       "who": {
         "title": "Qui hi pot entrar",
@@ -1770,12 +1770,12 @@
       "you": {
         "title": "El que esperem de tu",
         "p1": "El teu QR és teu: si el passes a algú, aquell algú entra amb el teu nom i els punts te'ls quedes tu. No ho facis.",
-        "p2": "A la galeria, no hi pengis fotos de gent que no vulgui sortir-hi. És la norma de sempre en una festa, escrita.",
-        "p3": "I el que diguis a les idees i als comentaris ho llegeix tothom de la comi, amb el teu nom al costat."
+        "p2": "A la galeria, no hi pengis fotos de gent que no vulgui sortir-hi.",
+        "p3": "El que escriguis a les idees ho llegeix tothom de la comi, amb el teu nom al costat."
       },
       "points": {
         "title": "Els punts",
-        "p1": "Es guanyen anant-hi i ajudant: fitxar a la porta, portar gent en cotxe, muntar, proposar una idea que acaba fent-se. Els posa la junta o la porta, i el barem és públic a la zona de junta.",
+        "p1": "Es guanyen anant-hi i ajudant: fitxar a la porta, portar gent en cotxe, muntar, proposar una idea que acaba fent-se. Els posa la junta o la porta.",
         "p2": "Si algú s'equivoca, es corregeixen. Els punts no es compren ni es passen d'una persona a una altra, i el rànquing és de curs: quan comença un de nou, es torna a zero."
       },
       "junta": {
@@ -1786,14 +1786,14 @@
         "title": "Si una foto no hauria de ser-hi",
         "p1": "A cada foto de la galeria hi ha un botó per a demanar que la mirin. Pots dir que hi surts tu i no vols, o que hi ha alguna altra cosa que no toca.",
         "p2": "Ho mira la junta i decideix. Si la despengen, desapareix per a tothom a l'instant i es pot desfer si va ser un error. Qui la va pujar veu que ja no hi és; qui ho va demanar no surt enlloc.",
-        "p3": "No hi ha cap termini promès. Són quatre persones, i el compromís honest és que ho miren quan ho veuen, no que ho mirin en vint-i-quatre hores."
+        "p3": "No hi ha cap termini. Són quatre persones i ho miren quan ho veuen."
       },
       "stop": {
         "title": "Si ho deixes",
-        "p1": "Digues-ho a la junta i et donen de baixa. Deixes de sortir a les llistes i al rànquing. El que ja va passar —els punts d'una festa, les fotos d'una nit— es queda, perquè és de tothom qui hi era i no només teu."
+        "p1": "Digues-ho a la junta i et donen de baixa. Deixes de sortir a les llistes i al rànquing. Els punts d'una festa i les fotos d'una nit es queden, perquè també són dels altres que hi eren."
       },
       "noguarantee": {
-        "title": "Això no és un producte",
+        "title": "Pot fallar",
         "p1": "L'app pot caure la nit d'una festa, un avís pot no arribar i un dia pot deixar d'existir. No et podem prometre que funcioni sempre. Si passa alguna cosa, hi ha la porta, una llibreta i algú apuntant noms, com sempre."
       }
     }

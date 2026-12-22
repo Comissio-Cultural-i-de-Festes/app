@@ -1691,7 +1691,7 @@
     "termsSub": "The rules, kept short.",
     "acceptNote": "By carrying on you accept how we handle your data.",
     "privacyBody": {
-      "lead": "This app holds your name, your face and where you go on a Friday. It is worth knowing what is in there and who sees it, so here it is without the padding.",
+      "lead": "This app holds your name, your face and which parties you go to. Here is what is stored and who sees it.",
       "who": {
         "title": "Who answers for this",
         "p1": "The data here is the responsibility of {{entity}}, tax number {{taxId}}, at {{address}}. Not of whoever built the app.",
@@ -1700,7 +1700,7 @@
       "identity": {
         "title": "Who you are",
         "p1": "You sign in with your Google account, and from there we take your name, your email and your profile picture. You then add your school, degree, year and phone number. Name and picture you can change whenever you like.",
-        "p2": "Your name, picture, school, degree and year are visible to every active member. That is on purpose — this is an association, not a mailing list — but you are better off knowing than finding out."
+        "p2": "Your name, picture, school, degree and year are visible to every active member."
       },
       "contact": {
         "title": "Your email and phone",
@@ -1733,14 +1733,14 @@
       },
       "keep": {
         "title": "How long we keep it",
-        "p1": "As things stand, plainly: apart from the log and traveller details, nothing deletes itself. Not the profile, not the phone number, not the photographs, not the history. If you leave you stop appearing everywhere, but the data stays until somebody removes it by hand.",
-        "p2": "It is something we want to fix before this grows, and in the meantime we will not quote you a deadline we do not meet."
+        "p1": "Apart from the log and traveller details, nothing deletes itself: not the profile, the phone number, the photographs or the history. If you leave you stop appearing everywhere, but the data stays until somebody removes it by hand.",
+        "p2": "We want to fix this, but there is no date yet."
       },
       "others": {
         "title": "Who else touches it",
         "p1": "The database and the photographs live on Supabase, on servers in Ireland. The page is served by Cloudflare. Google is the front door when you sign in, and since your profile picture comes from their server, Google knows when you open the app.",
         "p2": "If you turn on notifications, the message travels encrypted through your browser's push service — Google, Apple, Mozilla or Microsoft, depending on the phone — which sees that something reached you but not what it said.",
-        "p3": "There is no analytics, no advertising, and no other third-party script of any kind. We sell nothing to anybody because there is nothing to sell."
+        "p3": "There is no analytics and no advertising, and we do not sell data. When the board creates an event, it looks the place up with Komoot and OpenStreetMap."
       },
       "minors": {
         "title": "If you are not 18 yet",
@@ -1749,7 +1749,7 @@
       },
       "rights": {
         "title": "What you can ask for",
-        "p1": "You can see and change your profile in the app, take yourself off the ranking, delete your leaving photo and leave the association. That works on its own and takes effect at once.",
+        "p1": "You can see and change your profile in the app, take yourself off the ranking and delete your leaving photo. It takes effect at once. To leave the association, tell the board.",
         "p2": "For anything else — a copy of everything we hold about you, a correction, or deletion — write to {{contact}}. There is no button for it yet: a person does it by hand, which is why it can take a few days."
       },
       "changes": {
@@ -1758,10 +1758,10 @@
       }
     },
     "termsBody": {
-      "lead": "Not much, and no small print. This is a student association's app, run by four people between lectures, and the rules are the ones you were already expecting.",
+      "lead": "This is a student association's app, run by four people between lectures.",
       "what": {
         "title": "What this is",
-        "p1": "An app for seeing what is on, signing up, getting through the door and keeping an eye on the ranking. It is not a service we have sold to anybody and we charge nothing for it."
+        "p1": "An app for seeing what is on, signing up, getting through the door and following the ranking. We charge nothing for it."
       },
       "who": {
         "title": "Who can join",
@@ -1770,12 +1770,12 @@
       "you": {
         "title": "What we expect of you",
         "p1": "Your QR code is yours: hand it to somebody and they come in under your name and you keep the points. Do not do it.",
-        "p2": "In the gallery, do not post photographs of people who would rather not be in them. It is the usual rule at a party, written down.",
-        "p3": "And what you write in ideas and comments is read by everyone in the comi, with your name next to it."
+        "p2": "In the gallery, do not post photographs of people who would rather not be in them.",
+        "p3": "What you write in ideas is read by everyone in the comi, with your name next to it."
       },
       "points": {
         "title": "Points",
-        "p1": "You earn them by turning up and helping: checking in at the door, driving people, setting up, proposing an idea that ends up happening. The board or the door awards them, and the points table is public in the board area.",
+        "p1": "You earn them by turning up and helping: checking in at the door, driving people, setting up, proposing an idea that ends up happening. The board or the door awards them.",
         "p2": "If somebody gets it wrong, it gets corrected. Points are not bought and do not move from one person to another, and the ranking runs by academic year: when a new one starts, it goes back to zero."
       },
       "junta": {
@@ -1786,14 +1786,14 @@
         "title": "If a photograph should not be there",
         "p1": "Every gallery photograph has a button to ask for it to be looked at. You can say that you are in it and would rather not be, or that there is something else wrong with it.",
         "p2": "The board looks and decides. If they take it down it disappears for everybody at once, and it can be undone if it was a mistake. Whoever posted it sees that it is gone; whoever asked does not appear anywhere.",
-        "p3": "No deadline is promised. There are four of them, and the honest commitment is that they look when they see it, not that they look within twenty-four hours."
+        "p3": "There is no deadline. There are four of them and they look when they see it."
       },
       "stop": {
         "title": "If you leave",
-        "p1": "Tell the board and they will mark you as having left. You stop appearing on the lists and in the ranking. What already happened — the points from a party, the photographs of a night — stays, because it belongs to everybody who was there and not only to you."
+        "p1": "Tell the board and they will mark you as having left. You stop appearing on the lists and in the ranking. The points from a party and the photographs of a night stay, because they also belong to the others who were there."
       },
       "noguarantee": {
-        "title": "This is not a product",
+        "title": "It can fail",
         "p1": "The app can fall over on the night of a party, a notification can fail to arrive, and one day it can stop existing. We cannot promise you it will always work. If something goes wrong there is the door, a notebook and somebody writing names down, the way there always was."
       }
     }

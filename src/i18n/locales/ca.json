@@ -435,7 +435,7 @@
     "closed": "Encara no s'hi pot fitxar, o ja s'ha acabat.",
     "noPlace": "Aquest esdeveniment no té el lloc posat al mapa. Digues-ho a la junta i el posen en un moment.",
     "gone": "Aquest esdeveniment ja no hi és.",
-    "queued": "Sense cobertura. Ho hem apuntat amb l'hora i el lloc d'ara, i sortirà sol quan torni la xarxa.",
+    "queued": "No ha arribat al servidor. Ho hem apuntat amb l'hora i el lloc d'ara, i sortirà sol.",
     "pending_one": "{{count}} per enviar",
     "pending_other": "{{count}} per enviar",
     "pendingOffline_one": "{{count}} pendent",
@@ -488,10 +488,10 @@
     "title": "Les teves nits",
     "entry": "Entrada",
     "exit": "Sortida",
-    "entryMissing": "Aquell dia no es feien fotos a la porta",
+    "entryMissing": "No tens foto d'entrada",
     "exitMissing": "Aquí hi va la de sortida",
     "worseOut": "Com vas arribar i com en vas sortir.",
-    "stillTime": "La pots fer quan vulguis.",
+    "stillTime": "La de sortida la pots fer quan vulguis.",
     "takeExit": "Fes-te la de sortida",
     "nobodyElse": "Aquestes dues fotos només les veus tu.",
     "forgetExit": "Esborra la de sortida",
@@ -505,20 +505,17 @@
     "noNights": "Encara no has fitxat a cap porta. Quan hi vagis, la nit surt aquí.",
     "neither": {
       "title": "D'aquella nit no en tens cap foto",
-      "body": "No es feien fotos a la porta i no te'n vas fer cap en sortir.",
-      "nextTime": "La de sortida te la pots fer sempre, encara que no n'hi hagi d'entrada."
+      "body": "No te'n vas fer cap, ni en entrar ni en sortir."
     },
     "yourNight": "La teva nit",
     "pending": "(per completar)",
-    "staysHere": "No té data límit: la pots fer quan vulguis.",
     "seeIt": "Mira el díptic"
   },
   "exitCard": {
     "eyebrow": "Ahir a la nit",
     "title": "Falta com en vas sortir",
     "body": "La d'arribada te la vas fer a {{titol}}. La de sortida te la fas ara, i el díptic només el veus tu.",
-    "bodyWithTime": "Vas fitxar a {{titol}} a les {{hora}}. La de sortida te la fas tu, i el díptic només el veus tu.",
-    "closesTonight": "Es tanca aquesta nit"
+    "bodyWithTime": "Vas fitxar a {{titol}} a les {{hora}}. La de sortida te la fas tu, i el díptic només el veus tu."
   },
   "share": {
     "card": "Comparteix-la",
@@ -554,7 +551,6 @@
     "openEmpty": "Obre la galeria",
     "upload": "Puja les teves",
     "whoCanUpload": "Pot pujar-ne qui va fitxar aquella nit.",
-    "thumbsNote": "Toca una foto per veure-la a mida completa.",
     "thumbLabel": "Foto {{n}} de {{total}}",
     "uploading": "Pujant",
     "uploadCount": "{{n}} de {{total}}",
@@ -590,7 +586,8 @@
       "send": "Envia-ho a la junta",
       "note": "La junta la mirarà. Qui l’ha pujada no sabrà que ho has demanat tu."
     },
-    "deleteSure": "La foto s'esborra del tot i no es pot recuperar."
+    "deleteSure": "La foto s'esborra del tot i no es pot recuperar.",
+    "left": "Fotos per pujar"
   },
   "ideas": {
     "title": "Idees",
@@ -604,7 +601,7 @@
     "goToEvent": "Vés-hi",
     "hasDate": "{{who}} · ja té dia: {{when}}",
     "mine": "Les teves",
-    "mineLede": "Les descartades només les veus tu.",
+    "mineLede": "Les descartades només les veieu tu i la junta.",
     "minePaid": "punts, perquè va tirar endavant",
     "juntaSays": "Diu la junta",
     "decidedBy": "{{who}}, {{when}}",
@@ -623,8 +620,6 @@
     "failed": "No s’han pogut llegir les idees",
     "failedAnyway": "Proposa’n una igualment",
     "newTitle": "Nova idea",
-    "newHeading": "Què hauríem de fer",
-    "newLede": "Un títol i, si vols, com ho faries.",
     "newName": "Títol",
     "newNamePlaceholder": "Torneig de ping-pong al hall",
     "newBody": "Descripció",
@@ -2037,8 +2032,7 @@
       "label": "Com et dius",
       "hint": "Escriu el teu nom real: la junta t'ha de trobar a la llista de pagaments.",
       "saved": "Desat",
-      "waiting": "Sense cobertura. Es desa sol quan torni la xarxa: no cal que ho tornis a prémer.",
-      "everywhere": "Es veurà a tot arreu de seguida."
+      "waiting": "Sense cobertura. Es desa sol quan torni la xarxa: no cal que ho tornis a prémer."
     },
     "instagram": {
       "label": "Instagram",
@@ -2414,9 +2408,9 @@
     "segell": {
       "aqui": "Ets\naquí",
       "hiVas": "Hi\nvas",
-      "potser": "Pot\nser",
+      "potser": "Potser",
       "cua": "A la\ncua",
-      "demanada": "Dema\nnada",
+      "demanada": "Demanada",
       "ple": "Ple"
     },
     "covered": "Encara no es pot dir",

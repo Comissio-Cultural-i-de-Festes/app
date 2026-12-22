@@ -435,7 +435,7 @@
     "closed": "Check-in isn't open yet, or it's over.",
     "noPlace": "This event has no place on the map yet. Tell the board and they'll set it in a moment.",
     "gone": "This event isn't there any more.",
-    "queued": "No signal. We wrote it down with the time and the place you're at now, and it'll go on its own when the network comes back.",
+    "queued": "It didn't reach the server. We noted the time and place, and it'll go on its own.",
     "pending_one": "{{count}} to send",
     "pending_other": "{{count}} to send",
     "pendingOffline_one": "{{count}} pending",
@@ -488,10 +488,10 @@
     "title": "Your nights",
     "entry": "In",
     "exit": "Out",
-    "entryMissing": "No door photos that night",
+    "entryMissing": "No door photo",
     "exitMissing": "The way out goes here",
     "worseOut": "How you arrived and how you left.",
-    "stillTime": "You can take it whenever you like.",
+    "stillTime": "You can take the one on the way out whenever you like.",
     "takeExit": "Take the one on the way out",
     "nobodyElse": "Only you can see these two photos.",
     "forgetExit": "Delete the one on the way out",
@@ -505,20 +505,17 @@
     "noNights": "You haven't checked in at a door yet. When you do, the night shows up here.",
     "neither": {
       "title": "No photos from that night",
-      "body": "There were no photos at the door and you didn't take one on the way out.",
-      "nextTime": "You can always take the one on the way out, even without one from the door."
+      "body": "You didn't take one, on the way in or on the way out."
     },
     "yourNight": "Your night",
     "pending": "(to be filled in)",
-    "staysHere": "There's no deadline: you can take it whenever you like.",
     "seeIt": "See the diptych"
   },
   "exitCard": {
     "eyebrow": "Last night",
     "title": "The way out is missing",
     "body": "You took the arrival one at {{titol}}. The way-out one is yours to take now, and the diptych is yours alone.",
-    "bodyWithTime": "You checked in at {{titol}} at {{hora}}. The way-out one is yours to take, and the diptych is yours alone.",
-    "closesTonight": "Closes tonight"
+    "bodyWithTime": "You checked in at {{titol}} at {{hora}}. The way-out one is yours to take, and the diptych is yours alone."
   },
   "share": {
     "card": "Share it",
@@ -554,7 +551,6 @@
     "openEmpty": "Open the gallery",
     "upload": "Add yours",
     "whoCanUpload": "Anybody who checked in that night can add photos.",
-    "thumbsNote": "Tap a photo to see it full size.",
     "thumbLabel": "Photo {{n}} of {{total}}",
     "uploading": "Uploading",
     "uploadCount": "{{n}} of {{total}}",
@@ -590,7 +586,8 @@
       "send": "Send it to the board",
       "note": "The board will look at it. Whoever uploaded it won't know it was you."
     },
-    "deleteSure": "The photo is deleted for good and can’t be recovered."
+    "deleteSure": "The photo is deleted for good and can’t be recovered.",
+    "left": "Photos left to upload"
   },
   "ideas": {
     "title": "Ideas",
@@ -604,7 +601,7 @@
     "goToEvent": "Go",
     "hasDate": "{{who}} · it has a date now: {{when}}",
     "mine": "Yours",
-    "mineLede": "Only you can see the rejected ones.",
+    "mineLede": "Only you and the board can see the rejected ones.",
     "minePaid": "points, because it went ahead",
     "juntaSays": "The board says",
     "decidedBy": "{{who}}, {{when}}",
@@ -623,8 +620,6 @@
     "failed": "The ideas couldn't be read",
     "failedAnyway": "Propose one anyway",
     "newTitle": "New idea",
-    "newHeading": "What should we do",
-    "newLede": "A title and, if you like, how you'd do it.",
     "newName": "Title",
     "newNamePlaceholder": "Ping-pong tournament in the hall",
     "newBody": "Description",
@@ -724,7 +719,7 @@
       "copy": "Copy it for WhatsApp",
       "copied": "Copied · paste it anywhere",
       "shareText": "Join the comi: {{link}} The code is {{code}}. You sign in with your Google account.",
-      "killAndRemake": "Kill this code and make another",
+      "killAndRemake": "Cancel this code and make another",
       "makeFirst": "Make the first code",
       "killExplains": "Anybody already in stays in. It only stops working for new people.",
       "killSure": "The code pasted in the group stops working immediately. Whoever is already in stays in.",
@@ -2037,8 +2032,7 @@
       "label": "What you are called",
       "hint": "Use your real name: the board has to find you on the payments list.",
       "saved": "Saved",
-      "waiting": "No signal. It saves itself when the network is back: no need to press again.",
-      "everywhere": "It'll show everywhere right away."
+      "waiting": "No signal. It saves itself when the network is back: no need to press again."
     },
     "instagram": {
       "label": "Instagram",
@@ -2414,9 +2408,9 @@
     "segell": {
       "aqui": "You’re\nhere",
       "hiVas": "You’re\ngoing",
-      "potser": "May\nbe",
+      "potser": "Maybe",
       "cua": "In the\nqueue",
-      "demanada": "Pen\nding",
+      "demanada": "Pending",
       "ple": "Full"
     },
     "covered": "We can’t say yet",

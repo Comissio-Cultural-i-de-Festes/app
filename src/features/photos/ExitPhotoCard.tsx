@@ -53,9 +53,6 @@ export function ExitPhotoCard({ event: candidate }: { readonly event: EventRow |
         >
           {t('exitPhoto.notNow')}
         </button>
-        <span className="text-sm-lo text-fg-muted [text-wrap:pretty]">
-          {t('exitCard.closesTonight')}
-        </span>
       </div>
     </section>
   )

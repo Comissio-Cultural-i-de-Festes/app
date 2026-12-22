@@ -101,9 +101,7 @@ export function DiptychScreen() {
           <p className="mt-5 text-base text-fg-secondary [text-wrap:pretty]">
             {t('diptych.neither.body')}
           </p>
-          <p className="mt-5 text-sm text-fg-muted [text-wrap:pretty]">
-            {t('diptych.neither.nextTime')}
-          </p>
+          <p className="mt-5 text-sm text-fg-muted [text-wrap:pretty]">{t('diptych.stillTime')}</p>
         </section>
       ) : (
         <>

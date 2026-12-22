@@ -187,9 +187,6 @@ export function GalleryScreen() {
               </button>
             ))}
           </div>
-          <p className={`mt-6 pb-10 text-sm-lo text-fg-muted-lo [text-wrap:pretty] ${GUTTER}`}>
-            {t('gallery.thumbsNote')}
-          </p>
         </>
       )}
 
@@ -225,7 +222,9 @@ function Progress({
   return (
     <section className="mt-7 border border-surface-5 bg-surface-1 px-9 py-8">
       <div className="flex items-baseline justify-between gap-5">
-        <h2 className="display text-d-s">{t('gallery.uploading')}</h2>
+        <h2 className="display text-d-s">
+          {t(busy || !failed ? 'gallery.uploading' : 'gallery.left')}
+        </h2>
         <span className="tabular text-sm-lo font-bold text-fg-muted-lo">
           {t('gallery.uploadCount', { n: done, total: queue.length })}
         </span>

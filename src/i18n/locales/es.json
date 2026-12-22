@@ -435,7 +435,7 @@
     "closed": "Todavía no se puede fichar, o ya se ha acabado.",
     "noPlace": "Este evento no tiene el sitio puesto en el mapa. Díselo a la junta y lo ponen en un momento.",
     "gone": "Este evento ya no está.",
-    "queued": "Sin cobertura. Lo hemos apuntado con la hora y el sitio de ahora, y saldrá solo cuando vuelva la red.",
+    "queued": "No ha llegado al servidor. Lo hemos apuntado con la hora y el sitio de ahora, y saldrá solo.",
     "pending_one": "{{count}} por enviar",
     "pending_other": "{{count}} por enviar",
     "pendingOffline_one": "{{count}} pendiente",
@@ -488,10 +488,10 @@
     "title": "Tus noches",
     "entry": "Entrada",
     "exit": "Salida",
-    "entryMissing": "Aquel día no se hacían fotos en la puerta",
+    "entryMissing": "No tienes foto de entrada",
     "exitMissing": "Aquí va la de salida",
     "worseOut": "Cómo llegaste y cómo saliste.",
-    "stillTime": "La puedes hacer cuando quieras.",
+    "stillTime": "La de salida la puedes hacer cuando quieras.",
     "takeExit": "Hazte la de salida",
     "nobodyElse": "Estas dos fotos solo las ves tú.",
     "forgetExit": "Borra la de salida",
@@ -505,20 +505,17 @@
     "noNights": "Todavía no has fichado en ninguna puerta. Cuando lo hagas, la noche sale aquí.",
     "neither": {
       "title": "De aquella noche no tienes ninguna foto",
-      "body": "No se hacían fotos en la puerta y no te hiciste ninguna al salir.",
-      "nextTime": "La de salida te la puedes hacer siempre, aunque no haya de entrada."
+      "body": "No te hiciste ninguna, ni al entrar ni al salir."
     },
     "yourNight": "Tu noche",
     "pending": "(por completar)",
-    "staysHere": "No tiene fecha límite: puedes hacerla cuando quieras.",
     "seeIt": "Mira el díptico"
   },
   "exitCard": {
     "eyebrow": "Ayer por la noche",
     "title": "Falta cómo saliste",
     "body": "La de llegada te la hiciste en {{titol}}. La de salida te la haces ahora, y el díptico solo lo ves tú.",
-    "bodyWithTime": "Fichaste en {{titol}} a las {{hora}}. La de salida te la haces tú, y el díptico solo lo ves tú.",
-    "closesTonight": "Se cierra esta noche"
+    "bodyWithTime": "Fichaste en {{titol}} a las {{hora}}. La de salida te la haces tú, y el díptico solo lo ves tú."
   },
   "share": {
     "card": "Compártela",
@@ -554,7 +551,6 @@
     "openEmpty": "Abre la galería",
     "upload": "Sube las tuyas",
     "whoCanUpload": "Puede subirlas quien fichó aquella noche.",
-    "thumbsNote": "Toca una foto para verla a tamaño completo.",
     "thumbLabel": "Foto {{n}} de {{total}}",
     "uploading": "Subiendo",
     "uploadCount": "{{n}} de {{total}}",
@@ -590,7 +586,8 @@
       "send": "Envíalo a la junta",
       "note": "La junta la mirará. Quien la ha subido no sabrá que lo has pedido tú."
     },
-    "deleteSure": "La foto se borra del todo y no se puede recuperar."
+    "deleteSure": "La foto se borra del todo y no se puede recuperar.",
+    "left": "Fotos por subir"
   },
   "ideas": {
     "title": "Ideas",
@@ -604,7 +601,7 @@
     "goToEvent": "Ábrelo",
     "hasDate": "{{who}} · ya tiene día: {{when}}",
     "mine": "Las tuyas",
-    "mineLede": "Las descartadas solo las ves tú.",
+    "mineLede": "Las descartadas solo las veis tú y la junta.",
     "minePaid": "puntos, porque salió adelante",
     "juntaSays": "Dice la junta",
     "decidedBy": "{{who}}, {{when}}",
@@ -623,8 +620,6 @@
     "failed": "No se han podido leer las ideas",
     "failedAnyway": "Propón una igualmente",
     "newTitle": "Nueva idea",
-    "newHeading": "Qué deberíamos hacer",
-    "newLede": "Un título y, si quieres, cómo lo harías.",
     "newName": "Título",
     "newNamePlaceholder": "Torneo de ping-pong en el hall",
     "newBody": "Descripción",
@@ -635,7 +630,7 @@
     "juntaTitle": "Ideas",
     "juntaLede": "Acéptalas o descártalas.",
     "juntaOpen": "{{count}} abiertas",
-    "accept": "Aceptarla",
+    "accept": "Acéptala",
     "discard": "Descártala",
     "whyNot": "Por qué no",
     "whyNotPlaceholder": "Por qué no",
@@ -724,7 +719,7 @@
       "copy": "Cópialo para el WhatsApp",
       "copied": "Copiado · ya puedes pegarlo",
       "shareText": "Entra en la comi: {{link}} El código es {{code}}. Entras con la cuenta de Google.",
-      "killAndRemake": "Mata este código y haz otro",
+      "killAndRemake": "Anula este código y haz otro",
       "makeFirst": "Haz el primer código",
       "killExplains": "Quien ya ha entrado se queda dentro. Solo deja de funcionar para los nuevos.",
       "killSure": "El código que está pegado en el grupo dejará de funcionar al instante. Los que ya han entrado no se tocan.",
@@ -2037,8 +2032,7 @@
       "label": "Cómo te llamas",
       "hint": "Escribe tu nombre real: la junta te tiene que encontrar en la lista de pagos.",
       "saved": "Guardado",
-      "waiting": "Sin cobertura. Se guarda solo cuando vuelva la red: no hace falta que lo vuelvas a pulsar.",
-      "everywhere": "Se verá en todas partes enseguida."
+      "waiting": "Sin cobertura. Se guarda solo cuando vuelva la red: no hace falta que lo vuelvas a pulsar."
     },
     "instagram": {
       "label": "Instagram",
@@ -2414,9 +2408,9 @@
     "segell": {
       "aqui": "Estás\naquí",
       "hiVas": "Vas",
-      "potser": "Qui\nzá",
+      "potser": "Quizá",
       "cua": "En\ncola",
-      "demanada": "Pe\ndida",
+      "demanada": "Pedida",
       "ple": "Lleno"
     },
     "covered": "Aún no se puede decir",

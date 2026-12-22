@@ -241,11 +241,7 @@ export function EditProfileScreen() {
           </p>
         ) : saved ? (
           <DoneLine className="mt-5 text-center" message={t('profile.name.saved')} />
-        ) : (
-          <p className="mt-5 text-center text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
-            {t('profile.name.everywhere')}
-          </p>
-        )}
+        ) : null}
       </section>
 
       {picking ? (

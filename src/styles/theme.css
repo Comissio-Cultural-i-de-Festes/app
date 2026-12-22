@@ -21,8 +21,6 @@
   --color-canvas: var(--ds-bg-canvas);
   --color-root: var(--ds-bg-root);
   --color-app: var(--ds-bg-app);
-  --color-bar: var(--ds-bg-bar);
-  --color-card: var(--ds-surface-raised);
   --color-surface-1: var(--ds-surface-1);
   --color-surface-2: var(--ds-surface-2);
   --color-surface-3: var(--ds-surface-3);
@@ -33,7 +31,6 @@
   --color-surface-8: var(--ds-surface-8);
   --color-surface-9: var(--ds-surface-9);
   --color-border: var(--ds-border);
-  --color-border-hair: var(--ds-border-hairline);
   --color-border-strong: var(--ds-border-strong);
 
   /* text */
@@ -44,13 +41,10 @@
   --color-fg-faint: var(--ds-text-faint);
   --color-fg-faint-lo: var(--ds-text-faint-lo);
   --color-fg-muted-lo: var(--ds-text-muted-lo);
-  --color-fg-selected: var(--ds-selected-fg);
   --color-on-brand: var(--ds-text-on-brand);
   --color-mark: var(--ds-mark);
   --color-on-state: var(--ds-on-state);
   --color-inverse: var(--ds-text-inverse);
-  --color-over-photo: var(--ds-over-photo);
-  --color-scrim-chip: var(--ds-scrim-chip);
   --color-google-bg: var(--ds-google-bg);
   --color-google-fg: var(--ds-google-fg);
 
@@ -79,8 +73,6 @@
   --font-body: var(--ds-font-body);
 
   /* font sizes */
-  --text-3xs: var(--ds-fs-3xs);
-  --text-2xs: var(--ds-fs-2xs);
   --text-xs-lo: var(--ds-fs-xs-lo);
   --text-xs: var(--ds-fs-xs);
   --text-sm-lo: var(--ds-fs-sm-lo);
@@ -100,17 +92,10 @@
   --text-d-xl: var(--ds-display-xl);
 
   /* radii */
-  --radius-hairline: var(--ds-radius-hairline);
-  --radius-xs: var(--ds-radius-xs);
-  --radius-sm: var(--ds-radius-sm);
   --radius-md: var(--ds-radius-md);
   --radius-lg: var(--ds-radius-lg);
-  --radius-card: var(--ds-radius-card);
-  --radius-chip: var(--ds-radius-chip);
   --radius-round: var(--ds-radius-round);
   --radius-cta: var(--ds-radius-cta);
-
-  --shadow-brand: var(--ds-shadow-brand);
 }
 
 /* Literal, així que necessita el seu propi bloc. El prototip està sobre una

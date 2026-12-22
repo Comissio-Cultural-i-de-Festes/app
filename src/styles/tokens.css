@@ -11,13 +11,11 @@
   --ds-bg-canvas: oklch(0.9 0.022 80); /* l'escriptori darrere de la carcassa d'amplada de mòbil */
   --ds-bg-root: oklch(0.984 0.015 81);
   --ds-bg-app: oklch(0.984 0.015 81); /* la paret */
-  --ds-bg-bar: oklch(0.984 0.015 81);
   --ds-bg-bar-solid: oklch(0.984 0.015 81);
 
   /* Del u al tres són fons, del quatre al nou són línies: la mateixa divisió que
    * tenen els valors de nit, així que una pantalla escrita per a un dels dos es
    * llegeix bé a l'altre. */
-  --ds-surface-raised: oklch(0.984 0.015 81);
   --ds-surface-1: oklch(0.965 0.017 81);
   --ds-surface-2: oklch(0.95 0.018 81);
   --ds-surface-3: oklch(0.934 0.019 80);
@@ -31,8 +29,6 @@
   --ds-border-hairline: var(--ds-surface-4);
   --ds-border: var(--ds-surface-7);
   --ds-border-strong: var(--ds-surface-9);
-  /* Les marques de gràfic porten dades encara que les etiquetes s'amaguin en mòbil. */
-  --ds-chart-fill: oklch(0.55 0.02 55);
   --ds-border-input: oklch(0.58 0.02 60);
 
   --ds-bg-avatar: oklch(0.88 0.024 78);
@@ -88,54 +84,40 @@
   --ds-brand-banner-fg: oklch(0.33 0.014 45);
   --ds-link: oklch(0.505 0.205 27.6);
   --ds-link-hover: oklch(0.45 0.18 27.4);
-  --ds-shadow-brand: 0 10px 30px oklch(0.562 0.227 27.7 / 0.28);
-  --ds-selected-fg: oklch(0.45 0.16 28); /* el número de posició a la teva pròpia fila */
   /* ─── end brand block ────────────────────────────────────────────────── */
 
   /* Cap color d'estat fa servir el to de la marca (`states.test.ts`). */
   --ds-success: oklch(0.44 0.12 149);
-  --ds-success-hi: oklch(0.4 0.11 149);
   /* Un taronja cremat, més fosc que les paraules vermelles al costat: el to per si
    * sol és de 22 graus, i en escala de grisos això no és res. */
   --ds-error: oklch(0.44 0.11 50);
   --ds-warning: oklch(0.485 0.1 92);
   --ds-warning-deep: oklch(0.52 0.105 92);
-  --ds-badge-past-bg: oklch(0.82 0.14 88); /* el xip de «ja ha passat» */
-  --ds-badge-past-fg: oklch(0.2 0.03 60);
   --ds-unknown: oklch(0.46 0.16 300); /* violeta: QR que no és d'aquesta associació */
   --ds-on-state: oklch(0.984 0.015 81); /* text sobre un xip d'estat ple */
   --ds-bg-paid: oklch(0.955 0.03 149);
   --ds-bg-live: oklch(0.93 0.05 149);
-  --ds-bg-winning: oklch(0.955 0.024 45);
-  --ds-bar-idea: oklch(0.8 0.07 35);
-  --ds-car-body: oklch(0.905 0.021 79);
   --ds-car-line: oklch(0.72 0.027 70);
-  --ds-car-wheel: oklch(0.6 0.025 62);
   --ds-venue: oklch(0.95 0.018 81);
   --ds-tape: oklch(0.88 0.07 95 / 0.9); /* el que aguanta una nota a la paret */
 
   /* El que hi ha sobre una fotografia és fosc en tots dos temes: hi és perquè el
    * text clar es pugui llegir sobre el que hi hagi a la imatge. */
-  --ds-scrim-chip: oklch(0.16 0.012 25 / 0.85);
   --ds-scrim-bar: oklch(0.13 0.012 25 / 0.94);
-  --ds-over-photo: oklch(0.984 0.015 81);
   /* El vel sota un full. */
   --ds-veil: oklch(0.16 0.012 36 / 0.62);
   --ds-bg-door-panel: oklch(0.934 0.019 80);
 
   /* ─── COMUNS A TOTS DOS ─────────────────────────────────────────────────── */
-  --ds-blur-bar: 14px;
   --ds-selected-marker: 3px; /* amplada de la vora interior d'una fila seleccionada */
 
   /* ─── TYPOGRAPHY ─────────────────────────────────────────────────────── */
   --ds-font-display: 'Barlow Condensed', 'Barlow UI fallback', 'Inter Variable', sans-serif;
   --ds-font-body: 'Inter Variable', system-ui, -apple-system, sans-serif;
 
-  --ds-fw-regular: 400;
   --ds-fw-medium: 500;
   --ds-fw-semibold: 600;
   --ds-fw-bold: 700;
-  --ds-fw-extrabold: 800;
 
   /* Display — uppercase, compact leading. Barlow Condensed. */
   --ds-display-xs: 19px;
@@ -147,15 +129,9 @@
   --ds-display-lg: 44px;
   --ds-display-xl: 51px;
   --ds-display-tracking: -0.015em;
-  --ds-display-tracking-tight: -0.02em;
-  --ds-display-tracking-loose: 0;
   --ds-display-leading: 1;
-  --ds-display-leading-tight: 0.98;
-  --ds-display-leading-loose: 1.08;
 
   /* Diversos noms comparteixen mida. */
-  --ds-fs-3xs: 0.6875rem; /* etiqueta de pestanya, 11px a la mida d'arrel per defecte */
-  --ds-fs-2xs: 0.8125rem;
   --ds-fs-xs-lo: 0.8125rem;
   --ds-fs-xs: 0.8125rem;
   --ds-fs-sm-lo: 0.8125rem;
@@ -177,24 +153,13 @@
   /* DELIBERAT. Els botons sí/potser/no i els del motiu del punt són quadrats al
    * prototip. No els arrodoneixis. */
   --ds-radius-cta: 0;
-  --ds-radius-hairline: 2px;
-  --ds-radius-xs: 3px;
-  --ds-radius-sm: 6px;
   --ds-radius-md: 8px;
   --ds-radius-lg: 10px;
-  --ds-radius-card: 14px; /* targetes, píndoles, el quadrat central de la pestanya */
-  --ds-radius-chip: 17px;
   --ds-radius-round: 21px;
   --ds-radius-circle: 50%;
 
   /* ─── SPACING — 2px grid ─────────────────────────────────────────────── */
   --ds-gutter: 20px; /* screen gutter */
-  --ds-card-padding: 18px;
-  --ds-row-pad-y: 12px;
-  --ds-row-pad-x: 20px;
-  --ds-gap-xs: 5px;
-  --ds-gap-sm: 12px;
-  --ds-gap-md: 14px;
 
   /* ─── DISPOSICIÓ I ÀREES SEGURES ──────────────────────────────────────────── */
   /* 430px, del maquetat d'escriptori: l'app no canvia en un portàtil, només
@@ -235,8 +200,6 @@
   --ds-btn-min-h: 56px;
   --ds-btn-pad-y: 14px;
   --ds-btn-pad-x: 18px;
-  --ds-btn-fs: var(--ds-fs-xl);
-  --ds-btn-fw: var(--ds-fw-bold);
   --ds-btn-leading: 1.15;
 
   /*
@@ -296,10 +259,8 @@
   --ds-bg-canvas: oklch(0.1 0.008 25); /* darrere de la carcassa d'amplada de mòbil */
   --ds-bg-root: oklch(0.11 0.008 25); /* immersive screens (scanner) */
   --ds-bg-app: oklch(0.15 0.012 25); /* el fons de l'app — 21 usos */
-  --ds-bg-bar: oklch(0.13 0.012 25 / 0.96); /* tab bar, sheets, overlays */
   --ds-bg-bar-solid: oklch(0.13 0.012 25); /* @supports fallback */
 
-  --ds-surface-raised: oklch(0.17 0.014 25); /* scanner feedback card */
   --ds-surface-1: oklch(0.19 0.014 25);
   --ds-surface-2: oklch(0.2 0.015 25);
   --ds-surface-3: oklch(0.22 0.014 25);
@@ -313,8 +274,6 @@
   --ds-border-hairline: var(--ds-surface-3);
   --ds-border: var(--ds-surface-5); /* tab bar border-top */
   --ds-border-strong: var(--ds-surface-8);
-  /* Les marques de gràfic porten dades encara que les etiquetes s'amaguin en mòbil. */
-  --ds-chart-fill: oklch(0.55 0.016 25);
   --ds-border-input: oklch(0.54 0.016 25);
 
   --ds-bg-avatar: oklch(0.24 0.02 25);
@@ -369,22 +328,17 @@
   --ds-brand-banner-fg: oklch(0.8 0.03 40);
   --ds-link: oklch(0.72 0.14 25);
   --ds-link-hover: oklch(0.82 0.14 25);
-  --ds-shadow-brand: 0 10px 34px oklch(0.62 0.22 25 / 0.4);
-  --ds-selected-fg: oklch(0.86 0.06 30); /* el número de posició a la teva pròpia fila */
   /* ─── end brand block ────────────────────────────────────────────────── */
 
   /* ─── ESTAT ─── la mateixa regla dura, i llums en lloc de tintes ──────────── */
   /* Lluminositat diferent de `--ds-brand-label`, perquè es distingeixin sense color. */
   --ds-success: oklch(0.84 0.16 145); /* scanner tick, positive deltas, points */
-  --ds-success-hi: oklch(0.88 0.16 145);
   /* Taronja llum. Separat de la marca tant en lluminositat (0.62 a 0.74) com en
    * to (25 a 48), que és el que permet distingir-los amb poca lluminositat. */
   --ds-error: oklch(0.62 0.19 48);
   /* To 90 i no 78, per separar-lo de `--ds-error`. */
   --ds-warning: oklch(0.84 0.15 90);
   --ds-warning-deep: oklch(0.68 0.15 86); /* last places, "full up", pending */
-  --ds-badge-past-bg: oklch(0.78 0.15 86); /* el xip de «ja ha passat» */
-  --ds-badge-past-fg: oklch(0.17 0.03 60);
   --ds-unknown: oklch(0.72 0.13 300); /* violeta: QR que no és d'aquesta associació */
   --ds-on-state: oklch(0.16 0.012 25); /* text fosc sobre un xip d'estat ple */
   /* El to de la fila pagada. Gairebé no és un color: prou perquè un cop d'ull a la
@@ -393,16 +347,10 @@
   /* La franja «això és en directe», a dalt del formulari d'esdeveniment. Més forta
    * que la fila pagada perquè és un estat, no una fila d'una llista. */
   --ds-bg-live: oklch(0.22 0.05 145);
-  /* La idea que guanya, i la barra de proporció sota la resta. Gairebé un to: una
-   * fila de cada cinc és la ressaltada, i dotze files així cridarien. */
-  --ds-bg-winning: oklch(0.185 0.024 25);
-  --ds-bar-idea: oklch(0.42 0.07 25);
   /* El cotxe dibuixat a la pantalla d'ascensors. Discret a propòsit: les cares
    * que hi ha al voltant són el que la imatge tracta, i un cotxe brillant les
    * eclipsaria. */
-  --ds-car-body: oklch(0.225 0.016 25);
   --ds-car-line: oklch(0.34 0.016 25);
-  --ds-car-wheel: oklch(0.32 0.016 25);
   /* La sala de «qui és dins ara». Més clara que l'app perquè la caixa es llegeixi
    * com un lloc, i prou fosca perquè les cares del voltant siguin el subjecte. */
   --ds-venue: oklch(0.175 0.014 25);

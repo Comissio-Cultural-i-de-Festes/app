@@ -44,7 +44,7 @@ export function TheRowThatIsYou() {
 /** En una fila de rànquing, que és on viuen la majoria. */
 export function InARankingRow() {
   return (
-    <div className="w-[330px] divide-y divide-border-hair">
+    <div className="w-[330px] divide-y divide-border">
       {[
         ['1', 'Marta Puig', '412'],
         ['2', 'Jordi Sala', '388'],

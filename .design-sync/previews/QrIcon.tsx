@@ -6,7 +6,7 @@ import { QrIcon } from 'app-comi'
  */
 export function OnTheBrandSquare() {
   return (
-    <span className="grid size-[44px] place-items-center rounded-card bg-brand text-on-brand shadow-brand">
+    <span className="grid size-[44px] place-items-center rounded-lg bg-brand text-on-brand">
       <QrIcon />
     </span>
   )
@@ -31,10 +31,10 @@ export function States() {
 export function InATabSlot() {
   return (
     <div className="flex w-[78px] flex-col items-center gap-2">
-      <span className="grid size-[44px] place-items-center rounded-card bg-brand text-on-brand shadow-brand">
+      <span className="grid size-[44px] place-items-center rounded-lg bg-brand text-on-brand">
         <QrIcon />
       </span>
-      <span className="text-3xs leading-none font-medium text-fg-muted-lo">El meu QR</span>
+      <span className="text-xs leading-none font-medium text-fg-muted-lo">El meu QR</span>
     </div>
   )
 }

@@ -55,17 +55,16 @@ and never invent a colour. These are the complete families:
 
 | Family        | Utilities                 | Names                                                                                                                                                              |
 | ------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Surfaces      | `bg-`, `border-`, `text-` | `canvas` `root` `app` `bar` `card` `surface-1`…`surface-9`                                                                                                         |
-| Edges         | `border-`                 | `border` `border-hair` `border-strong`                                                                                                                             |
-| Text          | `text-`                   | `fg` `fg-secondary` `fg-muted` `fg-dim` `fg-faint` `fg-faint-lo` `fg-muted-lo` `fg-selected` `on-brand` `on-state`                                                 |
+| Surfaces      | `bg-`, `border-`, `text-` | `canvas` `root` `app` `surface-1`…`surface-9`                                                                                                                      |
+| Edges         | `border-`                 | `border` `border-strong`                                                                                                                                           |
+| Text          | `text-`                   | `fg` `fg-secondary` `fg-muted` `fg-dim` `fg-faint` `fg-faint-lo` `fg-muted-lo` `on-brand` `on-state`                                                               |
 | Brand         | `bg-`, `text-`, `border-` | `brand` `brand-cta` `brand-strong` `brand-icon` `brand-accent` `brand-label` `brand-tint` `brand-tint-soft` `brand-banner` `brand-banner-border` `brand-banner-fg` |
 | State         | `bg-`, `text-`            | `success` `error` `warning` `warning-deep` `unknown`                                                                                                               |
 | Google        | `bg-`, `text-`            | `google-bg` `google-fg`                                                                                                                                            |
-| Body sizes    | `text-`                   | `3xs` `2xs` `xs` `sm` `md` `base` `lg` `xl` `2xl` `3xl`                                                                                                            |
+| Body sizes    | `text-`                   | `xs` `sm` `md` `base` `lg` `xl` `2xl` `3xl`                                                                                                                        |
 | Display sizes | `text-`                   | `d-xs` `d-s` `d-sm` `d-md` `d-lg` `d-xl`                                                                                                                           |
 | Faces         | `font-`                   | `display` `body`                                                                                                                                                   |
-| Radii         | `rounded-`                | `hairline` `xs` `sm` `md` `lg` `card` `chip` `round` `cta`                                                                                                         |
-| Shadow        | `shadow-`                 | `brand`                                                                                                                                                            |
+| Radii         | `rounded-`                | `md` `lg` `round` `cta`                                                                                                                                            |
 
 Two rules that are easy to get wrong:
 
@@ -92,7 +91,7 @@ labels, `[text-wrap:pretty]` on body copy, which is what the components do
 themselves.
 
 CTAs have **no corner radius** (`--ds-radius-cta` is 0). That is the look, not
-an omission. Cards and chips do have radii — use `rounded-card` / `rounded-chip`.
+an omission. Cards and chips do have radii — use `rounded-md` / `rounded-lg`.
 
 ## Where the truth is
 

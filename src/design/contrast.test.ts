@@ -37,7 +37,6 @@ describe.each(THEMES)('els colors de %s', (theme) => {
 
   it('el que va sobre un color ple també', () => {
     expect(ratio('text-on-brand', 'brand-cta')).toBeGreaterThanOrEqual(4.5)
-    expect(ratio('badge-past-fg', 'badge-past-bg')).toBeGreaterThanOrEqual(4.5)
     for (const state of ['success', 'warning', 'unknown']) {
       expect(ratio('on-state', state), state).toBeGreaterThanOrEqual(4.5)
     }

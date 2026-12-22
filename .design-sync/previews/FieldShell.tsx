@@ -20,7 +20,7 @@ export function WithAnExpiry() {
       <FieldShell
         label="Invitació"
         aside={
-          <span className="text-2xs font-bold tracking-[0.08em] text-brand-accent uppercase">
+          <span className="text-xs font-bold tracking-[0.08em] text-brand-accent uppercase">
             Caduca en 6 h
           </span>
         }
@@ -43,7 +43,7 @@ export function DashedForSomethingAbsent() {
         label="Sense invitació"
         variant="dashed"
         aside={
-          <span className="text-2xs font-bold tracking-[0.08em] text-fg-dim uppercase">
+          <span className="text-xs font-bold tracking-[0.08em] text-fg-dim uppercase">
             Ho aprova la junta
           </span>
         }
@@ -61,7 +61,7 @@ export function Stacked() {
       <FieldShell
         label="Invitació"
         aside={
-          <span className="text-2xs font-bold tracking-[0.08em] text-brand-accent uppercase">
+          <span className="text-xs font-bold tracking-[0.08em] text-brand-accent uppercase">
             Caduca en 2 dies
           </span>
         }

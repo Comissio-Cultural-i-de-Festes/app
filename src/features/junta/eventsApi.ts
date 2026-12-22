@@ -5,12 +5,8 @@ import { supabase } from '@/lib/supabase'
 import { HOUR_MS, JUNTA_BACK_MS } from './finestra'
 
 /**
- * The junta's own list of events, drafts included.
- *
- * The member-facing list filters `published = true`, which is right for a home
- * screen and wrong here: "Guarda i plega" writes a row nobody can see, and if
- * this screen applied the same filter the draft would be saved and then lost.
- * The only way back to it is a list that shows it.
+ * La llista d'esdeveniments de la junta, esborranys inclosos: amb el filtre
+ * `published = true` de la llista dels socis, un esborrany desat es perdria.
  *
  * SENSE REUNIONS, i les tres pantalles que la criden hi estan d'acord. Al
  * panell tenen el seu bloc just a sobre i sortirien dues vegades a la mateixa

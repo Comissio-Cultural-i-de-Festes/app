@@ -193,7 +193,7 @@ export function toLocalInput(iso: string | null, timeZone: string): string {
     minute: '2-digit',
     hourCycle: 'h23',
   }).format(new Date(iso))
-  // sv-SE gives "2026-09-19 21:00"; the input wants a T.
+  // sv-SE dona "2026-09-19 21:00" i el camp vol una T
   return parts.replace(' ', 'T')
 }
 

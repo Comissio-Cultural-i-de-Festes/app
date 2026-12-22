@@ -8,6 +8,7 @@ import { fetchPointValues } from '@/features/junta/eventFormApi'
 import { Field, INPUT } from '@/features/junta/formBits'
 import { JuntaHeader } from '@/features/junta/JuntaHeader'
 import { useUserId } from '@/features/session/useUserId'
+import { isPermanent } from '@/lib/db'
 import { errorKey } from '@/lib/errors'
 import { NotSaved } from '@/lib/queue'
 import { useBack } from '@/lib/useBack'
@@ -59,17 +60,14 @@ export function NewIdeaScreen() {
       await client.invalidateQueries({ queryKey: proposalKeys.list() })
       back()
     },
-    // Sense xarxa no és un rebuig. `propose` escriu la idea a la cua abans
-    // d'intentar enviar-la, així que és segura al mòbil de totes maneres, i la
-    // llista és on viu el compte d'espera. Qualsevol altra cosa — una política
-    // que diu que no, un títol que el CHECK rebutja — es queda en aquesta
-    // pantalla amb el seu motiu.
+    // Si no és un refús, la idea ja és a la cua i sortirà sola, digui el que digui
+    // `navigator.onLine`: es va a la llista, que és on es veu que espera. Quedar-se
+    // aquí amb el text convidava a publicar-la un altre cop.
     //
-    // Així també passa amb una idea que el mòbil no ha pogut apuntar. Sortir-ne
-    // esborraria el text sense res a la cua que el recuperi; quedar-s'hi el
-    // manté als camps, amb el motiu, per quan hi hagi senyal.
+    // Un refús, o una idea que el mòbil no ha pogut apuntar, es queden aquí amb el
+    // motiu i el text als camps.
     onError: (cause) => {
-      if (navigator.onLine || cause instanceof NotSaved) return
+      if (cause instanceof NotSaved || isPermanent(cause)) return
       back()
     },
   })

@@ -1,3 +1,4 @@
+import { withDeadline } from '@/features/door/api'
 import { DbError, isPermanent, unwrapAs } from '@/lib/db'
 import { IDEAS, NotSaved, type Queued, drop, isMine, put, retryLater, waiting } from '@/lib/queue'
 import { isSessionOf } from '@/lib/queueSession'
@@ -102,12 +103,17 @@ export interface QueuedIdea extends Queued {
 }
 
 async function send(idea: QueuedIdea): Promise<void> {
-  const { error } = await supabase.from('proposals').insert({
-    id: idea.id,
-    user_id: idea.userId,
-    titol: idea.titol,
-    descripcio: idea.descripcio,
-  })
+  const { error } = await withDeadline((signal) =>
+    supabase
+      .from('proposals')
+      .insert({
+        id: idea.id,
+        user_id: idea.userId,
+        titol: idea.titol,
+        descripcio: idea.descripcio,
+      })
+      .abortSignal(signal),
+  )
   // 23505 vol dir que la clau primària ja hi és: un intent anterior va arribar i
   // només es va perdre la resposta. Res a fer, i no és un error.
   if (error !== null && error.code !== '23505') throw new DbError(error)
@@ -129,8 +135,12 @@ export async function propose(titol: string, descripcio: string, userId: string)
     if (saved) await drop(IDEAS, idea.id)
   } catch (cause) {
     // Un rebuig es diu com a rebuig, estigui desat o no: «no s'ha pogut desar»
-    // portaria algú a buscar senyal per un títol que el CHECK rebutja.
-    if (!saved && isPermanent(cause)) throw cause
+    // portaria algú a buscar senyal per un títol que el CHECK rebutja. I fora de la
+    // cua: el text es queda a la pantalla, i tornar a publicar-lo en faria dues.
+    if (isPermanent(cause)) {
+      if (saved) await drop(IDEAS, idea.id)
+      throw cause
+    }
     // No apuntada i no enviada: la pantalla ha de conservar el text i dir-ho,
     // en lloc d'enviar el soci a una llista on mai no arribarà.
     if (!saved) throw new NotSaved(cause)
@@ -151,11 +161,23 @@ export async function queuedIdeas(): Promise<number> {
  * Excepte els que el servidor rebutja pel que diuen (classe 22 o 23): es
  * tornarien a rebutjar cada vegada, i, com que van primer, retenen cada
  * idea que tenen darrere.
+ *
+ * Un buidatge a la vegada: qui arriba segon rep el resultat del primer.
  */
-export async function flushIdeas(): Promise<number> {
+export function flushIdeas(): Promise<number> {
+  flushing ??= drain().finally(() => {
+    flushing = null
+  })
+  return flushing
+}
+
+let flushing: Promise<number> | null = null
+
+async function drain(): Promise<number> {
   let sent = 0
   for (const idea of await waiting<QueuedIdea>(IDEAS)) {
-    if (!isMine(idea) || !(await isSessionOf(idea.owner))) break
+    if (!isMine(idea) || !(await withDeadline(() => isSessionOf(idea.owner)).catch(() => false)))
+      break
     try {
       await send(idea)
       await drop(IDEAS, idea.id)

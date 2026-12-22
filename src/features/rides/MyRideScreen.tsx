@@ -24,17 +24,17 @@ import {
 } from './api'
 
 /**
- * The driver's own car, with the numbers.
+ * El cotxe propi del conductor, amb els números.
  *
- * This is the only screen in the app that shows somebody else's phone number,
- * and it does it in one direction: a driver sees their passengers, passengers
- * see nobody, and an admin looking at the same car sees nobody either. The rule
- * is `ride_phones`, not this file — an empty list here means the function said
- * no, and there is nothing to filter.
+ * És l'única pantalla de l'app que mostra el telèfon d'una altra persona, i ho
+ * fa en una sola direcció: un conductor veu els seus passatgers, els passatgers
+ * no veuen ningú, i un administrador que mira el mateix cotxe tampoc no veu
+ * ningú. La regla és `ride_phones`, no aquest fitxer: una llista buida aquí
+ * vol dir que la funció ha dit que no, i no hi ha res a filtrar.
  *
- * Telling everybody at once goes through WhatsApp, which is the association's
- * announcement channel and the only one that reaches everybody today. When push
- * notifications land it is the same button with a different engine behind it.
+ * Avisar tothom a la vegada es fa per WhatsApp, que és el canal d'anuncis de
+ * l'associació i l'únic que arriba a tothom avui. Quan arribin les notificacions
+ * push serà el mateix botó amb un motor diferent al darrere.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -182,9 +182,9 @@ export function MyRideScreen() {
               {t('rides.driverPhones')}
             </p>
 
-            {/* Holding a seat, not filling one. The sentence saying so is above
-                the picker rather than under it: it is the whole difference
-                between this and adding somebody to your car. */}
+            {/* Es reserva un seient, no s'omple. La frase que ho diu va per sobre del
+                selector i no per sota: és tota la diferència entre això i afegir
+                algú al teu cotxe. */}
             {mine.seats.length >= mine.places ? null : inviting ? (
               <div className="mt-8 border-l-[3px] border-brand bg-surface-1 px-6 pt-6 pb-7">
                 <p className="eyebrow text-fg-muted">{t('rides.holdFor')}</p>
@@ -282,9 +282,9 @@ export function MyRideScreen() {
               </p>
             ) : null}
 
-            {/* Taking the car back leaves people without a lift, and nothing
-                tells them automatically — so the number of people it strands
-                is on screen before the button, not after. */}
+            {/* Recuperar el cotxe deixa gent sense transport, i ningú no els avisa
+                automàticament, així que el nombre de persones que quedaran
+                tirades apareix a la pantalla abans del botó, no després. */}
             {confirming ? (
               <div className="mt-8">
                 <p className="text-md font-bold text-[var(--ds-warning)] [text-wrap:pretty]">
@@ -330,7 +330,7 @@ export function MyRideScreen() {
   )
 }
 
-/** Which sentence a refused hold gets. `convidat` never reaches here. */
+/** Quina frase rep una reserva rebutjada. `convidat` mai no hi arriba. */
 function holdNoteKey(result: InviteResult): string {
   if (result === 'sense_places') return 'noRoom'
   if (result === 'ja_hi_ets') return 'alreadyIn'

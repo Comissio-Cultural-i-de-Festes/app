@@ -2,15 +2,15 @@ import artwork from './mascota.svg?inline'
 import { env } from './env'
 
 /**
- * The association's character, for the few moments that earn it.
+ * El caràcter de l'associació, per als pocs moments que se'l guanya.
  *
- * It has no name here on purpose: the association is choosing one, and nothing
- * in the app needs to say it.
+ * No té cap nom aquí a propòsit: l'associació n'està triant un, i cap part
+ * de l'app necessita dir-lo.
  *
- * Apart from `brand.ts` so that nobody downloads it to draw a header: it only
- * travels with the slip that says you are in. The manual sets the terms — never
- * below 96 px across, red on a light ground, never inverted — and it never
- * appears next to a QR, a payment, an error or an empty screen, where a wink
- * would be a joke at somebody's expense.
+ * A part de `brand.ts`, perquè ningú no la descarregui per dibuixar una
+ * capçalera: només viatja amb el paper que diu que ets dins. El manual en fixa
+ * les condicions (mai per sota de 96 px d'amplada, vermella sobre fons clar,
+ * mai invertida) i no apareix mai al costat d'un QR, un pagament, un error o
+ * una pantalla buida, on un guiny seria una broma a costa d'algú.
  */
 export const mascot = env.appLogo === 'comi' ? { src: artwork, width: 233, height: 304 } : null

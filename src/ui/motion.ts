@@ -1,28 +1,28 @@
 /**
- * Movement that has to be started from script.
+ * Moviment que cal iniciar des de l'script.
  *
- * Most of the app's motion is CSS: an element is born with a class and its
- * keyframes play once. Three things cannot work that way. A screen change keeps
- * the same container and only swaps what is inside it, so nothing is born; a
- * sheet closing has to play its exit before React removes it; and anything a
- * finger can turn around halfway has to start from wherever it is now, which a
- * keyframe written in advance does not know. All three use the Web Animations
- * API, reading their timing from the same `--ds-*` tokens the CSS uses so there
- * is one place to tune them.
+ * La major part del moviment de l'app és CSS: un element neix amb una classe i
+ * els seus keyframes es reprodueixen una vegada. Hi ha tres coses que no poden
+ * funcionar així. Un canvi de pantalla manté el mateix contenidor i només canvia
+ * el que hi ha dins, així que no neix res; un full que es tanca ha de fer la
+ * seva sortida abans que React l'elimini; i tot el que un dit pot girar a mig
+ * camí ha de començar des d'on és ara, cosa que un keyframe escrit per endavant
+ * no sap. Les tres usen la Web Animations API i llegeixen la temporització dels
+ * mateixos tokens `--ds-*` que el CSS, així hi ha un sol lloc on ajustar-les.
  *
- * NO LIBRARY, AND NOT VIEW TRANSITIONS EITHER. A view transition that is
- * interrupted jumps to its end: it can be skipped, not reversed. Opening a
- * poster and pressing back before it has finished opening has to bring it back
- * to the wall from where it was.
+ * SENSE LLIBRERIA, I TAMPOC VIEW TRANSITIONS. Una view transition interrompuda
+ * salta al seu final: es pot saltar, però no invertir. Si s'obre un cartell i
+ * es prem enrere abans que hagi acabat d'obrir-se, ha de tornar a la paret des
+ * d'on era.
  *
- * Reduced motion is checked here and not left to the stylesheet. The
- * stylesheet's override shortens CSS animations to nothing, but it cannot reach
- * an animation started from script, which would otherwise play in full for
- * someone who asked their phone to stop doing exactly that.
+ * La reducció de moviment es comprova aquí i no es deixa al full d'estils. La
+ * sobreescriptura del full d'estils escurça les animacions CSS a res, però no
+ * arriba a una animació iniciada des de script, que sonaria sencera per a algú
+ * que ha demanat al seu mòbil que pari exactament això.
  *
- * Where `Element.animate` does not exist (jsdom, very old WebViews) every helper
- * behaves as if motion were off: the screen just appears and the sheet just
- * closes.
+ * Quan `Element.animate` no existeix (jsdom, WebViews molt antics), cada helper
+ * es comporta com si el moviment estigués desactivat: la pantalla simplement
+ * apareix i el full simplement es tanca.
  */
 
 export function motionAllowed(): boolean {
@@ -30,7 +30,7 @@ export function motionAllowed(): boolean {
   return window.matchMedia('(prefers-reduced-motion: no-preference)').matches
 }
 
-/** A `--ds-*` token as a number of milliseconds, or `fallback` if unreadable. */
+/** Un token `--ds-*` com a nombre de mil·lisegons, o `fallback` si no es pot llegir. */
 export function tokenMs(name: string, fallback: number): number {
   const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
   const value = Number.parseFloat(raw)
@@ -42,7 +42,7 @@ export function token(name: string, fallback: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback
 }
 
-/** The four lengths of `tokens.css`, with the value to use if it cannot be read. */
+/** Les quatre durades de `tokens.css`, amb el valor a usar si no es poden llegir. */
 const LENGTHS = { micro: 120, func: 200, space: 300, expr: 480 } as const
 const EASES = {
   enter: 'ease-out',
@@ -54,7 +54,7 @@ const EASES = {
 export interface Movement {
   readonly length?: keyof typeof LENGTHS
   readonly ease?: keyof typeof EASES
-  /** On its way out: the same length, shortened by `--ds-dur-out`. */
+  /** De sortida: la mateixa durada, escurçada per `--ds-dur-out`. */
   readonly leaving?: boolean
   readonly delay?: number
 }
@@ -74,12 +74,12 @@ function canAnimate(node: Element | null): node is Element {
 }
 
 /**
- * Moves something, or does nothing and says so with `null`.
+ * Mou alguna cosa, o no fa res i ho diu amb `null`.
  *
- * `fill: 'both'` and then let go: during the movement the element is where the
- * frames say, and when it ends the last frame has to be what the page already
- * looks like. A movement that ends somewhere else is on its way out, and whoever
- * asked for it removes the element.
+ * `fill: 'both'` i després deixar-ho anar: durant el moviment l'element és on
+ * diuen els fotogrames, i en acabar el darrer fotograma ha de ser el que la
+ * pàgina ja mostra. Un moviment que acaba en un altre lloc és de sortida, i qui
+ * l'ha demanat elimina l'element.
  */
 export function move(
   node: Element | null,
@@ -94,7 +94,10 @@ export function move(
   return animation
 }
 
-/** What `move` started, finished or abandoned. Runs at once when there was nothing. */
+/**
+ * El que `move` ha iniciat, acabat o abandonat.
+ * Si no hi havia res, es resol a l'instant.
+ */
 export function after(animation: Animation | null, done: () => void): void {
   if (animation === null) {
     done()
@@ -110,15 +113,15 @@ export function after(animation: Animation | null, done: () => void): void {
   animation.addEventListener('cancel', once)
 }
 
-/** Where it is right now, to start the next movement from there and not from rest. */
+/** On és ara mateix, per començar el següent moviment des d'allà i no des del repòs. */
 export function placeOf(node: Element): string {
   return getComputedStyle(node).transform
 }
 
 /**
- * The new screen rises into place. Opacity starts above zero so the first
- * frame is never blank: on a slow phone a screen that fades in from nothing
- * reads as a screen that has not loaded.
+ * La pantalla nova puja al seu lloc. L'opacitat comença per sobre de zero perquè
+ * el primer fotograma no sigui mai en blanc: en un mòbil lent, una pantalla que
+ * apareix des del no-res sembla una pantalla que no s'ha carregat.
  */
 export function enterScreen(node: Element | null): void {
   move(node, [
@@ -128,8 +131,9 @@ export function enterScreen(node: Element | null): void {
 }
 
 /**
- * Slide the panel back down and fade the veil, then call `done`. With no
- * motion `done` runs synchronously, so a closed sheet is gone on the same tick.
+ * Fa lliscar el panell cap avall i esvaeix el vel, i després crida `done`. Sense
+ * moviment, `done` s'executa de manera síncrona, així que un full tancat
+ * desapareix en el mateix tic.
  */
 export function exitSheet(panel: Element | null, scrim: Element | null, done: () => void): void {
   if (!canAnimate(panel)) {

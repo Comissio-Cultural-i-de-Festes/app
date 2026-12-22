@@ -12,13 +12,13 @@ import { INPUT } from './formBits'
 import { JuntaHeader } from './JuntaHeader'
 
 /**
- * The degree list the first-run screen offers.
+ * La llista de graus que ofereix la pantalla de primera vegada.
  *
- * Renaming is the one operation here that is not bookkeeping: `profiles.grau`
- * holds the name as free text, so a fixed typo has to be carried to everybody
- * who already picked it or the list and the people drift apart permanently,
- * with nothing anywhere that would report it. `admin_save_grau` does the
- * carrying; this screen just has to let somebody type.
+ * Canviar el nom és l'única operació aquí que no és comptabilitat: `profiles.grau`
+ * guarda el nom com a text lliure, així que una errada corregida s'ha de
+ * traslladar a tothom que ja l'havia escollit, o la llista i la gent es
+ * desfasen per sempre, sense res que ho avisi. `admin_save_grau` fa aquesta
+ * feina; aquesta pantalla només ha de deixar escriure.
  */
 
 interface Draft {
@@ -40,8 +40,9 @@ function GrausBlock() {
     setDraft(null)
     setConfirming(null)
     await client.invalidateQueries({ queryKey: configKeys.graus() })
-    // The picker asks per school and caches per school, so invalidating the
-    // list this screen reads would leave the first-run screen on the old one.
+    // El selector demana per escola i guarda en memòria per escola, així que
+    // invalidar la llista que llegeix aquesta pantalla deixaria la de primera
+    // vegada amb l'antiga.
     await client.invalidateQueries({ queryKey: onboardingKeys.allDegrees() })
   }
 
@@ -159,8 +160,8 @@ function GrausBlock() {
               </ul>
             )}
 
-            {/* Says what it does before it is pressed, and what it will affect:
-                the confirmation above is about a list, not about a person. */}
+            {/* Diu què fa abans de prémer-lo, i a què afectarà: la confirmació de més
+                amunt és sobre una llista, no sobre una persona. */}
             {confirming !== null && mine.some((g) => g.id === confirming) ? (
               <p className="mt-4 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
                 {t('junta.config.graus.removeSure')}

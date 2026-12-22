@@ -5,17 +5,17 @@ import { type MyProfile, fetchProfile, profileKeys } from './profile'
 import { useUserId } from './useUserId'
 
 /**
- * Who is looking at the screen.
+ * Qui mira la pantalla.
  *
- * Everything downstream of the door needs some of this — whether to show the
- * junta entrance, whether the sign-up button works, whether onboarding is
- * still owed — so it is one query with one key, shared by every caller through
- * the cache rather than fetched per screen.
+ * Tot el que depèn de la porta necessita una part d'això (si mostrar l'entrada
+ * de la junta, si funciona el botó d'inscripció, si encara es deu l'onboarding),
+ * així que és una sola consulta amb una sola clau. Tots els que la demanen la
+ * comparteixen a través de la memòria cau en lloc de demanar-la a cada pantalla.
  *
- * `role` and `estat` come from the row itself and not from the JWT on purpose.
- * A token issued before somebody was made an admin still says `member`, and a
- * token issued before somebody was removed still says `admin` until it
- * expires; the row is current the moment the change lands.
+ * `role` i `estat` surten de la pròpia fila i no del JWT, a propòsit. Un token
+ * emès abans que algú fos admin encara diu `member`, i un token emès abans que
+ * algú fos retirat encara diu `admin` fins que caduca; la fila és al dia en el
+ * moment que el canvi arriba.
  */
 export function useMyProfile() {
   const userId = useUserId()
@@ -34,16 +34,16 @@ export function isJunta(profile: MyProfile | null | undefined): boolean {
 }
 
 /**
- * Whether the first-run questions are still owed.
+ * Si encara queden per respondre les preguntes de la primera vegada.
  *
- * The school is the one that matters: points go to a school, and somebody who
- * has not said which is invisible in half the app. Grau, curs and the phone are
- * useful and can wait.
+ * L'escola és la que importa: els punts van a una escola, i algú que no ha dit
+ * quina és queda invisible en la meitat de l'app. El grau, el curs i el telèfon
+ * són útils i poden esperar.
  *
- * "Said" is the word, not "has one". Somebody from outside the three schools
- * answers by marking themselves `extern`, and from then on a null school is an
- * answer and not a question still open (migració 96). Before that, the only way
- * through this door was to invent a school, and the invented one counted.
+ * «Dit» és la paraula, no «en té una». Algú de fora de les tres escoles respon
+ * marcant-se com a `extern`, i des d'aleshores una escola nul·la és una resposta
+ * i no una pregunta encara oberta (migració 96). Abans, l'única manera de passar
+ * per aquesta porta era inventar-se una escola, i l'inventada comptava.
  */
 export function needsOnboarding(profile: MyProfile | null | undefined): boolean {
   return profile?.escola === null && !profile.extern

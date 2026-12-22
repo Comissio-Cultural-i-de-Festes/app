@@ -1,9 +1,9 @@
 /**
- * The two themes of `tokens.css`, read as text.
+ * Els dos temes de `tokens.css`, llegits com a text.
  *
- * For the tests that hold the colours to account. Off disk rather than
- * imported: `?raw` on a stylesheet comes back empty once the Tailwind plugin is
- * in the pipeline.
+ * Per als tests que vetllen pels colors. Des de disc i no importats: `?raw`
+ * sobre un full d'estil torna buit quan el plugin de Tailwind ja és dins del
+ * procés de build.
  */
 
 export type Theme = 'dia' | 'nit'
@@ -24,7 +24,7 @@ export function themes(css: string): Record<Theme, string> {
   return { dia: block(css, ':root'), nit: block(css, ":root[data-tema='nit']") }
 }
 
-/** `--ds-name` in a theme, or the shared one when the night does not change it. */
+/** `--ds-name` en un tema, o el compartit quan la nit no el canvia. */
 export function valueOf(css: string, theme: Theme, name: string): string {
   const both = themes(css)
   const find = (text: string) => new RegExp(`--ds-${name}:\\s*([^;]+);`).exec(text)?.[1]?.trim()
@@ -44,7 +44,8 @@ export function oklchOf(css: string, theme: Theme, name: string): Oklch {
 const clamp = (x: number) => Math.min(1, Math.max(0, x))
 const linear = (x: number) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)
 
-/** WCAG relative luminance of a token's value, clipped to sRGB like a screen would. */
+/** Lluminància relativa WCAG del valor d'un token, retallada a sRGB
+ *  com ho faria una pantalla. */
 export function luminance(raw: string): number {
   const hex = /^#([0-9a-f]{6})$/i.exec(raw)?.[1]
   if (hex !== undefined) {

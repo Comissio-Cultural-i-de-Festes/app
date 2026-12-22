@@ -13,13 +13,12 @@ import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { JuntaHeader } from './JuntaHeader'
 
 /**
- * The same list everybody sees, with two more buttons.
+ * La mateixa llista que veu tothom, amb dos botons més.
  *
- * Turning something down opens a panel that will not close until there is a
- * reason in it, because the reason is the only thing the person receives — and
- * it is the difference between somebody proposing another one and never
- * proposing again. The RPC refuses an empty one too; this is the half that
- * means nobody has to find out.
+ * Rebutjar obre un panell que no es tanca fins que hi hagi un motiu escrit,
+ * perquè el motiu és l'única cosa que rep la persona: és la diferència entre
+ * que algú en proposi una altra o que no en proposi mai més. La RPC també en
+ * refusa un de buit; aquesta és la meitat que fa que ningú hagi de descobrir-ho.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -173,12 +172,12 @@ function Row({ proposal }: { readonly proposal: Proposal }) {
 }
 
 /**
- * The reason, and where it goes.
+ * El motiu, i on va.
  *
- * Turning down: the note is required and the button stays off without it.
- * Accepting: an event has to be picked, because "accepted" without one is a
- * word and not a date. A note is optional there — a "why yes" is nice and not
- * load-bearing.
+ * En rebutjar: la nota és obligatòria i el botó es manté apagat sense ella.
+ * En acceptar: cal triar un esdeveniment, perquè «acceptat» sense cap és una
+ * paraula i no una data. La nota és opcional en aquest cas: un «per què sí»
+ * és bonic i no sosté res.
  */
 function Panel({
   accepta,
@@ -250,9 +249,9 @@ function Panel({
         className={`${INPUT} resize-y`}
       />
 
-      {/* Said before the button, not after. Somebody about to turn an idea
-          down should know the sentence they are writing is the whole of what
-          the other person gets. */}
+      {/* Es diu abans del botó, no després. Qui està a punt de rebutjar una idea
+          ha de saber que la frase que escriu és tot el que rep l'altra
+          persona. */}
       {accepta ? null : (
         <p className="mt-4 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
           {t('ideas.whyNotNote')}

@@ -11,16 +11,16 @@ import { dismissExitCard } from './exitCard'
 import { useExitOffer } from './useExitOffer'
 
 /**
- * The morning after.
+ * L'endemà al matí.
  *
- * The one place the app asks for anything, and it asks once. Never a camera
- * that opens by itself: the drawings are explicit about it — «una càmera que
- * s'obre sola a les onze del matí és una emboscada» — so this is a card with
- * a button on it and a way to say no.
+ * El primer lloc on l'app demana res, i ho demana una sola vegada. Mai una
+ * càmera que s'obre sola: els dibuixos són explícits, «una càmera que s'obre
+ * sola a les onze del matí és una emboscada», així que és una targeta amb un
+ * botó i una manera de dir que no.
  *
- * Which night it is about is worked out from what the member actually did, not
- * from what is on the calendar: the newest event they were checked in to,
- * within the window, with no photograph of their own yet.
+ * De quina nit és la cosa es calcula a partir del que el soci va fer de fet, no
+ * del que hi ha al calendari: l'esdeveniment més recent al qual va ser fitxat,
+ * dins de la finestra, sense cap fotografia pròpia encara.
  */
 
 export function ExitPhotoCard({ event: candidate }: { readonly event: EventRow | null }) {

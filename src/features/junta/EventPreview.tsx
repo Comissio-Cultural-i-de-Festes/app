@@ -29,7 +29,7 @@ export interface PreviewData {
   readonly transport: string
   readonly descripcion: string
   readonly revealAt: Date | null
-  /** Whether the reveal clock is set and still in the future. */
+  /** Si el rellotge de la destapada està posat i encara és al futur. */
   readonly hidden: boolean
 }
 

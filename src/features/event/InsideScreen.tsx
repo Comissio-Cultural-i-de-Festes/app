@@ -14,24 +14,25 @@ import { Avatar } from '@/ui/Avatar/Avatar'
 import { fetchInside, insideKeys } from './insideApi'
 
 /**
- * Who is in the room.
+ * Qui és a la sala.
  *
- * The president's rectangle, read the way that costs nothing: the box is the
- * venue and the bubbles are the people the scanner has let in. No floor plan
- * with zones — that needs everybody to place themselves and place themselves
- * again every half hour, and at two in the morning nobody does, so a stale
- * plan lies more than it informs.
+ * El rectangle de la presidència, llegit de la manera que no costa res: la
+ * caixa és el local i les bombolles són les persones que l'escàner ha deixat
+ * entrar. Sense un plànol amb zones (això necessita que tothom s'hi posi i es
+ * torni a posar cada mitja hora, i a les dues de la matinada ningú no ho fa),
+ * així que un plànol caducat menteix més del que informa.
  *
- * ONE CHANGE FROM THE DRAWING. The design says "the ones who checked in and
- * have not left yet". Nothing records leaving — there is no exit scan and the
- * exit photo is not one — so the sentence here says what is actually true: the
- * ones the scanner let in. The headline number is the same either way.
+ * UN CANVI RESPECTE AL DIBUIX. El disseny diu «els que han fitxat i encara no
+ * han marxat». No es registra cap sortida (no hi ha escaneig de sortida, i la
+ * foto de sortida tampoc), així que la frase aquí diu el que és realment cert:
+ * els que l'escàner ha deixat entrar. El número principal és el mateix en tots
+ * dos casos.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 
 const BUBBLE = 44
-/** Room for the name under a face, plus air before the box. */
+/** Espai per al nom sota una cara, i aire abans de la caixa. */
 const LABEL = 22
 const GAP = 8
 
@@ -41,12 +42,13 @@ const BOTTOM = TOP + BOX_H + GAP
 const RING_H = BOTTOM + BUBBLE + LABEL
 
 /**
- * The ring around the box, clockwise from the top left.
+ * L'anella al voltant de la caixa, en sentit horari des de dalt a l'esquerra.
  *
- * Anchored to whichever edge is nearer instead of the drawing's absolute x, so
- * the ring holds its shape from a 360px phone to a 430px one. The two rows are
- * clear of the box rather than sitting on its border: the drawing had no names
- * to fit under the faces and real ones need the room.
+ * Ancorada a la vora més propera en lloc de la x absoluta del dibuix, perquè
+ * l'anella mantingui la seva forma des d'un telèfon de 360 px fins a un de
+ * 430 px. Les dues files es queden fora de la caixa en lloc de seure sobre la
+ * seva vora: el dibuix no tenia noms per encabir sota les cares, i els reals
+ * necessiten el seu espai.
  */
 const EDGE = 6
 const RING = [
@@ -67,7 +69,7 @@ export function InsideScreen() {
   const { eventId } = useParams()
   const id = eventId ?? ''
   const meId = useUserId()
-  // One reading of the clock per render, like the event detail.
+  // Una lectura del rellotge per render, com al detall de l'esdeveniment.
   const [now] = useState(() => Date.now())
 
   const event = useQuery({
@@ -79,24 +81,25 @@ export function InsideScreen() {
     queryKey: insideKeys.list(id),
     queryFn: () => fetchInside(id),
     enabled: id !== '',
-    // The door is still going while somebody is looking at this.
+    // La porta encara funciona mentre algú mira això.
     refetchInterval: 60_000,
   })
 
-  // "Right now" has to stop being true when the party ends. Deep-linked from
-  // a chat weeks later, the same screen says "that night" and the dot is off.
+  // «Ara mateix» ha de deixar de ser cert quan acaba la festa. Enllaçat des
+  // d'un xat setmanes més tard, la mateixa pantalla diu «aquella nit» i el
+  // punt està apagat.
   const e = event.data
   const live = e == null || !hasEnded(e.starts_at, e.ends_at, now)
 
   const rows = inside.data ?? []
-  // Mine first, so somebody looking for themselves finds themselves, then the
-  // most recent arrivals — which is the half of the room that is news.
+  // Primer els meus, perquè qui busca el seu nom s'hi trobi, i després les
+  // arribades més recents, que és la meitat de la sala que són notícia.
   const ordered = [...rows].sort((a, b) => {
     if (a.user_id === meId) return -1
     if (b.user_id === meId) return 1
     return b.checked_in_at.localeCompare(a.checked_in_at)
   })
-  // The last slot is the overflow count, unless everybody fits.
+  // L'última casella és el recompte de sobrants, tret que hi càpiguen tots.
   const full = ordered.length > RING.length
   const shown = ordered.slice(0, full ? RING.length - 1 : RING.length)
   const rest = ordered.length - shown.length
@@ -122,8 +125,8 @@ export function InsideScreen() {
             {t(live ? 'inside.now' : 'inside.was')}
           </span>
         </p>
-        {/* Not a heading: the header above already carries the h1. And with
-            nobody in yet the number is not the news — the emptiness is. */}
+        {/* No és un títol: la capçalera de dalt ja porta l'h1. I amb ningú dins
+            encara, el número no és la notícia: ho és el buit. */}
         <p className="display mt-6 text-d-md leading-[0.88] tracking-[-0.05em] [text-wrap:balance]">
           {rows.length === 0
             ? t('inside.nobody')
@@ -149,7 +152,7 @@ export function InsideScreen() {
       ) : rows.length === 0 ? null : (
         <div className={GUTTER}>
           <div className="relative" style={{ height: RING_H }}>
-            {/* The venue. A box with a number in it, not a map. */}
+            {/* El local. Una caixa amb un número, no un mapa. */}
             <div
               aria-hidden="true"
               className="absolute right-[60px] left-[60px] flex flex-col items-center justify-center border-2 border-[var(--ds-car-line)] bg-[var(--ds-venue)]"
@@ -163,8 +166,8 @@ export function InsideScreen() {
                   {e.ubicacion}
                 </span>
               )}
-              {/* Only where there is a cap to be under. Without one, "of 24
-                  signed up" next to 24 inside says nothing. */}
+              {/* Només on hi ha un límit sota el qual estar. Sense límit, «de 24
+                  apuntats» al costat de 24 dins no diu res. */}
               {e?.plazas == null ? null : (
                 <span className="mt-2 text-sm-lo text-[var(--ds-text-muted-lo)]">
                   {t('inside.ofExpected', { count: e.plazas })}
@@ -188,7 +191,7 @@ export function InsideScreen() {
               )
             })}
 
-            {/* The faces are a sample; the number in the middle is the truth. */}
+            {/* Les cares són una mostra; el número del mig és la veritat. */}
             {rest > 0 ? (
               <div className="absolute" style={RING[RING.length - 1]}>
                 <span
@@ -243,8 +246,8 @@ function Bubble({
         >
           <Avatar src={src} size={BUBBLE} />
         </span>
-        {/* Wider than the face and centred on it, but only by as much as the
-            ring's own margin: any wider and a corner name leaves the screen. */}
+        {/* Més ample que la cara i centrat sobre ella, però només tant com el propi
+            marge de l'anella: més, i un nom de cantonada surt de la pantalla. */}
         <span className="mt-2 -ml-[4px] block w-[52px] truncate text-center text-xs font-bold">
           {name}
         </span>

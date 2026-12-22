@@ -4,16 +4,17 @@ import { unwrapAs } from '@/lib/db'
 import { supabase } from '@/lib/supabase'
 
 /**
- * The ranking, over a window.
+ * El rànquing, sobre una finestra de temps.
  *
- * Rows come back exactly as the database names them. There is no camelCase
- * translation layer on purpose: it would be one more place a column rename can
- * pass the type checker and produce `undefined` on screen.
+ * Les files tornen exactament com les anomena la base de dades. Intencionadament
+ * no hi ha cap capa de traducció a camelCase: seria un lloc més on un canvi de
+ * nom de columna pot passar el comprovador de tipus i acabar donant `undefined`
+ * a la pantalla.
  */
 
 export type Period = PeriodRow
 
-/** avatar_url and escola are genuinely nullable; RETURNS TABLE cannot say so. */
+/** `avatar_url` i `escola` són realment nul·lables; RETURNS TABLE no ho pot dir. */
 export type RankingRow = Omit<RankingReturn, 'avatar_url' | 'escola'> & {
   readonly avatar_url: string | null
   readonly escola: Escola | null
@@ -30,12 +31,12 @@ const HOUR_MS = 3_600_000
 const WEEK_MS = 7 * 24 * HOUR_MS
 
 /**
- * A timestamp rounded down to the hour.
+ * Un timestamp arrodonit a l'hora baixa.
  *
- * "Now" and "a week ago" are moving targets, and a moving target in a query
- * key is a cache that never hits and a request on every render. Rounding makes
- * the key stable for an hour, which is also how often the app revalidates
- * anyway.
+ * «Ara» i «fa una setmana» són objectius que es mouen, i un objectiu que es
+ * mou dins d'una clau de consulta és una memòria cau que mai no encerta i una
+ * petició a cada renderitzat. Arrodonir fa la clau estable durant una hora,
+ * que és també amb la freqüència que l'app revalida de totes maneres.
  */
 export function hourFloorIso(now: number = Date.now()): string {
   return new Date(Math.floor(now / HOUR_MS) * HOUR_MS).toISOString()
@@ -84,11 +85,11 @@ export function cursPeriod(periods: readonly Period[] | undefined): Period | nul
 }
 
 /**
- * Whether "this week" means anything for the selected period.
+ * Si «aquesta setmana» té sentit per al període seleccionat.
  *
- * Showing somebody how much they moved last week inside a term that ended in
- * December is not a smaller truth, it is a wrong one. When the period is over,
- * the movement column goes away.
+ * Mostrar a algú quant s'ha mogut la setmana passada dins d'un trimestre que
+ * va acabar al desembre no és una veritat més petita, és una de falsa. Quan el
+ * període ja s'ha acabat, la columna de moviment desapareix.
  */
 export function periodIsCurrent(period: Period | null, now: number = Date.now()): boolean {
   if (!period) return true
@@ -113,12 +114,12 @@ export async function fetchPeriods(): Promise<Period[]> {
 }
 
 /**
- * An open bound is an omitted argument, not a null one.
+ * Un límit obert és un argument omès, no un null.
  *
- * The function declares `default null` for both, so leaving them out is what
- * asks for "no limit". Sending an explicit null would work too, but the
- * generated Args type calls them optional strings, and this keeps the call
- * honest rather than casting around it.
+ * La funció declara `default null` per als dos, així que deixar-los fora és el
+ * que demana «sense límit». Enviar un null explícit també funcionaria, però el
+ * tipus Args generat els anomena cadenes opcionals, i això manté la crida
+ * honesta en lloc de fer-hi cast.
  */
 function args(bounds: Bounds): { p_from?: string; p_to?: string } {
   const out: { p_from?: string; p_to?: string } = {}
@@ -136,12 +137,13 @@ export async function fetchSchools(bounds: Bounds): Promise<SchoolRow[]> {
 }
 
 /**
- * How many places somebody has moved since last week, positive for upward.
+ * Quantes posicions ha guanyat o perdut algú des de la setmana passada,
+ * positiu si puja.
  *
- * Derived by asking for the same ranking with the clock wound back rather than
- * stored: a weekly snapshot table would be a second source of truth about
- * positions, and the two would disagree the first time a point was corrected
- * retroactively.
+ * Es calcula demanant el mateix rànquing amb el rellotge enrere, en lloc
+ * d'emmagatzemar-lo: una taula d'instantànies setmanals seria una segona font
+ * de veritat sobre les posicions, i les dues es contradirien la primera vegada
+ * que un punt es corregeixi amb efecte retroactiu.
  */
 export function positionDeltas(
   now: readonly RankingRow[],

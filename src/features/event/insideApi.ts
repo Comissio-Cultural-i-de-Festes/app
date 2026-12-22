@@ -2,13 +2,13 @@ import { unwrapAs } from '@/lib/db'
 import { supabase } from '@/lib/supabase'
 
 /**
- * Who the scanner has let in.
+ * Qui ha deixat entrar l'escàner.
  *
- * No migration behind this and none needed: `att_select_public_si` already
- * publishes the rows with `estado in ('si', 'asistio')` to any active member,
- * and every column of `attendances` is in the read grant. So "who is inside"
- * is a question the schema could already answer — it had just never been
- * asked.
+ * Cap migració al darrere ni cal cap: `att_select_public_si` ja publica les
+ * files amb `estado in ('si', 'asistio')` a qualsevol soci actiu, i totes les
+ * columnes de `attendances` són al permís de lectura. Així que «qui és dins»
+ * és una pregunta que l'esquema ja podia respondre, només que mai no s'havia
+ * fet.
  */
 
 export interface Inside {

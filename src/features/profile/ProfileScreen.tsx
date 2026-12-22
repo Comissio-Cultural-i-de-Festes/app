@@ -51,14 +51,14 @@ import {
 } from './api'
 
 /**
- * Your own page: who you are, where you have been, and what stuck.
+ * La teva pàgina: qui ets, per on has estat i què t'ha quedat.
  *
- * THE STORY FIRST AND THE LEDGER AFTER. It used to be eight blocks of figures,
- * and the most prominent one, for most people most of the year, was a zero
- * («cap ratxa en marxa»). What somebody wants to see of themselves is the nights
- * they tore off a poster for, and the stickers they got for turning up. The
- * points, the hours and where each one came from are all still here, folded:
- * they matter when you go looking for them.
+ * PRIMER LA HISTÒRIA I DESPRÉS EL LLIBRE DE COMPTES. Abans eren vuit blocs
+ * de xifres, i el més destacat, per a la majoria de gent durant la major
+ * part de l'any, era un zero («cap ratxa en marxa»). El que algú vol veure
+ * de si mateix són les nits en què va despegar un cartell i els adhesius que
+ * va rebre per haver-s'hi presentat. Els punts, les hores i d'on ve cadascun
+ * encara són aquí, plegats: importen quan hom els vagi a buscar.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -133,8 +133,8 @@ export function ProfileScreen() {
   }
 
   async function signOut(): Promise<void> {
-    // Before the session goes, not after: once it is gone this component is
-    // unmounted and nothing is left to run the cleanup.
+    // Abans que la sessió es perdi, no després: un cop no hi és, aquest component
+    // es desmunta i ja no queda ningú per executar la neteja.
     forgetCachedTokens()
     // I les cues. Un fitxatge, una idea o una prova de gimcana que esperen
     // s'atribueixen a qui hi hagi la sessió quan surtin, no a qui les va fer:
@@ -345,9 +345,9 @@ export function ProfileScreen() {
           </span>
         </button>
 
-        {/* A privacy setting that looks saved and was not is the worst kind of
-            silent failure: the toggle springs back on the next render and
-            nothing says why. */}
+        {/* Un ajust de privacitat que sembla desat i no ho és és la pitjor mena
+            de fallada silenciosa: l'interruptor torna a activar-se en la
+            següent renderització i res no diu per què. */}
         {hide.isError ? (
           <p role="alert" className="pt-4 text-md font-bold text-error [text-wrap:pretty]">
             {t(errorKey(hide.error))}

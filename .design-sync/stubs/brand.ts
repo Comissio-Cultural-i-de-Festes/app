@@ -1,9 +1,9 @@
 /**
- * Preview-only stand-in for src/config/brand.ts.
+ * Substitut només per a previsualitzacions de src/config/brand.ts.
  *
- * Same shape as the real module. It exists because the real one imports
- * `./env` RELATIVELY, which no `@/…` alias can intercept — stubbing the brand
- * alias too is what keeps src/config/env.ts out of the bundle graph entirely.
+ * Té la mateixa forma que el mòdul real. Existeix perquè el real importa `./env`
+ * RELATIVAMENT, cosa que cap alias `@/…` pot interceptar: substituir també l'alias
+ * de marca és el que manté src/config/env.ts fora del graf del bundle del tot.
  */
 import logo from '../.cache/logo'
 import { env } from './env'

@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* Local Latin subsets keep the pass available without a connection. */
+/* Els subconjunts llatins locals mantenen el pas disponible sense connexió. */
 @import '@fontsource/barlow-condensed/latin-700.css';
 
 @import './tokens.css';
@@ -16,8 +16,9 @@
   src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
 }
 
-/* A wide substitute can add a line to the poster before Barlow is ready.
- * Size the local bold face like condensed type during that short interval. */
+/* Un substitut ample pot afegir una línia al cartell abans que Barlow estigui a
+ * punt. Cal dimensionar el bold local com un tipus condensat durant aquest
+ * breu interval. */
 @font-face {
   font-family: 'Barlow UI fallback';
   src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold');

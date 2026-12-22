@@ -8,15 +8,15 @@ import { Avatar } from '@/ui/Avatar/Avatar'
 import { fetchRides, rideKeys } from './api'
 
 /**
- * The way in to the cars, from the event.
+ * El camí cap als cotxes, des de l'esdeveniment.
  *
- * Cars are not a tab: they only exist for events somebody has to drive to, and
- * they open a screen of their own because three cars with their faces do not
- * fit under a description.
+ * Els cotxes no són una pestanya: només existeixen per a esdeveniments als
+ * quals algú ha d'arribar conduint, i obren una pantalla pròpia perquè tres
+ * cotxes amb les seves cares no caben sota una descripció.
  *
- * What goes here is the smallest thing that makes somebody tap: how many cars,
- * how many seats, and a row of faces so it reads as people rather than as
- * logistics. Everything else is one tap away.
+ * Aquí hi va el mínim que fa que algú toqui: quants cotxes, quants seients, i
+ * una filera de cares perquè es llegeixi com a gent i no com a logística. La
+ * resta és a un toc de distància.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -36,8 +36,7 @@ export function RidesBlock({ eventId }: { readonly eventId: string }) {
   const seats = rows.flatMap((r) => r.seats)
   const riding = rows.length + seats.length
   const free = rows.reduce((n, r) => n + Math.max(0, r.places - r.seats.length), 0)
-  const iAmIn =
-    rows.some((r) => r.driver_id === meId) || seats.some((s) => s.user_id === meId)
+  const iAmIn = rows.some((r) => r.driver_id === meId) || seats.some((s) => s.user_id === meId)
 
   const faces = [
     ...rows.map((r) => ({ id: r.driver_id, url: r.driver?.avatar_url ?? null })),
@@ -48,8 +47,8 @@ export function RidesBlock({ eventId }: { readonly eventId: string }) {
     <section className={`pt-12 ${GUTTER}`}>
       <h2 className="eyebrow text-fg-muted">{t('rides.blockTitle')}</h2>
 
-      {/* Never hidden while loading. A block that appears late is a block
-          somebody has already scrolled past. */}
+      {/* Mai no s'amaga mentre carrega. Un bloc que apareix tard és un bloc que algú
+          ja ha lliscat per sobre. */}
       {rides.isError ? (
         <p className="mt-6 text-base text-fg-secondary [text-wrap:pretty]">
           {t('rides.failedSub')}

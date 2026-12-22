@@ -1,18 +1,19 @@
-/*  Tailwind v4 mapping. This file contains no values — every entry points at a
- *  --ds-* token in tokens.css, which stays the single source of truth.
+/*  Mapatge de Tailwind v4. Aquest fitxer no conté valors —cada entrada apunta a
+ *  un token --ds-* de tokens.css, que continua sent l'única font de la veritat.
  *
- *  `@theme inline` is what makes that work: the generated utilities emit
- *  `var(--ds-…)` instead of baking the value in, so overriding one token in a
- *  fork instantly changes every utility that uses it.
+ *  `@theme inline` és el que fa que això funcioni: les utilitats generades
+ *  emeten `var(--ds-…)` en lloc d'incrustar el valor, així que sobreescriure un
+ *  sol token en una còpia derivada canvia a l'instant cada utilitat que l'usa.
  *
- *  Tokens are prefixed --ds-* rather than living directly in @theme because
- *  Tailwind owns the bare namespaces: --text-* is its font-size namespace, so
- *  an unprefixed --text-primary colour would generate a font-size utility and
- *  collide.
+ *  Els tokens tenen el prefix --ds-* en lloc de viure directament a @theme
+ *  perquè Tailwind és propietari dels espais de noms sense prefix: --text-* és
+ *  el seu espai de mides de lletra, així que un color --text-primary sense
+ *  prefix generaria una utilitat de mida de lletra i col·lisionaria.
  *
- *  Never write a `dark:` variant. The two themes are two sets of values under
- *  the same names, `data-tema` on the root picks one (`src/ui/nit.ts`), and
- *  `color-scheme` in each handles native controls and scrollbars.
+ *  Mai no s'escriu una variant `dark:`. Els dos temes són dos conjunts de valors
+ *  sota els mateixos noms: `data-tema` a l'arrel en tria un (`src/ui/nit.ts`), i
+ *  `color-scheme` a cadascun gestiona els controls natius i les barres de
+ *  desplaçament.
  */
 
 @theme inline {
@@ -66,7 +67,7 @@
   --color-brand-banner-border: var(--ds-brand-banner-border);
   --color-brand-banner-fg: var(--ds-brand-banner-fg);
 
-  /* state — never the brand hue */
+  /* estat — mai el to de la marca */
   --color-success: var(--ds-success);
   --color-error: var(--ds-error);
   --color-warning: var(--ds-warning);
@@ -112,9 +113,10 @@
   --shadow-brand: var(--ds-shadow-brand);
 }
 
-/* Literal, so it needs its own block. The prototype is on a 2px grid, which
- * maps onto Tailwind's numeric scale exactly: gap-5 = 10px, p-9 = 18px (the
- * card padding), px-10 = 20px (the screen gutter). */
+/* Literal, així que necessita el seu propi bloc. El prototip està sobre una
+ * quadrícula de 2px, que encaixa exactament amb l'escala numèrica de Tailwind:
+ * gap-5 = 10px, p-9 = 18px (el marge interior de la targeta), px-10 = 20px (el
+ * marge de la pantalla). */
 @theme {
   --spacing: 2px;
 }

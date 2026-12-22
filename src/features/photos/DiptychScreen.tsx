@@ -15,18 +15,20 @@ import { useSignedUrls } from '@/lib/useSignedUrls'
 import { type Night, fetchNights, pathsOf, photoKeys, removeExitPhoto, shapeOf } from './api'
 
 /**
- * Your nights, two photographs at a time.
+ * Les teves nits, dues fotografies cada vegada.
  *
- * Three cases, all drawn, and the difference between them is the whole screen:
+ * Tres casos, tots dibuixats, i la diferència entre ells és tota la pantalla:
  *
- *   both      the diptych. An arrival and a departure, and the gap between.
- *   entryOnly the scanner got you and you never took yours. Still time.
- *   neither   the junta had the door camera off. Nothing to fix, so no button.
+ *   both      el díptic. Una arribada i una sortida, i el buit entre elles.
+ *   entryOnly l'escàner t'ha deixat entrar i no vas fer la teva. Encara hi ha
+ *             temps.
+ *   neither   la junta tenia la càmera de la porta apagada. Res a arreglar,
+ *             així que no hi ha botó.
  *
- * The third one is the one worth being careful about. There is nothing to
- * retry and nothing anybody did wrong, so it gets no orange button and no
- * "torna-ho a provar": an empty state that offers an action implies the
- * emptiness is your fault.
+ * El tercer és el que val la pena tractar amb cura. No hi ha res a tornar a
+ * provar i ningú no ha fet res malament, així que no rep cap botó taronja ni
+ * «torna-ho a provar»: un estat buit que ofereix una acció fa pensar que el
+ * buit és culpa teva.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -40,8 +42,8 @@ export function DiptychScreen() {
   const nights = useQuery({ queryKey: photoKeys.nights(), queryFn: fetchNights })
   const all = nights.data ?? []
 
-  // No id in the path means the newest night you were at, which is what
-  // somebody arriving from the profile is looking for.
+  // Sense id al camí vol dir la nit més recent en què vas ser, que és el que
+  // busca algú que arriba des del perfil.
   const night = eventId === undefined ? all[0] : all.find((n) => n.event_id === eventId)
   const others = all.filter((n) => n.event_id !== night?.event_id)
 
@@ -147,8 +149,8 @@ export function DiptychScreen() {
               </Link>
             ) : null}
 
-            {/* Only with both halves. Sharing one is not a diptych, and the
-                drawings say so: «sense les dues, no hi ha díptic». */}
+            {/* Només amb les dues meitats. Compartir-ne una no és un díptic, i els dibuixos
+                ho diuen: «sense les dues, no hi ha díptic». */}
             {shape === 'both' ? (
               <div className="mb-8">
                 <ShareCard
@@ -238,7 +240,8 @@ function Shell({ children }: { readonly children: React.ReactNode }) {
   )
 }
 
-/** One half. A dashed box where a photograph is missing, never a broken image. */
+/** Una meitat. Un quadre discontinu on falta una fotografia, mai una
+ *  imatge trencada. */
 function Half({
   label,
   src,
@@ -283,24 +286,23 @@ function Chip({ src }: { readonly src: string | null }) {
   )
 }
 
-/** i18next's own `t`, which under exactOptionalPropertyTypes cannot be
- *  narrowed to a hand-written signature. */
+/** La `t` pròpia d'i18next, que amb exactOptionalPropertyTypes no es pot
+ *  reduir a una signatura escrita a mà. */
 type T = ReturnType<typeof useTranslation>['t']
 
 /**
- * A party, at the outside. Anything longer than this is not how long somebody
- * was there.
+ * Una festa, com a màxim. Més llarg que això no és quant de temps hi va ser
+ * algú.
  *
- * The screen only knows two moments: when the scanner let you in, and when you
- * took your own photograph. Those are the same night if you took it on the way
- * out — and the app tells you, in as many words, that you can take it a
- * fortnight later. So the gap is a length of time only when it plausibly is
- * one, and otherwise the line simply is not there. «Hi vas ser 1080 h» is
- * worse than saying nothing.
+ * La pantalla només coneix dos moments: quan l'escàner et va deixar entrar, i
+ * quan vas fer la teva fotografia. Són la mateixa nit si la vas fer de camí a
+ * la sortida, i l'app t'ho diu explícitament: pots fer-la una quinzena més
+ * tard. Així que el buit és una durada només quan plausiblement ho és, i si no,
+ * la línia simplement no hi és. «Hi vas ser 1080 h» és pitjor que no dir res.
  */
 const SAME_NIGHT_MS = 14 * 3_600_000
 
-/** "4 h 31", which is a length of time and not a clock reading. */
+/** «4 h 31», que és una durada i no una lectura de rellotge. */
 function span(from: Date, to: Date, t: T): string | null {
   const ms = to.getTime() - from.getTime()
   if (ms <= 0 || ms > SAME_NIGHT_MS) return null
@@ -311,7 +313,7 @@ function span(from: Date, to: Date, t: T): string | null {
     ? t('diptych.minutes', { count: minutes })
     : t('diptych.hoursMinutes', {
         hours,
-        // Padded so "4 h 07" cannot be read as seven of anything else.
+        // Amb zero davant perquè «4 h 07» no es llegeixi com a set de cap altra cosa.
         minutes: String(minutes % 60).padStart(2, '0'),
       })
 }

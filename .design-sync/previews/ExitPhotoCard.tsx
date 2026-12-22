@@ -1,16 +1,17 @@
 import { ExitPhotoCard, PreviewQuery } from 'app-comi'
 
 /**
- * The card reads one query — `['photos','nights']` — and renders nothing
- * unless a matching night comes back with no exit photograph on it. Seeding
- * that key is what makes it visible; it never fetches in a preview.
+ * La targeta llegeix una consulta (`['photos','nights']`) i no renderitza res tret
+ * que torni una nit coincident sense fotografia de sortida. Omplir aquesta clau és
+ * el que la fa visible; mai no fa cap càrrega en una previsualització.
  */
 const HOURS = 3_600_000
 
 /**
- * `ends_at` is relative to now on purpose: the card's rule is that it appears
- * only in the 36 hours after the event ended, so a fixed date would put the
- * preview outside its own window the day after it was written.
+ * `ends_at` és relatiu a l'ara a propòsit: la norma de la targeta és que només
+ * apareix durant les 36 hores després que acabi l'esdeveniment. Una data fixa
+ * deixaria la previsualització fora de la seva pròpia finestra l'endemà
+ * d'escriure-la.
  */
 function lastNight() {
   return {
@@ -27,12 +28,12 @@ const NIGHT = {
   starts_at: new Date(Date.now() - 12 * HOURS).toISOString(),
   entry_photo_url: 'door/ev-1/me.jpg',
   exit_photo_url: null,
-  // A fixed clock time, so the rendered card does not drift between captures.
+  // Una hora fixa, perquè la targeta renderitzada no es mogui entre captures.
   checked_in_at: '2026-08-23T21:14:00.000Z',
   exit_photo_at: null,
 }
 
-/** The morning after: you were at the door last night, and owe yourself one. */
+/** L'endemà al matí: vas ser a la porta ahir a la nit, i et ho deus. */
 export function TheMorningAfter() {
   return (
     <PreviewQuery seed={[[['photos', 'nights'], [NIGHT]]]}>
@@ -44,8 +45,8 @@ export function TheMorningAfter() {
 }
 
 /**
- * With no check-in time recorded the copy changes: it names the event instead
- * of the hour. Same card, the other half of its only conditional.
+ * Sense hora de fitxada registrada el text canvia: esmenta l'esdeveniment en
+ * lloc de l'hora. Mateixa targeta, l'altra meitat del seu únic condicional.
  */
 export function WithoutACheckInTime() {
   return (

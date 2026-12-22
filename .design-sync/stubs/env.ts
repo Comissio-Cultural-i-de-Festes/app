@@ -1,15 +1,16 @@
 /**
- * Preview-only stand-in for src/config/env.ts.
+ * Substitut només per a previsualitzacions de src/config/env.ts.
  *
- * The real module reads `import.meta.env` and THROWS on a missing key. The
- * design-sync bundle is an IIFE with no import.meta and no .env, so the real
- * module would take the whole `window.AppComi` global down at load. This stub
- * is wired in through `.design-sync/tsconfig.sync.json` paths — it exists only
- * in the sync build; the app never sees it.
+ * El mòdul real llegeix `import.meta.env` i LLANÇA si falta una clau. El bundle de
+ * design-sync és un IIFE sense import.meta ni .env, així que el mòdul real tombaria
+ * tot el global `window.AppComi` en carregar-se. Aquest substitut s'enllaça a
+ * través de les rutes de `.design-sync/tsconfig.sync.json`: només existeix en el
+ * build de sincronització, i l'app mai no el veu.
  *
- * The display strings are the real association's, so preview cards read the
- * way the app does. The Supabase values are deliberately fake: previews render
- * statically and must never reach a real project.
+ * Les cadenes de visualització són les reals de l'associació, perquè les targetes
+ * de previsualització es llegeixin com ho fa l'app. Els valors de Supabase són
+ * falsos a propòsit: les previsualitzacions es renderitzen estàticament i mai no
+ * han d'arribar a un projecte real.
  */
 export const env = {
   appName: 'Associació de Proves',

@@ -7,19 +7,20 @@ import { NotSaved } from './queue'
 import { UnreadableImage } from './storage'
 
 /**
- * Which sentence a failure gets.
+ * Quina frase rep una fallada.
  *
- * Forty-seven screens call this function to decide what a person is told when
- * something goes wrong, and it had no test at all. The consequence is not an
- * exception anybody would notice — it is a member being told to check their
- * signal when what actually happened is that the event no longer exists.
+ * Quaranta-set pantalles criden aquesta funció per decidir què se li diu a una
+ * persona quan alguna cosa va malament, i no tenia cap test. La conseqüència
+ * no és una excepció que algú notaria: és un soci a qui es diu que comprovi
+ * la cobertura quan el que ha passat és que l'esdeveniment ja no existeix.
  *
- * The map below is the whole point of the file: the codes are the ones the 169
- * `raise` statements in `supabase/migrations` actually use, counted from the
- * migrations rather than imagined. If a migration starts raising a code that
- * is not here, this test will not catch it — nothing can, short of listing the
- * codes in the schema — but it does pin every code that exists today, so a
- * refactor of the branch order cannot silently reroute one.
+ * El mapa de sota és el punt central del fitxer: els codis són els que usen
+ * de fet els 169 `raise` de `supabase/migrations`, comptats a partir de les
+ * migracions i no imaginats. Si una migració comença a llançar un codi que no
+ * hi és, aquest test no ho detectarà —res no ho pot fer, tret d'enumerar els
+ * codis a l'esquema—, però sí que fixa cada codi que existeix avui, de manera
+ * que una refactorització de l'ordre de les branques no pot redirigir-ne cap
+ * en silenci.
  */
 
 // La classe de debo i no un objecte literal: `PostgrestError` estén `Error`,
@@ -34,15 +35,15 @@ const dbHint = (code: string, hint: string): DbError =>
 
 describe('errorKey', () => {
   it('puts offline first, whatever the error is', () => {
-    // A policy refusal reached over no network at all is still, to the person
-    // holding the phone, no network.
+    // Una denegació de política rebuda sense cap xarxa és, per a la persona que té
+    // el telèfon, sense xarxa.
     expect(errorKey(db('42501'), false)).toBe('errors.offline')
     expect(errorKey(new Error('boom'), false)).toBe('errors.offline')
   })
 
   describe('the codes the migrations raise', () => {
     const cases: readonly (readonly [string, string, number])[] = [
-      // [code, key, how many sites use it]
+      // [codi, clau, quants punts el fan servir]
       ['42501', 'errors.forbidden', 96],
       ['22023', 'errors.generic', 54],
       ['P0002', 'errors.notFound', 12],
@@ -57,9 +58,9 @@ describe('errorKey', () => {
       })
     }
 
-    // The three that used to fall through to «no hi ha manera de connectar,
-    // mira la cobertura», which is advice nobody can act on when the real
-    // answer is that the thing is gone.
+    // Els tres que abans queien a «no hi ha manera de connectar, mira la cobertura»,
+    // que és un consell que ningú no pot aplicar quan la resposta real és que la
+    // cosa ja no hi és.
     it('never tells somebody to check their signal for a business refusal', () => {
       for (const code of ['P0002', 'P0001', '55000']) {
         expect(errorKey(db(code), true), code).not.toBe('errors.network')
@@ -161,11 +162,13 @@ describe('errorKey', () => {
   })
 
   /**
-   * A file the browser cannot decode — a HEIC off an iPhone, in practice.
+   * Un fitxer que el navegador no pot decodificar: un HEIC d'un iPhone, a la
+   * pràctica.
    *
-   * It comes BEFORE the offline check on purpose: the file being unreadable
-   * has nothing to do with coverage, and «check your signal» sends somebody
-   * to look at the wrong thing. So it wins even with the radio off.
+   * Va ABANS de la comprovació sense connexió a propòsit: que el fitxer sigui
+   * il·legible no té res a veure amb la cobertura, i «comprova la cobertura»
+   * envia algú a mirar la cosa equivocada. Així que guanya fins i tot amb la
+   * ràdio apagada.
    */
   it('names an unreadable image, offline or not', () => {
     const bad = new UnreadableImage(new Error('decode failed'))
@@ -174,9 +177,11 @@ describe('errorKey', () => {
   })
 
   /**
-   * Not saved on the phone and not sent. «Necessites connexió» is true and
-   * useless here: it does not say that nothing will go on its own, and that
-   * is the one thing the person has to know to try again later.
+   * No desat al telèfon i no enviat. «Necessites connexió» és cert, però
+   * inútil aquí: no diu que res no s'enviarà sol, i això és l'única cosa
+   * que la persona ha de saber per tornar-ho a provar més tard.
+   * no diu que res no s'enviarà sol, i això és l'única cosa que la persona ha de
+   * saber per tornar-ho a provar més tard.
    */
   it('names something that was neither saved nor sent, offline or not', () => {
     const lost = new NotSaved(new TypeError('Failed to fetch'))
@@ -210,13 +215,13 @@ describe('errorKey', () => {
   })
 
   /**
-   * The order matters, and this is the assertion that pins it.
+   * L'ordre importa, i això és l'afirmació que el fixa.
    *
-   * `42501` would also match the class-42 branch below it, and `PGRST116`
-   * would match the `startsWith('PGRST')` fallback. Both specific branches sit
-   * above their general ones on purpose, and swapping two lines during a
-   * refactor would change what a locked-out member reads without failing
-   * anything else.
+   * `42501` també coincidiria amb la branca de la classe 42 de més avall, i
+   * `PGRST116` coincidiria amb el `startsWith('PGRST')` de reserva. Les dues
+   * branques específiques van per sobre de les generals a propòsit, i
+   * intercanviar dues línies en una refactorització canviaria el que llegeix
+   * un soci bloquejat sense fallar res més.
    */
   it('prefers the specific branch over the class it belongs to', () => {
     expect(errorKey(db('42501'), true)).toBe('errors.forbidden')

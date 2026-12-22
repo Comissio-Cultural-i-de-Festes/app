@@ -10,28 +10,28 @@ import { discardHeld, resendHeld, resendable } from './api'
 import { statusWords } from './verdict'
 
 /**
- * The scans a flush could not just rub out, still on the phone.
+ * Els escaneigs que un buidatge no va poder esborrar, encara al mòbil.
  *
- * Nobody saw their card. They were queued an hour ago with no signal, the
- * person walked in on the strength of "saved", and the answer came back to an
- * empty screen: a QR the server refused outright, or one it took and said
- * something about — not a member, not active, in without being signed up.
- * This list is what is left to say so, and it stays until somebody acts.
+ * Ningú no va veure la seva targeta. Estaven en cua fa una hora sense senyal,
+ * la persona va entrar fiant-se del «desat», i la resposta va arribar a una
+ * pantalla buida: un QR que el servidor va refusar de tot, o un que va acceptar
+ * i va dir alguna cosa (no és soci, no és actiu, dins sense estar apuntat).
+ * Aquesta llista és el que queda per dir-ho, i es manté fins que algú hi actua.
  *
- * EACH LINE SAYS WHO, as far as anybody knows. A name tapped on the manual
- * list carries its `userId`, and the roster the screen already has turns that
- * into a name. A QR is only a token until the server reads it, so its name is
- * whatever `check_in` answered with, if it answered at all; failing that, the
- * time is the only handle, and at a door it is a fair one. Without any of
- * this, "Descarta" was a button that threw away somebody nobody could name.
+ * CADA LÍNIA DIU QUI ÉS, en la mesura que se sàpiga. Un nom marcat a la llista
+ * manual porta el seu `userId`, i el cens que la pantalla ja té el converteix
+ * en un nom. Un QR només és un token fins que el servidor el llegeix, així que
+ * el seu nom és el que `check_in` hagi respost, si ha respost; si no, l'hora és
+ * l'única referència, i a una porta és una referència prou bona. Sense res
+ * d'això, «Descarta» era un botó que llençava algú que ningú no podia anomenar.
  *
- * Sending again is only offered for what could get another answer
- * (`resendable`): the refused ones, and an event that was not open.
+ * Només s'ofereix tornar a enviar el que podria rebre una altra resposta
+ * (`resendable`): els refusats, i un esdeveniment que no estava obert.
  *
- * THREE LINES, AND THE REST BEHIND A TAP. On the scanner this sits in the
- * header over the camera, and a list with no limit — a stranger's QR held up
- * with no signal is read every two seconds — pushed the viewfinder off the
- * screen. Three is enough to say what is going on; the count says how much.
+ * TRES LÍNIES, I LA RESTA DARRERE D'UN TOC. A l'escàner això va a la capçalera
+ * per sobre de la càmera, i una llista sense límit (un QR d'un desconegut
+ * aixecat sense senyal es llegeix cada dos segons) empenyia el visor fora de
+ * la pantalla. Tres bastan per dir què passa; el comptador diu quants són.
  */
 const SHOWN = 3
 
@@ -43,7 +43,7 @@ export function HeldScans({
   className = '',
 }: {
   readonly rows: readonly QueuedScan[]
-  /** `user_id` to name, from the roster. */
+  /** `user_id` a anomenar, des del cens. */
   readonly names: ReadonlyMap<string, string>
   /** Cèntims de l'esdeveniment, o null mentre no se sàpiga: `verdict.ts` en fa tres casos. */
   readonly priceCents: number | null

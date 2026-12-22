@@ -19,13 +19,13 @@ const entries = Object.entries(SCAN_PRESENTATION) as [
 ][]
 const tones = [...new Set(entries.map(([, p]) => p.tone))]
 
-// Both themes, every rule. By day the states are inks and at night they are
-// lights, and it would be easy to get one right and forget the other.
+// Els dos temes, totes les regles. De dia els estats són tintes i de nit
+// són llums, i seria fàcil encertar-ne un i oblidar-se de l'altre.
 describe.each<Theme>(['dia', 'nit'])('state colours, %s', (theme) => {
   const hueOf = (token: string): number => oklchOf(tokens, theme, token).h
   const lightnessOf = (token: string): number => oklchOf(tokens, theme, token).l
 
-  /** Hue is a circle. 350 and 10 are twenty degrees apart, not three hundred. */
+  /** El to és un cercle. 350 i 10 estan a vint graus de distància, no a trescents. */
   function hueGap(a: string, b: string): number {
     const raw = Math.abs(hueOf(a) - hueOf(b)) % 360
     return raw > 180 ? 360 - raw : raw
@@ -35,8 +35,8 @@ describe.each<Theme>(['dia', 'nit'])('state colours, %s', (theme) => {
 
   describe('scanner states', () => {
     it('never uses the brand colour for an outcome', () => {
-      // The association's red is its identity. If it also meant "rejected", the
-      // scanner would be ambiguous exactly when it has to be read instantly.
+      // El vermell de l'associació és la seva identitat. Si també volgués dir
+      // «rebutjat», l'escàner seria ambigu just quan cal llegir-lo a l'instant.
       const brandish = tones.filter((tone) => Math.abs(hueOf(tone) - BRAND_HUE) < 20)
       expect(
         brandish,
@@ -45,8 +45,9 @@ describe.each<Theme>(['dia', 'nit'])('state colours, %s', (theme) => {
     })
 
     it('keeps every state tone clear of every other one', () => {
-      // Two warm hues at low brightness read as the same colour. 40 degrees is
-      // the gap that survives a dim screen: error (48) to warning (90) is 42.
+      // Dos tons càlids amb poca lluminositat es llegeixen com el mateix color.
+      // 40 graus és la distància que aguanta una pantalla atenuada: error (48)
+      // a avís (90) són 42.
       for (const a of tones) {
         for (const b of tones) {
           if (a >= b) continue
@@ -59,21 +60,23 @@ describe.each<Theme>(['dia', 'nit'])('state colours, %s', (theme) => {
       }
     })
 
-    // Red text that is not a state, on the same screens as red text that is.
+    // Text vermell que no és un estat, a les mateixes pantalles on hi ha text
+    // vermell que sí que ho és.
     const BRAND_TEXT = ['brand-accent', 'brand-label', 'brand-icon', 'link'] as const
 
     it('keeps a state tone from reading as an ordinary red label', () => {
-      // Hue is not enough. `error` sat 23 degrees from `--ds-brand-accent` and
-      // within 0.02 of its lightness, which in greyscale is 1.13:1 — the eyebrow
-      // above the scanner's verdict card and the verdict itself were the same
-      // colour to anyone who cannot separate warm hues. Rotating the hue does
-      // not help at equal lightness; separating the lightness does.
+      // El to no n'hi ha prou. `error` estava a 23 graus de `--ds-brand-accent` i
+      // a menys de 0,02 de la seva lluminositat; en escala de grisos, això és
+      // 1,13:1. L'etiqueta de dalt del veredicte de l'escàner i el veredicte
+      // mateix eren el mateix color per a qui no separa els tons càlids. Girar
+      // el to no ajuda amb la mateixa lluminositat; separar la lluminositat, sí.
       for (const tone of tones) {
         for (const brandish of BRAND_TEXT) {
-          // One of the two has to hold. A wide hue gap is enough on its own —
-          // the violet "not one of ours" is never mistaken for a red label — but
-          // two warm hues at the same lightness are the same colour on a dim
-          // screen, and there the lightness is what has to do the work.
+          // Un dels dos ha de complir. Una bona distància de to n'hi ha prou tota sola
+          // (el «no és dels nostres» violeta mai no es confon amb una etiqueta
+          // vermella), però dos tons càlids amb la mateixa lluminositat són el
+          // mateix color en una pantalla atenuada, i aquí és la lluminositat la
+          // que ha de fer la feina.
           const light = Math.abs(lightnessOf(tone) - lightnessOf(brandish))
           const hue = hueGap(tone, brandish)
           expect(
@@ -86,9 +89,9 @@ describe.each<Theme>(['dia', 'nit'])('state colours, %s', (theme) => {
     })
 
     it('keeps paid and pending apart in lightness as well as in hue', () => {
-      // These two are the rows of one list. They were 59 degrees apart and had
-      // IDENTICAL relative luminance — 1.000:1 — so the list was legible in
-      // colour and blank in greyscale.
+      // Aquestes dues són les files d'una mateixa llista. Estaven a 59 graus de
+      // distància i tenien la MATEIXA luminància relativa (1,000:1), així que
+      // la llista es llegia bé en color i en blanc en escala de grisos.
       const gap = Math.abs(lightnessOf('success') - lightnessOf('warning-deep'))
       expect(gap, `success and warning-deep are ${gap.toFixed(3)} apart`).toBeGreaterThan(0.055)
     })
@@ -100,10 +103,11 @@ describe.each<Theme>(['dia', 'nit'])('state colours, %s', (theme) => {
     })
 
     it('distinguishes the two walk-in outcomes', () => {
-      // A walk-in at a free, unlimited event is simply in. A walk-in at an event
-      // with places or a price is also let in — blocking at a door is worse than
-      // a row to reconcile later — but the junta must see that they were neither
-      // signed up nor paid, so it is amber and it buzzes differently.
+      // Qui arriba sense inscripció a un esdeveniment gratuït i sense límit,
+      // simplement entra. Qui arriba sense inscripció a un esdeveniment amb
+      // places o amb preu també entra (bloquejar una porta és pitjor que una
+      // fila per quadrar més tard), però la junta ha de veure que no s'ha
+      // apuntat ni ha pagat, així que és ambre i vibra diferent.
       const free = SCAN_PRESENTATION.ok_walkin
       const review = SCAN_PRESENTATION.ok_walkin_review
 
@@ -130,7 +134,8 @@ describe.each<Theme>(['dia', 'nit'])('state colours, %s', (theme) => {
     const stepTones = steps.map(([, p]) => p.tone)
 
     it('never uses the brand colour for a step', () => {
-      // A red chip beside a name would read as "one of ours", not "at risk".
+      // Una xip vermella al costat d'un nom es llegiria com «un dels nostres», no
+      // com «en risc».
       const brandish = stepTones.filter((tone) => Math.abs(hueOf(tone) - BRAND_HUE) < 20)
       expect(brandish, `steps within 20 degrees of the brand hue: ${brandish.join(', ')}`).toEqual(
         [],

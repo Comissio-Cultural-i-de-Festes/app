@@ -40,9 +40,9 @@ import { type EventSummary, dayStartIso } from './summary'
 
 export interface Home {
   readonly profile: MyProfile | null
-  /** The next thing happening, or the one happening right now. */
+  /** El següent que passa, o el que passa ara mateix. */
   readonly hero: EventRow | null
-  /** Everything after the hero, for "què més ve". */
+  /** Tot el que hi ha després de l'heroi, per a «què més ve». */
   readonly rest: readonly EventRow[]
   readonly previous: EventRow | null
   /** Un per esdeveniment de la pantalla: quants hi van, les cares, la meva resposta. */
@@ -85,8 +85,8 @@ export function useHome(): Home {
     queryFn: () => fetchPrevious(horizon),
   })
 
-  // Everything on screen at once, so places-left is right for the list rows
-  // too and not just the hero.
+  // Tot a la pantalla alhora, perquè les places lliures siguin correctes també
+  // per a les files de la llista, i no només per a l'heroi.
   const view = useAvailability([upcoming, previous])
 
   const eventIds = [...(upcoming.data ?? NOTHING), ...(previous.data ?? NOTHING)].map((e) => e.id)
@@ -100,9 +100,10 @@ export function useHome(): Home {
     placeholderData: keepPreviousData,
   })
 
-  // The teaser strip shows the standing over the whole course, which is the
-  // first period row. Same query key as the ranking screen's default, so
-  // opening that tab is instant and costs nothing.
+  // La franja de resum mostra la classificació de tot el curs, que és la primera
+  // fila de període. La mateixa clau de consulta que el valor per defecte de la
+  // pantalla de rànquing, així que obrir aquella pestanya és immediat i no
+  // costa res.
   const periods = usePeriods()
   const period = defaultPeriod(periods.data)
   const bounds = periodBounds(period)
@@ -144,12 +145,12 @@ export function useHome(): Home {
     total: ranking.data?.length ?? 0,
     schools: schools.data ?? [],
     period,
-    // The events are the screen. The ranking strip and the answer counts fill
-    // in behind them rather than holding the whole page on a spinner.
+    // Els esdeveniments són la pantalla. El rànquing i els recomptes de respostes
+    // s'omplen al darrere, en lloc de mantenir tota la pàgina en un spinner.
     //
-    // Through `useAvailability` and not `isPending`/`isError`: offline the two
-    // queries pause rather than fail, and the hero skeleton stayed up for as
-    // long as there was no signal.
+    // Via `useAvailability` i no `isPending`/`isError`: sense xarxa les dues
+    // consultes es pausen en lloc de fallar, i l'esquelet de l'heroi es quedava
+    // a la pantalla mentre no hi havia senyal.
     isPending: view.loading,
     isError: view.unavailable,
     messageKey: view.messageKey,
@@ -280,7 +281,8 @@ export function useAnswer(eventId?: string) {
     ...answer,
     isPending: sharedPending,
     mutate: (...args: Parameters<typeof answer.mutate>) => {
-      // The cache changes synchronously, before React can disable either button.
+      // La caché canvia de manera síncrona, abans que React pugui desactivar cap
+      // dels dos botons.
       if (client.isMutating(pending(args[0].eventId)) === 0) answer.mutate(...args)
     },
   }

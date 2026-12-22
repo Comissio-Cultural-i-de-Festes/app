@@ -1,6 +1,9 @@
 import { Fact } from 'app-comi'
 
-/** One line of the event's facts: a fixed-width uppercase label, then the value. */
+/**
+ * Una línia de dades de l'esdeveniment: una etiqueta en majúscules d'amplada
+ * fixa, i després el valor.
+ */
 export function Single() {
   return (
     <div className="w-[358px]">
@@ -10,8 +13,8 @@ export function Single() {
 }
 
 /**
- * The list, which is how it is always used. The label column is a fixed 64px
- * so the values line up however short the label is.
+ * La llista, que és com sempre s'usa. La columna de l'etiqueta és de 64px fixos
+ * perquè els valors quedin alineats, per curta que sigui l'etiqueta.
  */
 export function TheFactsBlock() {
   return (
@@ -24,7 +27,7 @@ export function TheFactsBlock() {
   )
 }
 
-/** A value long enough to wrap, which is the normal case in Catalan. */
+/** Un valor prou llarg per fer salt de línia, que és el cas normal en català. */
 export function AValueThatWraps() {
   return (
     <div className="w-[300px]">

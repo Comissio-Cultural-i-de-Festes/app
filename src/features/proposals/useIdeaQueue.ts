@@ -3,15 +3,15 @@ import { useCallback, useEffect, useState } from 'react'
 import { flushIdeas, queuedIdeas } from './api'
 
 /**
- * Ideas written down with no signal, and getting them sent.
+ * Idees apuntades sense senyal, i fer que s'enviïn.
  *
- * The same shape as the door's queue and for a smaller reason: nobody is
- * standing in front of you, but an idea typed on a train and lost to a tunnel
- * is an idea nobody types twice.
+ * La mateixa forma que la cua de la porta, per un motiu més petit: no hi ha
+ * ningú davant teu, però una idea escrita en un tren i perduda en un túnel és
+ * una idea que ningú no torna a escriure.
  *
- * Lives on the list screen rather than the form, because the form is closed
- * the moment somebody presses publish — a queue that only drains on a screen
- * nobody has open is a queue that never drains.
+ * Viu a la pantalla de la llista en lloc del formulari, perquè el formulari es
+ * tanca en el moment que algú prem publicar — una cua que només es buida en una
+ * pantalla que ningú no té oberta és una cua que mai no es buida.
  */
 
 const RETRY_MS = 20_000
@@ -38,8 +38,8 @@ export function useIdeaQueue(onSent: () => void): IdeaQueue {
     const drain = () => {
       void flushIdeas().then((sent) => {
         refresh()
-        // Only when something actually moved: refetching the list on every
-        // twenty-second tick would be a request nobody asked for.
+        // Només quan alguna cosa s'ha mogut de veritat: tornar a carregar la llista a
+        // cada tic de vint segons seria una petició que ningú no ha demanat.
         if (sent > 0) onSent()
       })
     }
@@ -53,8 +53,9 @@ export function useIdeaQueue(onSent: () => void): IdeaQueue {
 
     window.addEventListener('online', wentOnline)
     window.addEventListener('offline', wentOffline)
-    // `online` fires on a change, not on a recovery the browser did not
-    // notice — a tunnel, a captive portal — so there is a slow poll behind it.
+    // `online` salta quan canvia l'estat, no quan es recupera una connexió que el
+    // navegador no ha notat (un túnel, un portal captiu), i per això hi ha un
+    // sondeig lent al darrere.
     const timer = window.setInterval(() => {
       if (navigator.onLine) drain()
     }, RETRY_MS)

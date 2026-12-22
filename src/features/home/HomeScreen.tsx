@@ -65,10 +65,10 @@ export function HomeScreen() {
   const home = useHome()
   const [now] = useState(Date.now)
 
-  // Approved yet? A pending profile can read the calendar — that is what the
-  // door promises them — but every write and every list of names is still
-  // closed, and the lists come back empty rather than failing. Whatever is
-  // counted from them has to stay off the screen.
+  // Ja aprovat? Un perfil pendent pot llegir el calendari (això és el que la
+  // porta li promet), però totes les escriptures i totes les llistes de noms
+  // segueixen tancades, i les llistes tornen buides en lloc de fallar. Tot el
+  // que es compta a partir d'elles ha de quedar fora de la pantalla.
   const access = accessOf(home.profile)
   const answers: AnswersState = home.answersLoading
     ? 'waiting'
@@ -86,8 +86,9 @@ export function HomeScreen() {
     (e) => e.id !== hero?.id,
   )
 
-  // One signing round trip for every cover on the screen, rather than one per
-  // picture. The buckets are private, so a stored path is not a URL.
+  // Una sola ronda de signatura per a totes les portades de la pantalla, en lloc
+  // d'una per imatge. Els buckets són privats, així que una ruta guardada no
+  // és una URL.
   const pathOf = (e: EventRow | null | undefined) =>
     e == null || titleIsHidden(e.titulo) ? null : e.cover_url
   const covers = useCovers([pathOf(hero), ...rest.map(pathOf), pathOf(home.previous)])
@@ -117,8 +118,8 @@ export function HomeScreen() {
 
       {notices.slice(0, 1).map(notice)}
 
-      {/* The empty state is a claim about the calendar. It cannot be made while
-          the request that would have filled it is the thing that failed. */}
+      {/* L'estat buit és una afirmació sobre el calendari. No es pot fer mentre la
+            petició que l'hauria omplert és justament la que ha fallat. */}
       {home.isError ? (
         <div className="px-[12px] pt-6">
           <Nota

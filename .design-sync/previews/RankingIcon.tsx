@@ -1,6 +1,6 @@
 import { RankingIcon } from 'app-comi'
 
-/** Three rising bars. Colour and size come from the parent's classes. */
+/** Tres barres ascendents. El color i la mida els posen les classes del pare. */
 export function States() {
   return (
     <div className="flex items-center gap-9">
@@ -15,7 +15,7 @@ export function States() {
   )
 }
 
-/** In its slot, current. */
+/** A la seva ranura, activa. */
 export function InATabSlot() {
   return (
     <div className="flex w-[78px] flex-col items-center gap-2">

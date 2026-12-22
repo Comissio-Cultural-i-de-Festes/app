@@ -1,16 +1,17 @@
-/*  Element resets and the handful of shared classes.
+/*  Restabliments d'elements i les poques classes compartides.
  *
- *  EVERYTHING HERE IS INSIDE A CASCADE LAYER, and that is load-bearing.
+ *  TOT EL QUE HI HA AQUÍ ESTÀ DINS D'UNA CASCADE LAYER, i això és essencial.
  *
- *  Tailwind emits its utilities inside `@layer utilities`. Unlayered CSS beats
- *  every layer regardless of specificity, so a bare `button { font: inherit }`
- *  in this file silently wins over `font-display` and `text-[24px]` on a
- *  button — the class is in the DOM, the rule is in the stylesheet, and the
- *  element still renders in the body face at the inherited size. It looks like
- *  Tailwind is broken.
+ *  Tailwind emet les seves utilitats dins de `@layer utilities`. El CSS sense
+ *  capa guanya a totes les capes independentment de l'especificitat, així que
+ *  un `button { font: inherit }` sense capa en aquest fitxer guanya en silenci
+ *  a `font-display` i `text-[24px]` en un botó —la classe és al DOM, la regla
+ *  és a la fulla d'estils, i l'element es renderitza igualment amb la tipografia
+ *  del cos a la mida heretada. Sembla que Tailwind estigui trencat.
  *
- *  Element resets go in `base`, shared classes in `components`. Both sit below
- *  `utilities`, which is the order that makes a utility do what it says.
+ *  Els restabliments d'elements van a `base`, i les classes compartides a
+ *  `components`. Tots dos queden per sota de `utilities`, que és l'ordre que fa
+ *  que una utilitat faci el que diu.
  */
 
 @layer base {
@@ -37,21 +38,21 @@
     line-height: var(--ds-leading-base);
     font-synthesis-weight: none;
     -webkit-font-smoothing: antialiased;
-    overscroll-behavior-y: none; /* kills the iOS rubber-band under a fixed bar */
+    overscroll-behavior-y: none; /* treu el rebot de l'iOS sota una barra fixa */
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Mobile-only shell. The brief says design at 390px and only for phones, so
-   * on a laptop this centres a phone-width column instead of stretching a
-   * mobile layout across 1440px.
+  /* Shell només per a mòbil. L'encàrrec diu dissenyar a 390px i només per a
+   * telèfons, així que en un portàtil això centra una columna d'amplada de
+   * mòbil en lloc d'estirar un disseny de mòbil per 1440px.
    *
-   * No padding at the top or the bottom. The bottom belongs to `.with-tabbar`,
-   * which only the screens under the tab bar opt into. The top belongs to
-   * whatever each screen puts at its top, because there is no one right answer
-   * here: a sticky header has to paint THROUGH the status bar and hold its
-   * content below it, and the scanner's camera has to reach the very top of
-   * the glass. Padding on the root can do neither, and it silently added its
-   * own height to every `min-h-dvh` inside it. */
+   * Sense marge interior a dalt ni a baix. A baix el té `.with-tabbar`, al qual
+   * només s'hi acullen les pantalles sota la barra de pestanyes. A dalt el té
+   * cada pantalla, perquè no hi ha una única resposta correcta: una capçalera
+   * fixa ha de pintar PER DARRERE de la barra d'estat i mantenir el contingut
+   * per sota, i la càmera de l'escàner ha d'arribar a la part més alta del
+   * vidre. El marge interior de l'arrel no pot fer cap de les dues coses, i en
+   * silenci afegia la seva pròpia alçada a cada `min-h-dvh` que hi havia dins. */
   #root {
     position: relative;
     isolation: isolate;
@@ -63,19 +64,19 @@
     padding-right: var(--ds-safe-right);
   }
 
-  /* On anything wider than the shell there is canvas either side, and the two
-   * hairlines are what stop the app looking like a column that forgot to
-   * finish. On a phone the viewport is the shell, so they would be two lines
-   * down the edges of the screen — hence the query. */
+  /* En qualsevol cosa més ampla que la carcassa hi ha llenç a cada costat, i les
+   * dues línies fines són el que evita que l'app sembli una columna que s'ha
+   * oblidat d'acabar. En un mòbil el viewport és la carcassa, així que serien
+   * dues línies per les vores de la pantalla —d'aquí la consulta. */
   @media (min-width: 431px) {
     #root {
       border-inline: 1px solid var(--ds-border-hairline);
     }
   }
 
-  /* The junta's desk screens, and only from the point where two columns fit.
-   * Below it they are the phone layout, which is the right fallback rather
-   * than a squeezed version of a desktop one. */
+  /* Les pantalles d'escriptori de la junta, i només a partir del punt on hi
+   * caben dues columnes. Per sota són el disseny de mòbil, que és l'alternativa
+   * correcta i no una versió d'escriptori encongida. */
   @media (min-width: 1024px) {
     #root[data-wide='true'] {
       max-width: none;
@@ -83,11 +84,12 @@
     }
   }
 
-  /* Keyboard focus, for everything that is not a text field. A tap on a button
-   * or a link never draws it (:focus-visible); on a laptop it is the difference
-   * between the junta area being usable without a mouse and not. Text fields
-   * opt out with `outline-none` and mark focus with a brand-coloured border
-   * instead, because :focus-visible always matches on a field, tapped or not. */
+  /* Focus del teclat, per a tot el que no és un camp de text. Un toc a un botó o
+   * un enllaç mai no el dibuixa (:focus-visible); en un portàtil és la diferència
+   * entre poder fer servir la zona de la junta sense ratolí o no poder-ho fer.
+   * Els camps de text ho desactiven amb `outline-none` i marquen el focus amb
+   * una vora del color de la marca, perquè :focus-visible sempre coincideix en
+   * un camp, toc o no. */
   html:has(.with-tabbar) {
     scroll-padding-bottom: calc(var(--tabbar-height, var(--ds-tabbar-offset)) + 6px);
   }
@@ -118,9 +120,9 @@
     max-width: 100%;
   }
 
-  /* `font: inherit` is a shorthand and resets family, size, weight and leading
-   * all at once. Inside `base` a utility still overrides it; unlayered it
-   * would not. */
+  /* `font: inherit` és una abreujació i reinicia família, mida, pes i
+   * interlineat de cop. Dins de `base` una utilitat encara la sobreescriu; sense
+   * capa no ho faria. */
   button,
   input,
   select,
@@ -140,23 +142,25 @@
 }
 
 @layer components {
-  /* The wash over the camera picture at the door. A gradient, so it cannot be
-   * an arbitrary background-colour utility: it has to be background-image. */
+  /* El degradat sobre la imatge de la càmera a la porta. És un gradient, així que
+   * no pot ser una utilitat de color de fons arbitrari: ha de ser
+   * background-image. */
   .door-scrim {
     background-image: var(--ds-scrim-door);
   }
 
-  /* Every point total and every ranking position. Without this the digits
-   * jitter as the numbers change and a leaderboard looks broken. */
+  /* Cada total de punts i cada posició del rànquing. Sense això els dígits
+   * tremolen quan canvien els números i una classificació sembla trencada. */
   .tabular {
     font-variant-numeric: tabular-nums;
   }
 
-  /* The name of a section, and one step down, of a field or a chip.
+  /* El nom d'una secció, i un nivell més avall, d'un camp o d'un xip.
    *
-   * They were eleven-pixel capitals set wide apart, which is the label every
-   * dashboard has. In the poster face at a size that can be read they are what
-   * they were meant to be: a heading. The colour is the one a screen gives them. */
+   * Eren majúscules d'onze píxels amb la lletra molt espaiada, que és l'etiqueta
+   * de qualsevol tauler. A la cara de cartell, a una mida que es pugui llegir,
+   * són el que havien de ser: un encapçalament. El color és el que li dona cada
+   * pantalla. */
   .eyebrow {
     font-family: var(--ds-font-display);
     font-size: var(--ds-label-size);
@@ -187,7 +191,7 @@
     line-height: var(--ds-display-leading);
   }
 
-  /* A selected row is a tint plus an inset rail, always together. */
+  /* Una fila seleccionada és un to i una vora interior, sempre les dues coses juntes. */
   .selected {
     background: var(--ds-brand-tint-strong);
     box-shadow: inset var(--ds-selected-marker) 0 0 var(--ds-brand);
@@ -205,7 +209,7 @@
     box-shadow: inset 0 0 0 1px var(--ds-avatar-edge);
   }
 
-  /* Screens that sit under the tab bar reserve room for it. */
+  /* Les pantalles que són sota la barra de pestanyes reserven espai per a ella. */
   .with-tabbar {
     padding-bottom: var(--tabbar-height, var(--ds-tabbar-offset));
   }
@@ -229,16 +233,17 @@
     padding-top: var(--ds-sticky-top);
   }
 
-  /* The radius slider on the event form.
+  /* El control lliscant del radi al formulari d'esdeveniment.
    *
-   * A range input cannot be styled with utilities: its track and its thumb are
-   * pseudo-elements with a different name in every engine, and Tailwind has no
-   * variant for them. Written out here rather than left at the browser default,
-   * which on a dark screen is a light-grey bar from another application.
+   * Un input de tipus range no es pot estilitzar amb utilitats: la pista i la
+   * maneta són pseudoelements amb un nom diferent a cada motor, i Tailwind no
+   * té cap variant per a ells. S'escriu aquí en lloc de deixar el valor per
+   * defecte del navegador, que en una pantalla fosca és una barra gris clara
+   * d'una altra aplicació.
    *
-   * The thumb is 28px because it is dragged with a thumb, on a phone, and the
-   * 44px target comes from the padding around it rather than from the handle
-   * itself — a 44px circle would hide the track it is meant to point at. */
+   * La maneta fa 28px perquè s'arrossega amb el dit, en un mòbil, i l'objectiu
+   * de 44px ve del marge que hi ha al voltant i no de la maneta mateixa: un
+   * cercle de 44px amagaria la pista que es vol assenyalar. */
   .radius-slider {
     appearance: none;
     background: transparent;

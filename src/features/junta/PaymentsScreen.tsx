@@ -35,18 +35,18 @@ import {
 } from './paymentsApi'
 
 /**
- * Who has paid, and who runs this.
+ * Qui ha pagat, i qui porta això.
  *
- * The money moves somewhere else and always has. What this replaces is the
- * spreadsheet on the treasurer's phone, so a row is one tap and the total
- * follows. Green for paid, amber for pending: the brand red never means a
- * problem anywhere in this app, and at four in the morning under a bad light
- * the two have to be different in more than hue, so paid also gets a filled
- * disc and pending an empty ring.
+ * Els diners es mouen en un altre lloc i sempre ha estat així. Això substitueix
+ * el full de càlcul del mòbil del tresorer, així que una fila és un toc i el
+ * total se'n deriva. Verd per a pagat, ambre per a pendent: el vermell de la
+ * marca mai significa un problema en aquesta app, i a les quatre del matí amb
+ * una llum dolenta les dues coses han de ser diferents en més que el to, així
+ * que el pagat també porta un disc ple i el pendent un anell buit.
  *
- * Naming admins lives on the same screen because the prototype puts it there,
- * and because both are things you do sitting down after an event rather than
- * standing at a door.
+ * Nomenar els administradors viu a la mateixa pantalla perquè el prototip ho
+ * posa allà, i perquè les dues coses es fan assegut després d'un esdeveniment,
+ * no dret a una porta.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -80,14 +80,14 @@ export function PaymentsScreen() {
       ? [...fromList, single.data].sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))
       : fromList
 
-  // No event in the address bar means the next one, which is what the junta
-  // wants nine times out of ten. Switching is a select rather than a screen of
-  // its own: the second event of the term still has to be reachable.
+  // Sense esdeveniment a la barra d'adreces vol dir el següent, que és el que
+  // vol la junta nou de cada deu vegades. Canviar és un select i no una pantalla
+  // pròpia: el segon esdeveniment del terme encara ha de ser accessible.
   const chosen = eventId ?? list[0]?.id ?? null
   const event = list.find((e) => e.id === chosen) ?? null
 
-  // Keep the roster and its actions tied to a resolved record, including
-  // while a deep link is still being looked up.
+  // Mantenir la plantilla i les seves accions lligades a un registre resolt,
+  // també mentre un enllaç directe encara s'està buscant.
   const attendees = useQuery({
     queryKey: paymentKeys.attendees(event?.id ?? ''),
     queryFn: () => fetchAttendees(event?.id ?? ''),
@@ -104,9 +104,9 @@ export function PaymentsScreen() {
         aside={<Picker list={list} chosen={chosen} className="max-w-[220px] text-right" />}
       />
 
-      {/* The laptop has no back link to hang it off, so the picker gets its
-          own row. Without it the desk screen could only ever settle up the
-          first event on the calendar. */}
+      {/* El portàtil no té enllaç de tornada on penjar-lo, així que el selector té la
+          seva pròpia fila. Sense ell, la pantalla de taula només podria liquidar
+          el primer esdeveniment del calendari. */}
       <div className="hidden items-center gap-6 border-b border-surface-5 px-14 py-6 lg:flex">
         <Picker list={list} chosen={chosen} />
       </div>
@@ -149,15 +149,14 @@ export function PaymentsScreen() {
 }
 
 /**
- * The people who have asked for a place, and the two words that answer them.
+ * Les persones que han demanat una plaça, i les dues paraules que els responen.
  *
- * Above the waiting list rather than folded into it, because the two are not
- * the same question. The list is "somebody else had the last place, are you
- * letting this one in"; this is "who is coming at all", and it has a no as
- * well as a yes.
+ * Per sobre de la llista d'espera i no barrejades amb ella, perquè no són la
+ * mateixa pregunta. La llista és «algú altre tenia l'última plaça, la deixes
+ * entrar?»; això és «qui ve, en absolut», i té un no tant com un sí.
  *
- * Not numbered. The list is first-come-first-served and this is not, and a
- * rank down the left would state a rule nobody agreed to.
+ * Sense numerar. La llista és per ordre d'arribada i això no ho és, i un rang
+ * a l'esquerra afirmaria una regla que ningú no ha acordat.
  */
 function Requests({ eventId }: { readonly eventId: string }) {
   const { t } = useTranslation()
@@ -175,8 +174,8 @@ function Requests({ eventId }: { readonly eventId: string }) {
     mutationFn: (v: { readonly userId: string; readonly accepta: boolean }) =>
       decideRequest(eventId, v.userId, v.accepta),
     onSuccess: async (result) => {
-      // `sense_places` and `no_demanat` are answers, not failures, so they get
-      // said out loud instead of arriving as a generic red line.
+      // `sense_places` i `no_demanat` són respostes, no errors, així que es diuen
+      // en veu alta en lloc d'arribar com una línia vermella genèrica.
       setNote(result === 'si' || result === 'rebutjat' ? null : result)
       setRefusing(null)
       await client.invalidateQueries({ queryKey: paymentKeys.requests(eventId) })
@@ -184,8 +183,8 @@ function Requests({ eventId }: { readonly eventId: string }) {
     },
   })
 
-  // Nothing at all on an ordinary event: a heading that means nothing on nine
-  // events out of ten is a heading people stop reading.
+  // Res en absolut en un esdeveniment normal: un encapçalament que no vol dir
+  // res en nou de cada deu esdeveniments és un que la gent deixa de llegir.
   const rows = requests.data ?? []
   if (requests.isPending || rows.length === 0) return null
 
@@ -286,12 +285,12 @@ function Requests({ eventId }: { readonly eventId: string }) {
 }
 
 /**
- * The waiting list, and letting somebody in off it.
+ * La llista d'espera, i deixar-hi entrar algú.
  *
- * The member's side of this is deliberately blind — you see your own position
- * and how many are waiting, never who. This is the other half: the only place
- * the queue exists as a list of names, and the only place anybody can move
- * someone off it, which the junta does by hand on purpose.
+ * La vista del soci és deliberadament cega: veus la teva pròpia posició i
+ * quants n'hi ha esperant, mai qui. Aquesta és l'altra meitat: l'únic lloc on
+ * la cua existeix com a llista de noms, i l'únic on algú pot treure algú de
+ * la cua, cosa que la junta fa a mà a posta.
  */
 function Queue({ eventId }: { readonly eventId: string }) {
   const { t } = useTranslation()
@@ -310,8 +309,9 @@ function Queue({ eventId }: { readonly eventId: string }) {
     },
   })
 
-  // Nothing at all when nobody is waiting: an empty "waiting list" heading on
-  // every event would be a section that means nothing 90% of the time.
+  // Res en absolut quan no hi ha ningú esperant: un encapçalament de «llista
+  // d'espera» buit a cada esdeveniment seria una secció que no vol dir res el
+  // 90% de les vegades.
   if (queue.isPending || (queue.data?.length ?? 0) === 0) return null
 
   return (
@@ -443,8 +443,8 @@ function PaidList({
   // Què respon aquesta pantalla, que no és la mateixa pregunta segons si hi ha
   // preu. Viu fora del component perquè és la decisió i no el dibuix.
   const head = paidHeader(priceCents, rows)
-  // A free event has no money to count, so the whole green half disappears
-  // rather than standing there reading "0 €".
+  // Un esdeveniment gratuït no té diners que comptar, així que tota la meitat
+  // verda desapareix en lloc de quedar-se allà dient «0 €».
   const each = formatPrice(priceCents, INTL_LOCALE[locale])
   const total = each === null ? null : formatMoney(head.n * priceCents, INTL_LOCALE[locale])
 

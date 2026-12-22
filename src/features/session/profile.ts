@@ -72,11 +72,11 @@ export async function fetchProfile(id: string): Promise<MyProfile | null> {
 }
 
 /**
- * What to call somebody in a greeting.
+ * Com dir-li a algú en una salutació.
  *
- * Google gives a full name, and "Bona nit, Roc Bagués i Torrent" reads like a
- * letter from the bank. The first word is close enough and is what everyone
- * calls each other anyway.
+ * Google dóna un nom complet, i «Bona nit, Roc Bagués i Torrent» sona a carta
+ * del banc. El primer mot n'hi ha prou, i és el que tothom fa servir entre ells
+ * de totes maneres.
  */
 export function firstName(nombre: string): string {
   return nombre.trim().split(/\s+/)[0] ?? nombre

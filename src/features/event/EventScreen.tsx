@@ -81,9 +81,9 @@ export function EventScreen() {
   const { hash: locationHash } = useLocation()
   const { onClick: goBack } = useBack()
 
-  // One reading of the clock for the whole screen, taken once. Calling
-  // Date.now() twice during a render can put "already happened" and "signed up
-  // today" on opposite sides of the same midnight.
+  // Una sola lectura del rellotge per a tota la pantalla, feta una vegada. Cridar
+  // Date.now() dos cops durant un render pot posar «ja ha passat» i «s'ha
+  // apuntat avui» a bandes diferents de la mateixa mitjanit.
   const [now] = useState(() => new Date())
   const [justCheckedIn, setJustCheckedIn] = useState(false)
 
@@ -323,8 +323,8 @@ export function EventScreen() {
 
       {hidden || isMeeting ? null : <ViatgerBlock eventId={e.id} />}
 
-      {/* Right after fitxar, which is the moment somebody wants to say so.
-          Only for whoever the door actually let in. */}
+      {/* Just després de fitxar, que és el moment en què algú vol dir-ho.
+          Només per a qui la porta sí que ha deixat entrar. */}
       {!hidden && mine === 'asistio' && !ended ? (
         <section className={`pt-9 ${GUTTER}`}>
           <CheckinShare event={e} cover={cover} going={going} />
@@ -364,7 +364,7 @@ export function EventScreen() {
         </>
       )}
 
-      {/* Only where somebody has to drive, and only once it is known where to. */}
+      {/* Només on algú ha de conduir, i només quan ja se sap on anar. */}
       {e.te_cotxes && !hidden && !isMeeting && !closed && !ended ? (
         <RidesBlock eventId={e.id} />
       ) : null}
@@ -558,11 +558,11 @@ function Buida({ titol, ...nota }: ComponentProps<typeof Nota>) {
 }
 
 /**
- * "Ja sóc dins", with the photograph the scanner took.
+ * «Ja sóc dins», amb la fotografia que va fer l'escàner.
  *
- * Its own component so the nights query only runs on an event somebody is
- * actually checked in to, rather than on every event page for the sake of a
- * button that is usually not there.
+ * Té component propi perquè la consulta de les nits només s'executi en un
+ * esdeveniment on algú està fitxat, en lloc de a cada pàgina d'esdeveniment
+ * per al botó que normalment no hi és.
  */
 function CheckinShare({
   event,
@@ -589,12 +589,12 @@ function CheckinShare({
     <ShareCard
       card={async (): Promise<Card> => ({
         kind: 'checkin',
-        // Your own door photograph if there is one, and the poster if not:
-        // both are pictures of that night, and one of them always exists.
+        // La teva pròpia foto de la porta si n'hi ha, i el cartell si no:
+        // totes dues són imatges d'aquella nit, i sempre n'existeix una.
         photo: await loadCardImage(entry === null ? cover : (urls.data?.get(entry) ?? cover)),
-        // The day and the time you walked in, not the day and the time it
-        // started: `formatDateLong` already ends in "a les 22:00", so using it
-        // here printed two different times next to each other.
+        // El dia i l'hora en què vas entrar, no el dia i l'hora en què va començar:
+        // `formatDateLong` ja acaba en «a les 22:00», així que usar-lo aquí
+        // imprimia dues hores diferents una al costat de l'altra.
         when:
           at === null
             ? `${formatWeekdayLong(starts, locale)} ${formatDayMonth(starts, locale)}`

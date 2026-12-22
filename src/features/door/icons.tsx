@@ -1,12 +1,13 @@
 import type { ScanIcon } from '@/design/states'
 
 /**
- * The eight shapes a scan can come back as.
+ * Les vuit formes en què pot tornar un escaneig.
  *
- * These carry the verdict. Colour reinforces them and never replaces them —
- * at four in the morning, at low brightness, two warm hues look alike and a
- * tick and a cross do not. Drawn rather than typed as characters so they hold
- * their weight at 34 pixels on every phone.
+ * Són les que porten el veredicte. El color reforça la forma i mai no la
+ * substitueix: a les quatre del matí, amb poca brillantor, dos tons càlids
+ * s'assemblen, i una marca de sí i una creu no. Es dibuixen en lloc
+ * d'escriure'ls com a caràcters perquè es vegin bé a 34 píxels en qualsevol
+ * telèfon.
  */
 
 const STROKE = {

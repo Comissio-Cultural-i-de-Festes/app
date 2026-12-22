@@ -1,10 +1,10 @@
 // @vitest-environment node
 /**
- * The JS glue that loads the wasm comes from the zxing-wasm that
- * barcode-detector resolves; the binary comes from the one the app imports in
- * decoder.ts. The two are only compatible at the same version (the module ABI
- * changes between patch releases), and a mismatch fails silently: on an iPhone
- * the scanner just never reads a code. This pins that they stay the same copy.
+ * La part JS que carrega el wasm ve del zxing-wasm que resol barcode-detector;
+ * el binari ve del que l'app importa a decoder.ts. Només són compatibles si
+ * són la mateixa versió (l'ABI del mòdul canvia entre versions de pedaç), i
+ * una discordança falla en silenci: en un iPhone l'escàner simplement mai no
+ * llegeix cap codi. Això fixa que segueixin sent la mateixa còpia.
  */
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
@@ -21,7 +21,7 @@ interface Pkg {
 const here = dirname(fileURLToPath(import.meta.url))
 const require = createRequire(import.meta.url)
 
-/** Version of the zxing-wasm package that contains `entry`, read from its package.json. */
+/** Versió del paquet zxing-wasm que conté `entry`, llegida del seu package.json. */
 function zxingVersionOf(entry: string): string {
   let dir = dirname(entry)
   for (;;) {

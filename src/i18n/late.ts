@@ -1,21 +1,21 @@
 import type { i18n as I18n, ResourceKey } from 'i18next'
 
 /**
- * A language that arrived after the timeout, and the screen turning to it.
+ * Un idioma que ha arribat després del temps límit, i la pantalla que hi canvia.
  *
- * By then i18next has given up on it and the fallback language is on screen
- * (`backend.ts`). The strings go into the store, and asking for the same
- * language again fetches nothing but fires `languageChanged`, which is what
- * makes every `useTranslation` redraw.
+ * Per aleshores i18next ja s'hi ha rendit i l'idioma de reserva és en pantalla
+ * (`backend.ts`). Les cadenes van al magatzem, i demanar un altre cop el mateix
+ * idioma no descarrega res, però dispara `languageChanged`, que fa que cada
+ * `useTranslation` es redibuixi.
  *
- * WHICH LANGUAGE IS "THE SAME". It used to be `i18n.language === language`, and
- * a phone in Spanish never matched: `i18n.language` is what was asked for, the
- * browser's `es-ES`, while the chunk that arrives is `es`. The strings were
- * stored and nothing redrew, so the phone stayed in Catalan for the whole
- * session. `i18n.languages` is the chain i18next actually reads from, already
- * reduced to `es` and its fallbacks, so that is where the arrival is looked up.
- * The detector now hands over short codes too (`locales.ts`); this does not
- * depend on it.
+ * QUIN IDIOMA ÉS «EL MATEIX». Abans era `i18n.language === language`, i un
+ * telèfon en castellà mai no hi coincidia: `i18n.language` és el que es va
+ * demanar, el `es-ES` del navegador, mentre que el tros que arriba és `es`.
+ * Les cadenes es guardaven i res no es redibuixava, així que el telèfon es
+ * quedava en català durant tota la sessió. `i18n.languages` és la cadena que
+ * i18next llegeix de fet, ja reduïda a `es` i a les seves alternatives de
+ * reserva, així que aquí es busca l'arribada. El detector ara també dona
+ * codis curts (`locales.ts`); això no en depèn.
  */
 export function adoptLateLocale(
   i18n: Pick<I18n, 'addResourceBundle' | 'language' | 'languages' | 'changeLanguage'>,

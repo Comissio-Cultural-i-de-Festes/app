@@ -3,11 +3,11 @@ import type { Escola, MemberRole } from '@/lib/model'
 import { supabase } from '@/lib/supabase'
 
 /**
- * Who has paid, and who runs this.
+ * Qui ha pagat, i qui porta això.
  *
- * The money itself happens somewhere else — Bizum, cash, whatever the treasurer
- * has always done. What the app replaces is the spreadsheet on somebody's
- * phone, so the only write here is a boolean.
+ * Els diners en si es mouen en un altre lloc: Bizum, efectiu, el que el
+ * tresorer hagi fet sempre. El que substitueix l'app és el full de càlcul del
+ * mòbil d'algú, així que l'única escriptura aquí és un booleà.
  */
 
 export interface AttendeeRow {
@@ -41,11 +41,11 @@ export const paymentKeys = {
 }
 
 /**
- * Everybody who said yes, and whether they have paid.
+ * Tothom que ha dit que sí, i si ha pagat.
  *
- * The embed names its foreign key. `attendances` reaches `profiles` twice —
- * once as the member, once as whoever checked them in — and an unqualified
- * `profiles(...)` comes back as PGRST201 rather than as a guess.
+ * L'embed anomena la seva clau forana. `attendances` arriba a `profiles` dues
+ * vegades: una com a soci i una com a qui el va fitxar. Un `profiles(...)`
+ * sense qualificar torna com a PGRST201 en lloc d'una suposició.
  */
 export async function fetchAttendees(eventId: string): Promise<AttendeeRow[]> {
   return unwrapAs<AttendeeRow[]>(
@@ -61,10 +61,10 @@ export async function fetchAttendees(eventId: string): Promise<AttendeeRow[]> {
 }
 
 /**
- * The waiting list, in the order people joined it.
+ * La llista d'espera, per l'ordre en què la gent s'hi va apuntar.
  *
- * Only the junta ever sees who is in the queue and in what order — a member
- * sees their own position and a total, and nothing about anybody else.
+ * Només la junta veu mai qui és a la cua i en quin ordre: un soci veu la seva
+ * pròpia posició i un total, i res sobre ningú més.
  */
 export async function fetchQueue(eventId: string): Promise<AttendeeRow[]> {
   return unwrapAs<AttendeeRow[]>(
@@ -80,13 +80,13 @@ export async function fetchQueue(eventId: string): Promise<AttendeeRow[]> {
 }
 
 /**
- * Letting somebody in off the waiting list.
+ * Deixar entrar algú des de la llista d'espera.
  *
- * A plain update rather than an RPC, because `att_update_admin` is exactly
- * this: the junta may set an attendance's estado, capacity or no capacity.
- * The queue-jump guard lives in the member's own policy, which is where it
- * belongs — deciding that the thirty-first person gets in is the junta's call
- * to make, not a rule to route around.
+ * Un update simple en lloc d'una RPC, perquè `att_update_admin` és exactament
+ * això: la junta pot fixar l'estat, la capacitat o l'absència de capacitat
+ * d'una assistència. La protecció contra saltar la cua viu a la política del
+ * propi soci, que és on ha d'estar: decidir que la trentena persona entra és
+ * una decisió de la junta, no una norma per esquivar.
  */
 export async function letInFromQueue(attendanceId: string): Promise<void> {
   const { error } = await supabase
@@ -115,7 +115,7 @@ export async function fetchAdmins(): Promise<AdminRow[]> {
   )
 }
 
-/** Active members who are not already running things. */
+/** Socis actius que encara no dirigeixen res. */
 export async function fetchMembers(): Promise<AdminRow[]> {
   return unwrapAs<AdminRow[]>(
     supabase
@@ -136,12 +136,12 @@ export async function setRole(userId: string, role: MemberRole): Promise<void> {
 }
 
 /**
- * The people who have asked for a place on an event that needs deciding.
+ * Les persones que han demanat una plaça en un esdeveniment que cal decidir.
  *
- * Deliberately NOT ordered as a queue in the interface that uses this, even
- * though it comes back oldest first. First-come-first-served is the waiting
- * list's rule and it is not this one — the junta picks, and numbering the rows
- * would tell them a rule that does not exist.
+ * Deliberadament NO ordenades com una cua a la interfície que l'usa, encara que
+ * arribin la més antiga primer. El primer que arriba és primer servit és la
+ * regla de la llista d'espera, i aquesta no ho és: la junta tria, i numerar les
+ * files els diria una regla que no existeix.
  */
 export async function fetchRequests(eventId: string): Promise<AttendeeRow[]> {
   return unwrapAs<AttendeeRow[]>(
@@ -156,7 +156,7 @@ export async function fetchRequests(eventId: string): Promise<AttendeeRow[]> {
   )
 }
 
-/** What deciding came back as. `sense_places` is an answer, not a fault. */
+/** Què ha retornat la decisió. `sense_places` és una resposta, no una falta. */
 export type Decision = 'si' | 'rebutjat' | 'sense_places' | 'no_demanat'
 
 export async function decideRequest(

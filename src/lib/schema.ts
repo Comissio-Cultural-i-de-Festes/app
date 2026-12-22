@@ -1,28 +1,32 @@
 import type { Database } from './database.types'
 
 /**
- * Row shapes, taken from the generated schema and then corrected.
+ * Formes de les files, preses de l'esquema generat i després corregides.
  *
- * `npm run db:types` is right about which columns exist and mostly right about
- * their types. It is wrong about nullability in two directions, and both
- * matter:
+ * `npm run db:types` encerta quines columnes existeixen i gairebé encerta els
+ * seus tipus. S'equivoca en la nul·litat en dues direccions, i totes dues
+ * importen:
  *
- *   * A VIEW erases NOT NULL. Postgres cannot prove that `events_public.id` is
- *     never null through a join, so every column of every view comes back as
- *     `| null`. Taken literally, rendering an event title needs a null check
- *     that can never fire, and after the fourth one somebody reaches for `!`
- *     and the real nulls stop being checked too.
+ *   * Una VISTA esborra el NOT NULL. Postgres no pot demostrar que
+ *     `events_public.id` mai és nul a través d'un join, així que cada columna
+ *     de cada vista torna com a `| null`. Llegit al peu de la lletra, mostrar el
+ *     títol d'un esdeveniment necessitaria una comprovació de nul que mai no
+ *     saltarà, i després de la quarta algú arriba a `!` i els nuls de debò
+ *     deixen de comprovar-se també.
  *
- *   * A function that RETURNS TABLE has no nullability information at all, so
- *     the generator marks every column non-null. That is the dangerous
- *     direction: `avatar_url` and `escola` are genuinely nullable, and the
- *     types say they are not.
+ *   * Una FUNCIÓ que RETORNA TABLE no té cap informació de nul·litat, així que
+ *     el generador marca totes les columnes com a no nul·les. Aquesta és la
+ *     direcció perillosa: `avatar_url` i `escola` són realment anul·lables, i
+ *     els tipus diuen que no ho són.
  *
- * So the column set comes from the generated file — delete a column and this
- * stops compiling — and the nullability is stated here, next to the reason.
+ * Així que el conjunt de columnes surt del fitxer generat —si n'esborres una,
+ * això deixa de compilar— i la nul·litat es declara aquí, al costat del motiu.
  */
 
-/** Columns a view cannot prove are non-null, but the base table declares. */
+/**
+ * Columnes que una vista no pot demostrar que no són nul·les, però la taula
+ * base sí que ho declara.
+ */
 type Definite<T, K extends keyof T> = Omit<T, K> & { readonly [P in K]-?: NonNullable<T[P]> }
 
 type PublicEvent = Database['public']['Views']['events_public']['Row']

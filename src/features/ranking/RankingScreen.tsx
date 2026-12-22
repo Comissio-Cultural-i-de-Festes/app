@@ -83,8 +83,8 @@ export function RankingScreen() {
     const week = board.weekly.get(escola) ?? 0
     return week > 0 ? t('ranking.thisWeek', { count: week }) : null
   }
-  // Only offered when you actually went up. A card that says "+0 posicions"
-  // is not a thing anybody puts on a story.
+  // Només es mostra quan de debò has pujat. Una targeta que diu «+0 posicions»
+  // no és una cosa que ningú posi en una història.
   const climb = me === null ? 0 : (board.deltas.get(me.user_id) ?? 0)
   const mySchool =
     me?.escola == null ? null : (board.schools.find((s) => s.escola === me.escola) ?? null)
@@ -205,8 +205,8 @@ export function RankingScreen() {
                     card={async (): Promise<Card> => ({
                       kind: 'ranking',
                       photo: await loadCardImage(me.avatar_url),
-                      // The same label the period chips show, so the card and the
-                      // screen cannot disagree about which weeks it is about.
+                      // La mateixa etiqueta que mostren els xips de període, perquè la targeta i la
+                      // pantalla no puguin discrepar sobre quines setmanes són.
                       eyebrow:
                         period == null
                           ? t('share.ranking')
@@ -270,7 +270,7 @@ export function RankingScreen() {
   )
 }
 
-// ── the period chips ────────────────────────────────────────────────────────
+// ── els xips de període ───────────────────────────────────────────────────────
 
 function PeriodChip({
   period,
@@ -283,8 +283,8 @@ function PeriodChip({
 }) {
   const { t } = useTranslation()
 
-  // Periods the junta invents have no translation, so they carry their own
-  // label. Better than showing somebody the string "t4".
+  // Els períodes que inventa la junta no tenen traducció, així que porten la seva
+  // pròpia etiqueta. Millor que mostrar a algú la cadena «t4».
   const label = t(`ranking.period.${period.codi}`, { defaultValue: period.etiqueta ?? period.codi })
 
   return (

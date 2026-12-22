@@ -5,12 +5,12 @@ import { lazyLocales } from './backend'
 import { adoptLateLocale } from './late'
 
 /**
- * A language that turns up after the timeout takes the screen over by itself.
+ * Un idioma que arriba després del temps límit pren la pantalla per si sol.
  *
- * A real i18next and the real backend, with a loader that answers after six
- * seconds: the phone has already been showing Catalan for two of them. The
- * case that broke was a phone whose language is `es-ES`, which is what the
- * browser reports, while the chunk that arrives is `es`.
+ * Un i18next real i el backend real, amb un carregador que respon al cap de
+ * sis segons: el telèfon ja mostrava català des de fa dos. El cas que va
+ * fallar era un telèfon amb l'idioma `es-ES`, que és el que informa el
+ * navegador, mentre que el tros que arriba és `es`.
  */
 
 const CA = { state: { loading: 'Un segon…' } }

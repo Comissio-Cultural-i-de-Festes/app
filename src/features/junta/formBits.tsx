@@ -8,12 +8,13 @@ import {
 } from 'react'
 
 /**
- * The two pieces every junta form is made of.
+ * Les dues peces de què està feta tota forma de la junta.
  *
- * They lived inside EventFormScreen until the configuration screen needed the
- * same label and the same input. Copying them would have been three lines and
- * a slow divergence: the accessible-name fix below is exactly the kind of
- * thing that gets made once and never carried across.
+ * Vivien dins de EventFormScreen fins que la pantalla de configuració va
+ * necessitar la mateixa etiqueta i el mateix input. Copiar-les hauria estat
+ * tres línies i una divergència lenta: la correcció del nom accessible de més
+ * avall és exactament el tipus de cosa que es fa una vegada i mai no es porta
+ * a les altres.
  */
 
 /**

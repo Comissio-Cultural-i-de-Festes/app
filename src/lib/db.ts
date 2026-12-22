@@ -50,12 +50,12 @@ export class DbError extends Error {
 }
 
 /**
- * Errors that will fail again in exactly the same way.
+ * Errors que tornaran a fallar exactament de la mateixa manera.
  *
- * Class 42 is privileges and undefined objects, 22 is bad input, 23 is a
- * constraint. PGRST1xx is PostgREST failing to parse the request. None of them
- * become true by waiting, and retrying them costs a member three seconds of
- * spinner before the same message appears.
+ * La classe 42 són privilegis i objectes no definits, el 22 és entrada no
+ * vàlida, el 23 és una restricció. PGRST1xx és PostgREST que no pot analitzar
+ * la petició. Cap d'aquests no es corregeix esperant, i tornar-ho a provar
+ * costa a un soci tres segons de rodet abans que aparegui el mateix missatge.
  */
 const PERMANENT = /^(?:42|22|23|PGRST1)/
 
@@ -68,7 +68,7 @@ interface Result<T> {
   error: PostgrestError | null
 }
 
-/** For queries that must return something. A missing row is an error. */
+/** Per a consultes que han de retornar alguna cosa. Una fila que falta és un error. */
 export async function unwrap<T>(query: PromiseLike<Result<T>>): Promise<T> {
   const { data, error } = await query
   if (error) throw new DbError(error)
@@ -76,7 +76,7 @@ export async function unwrap<T>(query: PromiseLike<Result<T>>): Promise<T> {
   return data
 }
 
-/** For `.maybeSingle()`, where no row is a legitimate answer. */
+/** Per a `.maybeSingle()`, on no tenir cap fila és una resposta legítima. */
 export async function unwrapMaybe<T>(query: PromiseLike<Result<T>>): Promise<T | null> {
   const { data, error } = await query
   if (error) throw new DbError(error)
@@ -84,11 +84,12 @@ export async function unwrapMaybe<T>(query: PromiseLike<Result<T>>): Promise<T |
 }
 
 /**
- * As `unwrap`, for the queries whose generated type is known to be wrong.
+ * Igual que `unwrap`, per a les consultes el tipus generat de les quals se sap
+ * que és incorrecte.
  *
- * The corrected shapes live in lib/schema.ts with the reason each one is
- * corrected. This is the one place the assertion happens, rather than an `as`
- * at every call site where nobody would read the reason.
+ * Les formes corregides viuen a lib/schema.ts amb el motiu de cada correcció.
+ * Aquest és l'únic lloc on passa l'afirmació, en lloc d'un `as` a cada crida
+ * on ningú no llegiria el motiu.
  */
 export async function unwrapAs<T>(query: PromiseLike<Result<unknown>>): Promise<T> {
   return (await unwrap(query)) as T

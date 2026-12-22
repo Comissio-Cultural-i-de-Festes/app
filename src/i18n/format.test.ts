@@ -11,14 +11,14 @@ import {
 } from './format'
 
 /**
- * These are the ones with an opinion in them. The rest of format.ts is Intl
- * with the association's time zone pinned, which has nothing to assert that is
- * not really a test of Intl.
+ * Són els que tenen una opinió. La resta de format.ts és Intl amb la zona
+ * horària de l'associació fixada, i no hi ha res a afirmar que no sigui en
+ * realitat una prova d'Intl.
  */
 
 describe('the time of day', () => {
   it('is 24-hour in all three, for «a les {{hora}}»', () => {
-    // 20:40 UTC is 21:40 in Madrid in November.
+    // 20:40 UTC són les 21:40 a Madrid al novembre.
     const nit = new Date('2026-11-27T20:40:00Z')
     expect(formatTime(nit, 'ca')).toBe('21:40')
     expect(formatTime(nit, 'es')).toBe('21:40')
@@ -39,8 +39,8 @@ describe('ordinals', () => {
   })
 
   it('makes the Catalan feminine -a throughout', () => {
-    // "La Politècnica va 2a". The masculine 2n here would be the kind of
-    // mistake that makes an app read as translated rather than written.
+    // «La Politècnica va 2a». El masculí «2n» aquí seria el tipus d'error que fa
+    // que una app sembli traduïda en lloc d'escrita.
     expect(formatOrdinal(1, 'ca', 'f')).toBe('1a')
     expect(formatOrdinal(2, 'ca', 'f')).toBe('2a')
     expect(formatOrdinal(5, 'ca', 'f')).toBe('5a')
@@ -65,9 +65,9 @@ describe('ordinals', () => {
 })
 
 describe('how many sleeps away', () => {
-  // Europe/Madrid, so a UTC timestamp late in the evening is already the next
-  // calendar day locally in summer. This is the whole reason the calculation
-  // does not just subtract two timestamps.
+  // Europe/Madrid, així que un timestamp UTC tard al vespre ja és el dia
+  // següent a l'hora local a l'estiu. Aquesta és tota la raó perquè el càlcul
+  // no resti simplement dos timestamps.
   const friday = new Date('2026-09-25T19:00:00Z')
 
   it('is zero on the day itself, whatever the hour', () => {
@@ -76,8 +76,9 @@ describe('how many sleeps away', () => {
   })
 
   it('is one the evening before, not zero', () => {
-    // 23:30 UTC on the 24th is already 01:30 on the 25th in Madrid, so a naive
-    // difference in hours would call an event the following evening "today".
+    // 23:30 UTC del dia 24 ja són les 01:30 del dia 25 a Madrid, així que una
+    // diferència ingènua en hores diria que un esdeveniment de l'endemà al vespre
+    // és «avui».
     expect(daysUntil(friday, new Date('2026-09-24T09:00:00Z'))).toBe(1)
   })
 
@@ -86,9 +87,9 @@ describe('how many sleeps away', () => {
   })
 
   it('counts from the local day, so late-night UTC has already rolled over', () => {
-    // 23:00 UTC on the 20th is 01:00 on the 21st in Madrid, so there are four
-    // sleeps to Friday and not five. Someone opening the app at one in the
-    // morning is in tomorrow, and the countdown has to agree with them.
+    // 23:00 UTC del dia 20 són les 01:00 del dia 21 a Madrid, així que hi ha quatre
+    // dormides fins divendres i no cinc. Qui obre l'app a la una de la matinada
+    // ja és a demà, i el compte enrere ha de coincidir amb ell.
     expect(daysUntil(friday, new Date('2026-09-20T23:00:00Z'))).toBe(4)
   })
 
@@ -97,8 +98,8 @@ describe('how many sleeps away', () => {
   })
 
   it('puts a late-night event on the day it started', () => {
-    // 00:30 UTC on the 26th is 02:30 on the 26th in Madrid, but the party
-    // began on the 25th and that is the day everybody will call it.
+    // 00:30 UTC del dia 26 són les 02:30 del dia 26 a Madrid, però la festa va
+    // començar el dia 25, i aquest és el dia que tothom li dirà.
     const after = new Date('2026-09-26T00:30:00Z')
     expect(zonedDayStart(after)).toBeGreaterThan(zonedDayStart(friday))
   })

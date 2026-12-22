@@ -44,17 +44,18 @@ const HINTS: Readonly<Record<string, string>> = {
 }
 
 /**
- * Which sentence a failure gets.
+ * Quina frase rep una fallada.
  *
- * The locale files have had an honest vocabulary since the first commit —
- * `errors.forbidden`, `errors.notFound`, `errors.offline`, `errors.rateLimited`
- * — and every screen was showing `errors.network` or `errors.generic` instead,
- * because nothing mapped a Postgres error code onto a sentence. So a member
- * whose session had lapsed was told the network was down, and someone in a
- * basement was told to try again as if trying again could work.
+ * Els fitxers d'idiomes han tingut un vocabulari honest des del primer commit
+ * —`errors.forbidden`, `errors.notFound`, `errors.offline`,
+ * `errors.rateLimited`— i cada pantalla mostrava `errors.network` o
+ * `errors.generic` en lloc d'aquests, perquè res no aplicava un codi d'error
+ * de Postgres a una frase. Així que a un soci la sessió del qual havia caducat
+ * li deien que la xarxa no funcionava, i a algú en un soterrani li deien que
+ * tornés a provar com si tornar a provar pogués funcionar.
  *
- * The distinction is not cosmetic. Each of these leads somewhere different:
- * wait, sign in again, ask the junta, or stop.
+ * La distinció no és cosmètica. Cadascun porta a un lloc diferent: esperar,
+ * tornar a entrar, demanar-ho a la junta, o parar.
  */
 export function errorKey(error: unknown, online = navigator.onLine): string {
   // Abans que l'offline: triar un fitxer que no es pot llegir no té res a
@@ -72,38 +73,40 @@ export function errorKey(error: unknown, online = navigator.onLine): string {
     // que la classe a la qual pertany.
     const named = HINTS[error.hint]
     if (named !== undefined) return named
-    // 42501 insufficient_privilege — a policy said no. Retrying never helps.
+    // 42501 insufficient_privilege: una política ha dit que no. Tornar-ho a provar
+    // mai no ajuda.
     if (error.code === '42501') return 'errors.forbidden'
-    // Class 42 is the rest of privileges and undefined objects, 22 bad input,
-    // 23 a constraint. A member can do nothing about any of them.
+    // La classe 42 és la resta de privilegis i objectes no definits, el 22 entrada
+    // no vàlida, el 23 una restricció. Un soci no hi pot fer res.
     if (/^(?:42|22|23)/.test(error.code)) return 'errors.generic'
-    // P0002 no_data_found — the RPCs raise it for the thing that is not there:
-    // «esdeveniment inexistent», «aquesta persona no esta fitxada», «aquest
-    // grau no existeix», «proposta inexistent». Twelve sites, and every one of
-    // them was being told the network was down.
+    // P0002 no_data_found: les RPC el llancen per a la cosa que no hi és: «esdeveniment
+    // inexistent», «aquesta persona no està fitxada», «aquest grau no existeix»,
+    // «proposta inexistent». Dotze llocs, i cadascun deia a la persona que la
+    // xarxa estava caiguda.
     if (error.code === 'P0002') return 'errors.notFound'
-    // P0001 is plpgsql's default for a bare `raise`, and the two sites that
-    // use it are business refusals: an event that still has points on it, and
-    // a profile that is not active. Neither is about permission exactly, so
-    // this is the closest honest key rather than the right one — a per-case
-    // sentence would need those two RPCs to carry codes of their own.
+    // P0001 és el valor per defecte de plpgsql per a un `raise` sense codi, i els
+    // dos llocs que l'usen són negatives de negoci: un esdeveniment que encara té
+    // punts, i un perfil que no és actiu. Cap de les dues no va exactament de
+    // permisos, així que aquesta és la clau més honesta a l'abast, però no la
+    // correcta: una frase per cas necessitaria que aquestes dues RPC portessin
+    // codis propis.
     if (error.code === 'P0001') return 'errors.forbidden'
-    // 55000 object_not_in_prerequisite_state — one site, and it is the invite
-    // generator failing to find a free code. That one really does come good on
-    // a second try, so «try again in a moment» is the correct advice.
+    // 55000 object_not_in_prerequisite_state: un sol lloc, i és el generador
+    // d'invitacions que no troba un codi lliure. Aquest sí que es recupera a la
+    // segona, així que «torna a provar d'aquí un moment» és el consell correcte.
     if (error.code === '55000') return 'errors.generic'
-    // PostgREST's own: no row where one was required, and its parse failures.
+    // Els de PostgREST: cap fila on n'hi calia una, i els seus errors d'anàlisi.
     if (error.code === 'PGRST116') return 'errors.notFound'
-    // 202 is a function the schema cache does not have, 203 is one whose
-    // arguments no longer match. Both mean the same thing in practice: the app
-    // was deployed and the migrations were not. "Try again in a moment" is
-    // advice that cannot ever work for it, and the person reading it is
-    // usually the one who can fix it.
+    // 202 és una funció que la memòria cau de l'esquema no té, 203 és una els
+    // arguments de la qual ja no coincideixen. A la pràctica volen dir el mateix:
+    // l'app es va desplegar i les migracions no. «Torna a provar d'aquí un moment»
+    // és un consell que mai no pot funcionar en aquest cas, i qui el llegeix sol
+    // ser qui ho pot arreglar.
     if (error.code === 'PGRST202' || error.code === 'PGRST203') return 'errors.behindServer'
     if (error.code.startsWith('PGRST')) return 'errors.generic'
     if (error.code === '429') return 'errors.rateLimited'
   }
 
-  // Anything else is a transport failure or a server that did not answer.
+  // Qualsevol altra cosa és una fallada de transport o un servidor que no ha contestat.
   return 'errors.network'
 }

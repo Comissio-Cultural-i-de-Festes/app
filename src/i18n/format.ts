@@ -3,12 +3,12 @@ import { env } from '@/config/env'
 import { INTL_LOCALE, type Locale } from './locales'
 
 /**
- * Dates and numbers, always through Intl and never formatted by hand.
+ * Dates i números, sempre a través d'Intl i mai formatats a mà.
  *
- * Events are nocturnal, so everything is a `timestamptz` in UTC on the server
- * and gets formatted here in the association's zone. Formatting in the
- * device's zone would put a Saturday-night event on Sunday for anyone whose
- * phone is set elsewhere.
+ * Els esdeveniments són nocturns, així que tot és un `timestamptz` en UTC al
+ * servidor i es formata aquí en la zona de l'associació. Formatar-ho en la zona
+ * del dispositiu posaria un esdeveniment de dissabte a la nit en diumenge per a
+ * qui tingui el telèfon configurat en una altra zona.
  */
 export const APP_TIME_ZONE = env.timeZone
 
@@ -30,13 +30,13 @@ export const formatDayMonth = (d: Date, l: Locale): string =>
   dtf(l, { day: 'numeric', month: 'short' }).format(d)
 
 /**
- * "nov. 2023". For a date that is not from the current course.
+ * «nov. 2023». Per a una data que no és del curs actual.
  *
- * The day goes and the year arrives on purpose. A warning from three courses
- * back rendered as "4 de nov." next to one from last week reads as last
- * November, and the column is 52px wide — day, month and year in it wrap to
- * three lines. Which year it was is the thing that matters about an old row;
- * which day of November it was, is not.
+ * El dia es perd i l'any s'hi posa a propòsit. Un avís de fa tres cursos
+ * que es mostri com «4 de nov.» al costat d'un de la setmana passada es
+ * llegeix com el novembre passat, i la columna fa 52px d'ample: dia, mes i
+ * any hi fan tres línies. L'important d'una fila antiga és quin any era;
+ * quin dia de novembre era, no.
  */
 export const formatMonthYear = (d: Date, l: Locale): string =>
   dtf(l, { month: 'short', year: 'numeric' }).format(d)
@@ -55,16 +55,15 @@ export const formatDateTime = (d: Date, l: Locale): string =>
   }).format(d)
 
 /**
- * "12è", "2a", "2.º", "12th".
+ * «12è», «2a», «2.º», «12th».
  *
- * Not Intl: `Intl.PluralRules` with `type: 'ordinal'` gives you the category,
- * not the suffix, and there is no API that gives the suffix for Catalan at
- * all. The rules are short enough to write down.
+ * Sense Intl: `Intl.PluralRules` amb `type: 'ordinal'` et dona la categoria,
+ * no el sufix, i no hi ha cap API que doni el sufix del català. Les regles
+ * són prou curtes per escriure-les.
  *
- * Gender matters in two of the three languages and is not optional there: the
- * school is feminine ("la Politècnica va 2a") and a person's position is
- * masculine ("vas 12è"), and getting it wrong is the kind of mistake that
- * makes an app read as translated rather than written.
+ * El gènere importa en dos dels tres idiomes i aquí no és opcional: l'escola
+ * és femenina («la Politècnica va 2a») i el càrrec d'una persona és masculí
+ * («vas 12è»). Equivocar-se així fa que una app es noti traduïda i no escrita.
  */
 export function formatOrdinal(n: number, l: Locale, gender: 'm' | 'f' = 'm'): string {
   if (l === 'en') {
@@ -76,19 +75,19 @@ export function formatOrdinal(n: number, l: Locale, gender: 'm' | 'f' = 'm'): st
 
   if (l === 'es') return `${String(n)}.${gender === 'f' ? 'ª' : 'º'}`
 
-  // Catalan abbreviates the first four ordinals from their own words — primer,
-  // segon, tercer, quart — and everything from cinquè on takes -è. The
-  // feminine (primera, segona, cinquena) is always -a.
+  // En català, els quatre primers ordinals s'abreugen a partir de les seves
+  // paraules: primer, segon, tercer, quart. Des de cinquè endavant, tots
+  // acaben en -è. El femení (primera, segona, cinquena) sempre és en -a.
   if (gender === 'f') return `${String(n)}a`
   const special: Record<number, string> = { 1: 'r', 2: 'n', 3: 'r', 4: 't' }
   return `${String(n)}${special[n] ?? 'è'}`
 }
 
 /**
- * The long form, for the one place on a screen that spells the date out.
+ * La forma llarga, per al lloc de la pantalla que escriu la data sencera.
  *
- * Anywhere else this is too much: "divendres, 12 de setembre de 2026, 21:00"
- * is a sentence, and a sentence in an eyebrow stops being read.
+ * A qualsevol altre lloc és massa: «divendres, 12 de setembre de 2026, 21:00»
+ * és una frase, i una frase dins d'una etiqueta deixa de llegir-se.
  */
 export const formatDateLong = (d: Date, l: Locale): string =>
   dtf(l, {
@@ -129,17 +128,17 @@ export const formatWeekdayLong = (d: Date, l: Locale): string =>
   dtf(l, { weekday: 'long' }).format(d)
 
 /**
- * An index for `date`'s calendar day in the association's time zone.
+ * Un índex per al dia natural de `date` a la zona horària de l'associació.
  *
- * NOT AN INSTANT. It is midnight UTC on the local calendar date, which is two
- * hours adrift of the moment that day actually began in Madrid. Compare two of
- * these to each other — same day, or how many sleeps apart — and never against
- * a timestamp, or everything between midnight and 02:00 lands on the wrong
- * side of it.
+ * NO ÉS UN INSTANT. És la mitjanit UTC d'aquella data local, que està dues
+ * hores desfasada del moment en què el dia va començar de veritat a Madrid.
+ * Compara'n dos entre ells —mateix dia, o quants dies hi ha entremig— i mai
+ * amb una marca de temps, o tot el que hi ha entre la mitjanit i les 02:00
+ * caurà al costat equivocat.
  *
- * The arithmetic has to happen on calendar days rather than raw timestamps:
- * subtracting hours would call a party starting at 00:30 tonight "tomorrow",
- * and one at 23:00 "in 0 days".
+ * L'aritmètica s'ha de fer amb dies de calendari i no amb marques de temps:
+ * restar hores faria que una festa que comença a les 00:30 d'aquesta nit
+ * sigui «demà», i una que comença a les 23:00 sigui «d'aquí 0 dies».
  */
 export function zonedDayStart(date: Date): number {
   const parts = dtf('en', { year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date)
@@ -148,7 +147,10 @@ export function zonedDayStart(date: Date): number {
   return Date.UTC(Number(get('year')), Number(get('month')) - 1, Number(get('day')))
 }
 
-/** The hour of the day, 0–23, on `date`'s clock in the association's time zone. */
+/**
+ * L'hora del dia, de 0 a 23, en el rellotge de `date` a la zona horària de
+ * l'associació.
+ */
 export function zonedHour(date: Date): number {
   const hour = dtf('en', { hour: '2-digit', hourCycle: 'h23' }).formatToParts(date)
   return Number(hour.find((p) => p.type === 'hour')?.value ?? '0')
@@ -156,7 +158,7 @@ export function zonedHour(date: Date): number {
 
 const DAY_MS = 86_400_000
 
-/** Whole days from today to `date`, in the association's time zone. */
+/** Dies sencers des d'avui fins a `date`, a la zona horària de l'associació. */
 export function daysUntil(date: Date, now: Date = new Date()): number {
   return Math.round((zonedDayStart(date) - zonedDayStart(now)) / DAY_MS)
 }

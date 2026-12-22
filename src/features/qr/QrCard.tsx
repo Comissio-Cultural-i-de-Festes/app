@@ -38,8 +38,9 @@ function QrPass({ token, name, subtitle = '', children }: QrCardProps) {
 
     let active = true
 
-    // The encoder owns the four-module quiet zone. An integer backing scale
-    // keeps every module square while CSS sizes the canvas for the viewport.
+    // L'encoder es fa càrrec de la zona de silenci de quatre mòduls. Una escala
+    // entera de suport manté cada mòdul quadrat mentre el CSS dimensiona el
+    // canvas per a la pantalla.
     void QRCode.toCanvas(canvas, token, {
       margin: 4,
       scale: 32,

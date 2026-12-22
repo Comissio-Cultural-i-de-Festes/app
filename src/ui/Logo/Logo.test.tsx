@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 
-/** Configuration alone chooses the artwork, even when two forks share a name. */
+/** La configuració sola tria la il·lustració, encara que dues còpies
+ * comparteixin nom. */
 afterEach(() => {
   vi.unstubAllEnvs()
   vi.resetModules()

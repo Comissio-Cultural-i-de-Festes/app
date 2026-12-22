@@ -16,14 +16,15 @@ import { useQuery } from '@tanstack/react-query'
 import { propose, proposalKeys } from './api'
 
 /**
- * Two fields, and two sentences about what happens next.
+ * Dos camps, i dues frases sobre què passa després.
  *
- * The title can arrive pre-filled from the empty state's suggestions, and it
- * stays editable — the suggestion is a way past a blank field, not a choice.
+ * El títol pot arribar ja omplert des dels suggeriments de l'estat buit, i
+ * continua sent editable — el suggeriment és una manera de superar un camp en
+ * blanc, no una elecció.
  *
- * Both notes are here rather than after publishing, because both change whether
- * somebody presses the button: it goes up with your name on it, and if it goes
- * ahead you are paid for it.
+ * Les dues notes són aquí i no després de publicar, perquè totes dues canvien
+ * si algú prem el botó: es publica amb el teu nom, i si tira endavant, en
+ * pagues el cost.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -58,22 +59,24 @@ export function NewIdeaScreen() {
       await client.invalidateQueries({ queryKey: proposalKeys.list() })
       back()
     },
-    // Offline is not a refusal. `propose` writes the idea to the queue before
-    // it tries to send it, so it is safe on the phone either way and the list
-    // is where the waiting count lives. Anything else — a policy saying no, a
-    // title the CHECK refuses — stays on this screen with its reason.
+    // Sense xarxa no és un rebuig. `propose` escriu la idea a la cua abans
+    // d'intentar enviar-la, així que és segura al mòbil de totes maneres, i la
+    // llista és on viu el compte d'espera. Qualsevol altra cosa — una política
+    // que diu que no, un títol que el CHECK rebutja — es queda en aquesta
+    // pantalla amb el seu motiu.
     //
-    // So does an idea the phone could not write down. Leaving would throw the
-    // text away with nothing queued to bring it back; staying keeps it in the
-    // fields, with the reason, for when there is signal.
+    // Així també passa amb una idea que el mòbil no ha pogut apuntar. Sortir-ne
+    // esborraria el text sense res a la cua que el recuperi; quedar-s'hi el
+    // manté als camps, amb el motiu, per quan hi hagi senyal.
     onError: (cause) => {
       if (navigator.onLine || cause instanceof NotSaved) return
       back()
     },
   })
 
-  // The CHECK on the column is 3 to 120. Mirrored here so the button is off
-  // rather than the server saying no to something it could have said earlier.
+  // La columna CHECK admet de 3 a 120. Ho dupliquem aquí perquè el botó quedi
+  // desactivat, i no perquè el servidor digui que no a una cosa que ja es podia
+  // haver dit abans.
   const clean = titol.trim()
   const valid = clean.length >= 3 && clean.length <= 120
 

@@ -1,17 +1,18 @@
 import { Places } from 'app-comi'
 
 /**
- * The number is the reason somebody opens an event screen twice in an evening,
- * so it gets the display face at its largest and its own states.
+ * El número és la raó per la qual algú obre una pantalla d'esdeveniment dues
+ * vegades en una nit, així que té la tipografia de display a la seva mida més
+ * gran i els seus propis estats.
  *
- * Every cell is phone width because the block is gutter-padded and belongs to
- * a full screen, not a card.
+ * Totes les cel·les són d'amplada de mòbil perquè el bloc té padding i pertany a
+ * una pantalla completa, no a una targeta.
  */
 function Screen({ children }: { readonly children: React.ReactNode }) {
   return <div className="w-[390px]">{children}</div>
 }
 
-/** Places still going: the plain state. */
+/** Encara hi ha places: l'estat normal. */
 export function Free() {
   return (
     <Screen>
@@ -21,8 +22,8 @@ export function Free() {
 }
 
 /**
- * The last place is not the twentieth. It gets amber and a line saying it will
- * not last — the prototype gives it its own state on purpose.
+ * L'última plaça no és la vintena. Té ambre i una línia que diu que no durarà;
+ * el prototip li dona un estat propi a propòsit.
  */
 export function TheLastOne() {
   return (
@@ -32,7 +33,7 @@ export function TheLastOne() {
   )
 }
 
-/** Full, with nobody waiting yet. */
+/** Ple, sense ningú en espera encara. */
 export function FullNoQueue() {
   return (
     <Screen>
@@ -41,7 +42,7 @@ export function FullNoQueue() {
   )
 }
 
-/** Full, with a queue — people do drop out, and the copy says so. */
+/** Ple, amb cua: la gent es fa enrere, i el text ho diu. */
 export function FullWithAQueue() {
   return (
     <Screen>
@@ -50,7 +51,7 @@ export function FullWithAQueue() {
   )
 }
 
-/** Afterwards it stops counting places and counts who came, and the points. */
+/** Després, deixa de comptar places i compta qui va venir, i els punts. */
 export function AfterTheEvent() {
   return (
     <Screen>

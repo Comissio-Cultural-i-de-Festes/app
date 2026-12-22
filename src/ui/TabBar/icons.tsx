@@ -1,4 +1,5 @@
-/** The only icon in the bar. `currentColor`, so the block it sits on drives it. */
+/** L'única icona de la barra. `currentColor`, així que el bloc on es posa
+ * la governa. */
 export function QrIcon({ className }: { readonly className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>

@@ -2,13 +2,14 @@ import { unwrapAs } from '@/lib/db'
 import { supabase } from '@/lib/supabase'
 
 /**
- * The trail.
+ * El rastre.
  *
- * Every RPC that changes something a person would argue about writes a row
- * here, and until now nothing read them back. Two questions make this worth a
- * screen: who appointed that admin, and what does the association hold about
- * one particular person — the second being a request somebody has a right to
- * make and the junta has to be able to answer without a database client.
+ * Cada RPC que canvia alguna cosa sobre la qual una persona discutiria escriu
+ * una fila aquí, i fins ara ningú no les llegia. Dues preguntes fan que valgui
+ * la pena una pantalla: qui va nomenar aquell administrador, i què té
+ * l'associació sobre una persona concreta. La segona és una petició que algú
+ * té dret a fer, i la junta ha de poder respondre-la sense un client de base de
+ * dades.
  */
 
 /**
@@ -81,13 +82,13 @@ export const auditKeys = {
 export const AUDIT_SEMPRE_FRESC = { staleTime: 0 } as const
 
 /**
- * A page of it, newest first.
+ * Una pàgina, la més nova primer.
  *
- * The actor comes through the foreign key rather than a second round trip, and
- * it is nullable on purpose: `actor_id` is `on delete set null`, so an entry
- * outlives the account that made it. An unnamed row is still a true record of
- * something that happened, and dropping it would be the one thing an audit log
- * must never do.
+ * L'autor arriba per la clau forana en lloc d'un segon viatge d'anada i tornada,
+ * i és anul·lable a propòsit: `actor_id` és `on delete set null`, així que una
+ * entrada sobreviu al compte que la va fer. Una fila sense nom és igualment un
+ * registre cert d'alguna cosa que va passar, i eliminar-la seria l'única cosa
+ * que un registre d'auditoria no ha de fer mai.
  */
 export async function fetchAudit(page: number): Promise<AuditRow[]> {
   const from = page * PAGE

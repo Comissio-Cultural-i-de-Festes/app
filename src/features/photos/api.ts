@@ -3,16 +3,16 @@ import { DOOR_PHOTOS, keepOnly, removeObjects, uploadDoorPhoto } from '@/lib/sto
 import { supabase } from '@/lib/supabase'
 
 /**
- * The nights you were at, and the two photographs of each.
+ * Les nits en què vas ser, i les dues fotografies de cadascuna.
  *
- * One RPC and one batch of signed URLs, because the diptych screen shows a
- * night and a list of the nights before it, and doing that as a request per
- * night would be a request per night.
+ * Una RPC i un lot d'URLs signades, perquè la pantalla del díptic mostra una
+ * nit i una llista de les nits anteriors, i fer-ho amb una petició per nit
+ * seria una petició per nit.
  *
- * `my_photos()` returns every night you checked in to, photographs or not.
- * That looks like too much until you read the drawings: there is a case for
- * "you have neither" — the junta had the door camera off and you never took
- * yours — and the screen for it has to be reachable by somebody who was there.
+ * `my_photos()` retorna cada nit a què vas quedar fitxat, tingui fotografies o
+ * no. Sembla massa fins que llegeixes els dibuixos: hi ha un cas per a «no en
+ * tens cap», quan la junta tenia la càmera de la porta apagada i tu no vas fer
+ * la teva, i la pantalla per a això ha de ser accessible a qui hi va ser.
  */
 
 export interface Night {
@@ -41,7 +41,7 @@ export function pathsOf(nights: readonly Night[]): string[] {
   )
 }
 
-/** Which of the drawings' three cases this night is. */
+/** Quin dels tres casos dels dibuixos és aquesta nit. */
 export type NightShape = 'both' | 'entryOnly' | 'neither'
 
 export function shapeOf(night: Night): NightShape {
@@ -51,19 +51,18 @@ export function shapeOf(night: Night): NightShape {
 }
 
 /**
- * Your own photograph at the end of a night.
+ * La teva fotografia al final d'una nit.
  *
- * Upload first, then point the row at it — the same order as the door, and for
- * the same reason: the path does not exist until the object does. If the RPC
- * refuses, the object is taken straight back out; a stray photograph of
- * somebody's face is not something to leave lying around because a write
- * failed.
+ * Primer es puja i després s'apunta la fila cap a ella: el mateix ordre que a la
+ * porta, i per la mateixa raó, que el camí no existeix fins que existeix
+ * l'objecte. Si la RPC refusa, l'objecte s'esborra de seguida; una fotografia
+ * de la cara d'algú no es deixa per allà perquè una escriptura ha fallat.
  *
- * And once the row points at the new one, the one it replaces goes too. Until
- * now a retaken selfie left the old one in the bucket for ever: a photograph of
- * somebody's face that nothing pointed at any more. Not awaited and never
- * throwing: the picture has been saved by then, and whatever survives a
- * dropped connection the daily sweep (migration 91) picks up.
+ * I quan la fila ja apunta a la nova, la que reemplaça també se'n va. Fins ara
+ * un selfie refet deixava l'antic al bucket per sempre: una fotografia de la
+ * cara d'algú que ja no apuntava a res. No s'espera i mai no llança errors: la
+ * imatge ja s'ha desat en aquest punt, i tot el que sobrevisqui a una connexió
+ * caiguda ho recull la neteja diària (migració 91).
  */
 export async function saveExitPhoto(eventId: string, userId: string, photo: Blob): Promise<void> {
   const path = await uploadDoorPhoto(photo, 'sortida', eventId, userId)
@@ -117,18 +116,18 @@ export async function saveEntryPhoto(eventId: string, userId: string, photo: Blo
 }
 
 /**
- * Forgetting one. The row lets go first and the file goes second: the other
- * order leaves a moment where the diptych points at something that is gone,
- * which draws a broken picture rather than the "take one" it should.
+ * Oblidar-ne una. La fila deixa anar primer i el fitxer després: l'altre ordre
+ * deixa un moment en què el díptic apunta a una cosa que ja no hi és, cosa que
+ * dibuixa una imatge trencada en lloc del «fes-ne una» que hauria de mostrar.
  */
 export async function removeExitPhoto(eventId: string): Promise<void> {
   const { data, error } = await supabase.rpc('clear_exit_photo', { p_event_id: eventId })
   if (error) throw new DbError(error)
 
   const path = (data as { cami?: string } | null)?.cami
-  // Through `removeObjects`, so its signed URL leaves the cache with it. A
-  // failure is still not this screen's to report: the row has let go, and the
-  // daily sweep takes what is left.
+  // Via `removeObjects`, així que la seva URL signada surt de la memòria cau.
+  // Un error encara no és cosa d'aquesta pantalla: la fila ja s'ha desprès, i
+  // la neteja diària s'emporta el que quedi.
   if (typeof path === 'string' && path !== '') {
     await removeObjects(DOOR_PHOTOS, [path]).catch(() => [])
   }

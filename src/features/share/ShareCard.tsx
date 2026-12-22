@@ -5,21 +5,21 @@ import { type Card, drawCard } from '@/lib/cards'
 import { cardFilename, canShareFiles, shareCard } from '@/lib/share'
 
 /**
- * The button that makes a card and hands it over.
+ * El botó que fa una targeta i la lliura.
  *
- * Four screens use it and none of them draws anything until it is pressed: a
- * 1080×1920 canvas plus a font load is not something to do on the off chance,
- * on a phone, while somebody is reading.
+ * Quatre pantalles l'usen, i cap no dibuixa res fins que es prem: un llenç de
+ * 1080×1920 més la càrrega d'un tipus de lletra no és quelcom per fer per si de
+ * cas, en un mòbil, mentre algú llegeix.
  *
- * The label is the confirmation, the way `EventScreen`'s share button already
- * works — 2500 ms and no toast. And it tells the truth about which of the two
- * things it is going to do: on a phone that cannot share files it says «desa-la
- * al carret» from the start rather than promising a share sheet and producing a
- * download.
+ * L'etiqueta és la confirmació, igual que el botó de compartir de `EventScreen`
+ * ja funciona: 2500 ms i sense avís emergent. I diu la veritat sobre quina de
+ * les dues coses farà: en un mòbil que no pot compartir fitxers ja diu «desa-la
+ * al carret» des del principi, en lloc de prometre un full de compartir i
+ * produir una descàrrega.
  *
- * Nothing is published by anybody but the person pressing it. That is worth
- * saying out loud because it is the difference between this and every other
- * app that offers to post on your behalf.
+ * Ningú no publica res més que la persona que ho prem. Val la pena dir-ho en
+ * veu alta perquè és la diferència entre això i cada altra app que s'ofereix a
+ * publicar en nom teu.
  */
 
 const CONFIRM_MS = 2500
@@ -32,18 +32,19 @@ export function ShareCard({
   text,
   variant = 'solid',
 }: {
-  /** Built on demand: photographs are fetched and a canvas is drawn. */
+  /** Es construeix a demanda: es carreguen les fotos i es dibuixa un canvas. */
   readonly card: () => Promise<Card>
-  /** Parts of the filename somebody will see in their photo roll. */
+  /** Parts del nom de fitxer que algú veurà al seu rodet de fotos. */
   readonly name: readonly string[]
   readonly text?: string
   readonly variant?: 'solid' | 'quiet'
 }) {
   const { t } = useTranslation()
   const [state, setState] = useState<State>('idle')
-  // Whether this phone can take a file at all, decided before the first press
-  // so the button says the right thing from the start. Asked once, with a real
-  // PNG: `canShare` inspects the payload and a plain object gets a false no.
+  // Si aquest mòbil pot rebre un fitxer, es decideix abans de la primera
+  // pulsació perquè el botó digui la cosa correcta des del principi. Es
+  // pregunta una vegada, amb un PNG real: `canShare` inspecciona la càrrega,
+  // i un objecte pla rep un no.
   const [canShare] = useState(() =>
     canShareFiles(
       new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], { type: 'image/png' }),
@@ -72,8 +73,8 @@ export function ShareCard({
     try {
       const blob = await drawCard(await card())
       const outcome = await shareCard(blob, cardFilename(name), text)
-      // Cancelling is not a failure and not a success: the sheet opened and the
-      // person closed it. Straight back to the button they pressed.
+      // Cancel·lar no és ni un fracàs ni un èxit: el full s'ha obert i la persona
+      // l'ha tancat. Torna directament al botó que ha premut.
       if (outcome === 'cancelled') setState('idle')
       else settle(outcome === 'shared' ? 'shared' : outcome === 'saved' ? 'saved' : 'failed')
     } catch {
@@ -120,10 +121,17 @@ export function ShareCard({
   )
 }
 
-/** The drawings' own glyph: out of the phone, or down into it. */
+/** La icona pròpia dels dibuixos: cap fora del mòbil, o cap a dins. */
 function UpArrow({ down }: { readonly down: boolean }) {
   return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" className="flex-none">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+      className="flex-none"
+    >
       <path d="M10 2.5v11" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
       <path
         d={down ? 'M5.5 9 10 13.5 14.5 9' : 'M5.5 7 10 2.5 14.5 7'}

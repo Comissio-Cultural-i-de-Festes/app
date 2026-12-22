@@ -5,34 +5,35 @@ import { rememberReturn } from './returnTo'
 import { INVITE_PARAM } from './useInvite'
 
 /**
- * Sign in with Google, and the one thing that could go wrong on iOS.
+ * Entrar amb Google, i l'únic que pot anar malament a iOS.
  *
- * The magic link stranded people because the link was opened from Mail — a
- * different app, with no way to hand back to a home-screen icon, so the
- * session landed in Safari's storage and the installed app stayed signed out.
+ * L'enllaç màgic deixava gent penjada perquè s'obria des de Mail (una altra
+ * app, sense manera de tornar a la icona de la pantalla d'inici), així que la
+ * sessió aterrava a l'emmagatzematge de Safari i l'app instal·lada seguia
+ * desconnectada.
  *
- * OAuth is a different shape. The app itself navigates away and the provider
- * redirects back to our own origin, which is inside the manifest scope, and
- * iOS returns an in-scope navigation to the installed app rather than leaving
- * it in the browser sheet. The PKCE verifier stays in the context that started
- * the trip, which is the same one that receives the code.
+ * OAuth és una forma diferent. L'app mateixa navega cap a fora i el proveïdor
+ * redirigeix de tornada al nostre propi origen, que està dins de l'àmbit del
+ * manifest, i iOS torna una navegació dins de l'àmbit a l'app instal·lada en
+ * lloc de deixar-la al full del navegador. El verificador PKCE es queda al
+ * context que va iniciar el viatge, que és el mateix que rep el codi.
  *
- * That is the theory, and it holds on every iOS since 12.2 as far as the
- * documentation goes. It has not been proved on a real handset here, so the
- * marker below exists: if we come back to an installed app with no session,
- * that is the trip having ended somewhere else, and it is worth saying so out
- * loud rather than showing a screen that looks like nothing happened.
+ * Aquesta és la teoria, i en principi es compleix a tots els iOS des de la
+ * 12.2, segons la documentació. Aquí no s'ha provat en un telèfon real, així
+ * que hi ha el marcador de sota: si tornem a una app instal·lada sense sessió,
+ * és que el viatge ha acabat en un altre lloc, i val la pena dir-ho en veu alta
+ * en lloc de mostrar una pantalla que sembli que no ha passat res.
  */
 
 const STARTED_KEY = 'comi.oauth.startedAt'
-/** Long enough for somebody to actually type a Google password. */
+/** Prou llarg perquè algú pugui escriure de debò una contrasenya de Google. */
 const STRANDED_AFTER_MS = 15 * 60 * 1000
 
 function mark(now = Date.now()): void {
   try {
     localStorage.setItem(STARTED_KEY, String(now))
   } catch {
-    // Storage blocked. We lose the detection, not the sign-in.
+    // Emmagatzematge bloquejat. Perdem la detecció, no l'inici de sessió.
   }
 }
 
@@ -53,10 +54,10 @@ export function clearOAuthMark(): void {
 }
 
 /**
- * True when the round trip was started here and never came back with a
- * session. Only meaningful in an installed app: in a browser tab a person who
- * simply gave up looks identical, and telling them something went wrong would
- * be a lie.
+ * Cert quan el viatge d'anada i tornada va començar aquí i mai no va tornar
+ * amb una sessió. Només té sentit en una app instal·lada: en una pestanya del
+ * navegador, una persona que simplement s'ha cansat es veu igual, i dir-li que
+ * alguna cosa ha anat malament seria mentir.
  */
 export function looksStranded(now = Date.now()): boolean {
   if (!isStandalone()) return false
@@ -70,8 +71,8 @@ export interface GoogleSignInResult {
 }
 
 export async function signInWithGoogle(inviteCode: string | null): Promise<GoogleSignInResult> {
-  // Carry the code through so it can be redeemed once there is a session,
-  // exactly as the email path did.
+  // Porta el codi fins al final perquè es pugui canviar quan hi hagi sessió,
+  // exactament com ho feia el camí del correu.
   const redirect = new URL(window.location.origin)
   if (inviteCode !== null) redirect.searchParams.set(INVITE_PARAM, inviteCode)
 
@@ -82,9 +83,9 @@ export async function signInWithGoogle(inviteCode: string | null): Promise<Googl
     provider: 'google',
     options: {
       redirectTo: redirect.toString(),
-      // No skipBrowserRedirect and no popup, deliberately. supabase-js does a
-      // same-tab window.location.assign, and a popup would never open in a
-      // standalone iOS app anyway.
+      // Sense skipBrowserRedirect i sense finestra emergent, a propòsit. supabase-js
+      // fa un window.location.assign a la mateixa pestanya, i una finestra
+      // emergent no s'obriria mai en una app iOS instal·lada de totes maneres.
       queryParams: { prompt: 'select_account' },
     },
   })

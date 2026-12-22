@@ -17,10 +17,10 @@ const HREFS = {
 } as const
 
 /**
- * The bar is `position: fixed`, so it would escape any card it is dropped
- * into. A transform on the wrapper makes it the containing block, which pins
- * the bar to the bottom of the frame instead of the viewport — the same shape
- * the app gives it, at phone width.
+ * La barra és `position: fixed`, així que s'escaparia de qualsevol targeta on es
+ * deixés. Una transformació al contenidor fa que sigui el bloc contenidor, la qual
+ * cosa fixa la barra a la part inferior del marc en lloc del viewport: la mateixa
+ * forma que li dona l'app, a amplada de mòbil.
  */
 function Phone({ children }: { readonly children: React.ReactNode }) {
   return (
@@ -33,7 +33,10 @@ function Phone({ children }: { readonly children: React.ReactNode }) {
   )
 }
 
-/** Five slots, My QR in the centre as a brand action rather than a tab. */
+/**
+ * Cinc ranures, amb Les meves QR al centre com a acció de marca en lloc d'una
+ * pestanya.
+ */
 export function Default() {
   return (
     <Phone>
@@ -48,7 +51,7 @@ export function Default() {
   )
 }
 
-/** The current tab: brand icon, brand label, bold. */
+/** La pestanya actual: icona de marca, etiqueta de marca, en negreta. */
 export function OnRanking() {
   return (
     <Phone>
@@ -64,8 +67,9 @@ export function OnRanking() {
 }
 
 /**
- * A tab with no `href` renders as a disabled button at 45% — dimmed but still
- * focusable, and still announced, with the coming-soon suffix on its label.
+ * Una pestanya sense `href` es renderitza com un botó desactivat al 45%: atenuada
+ * però encara enfocable, i encara anunciada, amb el sufix de «properament» a la
+ * seva etiqueta.
  */
 export function TabNotShippedYet() {
   return (

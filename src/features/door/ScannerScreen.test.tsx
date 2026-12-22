@@ -11,7 +11,8 @@ import { ScanGlyph } from './icons'
 import { ScannerScreen } from './ScannerScreen'
 import type { CameraError } from './useCamera'
 
-/** The decoder hands off a value while the scanner keeps the last verdict in view. */
+/** El decodificador passa un valor mentre l'escàner manté a la vista
+ *  l'últim veredicte. */
 const EVENT = '00000000-0000-4000-8000-0000000000e1'
 const TITLE = 'Trobada de prova amb un nom molt llarg que acaba a la Porta Inventada'
 const TOKEN = 'QR sintètic de prova'

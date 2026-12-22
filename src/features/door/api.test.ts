@@ -4,22 +4,22 @@ import type { CheckInStatus } from '@/design/states'
 import type * as Queue from '@/lib/queue'
 
 /**
- * The queue behind the scanner.
+ * La cua de darrere de l'escàner.
  *
- * What is being pinned here is the ordering: a scan is written down BEFORE it
- * is sent and rubbed out after it lands. Written after a failure instead would
- * lose every request that hangs rather than fails — which in a basement with
- * two hundred phones is most of them.
+ * El que s'aferma aquí és l'ordre: un escaneig s'escriu ABANS d'enviar-se i
+ * s'esborra després que arribi. Escriure-ho després d'una fallada perdria totes
+ * les peticions que es queden penjades en lloc de fallar, que en un soterrani
+ * amb dos-cents mòbils són la majoria.
  */
 
 const rpc = vi.fn()
 const store = new Map<string, unknown>()
-/** The phone refusing to write anything down: private mode, a full disk, a blocked open. */
+/** El mòbil es nega a escriure res: mode privat, disc ple, obertura bloquejada. */
 const disk = { refuses: false }
 
-// `check_in` goes through a builder that takes a signal, and an aborted request
-// resolves with an error rather than rejecting, which is what postgrest-js does
-// with a cancelled fetch. Everything else awaits the call as it comes.
+// `check_in` passa per un constructor que accepta un senyal, i una petició
+// avortada es resol amb un error en lloc de rebutjar-se, que és el que fa
+// postgrest-js amb un fetch cancel·lat. La resta espera la crida tal com arriba.
 vi.mock('@/lib/supabase', () => ({
   supabase: {
     rpc: (...args: unknown[]) => {
@@ -55,7 +55,7 @@ vi.mock('@/lib/queue', async (importOriginal) => ({
     if (row !== undefined) store.set(id, { ...row, held: held ?? undefined })
     return Promise.resolve()
   },
-  // Like the real one: an entry somebody removed is not written back.
+  // Igual que el real: una entrada que algú ha esborrat no es torna a escriure.
   bumpTries: (scan: { clientRequestId: string; tries: number }) => {
     if (store.has(scan.clientRequestId)) {
       store.set(scan.clientRequestId, { ...scan, tries: scan.tries + 1 })
@@ -128,9 +128,9 @@ describe('a scan at the door', () => {
   })
 
   it('sends the same request id it wrote down, which is what stops double points', async () => {
-    // check_in is idempotent on this id. Generating a new one on the resend
-    // would turn one arrival into two, and the member would see the points
-    // twice with nothing in the app to explain it.
+    // check_in és idempotent amb aquest id. Generar-ne un de nou al reenviament
+    // convertiria una arribada en dues, i el soci veuria els punts dos cops sense
+    // res a l'app que ho expliqui.
     rpc.mockResolvedValue({ data: null, error: { message: 'network', code: '' } })
     await expect(scan(request('stable'))).rejects.toBeDefined()
 
@@ -159,8 +159,8 @@ describe('a scan at the door', () => {
   })
 
   it('runs one flush at a time, and a second caller shares the first run', async () => {
-    // The timer, the `online` event and both screens all call it. Two runs
-    // over the same snapshot sent every entry twice.
+    // El temporitzador, l'esdeveniment `online` i les dues pantalles el criden tots.
+    // Dues execucions sobre la mateixa instantània enviaven cada entrada dos cops.
     store.set('one', { ...request('one'), at: 1, tries: 0 })
     store.set('two', { ...request('two'), at: 2, tries: 0 })
     rpc.mockResolvedValue({ data: { status: 'ok' }, error: null })
@@ -172,7 +172,7 @@ describe('a scan at the door', () => {
     await expect(first).resolves.toEqual({ sent: 2, left: 0 })
     expect(rpc).toHaveBeenCalledTimes(2)
 
-    // And it is free again once it is done.
+    // I queda lliure un cop acabada.
     store.set('three', { ...request('three'), at: 3, tries: 0 })
     await expect(flushQueue()).resolves.toEqual({ sent: 1, left: 0 })
   })
@@ -203,7 +203,7 @@ describe('a scan the phone could not write down', () => {
     expect(outcome.kind).toBe('unsaved')
     expect(presentationOf(outcome).messageKey).toBe('scanner.notSaved')
     expect(presentationOf(outcome).actionKey).toBe('scanner.action.notSaved')
-    // There is nothing to take back: no row anywhere.
+    // No hi ha res a desfer: cap fila enlloc.
     expect(undoTargetOf(outcome)).toBeNull()
   })
 
@@ -252,7 +252,7 @@ describe('a scan the server refuses for good', () => {
     expect(store.has('good')).toBe(false)
     expect(store.get('bad')).toMatchObject({ held: { kind: 'refused', code: '22P02' } })
 
-    // Set aside, so the next run does not ask again.
+    // Es posa a part, perquè la següent execució no ho torni a demanar.
     rpc.mockClear()
     await expect(flushQueue()).resolves.toEqual({ sent: 0, left: 0 })
     expect(rpc).not.toHaveBeenCalled()
@@ -281,16 +281,17 @@ describe('a scan the server refuses for good', () => {
     finish({ data: { status: 'ok' }, error: null })
     await running
 
-    // The run in progress read its list before the mark came off; the retry
-    // waits for it and then runs its own, which is the one that sends `bad`.
+    // L'execució en curs va llegir la seva llista abans que la marca es treiés; el
+    // reintent espera que acabi i després fa la seva, que és la que envia `bad`.
     await expect(retried).resolves.toEqual({ sent: 1, left: 0 })
     expect(store.size).toBe(0)
   })
 })
 
 describe('a refusal that is about whoever sent it, not the scan', () => {
-  // `check_in` raises 42501 from `is_admin()`: a session that lapsed and went
-  // out as `anon`, or a junta role taken away. Never about the scan.
+  // `check_in` aixeca 42501 des de `is_admin()`: una sessió que ha caducat i ha
+  // sortit com a `anon`, o un rol de junta que s'ha retirat. Mai no és sobre
+  // l'escaneig.
   const notJunta = { data: null, error: { message: 'nomes junta', code: '42501' } }
 
   it('leaves the flush to try again, instead of setting good scans aside', async () => {
@@ -303,7 +304,7 @@ describe('a refusal that is about whoever sent it, not the scan', () => {
     expect(store.get('one')).not.toHaveProperty('held')
     expect(rpc).toHaveBeenCalledTimes(1)
 
-    // The session comes back, and both go.
+    // La sessió torna, i tots dos se'n van.
     rpc.mockReset()
     rpc.mockResolvedValue({ data: { status: 'ok' }, error: null })
     await expect(flushQueue()).resolves.toEqual({ sent: 2, left: 0 })
@@ -323,8 +324,8 @@ describe('a refusal that is about whoever sent it, not the scan', () => {
 
 describe('an answer from a flush that asks somebody to act', () => {
   it('goes out again when it was about the event, not the scan', async () => {
-    // Unpublished for ten minutes by mistake: everything flushed meanwhile
-    // came back `event_not_open`, and the junta must be able to send it again.
+    // Desactivat deu minuts per error: tot el que es va buidar mentrestant va tornar
+    // com `event_not_open`, i la junta ha de poder tornar-ho a enviar.
     store.set('closed', { ...request('closed'), at: 1, tries: 0 })
     store.set('stranger', { ...request('stranger'), at: 2, tries: 0 })
     rpc.mockImplementation((_name: string, args: { p_client_request_id: string }) =>
@@ -340,7 +341,7 @@ describe('an answer from a flush that asks somebody to act', () => {
     rpc.mockResolvedValue({ data: { status: 'ok' }, error: null })
     await expect(resendHeld()).resolves.toEqual({ sent: 1, left: 0 })
 
-    // Only that one: a stranger's answer would only replay.
+    // Només aquell: la resposta d'un desconegut només es repetiria.
     expect([...store.keys()]).toEqual(['stranger'])
     expect(rpc).toHaveBeenCalledTimes(1)
   })
@@ -371,9 +372,9 @@ describe('an answer from a flush that asks somebody to act', () => {
 })
 
 describe('a check-in that never answers', () => {
-  // The request leaves and nothing comes back, neither an answer nor a
-  // failure. Without a limit the card never appears and the person in front
-  // of the phone is left standing there.
+  // La petició surt i no torna res, ni resposta ni fallada. Sense límit la
+  // targeta mai no apareix i la persona que hi ha davant del mòbil es queda
+  // esperant.
   const hanging = () => new Promise<never>(() => undefined)
 
   it('stops waiting at the limit and leaves the scan in the queue', async () => {
@@ -402,13 +403,13 @@ describe('a check-in that never answers', () => {
     await settled
 
     expect(store.size).toBe(0)
-    // Cleared with the answer, so nothing is aborted after the fact.
+    // Netejat amb la resposta, així que res no s'avorta després del fet.
     expect(vi.getTimerCount()).toBe(0)
   })
 
   it('is drawn as queued even though the browser says there is signal', async () => {
-    // A saturated network is still a network: `navigator.onLine` stays true,
-    // so it cannot be what decides this one.
+    // Una xarxa saturada continua sent una xarxa: `navigator.onLine` segueix sent
+    // cert, així que no pot ser el que decideixi aquest cas.
     vi.useFakeTimers()
     rpc.mockReturnValue(hanging())
     const req = request('h2')
@@ -443,8 +444,9 @@ describe('a check-in that never answers', () => {
   })
 
   it('is undone on both sides when it was a name, because it may have landed', () => {
-    // Unlike a scan that never left, this one did. Dropping only the queue
-    // entry would say the person is gone while their row stays on the server.
+    // A diferència d'un escaneig que mai no va sortir, aquest sí. Esborrar només
+    // l'entrada de la cua diria que la persona ja no hi és, però la seva fila
+    // continua al servidor.
     const USER = '00000000-0000-4000-8000-0000000000a2'
     const req = { clientRequestId: 'h4', eventId: EVENT, qrToken: null, userId: USER }
 
@@ -467,19 +469,19 @@ describe('a check-in that never answers', () => {
   })
 
   it('offers no undo for a QR that left and never answered', () => {
-    // Seen at the door in testing: the row had landed, the answer had not,
-    // and "Desfés" would have dropped the queue entry and said the check-in
-    // never went, with the person still checked in. A QR only becomes a name
-    // inside `check_in`, so there is nobody to take back from here.
+    // Vist a la porta en proves: la fila havia arribat, la resposta no, i «Desfés»
+    // hauria esborrat l'entrada de la cua i hauria dit que el fitxatge no va
+    // arribar, amb la persona encara fitxada. Un QR només es converteix en un nom
+    // dins de `check_in`, així que no hi ha ningú a qui treure des d'aquí.
     expect(undoTargetOf(outcomeFromFailure(request('h6'), new DoorTimeout()))).toBeNull()
   })
 })
 
 describe('awarding points to several people', () => {
   it('keeps the ones that went through when one fails', async () => {
-    // Four people carried the speakers. If the third call fails, the first two
-    // keep their points: award_points is the audited unit, and re-running the
-    // whole batch would double what already landed.
+    // Quatre persones van portar els altaveus. Si la tercera crida falla, les dues
+    // primeres conserven els punts: award_points és la unitat auditada, i tornar
+    // a executar tot el lot duplicaria el que ja havia arribat.
     rpc
       .mockResolvedValueOnce({ data: null, error: null })
       .mockResolvedValueOnce({ data: null, error: null })
@@ -515,9 +517,9 @@ describe('taking a scan back', () => {
   })
 
   it('refuses to undo a scan that changed nothing', () => {
-    // The dangerous one. `already_checked_in` means somebody else's earlier
-    // check-in is the only thing there is to take back, and the button would
-    // be claiming to undo the tap that just happened.
+    // El perillós. `already_checked_in` vol dir que el fitxatge d'una altra persona
+    // és l'únic que hi ha per desfer, i el botó diria que desfà el toc que s'acaba
+    // de fer.
     expect(undoTargetOf(sent('already_checked_in'))).toBeNull()
     expect(undoTargetOf(sent('not_a_member'))).toBeNull()
     expect(undoTargetOf(sent('member_inactive'))).toBeNull()
@@ -542,10 +544,10 @@ describe('taking a scan back', () => {
   })
 
   it('does both when a manual entry was sent and never answered', async () => {
-    // `scan` leaves a failure queued on purpose and the flush retries every
-    // twenty seconds, so by the time anybody reaches for undo the row may
-    // exist after all. Only a name tapped on the list can check: a QR never
-    // resolves to a person outside `check_in`.
+    // `scan` deixa una fallada en cua a propòsit i el buidatge ho reintenta cada
+    // vint segons, així que quan algú arriba a desfer, la fila pot existir de
+    // tota manera. Només un nom tocat a la llista pot comprovar-ho; un QR mai no
+    // es resol a una persona fora de `check_in`.
     const outcome = {
       kind: 'failed',
       request: { clientRequestId: 'f1', eventId: EVENT, qrToken: null, userId: USER },
@@ -565,8 +567,8 @@ describe('taking a scan back', () => {
   })
 
   it('treats "nobody was checked in" as success for a scan it was unsure about', async () => {
-    // P0002 is the RPC saying it never landed, which is the good answer here:
-    // the queue entry that was just removed was the whole of it.
+    // P0002 és la RPC dient que mai no va arribar, que és la bona resposta aquí:
+    // l'entrada de la cua que acabem d'esborrar era tota la feina.
     const target = {
       kind: 'unsure',
       clientRequestId: 'f2',

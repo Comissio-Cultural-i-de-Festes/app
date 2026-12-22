@@ -5,13 +5,13 @@ import { COVERS, keepOnly } from '@/lib/storage'
 import { supabase } from '@/lib/supabase'
 
 /**
- * Creating and editing an event.
+ * Crear i editar un esdeveniment.
  *
- * Everything goes through `admin_save_event`, which writes `events` and
- * `event_details` in one transaction. Two round trips could leave an event
- * whose detail row never arrived, and an absent detail row is exactly what a
- * reveal that has not happened yet looks like — the screen would look correct
- * and the location would be gone.
+ * Tot passa per `admin_save_event`, que escriu `events` i `event_details` en
+ * una sola transacció. Dos viatges d'anada i tornada podrien deixar un
+ * esdeveniment sense la fila de detall que no va arribar mai, i una fila de
+ * detall absent és exactament el que sembla una revelació que encara no ha
+ * passat: la pantalla es veuria bé i la ubicació hauria desaparegut.
  */
 
 export interface EventDraft {
@@ -26,9 +26,9 @@ export interface EventDraft {
   readonly teaser: string | null
   readonly reveal_at: string | null
   readonly published: boolean
-  /** A yes on this one is a request the junta has to decide. */
+  /** Un sí en aquest és una petició que la junta ha de decidir. */
   readonly cal_confirmacio: boolean
-  /** Whether the event shows the shared-cars block. */
+  /** Si l'esdeveniment mostra el bloc de cotxes compartits. */
   readonly te_cotxes: boolean
   /**
    * Qui hi ha de venir. Només vol dir res amb `tipo = 'reunio'`, i
@@ -73,9 +73,7 @@ export async function fetchGeo(eventId: string): Promise<Geo | null> {
 export async function saveGeo(eventId: string, geo: Geo | null): Promise<void> {
   const { error } = await supabase.rpc('admin_save_geo', {
     p_event_id: eventId,
-    ...(geo === null
-      ? {}
-      : { p_lat: geo.lat, p_lng: geo.lng, p_radi_m: geo.radi_m }),
+    ...(geo === null ? {} : { p_lat: geo.lat, p_lng: geo.lng, p_radi_m: geo.radi_m }),
   })
   if (error) throw new DbError(error)
 }
@@ -107,11 +105,11 @@ export async function saveEvent(draft: EventDraft): Promise<string> {
 }
 
 /**
- * Past events, to start from instead of from nothing.
+ * Esdeveniments passats, per partir d'ells en lloc de partir de zero.
  *
- * The brief asks for this by name: duplicating last year's is how a committee
- * that meets between lectures gets an event up in five minutes rather than
- * abandoning it half-written.
+ * L'encàrrec ho demana explícitament: duplicar el de l'any passat és com una
+ * comissió que es reuneix entre classes aconsegueix tenir un esdeveniment en
+ * cinc minuts en lloc d'abandonar-lo a mig escriure.
  */
 export async function fetchTemplates(): Promise<EventRow[]> {
   return unwrapAs<EventRow[]>(
@@ -128,13 +126,13 @@ export async function fetchTemplates(): Promise<EventRow[]> {
 }
 
 /**
- * Puts an event on, or takes it off, every member's home screen.
+ * Posa un esdeveniment a la pantalla d'inici de cada soci, o el treu.
  *
- * Its own RPC rather than a `published` flag on admin_save_event, for two
- * reasons: it is one tap from a screen that is not otherwise saving anything,
- * and it is the change most worth having in audit_log on its own line. The
- * direct UPDATE grant on `events` was revoked in the same migration, so this
- * is now the only way the column moves.
+ * Té la seva pròpia RPC en lloc d'un flag `published` a admin_save_event, per
+ * dues raons: és un toc des d'una pantalla que de la resta no desa res, i és el
+ * canvi que més convé tenir a audit_log en una línia pròpia. El GRANT d'UPDATE
+ * directe sobre `events` es va revocar en la mateixa migració, així que aquesta
+ * és ara l'única manera que la columna es mou.
  */
 export async function setPublished(eventId: string, published: boolean): Promise<void> {
   const { error } = await supabase.rpc('admin_set_published', {
@@ -145,12 +143,12 @@ export async function setPublished(eventId: string, published: boolean): Promise
 }
 
 /**
- * Removes an event that never happened.
+ * Elimina un esdeveniment que mai no va passar.
  *
- * Refused by the database when the event has points on it — `points_log`'s
- * foreign key is ON DELETE SET NULL, so deleting one of those would keep
- * everybody's points and lose what they were for. That case comes back as
- * P0001 and the screen says to unpublish instead.
+ * La base de dades el refusa quan l'esdeveniment té punts: la clau forana de
+ * `points_log` és ON DELETE SET NULL, així que eliminar-ne un mantindria els
+ * punts de tothom i perdria el que servien. Aquest cas torna com a P0001 i la
+ * pantalla diu que cal despublicar.
  */
 export async function deleteEvent(eventId: string): Promise<void> {
   const { error } = await supabase.rpc('admin_delete_event', { p_event_id: eventId })
@@ -174,8 +172,8 @@ export function dropOldCovers(eventId: string, keep: string): void {
 }
 
 /**
- * How many people would see it. The number is what makes the sentence land —
- * "no ho veu ningú" and "ho veuen 214 persones" are different decisions.
+ * Quanta gent ho veuria. El número és el que fa que la frase s'entengui:
+ * «no ho veu ningú» i «ho veuen 214 persones» són decisions diferents.
  */
 export async function fetchMemberCount(): Promise<number> {
   const { count, error } = await supabase
@@ -200,11 +198,12 @@ export async function fetchPointValues(): Promise<PointValue[]> {
 }
 
 /**
- * A timestamp the `datetime-local` input can hold, in the association's zone.
+ * Una marca de temps que l'input `datetime-local` pot contenir, a la zona de
+ * l'associació.
  *
- * The input has no concept of a time zone: it shows and returns wall-clock
- * text. Feeding it a UTC string would show a committee in Mataró a start time
- * two hours out all summer, and they would "correct" it.
+ * L'input no té cap concepte de zona horària: mostra i retorna text d'hora de
+ * rellotge. Donar-li una cadena UTC mostraria a un comitè de Mataró una hora
+ * d'inici dues hores desplaçada tot l'estiu, i la «corregirien».
  */
 export function toLocalInput(iso: string | null, timeZone: string): string {
   if (iso === null) return ''
@@ -222,19 +221,19 @@ export function toLocalInput(iso: string | null, timeZone: string): string {
 }
 
 /**
- * And back again.
+ * I la tornada.
  *
- * Works out the zone's offset at that moment by formatting a guess and
- * measuring how far off it landed, which handles both summer time and the two
- * nights a year the clocks move without a table of rules.
+ * Calcula el desfase de la zona en aquell moment formatant una suposició i
+ * mesurant quant s'ha equivocat, cosa que gestiona tant l'horari d'estiu com
+ * les dues nits a l'any en què es mouen els rellotges, sense cap taula de regles.
  */
 const LOCAL_INPUT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/
 
 export function fromLocalInput(value: string, timeZone: string): string | null {
-  // The shape is checked before parsing, not after. V8's date parser is
-  // lenient enough to pull a year out of almost any string — "not a date:00Z"
-  // comes back as the first of January 2000, not as Invalid Date — so a NaN
-  // check alone lets rubbish through as a real timestamp.
+  // La forma es comprova abans d'analitzar, no després. El parser de dates de
+  // V8 és tan permissiu que treu un any de gairebé qualsevol cadena («not a
+  // date:00Z» torna el primer de gener del 2000, no Invalid Date), així que una
+  // comprovació només de NaN deixa passar les tonteries com a marca de temps.
   if (!LOCAL_INPUT.test(value)) return null
 
   const guess = new Date(`${value}:00Z`)

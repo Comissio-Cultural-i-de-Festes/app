@@ -89,9 +89,9 @@ export function useRedeemFromLink(userId: string | null): void {
       }
 
       settled = true
-      // The code is only rubbed out once it has been answered. Removing it
-      // either way left somebody pending, with the one string that could have
-      // got them in already gone.
+      // El codi només s'esborra quan ja s'ha respost. Treure'l en qualsevol cas va
+      // deixar algú com a pendent, amb la cadena que podia haver-lo fet entrar ja
+      // perduda.
       discardInvite()
       if ((data as RedeemResult | null)?.ok === true) void invalidateAccess(queryClient)
     }

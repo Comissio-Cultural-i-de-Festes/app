@@ -6,16 +6,17 @@ import type { EventRow } from '@/lib/schema'
 import { eventTitle } from './title'
 
 /**
- * Passing an event on to somebody.
+ * Passar un esdeveniment a algú més.
  *
- * The way an event actually spreads is one person sending a link into a group
- * chat, and from an installed app there is no address bar to copy.
+ * La manera com un esdeveniment es propaga de veritat és que una persona envia
+ * un enllaç a un grup de xat, i des d'una app instal·lada no hi ha barra
+ * d'adreces per copiar.
  *
- * `navigator.share` where it exists — on an installed iPhone it opens the
- * system sheet with WhatsApp first, which is where this is going anyway — and
- * the clipboard where it does not. The label is the confirmation, the same as
- * the invitation code's copy button, because a toast on a screen somebody is
- * about to leave is a toast nobody reads.
+ * `navigator.share` allà on existeix (en un iPhone instal·lat obre la fulla del
+ * sistema amb WhatsApp al davant, que és on va això de totes maneres), i el
+ * portapapers allà on no. L'etiqueta és la confirmació, igual que el botó de
+ * copiar del codi d'invitació, perquè un avís en una pantalla que algú està a
+ * punt de deixar és un avís que ningú no llegeix.
  */
 export function useShareEvent(event: Pick<EventRow, 'id' | 'titulo'>) {
   const { t } = useTranslation()
@@ -35,9 +36,9 @@ export function useShareEvent(event: Pick<EventRow, 'id' | 'titulo'>) {
         setCopied(false)
       }, 2500)
     } catch {
-      // The share sheet was dismissed, or the clipboard was refused. Neither
-      // is a failure worth a message: nothing was lost and the person is
-      // looking at the thing they wanted to send.
+      // La fulla de compartir s'ha tancat, o el portapapers s'ha rebutjat. Cap de
+      // les dues coses és un error que valgui la pena mostrar: no s'ha perdut res,
+      // i la persona mira el que volia enviar.
       setCopied(false)
     }
   }

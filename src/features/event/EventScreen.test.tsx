@@ -293,7 +293,7 @@ it('Inici ofereix una sola inscripció si coincideixen la revelació i el destac
   vi.mocked(setAnswer).mockImplementation(
     () =>
       new Promise(() => {
-        // Hold the first request open until we have counted the attempts.
+        // Es deixa la primera petició oberta fins que hem comptat els intents.
       }),
   )
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })

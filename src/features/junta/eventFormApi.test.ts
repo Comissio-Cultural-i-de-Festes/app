@@ -3,18 +3,19 @@ import { describe, expect, it } from 'vitest'
 import { fromLocalInput, toLocalInput } from './eventFormApi'
 
 /**
- * The two functions between a `datetime-local` input and a `timestamptz`.
+ * Les dues funcions entre un `datetime-local` i un `timestamptz`.
  *
- * The input has no concept of a time zone: it shows and returns wall-clock
- * text. Get this wrong and a committee in Mataró sees every start time two
- * hours out all summer, "corrects" it, and the correction is what ships.
+ * L'input no té cap concepte de zona horària: mostra i retorna text d'hora de
+ * rellotge. Si això surt malament, un comitè a Mataró veu cada hora d'inici
+ * dues hores desplaçada tot l'estiu, la «corregeix», i la correcció és la que
+ * s'envia.
  */
 
 const TZ = 'Europe/Madrid'
 
 describe('the event form clock', () => {
   it('shows a summer evening at the hour it actually starts', () => {
-    // 21:00 in Madrid in September is 19:00 UTC.
+    // 21:00 a Madrid al setembre són les 19:00 UTC.
     expect(toLocalInput('2026-09-19T19:00:00.000Z', TZ)).toBe('2026-09-19T21:00')
   })
 

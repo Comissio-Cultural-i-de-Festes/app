@@ -13,8 +13,8 @@ beforeEach(() => {
 
 describe('when the home screen offers the exit photograph', () => {
   it('waits until the party is over', () => {
-    // The case worth pinning: a card saying "ahir a la nit" shown to somebody
-    // who is still standing in the party.
+    // El cas que val la pena fixar: una targeta que diu «ahir a la nit» mostrada a
+    // algú que encara és dins de la festa.
     expect(shouldOfferExitPhoto(ENDED, false, EV, AT_END - 60_000)).toBe(false)
     expect(shouldOfferExitPhoto(ENDED, false, EV, AT_END)).toBe(true)
   })
@@ -32,7 +32,7 @@ describe('when the home screen offers the exit photograph', () => {
     dismissExitCard(EV)
     expect(wasDismissed(EV)).toBe(true)
     expect(shouldOfferExitPhoto(ENDED, false, EV, AT_END + 3_600_000)).toBe(false)
-    // The next party has to be able to ask again.
+    // La propera festa ha de poder tornar a preguntar.
     expect(shouldOfferExitPhoto(ENDED, false, OTHER, AT_END + 3_600_000)).toBe(true)
   })
 

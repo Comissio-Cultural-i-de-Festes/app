@@ -1,10 +1,11 @@
 /**
- * Renders the complete app mark to the generic link preview. Pass --icons to
- * also regenerate the system icons and monochrome notification badge.
+ * Renderitza la marca completa de l'app per a la previsualització d'enllaç
+ * genèrica. Passa --icons per regenerar també les icones del sistema i la insígnia
+ * monocroma de notificació.
  *
- * Requires Node 24 and Chrome or Chromium (CHROME_PATH overrides its path).
- * A fork can supply its local single-colour vector via APP_ICON_SVG and its
- * six-digit background colour via APP_ICON_BACKGROUND.
+ * Requereix Node 24 i Chrome o Chromium (CHROME_PATH sobreescriu la seva ruta).
+ * Un fork pot proporcionar la seva icona vectorial d'un sol color via APP_ICON_SVG,
+ * i el seu color de fons de sis dígits via APP_ICON_BACKGROUND.
  */
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -59,9 +60,9 @@ const browser =
   }[process.platform] ??
   'chromium'
 
-// Use the browser's antialiasing and keep the original paths and viewBox.
-// Sixteen coverage levels store two pixels per byte without carrying three
-// redundant channels of colour into the installation precache.
+// Usa l'antialiasing del navegador i manté els paths i el viewBox originals.
+// Setze nivells de cobertura guarden dos píxels per byte sense portar tres canals
+// de color redundants a la precache d'instal·lació.
 function rasterize() {
   const dir = mkdtempSync(join(tmpdir(), 'app-icons-'))
   const page = join(dir, 'rasterize.html')

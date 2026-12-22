@@ -73,8 +73,8 @@ export function DoorSession({
     return children({ ...live, priceCents: live.precio_cents, savedAt: null })
   }
 
-  // A remembered door belongs to this account and route, and only stands in for
-  // an answer that has not come.
+  // Una porta recordada pertany a aquest compte i a aquesta ruta, i només
+  // substitueix una resposta que encara no ha arribat.
   const unanswered =
     live === undefined && (!online || slow || (query.isError && !isPermanent(query.error)))
   const saved = unanswered && userId !== null ? portesRecordades(userId) : null
@@ -105,7 +105,7 @@ export function DoorSession({
   )
 }
 
-/** Keep the route identifiable when the title wraps or is hidden. */
+/** Manté la ruta identificable quan el títol es trenca o s'amaga. */
 export function DoorEvent({
   identity,
   compact = false,

@@ -3,11 +3,12 @@ import type { EventRow } from '@/lib/schema'
 import { supabase } from '@/lib/supabase'
 
 /**
- * One event, in full.
+ * Un esdeveniment, complet.
  *
- * Same columns as the home screen's list, because it is the same view and the
- * same reveal rules: the detail columns are absent rather than blank until
- * reveal_at, and `revelat` is what says which it is.
+ * Les mateixes columnes que la llista de la pantalla d'inici, perquè és la
+ * mateixa vista i les mateixes regles de revelació: les columnes de detall no
+ * hi són, en lloc d'estar en blanc, fins a reveal_at, i `revelat` és el que
+ * diu quina de les dues coses passa.
  */
 
 const EVENT_COLUMNS =
@@ -35,12 +36,12 @@ export interface WaitlistStatus {
 }
 
 /**
- * Where you are in the queue, and how long it is.
+ * On ets a la cua, i quant és de llarga.
  *
- * Two definer functions rather than a read of the table: working out that you
- * are fourth means counting three rows belonging to other people, and a member
- * cannot read those. They come back as numbers and nothing else — no names, no
- * hint of who is ahead.
+ * Dues funcions definer en lloc d'una lectura de la taula: saber que ets el
+ * quart implica comptar tres files d'altres persones, i un soci no les pot
+ * llegir. Tornen com a números i res més: ni noms, ni cap pista de qui és
+ * davant.
  */
 export async function fetchWaitlist(eventId: string): Promise<WaitlistStatus> {
   const [position, size] = await Promise.all([
@@ -48,9 +49,9 @@ export async function fetchWaitlist(eventId: string): Promise<WaitlistStatus> {
     supabase.rpc('waitlist_size', { p_event_id: eventId }),
   ])
 
-  // `?? null` and `?? 0` would have turned both failures into facts: no
-  // position means "you are on the list somewhere" and a size of zero means
-  // "nobody is waiting". Neither is something we know.
+  // `?? null` i `?? 0` haurien convertit els dos errors en fets: sense posició
+  // vol dir «ets a la llista en algun lloc», i una mida zero vol dir «ningú no
+  // espera». Cap de les dues coses no la sabem.
   if (position.error) throw new DbError(position.error)
   if (size.error) throw new DbError(size.error)
 
@@ -60,17 +61,17 @@ export async function fetchWaitlist(eventId: string): Promise<WaitlistStatus> {
   }
 }
 
-/** Cents to something a person reads. Free is free, not "0,00 €". */
+/** Cèntims a alguna cosa que una persona llegeix. Gratuït és gratuït, no «0,00 €». */
 export function formatPrice(cents: number, locale: string): string | null {
   if (cents <= 0) return null
   return formatMoney(cents, locale)
 }
 
 /**
- * The same, for an amount that is a total rather than a price.
+ * El mateix, per a un import que és un total i no un preu.
  *
- * Zero is a real answer here — nobody has paid yet — where on an event it
- * means the thing is free, which is why the two are separate functions.
+ * El zero és una resposta real aquí (encara ningú no ha pagat), mentre que en
+ * un esdeveniment vol dir que és gratuït. Per això són dues funcions separades.
  */
 export function formatMoney(cents: number, locale: string): string {
   return new Intl.NumberFormat(locale, {

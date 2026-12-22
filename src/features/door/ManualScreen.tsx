@@ -24,22 +24,23 @@ import { type Undo, undoNoteKey, useUndo } from './useUndo'
 import { statusWords, verdictFill } from './verdict'
 
 /**
- * Checking somebody in by name.
+ * Fitxar algú pel nom.
  *
- * The way out when a phone is flat, a QR will not read, or somebody has turned
- * up who never opened the app. It goes through the same `check_in`, so a
- * manual entry and a scanned one are the same row with the same points and the
- * same audit trail.
+ * La sortida quan el mòbil s'ha quedat sense bateria, un QR no es llegeix, o
+ * ha aparegut algú que mai no ha obert l'app. Passa pel mateix `check_in`, així
+ * que una entrada manual i una d'escanejada són la mateixa fila, amb els mateixos
+ * punts i la mateixa traça d'auditoria.
  *
- * This is also where a mistake is most likely: a scan is the right person by
- * construction, and a name in a list of two hundred is one thumb-width from
- * the wrong one. So the last person let in stays on screen with a way back,
- * which is the strip the prototype draws above the list.
+ * Aquí és també on és més probable un error: un escaneig és la persona correcta
+ * per construcció, i un nom en una llista de dos-cents és a una ungla de la
+ * equivocada. Per això l'última persona deixada entrar es queda a la pantalla
+ * amb una manera de desfer-ho, que és la tira que el prototip dibuixa sobre la
+ * llista.
  *
- * One trap worth naming: `checkin_roster` returns zero rows to somebody who is
- * not on the junta rather than an error, so an empty list here can mean "you
- * are not allowed to ask". The screen says "nobody is coming" only when the
- * request actually succeeded and the event genuinely has nobody.
+ * Una trampa que cal anomenar: `checkin_roster` torna zero files a qui no és a
+ * la junta en lloc d'un error, així que una llista buida aquí pot voler dir
+ * «no tens permís per preguntar». La pantalla només diu «ningú no ve» quan la
+ * petició ha reeixit de veritat i l'esdeveniment no té ningú.
  *
  * LES PARAULES DEL VEREDICTE VÉNEN DE `verdict.ts`, LES MATEIXES QUE LES DE
  * L'ESCÀNER. Aquesta pantalla llegia `presentationOf(outcome).messageKey` tal
@@ -105,9 +106,9 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
       ? rows.filter((r) => r.estado === 'si' || r.checked_in)
       : rows.filter((r) => r.nombre.toLowerCase().includes(needle))
 
-  // Putting the row back within reach is half of undoing. The strip can say
-  // "fet enrere" all it likes; if the name below it still reads "Ja és dins"
-  // the junta cannot let the right person in.
+  // Tornar la fila a l'abast és la meitat de desfer. La tira pot dir «fet
+  // enrere» tot el que vulgui; si el nom de sota encara diu «Ja és dins», la
+  // junta no pot deixar entrar la persona correcta.
   const afterUndo = useCallback(() => {
     if (last !== null) {
       const userId = last.userId
@@ -122,9 +123,9 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
   }, [last, roster, refreshQueue])
   const undoLast = useUndo(last?.outcome ?? null, afterUndo)
 
-  // The flush answers what `scan` could only save. Both the row and the strip
-  // are redrawn from the answer, and the roster is asked again because the
-  // person is now on the server.
+  // La resposta del buidatge fa el que `scan` només podia desar. La fila i la
+  // tira es tornen a dibuixar des de la resposta, i el cens es torna a demanar
+  // perquè la persona ja és al servidor.
   useSettled((answer) => {
     setDone((previous) =>
       Object.fromEntries(
@@ -198,15 +199,16 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
         </h1>
       </header>
 
-      {/* Keep room for matches when the event title wraps and the keyboard is open. */}
+      {/* Deixa lloc per als resultats quan el títol de l'esdeveniment fa salts de
+   línia i el teclat és obert. */}
       <div className="sticky top-0 z-20 border-b border-surface-5 bg-[var(--ds-bg-door)] px-[var(--ds-gutter)] pt-4 pb-6">
         <input
           value={query}
           onChange={(e) => {
             setQuery(e.target.value)
           }}
-          // Bigger than anywhere else in the app on purpose: this is typed
-          // with one thumb, standing up, with people waiting.
+          // Més gran que enlloc més de l'app, a propòsit: això es tecleja amb un
+          // polze, dempeus, amb gent esperant.
           className="min-h-[54px] w-full border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 px-7 py-6 text-xl font-semibold text-fg outline-none focus:border-brand-strong placeholder:font-medium placeholder:text-fg-dim"
           type="search"
           enterKeyHint="search"
@@ -237,10 +239,10 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
           {t(view.messageKey)}
         </p>
       ) : rows.length === 0 ? (
-        // checkin_roster hands back zero rows rather than an error to anybody
-        // who is not on the junta, and it otherwise returns EVERY active
-        // member. So an empty roster is not an empty association; it is a
-        // refusal wearing the same clothes as a success.
+        // checkin_roster torna zero files, en lloc d'un error, a qui no és a la junta,
+        // i en cas contrari torna TOTS els socis actius. Així que un cens buit
+        // no vol dir una associació buida: és una negativa amb la mateixa cara
+        // que un èxit.
         <p
           role="alert"
           className="px-[var(--ds-gutter)] pt-10 text-md font-bold text-error [text-wrap:pretty]"
@@ -255,8 +257,9 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
         <ul className="pb-[calc(var(--ds-safe-bottom)+24px)]">
           {shown.map((row) => {
             const outcome = done[row.user_id]
-            // Queued counts as in. The person is past the door; only the row
-            // is late, and telling the junta to tap again would queue it twice.
+            // Posat a la cua compta com a dins. La persona ja ha passat la porta; només
+            // la fila arriba tard, i dir a la junta que torni a tocar la faria
+            // entrar dues vegades a la cua.
             const already = row.checked_in || outcome?.kind === 'sent' || outcome?.kind === 'queued'
             return (
               <li key={row.user_id}>
@@ -324,10 +327,10 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
 }
 
 /**
- * The last person let in, and the way back.
+ * L'última persona deixada entrar, i la manera de desfer-ho.
  *
- * Painted like the scanner's verdict and not like a row: it is the answer to the
- * last tap, and it has about four seconds to be noticed before the next name.
+ * Pintada com el veredicte de l'escàner i no com una fila: és la resposta al
+ * darrer toc, i té uns quatre segons per ser vista abans del nom següent.
  */
 function LastInStrip({
   last,
@@ -343,8 +346,8 @@ function LastInStrip({
   const shown = presentationOf(last.outcome)
   const noteKey = undoNoteKey(undo.state, undo.error)
 
-  // Once it is taken back the strip goes grey, because a green tick above
-  // "fet enrere" reads as a check-in from across the room.
+  // Un cop desfeta, la tira es posa grisa, perquè un tic verd sobre «fet enrere»
+  // es llegiria com un fitxatge des de l'altra punta de la sala.
   const gone = undo.state === 'undone' || undo.state === 'dropped'
   const fill = verdictFill(last.outcome, gone)
 

@@ -3,27 +3,27 @@ import { useEffect, useState } from 'react'
 import { inAppBrowser, isIos, isStandalone } from '@/lib/platform'
 
 /**
- * When to show the install screen.
+ * Quan mostrar la pantalla d'instal·lació.
  *
- * The brief calls this the screen with the most effect on whether people end
- * up with the app at all, so it appears before signing in rather than after:
- * on iOS the home-screen app has its own storage, and telling somebody to
- * install after they have signed in means they tap the icon and find
- * themselves signed out.
+ * El brief diu que és la pantalla amb més efecte sobre si la gent acaba tenint
+ * l'app, així que apareix abans d'entrar i no després: a iOS l'app de la
+ * pantalla d'inici té el seu propi emmagatzematge, i dir-li a algú que
+ * instal·li després d'entrar vol dir que toca la icona i es troba desconnectat.
  *
- * It is not a wall. Skipping it continues in Safari, with a one-line warning
- * that signing in again from the icon will be necessary. Blocking the door at
- * the October meeting would be worse than the problem it solves.
+ * No és un mur. Saltar-la continua a Safari, amb un avís d'una línia que caldrà
+ * tornar a entrar des de la icona. Bloquejar la porta a la reunió d'octubre
+ * seria pitjor que el problema que resol.
  */
 
 const SNOOZE_KEY = 'comi.install.snoozedUntil'
 
 const DAY_MS = 24 * 60 * 60 * 1000
-/** "Not now" — long enough not to nag, short enough to catch them before the
- *  first event. */
+/** «Ara no»: prou llarg per no empipar, prou curt per enxampar-los abans del
+ *  primer esdeveniment. */
 export const SNOOZE_LATER_MS = 7 * DAY_MS
-/** "Already done" — we cannot verify it from Safari, so take their word for a
- *  while. If it is true, the icon is standalone and never asks again anyway. */
+/** «Ja ho tinc»: no ho podem verificar des de Safari, així que ens fiem de la
+ *  seva paraula durant un temps. Si és cert, la icona és standalone i ja no
+ *  pregunta mai més. */
 export const SNOOZE_DONE_MS = 30 * DAY_MS
 
 function readSnooze(): number {
@@ -32,7 +32,7 @@ function readSnooze(): number {
     const until = raw === null ? 0 : Number(raw)
     return Number.isFinite(until) ? until : 0
   } catch {
-    // Private mode, or storage blocked. Not a reason to hide the screen.
+    // Mode privat, o emmagatzematge bloquejat. No és motiu per amagar la pantalla.
     return 0
   }
 }
@@ -41,7 +41,7 @@ export function snoozeInstall(forMs: number, now = Date.now()): void {
   try {
     localStorage.setItem(SNOOZE_KEY, String(now + forMs))
   } catch {
-    // Nothing to do: the screen will simply come back next time.
+    // Res a fer: la pantalla tornarà a aparèixer la pròxima vegada.
   }
 }
 

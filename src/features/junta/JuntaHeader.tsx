@@ -3,11 +3,11 @@ import { Link } from 'react-router'
 import { useBack } from '@/lib/useBack'
 
 /**
- * The way out of a junta screen.
+ * La sortida de les pantalles de la junta.
  *
- * These screens have no tab bar — they are a place you go into and come back
- * out of — so every one of them has to draw its own exit, and the prototype
- * draws the same one on all of them: a back chevron with where it goes.
+ * Aquestes pantalles no tenen barra de pestanyes: són un lloc on s'entra i
+ * d'on es surt, així que cadascuna ha de dibuixar la seva pròpia sortida, i el
+ * prototip dibuixa la mateixa a totes: una fletxa cap enrere amb on porta.
  */
 /*
  * S'enganxa a `--ds-sticky-top` i no a zero. Amb `top-0` es pinta al capdamunt

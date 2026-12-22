@@ -1,15 +1,16 @@
 import { ShareCard } from 'app-comi'
 
 /**
- * The button draws nothing until it is pressed — a 1080×1920 canvas and a font
- * load is not something to do on the off chance — so the `card` thunk below is
- * never called in a preview. What the cards show is the button's resting
- * state, which is the whole component until somebody touches it.
+ * El botó no dibuixa res fins que es prem (un llenç de 1080×1920 i una càrrega de
+ * tipografia no és quelcom per fer per si de cas), així que el thunk `card` de
+ * sota mai no es crida en una previsualització. El que mostren les targetes és
+ * l'estat de repòs del botó, que és tot el component fins que algú el toca.
  *
- * The label tells the truth about which of the two things the phone can do:
- * on one that cannot share files it says "save it to your roll" from the
- * start rather than promising a share sheet and producing a download. Headless
- * chromium is one of those, so that is the label these cards capture.
+ * L'etiqueta diu la veritat sobre quina de les dues coses pot fer el telèfon: en
+ * un que no pot compartir fitxers diu «desa-ho al rul·lo de fotos» des del
+ * principi, en lloc de prometre un full de compartir i produir una descàrrega.
+ * El chromium sense interfície és un d'aquests, així que aquesta és l'etiqueta
+ * que capturen aquestes targetes.
  */
 const card = () =>
   Promise.resolve({
@@ -21,7 +22,7 @@ const card = () =>
     count: '28 de 30 ja hi som',
   } as never)
 
-/** Solid: the primary action on the check-in and recap screens. */
+/** Sòlid: l'acció principal a les pantalles de fitxada i de resum. */
 export function Solid() {
   return (
     <div className="w-[358px]">
@@ -31,8 +32,8 @@ export function Solid() {
 }
 
 /**
- * Quiet: the same control where the screen already has a louder button, e.g.
- * under the diptych.
+ * Discret: el mateix control on la pantalla ja té un botó més cridaner, p. ex.
+ * sota el díptic.
  */
 export function Quiet() {
   return (
@@ -42,7 +43,7 @@ export function Quiet() {
   )
 }
 
-/** Both, so the two weights can be compared at the width they are used. */
+/** Els dos, perquè els dos pesos es puguin comparar a l'amplada en què s'usen. */
 export function BothVariants() {
   return (
     <div className="flex w-[358px] flex-col gap-9">

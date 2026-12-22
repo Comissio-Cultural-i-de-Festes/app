@@ -9,24 +9,25 @@ import { GateWaiting } from './Gate'
 import { useStartPrefetch } from './useStartPrefetch'
 
 /**
- * Nobody gets past the door without a school.
+ * Ningú no passa la porta sense una escola.
  *
- * A wrapper route rather than a redirect inside each screen: there is one
- * place to get it right, and a screen reached by a shared link is covered as
- * well as the home screen is.
+ * Una ruta contenidora en lloc d'una redirecció dins de cada pantalla: hi ha un
+ * sol lloc on fer-ho bé, i una pantalla a la qual s'arriba per un enllaç
+ * compartit queda coberta igual que la pantalla d'inici.
  *
- * The wait matters. Redirecting while the profile is still in flight would
- * send everybody to the first-run questions for a moment on every cold start,
- * which is both wrong and unpleasant to look at.
+ * L'espera importa. Redirigir mentre el perfil encara és en vol enviaria tothom
+ * a les preguntes de la primera vegada durant un moment a cada arrencada en
+ * fred, cosa que és incorrecta i desagradable de veure.
  *
- * But only while it can still end. Offline the profile query pauses rather
- * than failing, so `isPending` stays true for as long as there is no signal,
- * and on a network that takes requests and never answers it stays true for
- * ever: both left people on «Un segon…» with nothing to press. Past either of
- * those this lets them through, exactly as it already did for a failure — the
- * QR saved on the phone is behind this door, and the screens inside say for
- * themselves that there is no connection. When the profile does arrive and the
- * school is missing, the redirect below still happens.
+ * Però només mentre encara pot acabar. Fora de línia la consulta del perfil es
+ * posa en pausa en lloc de fallar, així que `isPending` es queda a true mentre
+ * no hi ha senyal, i en una xarxa que accepta peticions i mai no contesta es
+ * queda a true per sempre: les dues coses van deixar la gent en «Un segon…»
+ * sense res a prémer. Superat qualsevol dels dos casos, això deixa passar,
+ * exactament com ja feia per a una fallada: el QR desat al mòbil és darrere
+ * d'aquesta porta, i les pantalles de dins ja diuen elles mateixes que no hi
+ * ha connexió. Quan el perfil arriba i falta l'escola, la redirecció de més
+ * avall igualment passa.
  */
 export function RequireOnboarding() {
   const profile = useMyProfile()
@@ -57,9 +58,9 @@ export function RequireOnboarding() {
 
   if (loading && !through) return <GateWaiting />
 
-  // A profile that failed to load is not a profile without a school. Letting
-  // the app through means an empty home screen with a retry, which is honest;
-  // redirecting would put somebody in a form they have already filled in.
+  // Un perfil que no ha carregat no és un perfil sense escola. Deixar passar
+  // l'app vol dir una pantalla d'inici buida amb un reintent, cosa honesta.
+  // Redirigir portaria algú a un formulari que ja ha omplert.
   if (!profile.isError && needsOnboarding(profile.data))
     return <Navigate to="/primer-cop" replace />
 

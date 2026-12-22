@@ -15,22 +15,23 @@ import { JuntaStrings } from './JuntaStrings'
 import { prefetchJunta } from './startPrefetch'
 
 /**
- * The junta area.
+ * L'àrea de la junta.
  *
- * No tab bar: these screens are a place you go into and come back out of, and
- * every one of them draws its own way out — "‹ Junta", "Deixa-ho", a cross.
+ * Sense barra de pestanyes: aquestes pantalles són un lloc on s'entra i del
+ * qual es torna, i cadascuna dibuixa la seva manera de sortir («‹ Junta»,
+ * «Deixa-ho», una creu).
  *
- * The guard here is not the security boundary. Row-level security is, and it
- * holds whatever this component does: a member who types /junta into the bar
- * gets empty lists and 42501s from every write. This exists so that what they
- * get instead is the home screen, because a screen full of empty panels and
- * silent failures reads as "the app is broken" rather than "this is not for
- * you".
+ * La guarda aquí no és el límit de seguretat. Ho és la seguretat a nivell de
+ * fila, i es manté faci el que faci aquest component: un soci que escrigui
+ * /junta a la barra rep llistes buides i errors 42501 de cada escriptura. Això
+ * existeix perquè el que rep en lloc d'això sigui la pantalla d'inici, ja que
+ * una pantalla plena de panells buits i fallades silencioses es llegeix com
+ * «l'app està trencada» en lloc de «això no és per a tu».
  *
- * It is also where the 430-pixel column is released. Everything a member sees
- * keeps it at every width; the junta's three desk screens do not, because
- * going through forty payments in a phone-width column on a laptop is the kind
- * of thing that makes people keep the spreadsheet.
+ * També és on s'allibera la columna de 430 píxels. Tot el que veu un soci la
+ * manté a cada amplada; les tres pantalles de taula de la junta no, perquè
+ * passar quaranta pagaments en una columna d'amplada de mòbil en un portàtil
+ * és el tipus de cosa que fa que la gent es quedi amb el full de càlcul.
  */
 export function JuntaLayout() {
   const { t } = useTranslation()
@@ -53,8 +54,8 @@ export function JuntaLayout() {
     if (juntaProfile && atLobby) void prefetchJunta(client)
   }, [client, juntaProfile, atLobby])
 
-  // On #root rather than in a component, because the width cap lives on #root
-  // and a child cannot widen its own parent.
+  // A #root i no en un component, perquè el límit d'amplada viu a #root, i un
+  // fill no pot eixamplar el seu propi pare.
   useEffect(() => {
     const root = document.getElementById('root')
     root?.setAttribute('data-wide', 'true')
@@ -70,8 +71,8 @@ export function JuntaLayout() {
     if (juntaProfile) void preloadDoor()
   }, [juntaProfile])
 
-  // Deciding while the profile is still in flight would bounce every admin
-  // out of the door they just came through.
+  // Decidir mentre el perfil encara és en vol faria fora cada admin per la porta
+  // per on acaba d'entrar.
   if (view.loading) return <GateWaiting />
 
   // A profile that failed to load is not a profile that says "not junta".

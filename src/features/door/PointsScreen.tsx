@@ -16,16 +16,17 @@ import { DoorEvent, type DoorIdentity, DoorSession } from './DoorEvent'
 import { doorMotives } from './motives'
 
 /**
- * Giving points to the people who did the work.
+ * Donar punts a les persones que han fet la feina.
  *
- * Two taps, as the brief asks: mark the four who carried the speakers, then
- * tap the reason. Which reasons exist, what each is worth and in what order
- * they sit all come from `point_values` — see `motives.ts` for why the list is
- * not written here — so the scale can be re-tuned in June without a deploy.
+ * Dos tocs, tal com demana el disseny: marcar els quatre que han portat els
+ * altaveus i després tocar el motiu. Quins motius existeixen, quant val cadascun
+ * i en quin ordre apareixen ho dona `point_values` (vegeu `motives.ts` per
+ * saber per què la llista no s'escriu aquí), perquè l'escala es pugui reajustar
+ * al juny sense desplegar.
  *
- * The list is who actually turned up — not who said yes — because this is used
- * while stacking chairs at the end, and the people who helped are by
- * definition the ones who were there.
+ * La llista és de qui va venir de veritat, no de qui va dir que sí, perquè això
+ * es fa mentre s'apilen les cadires al final, i les persones que van ajudar són,
+ * per definició, les que hi eren.
  */
 
 export function PointsScreen() {
@@ -110,8 +111,9 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
         <p className="mt-3 text-sm text-fg-muted [text-wrap:pretty]">{t('door.pointsLede')}</p>
       </header>
 
-      {/* Only the roster scrolls, so focus can reach every row without landing
-          under the reasons. The header and reasons can scroll at large zoom. */}
+      {/* Només la llista fa scroll, perquè el focus pugui arribar a cada fila sense
+          caure sota els motius. La capçalera i els motius poden fer scroll amb
+          zoom gran. */}
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="flex items-center justify-between gap-6 border-b border-surface-5 px-[var(--ds-gutter)] py-5">
           <p className="eyebrow text-fg-muted">{t('door.whoIsHere', { count: here.length })}</p>
@@ -127,7 +129,8 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
             {t(errorKey(roster.error))}
           </p>
         ) : (roster.data?.length ?? 0) === 0 ? (
-          // Same trap as the manual list: zero rows is what a refusal looks like.
+          // La mateixa trampa que la llista manual: zero files és el que sembla una
+          // negativa.
           <p
             role="alert"
             className="px-[var(--ds-gutter)] pt-10 text-md font-bold text-error [text-wrap:pretty]"
@@ -192,9 +195,9 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
         </p>
       </div>
 
-      {/* Sits above the list rather than at the end of it: with twenty-six
-          people checked in, a bar at the bottom of the document is a scroll
-          away from the person you just ticked. */}
+      {/* Va per sobre de la llista i no al final: amb vint-i-sis persones fitxades,
+          una barra al final del document queda a un scroll de la persona que
+          acabes de marcar. */}
       <footer className="max-h-[42dvh] shrink-0 overflow-y-auto border-t border-surface-6 bg-surface-1 px-8 pt-7 pb-[calc(var(--ds-safe-bottom)+10px)]">
         <div className="flex items-baseline justify-between gap-6">
           <p role="status" className="text-lg font-bold">

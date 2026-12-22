@@ -3,15 +3,16 @@ import { describe, expect, it } from 'vitest'
 import { androidChromeIntent, detectInAppBrowser } from './platform'
 
 /**
- * Representative strings in the formats each app documents or is known to
- * send. The shapes (the `Instagram NNN` token, the `FBAN/FBAV` bracket, the
- * `FB_IAB` marker, the `; wv)` of an Android WebView) are what the detector
- * keys on; device models, build numbers and versions are made up, because
- * the detector must not depend on them. Sources: the Android WebView user
- * agent guide on developer.chrome.com, the Facebook in-app browser strings
- * published in the user-agents catalogues (useragents.io, WhatIsMyBrowser),
- * and Google's `disallowed_useragent` policy page for why a webview is
- * refused. Re-check them against a real phone when a new app is added.
+ * Cadenes representatives dels formats que cada app documenta o que se sap que
+ * envia. Les formes (el token `Instagram NNN`, el bloc `FBAN/FBAV`, el marcador
+ * `FB_IAB`, el `; wv)` d'un WebView d'Android) són les que el detector fa
+ * servir com a clau; els models de dispositiu, els números de compilació i les
+ * versions són inventats, perquè el detector no hi pot dependre. Fonts: la
+ * guia de l'user agent del WebView d'Android a developer.chrome.com, les
+ * cadenes del navegador intern de Facebook publicades als catàlegs d'user
+ * agents (useragents.io, WhatIsMyBrowser), i la pàgina de política
+ * `disallowed_useragent` de Google, que explica per què es refusa un webview.
+ * Torneu-les a comprovar amb un telèfon real quan s'afegeixi una app nova.
  */
 const IOS =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)'

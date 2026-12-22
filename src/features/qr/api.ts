@@ -3,22 +3,23 @@ import { queryOptions } from '@tanstack/react-query'
 import { rpc } from '@/lib/supabase'
 
 /**
- * The check-in credential, and the one thing in this app that has to work with
- * no signal at all.
+ * La credencial de fitxatge, i l'única cosa d'aquesta app que ha de funcionar
+ * sense cap senyal.
  *
- * A queue at a door in a basement, a farmhouse in the Pyrenees, a hundred
- * phones on one cell: the specification is explicit that the member's phone
- * must not need a connection, and that one device — the scanner — carries that
- * burden for everybody. So the token is fetched once and kept.
+ * Una cua a la porta d'un soterrani, una masia als Pirineus, cent mòbils en
+ * una sola antena: l'especificació diu explícitament que el mòbil del soci no
+ * ha de necessitar connexió, i que un sol aparell (l'escàner) carrega amb
+ * aquesta feina per a tothom. Per això el token es demana una vegada i es
+ * guarda.
  *
- * Kept in localStorage rather than in the query cache: React Query's cache
- * lives in memory and dies with the tab, and the person opening the app at the
- * door has just been handed their phone back from a coat pocket.
+ * Es guarda a localStorage i no a la memòria cau de la consulta: la memòria de
+ * React Query viu a la pestanya i mor amb ella, i la persona que obre l'app a
+ * la porta acaba de recuperar el mòbil de la butxaca de l'abric.
  *
- * It is a bearer credential, so two rules follow. It is stored under the
- * member's own id, because an installed PWA is one browser profile that two
- * people can share; and it is wiped on sign-out, which is the one moment a
- * device stops being yours.
+ * És una credencial al portador, així que se'n deriven dues regles. Es guarda
+ * amb l'id del propi soci, perquè una PWA instal·lada és un sol perfil del
+ * navegador que dues persones poden compartir; i s'esborra en tancar sessió,
+ * que és l'únic moment en què un aparell deixa de ser teu.
  */
 
 const KEY_PREFIX = 'comi.qr.'
@@ -35,8 +36,8 @@ export function readCachedToken(userId: string): string | null {
   try {
     return localStorage.getItem(cacheKey(userId))
   } catch {
-    // Private mode, or storage blocked. Not a reason to fail — it just means
-    // the QR needs a connection this time.
+    // Mode privat, o emmagatzematge bloquejat. No és motiu per fallar: només vol
+    // dir que el QR necessita connexió aquesta vegada.
     return null
   }
 }
@@ -45,22 +46,25 @@ function writeCachedToken(userId: string, token: string): void {
   try {
     localStorage.setItem(cacheKey(userId), token)
   } catch {
-    /* nothing to do: the screen still works, it just will not work offline */
+    /* res a fer: la pantalla funciona igualment, només que no funcionarà fora de línia */
   }
 }
 
 /**
- * Bumped on sign-out, and checked before a token is written.
+ * S'incrementa en tancar sessió, i es comprova abans d'escriure un token.
  *
- * The prefetch on sign-in means a `my_qr` can be in the air when somebody
- * signs out — on one bar of signal it can be in the air for a long time. Its
- * answer would land after the wipe below and put the previous person's door
- * pass back on a phone that is now somebody else's. A token is only kept if
- * nobody has signed out since it was asked for.
+ * La precàrrega en iniciar sessió fa que un `my_qr` pugui estar en vol quan
+ * algú tanca sessió, i amb un sol senyal pot estar en vol molt de temps. La
+ * seva resposta arribaria després de l'esborrat i tornaria el passi de porta
+ * de l'anterior persona a un mòbil que ara és d'una altra. Un token es guarda
+ * només si ningú no ha tancat sessió des que es va demanar.
  */
 let generation = 0
 
-/** Called on sign-out. A shared phone must not keep somebody else's door pass. */
+/**
+ * Es crida en tancar sessió. Un mòbil compartit no ha de guardar el passi
+ * d'una altra persona.
+ */
 export function forgetCachedTokens(): void {
   generation += 1
   try {
@@ -68,17 +72,16 @@ export function forgetCachedTokens(): void {
       if (key.startsWith(KEY_PREFIX)) localStorage.removeItem(key)
     }
   } catch {
-    /* nothing to do */
+    /* res a fer */
   }
 }
 
 /**
- * The token, from the server when there is one and from the pocket when there
- * is not.
+ * El token: del servidor quan n'hi ha, i de la butxaca quan no n'hi ha.
  *
- * Never throws when a cached token exists: at the door, a stale-but-valid
- * token is worth infinitely more than a correct error message. Tokens only
- * change when somebody rotates one deliberately.
+ * Mai no llença error si ja existeix un token desat: a la porta, un token
+ * caducat però vàlid val infinitament més que un missatge d'error correcte.
+ * Els tokens només canvien quan algú en rota un de manera deliberada.
  */
 export async function fetchQrToken(userId: string): Promise<string> {
   const cached = readCachedToken(userId)
@@ -105,8 +108,8 @@ export function qrQuery(userId: string) {
   return queryOptions({
     queryKey: qrKeys.mine(userId),
     queryFn: () => fetchQrToken(userId),
-    // The token does not change unless somebody rotates it, and this screen is
-    // opened in exactly the places with the worst signal.
+    // El token no canvia tret que algú el rote, i aquesta pantalla s'obre
+    // exactament als llocs amb pitjor senyal.
     staleTime: 24 * 60 * 60 * 1000,
     retry: 1,
   })

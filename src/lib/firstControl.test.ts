@@ -32,7 +32,7 @@ interface Setup {
   readonly fetch?: () => Promise<unknown>
 }
 
-/** A page whose resources, worker and clock the test moves by hand. */
+/** Una pàgina les recursos, el worker i el rellotge de la qual el test mou a mà. */
 function page({ controller = null, loaded = () => [], fetch: answer }: Setup = {}) {
   const sw = Object.assign(new EventTarget(), { controller })
   const fetch = vi.fn<(url: string) => Promise<unknown>>(

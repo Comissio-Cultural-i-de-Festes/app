@@ -1,11 +1,12 @@
 import { CarDrawing } from 'app-comi'
 
 /**
- * A list of names says who is going; this says who is going with whom, which
- * is the thing people want to know before a two-hour drive.
+ * Una llista de noms diu qui hi va; això diu qui hi va amb qui, que és el que la
+ * gent vol saber abans d'un viatge de dues hores.
  *
- * The geometry is fixed at five slots — driver plus four seats — so the block
- * is always 390 wide and 244 tall. Cells are phone width for that reason.
+ * La geometria és fixa en cinc places (conductor més quatre seients), així que el
+ * bloc fa sempre 390 d'ample i 244 d'alt. Per això les cel·les són d'amplada de
+ * mòbil.
  */
 const FACE = (hue: number) =>
   `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Crect width='96' height='96' fill='hsl(${String(hue)} 45%25 42%25)'/%3E%3Ccircle cx='48' cy='37' r='17' fill='%23f2ded0'/%3E%3Cpath d='M14 96c0-20 15-32 34-32s34 12 34 32z' fill='%23f2ded0'/%3E%3C/svg%3E`
@@ -45,7 +46,7 @@ function Screen({ children }: { readonly children: React.ReactNode }) {
   return <div className="w-[390px] px-[var(--ds-gutter)]">{children}</div>
 }
 
-/** Two aboard, two seats still free — the dashed circles are the free ones. */
+/** Dues a bord, dos seients lliures: els cercles discontinus són els lliures. */
 export function TwoAboard() {
   return (
     <Screen>
@@ -60,7 +61,7 @@ export function TwoAboard() {
   )
 }
 
-/** Nobody yet: the driver alone, and four places to fill. */
+/** Ningú encara: només el conductor, i quatre llocs per omplir. */
 export function EmptyCar() {
   return (
     <Screen>
@@ -69,7 +70,10 @@ export function EmptyCar() {
   )
 }
 
-/** Full. No dashed circles at all — four of them would read as four people missing. */
+/**
+ * Ple. Cap cercle discontinu: quatre d'ells llegirien com quatre persones que
+ * falten.
+ */
 export function Full() {
   return (
     <Screen>
@@ -87,8 +91,8 @@ export function Full() {
 }
 
 /**
- * A held seat is dimmed and labelled: somebody is keeping it, and nobody has
- * said that person is coming.
+ * Un seient reservat es veu atenuat i etiquetat: algú el guarda, i ningú no ha
+ * dit que aquesta persona vingui.
  */
 export function WithAHeldSeat() {
   return (
@@ -104,7 +108,10 @@ export function WithAHeldSeat() {
   )
 }
 
-/** Your own bubble is ringed and its name takes the brand colour. */
+/**
+ * La teva pròpia bombolla va marcada amb un anell, i el seu nom agafa el color
+ * de marca.
+ */
 export function YouAreInIt() {
   return (
     <Screen>

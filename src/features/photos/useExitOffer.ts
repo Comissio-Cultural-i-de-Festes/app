@@ -48,7 +48,7 @@ export function useExitOffer(event: EventRow | null): ExitOffer | null {
   return { event, night }
 }
 
-/** When the party was over, which is not when it started. */
+/** Quan la festa ja havia acabat, que no és quan va començar. */
 function endOf(event: EventRow): Date {
   return new Date(endOfEvent(event.starts_at, event.ends_at))
 }

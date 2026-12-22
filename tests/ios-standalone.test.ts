@@ -3,21 +3,23 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 /**
- * The two head tags that only misbehave on a real iPhone, after installing.
+ * Els dos tags del head que només fallen en un iPhone de veritat, després
+ * d'instal·lar l'app.
  *
- * Neither of these shows up in a browser, in CI, or in any emulator. They both
- * cost a physical device and a home-screen install to find, which is exactly
- * the kind of rule that belongs in a test rather than in somebody's memory.
+ * Cap dels dos no apareix en un navegador, al CI ni en cap emulador. Tots dos
+ * costen un dispositiu físic i una instal·lació a la pantalla d'inici per
+ * trobar-los, que és exactament el tipus de regla que pertany a un test i no a
+ * la memòria de ningú.
  *
- * `viewport-fit=cover` is required or every env(safe-area-inset-*) resolves to
- * 0px and the whole safe-area layer becomes a no-op — the tab bar sits on the
- * home indicator and nobody notices until the app is on a phone.
+ * `viewport-fit=cover` és obligatori, o cada env(safe-area-inset-*) es resol a
+ * 0px i tota la capa de safe-area no fa res: la barra de pestanyes queda sobre
+ * l'indicador de l'inici i ningú no ho nota fins que l'app és en un telèfon.
  *
- * `black-translucent` is the opposite mistake. It asks iOS to draw the page
- * under the status bar, and installed on the home screen iOS then lays its own
- * blurred scrim over that band. On this app that scrim covered the entire
- * header and stayed pinned there while the content scrolled underneath. It
- * reads like a rendering bug in the app and it is not one.
+ * `black-translucent` és l'error contrari. Demana a iOS que dibuixi la pàgina
+ * sota la barra d'estat, i instal·lada a la pantalla d'inici iOS posa per sobre
+ * de la franja la seva pròpia capa difuminada. En aquesta app, aquella capa
+ * cobria tota la capçalera i es quedava fixada allà mentre el contingut feia
+ * scroll per sota. Sembla un error de renderitzat de l'app, i no ho és.
  */
 
 const html = readFileSync('index.html', 'utf8')
@@ -33,8 +35,8 @@ describe('the iOS standalone head', () => {
   })
 
   it('does not ask iOS to draw under the status bar', () => {
-    // `default` would be a white bar with dark glyphs over a black app, so
-    // `black` is the only other sensible value.
+    // `default` seria una barra blanca amb glifs foscos sobre una app negra, així
+    // que `black` és l'única altra opció sensata.
     expect(metaContent('apple-mobile-web-app-status-bar-style')).toBe('black')
   })
 })

@@ -8,14 +8,14 @@ describe('the name a card is saved under', () => {
   })
 
   it('loses the accents rather than the letters', () => {
-    // A Catalan event title goes through this on every share. Stripping the
-    // whole word because of one accent would be worse than stripping the mark.
+    // Un títol d'esdeveniment en català passa per això a cada compartició. Treure
+    // tota la paraula per un sol accent seria pitjor que treure'n només la marca.
     expect(cardFilename(['Benvinguda a la Politècnica'])).toBe('benvinguda-a-la-politecnica.png')
   })
 
   it('is never just an extension', () => {
-    // `download=""` makes the browser save the file under the origin's name,
-    // which is how a card ends up in somebody's photos called "localhost".
+    // `download=""` fa que el navegador desi el fitxer amb el nom de l'origen, que
+    // és com una targeta acaba a les fotos d'algú anomenada «localhost».
     expect(cardFilename(['·', ' '])).toBe('targeta.png')
     expect(cardFilename([])).toBe('targeta.png')
   })

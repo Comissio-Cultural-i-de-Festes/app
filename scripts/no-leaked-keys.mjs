@@ -1,21 +1,21 @@
 #!/usr/bin/env node
 /**
- * Fails if a privileged credential is present in the built bundle.
+ * Falla si hi ha una credencial privilegiada al bundle compilat.
  *
- * It looks for key *values*, not for the words. Grepping `dist/` for
- * "service_role" or "sb_secret_" matches supabase-js itself — the library
- * carries a `startsWith('sb_secret_')` format check and mentions the service
- * role throughout its JSDoc — so that version of this check fails on every
- * clean build, and a guard that always fails gets deleted rather than fixed.
+ * Busca *valors* de clau, no les paraules. Fer grep de `dist/` per «service_role»
+ * o «sb_secret_» troba supabase-js mateix: la llibreria porta una comprovació de
+ * format `startsWith('sb_secret_')` i menciona el rol de servei per tot el seu
+ * JSDoc. Així que aquesta versió de la comprovació fallaria en cada build net, i
+ * una guarda que sempre falla s'esborra en lloc d'arreglar-se.
  *
- * Two shapes are real:
- *   1. a new-format secret key: sb_secret_ followed by a key body;
- *   2. a legacy key, which is a JWT whose payload says role: service_role.
- *      Those cannot be spotted textually, so any JWT-shaped token found is
- *      decoded and its role read.
+ * Hi ha dues formes de clau de debò:
+ *   1. una clau secreta de format nou: sb_secret_ seguit del cos de la clau;
+ *   2. una clau antiga, que és un JWT el payload del qual diu role: service_role.
+ *      Aquestes no es poden detectar textualment, així que tot token amb forma de
+ *      JWT que es trobi es decodifica i se'n llegeix el rol.
  *
- * Source maps are in scope. Shipping one that contains the key leaks it just
- * as thoroughly as shipping the key.
+ * Els source maps també hi entren. Lliurar-ne un que contingui la clau la filtra
+ * igual de completament que lliurar la clau.
  */
 import { readFileSync } from 'node:fs'
 import { globSync } from 'node:fs'

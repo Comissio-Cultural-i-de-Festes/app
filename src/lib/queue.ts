@@ -1,32 +1,32 @@
 /**
- * The scans that have not reached the server yet.
+ * Els escaneigs que encara no han arribat al servidor.
  *
- * A door is the worst place in the world for a phone signal: a basement, two
- * hundred people, and everybody's data at once. The scanner cannot wait for a
- * round trip before letting the next person through, so a scan is written here
- * first and sent afterwards.
+ * Una porta és el pitjor lloc del món per al senyal d'un telèfon: un soterrani,
+ * dos-cents persones, i les dades de tothom alhora. L'escàner no pot esperar un
+ * viatge d'anada i tornada abans de deixar passar la següent persona, així que
+ * un escaneig s'escriu aquí primer i s'envia després.
  *
- * IndexedDB and not localStorage: localStorage is synchronous, so every write
- * blocks the frame the camera is drawing into, and Safari clears it under
- * storage pressure without warning. This survives the app being killed, which
- * is the case that matters — the queue is worthless if it dies with the tab.
+ * IndexedDB i no localStorage: localStorage és síncron, així que cada escriptura
+ * bloqueja el fotograma en què la càmera està dibuixant, i Safari el buida sota
+ * pressió de memòria sense avisar. Això sobreviu a que l'app es tanqui, que és
+ * el cas que importa: la cua no val res si mor amb la pestanya.
  *
- * Every entry carries a `client_request_id` generated once, when the scan
- * happened, and never regenerated. `check_in` is idempotent on that id, so
- * resending the queue twice grants points once. That guarantee lives in the
- * database; this file's only job is not to lose the id.
+ * Cada entrada porta un `client_request_id` generat una vegada, en el moment de
+ * l'escaneig, i mai no es regenera. `check_in` és idempotent sobre aquest id, així
+ * que reenviar la cua dues vegades atorga punts una vegada. Aquesta garantia viu
+ * a la base de dades; la feina d'aquest fitxer és no perdre l'id.
  */
 
 const DB_NAME = 'comi'
 const DB_VERSION = 4
 
 /**
- * Four queues, one database.
+ * Quatre cues, una base de dades.
  *
- * The scanner's is the one that matters and the one everything here was
- * written for. The others share the plumbing because the shape is identical
- * — write it down, try to send it, rub it out when it lands — and a second
- * IndexedDB with its own open handshake would be the same code twice.
+ * La de l'escàner és la que importa i la que tot això es va escriure per a ella.
+ * Les altres comparteixen la maquinària perquè la forma és idèntica —escriu-ho,
+ * intenta enviar-ho, esborra-ho quan arriba—, i una segona IndexedDB amb el seu
+ * propi protocol d'obertura seria el mateix codi dos cops.
  */
 export const SCANS = 'checkin-queue'
 export const IDEAS = 'idea-queue'
@@ -75,98 +75,104 @@ function signed<T extends Owned>(row: T): T {
 }
 
 export interface QueuedScan extends Owned {
-  /** Generated at the moment of the scan. The idempotency key. */
+  /** Generat en el moment de l'escaneig. La clau d'idempotència. */
   readonly clientRequestId: string
   readonly eventId: string
   readonly qrToken: string | null
   readonly userId: string | null
   readonly at: number
-  /** How many times sending has failed. Only for showing the person a number. */
+  /** Quantes vegades ha fallat l'enviament. Només per mostrar un número. */
   readonly tries: number
-  /** Set when it is no longer waiting to be sent, and why. See `Held`. */
+  /** Es posa quan ja no espera ser enviat, i el motiu. Vegeu `Held`. */
   readonly held?: Held | undefined
 }
 
 /**
- * Why a scan is still on the phone although nothing is going to send it.
+ * Per què un escaneig encara és al telèfon malgrat que res no l'enviarà.
  *
- * Both are somebody who walked through the door on the strength of "saved"
- * and whose card nobody saw, because it was answered an hour later by a
- * flush. Kept rather than dropped, so the junta can see them and decide.
+ * Són totes dues una persona que ha entrat per la porta fiant-se de «desat», i
+ * la targeta de la qual ningú no va veure perquè va ser contestada una hora més
+ * tard per un flush. Es guarden en lloc d'eliminar-se, perquè la junta els pugui
+ * veure i decidir.
  */
 export type Held =
   /**
-   * The server raised an error about the scan itself, with this SQLSTATE: a
-   * token that is not a uuid, a request carrying both a QR and a name. Sending
-   * it again gets the same answer, and first in line it would hold up every
-   * scan behind it.
+   * El servidor ha llançat un error sobre l'escaneig mateix, amb aquest SQLSTATE:
+   * un token que no és un uuid, una petició que porta alhora un QR i un nom.
+   * Tornar-lo a enviar obté la mateixa resposta, i al davant de la cua bloquejaria
+   * cada escaneig que hi ha darrere.
    */
   | { readonly kind: 'refused'; readonly code: string }
   /**
-   * It landed, and the answer asks for somebody to act: not a member, not
-   * active, in without being signed up. The status and the name, when the
-   * server gave one, are what the junta needs to find the person.
+   * Ha arribat, i la resposta demana que algú actuï: no és soci, no està actiu,
+   * ha entrat sense estar apuntat. L'estat i el nom, quan el servidor n'ha donat
+   * un, són el que la junta necessita per trobar la persona.
    */
   | { readonly kind: 'answered'; readonly status: string; readonly nombre: string | null }
 
 /**
- * How long opening the database may take before the caller is told it did not.
+ * Quant de temps pot tardar a obrir-se la base de dades abans que es digui a
+ * qui ho demana que no s'ha pogut.
  *
- * Opening is a handshake with no deadline of its own, and Safari has shipped
- * versions where it simply never answers. Everything here waits on it, so
- * without one a scan would sit in `enqueue` forever and never even try the
- * network. Three seconds is far beyond a healthy open, which takes
- * milliseconds; a late answer is not wasted, because it is still adopted.
+ * L'obertura és un protocol de salutació sense termini propi, i Safari ha
+ * enviat versions on senzillament no contesta mai. Tot aquí espera per ella,
+ * així que sense un límit un escaneig es quedaria per sempre a `enqueue` i ni
+ * tan sols provaria la xarxa. Tres segons és molt més que una obertura sana,
+ * que triga mil·lisegons; una resposta tardana no es perd, perquè igualment
+ * s'adopta.
  *
- * It covers the open and nothing else. A read or a write on a connection that
- * is already open has no limit here; it has never been seen to hang, and
- * timing out a write that then commits would report "not saved" about
- * something that was.
+ * Només cobreix l'obertura i res més. Una lectura o una escriptura sobre una
+ * connexió que ja és oberta no té límit aquí; mai no s'ha vist que es penjin, i
+ * fer timeout a una escriptura que després es confirma diria «no desat» d'una
+ * cosa que sí ho estava.
  */
 export const OPEN_DEADLINE_MS = 3_000
 
 /**
- * The connection, once there is one. Not the attempt to get it.
+ * La connexió, un cop n'hi ha una. No l'intent d'obtenir-la.
  *
- * IT USED TO BE THE PROMISE, ERRORS INCLUDED. The first open was kept for the
- * life of the page, so one that failed or was blocked — the day the version
- * goes up with an old tab still open — left every later call resolving to
- * nothing, and `enqueue` returned as happily as if it had written. The door
- * said "queued" about scans that were nowhere. Now only a working connection
- * is kept; a failure is reported to that one caller and the next one tries
- * again.
+ * ABANS ERA LA PROMESA, AMB ELS ERRORS INCLOSOS. La primera obertura es
+ * guardava durant tota la vida de la pàgina, així que una que fallava o estava
+ * bloquejada —el dia que surt una versió amb una pestanya antiga encara
+ * oberta— deixava cada crida posterior resolent-se amb res, i `enqueue`
+ * tornava com si hagués escrit. El mòbil de la porta deia «a la cua» d'escaneigs
+ * que no eren enlloc. Ara només es guarda una connexió que funciona; un error
+ * s'informa a qui ha fet la crida, i la següent ho torna a provar.
  */
 let connection: IDBDatabase | null = null
-/** One attempt at a time, shared by whoever asks while it runs. */
+/** Un intent a la vegada, compartit per qui ho demani mentre corre. */
 let opening: Promise<IDBDatabase | null> | null = null
 /**
- * An open that is still pending after its caller was told no: blocked by
- * another tab holding an older version, or past `OPEN_DEADLINE_MS`.
+ * Una obertura que encara està pendent després que a qui l'ha cridat se li
+ * hagi dit que no: bloquejada per una altra pestanya amb una versió més
+ * antiga, o passat `OPEN_DEADLINE_MS`.
  *
- * Browsers run opens to one database first in, first out, so a second open
- * would only queue behind it and answer no later than it does. Callers are
- * told no straight away instead. It is not abandoned: if it ever goes
- * through, it is adopted, and `onReconnect` says so.
+ * Els navegadors executen les obertures a una mateixa base de dades per ordre
+ * d'arribada, així que una segona obertura només faria cua darrere de l'altra i
+ * respondria no més tard que ella. Les crides es reben de seguida amb un no.
+ * No s'abandona: si arriba a reeixir, s'adopta, i `onReconnect` ho diu.
  *
- * A time and not a flag, because the two cases do not end the same way. A
- * blocked open is waiting for something that will happen — the other tab
- * closing — and holds back until it does. One past the deadline may be
- * waiting for nothing at all, so after `STALLED_RETRY_MS` the next call is
- * allowed one more try: a fresh open is cheap, and the alternative is a door
- * phone that cannot save until somebody reloads it.
+ * Un temps i no un senyal, perquè els dos casos no acaben igual. Una obertura
+ * bloquejada espera que passi alguna cosa —que l'altra pestanya es tanqui— i
+ * es manté fins que això passa. Una que ha superat el termini pot no estar
+ * esperant res, així que després de `STALLED_RETRY_MS` la següent crida pot
+ * provar una vegada més: una obertura nova és barata, i l'alternativa és un
+ * mòbil de porta que no pot desar fins que algú el recarrega.
  */
 let heldBackUntil = 0
 
-/** How long after a stalled open the next call may try again. */
+/** Quant temps després d'una obertura encallada pot tornar a provar la crida. */
 export const STALLED_RETRY_MS = 30_000
 
 const reconnected = new Set<() => void>()
 
 /**
- * Called when the queue becomes usable after having told somebody it was not.
+ * Es crida quan la cua torna a ser utilitzable després d'haver dit a algú que
+ * no ho era.
  *
- * For the screens that say "this phone cannot keep a queue": that line would
- * otherwise stay up until something else made them ask again.
+ * Per a les pantalles que diuen «aquest mòbil no pot tenir cua»: aquesta línia
+ * es quedaria a la pantalla fins que alguna altra cosa fes que tornessin a
+ * preguntar.
  */
 export function onReconnect(listener: () => void): () => void {
   reconnected.add(listener)
@@ -186,9 +192,10 @@ function open(): Promise<IDBDatabase | null> {
 
 function connect(version: number | undefined): Promise<IDBDatabase | null> {
   return new Promise<IDBDatabase | null>((resolve) => {
-    // Private browsing on iOS, a blocked-storage setting, or a browser that
-    // simply refuses. A door with no queue still works, one scan at a time,
-    // and that is a far better outcome than a screen that will not load.
+    // Navegació privada a iOS, un emmagatzematge bloquejat per configuració, o un
+    // navegador que simplement ho refusa. Una porta sense cua encara funciona,
+    // un escaneig cada vegada, i això és un resultat molt millor que una
+    // pantalla que no es carrega.
     if (typeof indexedDB === 'undefined') {
       resolve(null)
       return
@@ -214,8 +221,8 @@ function connect(version: number | undefined): Promise<IDBDatabase | null> {
       upgrade(request.result)
     }
     request.onsuccess = () => {
-      // Somebody was told no while this was pending — this caller or any
-      // other — and the screens saying so have to hear that it is over.
+      // S'ha dit que no mentre això estava pendent —aquesta crida o qualsevol
+      // altra— i les pantalles que ho diuen han d'assabentar-se que s'ha acabat.
       const toldNo = heldBackUntil !== 0
       heldBackUntil = 0
       const db = adopt(request.result)
@@ -224,12 +231,12 @@ function connect(version: number | undefined): Promise<IDBDatabase | null> {
     }
     request.onerror = () => {
       heldBackUntil = 0
-      // This tab's code is older than the database: another tab has already
-      // upgraded it. Every version so far only adds stores, so the newer
-      // database has all the ones this code knows, and opening it at whatever
-      // version it is keeps an old tab saving instead of failing until reload.
-      // A version that one day removes a store fails at `transaction()`, which
-      // `run` reports as not saved.
+      // Aquest codi de pestanya és més antic que la base de dades: una altra
+      // pestanya ja l'ha actualitzada. Totes les versions fins ara només afegeixen
+      // magatzems, així que la base de dades més nova té tots els que aquest codi
+      // coneix, i obrir-la a la versió que tingui manté una pestanya antiga desant
+      // en lloc de fallar fins a recarregar. Una versió que un dia n'elimini un
+      // fallarà a `transaction()`, i `run` ho informa com a no desat.
       if (version !== undefined && request.error?.name === 'VersionError') {
         void connect(undefined).then(settle)
         return
@@ -247,42 +254,43 @@ function upgrade(db: IDBDatabase): void {
   if (!db.objectStoreNames.contains(SCANS)) {
     db.createObjectStore(SCANS, { keyPath: 'clientRequestId' })
   }
-  // Added at version 2. An existing database is upgraded in place, so a
-  // phone with scans already waiting keeps them.
+  // Afegit a la versió 2. Una base de dades existent s'actualitza al lloc, així
+  // que un mòbil amb escaneigs ja en espera els conserva.
   if (!db.objectStoreNames.contains(IDEAS)) {
     db.createObjectStore(IDEAS, { keyPath: 'id' })
   }
-  // Version 3: checking yourself in by where you are. A farmhouse in the
-  // Pyrenees with a hundred phones on one cell is exactly the case this
-  // store exists for.
+  // Versió 3: fitxar pel lloc on ets. Una masia als Pirineus amb cent mòbils
+  // sobre una sola cel·la és exactament el cas per al qual existeix aquest
+  // magatzem.
   if (!db.objectStoreNames.contains(HERE)) {
     db.createObjectStore(HERE, { keyPath: 'id' })
   }
-  // Version 4: the gimcana. This one holds a Blob, which the other three do
-  // not: a photograph is the whole point of a prova, and a queue that kept
-  // the caption and threw the picture away would be worse than no queue.
-  // Fifteen of them is tens of megabytes in IndexedDB, and that is the
-  // price of «sense cobertura també funciona».
+  // Versió 4: la gimcana. Aquest magatzem guarda un Blob, cosa que les altres
+  // tres no fan: una fotografia és el punt de cada prova, i una cua que guardés
+  // el peu de foto i tirés la imatge seria pitjor que no tenir cua. Quinze
+  // d'elles són desenes de megabytes a IndexedDB, i aquest és el preu de «sense
+  // cobertura també funciona».
   if (!db.objectStoreNames.contains(PROVES)) {
     db.createObjectStore(PROVES, { keyPath: 'id' })
   }
 }
 
 /**
- * Keeps a connection, and lets go of it when somebody needs it to.
+ * Es queda amb una connexió, i la deixa anar quan algú la necessita.
  *
- * `versionchange` is a newer tab asking to upgrade. Without closing here, that
- * tab is blocked for as long as this one stays open — which on a phone is
- * until somebody swipes it away — and it is the newer tab, the one with the
- * fixes, that cannot save. Closing costs this tab nothing: the next call opens
- * again, at the newer version (see `connect`).
+ * `versionchange` és una pestanya més nova que demana actualitzar. Si aquí no
+ * es tanca, aquella pestanya queda bloquejada mentre aquesta estigui oberta
+ * —que en un mòbil vol dir fins que algú la fa lliscar fora de la pantalla— i
+ * és la pestanya més nova, la que té les correccions, la que no pot desar.
+ * Tancar no costa res a aquesta pestanya: la següent crida torna a obrir, a la
+ * versió més nova (vegeu `connect`).
  *
- * `close` is the browser dropping it without being asked: storage cleared
- * under pressure, which Safari does. Forgetting it is what makes the next call
- * reopen rather than throw on a dead handle.
+ * `close` és el navegador que la deixa anar sense que li ho demanin: l'espai
+ * d'emmagatzematge buidat sota pressió, que fa Safari. Oblidar-la és el que fa
+ * que la següent crida torni a obrir en lloc de fallar sobre una connexió morta.
  */
 function adopt(db: IDBDatabase): IDBDatabase {
-  // Two attempts can both succeed when an earlier one answered late.
+  // Dos intents poden reeixir tots dos si un dels anteriors ha contestat tard.
   if (connection !== null && connection !== db) {
     db.close()
     return connection
@@ -302,11 +310,11 @@ function adopt(db: IDBDatabase): IDBDatabase {
 type Outcome<T> = { readonly ok: true; readonly value: T } | { readonly ok: false }
 
 /**
- * One request, answered when its transaction has committed.
+ * Una petició, contestada quan la seva transacció s'ha confirmat.
  *
- * Not when the request succeeds: a write can succeed and the transaction
- * still abort afterwards — a full disk is reported at commit — and "saved"
- * has to mean it is on the disk.
+ * No quan la petició té èxit: una escriptura pot reeixir i la transacció
+ * igualment avortar després —un disc ple es comunica en el moment de
+ * confirmar—, i «desat» ha de voler dir que és al disc.
  */
 function run<T>(
   storeName: string,
@@ -326,9 +334,9 @@ function run<T>(
           tx = db.transaction(storeName, mode)
           request = body(tx.objectStore(storeName))
         } catch {
-          // A connection the browser closed under us. The next call reopens;
-          // closing it first is what keeps that reopen from being blocked by
-          // this very handle if it turns out to be alive after all.
+          // Una connexió que el navegador ha tancat sense avisar. La següent crida reobre;
+          // tancar-la primer és el que evita que aquesta reobertura quedi bloquejada
+          // per la mateixa connexió si resulta que encara és viva.
           db.close()
           if (connection === db) connection = null
           resolve({ ok: false })
@@ -348,12 +356,12 @@ function run<T>(
 }
 
 /**
- * It could not be written down, and it did not get through either.
+ * No s'ha pogut escriure, i tampoc no ha arribat.
  *
- * Every queue here promises the same thing — pressed with no signal, it goes
- * on its own later — and this is the case where that promise is false. A
- * screen that catches it says so and does not say "saved". Thrown by the
- * callers, not here: only they know whether the network got it anyway.
+ * Totes les cues aquí prometen el mateix —premut sense senyal, s'envia sol més
+ * tard— i aquest és el cas en què la promesa és falsa. Una pantalla que ho
+ * detecta ho diu i no diu «desat». El llancen les crides, no aquí: només elles
+ * saben si la xarxa ho ha rebut igualment.
  */
 export class NotSaved extends Error {
   constructor(cause: unknown) {
@@ -362,29 +370,33 @@ export class NotSaved extends Error {
   }
 }
 
-/** Anything the queues hold: a key, when it happened, and how often it failed. */
+/**
+ * Qualsevol cosa que contenen les cues: una clau, quan va passar, i quantes
+ * vegades ha fallat.
+ */
 export interface Queued extends Owned {
   readonly at: number
   readonly tries: number
 }
 
 /**
- * Whether the queue can be written to at all, without writing anything.
+ * Si la cua es pot escriure, sense escriure res.
  *
- * For a screen that wants to warn before it matters: a door with no signal and
- * no queue lets nobody in on the phone, and the junta should know that before
- * the first person is standing there, not after.
+ * Per a una pantalla que vol avisar abans que importi: una porta sense senyal i
+ * sense cua no deixa entrar ningú des del mòbil, i la junta ho ha de saber
+ * abans que hi hagi la primera persona plantada allà, no després.
  */
 export async function usable(): Promise<boolean> {
   return (await open()) !== null
 }
 
 /**
- * Writes a scan down. True only once it is on the disk.
+ * Escriu un escaneig. Cert només quan ja és al disc.
  *
- * The answer is the point. `check_in` is safe to send whether or not this
- * worked, so a false here does not stop the scan; it stops the screen from
- * saying "queued" about something no flush is ever going to find.
+ * La resposta és el que importa. `check_in` es pot enviar tant si això ha
+ * funcionat com si no, així que un resultat fals aquí no atura l'escaneig; el
+ * que atura és que la pantalla digui «a la cua» d'una cosa que cap enviament no
+ * trobarà mai.
  */
 export async function enqueue(scan: QueuedScan): Promise<boolean> {
   return (await run(SCANS, 'readwrite', (store) => store.put(signed(scan)))).ok
@@ -394,7 +406,7 @@ export async function dequeue(clientRequestId: string): Promise<boolean> {
   return (await run(SCANS, 'readwrite', (store) => store.delete(clientRequestId))).ok
 }
 
-/** Oldest first: the door queue is a queue, not a stack. */
+/** El més antic primer: la cua de la porta és una cua, no una pila. */
 export async function pending(): Promise<QueuedScan[]> {
   const rows = await run<QueuedScan[]>(
     SCANS,
@@ -487,9 +499,9 @@ export async function clearAllQueues(): Promise<void> {
   )
 }
 
-// ── the same three verbs, for any other store ───────────────────────────────
+// ── els mateixos tres verbs, per a qualsevol altre magatzem ──────────────
 
-/** True only once it is on the disk. See `enqueue`. */
+/** Cert només quan ja és al disc. Vegeu `enqueue`. */
 export async function put<T extends Queued>(storeName: string, item: T): Promise<boolean> {
   return (await run(storeName, 'readwrite', (store) => store.put(signed(item)))).ok
 }

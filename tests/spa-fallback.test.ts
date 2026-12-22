@@ -3,19 +3,19 @@ import { existsSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 /**
- * Deep links and refreshes have to keep working.
+ * Els enllaços directes i les recàrregues han de continuar funcionant.
  *
- * Cloudflare Pages decides whether a project is a single-page application by
- * looking for a top-level 404.html. Without one it serves index.html for
- * anything that does not match an asset, which is exactly what a client-side
- * router needs. Add a 404.html and that stops, silently: the app still works
- * when you click through it, and only breaks when somebody opens /ranquing
- * directly or hits refresh.
+ * Cloudflare Pages decideix si un projecte és una aplicació d'una sola pàgina
+ * mirant si hi ha un 404.html de primer nivell. Sense un, serveix index.html per
+ * a qualsevol cosa que no coincideixi amb un recurs, que és exactament el que
+ * necessita un router del costat del client. Afegeix un 404.html i això s'atura,
+ * en silenci: l'app encara funciona quan es clica, i només es trenca quan algú
+ * obre /ranquing directament o fa refresh.
  *
- * The other half is that the usual `_redirects` rule is not the fix. Pages
- * rejects "/*  /index.html  200" as an infinite loop and ignores it, because
- * index.html matches /* as well. Shipping it produces a build warning and no
- * behaviour.
+ * L'altra meitat és que la regla habitual de `_redirects` no és la solució.
+ * Pages rebutja "/*  /index.html  200" com un bucle infinit i l'ignora, perquè
+ * index.html també coincideix amb /*. Enviar-la produeix un avís de build i cap
+ * comportament.
  */
 
 const PUBLIC_DIR = 'public'

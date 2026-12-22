@@ -5,54 +5,57 @@ import { describe, expect, it } from 'vitest'
 import ca from '../src/i18n/locales/ca.json' with { type: 'json' }
 
 /**
- * No key sits in the locale files that nothing can ever show.
+ * Cap clau dels fitxers d'idioma no ha de quedar sense poder mostrar-se mai.
  *
- * This is the third direction, and the one that was missing. `i18n-usage`
- * checks code → locale: every key the code asks for exists. `i18n-parity`
- * checks locale ↔ locale: the three files agree. Neither checks locale → code,
- * so a key nobody asks for passed CI forever — and seventeen of them had.
+ * Aquesta és la tercera direcció, i la que faltava. `i18n-usage` comprova
+ * codi → idioma: cada clau que demana el codi existeix. `i18n-parity` comprova
+ * idioma ↔ idioma: els tres fitxers coincideixen. Cap dels dos comprova idioma
+ * → codi, així que una clau que ningú demana passava el CI per sempre — i n'hi
+ * havia disset.
  *
- * They are not harmless. Two of them, `errors.unauthorized` and
- * `errors.expired`, read like a working error path and were not one: nothing
- * could return them, so the sentence they promise never appeared. Somebody
- * reading the locale file would reasonably conclude the app tells a member
- * their session has lapsed. It did not.
+ * No són inofensives. Dues, `errors.unauthorized` i `errors.expired`, semblaven
+ * un camí d'error que funcionava i no ho era: res no les podia retornar, així que
+ * la frase que prometien no apareixia mai. Qui llegís el fitxer d'idioma
+ * raonablement concluiria que l'app diu a un soci que la sessió ha caducat. No
+ * ho feia.
  *
- * WHY THIS CANNOT BE A NAIVE GREP. A key is reachable three ways, and only the
- * first is a plain literal:
+ * PER QUÈ NO POT SER UN GREP SIMPLE. Una clau és accessible de tres maneres, i
+ * només la primera és un literal pla:
  *
- *   1. `t('a.b.c')` — the quoted path.
- *   2. `t(`a.b.${row.motivo}`)` — only the fixed prefix is visible, so every
- *      key under it is reachable. There are thirty-two such prefixes.
- *   3. As a literal RETURNED by something that is not a `t()` call at all:
- *      `errorKey()` returns `'errors.forbidden'`, `SCAN_PRESENTATION` carries
- *      `messageKey: 'scanner.ok'`, and another place does `t(variable)`.
- *      Searching for the quoted string covers this one too.
+ *   1. `t('a.b.c')` — la ruta entre cometes.
+ *   2. `t(`a.b.${row.motivo}`)` — només es veu el prefix fix, així que totes
+ *      les claus que hi són sota són accessibles. Hi ha trenta-dos d'aquests
+ *      prefixos.
+ *   3. Com a literal RETORNAT per alguna cosa que no és una crida `t()`:
+ *      `errorKey()` retorna `'errors.forbidden'`, `SCAN_PRESENTATION` porta
+ *      `messageKey: 'scanner.ok'`, i un altre lloc fa `t(variable)`. Buscar la
+ *      cadena entre cometes també cobreix aquest cas.
  *
- * Plus i18next's plural suffixes: `foo_one` is asked for as `foo`.
+ * A més, els sufixos de plural d'i18next: `foo_one` es demana com a `foo`.
  */
 
 const SOURCES = globSync('src/**/*.{ts,tsx}')
 const TEXT = SOURCES.map((f) => readFileSync(f, 'utf8'))
 
-/** t(`a.b.${…}`) — every key under the fixed part is reachable. */
+/** t(`a.b.${…}`) — totes les claus sota la part fixa són accessibles. */
 const DYNAMIC_PREFIX = /\bt\(\s*`([A-Za-z0-9_.]*)\$\{/g
 
-/** i18next stores a pluralised key as `key_one`, `key_other`, … */
+/** i18next guarda una clau en plural com `key_one`, `key_other`, … */
 const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/
 
 /**
- * Empty, and it is meant to stay empty.
+ * Buida, i ha de continuar buida.
  *
- * It held `legal.privacy` and `legal.terms`, which were as unreachable as the
- * seventeen keys that were deleted and were kept on purpose: there was no
- * screen anywhere in this app where a member could read a privacy policy or
- * terms of use, in an app that holds names, phone numbers and photographs of
- * real people. The keys were the only trace of that gap.
+ * Hi havia `legal.privacy` i `legal.terms`, que eren tan inaccessibles com les
+ * disset claus que s'han esborrat, i es van conservar a propòsit: no hi havia
+ * cap pantalla on un soci pogués llegir una política de privacitat o unes
+ * condicions d'ús, en una app que guarda noms, números de telèfon i fotografies
+ * de persones reals. Les claus eren l'única traça d'aquell buit.
  *
- * The screens exist now, so the excuse is gone with them. That is the whole
- * design of this list: an entry stops being allowed the moment it stops being
- * true, and the assertion below makes the build say so.
+ * Les pantalles existeixen ara, així que l'excusa ha desaparegut amb elles.
+ * Aquest és tot el disseny d'aquesta llista: una entrada deixa de ser permesa
+ * en el moment que deixa de ser certa, i l'asserció de sota fa que el build
+ * ho digui.
  */
 const KEPT_ON_PURPOSE: readonly string[] = []
 
@@ -82,8 +85,9 @@ describe('the locale files carry nothing unreachable', () => {
   const keys = leafKeys(ca)
   const dynamic = prefixes()
 
-  // Without these two, a scanner that silently found nothing would make the
-  // assertion below vacuously true — the same guard `i18n-usage` keeps.
+  // Sense aquestes dues, un escàner que no trobés res en silenci faria que
+  // l'asserció de sota fos trivialment certa — la mateixa guarda que manté
+  // `i18n-usage`.
   it('finds keys and dynamic prefixes at all, so an empty pass means nothing', () => {
     expect(keys.length).toBeGreaterThan(1000)
     expect(dynamic.length).toBeGreaterThan(20)
@@ -100,8 +104,9 @@ describe('the locale files carry nothing unreachable', () => {
     expect(unreachable.filter((k) => !KEPT_ON_PURPOSE.includes(k))).toEqual([])
   })
 
-  // The other half: the allow-list has to stay honest. An entry that has
-  // become reachable is an entry that should not be excused any more.
+  // L'altra meitat: la llista d'excepcions ha de continuar sent honesta. Una
+  // entrada que s'ha tornat accessible és una entrada que ja no s'hauria
+  // d'excusar.
   it('does not excuse a key that is actually used', () => {
     const excusedButAlive = KEPT_ON_PURPOSE.filter(
       (key) => mentionedLiterally(key) || dynamic.some((p) => key.startsWith(p)),

@@ -5,30 +5,30 @@ import { withSignedDefaults } from './signedQuery'
 
 const MINUTE = 60_000
 
-/** Exported for the screens that have to say how old what they show is. */
+/** Exportat per a les pantalles que han de dir quant de vell és el que mostren. */
 export const STALE_TIME_MS = MINUTE
 
 /**
- * Defaults for every query in the app.
+ * Valors per defecte de totes les consultes de l'app.
  *
- * The shape of the problem: a phone that has been in a pocket since yesterday,
- * opened at the door of an event, on a network that is one bar of 4G shared
- * with two hundred people. Cached data shown immediately and refreshed behind
- * it beats a spinner every time — but the data on a reveal countdown or a
- * places-left number goes stale in minutes, not hours.
+ * El problema: un telèfon que fa un dia que és a la butxaca, obert a la porta
+ * d'un esdeveniment, en una xarxa d'una barra de 4G compartida amb dos-cents
+ * persones. Mostrar de seguida les dades en memòria cau i refrescar-les
+ * després guanya a un spinner cada vegada, però les dades d'un comptador de
+ * revelació o d'un número de places lliures caduquen en minuts, no en hores.
  */
 export function createQueryClient(): QueryClient {
   const client = new QueryClient({
     defaultOptions: {
       queries: {
-        // Long enough that moving between the two tabs does not refetch, short
-        // enough that "queden 3 places" is not something you can act on after
-        // it stopped being true.
+        // Prou llarg perquè canviar entre les dues pestanyes no torni a demanar, prou
+        // curt perquè «queden 3 places» no sigui una cosa en què puguis actuar
+        // després que deixi de ser certa.
         staleTime: STALE_TIME_MS,
         gcTime: 30 * MINUTE,
         retry: (failureCount, error) => !isPermanent(error) && failureCount < 2,
-        // Both of these matter more here than on a desktop app: the tab is
-        // never closed, it is backgrounded, and the network comes and goes.
+        // Tots dos importen més aquí que en una app d'escriptori: la pestanya mai no es
+        // tanca, es posa en segon pla, i la xarxa va i ve.
         refetchOnWindowFocus: true,
         refetchOnReconnect: true,
       },

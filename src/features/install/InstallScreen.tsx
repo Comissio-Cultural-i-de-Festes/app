@@ -15,19 +15,19 @@ import {
 } from './installGate'
 
 /**
- * Adding the app to the home screen.
+ * Afegir l'app a la pantalla d'inici.
  *
- * The brief calls this the screen with the most effect on adoption, so it is
- * built as a screen and not as a banner. It appears before signing in, because
- * on iOS the home-screen app has its own storage: install after signing in and
- * the icon opens to a signed-out app.
+ * El brief diu que aquesta és la pantalla amb més efecte sobre l'adopció, així
+ * que es construeix com a pantalla i no com un avís. Apareix abans d'entrar,
+ * perquè a iOS l'app de la pantalla d'inici té el seu propi emmagatzematge: si
+ * s'instal·la després d'entrar, la icona s'obre amb la sessió tancada.
  *
- * Except when the link carries an invitation. Then the door goes first and
- * this comes back afterwards as `InstallCard` on the home screen: see
- * `shouldPromptInstall` for why the code would not survive the trip.
+ * Excepte quan l'enllaç porta una invitació. Llavors la porta va primer, i això
+ * torna després com a `InstallCard` a la pantalla d'inici: vegeu
+ * `shouldPromptInstall` per saber per què el codi no sobreviuria el viatge.
  *
- * It is skippable. "Not now" continues in Safari with a one-line warning that
- * signing in again from the icon will be needed, and comes back in a week.
+ * Es pot saltar. «Ara no» continua a Safari amb un avís d'una línia que caldrà
+ * tornar a entrar des de la icona, i torna d'aquí a una setmana.
  */
 
 export interface InstallScreenProps {
@@ -193,9 +193,9 @@ export function InstallScreen({ onDone, onLater }: InstallScreenProps) {
 
         <IosInstallSteps />
 
-        {/* What they are about to end up with. The step before this one asks
-            them to hunt for a row in a system sheet; this one tells them what
-            success looks like, so they know when they have found it. */}
+        {/* El que estan a punt d'acabar tenint. El pas anterior els demana buscar una
+            fila en una fulla del sistema; aquest els diu com és l'èxit, perquè
+            sàpiguen quan l'han trobat. */}
         <section className="mt-[26px] flex items-center gap-8 border border-surface-7 bg-surface-2 px-[18px] py-8">
           <div className="flex flex-none flex-col items-center gap-4">
             <LogoMark size={62} />

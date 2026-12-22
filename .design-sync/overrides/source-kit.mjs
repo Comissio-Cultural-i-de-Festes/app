@@ -1,15 +1,18 @@
-// forked from design-sync lib/source-kit.mjs — app repo, not a component library: src paths are feature folders, so grouping comes from .design-sync/docs frontmatter instead
-// Non-storybook `package` adapter. Bundles dist/ when present (the authoritative
-// component list comes from shipped .d.ts; with no dist it synthesizes an
-// entry from src/ as a last resort) and opportunistically enriches each
-// component from src/ — JSDoc and dir-derived group. Every enrichment miss
-// degrades to the plain-dist behaviour.
+// bifurcat de design-sync lib/source-kit.mjs; repo d'app, no una llibreria de
+// components: les rutes de src són carpetes de funcionalitat, així que l'agrupació
+// surt de la frontmatter `category` de .design-sync/docs
+// Adaptador `package` que no és de storybook. Empaqueta dist/ quan hi és (la
+// llista de components autoritativa surt dels .d.ts enviats; sense dist en
+// sintetitza una entrada des de src/ com a últim recurs) i enriqueix cada
+// component opcionalment des de src/: JSDoc i grup derivat del directori. Cada
+// fallada d'enriquiment es degrada al comportament plain-dist.
 //
-// Discovery is heuristic-based; each heuristic has a `.design-sync/config.json`
-// override (ASSUMPTION comments below name them) so repos that don't match the
-// defaults write config, not code. `componentSrcMap` is the single override
-// knob for component inclusion: non-null value = add/pin src path, null =
-// exclude a .d.ts-exported internal.
+// La descoberta es basa en heurístiques; cada heurística té una sobreescriptura
+// a `.design-sync/config.json` (els comentaris ASSUMPTION de sota en diuen el
+// nom), així que els repos que no encaixen amb els valors per defecte escriuen
+// configuració, no codi. `componentSrcMap` és l'única peça de control per a la
+// inclusió de components: valor no nul = afegeix o fixa la ruta de src; null =
+// exclou un intern exportat al .d.ts.
 
 import { existsSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -20,12 +23,13 @@ import { exportedNames, isComponentName } from '../../.ds-sync/lib/dts.mjs';
 
 const NON_IMPL_RX = /\.(stories|test|spec)\./;
 const SRC_IMPL_RX = /\.(tsx|jsx)$/;
-// Dir names that don't usefully group components — skip so the emitted path
-// is `components/<group>/<Name>` not `components/components/<Name>`.
+// Noms de directori que no agrupen bé els components: se'n salten perquè la ruta
+// emesa sigui `components/<group>/<Name>` i no `components/components/<Name>`.
 const GENERIC_DIR = new Set(['components', 'component', 'src', 'lib', 'ui', 'packages', 'react']);
 const slug = (s) => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'general';
 
-// No .d.ts → scan src files for PascalCase value exports via ts-morph.
+// Sense .d.ts → escaneja els fitxers de src per trobar exports de valor en
+// PascalCase amb ts-morph.
 function deriveComponentsFromSrc(srcFiles) {
   const project = new Project({
     skipAddingFilesFromTsConfig: true,
@@ -37,8 +41,8 @@ function deriveComponentsFromSrc(srcFiles) {
     const sf = project.addSourceFileAtPathIfExists(p);
     if (!sf) continue;
     for (const [name, decls] of sf.getExportedDeclarations()) {
-      // `export default function Button()` is keyed as 'default' — recover
-      // the declared name from the function/class node.
+      // `export default function Button()` es registra com a 'default'; recupera
+      // el nom declarat del node de la funció o de la classe.
       const real = name === 'default'
         ? decls.map((d) => d.getName?.()).find((n) => n && n !== 'default')
         : name;
@@ -55,14 +59,16 @@ export async function resolvePackage(ctx) {
   const { PKG_DIR, pkgJson, ENTRY_OVERRIDE, PKG, OUT, cfg } = ctx;
   const srcMap = cfg.componentSrcMap ?? {};
 
-  // ── 1. src/ discovery (best-effort; feeds enrichment + synth-entry fallback).
-  // ASSUMPTION: source root is first of src/ | lib/ | components/. Override: cfg.srcDir.
+  // ── 1. Descoberta a src/ (millor esforç; alimenta l'enriquiment i el fallback
+  // d'entrada sintètica).
+  // ASSUMPTION: l'arrel de codi és el primer de src/ | lib/ | components/.
+  // Sobreescriptura: cfg.srcDir.
   const srcRoot = [cfg.srcDir, 'src', 'lib', 'components']
     .map((d) => d && resolve(PKG_DIR, d))
     .find((d) => d && existsSync(d));
   const srcFiles = srcRoot ? walk(srcRoot, (n) => /\.(tsx|jsx|mdx?)$/.test(n)) : [];
 
-  // ── 2. entry: dist if it exists, else synthesize from src/ (last resort).
+  // ── 2. Entrada: dist si existeix; si no, la sintetitza des de src/ (últim recurs).
   let entry = resolveDistEntry({ pkgDir: PKG_DIR, pkgJson, override: ENTRY_OVERRIDE, pkgName: PKG, soft: true });
   let synthEntry = false;
   if (!entry) {
@@ -79,15 +85,15 @@ export async function resolvePackage(ctx) {
     );
   }
 
-  // ── 3. component list: from shipped .d.ts (authoritative when dist exists).
-  // ASSUMPTION: components = PascalCase value exports in the .d.ts tree.
-  // Override: cfg.componentSrcMap (non-null adds/pins, null excludes).
+  // ── 3. Llista de components: des dels .d.ts enviats (autoritativa quan hi ha dist).
+  // ASSUMPTION: components = exports de valor en PascalCase de l'arbre .d.ts.
+  // Sobreescriptura: cfg.componentSrcMap (no nul afegeix o fixa, null exclou).
   const exported = exportedNames(PKG_DIR, pkgJson);
   const names = new Set([...exported].filter(isComponentName));
   for (const [k, v] of Object.entries(srcMap)) {
     if (v === null) { names.delete(k); continue; }
-    // Names reach `<script>` blocks in the emitted HTML — reject anything
-    // that isn't a plain PascalCase identifier.
+    // Els noms arriben als blocs `<script>` de l'HTML emès; rebutja qualsevol cosa
+    // que no sigui un identificador PascalCase senzill.
     if (!/^[A-Z][A-Za-z0-9]*$/.test(k)) {
       console.error(`[CONFIG] componentSrcMap: "${k}" is not a valid component name (PascalCase identifiers only)`);
       continue;
@@ -107,16 +113,16 @@ export async function resolvePackage(ctx) {
     process.exit(1);
   }
 
-  // ── 4. src/ enrichment per component. Every miss degrades to plain-dist.
+  // ── 4. Enriquiment des de src/ per component. Cada fallada es degrada a plain-dist.
   if (srcRoot) {
     for (const c of components) {
       // Pinned via config → skip fuzzy-find entirely.
       let hit = typeof srcMap[c.name] === 'string' ? slash(resolve(PKG_DIR, srcMap[c.name])) : null;
       if (!hit) {
         // ASSUMPTION: <Name>.tsx | <name>/<name>.tsx | <Name>/index.tsx |
-        // <kebab-name>.tsx, case-insensitive; dir-match ranks above
-        // bare-file match, then prefer one that actually exports `c.name`.
-        // Override: cfg.componentSrcMap.
+        // <kebab-name>.tsx, sense distingir majúscules; una coincidència de directori
+        // té més rang que un fitxer solt, i després es prefereix el que exporta
+        // realment `c.name`. Sobreescriptura: cfg.componentSrcMap.
         const kebab = c.name.replace(/([a-z0-9])([A-Z])/g, '$1-$2');
         const nameRx = new RegExp(
           `(?:^|/)(?:${c.name}/(?:index|${c.name})\\.(tsx|jsx)|(?:${c.name}|${kebab})\\.(tsx|jsx))$`,
@@ -135,17 +141,17 @@ export async function resolvePackage(ctx) {
       if (!hit || !existsSync(hit)) continue;
       c.srcPath = hit;
       c.doc = leadingJsdoc(readText(hit), c.name) || undefined;
-      // FORK: no group is derived from the source path here.
+      // FORK: aquí no es deriva cap grup de la ruta del codi font.
       //
-      // Upstream takes the last meaningful directory segment. That works for a
-      // component library, where the folder a component lives in IS its group.
-      // app-comi is an application: these files sit in `src/ui/<Name>/` and in
-      // `src/features/<feature>/`, so the derivation yields a group per feature
-      // folder — thirteen of them for twenty-one components, most with a single
-      // member (share, rides, junta, logo, tabbar…), and it silently outranks
-      // the `category` frontmatter in .design-sync/docs/. Leaving it 'general'
-      // is what lets those categories decide, which is where the grouping is
-      // actually curated.
+      // Upstream agafa l'últim segment de directori significatiu. Això funciona
+      // per a una llibreria de components, on la carpeta on viu un component ÉS el
+      // seu grup. app-comi és una aplicació: aquests fitxers són a `src/ui/<Name>/`
+      // i a `src/features/<feature>/`, així que la derivació dona un grup per
+      // carpeta de funcionalitat (disset per a vint-i-un components, la majoria amb
+      // un sol membre: share, rides, junta, logo, tabbar…) i sobreescriu en silenci
+      // la frontmatter `category` de .design-sync/docs/. Deixar-ho com a 'general'
+      // és el que permet que les categories decideixin, que és on l'agrupació està
+      // realment curada.
       c.group = 'general';
     }
   }

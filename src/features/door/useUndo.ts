@@ -5,25 +5,25 @@ import { errorKey } from '@/lib/errors'
 import { type DoorOutcome, undo, undoTargetOf } from './api'
 
 /**
- * Taking back the last one, on either door screen.
+ * Desfer l'últim, en qualsevol de les dues pantalles de la porta.
  *
- * The state is tied to the outcome it belongs to rather than cleared by hand,
- * because the reset that matters is the one nobody remembers to write: a
- * second person going through while "fet enrere" is still on screen, which
- * would otherwise read as a statement about the new one.
+ * L'estat queda lligat al resultat al qual pertany, en lloc de netejar-se a
+ * mà, perquè el reinici que importa és el que ningú no recorda d'escriure: una
+ * segona persona que entra mentre «fet enrere» encara és a la pantalla, que
+ * semblaria una afirmació sobre la nova.
  */
 export type UndoState =
   | 'idle'
   | 'busy'
-  /** Gone from the server. */
+  /** Ja no és al servidor. */
   | 'undone'
-  /** Only a queue entry went; nothing had reached the server. */
+  /** Només es va treure una entrada de la cua; el servidor no n'havia rebut res. */
   | 'dropped'
   | 'failed'
 
 export interface Undo {
   readonly state: UndoState
-  /** Null when there is nothing this outcome could take back. */
+  /** Null quan aquest resultat no té res que pugui desfer. */
   readonly run: (() => void) | null
   readonly error: unknown
 }
@@ -45,9 +45,9 @@ export function useUndo(outcome: DoorOutcome | null, onUndone: () => void): Undo
     setRecord({ of: outcome, state: 'busy', error: null })
     void undo(target)
       .then(() => {
-        // "dropped" and "undone" are not the same sentence. One says the
-        // check-in never happened, the other that it did and has been
-        // reversed, and at a door those lead somewhere different.
+        // «descartat» i «desfet» no són la mateixa frase. Una diu que el fitxar mai
+        // no va passar; l'altra, que va passar i que s'ha revertit. A una porta
+        // això porta a llocs diferents.
         setRecord({
           of: outcome,
           state: target.kind === 'queued' ? 'dropped' : 'undone',
@@ -66,20 +66,21 @@ export function useUndo(outcome: DoorOutcome | null, onUndone: () => void): Undo
 
   return {
     state,
-    // Still there while it works, so the button says "desfent" instead of
-    // vanishing under the thumb that just pressed it. Gone once it is done,
-    // because there is nothing left to take back.
+    // Encara hi és mentre treballa, perquè el botó digui «desfent» en lloc de
+    // desaparèixer sota el polze que acaba de prémer. Desapareix quan acaba,
+    // perquè ja no queda res per desfer.
     run: undoable && state !== 'undone' && state !== 'dropped' ? run : null,
     error: mine?.error ?? null,
   }
 }
 
 /**
- * The line under the verdict once somebody has pressed undo.
+ * La línia sota el veredicte un cop algú ha premut desfer.
  *
- * Shared by both door screens because the distinction it draws is the same on
- * both and easy to lose: offline is not "it did not work", it is "we could not
- * ask", and only one of the two is worth trying again in five seconds.
+ * Compartida per les dues pantalles de la porta perquè la distinció que fa és
+ * la mateixa a les dues i és fàcil de perdre: estar sense xarxa no és «no ha
+ * funcionat», és «no ho hem pogut preguntar», i només un dels dos val la pena
+ * tornar a provar en cinc segons.
  */
 export function undoNoteKey(state: UndoState, error: unknown): string | null {
   if (state === 'undone') return 'door.undone'

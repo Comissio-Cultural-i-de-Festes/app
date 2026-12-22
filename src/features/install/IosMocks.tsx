@@ -1,18 +1,19 @@
 /**
- * The two Safari mock-ups from the prototype.
+ * Les dues maquetes de Safari del prototip.
  *
- * Neither draws the toolbar or the neighbours of the row. Where Share sits
- * (bottom bar, top bar) and what surrounds "Add to Home Screen" changed between
- * iOS 16, 17 and 18, so a picture of either would be right for some iPhones and
- * wrong for the rest. Only the two things that stay put are drawn.
+ * Cap de les dues no dibuixa la barra d'eines ni els veïns de la fila. On és
+ * Compartir (barra de baix, barra de dalt) i què envolta «Afegir a la pantalla
+ * d'inici» van canviar entre iOS 16, 17 i 18, així que una imatge de qualsevol
+ * dels dos seria correcta per a alguns iPhone i incorrecta per a la resta. Només
+ * es dibuixen les dues coses que es mantenen fixes.
  *
- * They are drawn rather than screenshotted so they follow the theme, stay
- * sharp at any density, and weigh nothing. They are decoration for a screen
- * reader — the steps are described in the text beside them — so both are
- * aria-hidden.
+ * Es dibuixen en lloc de fer una captura perquè segueixin el tema, es vegin
+ * nets a qualsevol densitat i pesin res. Són decoració per a un lector de
+ * pantalla (els passos es descriuen en el text al costat), així que totes dues
+ * són aria-hidden.
  */
 
-/** Step 1: the Share icon, picked out in brand red, with no bar around it. */
+/** Pas 1: la icona de Compartir, destacada en vermell de marca, sense barra. */
 export function SafariToolbarMock() {
   return (
     <div
@@ -50,7 +51,7 @@ interface ShareSheetMockProps {
   readonly target: string
 }
 
-/** Step 2: the row to look for, on its own. */
+/** Pas 2: la fila que cal buscar, sola. */
 export function SafariShareSheetMock({ target }: ShareSheetMockProps) {
   return (
     <div aria-hidden className="mt-3 border border-surface-7 bg-surface-2">

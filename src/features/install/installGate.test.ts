@@ -53,9 +53,9 @@ describe('when the install screen appears', () => {
   })
 
   it('waits a week after "not now" and a month after "already done"', () => {
-    // Pinned, because the tests below measure against these same constants and
-    // would happily pass with any value at all. A week is short enough to
-    // catch somebody before the first event and long enough not to nag.
+    // Fixat, perquè els tests de sota mesuren contra aquestes mateixes constants i
+    // passarien amb qualsevol valor. Una setmana és prou curta per enxampar algú
+    // abans del primer esdeveniment, i prou llarga per no empipar.
     const day = 24 * 60 * 60 * 1000
     expect(SNOOZE_LATER_MS).toBe(7 * day)
     expect(SNOOZE_DONE_MS).toBe(30 * day)
@@ -71,8 +71,8 @@ describe('when the install screen appears', () => {
   })
 
   it('never appears anywhere but iOS', () => {
-    // Android and desktop have their own install affordances, and the two
-    // mock-ups on the screen are of Safari specifically.
+    // Android i l'escriptori tenen les seves pròpies maneres d'instal·lar, i les
+    // dues maquetes de la pantalla són de Safari en concret.
     mockIsIos = false
     expect(shouldPromptInstall(NOW)).toBe(false)
   })
@@ -82,24 +82,23 @@ describe('when the install screen appears', () => {
 
     expect(shouldPromptInstall(NOW)).toBe(false)
     expect(shouldPromptInstall(NOW + SNOOZE_LATER_MS - 1000)).toBe(false)
-    // Back before the first event, which is the point of a week rather than
-    // never: plenty of people dismiss it on day one without reading it.
+    // Torna abans del primer esdeveniment, que és el sentit d'una setmana i no el
+    // de mai: molta gent l'ignora el primer dia sense llegir-la.
     expect(shouldPromptInstall(NOW + SNOOZE_LATER_MS + 1000)).toBe(true)
   })
 
   it('goes quiet for longer after "already done"', () => {
-    // We cannot verify the claim from Safari. If it is true the icon is
-    // standalone and never asks again anyway, so taking their word costs
-    // nothing.
+    // No ho podem verificar des de Safari. Si és cert, la icona és standalone i ja
+    // no pregunta mai més, així que creure-la no costa res.
     snoozeInstall(SNOOZE_DONE_MS, NOW)
     expect(shouldPromptInstall(NOW + SNOOZE_LATER_MS + 1000)).toBe(false)
     expect(shouldPromptInstall(NOW + SNOOZE_DONE_MS + 1000)).toBe(true)
   })
 
   it('still appears when storage is unavailable', () => {
-    // Private browsing, or a browser set to block site data. Losing the
-    // snooze is a mild annoyance; hiding the screen that decides whether
-    // anybody ends up with the app is not.
+    // Navegació privada, o un navegador que bloqueja les dades del lloc. Perdre el
+    // «no tornis a preguntar» és una molèstia menor; amagar la pantalla que
+    // decideix si algú acaba amb l'app no ho és.
     const getItem = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('blocked')
     })

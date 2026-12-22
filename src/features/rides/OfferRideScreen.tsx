@@ -17,15 +17,16 @@ import { type Sentit, offerRide, rideKeys } from './api'
 import { rideReward } from './reward'
 
 /**
- * Four things, and one sentence about the phone numbers.
+ * Quatre coses, i una frase sobre els números de telèfon.
  *
- * The seat count is what you are giving away, not what the car holds — the
- * drawing adds the driver back. Offering one to four is what the design draws
- * and what the picture has room for; the column allows up to eight, and the day
- * somebody turns up with a van this form and CarDrawing both have to be told.
+ * El nombre de seients és el que estàs oferint, no el que caben al cotxe: el
+ * dibuix hi afegeix el conductor. Oferir d'un a quatre és el que dibuixa el
+ * disseny i el que hi cap a la imatge; la columna admet fins a vuit, i el dia
+ * que algú porti una furgoneta, tant aquest formulari com CarDrawing hauran
+ * d'actualitzar-se.
  *
- * The departure time is pre-filled from the event, because "an hour and a half
- * before" is what everybody means and nobody wants to type.
+ * L'hora de sortida s'omple des de l'esdeveniment, perquè «una hora i mitja
+ * abans» és el que tothom vol dir i ningú no té ganes d'escriure-ho.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -57,8 +58,9 @@ export function OfferRideScreen() {
   // Un sol instant per a tot el render, com a la resta de pantalles.
   const [now] = useState(() => Date.now())
 
-  // Derived until somebody types, so the field is not empty on a screen that
-  // has an obvious answer. The same `edits ?? derived` shape as the event form.
+  // Derivat fins que algú escriu, perquè el camp no estigui buit en una pantalla
+  // que té una resposta òbvia. El mateix patró `edits ?? derived` que el
+  // formulari d'esdeveniment.
   const starts =
     event.data === undefined || event.data === null ? null : new Date(event.data.starts_at)
   const suggested =
@@ -200,8 +202,8 @@ export function OfferRideScreen() {
           />
         </Field>
 
-        {/* Said before the button. Somebody who did not expect to hand over a
-            way of being phoned should find that out now. */}
+        {/* Es diu abans del botó. Algú que no esperava cedir el seu telèfon ho hauria
+            de saber ara. */}
         <p className="text-sm text-fg-muted [text-wrap:pretty]">{t('rides.phoneNote')}</p>
 
         {save.isError ? (

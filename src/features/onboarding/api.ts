@@ -24,17 +24,18 @@ export interface Degree {
 
 export const onboardingKeys = {
   degrees: (escola: Escola | null) => ['onboarding', 'degrees', escola] as const,
-  /** Every school's list at once, for invalidating after the junta edits one. */
+  /** La llista de cada escola a la vegada, per invalidar-la quan la junta
+   *  n'edita una. */
   allDegrees: () => ['onboarding', 'degrees'] as const,
 }
 
 /**
- * The degrees on offer at one school.
+ * Els graus que s'ofereixen en una escola.
  *
- * From the database rather than a constant in here: the list belongs to a
- * university and not to this app, it changes when the university opens a
- * programme, and the junta can edit it without a deploy. Readable by a profile
- * that is still pending, which is exactly who is looking at this screen.
+ * Des de la base de dades i no una constant aquí: la llista és de la
+ * universitat i no d'aquesta app, canvia quan la universitat obre un programa,
+ * i la junta la pot editar sense un deploy. La pot llegir un perfil que encara
+ * és pendent, que és exactament qui mira aquesta pantalla.
  */
 export async function fetchDegrees(escola: Escola): Promise<Degree[]> {
   return unwrapAs<Degree[]>(
@@ -68,10 +69,9 @@ export async function saveFirstRun(userId: string, answers: FirstRunAnswers): Pr
       .select('id'),
   )
 
-  // `update`, never `upsert`. There is no INSERT grant on profile_contact by
-  // design, and the row is guaranteed to exist because the trigger on
-  // auth.users creates it — an upsert would be refused for a reason that has
-  // nothing to do with what went wrong.
+  // `update`, mai `upsert`. No hi ha permís d'INSERT a profile_contact per
+  // disseny, i la fila segur que existeix perquè el trigger sobre auth.users
+  // la crea: un upsert seria refusat per un motiu aliè al que ha passat.
   await unwrap(
     supabase
       .from('profile_contact')
@@ -82,12 +82,12 @@ export async function saveFirstRun(userId: string, answers: FirstRunAnswers): Pr
 }
 
 /**
- * A phone number as somebody types it, kept as they typed it.
+ * Un número de telèfon tal com l'escriu algú, conservat com l'ha escrit.
  *
- * No normalising and no country logic: the junta reads these to find people in
- * a WhatsApp group, not to dial them from software, and a number mangled into
- * E.164 by a guess about the country is worse than one with spaces in it. Only
- * the obvious rubbish is refused.
+ * Sense normalitzar ni lògica de país: la junta els llegeix per trobar gent en
+ * un grup de WhatsApp, no per marcar-los des del programari, i un número
+ * desfigurat a E.164 per una suposició sobre el país és pitjor que un amb
+ * espais. Només es refusa la brossa evident.
  */
 export function looksLikePhone(value: string): boolean {
   const digits = value.replace(/\D/g, '')

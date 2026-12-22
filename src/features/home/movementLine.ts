@@ -5,25 +5,26 @@ import { firstName } from '@/features/session/profile'
 type Translate = ReturnType<typeof useTranslation>['t']
 
 /**
- * "S'hi han apuntat avui: Marc, Júlia i 3 més" — two names, then a count.
+ * «S'hi han apuntat avui: Marc, Júlia i 3 més», és a dir, dos noms i després
+ * un recompte.
  *
- * The prototype writes it the other way round, with the names first and their
- * articles: "En Marc, la Júlia i 3 més s'han apuntat avui". Catalan needs to
- * know whether each person is en or la, and this app does not store anybody's
- * gender — asking for it, in two boxes, to win an article is not a trade worth
- * making. After a colon, bare names read as a list rather than as a sentence
- * with something missing.
+ * El prototip ho escriu a l'inrevés, amb els noms primer i els seus articles:
+ * «En Marc, la Júlia i 3 més s'han apuntat avui». El català necessita saber si
+ * cada persona és en o la, i aquesta app no guarda el gènere de ningú. Demanar
+ * el gènere, en dues caselles, per guanyar un article no val la pena. Després
+ * de dos punts, els noms nus es llegeixen com una llista i no com una frase
+ * amb alguna cosa que falta.
  *
- * The verb still agrees with how many people there are in total, not with how
- * many are named. The server sends the two newest names and the total, not
- * every name: the day after a big party is announced that was 245 of them.
+ * El verb encara concorda amb quantes persones hi ha en total, no amb quantes
+ * se'n citen. El servidor envia els dos noms més recents i el total, no tots
+ * els noms: l'endemà d'una festa gran es va anunciar que n'eren 245.
  */
 export function movementLine(names: readonly string[], total: number, t: Translate): string {
   const shown = names.slice(0, 2).map(firstName)
   const others = Math.max(0, total - shown.length)
 
-  // The "i" belongs to whatever ends the list. With a count after them the two
-  // names are separated by a comma, or the line reads "Marc i Júlia i 2 més".
+  // La «i» va amb el que acaba la llista. Amb un recompte després, els dos noms
+  // van separats per una coma, o la línia diria «Marc i Júlia i 2 més».
   const listed = shown.join(others > 0 ? t('home.movement.comma') : t('home.movement.and'))
   const people = others > 0 ? t('home.movement.more', { people: listed, count: others }) : listed
 

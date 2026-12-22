@@ -1,24 +1,24 @@
 import type { InputHTMLAttributes, ReactNode, Ref } from 'react'
 
 /**
- * The bordered block with an uppercase label above its contents, from the
- * invitation screen. Used for both the read-only invitation code and the
- * fields the person types into, which is why the shell is separate from the
- * input.
+ * El bloc amb vora i una etiqueta en majúscules a sobre del contingut, de la
+ * pantalla d'invitació. S'usa tant per al codi d'invitació de només lectura com
+ * per als camps que la persona escriu, i per això la carcassa és a part de
+ * l'entrada.
  *
- * Square, like everything else that takes a decision on these screens.
+ * Quadrat, com tot el que pren una decisió en aquestes pantalles.
  */
 
 interface FieldShellProps {
   readonly label: string
   readonly children: ReactNode
-  /** Right-hand side of the label row, e.g. an expiry. */
+  /** Costat dret de la fila de l'etiqueta, per exemple una caducitat. */
   readonly aside?: ReactNode
   readonly htmlFor?: string
   /**
-   * Dashed for a block that stands for something absent — the "no invitation"
-   * panel on the door, which has the shape of the invitation block precisely
-   * so the missing thing is legible as missing.
+   * Discontinu per a un bloc que representa una cosa que no hi és —el panell de
+   * «sense invitació» a la porta, que té la forma del bloc d'invitació precisament
+   * perquè la cosa que falta es llegeixi com a absent.
    */
   readonly variant?: 'solid' | 'dashed'
   /**

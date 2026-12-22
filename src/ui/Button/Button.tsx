@@ -2,18 +2,20 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, Ref } from 'react'
 import { Link } from 'react-router'
 
 /**
- * The primary action.
+ * L'acció principal.
  *
- * Two rules from the brief are encoded here rather than left to discipline:
+ * Dues regles del briefing estan codificades aquí en lloc de confiar en la
+ * disciplina:
  *
- * 1. CTAs are SQUARE. `--ds-radius-cta` is 0. The si/potser/no buttons and the
- *    point-reason buttons have no radius in the prototype and that is the
- *    look, not an oversight.
+ * 1. Els CTA són QUADRATS. `--ds-radius-cta` és 0. Els botons sí/potser/no i els
+ *    de motiu del punt no tenen cap arrodoniment al prototip, i això és l'aspecte,
+ *    no un descuit.
  *
- * 2. CTAs GROW, they never clip. Catalan runs 15-20% longer than English and
- *    Spanish can run longer still, so there is no `height`, no `nowrap` and no
- *    ellipsis anywhere below — only `min-height`. "Confirma l'assistència" has
- *    to wrap to two lines and make the button taller.
+ * 2. Els CTA CRESSEN, mai no es retallen. El català és un 15-20% més llarg que
+ *    l'anglès, i el castellà pot ser encara més llarg, així que no hi ha cap
+ *    `height`, cap `nowrap` ni cap punts suspensius en tot el que hi ha a sota
+ *    —només `min-height`. «Confirma l'assistència» ha de fer salt de línia en
+ *    dues línies i fer el botó més alt.
  */
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive'
@@ -37,9 +39,10 @@ const BASE =
 const SIZES: Record<ButtonSize, string> = {
   md: 'min-h-[var(--ds-btn-min-h)] font-body text-xl font-bold',
   lg: 'min-h-[var(--ds-btn-min-h-lg)] font-body text-xl font-bold',
-  // The one-decision-on-the-screen button: ENTRA on the invitation screen is
-  // the display face, shouted. Still min-height and still balanced, so a
-  // longer word in Spanish grows the button instead of clipping.
+  // El botó de la decisió única de la pantalla: ENTRA, a la pantalla d'invitació,
+  // és la cara de visualització, cridada. Encara min-height i equilibrat, així
+  // que una paraula més llarga en castellà fa créixer el botó en lloc de
+  // retallar-lo.
   hero: 'min-h-[60px] font-display text-d-sm uppercase',
 }
 
@@ -93,11 +96,11 @@ export function ButtonLink({
 }
 
 /**
- * A row of CTAs, e.g. si / potser / no.
+ * Una fila de CTA, per exemple sí / potser / no.
  *
- * Grid with `items-stretch` so all of them match the tallest. Without it a
- * two-line "potser" leaves the row ragged, which is how "grow, don't clip"
- * usually falls apart in practice.
+ * Grid amb `items-stretch` perquè tots coincideixin amb el més alt. Sense això,
+ * un «potser» de dues línies deixa la fila desigual, i és així com «creix, no
+ * retallis» sol fallar a la pràctica.
  */
 export function ButtonGroup({ children }: { readonly children: React.ReactNode }) {
   return <div className="grid grid-flow-col auto-cols-fr items-stretch gap-[6px]">{children}</div>

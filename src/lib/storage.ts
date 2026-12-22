@@ -6,18 +6,19 @@ import { SWEEP_BATCH, SWEEP_ROUNDS, byBucket } from './sweep'
 import { supabase } from './supabase'
 
 /**
- * Images, and why none of them have a plain URL.
+ * Imatges, i per què cap d'elles no té una URL simple.
  *
- * Both buckets are private. A "public" Supabase bucket is public to the whole
- * internet: the path is unguessable but unauthenticated, the link never
- * expires, and it keeps working long after somebody has left the association.
- * For a cover that is a spoiler nobody can recall — the poster belongs to an
- * event that may still be behind reveal_at. For a photograph taken at a door
- * it would be indefensible.
+ * Els dos buckets són privats. Un bucket de Supabase «públic» és públic per a
+ * tota la xarxa: el camí no es pot endevinar però no demana autenticació,
+ * l'enllaç no caduca i continua funcionant molt després que algú hagi marxat
+ * de l'associació. Per a una portada és un espòiler que no es pot desfer —el
+ * cartell és d'un esdeveniment que encara pot estar darrere de `reveal_at`.
+ * Per a una fotografia feta a la porta seria indefensable.
  *
- * So what is stored in the database is the object path, and a URL is minted on
- * read with an hour to live. An hour is longer than anybody looks at a screen
- * and shorter than a link is worth forwarding.
+ * Així que el que s'emmagatzema a la base de dades és el camí de l'objecte, i
+ * una URL es genera en llegir-la amb una hora de vida. Una hora és més llarga
+ * que el que ningú mira una pantalla i més curta que el que val la pena un
+ * enllaç reenviat.
  */
 
 export const COVERS = 'event-covers'
@@ -26,7 +27,7 @@ export const EVENT_PHOTOS = 'event-photos'
 export const GIMCANA_PHOTOS = 'gimcana-photos'
 export const AVATARS = 'avatars'
 
-/** Longest edge, in pixels, of anything that goes up. */
+/** El costat més llarg, en píxels, de qualsevol cosa que es puja. */
 const MAX_EDGE = 1600
 const JPEG_QUALITY = 0.82
 
@@ -234,19 +235,19 @@ const EXTENSIONS: Readonly<Record<string, string>> = {
   'image/jpeg': 'jpg',
 }
 
-/** Uploads a cover and returns the object path to store on the event. */
+/** Puja una portada i retorna el camí de l'objecte per guardar a l'esdeveniment. */
 export async function uploadCover(file: File, eventId: string): Promise<string> {
   const body = await shrinkImage(file)
 
-  // The name follows what came back, not what was hoped for. Since shrinkImage
-  // always re-encodes this is a JPEG in every path that worked, but it still
-  // hands back the original if the canvas itself failed, and calling that .jpg
-  // would store a PNG under a name that lies about it.
+  // El nom segueix el que ha tornat, no el que s'esperava. Com que shrinkImage
+  // sempre torna a codificar, això és un JPEG en tots els camins que van
+  // funcionar, però encara retorna l'original si el canvas mateix ha fallat, i
+  // dir-li .jpg desaria un PNG amb un nom que menteix.
   const type = body.type === '' ? 'image/jpeg' : body.type
   const extension = EXTENSIONS[type] ?? 'jpg'
 
-  // The id in the path, and a timestamp so replacing a cover never has to
-  // fight a cached copy of the previous one under the same name.
+  // L'id al camí, i una marca de temps perquè canviar una portada mai no hagi de
+  // lluitar amb una còpia en memòria cau de l'anterior amb el mateix nom.
   const path = `${eventId}/${String(Date.now())}.${extension}`
 
   const { error } = await supabase.storage
@@ -258,16 +259,16 @@ export async function uploadCover(file: File, eventId: string): Promise<string> 
 }
 
 /**
- * Uploads an avatar and returns the path to store on the profile.
+ * Puja un avatar i retorna el camí per guardar al perfil.
  *
- * `{uid}/{when}` — the id as a folder, so the storage policy can tell whose
- * face it is without consulting a table (migration 42, same shape as the door
- * photos in 34). A new object every time rather than a replacement: changing
- * your picture must not have to win a fight with a cached copy of the last one
- * under the same name.
+ * `{uid}/{when}` —l'id com a carpeta, perquè la política d'emmagatzematge pugui
+ * saber de qui és la cara sense consultar cap taula (migració 42, la mateixa
+ * forma que les fotos de la porta a la 34). Un objecte nou cada vegada en lloc
+ * d'un de reemplaçat: canviar la foto no ha de lluitar amb una còpia en memòria
+ * cau de l'última sota el mateix nom.
  *
- * The bucket refuses PNG, so anything that is not already webp is called what
- * `avatarImage` will have encoded it as (always JPEG).
+ * El bucket no admet PNG, així que tot el que no és ja webp es diu com
+ * `avatarImage` l'haurà codificat (sempre JPEG).
  */
 export async function uploadAvatar(body: Blob, userId: string): Promise<string> {
   const type = body.type === 'image/webp' ? 'image/webp' : 'image/jpeg'
@@ -282,20 +283,20 @@ export async function uploadAvatar(body: Blob, userId: string): Promise<string> 
   return path
 }
 
-/** Which half of the diptych, which is also which permission. */
+/** Quina meitat del díptic, que també és quin permís. */
 export type DoorPhotoKind = 'entrada' | 'sortida'
 
 /**
- * Uploads a door photograph and returns the path to store on the attendance.
+ * Puja una fotografia de la porta i retorna el camí per guardar a l'assistència.
  *
- * The path is the permission — see migration 34. `{kind}/{event}/{uid}/{when}`,
- * with the member's id as a folder rather than the filename, so a policy can
- * decide who may touch the object without consulting a table and so that
- * retaking one writes a new object instead of overwriting the old.
+ * El camí és el permís —vegeu la migració 34. `{kind}/{event}/{uid}/{when}`,
+ * amb l'id del soci com a carpeta en lloc del nom del fitxer, perquè una política
+ * pugui decidir qui pot tocar l'objecte sense consultar cap taula, i perquè tornar
+ * a fer una fotografia escrigui un objecte nou en lloc de sobreescriure l'antic.
  *
- * The bucket refuses PNG, unlike the covers one, so the extension comes from
- * what the blob actually is and anything unexpected is called what it will be
- * encoded as.
+ * El bucket no admet PNG, a diferència del de les portades, així que l'extensió
+ * surt del que el blob és de debò i tot el que sigui inesperat es diu com es
+ * codificarà.
  */
 export async function uploadDoorPhoto(
   body: Blob,
@@ -468,9 +469,9 @@ async function signBatch(bucket: string, paths: readonly string[]): Promise<Map<
 
   const out = new Map<string, string>()
   for (const row of data) {
-    // Both fields are nullable in the response type: a batch call reports a
-    // per-object error by returning nulls for that row rather than failing the
-    // whole request.
+    // Tots dos camps són anul·lables al tipus de resposta: una crida per lots
+    // informa d'un error per objecte retornant nuls per a aquella fila, en lloc
+    // de fallar tota la petició.
     const path: unknown = row.path
     const url: unknown = row.signedUrl
     if (typeof path === 'string' && path !== '' && typeof url === 'string' && url !== '') {

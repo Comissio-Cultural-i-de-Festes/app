@@ -7,26 +7,26 @@ import en from '../src/i18n/locales/en.json' with { type: 'json' }
 import es from '../src/i18n/locales/es.json' with { type: 'json' }
 
 /**
- * Every action the database writes to the audit log has a sentence in all
- * three locales.
+ * Cada acció que la base de dades escriu al registre d'auditoria té una frase
+ * en els tres idiomes.
  *
- * This one is the gap the other two i18n tests cannot see. `i18n-usage` checks
- * the keys the code asks for; `i18n-parity` checks the three locales against
- * each other. But the audit screen builds its key from the DATA —
- * `t(`junta.audit.accio.${row.accio}`)` — so a value the migrations write and
- * the locales do not have fails nowhere: not in the typecheck, not in either
- * i18n test, and not in pgTAP. It shows up as a line in the junta's own log
- * that does not say who did it.
+ * Aquesta és la llacuna que els altres dos tests d'i18n no poden veure.
+ * `i18n-usage` comprova les claus que demana el codi; `i18n-parity` compara els
+ * tres idiomes entre ells. Però la pantalla d'auditoria construeix la clau a
+ * partir de les DADES — `t(`junta.audit.accio.${row.accio}`)` — així que un valor
+ * que escriuen les migracions i que els idiomes no tenen no falla enlloc: ni al
+ * typecheck, ni en cap dels dos tests d'i18n, ni a pgTAP. Apareix com una línia
+ * del propi registre de la junta que no diu qui ho ha fet.
  *
- * That is not hypothetical. Five of the twenty-one values had no label, and
- * the fallback (`junta.audit.other`) did not interpolate the actor, so
- * transferring ownership of the association read «Ha passat una cosa:
- * transfer_owner» with no name attached. Migration 52 noticed one of the five
- * and only wrote it down.
+ * Això no és hipotètic. Cinc dels vint-i-un valors no tenien etiqueta, i el
+ * fallback (`junta.audit.other`) no interpolava l'actor, així que transferir la
+ * propietat de l'associació es llegia «Ha passat una cosa: transfer_owner» sense
+ * cap nom al darrere. La migració 52 se n'havia adonat d'un dels cinc i només
+ * ho havia apuntat.
  *
- * The list of values lives in the CHECK on `audit_log.accio`, added by
- * migration 57, so adding an action forces a migration and the migration
- * forces the labels.
+ * La llista de valors viu a la restricció CHECK de `audit_log.accio`, afegida per
+ * la migració 57, així que afegir una acció obliga a fer una migració, i la
+ * migració obliga a posar les etiquetes.
  */
 
 const MIGRATIONS = 'supabase/migrations'
@@ -34,16 +34,17 @@ const MIGRATIONS = 'supabase/migrations'
 const CHECK = /add constraint audit_log_accio_check check \(accio in \(([^)]*)\)/
 
 /**
- * The values inside `check (accio in ( … ))`, from the NEWEST migration that
- * declares the constraint.
+ * Els valors dins de `check (accio in ( … ))`, de la migració MÉS NOVA que
+ * declara la restricció.
  *
- * It used to name migration 57, which was right while 57 was the only one that
- * declared it. Migration 67 restates it with three more actions, and a constant
- * pointing at 57 would have gone on reading the old list — failing not as «an
- * action with no label», which would say what happened, but as three labels for
- * actions nothing writes, in all three locales at once.
+ * Abans apuntava a la migració 57, cosa que era correcta mentre la 57 era l'única
+ * que la declarava. La migració 67 la torna a declarar amb tres accions més, i
+ * una constant que apuntés a la 57 hauria seguit llegint la llista antiga —
+ * fallant no com «una acció sense etiqueta», que diria què ha passat, sinó com
+ * tres etiquetes per a accions que ningú escriu, en els tres idiomes alhora.
  *
- * Sorting by filename is sorting by when it ran: the prefix is a timestamp.
+ * Ordenar pel nom del fitxer és ordenar per quan es va executar: el prefix és
+ * una marca de temps.
  */
 function actionsFromCheck(): string[] {
   const declared = readdirSync(MIGRATIONS)
@@ -66,9 +67,9 @@ function labels(locale: keyof typeof LOCALES): Record<string, string> {
 describe('the audit log says who did what', () => {
   const actions = actionsFromCheck()
 
-  // Without this, an extraction that silently returned nothing would make
-  // every assertion below vacuously true — the same trap the usage test
-  // guards against next door.
+  // Sense això, una extracció que retornés res en silenci faria que totes les
+  // asserciones de sota fossin trivialment certes — la mateixa trampa que el
+  // test d'ús protegeix just al costat.
   it('finds the action list at all, so an empty pass means nothing', () => {
     // 24 fins a la migració 68; la 73 hi afegeix `avis`, `retira_avis` i
     // `set_avis_tipus`, la 90 `consulta_viatgers` i `set_demana_viatger`, i la
@@ -85,8 +86,8 @@ describe('the audit log says who did what', () => {
       expect(missing).toEqual([])
     })
 
-    // The other direction. A label for an action nothing writes is dead
-    // weight that reads as coverage.
+    // L'altra direcció. Una etiqueta per a una acció que ningú escriu és pes mort
+    // que sembla cobertura.
     it(`${locale}.json has no sentence for an action nothing writes`, () => {
       const extra = Object.keys(labels(locale)).filter((k) => !actions.includes(k))
       expect(extra).toEqual([])
@@ -94,12 +95,12 @@ describe('the audit log says who did what', () => {
   }
 
   /**
-   * The fallback has to name the actor too.
+   * El fallback també ha de nomenar l'actor.
    *
-   * It is what an action gets before somebody writes its label, and the whole
-   * point of the log is that it carries a name. `reveal_push` is the one
-   * action written by the cron with a null actor, so it is the one label that
-   * deliberately has no `{{actor}}`.
+   * És el que rep una acció abans que algú escrigui la seva etiqueta, i tot el
+   * sentit del registre és que porti un nom. `reveal_push` és l'única acció que
+   * escriu el cron amb un actor null, així que és l'única etiqueta que a
+   * propòsit no té `{{actor}}`.
    */
   it('names the actor in the fallback, in all three locales', () => {
     for (const locale of ['ca', 'es', 'en'] as const) {

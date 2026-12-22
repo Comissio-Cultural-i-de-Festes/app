@@ -3,24 +3,24 @@ import { Fragment, type ReactNode, type Ref } from 'react'
 import { QrIcon } from './icons'
 
 /**
- * The bottom tab bar.
+ * La barra de pestanyes inferior.
  *
- * A PWA gets no native chrome, so this is the app's only persistent
- * navigation. Five slots, with My QR in the centre as a brand-coloured action
- * rather than a tab, because it is the one thing people open the app to do
- * while standing at a door.
+ * Una PWA no té cap element de navegació nadiu, així que això és l'única
+ * navegació persistent de l'app. Cinc espais, amb Les meves QR al mig com a acció
+ * de color de la marca i no com a pestanya, perquè és l'única cosa que la gent
+ * obre l'app per fer mentre està plantada a una porta.
  *
- * Content clears the bar with the `.with-tabbar` class from base.css, which
- * screens that have one opt into. The offset token is derived from the same
- * padding values used here, so the two cannot drift — and the screens without
- * a tab bar, like the door and the install steps, do not get a dead band at
- * the bottom.
+ * El contingut deixa lloc a la barra amb la classe `.with-tabbar` de base.css, a
+ * la qual s'hi acullen les pantalles que en tenen una. El token del desplaçament
+ * es deriva dels mateixos valors de marge que s'usen aquí, perquè no es puguin
+ * desviar l'un de l'altre —i les pantalles sense barra, com la porta i els passos
+ * d'instal·lació, no deixen una franja morta a baix.
  *
- * It is a `<nav>` of links, not `role="tablist"`: ARIA tabs imply same-page
- * panels and hijack the arrow keys. Callers pass `href` and `current`
- * themselves, and `renderLink` if those hrefs should be handled by a router
- * rather than by the browser — the bar itself knows nothing about routing, so
- * it can be rendered in a test or a gallery without one.
+ * És un `<nav>` d'enllaços, no `role="tablist"`: les pestanyes ARIA impliquen
+ * panells de la mateixa pàgina i segresten les tecles de fletxa. Qui crida passa
+ * `href` i `current` ell mateix, i `renderLink` si aquests href els ha de gestionar
+ * un router en lloc del navegador —la barra en si no sap res d'encaminament, així
+ * que es pot renderitzar en un test o en una galeria sense cap router.
  */
 
 export type TabId = 'home' | 'ranking' | 'qr' | 'proposals' | 'profile'
@@ -29,9 +29,10 @@ export interface TabLinkProps {
   readonly href: string
   readonly className: string
   /**
-   * The tab's name, said out loud rather than left to the visible text. Every
-   * icon in here is `aria-hidden`, so a tab whose label is not rendered — five
-   * of them at this width is close — would otherwise be an unnamed link.
+   * El nom de la pestanya, dit en veu alta en lloc de deixar-lo al text visible.
+   * Totes les icones aquí són `aria-hidden`, així que una pestanya l'etiqueta de la
+   * qual no es renderitza —cinc d'elles a aquesta amplada és molt a prop— seria un
+   * enllaç sense nom.
    */
   readonly 'aria-label': string
   readonly 'aria-current': 'page' | undefined
@@ -40,20 +41,20 @@ export interface TabLinkProps {
 
 export interface TabBarProps {
   readonly ref?: Ref<HTMLElement>
-  /** Which tab is the current page. */
+  /** Quina pestanya és la pàgina actual. */
   readonly current: TabId
-  /** `href` per tab. A tab with no href renders disabled. */
+  /** `href` per pestanya. Una pestanya sense href es mostra desactivada. */
   readonly hrefs: Partial<Record<TabId, string>>
-  /** Localised labels, keyed by tab. Never hardcode copy in here. */
+  /** Etiquetes localitzades, per clau de pestanya. Mai no posis text codificat aquí. */
   readonly labels: Record<TabId, string>
-  /** Localised name for the landmark, e.g. "Navegació principal". */
+  /** Nom localitzat del punt de referència, per exemple «Navegació principal». */
   readonly navLabel: string
-  /** Localised suffix announced on a tab that has not shipped yet. */
+  /** Sufix localitzat que s'anuncia en una pestanya que encara no s'ha publicat. */
   readonly comingSoonLabel: string
   /**
-   * How to render a link. Defaults to a plain `<a>`, which reloads the page —
-   * fine in isolation, wrong inside the app, where the shell passes a router
-   * link instead.
+   * Com renderitzar un enllaç. Per defecte és un `<a>` simple, que recarrega la
+   * pàgina —bé aïllat, però incorrecte dins de l'app, on la carcassa passa un
+   * enllaç de router en lloc d'això.
    */
   readonly renderLink?: (props: TabLinkProps) => ReactNode
 }
@@ -64,8 +65,8 @@ const defaultLink = ({ href, className, children, ...rest }: TabLinkProps): Reac
   </a>
 )
 
-// Ideas second, and the QR square in the middle. Ideas is the reason to open
-// the app on the days nothing is on, so it sits where a thumb lands.
+// Les idees en segon lloc, i el quadrat del QR al mig. Les idees són la raó per
+// obrir l'app els dies que no hi ha res, així que es troben on cau el polze.
 const ORDER: readonly TabId[] = ['home', 'proposals', 'qr', 'ranking', 'profile']
 
 const ITEM =
@@ -143,10 +144,10 @@ export function TabBar({
               </span>
             )
 
-          // A tab whose screen has not shipped yet. `disabled` rather than
-          // `opacity` alone: a dimmed link is still focusable and still goes
-          // nowhere, and `pointer-events: none` would hide it from a screen
-          // reader instead of explaining it.
+          // Una pestanya la pantalla de la qual encara no s'ha publicat. `disabled` i no
+          // només `opacity`: un enllaç atenuat encara és enfocable i encara no porta
+          // enlloc, i `pointer-events: none` l'amagaria d'un lector de pantalla en
+          // lloc d'explicar-ho.
           if (href === undefined) {
             return (
               <button
@@ -166,8 +167,8 @@ export function TabBar({
               {renderLink({
                 href,
                 className: `${ITEM} no-underline`,
-                // The QR has no visible word, so its name has to be said here;
-                // the others say it too, so all five are announced the same way.
+                // El QR no té cap paraula visible, així que el seu nom s'ha de dir aquí; les
+                // altres també ho diuen, així que les cinc s'anuncien igual.
                 'aria-label': labels[id],
                 'aria-current': isCurrent ? 'page' : undefined,
                 children: inner,

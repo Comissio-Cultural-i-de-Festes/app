@@ -3,41 +3,45 @@ import i18next, { type i18n as I18n, type ResourceKey } from 'i18next'
 import { SUPPORTED_LOCALES } from './locales'
 
 /**
- * The strings of the junta's desk screens, fetched when somebody opens one.
+ * Les cadenes de les pantalles de l'escriptori de la junta, que es carreguen
+ * quan algú n'obre una.
  *
- * They are not in the bundle with the rest of Catalan, nor in the Spanish and
- * English chunks: every member downloaded them and none of them reads them.
- * What stays behind and what comes from here is decided at build time, in
- * `build/localeSplit.ts`; the strings the door uses are not here, because the
- * door has to open with no signal after any deploy.
+ * No són al paquet amb la resta del català, ni als trossos de l'espanyol i
+ * l'anglès: tots els socis les descarregaven i cap no les llegeix. Què es
+ * queda i què ve d'aquí ho decideix la compilació, a `build/localeSplit.ts`;
+ * les cadenes que usa la porta no són aquí, perquè la porta ha d'obrir-se
+ * sense cobertura després de qualsevol desplegament.
  *
- * One promise per language, kept, so that `use()` sees the same one on every
- * render and a second screen does not fetch again.
+ * Una promesa per idioma, que es manté, perquè `use()` veu la mateixa en cada
+ * render i una segona pantalla no torna a descarregar.
  *
- * HOW IT FAILS. Every way of not arriving ends as a `JuntaStringsUnavailable`,
- * which `JuntaScreenBoundary` turns into "this screen needs a connection":
+ * COM FALLA. Cada manera de no arribar acaba com un `JuntaStringsUnavailable`,
+ * que `JuntaScreenBoundary` converteix en «aquesta pantalla necessita
+ * connexió»:
  *
- * - NO SIGNAL. The chunk is not in the service worker's cache and the fetch
- *   fails.
- * - A WIFI WITH NO INTERNET. The phone is connected, so `navigator.onLine` says
- *   yes, and the fetch fails or never answers. A failure here used to be
- *   treated like a chunk a deploy had removed: the app-wide boundary reloaded
- *   the page and then announced a new version that did not exist.
- * - IT HANGS. After `JUNTA_TIMEOUT_MS` it is given up. If it turns up later,
- *   it is stored anyway, and the next screen has it straight away.
+ * - SENSE COBERTURA. El tros no és a la memòria cau del service worker i la
+ *   descàrrega falla.
+ * - UN WIFI SENSE INTERNET. El telèfon està connectat, així que
+ *   `navigator.onLine` diu que sí, i la descàrrega falla o no contesta mai.
+ *   Abans, una fallada aquí es tractava com un tros que un desplegament
+ *   havia esborrat: el límit de tota l'app tornava a carregar la pàgina i
+ *   després anunciava una versió nova que no existia.
+ * - ES PENJA. Passat `JUNTA_TIMEOUT_MS` es dona per perduda. Si arriba més
+ *   tard, es guarda igualment, i la pantalla següent la té de seguida.
  *
- * A failure is kept until the boundary has shown it, and forgotten there, so
- * that the next screen somebody opens tries again. Forgetting it earlier, here,
- * never ended with no signal: React renders a suspended screen again when its
- * promise settles, the render asked for a fresh promise, that one failed too,
- * and the screen never got as far as saying it needed a connection.
+ * Una fallada es guarda fins que el límit l'ha mostrat, i després s'oblida,
+ * perquè la pantalla següent que algú obri torni a provar. Oblidar-la abans,
+ * aquí, mai no va acabar sense cobertura: React torna a renderitzar una
+ * pantalla suspesa quan la seva promesa s'assenta, el render en demanava una
+ * de nova, aquesta també va fallar, i la pantalla mai no arribava a dir que
+ * necessitava connexió.
  */
 
 /**
- * Eight seconds, twice what a language gets (`i18n/index.ts`). That one holds
- * a blank screen for everybody; this one holds the wait of a screen somebody
- * chose to open, and what comes after it is a message, not the screen. About
- * ten KiB, so on a connection that works at all it is long enough.
+ * Vuit segons, el doble del que té un idioma (`i18n/index.ts`). Aquell
+ * aguanta una pantalla en blanc per a tothom; aquest aguanta l'espera d'una
+ * pantalla que algú ha triat obrir, i el que ve després és un missatge, no la
+ * pantalla. Uns deu KiB, així que en una connexió que funciona és prou llarg.
  */
 export const JUNTA_TIMEOUT_MS = 8000
 
@@ -52,7 +56,7 @@ export type JuntaLoaders = Readonly<Record<string, (() => Promise<ResourceKey>) 
 
 export interface JuntaStrings {
   (i18n: Pick<I18n, 'addResourceBundle'>, language: string): Promise<void>
-  /** Lets the languages that failed be asked for again. */
+  /** Permet tornar a demanar els idiomes que han fallat. */
   readonly forgetFailures: () => void
 }
 
@@ -68,9 +72,9 @@ export function juntaStringsFrom(
     language: string,
     load: () => Promise<ResourceKey>,
   ) => {
-    // Deep, so that it lands beside the `junta.` keys the bundle already
-    // brought instead of replacing them. Also when it arrives after the
-    // timeout: the next screen finds it there.
+    // Fons, perquè quedi al costat de les claus `junta.` que el paquet ja portava
+    // en lloc de substituir-les. També quan arriba després del temps límit: la
+    // pantalla següent la troba allà.
     const arrival = load().then((strings) => {
       i18n.addResourceBundle(language, 'translation', strings, true, true)
     })
@@ -119,13 +123,14 @@ export const juntaStrings = juntaStringsFrom(
 )
 
 /**
- * Ahead of time, for the language on screen. For the service worker to keep a
- * copy as much as for speed: the desk screens the door preloads would open
- * offline and then wait for strings that never come (`door/preload.ts`).
+ * Per avançat, per a l'idioma en pantalla. Tant perquè el service worker en
+ * guardi una còpia com per a la velocitat: les pantalles de l'escriptori que
+ * precarrega la porta s'obririen sense cobertura i després esperarien unes
+ * cadenes que no arriben (`door/preload.ts`).
  *
- * A failure here is forgotten at once: nothing is on screen to show it, and
- * kept, the first desk screen opened later with a good connection would say
- * it needs one.
+ * Una fallada aquí s'oblida de seguida: no hi ha res en pantalla que la
+ * mostri, i si es guardés, la primera pantalla de l'escriptori que s'obrís
+ * més tard amb una bona connexió diria que n'hi cal una.
  */
 export function preloadJuntaStrings(): Promise<void> {
   if (!i18next.isInitialized) return Promise.resolve()

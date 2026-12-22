@@ -1,18 +1,16 @@
 /**
- * Getting a card off the phone.
+ * Treure una targeta del mòbil.
  *
- * Two paths, and which one a phone has is not something to guess at. Web Share
- * level 2 — `navigator.share({ files })` — opens the system sheet, which is the
- * only way to reach Instagram or TikTok from a browser. Where it does not
- * exist, the file is handed to the download machinery instead and the button
- * changes what it says rather than disappearing: «el botó no desapareix mai,
- * canvia de feina».
+ * Dos camins, i quin té un mòbil no és una cosa per endevinar. La Web Share de
+ * nivell 2 —`navigator.share({ files })`— obre el full del sistema, que és
+ * l'única manera d'arribar a Instagram o TikTok des d'un navegador. Quan no
+ * existeix, el fitxer passa a la maquinària de descàrrega i el botó canvia el
+ * que diu en lloc de desaparèixer: «el botó no desapareix mai, canvia de feina».
  *
- * `canShare({ files })` and not `typeof navigator.share`. A desktop Chrome has
- * `share` and refuses files; iOS Safari in a private window has it and refuses
- * everything. Asking about the actual payload is the only question with a
- * useful answer, and it has to be asked with a real File — a plain object gets
- * a false negative.
+ * `canShare({ files })` i no `typeof navigator.share`. Un Chrome d'escriptori té
+ * `share` i rebutja fitxers; el Safari d'iOS en una finestra privada el té i ho
+ * rebutja tot. Preguntar pel contingut real és l'única pregunta amb una resposta
+ * útil, i s'ha de fer amb un File de veritat —un objecte pla rep un fals negatiu.
  */
 
 export type ShareOutcome = 'shared' | 'saved' | 'cancelled' | 'failed'
@@ -28,7 +26,7 @@ export function canShareFiles(blob: Blob, filename: string): boolean {
       navigator.canShare({ files: [fileOf(blob, filename)] })
     )
   } catch {
-    // Some engines throw rather than return false for an unsupported payload.
+    // Alguns motors llancen un error en lloc de retornar false per un contingut no admès.
     return false
   }
 }
@@ -45,9 +43,9 @@ export async function shareCard(
       await navigator.share({ files: [file], ...(text === undefined ? {} : { text }) })
       return 'shared'
     } catch (cause) {
-      // Dismissing the sheet is an AbortError, and it is not a failure: the
-      // person decided not to. Telling them something went wrong when they
-      // pressed cancel is the app arguing with them.
+      // Tancar el full és un AbortError, i no és un fracàs: la persona ha decidit no
+      // fer-ho. Dir-li que alguna cosa ha anat malament quan ha premut cancel·lar
+      // és l'app discutint amb ella.
       if (cause instanceof DOMException && cause.name === 'AbortError') return 'cancelled'
       return 'failed'
     }
@@ -57,11 +55,11 @@ export async function shareCard(
 }
 
 /**
- * The plan B: into the downloads, and the person posts it themselves.
+ * El pla B: a les descàrregues, i la persona ho publica ella mateixa.
  *
- * The object URL is revoked on the next frame rather than immediately —
- * revoking it in the same task cancels the download on WebKit — and the anchor
- * is never left in the document.
+ * La URL d'objecte es revoca al següent fotograma en lloc de fer-ho de seguida
+ * —revocar-la dins de la mateixa tasca cancel·la la descàrrega a WebKit— i
+ * l'ancora no es deixa mai al document.
  *
  * Exportada perquè el fitxer de dades de viatger de la junta hi va directe,
  * sense passar pel full de compartir: són dades personals, i el camí per
@@ -88,16 +86,16 @@ export function download(blob: Blob, filename: string): ShareOutcome {
 }
 
 /**
- * A filename somebody will see in their photo roll.
+ * Un nom de fitxer que algú veurà al seu rodet de fotos.
  *
- * Only the characters a filesystem is sure about, and never empty: an anchor
- * with `download=""` saves the file as the origin's name.
+ * Només els caràcters dels quals un sistema de fitxers n'està segur, i mai
+ * buit: un enllaç amb `download=""` desa el fitxer amb el nom de l'origen.
  */
 export function cardFilename(parts: readonly string[]): string {
   return safeFilename(parts, 'targeta', 'png')
 }
 
-/** The same rule, for a file that is not a card. */
+/** La mateixa regla, per a un fitxer que no és una targeta. */
 export function safeFilename(parts: readonly string[], fallback: string, ext: string): string {
   const slug = parts
     .join('-')

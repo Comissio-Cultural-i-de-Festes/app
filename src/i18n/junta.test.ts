@@ -8,11 +8,13 @@ import en from './locales/en.json'
 import es from './locales/es.json'
 
 /**
- * The desk strings arrive, land beside the rest, and a failure is not kept.
+ * Les cadenes de l'escriptori arriben, es posen al costat de la resta, i una
+ * fallada no es guarda.
  *
- * The last case uses the real chunks, cut by the real build plugin: what the
- * bundle carries plus what this fetches has to be the whole file, in all three
- * languages, or some screen shows a raw key.
+ * El darrer cas usa els trossos reals, tallats pel connector real de la
+ * compilació: el que porta el paquet més el que això descarrega ha de ser el
+ * fitxer complet, en els tres idiomes, o alguna pantalla mostrarà una clau
+ * en brut.
  */
 
 const whole = { ca, es, en } as const
@@ -142,7 +144,7 @@ describe('the junta strings', () => {
 
     await juntaStrings(i18n, l)
 
-    // Something was really left behind, and it really came back.
+    // Quelcom s'havia deixat enrere de debò, i de debò va tornar.
     expect(JSON.stringify(whole[l]).length - before.length).toBeGreaterThan(10_000)
     expect(i18n.getResourceBundle(l, 'translation')).toEqual(whole[l])
   })

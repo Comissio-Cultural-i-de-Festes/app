@@ -12,16 +12,17 @@ import { Field, INPUT } from './formBits'
 import { JuntaHeader } from './JuntaHeader'
 
 /**
- * When each term starts.
+ * Quan comença cada terme.
  *
- * Edited as a chain and not as four rows with two dates each, because the end
- * of one term IS the start of the next and two fields for one date is how a
- * gap or an overlap gets typed. An overlap counts the same points in two
- * terms; a gap makes them vanish from every term while staying in the course
- * total, which is the worse of the two because nothing looks broken.
+ * S'edita com una cadena i no com quatre files amb dues dates cadascuna, perquè
+ * el final d'un terme ÉS l'inici del següent, i tenir dos camps per a una data
+ * és com s'escriu un forat o una superposició. Una superposició compta els
+ * mateixos punts en dos termes; un forat els fa desaparèixer de tots els
+ * termes mentre continuen al total del curs, que és el pitjor dels dos perquè
+ * no sembla que res estigui trencat.
  *
- * Migration 24 refuses both. This is the half that means nobody has to find
- * out about the refusal.
+ * La migració 24 refusa les dues coses. Aquesta és la meitat que fa que ningú
+ * hagi de descobrir el rebuig.
  */
 function PeriodsBlock() {
   const { t } = useTranslation()
@@ -34,8 +35,8 @@ function PeriodsBlock() {
   const trams = rows.filter((p) => p.mena === 'tram').sort((a, b) => a.ordre - b.ordre)
   const chain = edits ?? chainFromPeriods(rows, APP_TIME_ZONE)
 
-  // Contiguity comes free from editing a chain: one date does both jobs. What
-  // is left is that they run forwards and none is blank.
+  // La contigüitat és gratis en editar una cadena: una sola data fa les dues
+  // feines. El que queda és que avancin i que cap no estigui buida.
   const ordered = chain.every((d, i) => d !== '' && (i === 0 || d > (chain[i - 1] ?? '')))
 
   const save = useMutation({
@@ -47,9 +48,9 @@ function PeriodsBlock() {
     onSuccess: async () => {
       setEdits(null)
       setSaved(true)
-      // The ranking holds these for half an hour, so without this the chips
-      // above everybody's leaderboard keep the old calendar until they close
-      // the app — including the person who just changed it.
+      // El rànquing guarda això durant mitja hora, així que sense això les fitxes
+      // de dalt de la classificació de tothom mantenen el calendari antic fins
+      // que tanquen l'app, inclosa la persona que acaba de canviar-lo.
       await client.invalidateQueries({ queryKey: rankingKeys.periods() })
       await client.invalidateQueries({ queryKey: ['ranking'] })
     },
@@ -81,8 +82,8 @@ function PeriodsBlock() {
           tram === undefined
             ? t('junta.config.periods.ends')
             : t(index === 0 ? 'junta.config.periods.startsCourse' : 'junta.config.periods.starts', {
-                // The chip's own name where there is one, its translation
-                // where there is not — the same fallback the ranking uses.
+                // El nom propi de la fitxa quan n'hi ha, i la seva traducció quan no n'hi
+                // ha: el mateix recurs de reserva que usa el rànquing.
                 label: t(`ranking.period.${tram.codi}`, {
                   defaultValue: tram.etiqueta ?? tram.codi,
                 }),
@@ -97,9 +98,9 @@ function PeriodsBlock() {
                 setEdits(chain.map((d, i) => (i === index ? e.target.value : d)))
               }}
               className={INPUT}
-              // `Field` names the GROUP, not the control inside it, so without
-              // this the four dates are announced with no name at all. Same
-              // string as the visible label, the way ScaleScreen does it.
+              // `Field` anomena el GRUP, no el control de dins, així que sense això les
+              // quatre dates s'anunciarien sense cap nom. El mateix text que
+              // l'etiqueta visible, com ho fa ScaleScreen.
               aria-label={label}
             />
           </Field>

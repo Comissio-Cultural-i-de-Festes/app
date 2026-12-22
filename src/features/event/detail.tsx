@@ -15,14 +15,14 @@ import type { EventPhase } from './phase'
 import { whenText } from './whenText'
 
 /**
- * The parts of the event detail that only draw.
+ * Les parts del detall de l'esdeveniment que només dibuixen.
  *
- * They live apart from the screen because the junta's preview shows the same
- * thing from unsaved form values, and the alternative — reusing the screen —
- * is impossible: it takes no props at all and hangs off four queries and the
- * route parameter.
+ * Viuen fora de la pantalla perquè la vista prèvia de la junta mostra el mateix
+ * a partir de valors de formulari no desats, i l'alternativa (reutilitzar la
+ * pantalla) és impossible: no rep cap prop i penja de quatre consultes i del
+ * paràmetre de la ruta.
  *
- * Nothing in here fetches, and nothing in here knows where it is mounted.
+ * Aquí res no fa fetch, i res no sap on està muntat.
  */
 
 /**

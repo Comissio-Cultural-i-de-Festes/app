@@ -3,14 +3,16 @@ import type { CSSProperties } from 'react'
 import { brand } from '@/config/brand'
 
 /**
- * THE MARK IS A MASK, NOT A PICTURE. The artwork ships once, in cream, for the
- * cards that are painted on a canvas; here its shape is cut out of whatever
- * colour the ground asks for: red on the paper of the day, cream at night and on
- * a red field. That is how the manual uses it, and it saves a second file.
+ * EL LOGOTIP ÉS UNA MÀSCARA, NO UNA IMATGE. L'arts es distribueix una sola vegada,
+ * en crema, per a les targetes que es pinten en un canvas; aquí la seva forma es
+ * retalla del color que demani el fons: vermell al paper del dia, crema de nit i
+ * sobre un camp vermell. Així és com ho fa servir el manual, i estalvia un segon
+ * fitxer.
  *
- * In Wordmark, size is the desired painted width (minimum 48 px for COMI)
- * or the fallback text size (capped at 26 px). Keep the original framing and complete the
- * clear space outside the image, including when a neighbouring label wraps.
+ * Al component Wordmark, la mida és l'amplada pintada desitjada (mínim 48 px per
+ * a COMI) o la mida del text de recanvi (limitada a 26 px). Cal mantenir el
+ * marc original i completar l'espai lliure fora de la imatge, també quan una
+ * etiqueta veïna fa salt de línia.
  */
 export interface LogoProps {
   readonly size: number
@@ -24,7 +26,7 @@ export function Wordmark({
   className = '',
 }: LogoProps & {
   readonly fallbackSize?: number
-  /** On a field of the brand colour, where the mark is cream in both themes. */
+  /** Sobre un camp del color de la marca, on el logotip és crema en tots dos temes. */
   readonly onBrand?: boolean
 }) {
   const logo = brand.logo
@@ -58,7 +60,7 @@ export function Wordmark({
   )
 }
 
-/** Home-screen simulations already have a separate OS label. */
+/** Les simulacions de la pantalla d'inici ja tenen una etiqueta del sistema a part. */
 export function LogoMark({ size, className = '' }: LogoProps) {
   return (
     <span

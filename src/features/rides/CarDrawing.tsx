@@ -6,28 +6,29 @@ import { Avatar } from '@/ui/Avatar/Avatar'
 import type { Ride } from './api'
 
 /**
- * A car, with the people in it around it.
+ * Un cotxe, amb la gent que hi va al voltant.
  *
- * The idea is the president's: a list of names says who, and a picture says who
- * is going with whom, which is the thing anybody actually wants to know before
- * a two-hour drive.
+ * La idea és de la presidència: una llista de noms diu qui, i un dibuix diu
+ * qui va amb qui, que és el que tothom vol saber abans d'un trajecte de dues
+ * hores.
  *
- * The geometry is fixed rather than computed, and on purpose. Five slots — the
- * driver on the left and four seats around the car — is exactly what the form
- * offers, so there is no arrangement to solve and no case where a sixth bubble
- * has to go somewhere ugly. If the seat count ever grows past four, this is the
- * file that has to be told.
+ * La geometria és fixa i no es calcula, a propòsit. Cinc places (el conductor
+ * a l'esquerra i quatre seients al voltant del cotxe) és exactament el que
+ * ofereix el formulari, així que no hi ha cap disposició a resoldre ni cap cas
+ * on una sisena bombolla hagi d'anar a algun lloc lleig. Si el nombre de
+ * seients mai passa de quatre, aquest és el fitxer que s'ha d'actualitzar.
  *
- * The bubble is the avatar and not the door photo. It looks the same and it
- * changes nothing about who can see whose face.
+ * La bombolla és l'avatar i no la foto de la porta. Es veu igual i no canvia
+ * res sobre qui pot veure la cara de cadascú.
  */
 
 /**
- * Where each bubble sits, in the box the gutter leaves at 390px.
+ * On es col·loca cada bombolla, dins la caixa que deixa el marge a 390 px.
  *
- * The design draws the box 220 tall. It is 244 here because a bottom bubble
- * can carry a second line — "guardada" — which the design never had to fit,
- * and without the room that label lands on the facts underneath.
+ * El disseny dibuixa la caixa de 220 d'alçada. Aquí en fa 244 perquè una
+ * bombolla de baix pot portar una segona línia («guardada») que el disseny
+ * no havia d'encabir mai, i sense espai aquesta etiqueta cauria sobre els
+ * fets de sota.
  */
 /**
  * El dibuix es va fer a 350 px. Els llocs són una part de l'amplada i no píxels: amb
@@ -54,14 +55,15 @@ export function CarDrawing({
   readonly from: string
 }) {
   const { t } = useTranslation()
-  // Oldest first, so somebody's bubble does not move when the next person gets
-  // in. Where you sit is not information, but a face that jumps is noise.
+  // Primer els més antics, perquè la bombolla d'algú no es mogui quan entra la
+  // següent persona. On t'asseus no és informació, però una cara que salta és
+  // soroll.
   const riders = [...ride.seats].sort((a, b) => a.created_at.localeCompare(b.created_at))
   const free = Math.max(0, ride.places - riders.length)
 
   return (
     <div className="relative mt-7 h-[276px] max-w-[400px]">
-      {/* The car itself: roof, body with its capacity, two wheels. */}
+      {/* El cotxe en si: sostre, carrosseria amb la seva capacitat, dues rodes. */}
       <svg
         viewBox="0 0 220 92"
         aria-hidden="true"
@@ -122,14 +124,15 @@ export function CarDrawing({
               role={rider.estat === 'convidat' ? t('rides.held') : undefined}
               ringed={isMe}
               highlight={isMe}
-              // A held seat is dimmed: somebody is keeping it, and nobody has
-              // said that person is coming.
+              // Un seient reservat es veu atenuat: algú el guarda, i ningú no ha dit que
+              // aquella persona vingui.
               faded={rider.estat === 'convidat'}
             />
           )
         }
-        // An empty slot is only drawn while there is a seat left to fill. Four
-        // dashed circles under a full car would read as four people missing.
+        // Una casella buida només es dibuixa mentre queda un seient per omplir. Quatre
+        // cercles de traç discontinu sota un cotxe ple es llegirien com quatre
+        // persones que falten.
         return index < riders.length + free ? (
           <Empty key={`free-${String(index)}`} left={slot.left} top={slot.top} />
         ) : null
@@ -183,8 +186,8 @@ function Bubble({
         >
           <Avatar src={src} size={size} />
         </span>
-        {/* Wider than the bubble and centred on it, so a long first name does not
-          shove the next one along. */}
+        {/* Més ampla que la bombolla i centrada en ella, perquè un nom de pila llarg no
+          empenyi el següent. */}
         <span
           className="mt-4 block w-[76px] truncate text-center text-sm font-bold"
           style={{ marginLeft: (size - 76) / 2 }}

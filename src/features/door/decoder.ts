@@ -1,22 +1,24 @@
-// The wasm binary, served from this origin and content-hashed by the build.
+// El binari wasm, servit des d'aquest origen i amb el hash del contingut
+// que posa el build.
 import wasmUrl from 'zxing-wasm/reader/zxing_reader.wasm?url'
 
 /**
- * The QR decoder, and why the wasm is ours.
+ * El descodificador de QR, i per què el wasm és nostre.
  *
- * `barcode-detector` falls back to zxing-wasm wherever `BarcodeDetector` is
- * missing — which is every iPhone, so every door. Left alone, zxing fetches
- * its 1 MB binary from a jsdelivr CDN the first time it decodes anything.
+ * `barcode-detector` recorre a zxing-wasm allà on falta `BarcodeDetector`,
+ * que és a tots els iPhone i, per tant, a totes les portes. Si no ho toquem,
+ * zxing baixa el seu binari d'1 MB d'un CDN de jsdelivr la primera vegada que
+ * descodifica qualsevol cosa.
  *
- * That is the worst possible request at the worst possible moment: a
- * third-party host, over the venue's dead wifi, at the exact second somebody
- * is standing in front of you with their phone out. It is also a third party
- * learning when and where this association holds its parties.
+ * És la pitjor petició possible en el pitjor moment: un host de tercers, per
+ * la wifi morta del local, just quan algú és davant teu amb el telèfon a la
+ * mà. A més, un tercer aprendria quan i on celebra les festes aquesta
+ * associació.
  *
- * So the binary ships with the app. It is deliberately NOT precached — a
- * megabyte for two hundred members who will never open the scanner — but a
- * CacheFirst rule keeps it forever once fetched, and entering the junta area
- * warms it before anybody walks up to the door (`preload.ts`).
+ * Per això el binari s'envia amb l'app. Deliberadament NO es precarrega —un
+ * megabyte per a dos-cents socis que no obriran mai l'escàner—, però una regla
+ * CacheFirst el manté per sempre un cop descarregat, i en entrar a l'àrea de la
+ * junta s'escalfa abans que ningú s'acosti a la porta (`preload.ts`).
  */
 
 const overrides = {
@@ -24,7 +26,7 @@ const overrides = {
     path.endsWith('.wasm') ? wasmUrl : `${prefix}${path}`,
 }
 
-/** The detector class, with the module already pointed at our own binary. */
+/** La classe del detector, amb el mòdul ja apuntant al nostre propi binari. */
 export async function loadDetector() {
   const { BarcodeDetector, prepareZXingModule } = await import('barcode-detector/ponyfill')
   prepareZXingModule({ overrides })
@@ -32,17 +34,17 @@ export async function loadDetector() {
 }
 
 /**
- * Fetches the decoder before it is needed.
+ * Descarrega el descodificador abans que faci falta.
  *
- * Called on entering the junta area, which happens on the way to the door
- * rather than at it. Failure is silent: this is an optimisation, and the scanner
- * still works — with signal — without it.
+ * Es crida en entrar a l'àrea de la junta, que passa pel camí cap a la porta
+ * i no a la porta mateixa. Els errors són silenciosos: això és una optimització,
+ * i l'escàner segueix funcionant (amb senyal) sense ella.
  */
 export async function warmDecoder(): Promise<void> {
   try {
     const { prepareZXingModule } = await import('barcode-detector/ponyfill')
     await prepareZXingModule({ overrides, fireImmediately: true })
   } catch {
-    // Nothing to do. The door will fetch it itself.
+    // No cal fer res. La porta el descarregarà ella mateixa.
   }
 }

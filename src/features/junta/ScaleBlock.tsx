@@ -14,13 +14,13 @@ import { clauQueFerEstat } from './estatAvisos'
 import { type PointValue, fetchPointValues } from './eventFormApi'
 
 /**
- * What each thing is worth.
+ * Què val cada cosa.
  *
- * One number per row and no way to add one. A new `clau` is a change in three
- * places — the row, a CHECK constraint, and an allowlist inside award_points —
- * and a screen can only do the first, so the row on its own would be a button
- * that exists, looks right, and fails when somebody presses it at a door. The
- * prototype already drew that button once.
+ * Un número per fila i cap manera d'afegir-ne un de nou. Un `clau` nou és un
+ * canvi en tres llocs —la fila, una restricció CHECK i una llista permesa dins
+ * d'award_points—, i una pantalla només en pot fer el primer, així que la fila
+ * sola seria un botó que existeix, es veu bé i falla quan algú el prem a una
+ * porta. El prototip ja havia dibuixat aquest botó una vegada.
  *
  * VIU AL SEU FITXER, com l'`AvisTipusBlock` que té al costat. Es demana les
  * seves dades i la seva mutació, o sigui que és un bloc i no un tros de

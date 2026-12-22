@@ -20,36 +20,37 @@ import { looksStranded, signInWithGoogle } from './useGoogleSignIn'
 import { INVITE_PARAM, readInviteCode, useInvite } from './useInvite'
 
 /**
- * The door.
+ * La porta.
  *
- * Two shapes of one screen. With a valid code in the link it is the layout the
- * junta approved: what this is, the code with its expiry, and one button.
- * Without one the invitation block goes and the button asks for access
- * instead — same layout, same order, and the person lands as 'pendent' for an
- * admin to approve.
+ * Dues formes d'una mateixa pantalla. Amb un codi vàlid a l'enllaç és la
+ * disposició que va aprovar la junta: què és això, el codi amb la seva data de
+ * caducitat, i un botó. Sense codi desapareix el bloc d'invitació i el botó
+ * demana accés en lloc (mateixa disposició, mateix ordre), i la persona queda
+ * com a «pendent» perquè un admin l'aprovi.
  *
- * The code in the link travels to Google whatever the check said. The check
- * only chooses the face of the door; `redeem_invite` decides, and a bad code
- * there costs nothing but an `ok: false`. Holding it back until the check
- * answered meant that a tap during a slow check —the first thing an iPhone
- * sees now that the door comes before the install— came back pending.
+ * El codi de l'enllaç viatja cap a Google passi el que passi amb la comprovació.
+ * La comprovació només tria la cara de la porta; `redeem_invite` decideix, i un
+ * codi dolent allà només costa un `ok: false`. Retenir-lo fins que la
+ * comprovació contestava feia que un toc durant una comprovació lenta (la
+ * primera cosa que veu un iPhone ara que la porta va abans de la instal·lació)
+ * tornés com a pendent.
  *
- * A third face, from the home-screen icon with no code: the icon opens `/` and
- * never carries one, and whoever is there may well have come in through the
- * browser with an invitation already —on an iPhone or an Android alike—.
- * "Ask for access" would be telling an active member the junta still has to
- * let them in, so the door says both things without guessing which.
+ * Hi ha una tercera cara, des de la icona de la pantalla d'inici sense codi: la
+ * icona obre `/` i mai no en porta cap, i qui hi sigui pot perfectament haver
+ * entrat pel navegador amb una invitació ja, tant en un iPhone com en un
+ * Android. «Demana accés» diria a un soci actiu que la junta encara l'ha de
+ * deixar entrar, així que la porta diu les dues coses sense endevinar quina.
  *
- * Google identifies people; it does not admit them. The gate is still the
- * invitation, redeemed by public.redeem_invite() once there is a session. An
- * email domain would let in all 3,500 students on the campus, and a Google
- * account would let in everybody with a Google account.
+ * Google identifica la gent; no la deixa entrar. La porta encara és la
+ * invitació, canjejada per public.redeem_invite() quan ja hi ha sessió. Un
+ * domini de correu deixaria entrar els 3.500 estudiants del campus, i un compte
+ * de Google deixaria entrar tothom que en tingui un.
  *
- * Nobody types a name any more: Google returns it, and the trigger on
- * auth.users takes it from there.
+ * Ningú no escriu ja un nom: Google el retorna, i el trigger sobre auth.users
+ * se n'encarrega.
  *
- * Signing in by email is still here, behind VITE_AUTH_EMAIL_FALLBACK. See
- * config/env.ts for when it comes back.
+ * L'entrada per correu encara és aquí, darrere de VITE_AUTH_EMAIL_FALLBACK.
+ * Vegeu config/env.ts per saber quan torna.
  */
 
 type Phase =
@@ -90,8 +91,8 @@ export function EntryScreen() {
     if (busy) return
     setPhase({ step: 'sending' })
     const { error } = await signInWithGoogle(code)
-    // On success the browser is already navigating away, so there is nothing
-    // left to render. Only a failure comes back here.
+    // En cas d'èxit el navegador ja està navegant cap a un altre lloc, i no
+    // queda res per pintar. Només un error torna aquí.
     if (error) setPhase({ step: 'error', messageKey: 'entry.errors.googleFailed' })
   }
 
@@ -167,15 +168,15 @@ export function EntryScreen() {
       </div>
 
       <div className="border-t-[3px] border-dashed border-brand px-[var(--ds-gutter)] pt-7 pb-[calc(var(--ds-safe-bottom)+24px)]">
-        {/* Right after the lede, ahead of every other notice and the code
-            card: on a small phone with a valid invitation, anything above it
-            pushes the only thing to tap below the fold. Google refuses to sign
-            in from another app's browser, so its button would only lead to a
-            403, and this replaces it. */}
+        {/* Just després de la introducció, abans de qualsevol altre avís i de la
+            targeta del codi: en un mòbil petit amb una invitació vàlida, qualsevol
+            cosa per sobre empeny l'única que es pot tocar, sota el plec. Google es
+            nega a iniciar sessió des del navegador d'una altra app, així que el seu
+            botó només duria a un 403, i això el substitueix. */}
         {inApp && <InAppBrowserNotice className="mb-7" />}
 
-        {/* Back in an installed app with no session: the round trip ended
-            somewhere else. Amber, never the brand red. */}
+        {/* De tornada en una app instal·lada sense sessió: el viatge d'anada i tornada
+            ha acabat en un altre lloc. Àmbar, mai el vermell de la marca. */}
         {stranded && <Notice className="mb-7">{t('entry.stranded')}</Notice>}
 
         {/* Portava un codi i no val. La pantalla és la de «demana accés» —el
@@ -185,10 +186,10 @@ export function EntryScreen() {
             no es diu perquè el servidor no el diu. */}
         {invite.status === 'invalid' && <Notice className="mb-7">{t('entry.invite.stale')}</Notice>}
 
-        {/* The same block in both states, so the door has one shape. With a
-            code it holds the code; without one it holds the absence of one,
-            dashed, and says who resolves it. An empty space there would just
-            read as a screen that had not finished loading. */}
+        {/* El mateix bloc en els dos estats, perquè la porta tingui una sola forma. Amb
+            un codi hi va el codi; sense codi hi va l'absència de codi, en guions, i
+            diu qui el resol. Un espai buit allà només es llegiria com una pantalla
+            que no ha acabat de carregar. */}
         {/* Des de la icona, el bloc del «cap codi · ho aprova la junta» no hi va:
             qui hi és sol ser algú que ja ha entrat amb una invitació. */}
         {fromIcon ? null : (
@@ -268,10 +269,9 @@ export function EntryScreen() {
           </form>
         )}
 
-        {/* With a code, where to get another one. Without one, what to do if
-            you actually have one and arrived here by typing the address. The
-            second is emphasis and not a link: there is nowhere for it to go
-            but the invitation in their own messages. */}
+        {/* Amb codi, on aconseguir-ne un altre. Sense codi, què fer si en tens un i has
+            arribat aquí escrivint l'adreça. El segon és èmfasi i no un enllaç: no hi
+            ha on portar-lo més enllà de la invitació als seus propis missatges. */}
         {invited ? (
           <p className="mt-[18px] text-md font-bold [text-wrap:pretty]">
             {t('entry.noInvite.question')}{' '}
@@ -306,12 +306,12 @@ interface SentPanelProps {
 }
 
 /**
- * "Check your email", for the fallback path only.
+ * «Revisa el teu correu», només per al camí de l'entrada per correu.
  *
- * The order of the two options flips by context. From a home-screen app the
- * link is the wrong advice — tapping it in Mail opens Safari, the session
- * lands there, and the icon is still signed out — so the code leads. In Safari
- * the link works, so it leads.
+ * L'ordre de les dues opcions canvia segons el context. Des d'una app de la
+ * pantalla d'inici l'enllaç és mal consell: tocar-lo a Mail obre Safari, la
+ * sessió aterra allà, i la icona continua desconnectada. Llavors el codi va
+ * primer. A Safari l'enllaç funciona, així que va primer.
  */
 function SentPanel({ email, onBack }: SentPanelProps) {
   const { t } = useTranslation()

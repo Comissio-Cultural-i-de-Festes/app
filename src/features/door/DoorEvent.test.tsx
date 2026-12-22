@@ -9,7 +9,8 @@ import { DbError } from '@/lib/db'
 
 import { DOOR_PATIENCE_MS, DoorEvent, DoorSession } from './DoorEvent'
 
-/** A cold offline launch can identify the remembered door for the route. */
+/** Una arrencada en fred sense xarxa pot identificar la porta recordada per a
+ *  la ruta. */
 const eventId = '00000000-0000-4000-8000-000000000127'
 const startsAt = '2026-10-17T19:00:00Z'
 const online = vi.hoisted(() => ({ value: false }))

@@ -66,16 +66,16 @@ import { fetchDegrees, looksLikePhone, onboardingKeys, saveFirstRun } from './ap
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
-// Five, not four. The single degrees here run four years and every double
-// and simultaneous degree runs five, so a fifth-year student had no button to
-// press. Mirrors profiles_curs_check, which is 1 to 5.
+// Cinc, no quatre. Les carreres simples duren quatre anys i totes les dobles
+// i simultànies en duren cinc, així que un estudiant de cinquè no tenia cap
+// botó per prémer. Reflecteix profiles_curs_check, que va de l'1 al 5.
 const COURSES = [1, 2, 3, 4, 5] as const
 /**
- * Sentinel for the "not on the list" option.
+ * Valor sentinella per a l'opció «no és a la llista».
  *
- * A plain string rather than a control character: a NUL survives React but
- * not every path that reads a value attribute back out of the DOM, and this
- * one has to compare equal after a round trip through the select.
+ * Una cadena simple i no un caràcter de control: un NUL sobreviu a React però
+ * no a tots els camins que llegeixen un atribut value del DOM, i aquest ha de
+ * ser igual després d'un viatge d'anada i tornada pel select.
  */
 const OTHER = '__altre__'
 
@@ -114,8 +114,8 @@ export function OnboardingScreen() {
   const fora = origen === 'fora'
   const escola = origen === 'fora' ? null : origen
   const [grau, setGrau] = useState('')
-  // Set when the person picks "not on the list", so the text box stays open
-  // even after they clear it.
+  // Es posa quan la persona tria «no és a la llista», perquè el quadre de text
+  // es mantingui obert encara que l'esborri.
   const [typing, setTyping] = useState(false)
   const [curs, setCurs] = useState<number | null>(null)
   const [phone, setPhone] = useState('')
@@ -123,14 +123,14 @@ export function OnboardingScreen() {
 
   const degrees = useQuery({
     queryKey: onboardingKeys.degrees(escola),
-    // `enabled` keeps this from running before a school is chosen, which the
-    // types cannot see from here.
+    // `enabled` impedeix que això s'executi abans de triar una escola, cosa que els
+    // tipus no poden veure des d'aquí.
     queryFn: () => fetchDegrees(escola ?? 'politecnica'),
     enabled: escola !== null,
   })
 
-  // Only to put a number under each school. The board is already cached by the
-  // home screen, so on the ordinary path this costs nothing.
+  // Només per posar un número sota cada escola. El tauler ja el té en memòria
+  // la pantalla d'inici, així que en el camí normal això no costa res.
   const bounds = { from: null, to: null }
   const schools = useQuery({
     queryKey: rankingKeys.schools(bounds),
@@ -178,7 +178,7 @@ export function OnboardingScreen() {
         </p>
       </header>
 
-      {/* What Google already told us, shown rather than asked for again. */}
+      {/* El que Google ja ens ha dit, mostrat en lloc de tornar-ho a demanar. */}
       <section className={`mt-[22px] flex items-center gap-3 ${GUTTER}`}>
         <Avatar src={profile?.avatar_url ?? null} size={46} />
         <div className="min-w-0 flex-1">
@@ -211,8 +211,8 @@ export function OnboardingScreen() {
                 aria-pressed={on}
                 onClick={() => {
                   setOrigen(code)
-                  // The list is per school, so a degree picked under the
-                  // previous one is no longer on offer.
+                  // La llista és per escola, així que un grau triat amb l'anterior ja no
+                  // està disponible.
                   setGrau('')
                   setTyping(false)
                 }}
@@ -309,9 +309,9 @@ export function OnboardingScreen() {
               {t('onboarding.degree.label')}
             </label>
 
-            {/* A native select on purpose: on a phone it is the system wheel, and
-            twenty degrees on a wheel beat twenty rows of anything else typed
-            with one thumb. */}
+            {/* Un select natiu a propòsit: en un mòbil és la roda del sistema, i vint graus
+            en una roda guanyen a vint files de qualsevol cosa escrita amb un sol
+            polze. */}
             <select
               id={grauId}
               value={typing ? OTHER : grau}
@@ -341,9 +341,9 @@ export function OnboardingScreen() {
               )}
             </select>
 
-            {/* The list is the university's and this app is not the place to argue
-            with it. An exchange student, a master's, a programme opened last
-            week: all of them type it. */}
+            {/* La llista és de la universitat i aquesta app no és el lloc per discutir-hi.
+            Un estudiant d'intercanvi, un màster, un programa obert la setmana
+            passada: tots ho escriuen. */}
             {typing ? (
               <input
                 value={grau}

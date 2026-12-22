@@ -1,11 +1,14 @@
 import { Button } from 'app-comi'
 
-/** The default: one decision, full width, brand red, square corners. */
+/**
+ * El per defecte: una decisió, amplada completa, vermell de marca i cantonades
+ * quadrades.
+ */
 export function Primary() {
   return <Button>Confirma l&apos;assistència</Button>
 }
 
-/** The four variants, in the order they escalate. */
+/** Les quatre variants, en l'ordre en què van escalant. */
 export function Variants() {
   return (
     <div className="flex flex-col gap-4">
@@ -17,7 +20,7 @@ export function Variants() {
   )
 }
 
-/** md and lg are the body face; hero is the display face, shouted. */
+/** md i lg són la tipografia del cos; hero és la de display, cridada. */
 export function Sizes() {
   return (
     <div className="flex flex-col gap-4">
@@ -29,9 +32,10 @@ export function Sizes() {
 }
 
 /**
- * The rule the component exists to enforce: CTAs grow, they never clip.
- * Catalan runs 15–20% longer than English, so the label wraps and the button
- * gets taller — there is no height, no nowrap and no ellipsis anywhere in it.
+ * La norma que el component existeix per fer complir: els CTA creixen, mai no es
+ * retallen. El català és un 15–20% més llarg que l'anglès, així que l'etiqueta fa
+ * salt de línia i el botó es fa més alt. No hi ha alçada fixa, ni nowrap, ni
+ * punts suspensius en cap lloc.
  */
 export function LongLabelWraps() {
   return (
@@ -41,7 +45,7 @@ export function LongLabelWraps() {
   )
 }
 
-/** Disabled drops to 45% and stops the press animation. */
+/** Desactivat baixa al 45% i atura l'animació de pressió. */
 export function Disabled() {
   return (
     <div className="flex flex-col gap-4">

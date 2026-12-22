@@ -79,9 +79,9 @@ export function MembersScreen() {
     mutationFn: (v: { readonly row: MemberRow; readonly estat: 'actiu' | 'baixa' }) =>
       setMemberEstat(v.row.id, v.estat),
     onSuccess: async (_data, v) => {
-      // Photographed before the list moves: the row is about to leave this tab
-      // and the message has to outlive it. Same reason as the invitations
-      // screen's confirmation.
+      // Es fa una captura abans que la llista es mogui: la fila està a punt de sortir
+      // d'aquesta pestanya i el missatge ha de sobreviure-hi. Mateix motiu que
+      // la confirmació de la pantalla d'invitacions.
       setDone({ nombre: v.row.nombre, estat: v.estat })
       setConfirming(null)
       await client.invalidateQueries({ queryKey: memberKeys.list() })
@@ -257,8 +257,8 @@ export function MembersScreen() {
                 )}
               </div>
 
-              {/* What it does, before it is done, and the half everybody gets
-                  wrong: this is not a delete. */}
+              {/* Què fa, abans de fer-ho, i la part que tothom ignora: això no és un
+                  esborrat. */}
               {confirming === row.id ? (
                 <Confirm
                   className={`pb-7 ${GUTTER}`}

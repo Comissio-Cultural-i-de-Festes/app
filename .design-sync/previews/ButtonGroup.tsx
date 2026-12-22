@@ -1,6 +1,6 @@
 import { Button, ButtonGroup } from 'app-comi'
 
-/** The three answers to "hi véns?", which is what this row was drawn for. */
+/** Les tres respostes a «hi véns?», per a les quals es va dibuixar aquesta fila. */
 export function YesMaybeNo() {
   return (
     <div className="w-[358px]">
@@ -14,9 +14,9 @@ export function YesMaybeNo() {
 }
 
 /**
- * The reason the group exists: `items-stretch` makes every button as tall as
- * the tallest, so a label that wraps to two lines does not leave the row
- * ragged. Take the grid away and this is what breaks first.
+ * La raó de ser del grup: `items-stretch` fa que cada botó sigui tan alt com el
+ * més alt, de manera que una etiqueta que fa salt a dues línies no deixa la fila
+ * desigual. Si treus la graella, això és el primer que es trenca.
  */
 export function OneLabelWrapsAllMatch() {
   return (
@@ -30,7 +30,7 @@ export function OneLabelWrapsAllMatch() {
   )
 }
 
-/** Two columns, for the point reasons at the door. */
+/** Dues columnes, per als motius de per què entrar a la porta. */
 export function TwoUp() {
   return (
     <div className="w-[358px]">

@@ -3,36 +3,37 @@ import { useEffect, useState } from 'react'
 import { rpc } from '@/lib/supabase'
 
 /**
- * The invitation the person arrived with.
+ * La invitació amb què ha arribat la persona.
  *
- * The junta pastes a link into the WhatsApp group, so the code travels in the
- * query string. Whoever is in the group has the link; whoever is not, does
- * not. That is the whole gate, and it is a faithful translation of the real
- * membership rule — the email domain would let in all 3,500 students on the
- * campus.
+ * La junta enganxa un enllaç al grup de WhatsApp, així que el codi viatja a la
+ * query string. Qui és al grup té l'enllaç; qui no hi és, no. Aquesta és tota
+ * la porta, i és una traducció fidel de la regla real de socis: el domini de
+ * correu deixaria entrar els 3.500 estudiants del campus.
  */
 
 export const INVITE_PARAM = 'codi'
 
 export type InviteState =
   | { status: 'checking' }
-  /** No code in the URL at all. */
+  /** No hi ha cap codi a la URL. */
   | { status: 'none' }
-  /** There was a code and the server would not take it.
+  /** Hi havia un codi i el servidor no l'ha acceptat.
    *
-   *  Which of the four reasons —never existed, revoked, used up, expired— is
-   *  not knowable, and that is deliberate: `invite_preview` answers
-   *  identically to all four so a code cannot be probed for having once been
-   *  real. But *that* it failed is knowable right here, from the URL, and
-   *  saying so leaks nothing the screen does not already leak by showing the
-   *  invited variant when a code is good. Collapsing this into `none` was the
-   *  bug: somebody arriving with last week's WhatsApp link got the "ask for
-   *  access" screen with no hint that the link they used had failed. */
+   *  Quina de les quatre raons (mai no ha existit, revocat, esgotat, caducat)
+   *  és desconeguda, i això és deliberat: `invite_preview` respon igual a les
+   *  quatre perquè un codi no es pugui sondejar per haver estat real alguna
+   *  vegada. Però *que* ha fallat sí que es pot saber aquí, des de la URL, i
+   *  dir-ho no filtra res que la pantalla no filtri ja mostrant la variant
+   *  convidada quan un codi és bo. Unificar això amb `none` era l'error: algú
+   *  que arribava amb l'enllaç de WhatsApp de la setmana passada veia la
+   *  pantalla de «demana accés» sense cap indici que l'enllaç que havia fet
+   *  servir havia fallat. */
   | { status: 'invalid' }
-  /** There was a code and the question never got an answer: no signal, or a
-   *  server that did not reply. Saying "no longer valid" here sent people off
-   *  to ask for a link they did not need. Nothing about the code is known, so
-   *  the door shows it as it came and lets the redemption decide. */
+  /** Hi havia un codi però la pregunta no va obtenir resposta: sense senyal, o
+   *  un servidor que no va contestar. Dir-hi «ja no és vàlid» aquí enviava la
+   *  gent a demanar un enllaç que no els feia falta. Del codi no se'n sap res,
+   *  així que la porta el mostra tal com ha arribat i deixa que decideixi el
+   *  canvi. */
   | { status: 'unverified' }
   | { status: 'valid'; code: string; expiresAt: Date | null }
 
@@ -47,8 +48,8 @@ export function readInviteCode(search = window.location.search): string | null {
 }
 
 export function useInvite(): InviteState {
-  // No code in the URL is knowable at first render, so it is the initial state
-  // rather than something an effect discovers a frame later.
+  // Que no hi ha codi a la URL es coneix al primer render, així que és l'estat
+  // inicial, i no una cosa que un efecte descobreix un frame després.
   const [state, setState] = useState<InviteState>(() =>
     readInviteCode() === null ? { status: 'none' } : { status: 'checking' },
   )

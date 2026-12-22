@@ -3,23 +3,26 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 /**
- * Every rule in base.css must live inside a cascade layer.
+ * Cada regla de base.css ha de viure dins d'una capa de cascada.
  *
- * This is not tidiness. Tailwind emits its utilities inside `@layer utilities`,
- * and unlayered CSS beats every layer regardless of specificity. An unlayered
- * `button { font: inherit }` in base.css therefore wins over `font-display`
- * and `text-[24px]` on a button — the class is in the DOM, the rule is in the
- * stylesheet, and the button still renders in the body face at the inherited
- * size.
+ * Això no és ordre estètic. Tailwind emet les seves utilitats dins de
+ * `@layer utilities`, i el CSS sense capa guanya a totes les capes,
+ * independentment de l'especificitat. Un `button { font: inherit }` sense capa a
+ * base.css, per tant, guanya sobre `font-display` i `text-[24px]` en un botó: la
+ * classe és al DOM, la regla és al full d'estils, i el botó continua renderitzant
+ * la tipografia del cos a la mida heretada.
  *
- * It cost an hour to find the first time, because everything looks correct
- * except the pixels. Nothing about the symptom points at the cause, so the
- * cause is asserted here instead.
+ * Va costar una hora trobar-ho la primera vegada, perquè tot sembla correcte
+ * excepte els píxels. Res del símptoma apunta a la causa, així que la causa
+ * s'afirma aquí.
  */
 
 const css = readFileSync('src/styles/base.css', 'utf8')
 
-/** Strips comments, then returns the at-rule preludes at nesting depth 0. */
+/**
+ * Treu els comentaris i retorna els preludis de les at-rules al nivell de
+ * niuament 0.
+ */
 function topLevelBlocks(source: string): string[] {
   const clean = source.replace(/\/\*[\s\S]*?\*\//g, '')
   const blocks: string[] = []
@@ -55,16 +58,16 @@ describe('base.css cascade layers', () => {
     expect(css).toMatch(/@layer base\s*\{/)
     expect(css).toMatch(/@layer components\s*\{/)
 
-    // The reset most likely to swallow a utility: `font` is a shorthand, so it
-    // resets family, size, weight and leading in one go.
+    // El reset més probable de desfer una utilitat: `font` és una abreviatura, així
+    // que reinicia família, mida, pes i interlínia d'una tirada.
     const baseBlock = css.slice(css.indexOf('@layer base'), css.indexOf('@layer components'))
     expect(baseBlock).toContain('font: inherit')
   })
 
   it('leaves the reduced-motion override unlayered on purpose', () => {
-    // It is all `!important`, and an unlayered `!important` outranks a layered
-    // one. Somebody who asked their phone to stop animating things should win
-    // against anything the app declares.
+    // Tot és `!important`, i un `!important` sense capa guanya a un amb capa.
+    // Qui ha demanat al seu mòbil que deixi d'animar coses hauria de guanyar a
+    // qualsevol cosa que declari l'app.
     const preludes = topLevelBlocks(css)
     expect(preludes).toContain('@media (prefers-reduced-motion: reduce)')
   })

@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /**
- * Fails if src/lib/database.types.ts is not what the current migrations
- * produce.
+ * Falla si src/lib/database.types.ts no és el que produeixen les migracions
+ * actuals.
  *
- * Generated types are only worth having if they are true. A stale file is
- * worse than none: it type-checks a column that no longer exists and silently
- * agrees with code that will fail at runtime, and nothing in a normal build
- * notices. So the schema and the file are compared on every CI run, against a
- * database built from the migrations in this commit.
+ * Els tipus generats només valen la pena si són certs. Un fitxer desactualitzat és
+ * pitjor que cap: comprova tipus d'una columna que ja no existeix i coincideix en
+ * silenci amb codi que fallarà en execució, i res d'un build normal ho nota. Així
+ * que l'esquema i el fitxer es comparen en cada execució de CI, contra una base de
+ * dades construïda a partir de les migracions d'aquest commit.
  *
- * Run `npm run db:types` to fix a failure.
+ * Executa `npm run db:types` per arreglar una fallada.
  */
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -37,7 +37,7 @@ try {
   process.exit(1)
 }
 
-// The generator's trailing newline varies between versions; nothing else may.
+// La línia final del generador varia entre versions; res més no pot variar.
 if (fresh.trimEnd() === committed.trimEnd()) {
   console.log(`${FILE} matches the schema.`)
   process.exit(0)

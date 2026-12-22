@@ -335,23 +335,23 @@ export default function App() {
 }
 
 /**
- * The order of the gates, and why.
+ * L'ordre de les portes, i per què.
  *
- * On iOS the home-screen app has its own storage, so a session created in
- * Safari is not there when the icon is tapped. Asking people to install before
- * they sign in is the only order that does not end with somebody opening the
- * icon and finding themselves signed out.
+ * A iOS l'app de la pantalla d'inici té el seu propi emmagatzematge, així que una
+ * sessió creada a Safari no hi és quan es toca la icona. Demanar que la gent
+ * s'instal·li abans d'iniciar sessió és l'única ordre que no acaba amb algú que
+ * obre la icona i es troba sense sessió.
  *
- * Unless the link carries an invitation. The code lives only in the URL, and
- * the icon opens `/` in a storage jar that has never seen it, so installing
- * first meant arriving at the icon's door as a stranger. With a code the door
- * goes first, the code is redeemed right there in Safari, and the account is
- * active on the server before anybody installs anything; from the icon it
- * takes one more Google sign-in and nothing else. `InstallCard` offers the
- * install afterwards, on the home screen. Android's native dialog steps aside
- * too, because accepting it can open the installed app at `/` just the same.
+ * Tret que l'enllaç porti una invitació. El codi només viu a la URL, i la icona
+ * obre `/` en un magatzem que mai no l'ha vist; instal·lar primer volia dir arribar
+ * a la porta de la icona com un desconegut. Amb un codi, la porta va primer, el
+ * codi es canvia allà mateix a Safari, i el compte queda actiu al servidor abans
+ * que ningú instal·li res. Des de la icona només cal un inici de sessió més amb
+ * Google, i res més. `InstallCard` ofereix la instal·lació després, a la pantalla
+ * d'inici. El diàleg natiu d'Android també es fa a un costat, perquè acceptar-lo
+ * pot obrir igual l'app instal·lada a `/`.
  *
- * It is a prompt, not a wall: skipping it goes straight on to the door.
+ * És una invitació, no un mur: saltar-la porta directament a la porta.
  */
 function Gates() {
   const { t } = useTranslation()
@@ -415,7 +415,8 @@ function Gates() {
   useRedeemFromLink(session?.user.id ?? null)
 
   useEffect(() => {
-    // The round trip came back here, so the stranded marker has done its job.
+    // El viatge d'anada i tornada ha tornat aquí, així que el marcador abandonat ja ha
+    // fet la seva feina.
     if (session) clearOAuthMark()
   }, [session])
 
@@ -517,9 +518,9 @@ function Gates() {
           cartell a l'aire abans que la pantalla decideixi com entra. */}
       <CapaDeVol />
       <Routes>
-        {/* Asked once, and it has to be its own route rather than a gate in
-            front of everything: a redirect that fires on every render would
-            trap somebody who came in through a shared link to an event. */}
+        {/* Es pregunta una sola vegada, i ha de ser una ruta pròpia en lloc d'una guarda
+            davant de tot: una redirecció que es dispara a cada render atraparia
+            algú que hagi entrat per un enllaç compartit a un esdeveniment. */}
         <Route element={<ScreenOutlet />}>
           <Route path="/primer-cop" element={<OnboardingScreen />} />
         </Route>
@@ -559,8 +560,8 @@ function Gates() {
           </Route>
 
           <Route element={<ScreenOutlet />}>
-            {/* The camera goes outside the tab bar, like the scanner: a tab bar
-                over a shutter button is a mis-tap waiting to happen. */}
+            {/* La càmera va fora de la barra de pestanyes, com l'escàner: una barra
+                sobre el botó de disparar és un toc fallit esperant a passar. */}
             <Route path="/perfil/nits/:eventId/camera" element={<DoorPhotoScreen />} />
 
             {/* El perfil d'un altre soci, també fora de la barra: s'hi entra des
@@ -570,8 +571,8 @@ function Gates() {
             <Route path="/soci/:id" element={<SociScreen />} />
           </Route>
 
-          {/* No tab bar in here: these are places you go into and come back
-              out of, and each one draws its own way out. */}
+          {/* Aquí no hi ha barra de pestanyes: són llocs on entres i dels quals tornes,
+              i cadascun dibuixa la seva manera de sortir. */}
           <Route
             path="/junta"
             element={
@@ -620,9 +621,9 @@ function Gates() {
           </Route>
         </Route>
 
-        {/* A path that does not exist yet, or one left over from a shared link
-            to a screen that has not shipped. Home, rather than a 404 nobody
-            has designed. */}
+        {/* Un camí que encara no existeix, o que ha quedat d'un enllaç compartit
+            a una pantalla que no s'ha publicat. Inici, en lloc d'un 404 que
+            ningú no ha dissenyat. */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </UserIdContext>

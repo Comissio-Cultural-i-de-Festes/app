@@ -27,17 +27,18 @@ import { queueNotice, useQueue, useSettled } from './useQueue'
 import { type Undo, useUndo, undoNoteKey } from './useUndo'
 
 /**
- * The door.
+ * La porta.
  *
- * Everything on this screen is arranged around one fact: there is a queue
- * behind the person in front of you, and you get about half a second to read
- * the answer. So the verdict is half the screen, painted the colour of the
- * answer, with an icon, the name as large as it fits, and a buzz — and the camera
- * never stops for it. Nothing here moves except to say that something is new.
+ * Tot el que hi ha en aquesta pantalla s'ordena al voltant d'un fet: hi ha una
+ * cua darrere la persona que tens davant, i tens mig segon per llegir la
+ * resposta. Per això el veredicte ocupa la meitat de la pantalla, pintat del
+ * color de la resposta, amb una icona, el nom tan gran com càpiga, i una
+ * vibració; i la càmera mai no s'atura per això. Res no es mou tret per dir
+ * que hi ha alguna cosa nova.
  *
- * A scan is written to an on-device queue before it is sent and cleared when it
- * lands. It is not a fallback after a failure: a request that hangs for thirty
- * seconds in a basement would be lost in between.
+ * Un escaneig s'escriu a una cua del dispositiu abans d'enviar-se i s'esborra
+ * quan arriba. No és un pla de reserva després d'una fallada: una petició que
+ * es queda penjada trenta segons en un soterrani es perdria pel mig.
  */
 
 const COOLDOWN_MS = 2200
@@ -70,17 +71,17 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
   const queue = useQueue()
   const { refresh: refreshQueue } = queue
   const notice = queueNotice(queue)
-  // The same QR stays in front of the lens for a second or two after it is
-  // read. Without this the card would flicker through four identical scans and
-  // the person would not know whether they were in.
+  // El mateix QR es queda davant de la lent un o dos segons després de llegir-se.
+  // Sense això la targeta parpellejaria amb quatre escaneigs idèntics i la
+  // persona no sabria si ja era dins.
   const onCode = useCallback(
     (value: string) => {
       const now = Date.now()
       const previous = lastToken.current
       if (previous !== null && previous.value === value && now - previous.at < COOLDOWN_MS) {
-        // Seen again, so it has not gone away: the wait starts over. Counting from
-        // the first read meant that somebody holding their phone up for two seconds
-        // watched their own green turn into "already used".
+        // Vist un altre cop, així que no ha marxat: l'espera torna a començar.
+        // Si es comptés des de la primera lectura, algú que aixequés el mòbil
+        // durant dos segons veuria com el seu verd es convertia en «ja usat».
         if (!previous.lost) previous.at = now
         return
       }
@@ -93,14 +94,14 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
         userId: null,
       }
 
-      // The camera does not wait for an answer, so on a slow night two can be
-      // in flight at once. The card belongs to whoever was scanned last: an
-      // older answer arriving late would put somebody else's name over the
-      // person standing there. What the older one said is not thrown away,
-      // though. If it asks for something — not a member, already in, not
-      // signed up — it goes on the line above the card; a plain "in" has
-      // nothing to say, and one that never arrived is in the queue count.
-      // The line belongs to the scan in between, so a new scan clears it.
+      // La càmera no espera la resposta, així que en una nit lenta n'hi pot haver
+      // dues en vol alhora. La targeta és de qui s'ha escanejat per últim: una
+      // resposta antiga que arribi tard posaria el nom d'una altra persona sobre
+      // la que hi ha dempeus. Però el que deia l'anterior no es descarta. Si
+      // demana alguna cosa (no és soci, ja és dins, no està apuntat), va a la
+      // línia de sobre de la targeta; un «dins» sec no té res a dir, i un que
+      // mai no ha arribat és al comptador de la cua. La línia és de l'escaneig
+      // del mig, així que un escaneig nou la neteja.
       latestRequest.current = request.clientRequestId
       const isLatest = () => latestRequest.current === request.clientRequestId
       setDisplaced(null)
@@ -117,12 +118,13 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
           buzz(SCAN_PRESENTATION[result.status].haptic)
         })
         .catch((cause: unknown) => {
-          // Queued, not lost. The person walks in either way, so the card says
-          // what actually happened rather than telling the junta to try again.
-          // Unless it is not queued at all, which is the one a later scan must
-          // not bury: it is in no count and nothing will send it.
+          // En cua, no perduda. La persona entra de totes dues maneres, així que la
+          // targeta diu el que va passar de veritat i no diu a la junta que ho
+          // torni a provar. Excepte si no és a la cua de cap manera: aquest és
+          // el que un escaneig posterior no ha d'enterrar, perquè no és a cap
+          // comptador i ningú no l'enviarà.
           const failed = outcomeFromFailure(request, cause)
-          // Nothing kept it, so holding the same QR there has to try again.
+          // Res no el va retenir, així que tenir el mateix QR davant ha de tornar a provar.
           if (failed.kind === 'unsaved' && lastToken.current?.value === value)
             lastToken.current.lost = true
           if (!isLatest()) {
@@ -137,7 +139,8 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
     [id, roster, refreshQueue],
   )
 
-  // A card that said "saved" is redrawn when the flush brings the answer.
+  // Una targeta que deia «desat» es torna a dibuixar quan el buidatge
+  // porti la resposta.
   useSettled((answer) => {
     setOutcome((previous) => (previous === null ? null : settleOutcome(previous, answer)))
     setDisplaced((previous) => (previous === null ? null : settleOutcome(previous, answer)))
@@ -146,9 +149,9 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
 
   const camera = useCamera(videoRef, onCode)
 
-  // The wrong person, with a queue behind you. Undoing needs the roster back
-  // — they stop being checked in — and the queue count back, because an undo
-  // of something that never left removes an entry from it.
+  // La persona equivocada, amb una cua darrere teu. Desfer-ho necessita que el
+  // cens torni (deixen d'estar fitxats) i que el comptador de la cua torni,
+  // perquè desfer una cosa que mai no va sortir en treu una entrada.
   const afterUndo = useCallback(() => {
     void roster.refetch()
     refreshQueue()
@@ -208,7 +211,7 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
           ref={videoRef}
           playsInline
           muted
-          // Decorative: the verdict is announced by the card, not by the picture.
+          // Decoratiu: el veredicte l'anuncia la targeta, no la imatge.
           aria-hidden="true"
           className="absolute inset-0 size-full object-cover"
         />
@@ -252,7 +255,7 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
 
 const CORNERS = 'M4 24V4h20M76 4h20v20M96 76v20H76M24 96H4V76'
 
-/** The four corners. No box, so nothing hides the picture. */
+/** Les quatre cantonades. Sense caixa, perquè res no amagui la imatge. */
 function Reticle() {
   return (
     <svg
@@ -261,14 +264,14 @@ function Reticle() {
       aria-hidden="true"
       className="max-h-[230px] min-h-0 flex-1"
     >
-      {/* Dark under light: what is behind it is somebody's white screen. */}
+      {/* Fosc sobre clar: al darrere hi ha la pantalla en blanc d'algú. */}
       <path d={CORNERS} stroke="var(--ds-bg-door)" strokeWidth="6" />
       <path d={CORNERS} stroke="currentColor" strokeWidth="3" />
     </svg>
   )
 }
 
-/** The words that fill the panel when the server has not said who it is. */
+/** Les paraules que omplen el panell quan el servidor encara no ha dit qui és. */
 function bigWords(outcome: DoorOutcome): string {
   if (isSaved(outcome)) return 'door.big.saved'
   if (outcome.kind === 'unsaved') return 'door.big.notSaved'
@@ -290,8 +293,9 @@ function Verdict({
   const { t } = useTranslation()
   const words = useRef<HTMLDivElement>(null)
   const request = outcome?.request.clientRequestId
-  // Two people in a row can get the same colour and the same words. The nudge is
-  // what says it is a new answer, and at 120 ms it is over before it is looked at.
+  // Dues persones seguides poden tenir el mateix color i les mateixes paraules.
+  // La sacsejada és el que diu que és una resposta nova, i a 120 ms ja s'ha
+  // acabat abans de ser mirada.
   useEffect(() => {
     if (request === undefined) return
     move(words.current, [{ transform: 'translateY(6px)' }, { transform: 'none' }], {
@@ -327,10 +331,10 @@ function Verdict({
   const nombre = result?.nombre ?? t('door.unknownPerson')
   const undoNote = undoNoteKey(undo.state, undo.error)
 
-  // An undone card must stop claiming the person is in. Leaving the green
-  // "ja és dins" and the points above a line saying the opposite is the
-  // failure this whole screen is built to avoid: at a glance you read the
-  // colour and the headline, and both would be lying.
+  // Una targeta desfeta no pot seguir afirmant que la persona és dins. Deixar el
+  // verd «ja és dins» i els punts sobre una línia que diu el contrari és el
+  // fracàs que tota aquesta pantalla vol evitar: d'un cop d'ull llegeixes el
+  // color i el titular, i tots dos mentirien.
   const gone = undo.state === 'undone' || undo.state === 'dropped'
   const fill = verdictFill(outcome, gone)
 
@@ -381,12 +385,12 @@ function Verdict({
 }
 
 /**
- * What an earlier scan said, once the card belongs to somebody else.
+ * El que havia dit un escaneig anterior, quan la targeta ja és d'un altre.
  *
- * One line in the earlier verdict's colour, above the card and smaller than
- * it, so the glance still lands on the person in front. No undo: the card's
- * button is for the card, and what this line asks for is somebody walking
- * over, not a tap.
+ * Una línia del color del veredicte anterior, per sobre de la targeta i més
+ * petita que ella, perquè la mirada encara trobi la persona de davant. No es
+ * desfà: el botó de la targeta és per a la targeta, i el que demana aquesta
+ * línia és que algú passi, no un toc.
  */
 function DisplacedLine({
   outcome,
@@ -417,7 +421,7 @@ function DisplacedLine({
 }
 
 function buzz(pattern: readonly number[]): void {
-  // Absent on iOS Safari, which is most of the phones this runs on. The icon
-  // and the card are the signal; the buzz is the bonus.
+  // No hi és a l'iOS Safari, que és la majoria de mòbils on corre això. La icona
+  // i la targeta són el senyal; la vibració és el bonus.
   if (typeof navigator.vibrate === 'function') navigator.vibrate([...pattern])
 }

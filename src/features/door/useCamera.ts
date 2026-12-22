@@ -3,20 +3,21 @@ import { type RefObject, useEffect, useRef, useState } from 'react'
 import { loadDetector } from './decoder'
 
 /**
- * The rear camera, and a QR read out of it.
+ * La càmera posterior, i un QR llegit a partir d'ella.
  *
- * `BarcodeDetector` is native on Android Chrome and absent on every iPhone, so
- * the ponyfill is imported unconditionally: it uses the native implementation
- * when there is one and a wasm decoder when there is not. Importing it lazily
- * keeps a decoder out of the bundle everybody else downloads.
+ * `BarcodeDetector` és natiu a Chrome d'Android i no existeix a cap iPhone, així
+ * que el ponyfill s'importa sempre: fa servir la implementació nativa quan n'hi
+ * ha una i un descodificador wasm quan no n'hi ha. Importar-lo de manera
+ * peresosa evita que un descodificador acabi al paquet que baixa tothom.
  *
- * The loop runs on requestAnimationFrame rather than a timer. A timer keeps
- * firing while the phone is in a pocket with the screen off, and running the
- * detector is the most expensive thing this app does.
+ * El bucle va sobre requestAnimationFrame i no sobre un temporitzador. Un
+ * temporitzador segueix disparant-se amb el telèfon a la butxaca i la pantalla
+ * apagada, i executar el detector és la cosa més cara que fa aquesta app.
  *
- * The element's ref is passed in rather than handed back, so what this hook
- * returns is state and nothing else. A hook that returns a ref alongside state
- * makes every read of that object a ref read as far as the compiler can tell.
+ * La referència de l'element s'hi passa des de fora i no es torna enrere, així
+ * que el que retorna aquest hook és estat i res més. Un hook que retorna una
+ * referència al costat de l'estat fa que cada lectura d'aquell objecte sigui
+ * una lectura de referència, segons el que el compilador pot veure.
  */
 
 export type CameraError = 'denied' | 'missing' | 'failed'
@@ -38,9 +39,9 @@ export function useCamera(
   // fa tornar a executar l'efecte; canviar-lo és tornar a demanar la càmera.
   const [attempt, setAttempt] = useState(0)
 
-  // The callback changes on every render of the screen above. Kept in a ref so
-  // the camera is not torn down and restarted each time, which on a phone is a
-  // visible black flash and half a second of not scanning.
+  // La funció de callback canvia a cada render de la pantalla de dalt. Es guarda
+  // en una ref perquè la càmera no es desmunti i es torni a engegar cada cop,
+  // que en un telèfon és un flaix negre visible i mig segon sense escanejar.
   const latest = useRef(onCode)
   useEffect(() => {
     latest.current = onCode

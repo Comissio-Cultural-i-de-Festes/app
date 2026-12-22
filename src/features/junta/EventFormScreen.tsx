@@ -44,16 +44,16 @@ import {
 } from './eventFormApi'
 
 /**
- * Creating an event, and editing one.
+ * Crear un esdeveniment, i editar-ne un.
  *
- * Two ways out, on purpose. "Guarda i plega" keeps a draft nobody can see —
- * `published` stays false and the row is invisible to every member — because
- * an event gets written on a phone between two lectures and finished later.
- * The other button publishes.
+ * Dues sortides, a propòsit. «Guarda i plega» guarda un esborrany que ningú no
+ * pot veure (`published` es queda en false i la fila és invisible per a tots
+ * els socis), perquè un esdeveniment s'escriu al mòbil entre dues classes i
+ * s'acaba més tard. L'altre botó publica.
  *
- * The scheduled reveal is the one thing here that needs showing rather than
- * describing, so the panel draws what a member will actually see until the
- * clock runs out.
+ * L'única cosa aquí que cal mostrar i no descriure és la revelació programada,
+ * així que el panell dibuixa el que un soci veurà de veritat fins que el
+ * rellotge arribi a zero.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -61,14 +61,14 @@ const TYPES: readonly EventType[] = ['fiesta', 'casa_rural', 'actividad', 'reuni
 const ABASTS: readonly Abast[] = ['junta', 'comi']
 
 /**
- * Keyed on the id, which is not a detail.
+ * Indexat per id, que no és un detall.
  *
- * Everything below keeps per-event state that React Router would otherwise
- * carry from one event to the next, because the route matches either way and
- * the component is never unmounted. The worst of it is `edits`: go from one
- * event to another and the form would show the first one's values while
- * pointing at the second, and saving would write them onto it. The open
- * confirmations do the same thing more visibly and less expensively.
+ * Tot el que hi ha a sota guarda un estat per esdeveniment que React Router
+ * arrossegaria d'un esdeveniment a l'altre, perquè la ruta coincideix igual i
+ * el component mai es desmunta. El pitjor és `edits`: si passes d'un
+ * esdeveniment a un altre, el formulari mostraria els valors del primer
+ * apuntant al segon, i en desar els escriuria sobre ell. Les confirmacions
+ * obertes fan el mateix, però de manera més visible i menys costosa.
  */
 /** Perquè la pantalla pugui dir quin dels dos passos ha fallat. */
 class CoverFailed extends Error {
@@ -106,9 +106,10 @@ function EventForm() {
     queryFn: fetchPointValues,
   })
 
-  // The row is the starting point and the edits are the overlay, rather than
-  // an effect that copies one into the other: an effect would have to be
-  // careful not to fire again and overwrite what somebody is typing.
+  // La fila és el punt de partida i les edicions són la capa de sobre, en lloc
+  // d'un efecte que copia una dins de l'altra: un `useEffect` hauria d'anar
+  // amb compte de no tornar a disparar-se i sobreescriure el que algú està
+  // escrivint.
   const [previewing, setPreviewing] = useState(false)
   const [edits, setEdits] = useState<FormState | null>(null)
   const [search] = useSearchParams()
@@ -126,8 +127,8 @@ function EventForm() {
       : formFrom(existing.data))
   const setForm = setEdits
 
-  // Both halves of the picked cover travel together, and the object URL is
-  // minted in the event handler that picked it — never during a render.
+  // Les dues meitats de la portada triada viatgen juntes, i l'URL de l'objecte
+  // es crea al handler de l'esdeveniment que l'ha triada, mai durant un render.
   const [cover, setCover] = useState<{ readonly file: File; readonly url: string } | null>(null)
   useEffect(() => () => {
     if (cover !== null) URL.revokeObjectURL(cover.url)
@@ -152,9 +153,9 @@ function EventForm() {
       let coverPath = form.cover_url
       let eventId: string
       if (cover !== null) {
-        // Uploaded under the event's own id, so a new event has to exist
-        // first. Saving twice is cheaper than inventing an id here and
-        // orphaning the upload if the save then fails.
+        // Es puja sota l'id del propi esdeveniment, així que un esdeveniment nou ha
+        // d'existir primer. Desar dues vegades surt més barat que inventar un id
+        // aquí i deixar la pujada orfe si el desament falla després.
         eventId = await saveEvent(draftFrom(form, publish, coverPath))
         try {
           coverPath = await uploadCover(cover.file, eventId)
@@ -208,23 +209,23 @@ function EventForm() {
   const ready =
     form.titulo.trim() !== '' && form.starts_at !== '' && !endsMissing && !endsBad && !revealBad
   const showTemplates = !editing && (templates.data?.length ?? 0) > 0
-  // Without templates there is nothing above the fields, so they take both
-  // rows rather than leaving a hole where the list would have been.
+  // Sense plantilles no hi ha res per sobre dels camps, així que ocupen les
+  // dues files en lloc de deixar un forat on hi hauria estat la llista.
   const fieldsPlacement = showTemplates
     ? 'lg:col-start-1 lg:row-start-2'
     : 'lg:col-start-1 lg:row-start-1 lg:row-span-2'
 
-  // Editing something the whole association can already see is a different
-  // act from creating one. Offering "guarda i plega" here would let a tap
-  // take a live event off everybody's home screen without saying so.
+  // Editar una cosa que tota l'associació ja pot veure és un acte diferent de
+  // crear-ne una. Oferir «guarda i plega» aquí permetria que un toc tragués un
+  // esdeveniment en viu de la pantalla d'inici de tothom sense avisar-ho.
   const live = editing && existing.data?.published === true
   const defaultPoints =
     points.data?.find((v) => v.mena === 'tipus_esdeveniment' && v.clau === form.tipo)?.punts ?? null
 
-  // An id in the address bar and no row to go with it is not an empty form.
-  // Falling through to one left `id` null, so `admin_save_event` was sent no
-  // p_id and CREATED A SECOND EVENT — the original untouched, the calendar now
-  // holding two, and nothing on screen to say so.
+  // Un id a la barra d'adreces sense fila que hi correspongui no és un formulari
+  // buit. Caure en un formulari buit deixava `id` a null, així que
+  // `admin_save_event` rebia cap p_id i CREAVA UN SEGON ESDEVENIMENT: l'original
+  // intacte, el calendari amb dos, i res a la pantalla que ho digui.
   if (editing && existing.isPending) {
     return <FormSkeleton />
   }
@@ -367,11 +368,11 @@ function EventForm() {
                     setForm({
                       ...form,
                       tipo: type,
-                      // A default, not a rule. A casa rural almost always
-                      // needs deciding, so picking one ticks the box; picking
-                      // something else leaves it alone, because a party with a
-                      // coach to hire needs deciding too and the junta has
-                      // just said so by hand.
+                      // Un valor per defecte, no una norma. Una casa rural quasi sempre
+                      // cal decidir-la, així que escollir-la marca la casella;
+                      // escollir una altra cosa la deixa estar, perquè una festa
+                      // amb autocar per llogar també cal decidir-la i la junta
+                      // acaba de dir-ho a mà.
                       cal_confirmacio: type === 'casa_rural' || form.cal_confirmacio,
                       te_cotxes: type === 'casa_rural' || form.te_cotxes,
                     })
@@ -720,7 +721,7 @@ function EventForm() {
   )
 }
 
-// ── the form's own shape, all strings, because inputs hold strings ──────────
+// ── la forma del formulari, tot cadenes, perquè els inputs guarden cadenes ──
 
 interface FormState {
   id: string | null
@@ -794,11 +795,11 @@ function formFrom(e: EventRow): FormState {
 }
 
 /**
- * A past event as a starting point.
+ * Un esdeveniment passat com a punt de partida.
  *
- * Everything about the shape of the evening carries over; nothing that ties it
- * to a date does. Copying the start time would produce an event in the past,
- * and copying the cover would put last year's photo on this year's poster.
+ * Tot allò que fa la forma de la vetllada es porta; res del que la lliga a una
+ * data. Copiar l'hora d'inici produiria un esdeveniment al passat, i copiar la
+ * portada posaria la foto de l'any passat al cartell d'aquest any.
  */
 function templateFrom(e: EventRow): FormState {
   return {
@@ -842,13 +843,13 @@ function draftFrom(form: FormState, published: boolean, coverPath: string | null
 }
 
 /**
- * The form's strings as the member's screen wants them.
+ * Les cadenes del formulari tal com les vol la pantalla del soci.
  *
- * Deliberately separate from `draftFrom`: that one is the RPC payload and
- * clamps and defaults things on the way to the database, while this one has to
- * show exactly what has been typed, including a start time that is still half
- * entered. A date that will not parse becomes null and the preview simply
- * leaves that line out.
+ * Deliberadament separades de `draftFrom`: aquella és el payload de la RPC i
+ * retalla i posa valors per defecte en el camí cap a la base de dades, mentre
+ * que aquesta ha de mostrar exactament el que s'ha escrit, inclosa una hora
+ * d'inici que encara està a mitges. Una data que no es pot analitzar es
+ * converteix en null i la previsualització simplement n'omet la línia.
  */
 function previewFrom(form: FormState, coverUrl: string | null): PreviewData {
   const starts = fromLocalInput(form.starts_at, APP_TIME_ZONE)
@@ -879,12 +880,12 @@ function blankToNull(value: string): string | null {
 }
 
 /**
- * Getting rid of one that should not exist.
+ * Eliminar un esdeveniment que no hauria d'existir.
  *
- * At the very bottom, past everything else, and it asks. The database refuses
- * an event with points on it whatever this button does — deleting one of those
- * keeps the points and loses what they were for — so the interesting job here
- * is saying that clearly rather than reporting a failure.
+ * Al final de tot, passat tota la resta, i demana confirmació. La base de dades
+ * refusa un esdeveniment amb punts, faci el que faci aquest botó: esborrar-ne
+ * un manté els punts i perd el que servien. Així que la feina interessant aquí
+ * és dir-ho clarament en lloc d'informar d'un error.
  */
 function DeleteEvent({ eventId }: { readonly eventId: string }) {
   const { t } = useTranslation()
@@ -898,8 +899,8 @@ function DeleteEvent({ eventId }: { readonly eventId: string }) {
     },
   })
 
-  // P0001 is the "it has points" refusal. Anything else is an ordinary
-  // failure, and telling somebody to unpublish would be the wrong advice.
+  // P0001 és el rebuig «té punts». Qualsevol altra cosa és un error corrent, i
+  // dir-li a algú que despubliqui seria el consell equivocat.
   const hasPoints = remove.error instanceof DbError && remove.error.code === 'P0001'
 
   return (
@@ -951,11 +952,11 @@ function DeleteEvent({ eventId }: { readonly eventId: string }) {
 }
 
 /**
- * Live or not, at the top of the form, with the switch in it.
+ * En viu o no, a dalt del formulari, amb l'interruptor.
  *
- * Above everything else and outside the scrolling columns on a laptop,
- * because the whole point is that you cannot edit an event for two minutes
- * without knowing whether people are looking at it.
+ * Per sobre de tot i fora de les columnes que fan scroll en un portàtil,
+ * perquè el que importa és que no pots editar un esdeveniment durant dos minuts
+ * sense saber si la gent el mira.
  */
 function PublishedStrip({
   eventId,
@@ -994,8 +995,8 @@ function PublishedStrip({
         aria-checked={published}
         disabled={flip.isPending}
         onClick={() => {
-          // One way is a decision you undo with another tap; the other takes
-          // the thing off two hundred phones. Only one of them asks.
+          // Una manera és una decisió que es desfà amb un altre toc; l'altra treu
+          // la cosa de dos-cents mòbils. Només una de les dues demana confirmació.
           if (published) setConfirming((was) => !was)
           else flip.mutate(true)
         }}
@@ -1190,9 +1191,9 @@ function RevealBlock({
             ) : null}
           </Field>
 
-          {/* Half the promise of a scheduled reveal is the countdown the
-              member sees, so the person setting it should see the same number
-              rather than working it out from two dates. */}
+          {/* Gran part del sentit d'una destapada programada és el compte enrere que
+              veu el soci, així que qui la programa ha de veure el mateix número
+              en lloc de calcular-lo a partir de dues dates. */}
           {left === null ? null : (
             <p className="-mt-5 pb-9 text-sm font-bold text-[var(--ds-unknown)]">
               {t('junta.form.countdown')} <span className="tabular">{left}</span>
@@ -1211,9 +1212,9 @@ function RevealBlock({
             />
           </Field>
 
-          {/* Drawn rather than described: this is what a member sees until the
-              clock runs out, and it is the one part of the form whose effect
-              is invisible from the form itself. */}
+          {/* Dibuixat, no descrit: això és el que veu un soci fins que s'acaba el
+              temps, i és la part del formulari l'efecte de la qual no es veu
+              des del mateix formulari. */}
           <div className="border border-surface-7 bg-surface-1 p-8">
             <p className="eyebrow-sm text-[var(--ds-warning-deep)]">
               {t('junta.form.stillHidden')}
@@ -1239,11 +1240,12 @@ function RevealBlock({
 type Translate = ReturnType<typeof useTranslation>['t']
 
 /**
- * "6 d 4 h", and nothing longer.
+ * "6 d 4 h", i ni un caràcter més.
  *
- * Two units is all anybody reads off a countdown, and the second one stops
- * mattering once the first is in weeks. Returns null once the moment has gone
- * — a negative countdown is a bug pretending to be information.
+ * Dues unitats és tot el que algú llegeix d'un compte enrere, i la segona
+ * deixa de importar quan la primera ja són setmanes. Retorna null un cop el
+ * moment ha passat: un compte enrere negatiu és un error que es fa passar per
+ * informació.
  */
 function timeLeft(iso: string, t: Translate): string | null {
   const ms = new Date(iso).getTime() - Date.now()

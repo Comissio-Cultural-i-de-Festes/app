@@ -21,15 +21,15 @@ import { CarDrawing } from './CarDrawing'
 import { rideReward } from './reward'
 
 /**
- * Who is driving, and who is going with whom.
+ * Qui condueix, i qui va amb qui.
  *
- * One car per row rather than a sideways scroll: three full cars is the normal
- * case for a casa rural, and a row that slides is a row whose second half
- * nobody reads.
+ * Un cotxe per fila en lloc d'un desplaçament lateral: tres cotxes plens és el
+ * cas normal per a una casa rural, i una fila que llisca és una fila de la qual
+ * ningú no llegeix la segona meitat.
  *
- * Empty and failed say different things, and the empty one does the work. "No
- * cars yet" on the day the trip is announced is the moment somebody with a car
- * decides whether to offer it, so it asks.
+ * Buit i fallat diuen coses diferents, i el buit és el que fa la feina. «Encara
+ * no hi ha cotxes» el dia que s'anuncia el viatge és el moment en què algú amb
+ * cotxe decideix si ho ofereix, així que pregunta.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -61,7 +61,7 @@ export function RidesScreen() {
   const join = useMutation({
     mutationFn: joinRide,
     onSuccess: async (result) => {
-      // Everything except `a_dins` is an answer worth reading, not a failure.
+      // Tot excepte `a_dins` és una resposta que val la pena llegir, no una fallada.
       setNote(result === 'a_dins' ? null : result)
       await client.invalidateQueries({ queryKey: rideKeys.list(id) })
     },
@@ -95,8 +95,8 @@ export function RidesScreen() {
             : t('rides.lede')}
         </p>
 
-        {/* Never waits for the list: somebody who came here to offer a car
-            should not be held up by a count. */}
+        {/* Mai no espera la llista: algú que ha vingut aquí per oferir un cotxe no s'ha
+            de retardar per un recompte. */}
         <Link
           to={`/esdeveniment/${id}/cotxes/nou`}
           className="mt-6 inline-flex min-h-[50px] items-center px-7 text-lg font-bold text-fg no-underline shadow-[inset_0_0_0_2px_currentColor] [text-wrap:balance]"
@@ -164,7 +164,7 @@ export function RidesScreen() {
   )
 }
 
-/** Which sentence a verdict gets. `a_dins` never reaches here. */
+/** Quina frase rep un veredicte. `a_dins` mai no hi arriba. */
 function noteKey(result: JoinResult): string {
   if (result === 'sense_places') return 'noRoom'
   if (result === 'ja_hi_ets') return 'alreadyIn'
@@ -226,9 +226,9 @@ function Card({
         <p className="mt-6 text-sm text-fg-secondary [text-wrap:pretty]">{ride.notes}</p>
       )}
 
-      {/* Somebody is keeping this seat for me. Taking it is the same button as
-          anywhere else — join_ride recognises the held seat and converts it —
-          but it is worth saying who, because that is why it is there. */}
+      {/* Algú està guardant aquest seient per a mi. Agafar-lo és el mateix botó que
+          a tot arreu (join_ride reconeix el seient reservat i el converteix),
+          però val la pena dir qui, perquè per això hi és. */}
       {heldForMe ? (
         <div className="mt-7 bg-surface-3 px-6 py-6">
           <p className="text-md font-bold [text-wrap:balance]">{t('rides.yourSeat')}</p>
@@ -307,11 +307,12 @@ function Fact({ label, value }: { readonly label: string; readonly value: string
 }
 
 /**
- * Nobody has offered one.
+ * Ningú no n'ha ofert cap.
  *
- * The day a trip goes up is the day somebody with a car decides whether to
- * mention it, so this asks rather than reporting. The points line is here and
- * not in a footnote because for one particular person it is the whole argument.
+ * El dia que es publica un viatge és el dia en què algú amb cotxe decideix si
+ * ho esmenta, així que això pregunta en lloc d'informar. La línia dels punts
+ * és aquí i no en una nota a peu de pàgina perquè, per a una persona en
+ * concret, és tot l'argument.
  */
 function Empty({ points, eventId }: { readonly points: string; readonly eventId: string }) {
   const { t } = useTranslation()
@@ -333,11 +334,11 @@ function Empty({ points, eventId }: { readonly points: string; readonly eventId:
 }
 
 /**
- * Not "no cars".
+ * No és «cap cotxe».
  *
- * And it says the one thing somebody in this state actually needs: a seat you
- * already had is still yours. The way out is the group chat, which is where
- * this gets sorted when the app cannot help.
+ * I diu la sola cosa que algú en aquest estat necessita: un seient que ja
+ * tenies continua sent teu. La sortida és el grup de xat, que és on s'arregla
+ * això quan l'app no pot ajudar.
  */
 function Failed({ error, onRetry }: { readonly error: unknown; readonly onRetry: () => void }) {
   const { t } = useTranslation()

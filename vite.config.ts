@@ -32,23 +32,23 @@ export default defineConfig(({ mode, command }) => {
   const missing = REQUIRED_ENV.filter((key) => !env[key])
   if (missing.length > 0) {
     const message = `Missing env vars: ${missing.join(', ')}. Copy .env.example to .env.`
-    // A missing value would otherwise ship as a literal %VITE_APP_NAME% in the
-    // title bar, so a release build refuses rather than producing that.
+    // Un valor que faltés arribaria com a %VITE_APP_NAME% literal a la barra de
+    // títol, així que un build de release es nega en lloc de produir-ho.
     if (command === 'build') throw new Error(message)
     console.warn(`\n[app-comi] ${message}\n`)
   }
 
-  // Everything Supabase serves — PostgREST, GoTrue, Realtime, Storage and Edge
-  // Functions — sits on this one origin.
+  // Tot el que serveix Supabase — PostgREST, GoTrue, Realtime, Storage i Edge
+  // Functions — viu en aquest mateix origen.
   //
-  // This has to become a RegExp, not an arrow function. Workbox serialises a
-  // function urlPattern into sw.js verbatim, so a closure over a build-time
-  // variable arrives as an undefined identifier and the whole worker dies with
-  // a ReferenceError before it registers a single route. A RegExp serialises
-  // with its value inlined.
+  // Ha de ser una RegExp, no una arrow function. Workbox serialitza una
+  // urlPattern en forma de funció dins de sw.js tal qual, així que un closure
+  // sobre una variable de temps de build arriba com un identificador no definit,
+  // i tot el worker mor amb un ReferenceError abans de registrar cap ruta. Una
+  // RegExp es serialitza amb el seu valor inclòs.
   const supabaseOrigin = env.VITE_SUPABASE_URL ? new URL(env.VITE_SUPABASE_URL).origin : ''
-  // An origin is scheme://host[:port]; the only regex-special character it can
-  // contain is the dot.
+  // Un origen és scheme://host[:port]; l'únic caràcter de la regex que hi pot
+  // aparèixer i té significat especial és el punt.
   const supabasePattern = new RegExp(`^${supabaseOrigin.split('.').join('\\.')}/`)
 
   const precache = trimPrecache()
@@ -115,14 +115,14 @@ export default defineConfig(({ mode, command }) => {
       },
       VitePWA({
         registerType: 'autoUpdate',
-        injectRegister: null, // registered explicitly in src/lib/pwa.ts
+        injectRegister: null, // registrat explícitament a src/lib/pwa.ts
         includeAssets: ['favicon.png', 'apple-touch-icon.png'],
         // Sense això les icones del manifest hi tornen per una altra porta, i
         // `globIgnores` no les veu. El perquè, a `globIgnores`.
         includeManifestIcons: false,
         manifest: {
           id: '/',
-          // A manifest holds one name, so it is the Catalan one.
+          // Un manifest té un sol nom, així que és el català.
           name: env.VITE_APP_NAME,
           short_name: env.VITE_APP_SHORT_NAME,
           description: env.VITE_APP_DESCRIPTION ?? '',
@@ -164,10 +164,11 @@ export default defineConfig(({ mode, command }) => {
           // pugui reescriure, i per tant el nom no pot portar hash.
           importScripts: ['push.js'],
 
-          // Precache is build output only — these globs never see anything
-          // outside dist/. Fonts are deliberately absent: the browser fetches
-          // only the subset it needs and the rule below keeps it forever,
-          // which is lighter than precaching every subset at install.
+          // El precache és només sortida del build: aquests globs mai no veuen res
+          // fora de dist/. Les fonts no hi són a propòsit: el navegador només
+          // descarrega el subconjunt que necessita, i la regla de sota el guarda
+          // per sempre, cosa més lleugera que precachear tots els subconjunts en
+          // la instal·lació.
           globPatterns: ['**/*.{js,css,html,png,ico,webmanifest}'],
           // Només la veuen els rastrejadors dels enllaços; un soci no la baixa
           // mai i al precache seria pes mort a cada instal·lació.
@@ -193,35 +194,35 @@ export default defineConfig(({ mode, command }) => {
 
           runtimeCaching: [
             // ───────────────────────────────────────────────────────────────
-            //  Time-scheduled content. Registered FIRST because Workbox
-            //  matches routes in registration order, so this shadows anything
-            //  a future commit appends.
+            //  Contingut amb programació horària. Es registra PRIMER perquè Workbox
+            //  fa coincidir les rutes en ordre de registre, així que això eclipsa
+            //  qualsevol cosa que un commit futur afegeixi al final.
             //
-            //  Strictly speaking Workbox already caches nothing cross-origin
-            //  without a rule, so this is redundant today. It is here because
-            //  the redundancy is invisible: six months from now somebody adds
-            //  a StaleWhileRevalidate for /rest/v1/* labelled "offline
-            //  support" and quietly breaks the reveal.
+            //  Estrictament parlant, Workbox ja no guarda res de l'origen creuat sense
+            //  una regla, així que això avui és redundant. És aquí perquè la
+            //  redundància és invisible: d'aquí a sis mesos algú afegirà un
+            //  StaleWhileRevalidate per a /rest/v1/* etiquetat «suport offline» i
+            //  trencarà la revelació sense fer soroll.
             //
-            //  NetworkOnly, not NetworkFirst. NetworkFirst still writes a copy
-            //  into Cache Storage and serves it when offline — and that copy
-            //  is exactly the pre-reveal snapshot that must never be shown.
-            //  Failing loudly lets the UI render an honest offline state.
+            //  NetworkOnly, no NetworkFirst. NetworkFirst encara escriu una còpia
+            //  a Cache Storage i la serveix quan no hi ha xarxa — i aquesta còpia és
+            //  exactament la instantània anterior a la revelació, que mai no s'ha de
+            //  mostrar. Fallar en veu alta deixa que la UI mostri un estat sense xarxa
+            //  honest.
             //
-            //  Second reason, independent of the reveal: these responses are
-            //  authenticated. /auth/v1/token carries refresh tokens, and Cache
-            //  Storage is readable by any script on the origin and outlives
-            //  sign-out.
+            //  Segon motiu, independent de la revelació: aquestes respostes estan
+            //  autenticades. /auth/v1/token porta refresh tokens, i Cache Storage es
+            //  pot llegir per qualsevol script de l'origen i sobreviu al sign-out.
             // ───────────────────────────────────────────────────────────────
             ...(supabaseOrigin
               ? [{ urlPattern: supabasePattern, handler: 'NetworkOnly' as const }]
               : []),
             {
-              // The QR decoder's wasm. Deliberately absent from the precache
-              // globs — a megabyte at install for two hundred members who will
-              // never open the scanner — and kept forever once the door has
-              // fetched it, because the second time the door is opened there
-              // is usually no signal left to fetch it with.
+              // El decodificador QR (wasm). Deliberadament fora del precache —un
+              // megabyte en la instal·lació per a dos-cents socis que mai no
+              // obriran l'escàner— i es guarda per sempre quan la porta l'ha
+              // descarregat, perquè la segona vegada que s'obre normalment no hi
+              // ha senyal amb què baixar-lo.
               urlPattern: /\.wasm$/,
               handler: 'CacheFirst' as const,
               options: {
@@ -332,19 +333,20 @@ export default defineConfig(({ mode, command }) => {
       globals: true,
       setupFiles: ['./tests/setup.ts'],
       include: ['tests/**/*.test.{ts,tsx}', 'src/**/*.test.{ts,tsx}', 'build/**/*.test.ts'],
-      // tests/rls needs a running Supabase stack, so it has its own config and
-      // its own script. `npm test` must work with nothing but node_modules.
+      // tests/rls necessita un stack de Supabase en marxa, així que té la seva pròpia
+      // configuració i el seu propi script. `npm test` ha de funcionar només amb
+      // node_modules.
       exclude: ['tests/rls/**'],
-      // And it has to work with nothing but node_modules, which means not
-      // reading anybody's .env. Two reasons, and the second is the one that
-      // bites: config/env.ts throws on a missing VITE_APP_NAME, so on a fresh
-      // clone and on CI every suite that transitively imports it fails to load
-      // at all — and the time zone is read from configuration, so the date
-      // tests would quietly assert whatever zone the person running them has
-      // set rather than the association's.
+      // I ha de funcionar només amb node_modules, cosa que vol dir no llegir el .env
+      // de ningú. Dues raons, i la segona és la que mossega: config/env.ts llança
+      // error si falta VITE_APP_NAME, així que en un clon net i al CI cada suite
+      // que l'importa de manera transitiva no es carrega mai. I la zona horària
+      // es llegeix de la configuració, així que els tests de dates afirmarien en
+      // silenci la zona que tingui posada qui els executa, en lloc de la de
+      // l'associació.
       //
-      // Obviously synthetic values, same rule as the database fixtures: no
-      // real association, no real campus, no real key.
+      // Valors clarament sintètics, la mateixa regla que les dades de prova de la
+      // base de dades: cap associació real, cap campus real, cap clau real.
       env: {
         VITE_APP_NAME: 'Associació de Proves',
         VITE_APP_SHORT_NAME: 'proves.',

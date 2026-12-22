@@ -20,17 +20,17 @@ import { JuntaHeader } from './JuntaHeader'
 import { fetchAllMembers, memberKeys } from './membersApi'
 
 /**
- * What the association has done, in order.
+ * Què ha fet l'associació, en ordre.
  *
- * Every row gets a sentence, and every row also gets its exact record on
- * demand. Both halves are needed and for different people: the sentence is for
- * the junta working out who published something last September, and the raw
- * detail is for the day somebody asks what is held about them and the honest
- * answer is the actual stored object rather than a paraphrase of it.
+ * Cada fila té una frase, i cada fila també té el seu registre exacte a
+ * demanda. Les dues meitats fan falta, i per a persones diferents: la frase és
+ * per a la junta que vol saber qui va publicar quelcom el setembre passat, i el
+ * detall en brut és per al dia que algú pregunti què es guarda sobre ell i la
+ * resposta honesta sigui l'objecte emmagatzemat de veritat, i no una paràfrasi.
  *
- * An action with no sentence yet still renders — with its name and its detail
- * — because a log that silently drops what it does not recognise is a log that
- * cannot be trusted about anything.
+ * Una acció sense frase encara es renderitza (amb el seu nom i el seu detall),
+ * perquè un registre que descarta en silenci el que no reconeix és un registre
+ * en què no es pot confiar per a res.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -81,11 +81,11 @@ export function AuditScreen() {
 }
 
 /**
- * One page, holding its own query.
+ * Una pàgina, amb la seva pròpia consulta.
  *
- * Kept as separate mounted queries rather than one growing list because that
- * is what makes a page already read stay read: nothing refetches the whole
- * history to show forty more rows.
+ * Es mantenen com a consultes muntades separades en lloc d'una llista que
+ * creix, perquè això és el que fa que una pàgina ja llegida segueixi llegida:
+ * ningú no torna a carregar tot l'historial per mostrar quaranta files més.
  */
 function Page({
   index,
@@ -155,8 +155,8 @@ function Entry({
 }) {
   const { t } = useTranslation()
 
-  // `actor_id` is ON DELETE SET NULL, so an entry outlives the account that
-  // made it. Saying so is better than a blank where a name goes.
+  // `actor_id` és ON DELETE SET NULL, així que una entrada sobreviu al compte que
+  // la va fer. Dir-ho és millor que deixar en blanc el lloc on va el nom.
   const actor = row.profiles?.nombre ?? t('junta.audit.unknown')
   // El destinatari només el fan servir les frases que en tenen un. A la resta
   // la interpolació sobra i i18next l'ignora, que és més barat que decidir
@@ -203,8 +203,8 @@ function Entry({
           <summary className="min-h-[32px] cursor-pointer text-sm font-bold text-fg-muted">
             {t('junta.audit.detail')}
           </summary>
-          {/* The stored object, not a rendering of it. This is the half that
-              answers "what exactly do you have about me". */}
+          {/* L'objecte emmagatzemat, no una renderització d'ell. Aquesta és la meitat que
+              respon a «què tens exactament sobre mi». */}
           <pre className="mt-3 overflow-x-auto bg-surface-1 p-5 text-[12px] leading-relaxed text-fg-secondary">
             {JSON.stringify(row.detall, null, 2)}
           </pre>

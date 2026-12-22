@@ -6,12 +6,12 @@ import type { Hores } from './hores'
 import type { Streak } from './streak'
 
 /**
- * Where the points came from, and what has happened lately.
+ * D'on han sortit els punts, i què ha passat últimament.
  *
- * Both read `points_log`, which every member may read for themselves and for
- * nobody else. The breakdown is worked out here rather than in SQL: it is a
- * dozen rows, grouping them client-side costs nothing, and a view would be one
- * more thing whose privileges have to be got right.
+ * Tots dos llegeixen `points_log`, que cada soci pot llegir només per a ell
+ * mateix i per a ningú més. El desglossament es calcula aquí i no a SQL: són
+ * una dotzena de files, agrupar-les al client no costa res, i una vista seria
+ * una cosa més els privilegis de la qual s'han d'encertar.
  */
 
 /**
@@ -86,13 +86,13 @@ export async function fetchHores(): Promise<Hores> {
 }
 
 /**
- * One person's rows, and the filter is not optional.
+ * Les files d'una sola persona, i el filtre no és opcional.
  *
- * `points_log` has two select policies: one for your own rows and one that
- * hands an admin the whole ledger. Leaning on row-level security to scope this
- * works perfectly for an ordinary member and shows somebody on the junta the
- * association's entire points history as though it were their own — which is
- * what it did until this line was added.
+ * `points_log` té dues polítiques de lectura: una per a les teves pròpies files
+ * i una que dona a un administrador tot el llibre major. Confiar en la seguretat
+ * a nivell de fila per acotar-ho funciona perfectament per a un soci normal, i
+ * mostra a algú de la junta tot l'historial de punts de l'associació com si fos
+ * el seu propi — que és el que feia fins que es va afegir aquesta línia.
  *
  * Es diu `Of` i no `My` des que la junta llegeix el llibre major d'un altre
  * des de `/junta/socis/:id`: la consulta és exactament la mateixa, i el que
@@ -122,7 +122,7 @@ export async function fetchPointsOf(userId: string): Promise<PointRow[]> {
   )
 }
 
-/** How many events you have actually turned up to. Counted, not listed. */
+/** Quants esdeveniments a què has anat de veritat. Comptats, no llistats. */
 export async function fetchAttendedCount(userId: string): Promise<number> {
   const { count, error } = await supabase
     .from('attendances')
@@ -141,11 +141,11 @@ export interface MotiveTotal {
 }
 
 /**
- * Totals per reason, biggest first.
+ * Totals per motiu, del més gran al més petit.
  *
- * Corrections are negative rows in the same ledger, so a reason can net to
- * zero or below; those still belong in the list, because "montaje 0" after an
- * argument is information and a missing line is not.
+ * Les correccions són files negatives al mateix llibre, així que un motiu pot
+ * sumar zero o menys; igualment han de sortir a la llista, perquè «muntatge 0»
+ * després d'una discussió és informació, i una línia que falta no ho és.
  */
 export function byMotive(rows: readonly PointRow[]): MotiveTotal[] {
   const totals = new Map<PointMotive, MotiveTotal>()

@@ -1,6 +1,6 @@
 import { ProfileIcon } from 'app-comi'
 
-/** The profile tab. Colour and size come from the parent's classes. */
+/** La pestanya de perfil. El color i la mida els posen les classes del pare. */
 export function States() {
   return (
     <div className="flex items-center gap-9">
@@ -15,7 +15,7 @@ export function States() {
   )
 }
 
-/** In its slot, not current. */
+/** A la seva ranura, no activa. */
 export function InATabSlot() {
   return (
     <div className="flex w-[78px] flex-col items-center gap-2">

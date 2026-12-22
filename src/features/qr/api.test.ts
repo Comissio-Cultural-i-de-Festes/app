@@ -27,9 +27,9 @@ describe('the door pass', () => {
   })
 
   it('hands back the kept one when the request fails', async () => {
-    // The whole reason this screen exists offline. A basement, a farmhouse, a
-    // hundred phones on one cell — the member's phone must not need a
-    // connection, only the scanner does.
+    // Tota la raó d'existir d'aquesta pantalla sense xarxa. Un soterrani, una
+    // masia, cent mòbils en una sola antena: el mòbil del soci no ha de
+    // necessitar connexió, només l'escàner.
     rpc.mockResolvedValueOnce({ data: TOKEN, error: null })
     await fetchQrToken(ME)
 
@@ -39,7 +39,7 @@ describe('the door pass', () => {
   })
 
   it('fails when there is nothing kept and nothing to be had', async () => {
-    // Better than rendering a QR of nothing, which scans as a stranger.
+    // Millor que renderitzar un QR buit, que se llegeix com un desconegut.
     rpc.mockResolvedValue({ data: null, error: { message: 'network', code: '' } })
 
     await expect(fetchQrToken(ME)).rejects.toBeDefined()
@@ -53,8 +53,8 @@ describe('the door pass', () => {
   })
 
   it('forgets every token on the way out', async () => {
-    // Signing out is the one moment a shared phone stops being yours, and a
-    // door pass left behind is a door pass somebody else can use.
+    // Tancar sessió és l'únic moment en què un mòbil compartit deixa de ser teu, i
+    // un passi de porta que queda enrere és un passi que algú altre pot fer servir.
     rpc.mockResolvedValue({ data: TOKEN, error: null })
     await fetchQrToken(ME)
     await fetchQrToken(OTHER)
@@ -66,8 +66,8 @@ describe('the door pass', () => {
   })
 
   it('survives storage being unavailable', () => {
-    // Private mode, or a browser set to block site data. The screen still has
-    // to work with a connection.
+    // Mode privat, o un navegador que bloqueja les dades dels llocs. La pantalla
+    // ha de funcionar igualment amb connexió.
     const spy = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('blocked')
     })

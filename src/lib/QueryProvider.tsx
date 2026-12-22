@@ -7,19 +7,21 @@ import { forgetSigned, invalidateData } from './signedQuery'
 import { type Removed, STORAGE_REMOVED, storageRemovals } from './storage'
 
 /**
- * The client lives in state, not in a module constant, so that a test can
- * mount a fresh one and two tests cannot see each other's cache.
+ * El client viu a l'estat, no en una constant de mòdul, perquè un test pugui
+ * muntar-ne un de nou i dos tests no vegin la memòria cau l'un de l'altre.
  *
- * The subscription is the hourly half of staleness. React Query already
- * refetches on focus and on reconnect; what it has no way to know about is the
- * app that has been open on a table all evening while a reveal time passed.
+ * La subscripció és la meitat horària de la caducitat. React Query ja torna
+ * a demanar en tornar el focus i en recuperar la connexió; el que no pot
+ * saber és l'app que ha estat oberta sobre una taula tota la tarda mentre
+ * passava una hora de revelació.
  *
- * Everything except signed image URLs. Invalidating those too re-signed every
- * cover and every face each time the phone came out of a pocket, and a new
- * signature is a new URL the browser downloads in full — see `signedQuery.ts`.
+ * Tot menys les URL d'imatge signades. Invalidar-les també tornava a signar
+ * cada portada i cada cara cada cop que el telèfon sortia de la butxaca, i
+ * una signatura nova és una URL nova que el navegador baixa sencera; vegeu
+ * `signedQuery.ts`.
  *
- * And when an object is removed, its signed URL goes with it: `storage.ts`
- * cannot reach this client, so it announces the removal and this listens.
+ * I quan s'esborra un objecte, la seva URL signada se'n va amb ell: `storage.ts`
+ * no arriba a aquest client, així que n'anuncia l'esborrat i aquí s'escolta.
  */
 export function QueryProvider({ children }: { children: ReactNode }) {
   const [client] = useState(createQueryClient)

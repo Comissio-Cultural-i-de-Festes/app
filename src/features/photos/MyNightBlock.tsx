@@ -10,16 +10,16 @@ import { useSignedUrls } from '@/lib/useSignedUrls'
 import { fetchNights, pathsOf, photoKeys } from './api'
 
 /**
- * "La teva nit", on a past event's own page.
+ * «La teva nit», a la pàgina d'un esdeveniment passat.
  *
- * The difference between this and the card on the home screen is how long it
- * lasts: the card is a nudge and goes away by the next night, and this stays
- * for ever. Somebody who thinks of it a fortnight later has to be able to find
- * it, and the only place they will look is the event.
+ * La diferència entre això i la targeta de la pantalla d'inici és quant dura: la
+ * targeta és un recordatori i desapareix fins a la nit següent, i això es queda
+ * per sempre. Algú que hi pensa una quinzena més tard ha de poder trobar-ho, i
+ * l'únic lloc on mirarà és l'esdeveniment.
  *
- * Renders nothing at all for a night you were not checked in to. Not an empty
- * state — there is nothing to say to somebody who was not there, and saying it
- * anyway on every past event would be noise on every past event.
+ * No dibuixa res per a una nit en què no vas ser fitxat. No és un estat buit:
+ * no hi ha res a dir a qui no hi va ser, i dir-ho igualment a cada esdeveniment
+ * passat seria soroll a cada esdeveniment passat.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'

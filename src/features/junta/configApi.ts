@@ -6,16 +6,16 @@ import { supabase } from '@/lib/supabase'
 import { toLocalInput, fromLocalInput } from './eventFormApi'
 
 /**
- * The three tables the junta configures.
+ * Les tres taules que configura la junta.
  *
- * All three were writable straight from the client until migrations 24 to 26,
- * with a `for all` admin policy and no trail. Everything else had already
- * moved to audited functions — invitations in 16, publishing in 19, deleting
- * an event in 22 — and these were the last way to change what the app means
- * without leaving a mark.
+ * Totes tres es podien escriure directament des del client fins a les
+ * migracions 24 a 26, amb una política d'admin `for all` i sense rastre. Tota la
+ * resta ja havia passat a funcions auditades: les invitacions a la 16, la
+ * publicació a la 19, l'esborrat d'un esdeveniment a la 22. Aquestes eren
+ * l'última manera de canviar el que significa l'app sense deixar cap marca.
  *
- * They are also the three that, until now, only somebody with a Supabase
- * dashboard account could touch. That is one person.
+ * També són les tres que, fins ara, només podia tocar algú amb un compte al
+ * tauler de Supabase. Això és una sola persona.
  */
 
 export const configKeys = {
@@ -76,34 +76,34 @@ export async function savePeriods(periods: readonly Period[]): Promise<void> {
 }
 
 /**
- * A term boundary is a day, not a moment.
+ * Un límit de terme és un dia, no un moment.
  *
- * `toLocalInput` already does the hard half — turning a UTC instant into the
- * wall-clock text an input can hold, in the association's zone rather than the
- * viewer's — and it has seven tests behind it. This is the same thing with the
- * time cut off, so nobody is asked what minute the second term begins.
+ * `toLocalInput` ja fa la part difícil: convertir un instant UTC en el text
+ * d'hora de rellotge que un input pot contenir, a la zona de l'associació i no
+ * a la del visitant. Té set proves al darrere. Això és el mateix amb l'hora
+ * retallada, així que ningú no ha de dir a quin minut comença el segon terme.
  */
 export function toDateInput(iso: string | null, timeZone: string): string {
   return toLocalInput(iso, timeZone).slice(0, 10)
 }
 
-/** And back: midnight in the association's zone on that day. */
+/** I la tornada: mitjanit a la zona de l'associació aquell dia. */
 export function fromDateInput(value: string, timeZone: string): string | null {
   return fromLocalInput(`${value}T00:00`, timeZone)
 }
 
 /**
- * The chain of boundaries the screen actually edits.
+ * La cadena de límits que la pantalla edita de fet.
  *
- * Four rows with a start and an end each is not what a calendar is. The end of
- * one term IS the start of the next, and editing them as separate fields is
- * how a gap or an overlap gets typed in the first place — which is exactly
- * what `admin_save_periods` now refuses.
+ * Quatre files amb un inici i un final cadascuna no és el que és un calendari.
+ * El final d'un terme ÉS l'inici del següent, i editar-los com a camps separats
+ * és com s'escriu un forat o una superposició en primer lloc, cosa que és
+ * exactament el que `admin_save_periods` ara refusa.
  *
- * So the screen edits N+1 dates for N terms, and this turns them back into
- * rows. The whole-course row follows the first boundary rather than having its
- * own field: two inputs that both mean "when the course starts" is a worse
- * problem than the one it would solve.
+ * Així que la pantalla edita N+1 dates per a N termes, i això les torna a
+ * convertir en files. La fila del curs complet segueix el primer límit en lloc
+ * de tenir un camp propi: dos inputs que vulguin dir tots dos «quan comença el
+ * curs» és un problema pitjor que el que resoldrien.
  */
 export function periodsFromChain(
   periods: readonly Period[],
@@ -120,8 +120,8 @@ export function periodsFromChain(
 
   return periods.map((period) => {
     if (period.mena !== 'tram') {
-      // The course starts where the first term does and does not end. Migration
-      // 24 exempts a `global` from the chain check for exactly this reason.
+      // El curs comença on comença el primer terme i no acaba on acaba aquest. La
+      // migració 24 exempta un `global` de la comprovació de cadena per això.
       return { ...period, starts_at: first, ends_at: null }
     }
     const index = trams.findIndex((t) => t.codi === period.codi)
@@ -129,7 +129,8 @@ export function periodsFromChain(
   })
 }
 
-/** The dates the inputs start on: each term's start, then the last one's end. */
+/** Les dates on comencen els inputs: l'inici de cada terme, i després el
+    final de l'últim. */
 export function chainFromPeriods(periods: readonly Period[], timeZone: string): string[] {
   const trams = periods.filter((p) => p.mena === 'tram').sort(byOrdre)
   const last = trams[trams.length - 1]

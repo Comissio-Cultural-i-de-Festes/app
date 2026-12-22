@@ -40,7 +40,7 @@ export interface DoorNow {
   readonly plazas: number | null
   readonly diuen_si: number
   readonly fitxats: number
-  /** Waiting for a place and waiting for a decision, added together. */
+  /** Esperant una plaça i esperant una decisió, sumades. */
   readonly esperen: number
   /**
    * Qui ve i encara no ha passat pel Bizum, i zero quan no hi ha res a cobrar.
@@ -80,7 +80,7 @@ export async function fetchJuntaHome(): Promise<JuntaHomeData> {
   return data as unknown as JuntaHomeData
 }
 
-/** How many free places, or null when the event has no cap. */
+/** Quantes places lliures hi ha, o null quan l'esdeveniment no té límit. */
 export function placesLeft(porta: DoorNow): number | null {
   return porta.plazas === null ? null : Math.max(0, porta.plazas - porta.diuen_si)
 }

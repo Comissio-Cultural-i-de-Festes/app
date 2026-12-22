@@ -22,16 +22,17 @@ import { type Proposal, fetchMyVotes, fetchProposals, proposalKeys, vote, withdr
 import { useIdeaQueue } from './useIdeaQueue'
 
 /**
- * Ideas, which exist to fill the weeks when nothing is on.
+ * Idees, que hi són per omplir les setmanes en què no hi ha res.
  *
- * The empty state is the one that matters. If events are two or three weeks
- * apart, this screen is the only reason to open the app in between — and a
- * screen that says "nothing here" on the day it ships is a screen nobody ever
- * proposes anything on. So empty invites, with three ideas to start from.
+ * L'estat buit és el que importa. Si els esdeveniments van separats dues o
+ * tres setmanes, aquesta pantalla és l'única raó per obrir l'app entremig —
+ * i una pantalla que diu «res per aquí» el dia que s'estrena és una pantalla
+ * on ningú no proposa mai res. Així que el buit convida, amb tres idees per
+ * començar.
  *
- * "Failed" says something different on purpose. Not knowing how many ideas
- * there are is not the same as there being none, and only one of those two is
- * a reason to distrust the screen.
+ * «Ha fallat» diu una cosa diferent a propòsit. No saber quantes idees hi ha
+ * no és el mateix que no n'hi hagi cap, i només un d'aquests dos casos és un
+ * motiu per desconfiar de la pantalla.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -72,8 +73,8 @@ export function IdeasScreen() {
   const open = rows.filter((p) => p.estat === 'oberta')
   const accepted = rows.filter((p) => p.estat === 'acceptada')
   const mine = rows.filter((p) => p.user_id === userId && p.estat !== 'oberta')
-  // The bar is a proportion of the leader, not of the membership: it says
-  // "this one is close" and not "this one has 3% of the comi behind it".
+  // La barra és una proporció del líder, no de la base de socis: diu
+  // «aquest està a prop» i no «aquest té el 3% de la comi darrere».
   const top = Math.max(1, ...open.map((p) => p.vots))
 
   return (
@@ -82,8 +83,8 @@ export function IdeasScreen() {
       <header className={`pt-6 pb-8 ${GUTTER}`}>
         <div className="flex items-center justify-between gap-6">
           <h1 className="display text-d-md">{t('ideas.title')}</h1>
-          {/* Never waits for the list. Somebody who opened this screen to say
-              something should not be held up by a count. */}
+          {/* Mai no espera la llista. Algú que ha obert aquesta pantalla per dir
+              alguna cosa no s'ha de retardar per un recompte. */}
           <Link
             to="/idees/nova"
             className="flex min-h-[48px] flex-none items-center bg-brand-cta px-8 text-lg font-bold text-on-brand no-underline"
@@ -164,7 +165,7 @@ export function IdeasScreen() {
   )
 }
 
-// ── the open ones ───────────────────────────────────────────────────────────
+// ── les obertes ───────────────────────────────────────────────────────────────
 
 function OpenRow({
   proposal,
@@ -228,8 +229,8 @@ function OpenRow({
       <span className="min-w-0 truncate text-md font-semibold">{proposal.autor?.nombre ?? ''}</span>
     </MemberLink>
   )
-  // Only while nobody has backed it. Taking away an idea people voted for takes
-  // their vote away too, which is why the policy says so and not just this button.
+  // Només mentre ningú no l'ha avalat. Treure una idea que la gent ha votat
+  // també n'elimina el vot, per això la política ho diu i no només aquest botó.
   const esborra =
     mine && proposal.vots === 0 ? (
       <button
@@ -347,7 +348,7 @@ function AcceptedRow({
   )
 }
 
-// ── the ones that are only yours ────────────────────────────────────────────
+// ── les que només són teves ───────────────────────────────────────────────────
 
 function Mine({
   rows,
@@ -391,8 +392,8 @@ function Mine({
                 </span>
               ) : null}
 
-              {/* The reason, and who wrote it. A stamp with no sentence is what
-                  this column exists to replace. */}
+              {/* El motiu, i qui l'ha escrit. Un segell sense frase és exactament el que
+                  aquesta columna existeix per substituir. */}
               {p.nota_junta === null ? null : (
                 <Notice as="span" tone="neutral" size="tight" className="mt-5">
                   <span className="eyebrow block text-[var(--ds-text-muted-lo)]">
@@ -423,14 +424,14 @@ function Mine({
   )
 }
 
-// ── the three states ────────────────────────────────────────────────────────
+// ── els tres estats ───────────────────────────────────────────────────────────
 
 /**
- * Empty, and inviting.
+ * Buit, i convidant.
  *
- * The three suggestions are not filler: a blank title field on a screen
- * somebody opened out of curiosity is where an idea dies. Tapping one fills
- * the title and the form is still editable.
+ * Els tres suggeriments no són farciment: un camp de títol en blanc en una
+ * pantalla que algú ha obert per curiositat és on una idea es mor. Tocar-ne un
+ * omple el títol, i el formulari continua sent editable.
  */
 function Empty({ points }: { readonly points: string }) {
   const { t } = useTranslation()
@@ -470,15 +471,16 @@ function Empty({ points }: { readonly points: string }) {
 }
 
 /**
- * Not "no ideas".
+ * No és «cap idea».
  *
- * This screen never says the list is empty when it could not be read, because
- * the two lead somewhere different: one invites and the other warns. Proposing
- * still works, and so does saying so.
+ * Aquesta pantalla mai no diu que la llista és buida quan no s'ha pogut
+ * llegir, perquè les dues coses porten a llocs diferents: una convida i
+ * l'altra avisa. Proposar continua funcionant, i dir-ho també.
  *
- * "Could not be read" includes never having been asked. Offline the query
- * pauses instead of failing, and this used to sit on the skeleton for as long
- * as there was no signal — `useAvailability` counts that as unavailable too.
+ * «No s'ha pogut llegir» inclou no haver-ho demanat mai. Fora de línia la
+ * consulta es posa en pausa en lloc de fallar, i això solia quedar-se a
+ * l'esquelet mentre no hi havia senyal — `useAvailability` també ho compta
+ * com a no disponible.
  */
 function Failed({
   messageKey,

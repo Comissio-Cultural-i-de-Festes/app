@@ -53,10 +53,10 @@ export function DoorPhotoScreen() {
 
   const videoRef = useRef<HTMLVideoElement>(null)
   const [facing, setFacing] = useState<'user' | 'environment'>('user')
-  // A shutter over a black rectangle is a button that cannot work. The video
-  // tells us when it has a size, and until then there is nothing to capture:
-  // that is the state between the permission dialog closing and the first
-  // frame, and on a slow phone it is a visible second.
+  // Un obturador sobre un rectangle negre és un botó que no pot funcionar. El
+  // vídeo ens diu quan té mida, i fins llavors no hi ha res per capturar: és
+  // l'estat entre que es tanca el diàleg de permisos i arriba el primer
+  // fotograma, i en un mòbil lent és un segon visible.
   const [ready, setReady] = useState(false)
   const cameraError = useSelfie(videoRef, facing)
 
@@ -69,10 +69,10 @@ export function DoorPhotoScreen() {
   const save = useMutation({
     mutationFn: async () => {
       const photo = await captureFrame(videoRef.current)
-      // The camera opened but has not delivered a frame yet, which happens for
-      // the first moment after the permission dialog closes. Its own message:
-      // routing it through errorKey would blame the network for a lens that is
-      // still waking up.
+      // La càmera s'ha obert però encara no ha entregat cap fotograma, cosa que passa
+      // en el primer instant després que es tanqui el diàleg de permisos. Té el
+      // seu propi missatge: passar-lo per errorKey culparia la xarxa d'una lent
+      // que encara s'està despertant.
       if (photo === null) throw new Error(NO_FRAME)
       if (half === 'entrada') await saveEntryPhoto(id, meId, photo)
       else await saveExitPhoto(id, meId, photo)
@@ -101,9 +101,9 @@ export function DoorPhotoScreen() {
         onLoadedMetadata={() => {
           setReady(true)
         }}
-        // Mirrored on the front camera only. A selfie that is not mirrored
-        // looks like somebody else, and a rear shot that is looks like a
-        // mistake.
+        // Reflectit només a la càmera frontal. Un selfie que no és reflectit sembla
+        // una altra persona, i una foto de la posterior reflectida sembla un
+        // error.
         className={`absolute inset-0 size-full object-cover ${facing === 'user' ? 'scale-x-[-1]' : ''}`}
       />
       <div aria-hidden="true" className="door-scrim absolute inset-0" />
@@ -133,7 +133,7 @@ export function DoorPhotoScreen() {
         </div>
       </header>
 
-      {/* How you came in, while you decide how you are going out. */}
+      {/* Com vas entrar, mentre decideixes com en vas sortir. */}
       {half === 'entrada' || entry === null ? null : (
         <div className="absolute top-[118px] right-8 z-10 w-[88px]">
           <img

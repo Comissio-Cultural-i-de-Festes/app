@@ -1,12 +1,12 @@
 import { HomeIcon } from 'app-comi'
 
 /**
- * Four squares, not a house: the home tab is the grid of what is on, and a
- * roof-and-door glyph would promise a dwelling.
+ * Quatre quadrats, no una casa: la pestanya d'inici és la graella del que hi ha,
+ * i una icona de teulada i porta prometria un habitatge.
  *
- * Every icon here is `fill: currentColor` with no size of its own beyond the
- * 21px default, so colour and size both come from the class the parent puts
- * on it. That is the whole API.
+ * Totes les icones aquí són `fill: currentColor`, sense mida pròpia més enllà del
+ * 21px per defecte, de manera que el color i la mida els posa la classe que hi
+ * posa el pare. Aquesta és tota l'API.
  */
 export function States() {
   return (
@@ -22,7 +22,7 @@ export function States() {
   )
 }
 
-/** In its slot: glyph over a label, the way the tab bar composes it. */
+/** A la seva ranura: glif sobre una etiqueta, com ho compon la barra de pestanyes. */
 export function InATabSlot() {
   return (
     <div className="flex w-[78px] flex-col items-center gap-2">

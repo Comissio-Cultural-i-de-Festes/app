@@ -3,17 +3,18 @@ import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 /**
- * The sign-in emails are microcopy too.
+ * Els correus d'inici de sessió també són microcopy.
  *
- * They are easy to forget because almost nobody on the team ever sees them:
- * locally `enable_confirmations` is off, so the confirmation template never
- * fires, and the first time it does is on the hosted project, in front of
- * somebody who just signed up at the welcome event. Left alone it is
- * Supabase's English default.
+ * És fàcil oblidar-los perquè gairebé ningú de l'equip els veu mai: en local
+ * `enable_confirmations` està desactivat, així que la plantilla de confirmació
+ * no s'activa mai, i la primera vegada que ho fa és al projecte allotjat, davant
+ * d'algú que acaba de registrar-se a l'esdeveniment de benvinguda. Si no es toca,
+ * és el text en anglès per defecte de Supabase.
  *
- * These cover the two things that actually break: the copy regressing to a
- * default, and the six-digit code going missing — which would silently strand
- * every iOS member who opened the app from the home screen.
+ * Aquests tests cobreixen les dues coses que de debò es trenquen: que el text
+ * torni a un valor per defecte, i que desaparegui el codi de sis dígits — cosa
+ * que deixaria encallats en silenci tots els socis d'iOS que haguessin obert
+ * l'app des de la pantalla d'inici.
  */
 
 const config = readFileSync('supabase/config.toml', 'utf8')
@@ -23,13 +24,14 @@ interface Template {
   subject: string
   path: string
   /**
-   * What actually gets emailed: the file with its HTML comments stripped.
+   * El que realment s'envia per correu: el fitxer sense els comentaris HTML.
    *
-   * Every content assertion runs against this rather than the raw file. These
-   * templates explain their own rules in comments, so a check that reads the
-   * whole file is satisfied by the documentation instead of the thing it
-   * documents — deleting {{ .Token }} from the body left this suite green,
-   * because the comment above it still mentioned the variable.
+   * Totes les comprovacions de contingut s'executen sobre això i no sobre el
+   * fitxer en brut. Aquestes plantilles expliquen les seves regles en comentaris,
+   * així que una comprovació que llegeix el fitxer sencer queda satisfeta per la
+   * documentació en lloc de per la cosa que documenta — esborrar {{ .Token }} del
+   * cos va deixar la suite en verd, perquè el comentari de sobre encara
+   * esmentava la variable.
    */
   body: string
 }
@@ -57,9 +59,10 @@ const templates = readTemplates()
 
 describe('sign-in emails', () => {
   it('customises both of the templates that can reach a member', () => {
-    // magic_link is every sign-in after the first. confirmation is the very
-    // first email a new member gets whenever confirmations are enabled, which
-    // is the default on a hosted project even though it is off locally.
+    // magic_link és tots els inicis de sessió després del primer. confirmation és
+    // el primer correu que rep un soci nou quan les confirmacions estan activades,
+    // que és el valor per defecte en un projecte allotjat tot i que en local
+    // està desactivat.
     expect(templates.map((t) => t.key).sort()).toEqual(['confirmation', 'magic_link'])
   })
 
@@ -73,9 +76,10 @@ describe('sign-in emails', () => {
       })
 
       it('keeps the six-digit code, the only way in from the iOS icon', () => {
-        // A home-screen app has its own storage. A link requested there opens
-        // in Safari and completes in the wrong place, and the PKCE verifier is
-        // not in Safari either — so without the code there is no way through.
+        // Una app a la pantalla d'inici té el seu propi emmagatzematge. Un enllaç
+        // demanat allà s'obre a Safari i es completa al lloc equivocat, i el
+        // verificador PKCE tampoc és a Safari — així que sense el codi no hi ha
+        // manera de passar.
         expect(t.body).toContain('{{ .Token }}')
       })
 
@@ -84,16 +88,16 @@ describe('sign-in emails', () => {
       })
 
       it('has no Supabase default left in it', () => {
-        // `<h2>{{ .SiteURL }}</h2>` is the default template's heading, and it
-        // renders a bare URL as the first thing anybody sees.
+        // `<h2>{{ .SiteURL }}</h2>` és el títol de la plantilla per defecte, i
+        // mostra una URL pelada com la primera cosa que veu tothom.
         expect(t.body).not.toMatch(/<h2>\s*\{\{\s*\.SiteURL\s*\}\}\s*<\/h2>/)
         expect(t.body).not.toMatch(/Follow this link|Confirm your signup|Reset password/i)
       })
 
       it('does not name the association, in the body or the subject', () => {
-        // The sender name says who it is from. Another campus association
-        // forks this repo, and the body of an email is an awkward place to
-        // find out that was missed.
+        // El nom del remitent diu qui l'envia. Una altra associació del campus fa un
+        // fork d'aquest repo, i el cos d'un correu és un lloc incòmode per
+        // assabentar-se que se n'ha passat per alt.
         const forbidden = /comissi[oó] cultural|tecnocampus|la comi\b/i
         expect(forbidden.test(t.body), `${t.path} names the association`).toBe(false)
         expect(forbidden.test(t.subject), `the ${t.key} subject names the association`).toBe(false)
@@ -101,8 +105,8 @@ describe('sign-in emails', () => {
 
       it('is written in Catalan, like the default locale', () => {
         expect(t.subject.trim()).not.toBe('')
-        // Cheap but real: none of these words survive a translation to the
-        // English defaults.
+        // Poc però real: cap d'aquestes paraules no sobreviu a una traducció als
+        // valors per defecte en anglès.
         expect(t.body).toMatch(/correu|codi|entra|confirma/i)
       })
     })

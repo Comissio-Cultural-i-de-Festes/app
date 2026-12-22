@@ -1,9 +1,9 @@
 import { GoogleButton } from 'app-comi'
 
 /**
- * The one button in the app that is not brand-filled. White with dark text is
- * Google's requirement, not a style choice — their mark is allowed on a white
- * or a dark button and nowhere else.
+ * L'únic botó de l'app que no va ple de color de marca. Blanc amb text fosc és un
+ * requisit de Google, no una opció d'estil: la seva marca només es permet sobre un
+ * botó blanc o fosc, i enlloc més.
  */
 export function Default() {
   return (
@@ -13,7 +13,7 @@ export function Default() {
   )
 }
 
-/** Disabled, while the round trip is in flight. */
+/** Desactivat, mentre el viatge d'anada i tornada és en curs. */
 export function Disabled() {
   return (
     <div className="w-[358px]">
@@ -22,7 +22,7 @@ export function Disabled() {
   )
 }
 
-/** On the invitation screen, which is the only place it appears. */
+/** A la pantalla d'invitació, que és l'únic lloc on apareix. */
 export function OnTheEntryScreen() {
   return (
     <div className="w-[358px]">

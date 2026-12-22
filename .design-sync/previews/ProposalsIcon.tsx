@@ -1,6 +1,6 @@
 import { ProposalsIcon } from 'app-comi'
 
-/** The ideas tab. Colour and size come from the parent's classes. */
+/** La pestanya d'idees. El color i la mida els posen les classes del pare. */
 export function States() {
   return (
     <div className="flex items-center gap-9">
@@ -16,9 +16,9 @@ export function States() {
 }
 
 /**
- * Dimmed at 45%, which is how the bar draws a tab whose screen has not
- * shipped: the slot stays, and the reason is on the label rather than in the
- * colour alone.
+ * Atenuada al 45%, que és com la barra dibuixa una pestanya la pantalla de la qual
+ * encara no s'ha publicat: la ranura es queda, i el motiu és a l'etiqueta i no
+ * només al color.
  */
 export function NotShippedYet() {
   return (

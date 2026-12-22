@@ -1,6 +1,8 @@
 import { FieldShell } from 'app-comi'
 
-/** The read-only invitation code, which is what the shell was drawn for. */
+/**
+ * El codi d'invitació de només lectura, per al qual es va dibuixar la carcassa.
+ */
 export function InvitationCode() {
   return (
     <div className="w-[358px]">
@@ -11,7 +13,7 @@ export function InvitationCode() {
   )
 }
 
-/** `aside` takes the right-hand side of the label row — here, the expiry. */
+/** `aside` ocupa la part dreta de la fila d'etiqueta: aquí, la caducitat. */
 export function WithAnExpiry() {
   return (
     <div className="w-[358px]">
@@ -30,9 +32,9 @@ export function WithAnExpiry() {
 }
 
 /**
- * Dashed stands for something absent. The "no invitation" panel on the door
- * has the shape of the invitation block precisely so the missing thing reads
- * as missing rather than as nothing.
+ * Els discontinus signifiquen una cosa absent. El panell «sense invitació» de la
+ * porta té la forma del bloc d'invitació precisament perquè la cosa que falta es
+ * llegeixi com a absent i no com a res.
  */
 export function DashedForSomethingAbsent() {
   return (
@@ -52,7 +54,7 @@ export function DashedForSomethingAbsent() {
   )
 }
 
-/** Stacked, the way the invitation screen uses them. */
+/** Apilats, com els fa servir la pantalla d'invitació. */
 export function Stacked() {
   return (
     <div className="flex w-[358px] flex-col gap-4">

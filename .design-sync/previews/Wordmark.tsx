@@ -1,6 +1,6 @@
 import { Wordmark } from 'app-comi'
 
-/** Single signature at compact and entry sizes. */
+/** Signatura única a les mides compacta i d'entrada. */
 export function Sizes() {
   return (
     <div className="flex flex-col items-start gap-8">
@@ -11,7 +11,7 @@ export function Sizes() {
   )
 }
 
-/** The entry screen: wordmark over the tagline, which is configuration. */
+/** La pantalla d'entrada: logotip sobre l'eslògan, que és configuració. */
 export function OnTheEntryScreen() {
   return (
     <div className="w-[358px]">

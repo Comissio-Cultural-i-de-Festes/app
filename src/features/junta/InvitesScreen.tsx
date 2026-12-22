@@ -24,12 +24,12 @@ import {
 } from './invitesApi'
 
 /**
- * Who gets in.
+ * Qui hi entra.
  *
- * One live code at a time, and the model behind that is the point: a single
- * string to paste into the group, and killing it is one action rather than an
- * investigation into which of nine codes leaked. Anybody already in stays in —
- * revoking only closes the door behind them.
+ * Un sol codi viu alhora, i el model que hi ha darrere és el punt: una sola
+ * cadena per enganxar al grup, i invalidar-la és una acció en lloc d'una
+ * investigació de quin dels nou codis s'ha filtrat. Qui ja hi és, s'hi queda:
+ * revocar només tanca la porta darrere d'ells.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -58,10 +58,10 @@ export function InvitesScreen() {
     },
   })
 
-  // The row vanishes the moment the decision lands, so the confirmation has
-  // to be taken before the list refetches or there is nothing left to name.
-  // Same trick as the points screen, which snapshots the count before clearing
-  // the selection.
+  // La fila desapareix en el moment que es decideix, així que la confirmació
+  // s'ha de prendre abans que la llista es torni a carregar, o no quedaria
+  // res a qui anomenar. El mateix truc que la pantalla de punts, que fa una
+  // foto del recompte abans de buidar la selecció.
   const [decided, setDecided] = useState<{ nombre: string; estat: 'actiu' | 'baixa' } | null>(null)
   const [deciding, setDeciding] = useState<string | null>(null)
 
@@ -92,8 +92,8 @@ export function InvitesScreen() {
         setCopied(false)
       }, 2500)
     } catch {
-      // Clipboard permission refused, or an insecure origin. The text is on
-      // screen and selectable, which is the fallback that always works.
+      // Permís del portapapers denegat, o origen no segur. El text és a la pantalla
+      // i es pot seleccionar, que és el recurs que sempre funciona.
       setCopied(false)
     }
   }
@@ -108,9 +108,10 @@ export function InvitesScreen() {
         title={t('junta.invites.title')}
       />
 
-      {/* The phone puts the page title in the header it goes back through.
-          On a laptop that header is the top bar, so the title needs a row of
-          its own — and the page needs an h1 either way. */}
+      {/* El mòbil posa el títol de la pàgina a la capçalera per on es torna enrere.
+          En un portàtil aquesta capçalera és la barra de dalt, així que el
+          títol necessita una fila pròpia; i la pàgina necessita un h1 de tota
+          manera. */}
       <div className="hidden items-center border-b border-surface-5 px-14 py-7 lg:flex">
         <h1 className="display text-d-md">{t('junta.invites.title')}</h1>
       </div>

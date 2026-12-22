@@ -5,17 +5,17 @@ import { useMyProfile } from '@/features/session/useMyProfile'
 import { Wordmark } from '@/ui/Logo/Logo'
 
 /**
- * The top bar the junta gets on a laptop.
+ * La barra superior que té la junta en un portàtil.
  *
- * Only from `lg` up, and only inside /junta. Everything a member sees keeps
- * its 430-pixel column at every width — the prototype is explicit that the
- * member app does not change on a big screen, it only centres. What does
- * change is the work: writing an event description, going through a payment
- * list of forty people, deciding who gets in. Those are done sitting down.
+ * Només a partir de `lg` i només dins de /junta. Tot el que veu un soci manté
+ * la seva columna de 430 píxels a cada amplada: el prototip és explícit que
+ * l'app del soci no canvia en una pantalla gran, només es centra. El que sí
+ * canvia és la feina: escriure la descripció d'un esdeveniment, repassar una
+ * llista de pagaments de quaranta persones, decidir qui entra. Això es fa
+ * assegut.
  *
- * The scanner and the manual check-in are deliberately absent. They happen at
- * a door, with one hand, and a link to them from a laptop would only ever be
- * a mis-tap.
+ * L'escàner i el fitxatge manual hi són absents a posta. Es fan a una porta,
+ * amb una mà, i un enllaç a ells des d'un portàtil només seria un toc erroni.
  */
 
 const LINK =
@@ -41,9 +41,9 @@ export function JuntaNav() {
       </NavLink>
 
       <ul className="flex items-center gap-1">
-        {/* /junta is the rebedor now, and everything else on this bar is
-            reachable from it — so it is named for what it is, and the
-            configuration rows live there rather than as a fifth item. */}
+        {/* /junta és ara la rebedor, i tota la resta d'aquesta barra s'hi arriba des
+            d'allà, així que té el nom del que és, i les files de configuració hi
+            viuen en lloc de ser una cinquena entrada. */}
         <Item to="/junta" end label={t('junta.title')} />
         <Item to="/junta/invitacions" label={t('junta.invites.title')} />
         <Item to="/junta/pagaments" label={t('junta.payments.title')} />

@@ -50,10 +50,10 @@ import { TabBar, type TabId } from '@/ui/TabBar/TabBar'
  */
 
 /**
- * A tab with no href renders disabled and announces itself as not ready yet.
- * Entries land here as their screens do — an href pointing at a route that
- * does not exist yet would fall through to the catch-all and bounce the person
- * back home, which reads as a bug rather than as "not built".
+ * Una pestanya sense href es mostra desactivada i s'anuncia com a no preparada.
+ * Les entrades hi arriben a mesura que arriben les seves pantalles: un href que
+ * apunti a una ruta que encara no existeix cauria al comodí i retornaria la
+ * persona a l'inici, cosa que es llegeix com un error i no com «no construït».
  */
 const HREFS: Partial<Record<TabId, string>> = {
   home: '/',
@@ -88,7 +88,7 @@ export function TabLayout() {
   useLayoutEffect(() => {
     const node = bar.current
     if (!node || typeof ResizeObserver === 'undefined') return
-    // Measured height already includes the safe inset and border.
+    // L'alçada mesurada ja inclou la zona segura i la vora.
     const root = document.documentElement
     const observer = new ResizeObserver(() => {
       root.style.setProperty('--tabbar-height', node.offsetHeight + 'px')

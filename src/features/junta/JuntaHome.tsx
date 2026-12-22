@@ -41,22 +41,21 @@ import { useEstatsAvisos } from './useEstatsAvisos'
 import { useNormativa } from './useNormativa'
 
 /**
- * The junta's front door.
+ * La porta principal de la junta.
  *
- * Three rules from the design, and each one is a decision rather than a
- * layout:
+ * Tres regles del disseny, i cadascuna és una decisió més que una maquetació:
  *
- *   The navigation never waits. Loading and failure both leave every row
- *   drawn and tappable, because somebody who knows they are going to the
- *   invitations screen should not be held up by a count they did not ask for.
+ *   La navegació no espera mai. La càrrega i el fracàs deixen cada fila
+ *   dibuixada i tocable, perquè qui sap que va a la pantalla d'invitacions no
+ *   ha d'esperar per un recompte que no ha demanat.
  *
- *   Empty means empty. "Nothing on these days" and "we could not find out"
- *   are different sentences, because one of them means do not trust this
- *   screen and the other does not.
+ *   Buit vol dir buit. «Res aquests dies» i «no ho hem pogut saber» són frases
+ *   diferents, perquè una vol dir que no t'hi refiïs d'aquesta pantalla i
+ *   l'altra no.
  *
- *   Amber is for what went wrong and can be tried again. The brand red never
- *   warns — it is the association's colour, and the door is the reason that rule
- *   exists.
+ *   L'ambre és per al que ha anat malament i es pot tornar a provar. El vermell
+ *   de la marca mai avisa: és el color de l'associació, i la porta és la raó
+ *   per la qual existeix aquesta regla.
  *
  * L'ORDRE ÉS EL D'UN DIA: la porta si n'hi ha, el que espera algú, el que ve. Les
  * eines, els avisos i com funciona la comi són a sota, que és on es va a posta.
@@ -107,9 +106,10 @@ export function JuntaHome() {
   // sempre hi ha d'haver-hi el primer esborrany.
   const firstDraft = events.data?.find((e) => !e.published)
 
-  // Cached for half an hour and shared with the ranking, so this costs nothing
-  // most of the time. It is here for one line: whether the terms still cover
-  // today, which is the one configuration mistake nobody notices.
+  // En memòria cau durant mitja hora i compartida amb el rànquing, així que
+  // això costa res la majoria de vegades. És aquí per una sola línia: si els
+  // termes encara cobreixen avui, que és l'error de configuració que ningú no
+  // nota.
   const periods = useQuery({ queryKey: rankingKeys.periods(), queryFn: fetchPeriods })
 
   // Les activitats fetes a la uni que encara no tenen les hores visades. La
@@ -205,8 +205,8 @@ export function JuntaHome() {
       ) : (
         <>
           {door.stale === null ? null : (
-            // Keyed on the moment, so the two-second grace starts again for
-            // each refresh rather than once per visit.
+            // Indexat pel moment, així que la pausa de dos segons torna a començar
+            // a cada refresc i no una vegada per visita.
             <DoorStale
               key={door.stale.since}
               stale={door.stale}
@@ -499,11 +499,11 @@ function workCount(
 }
 
 /**
- * Whether the ranking calendar still has a term covering today.
+ * Si el calendari del rànquing encara té un terme que cobreixi avui.
  *
- * The one configuration mistake that goes unnoticed: every September the terms
- * are last year's, the chips still draw, and every score under them is zero
- * for a reason nobody connects to a date.
+ * L'error de configuració que passa desapercebut: cada setembre els termes
+ * són els de l'any passat, les fitxes encara es dibuixen, i cada puntuació
+ * sota seu és zero per una raó que ningú no relaciona amb una data.
  */
 function periodsCoverToday(
   periods: readonly { mena: string; starts_at: string | null; ends_at: string | null }[],
@@ -533,7 +533,7 @@ function scannerTo(eventId: string | null): string | null {
   return eventId === null ? null : `/junta/escaner/${eventId}`
 }
 
-// ── the door ────────────────────────────────────────────────────────────────
+// ── la porta ────────────────────────────────────────────────────────────────
 
 function Door({
   porta,
@@ -667,17 +667,17 @@ function DoorNone() {
 }
 
 /**
- * Not "no event": "we could not find out".
+ * No és «sense esdeveniment»: és «no ho hem pogut saber».
  *
- * The difference is the whole reason this state is drawn separately. Only
- * drawn when there is nothing at all to show: with earlier data the door is
- * drawn instead, with `DoorStale` above it.
+ * La diferència és la raó de ser d'aquest estat dibuixat a part. Només es
+ * dibuixa quan no hi ha res a mostrar: amb dades anteriors es dibuixa la porta,
+ * amb `DoorStale` a sobre.
  *
- * The way to the scanner stays open when the event list says which event it
- * would be, because the one thing that still works with no connection is the
- * queue behind it. It used to be a link to this same screen, which at a door
- * with a queue is a button that does nothing; when the event is unknown there
- * is no button.
+ * El camí cap a l'escàner es manté obert quan la llista d'esdeveniments diu
+ * quin esdeveniment seria, perquè l'únic que encara funciona sense connexió és
+ * la cua que hi ha darrere. Abans era un enllaç a aquesta mateixa pantalla, que
+ * en una porta amb cua és un botó que no fa res; quan l'esdeveniment és
+ * desconegut no hi ha botó.
  */
 function DoorFailed({
   scannerTo,
@@ -722,12 +722,12 @@ function DoorFailed({
 }
 
 /**
- * The door is from earlier, and says so.
+ * La porta és d'abans, i ho diu.
  *
- * A strip on the door's own panel rather than a notice of its own, because it
- * qualifies the numbers under it and nothing else: the title, the place and
- * the scanner button are as true as they were. The minutes tick, so a phone
- * left on the table does not keep saying "a moment ago" for an hour.
+ * Una franja al propi panell de la porta en lloc d'un avís pel seu compte,
+ * perquè només qualifica els números de sota: el títol, el lloc i el botó de
+ * l'escàner són tan certs com ho eren. Els minuts avancen, així que un mòbil
+ * deixat sobre la taula no seguirà dient «fa un moment» durant una hora.
  */
 function DoorStale({
   stale,
@@ -740,10 +740,10 @@ function DoorStale({
 }) {
   const { t } = useTranslation()
   const [now, setNow] = useState(Date.now)
-  // A refresh still under way is not news for the first couple of seconds:
-  // every return to the app starts one, and a strip that blinks in and out
-  // above the scanner button would move the button under the thumb. One that
-  // has failed is said at once.
+  // Un refresc que encara està en marxa no és notícia durant els primers dos
+  // segons: cada tornada a l'app en comença un, i una franja que apareix i
+  // desapareix sobre el botó de l'escàner mouria el botó sota el polze. Un que
+  // ha fallat es diu de seguida.
   const [patient, setPatient] = useState(false)
   useEffect(() => {
     const tick = window.setInterval(() => {
@@ -781,12 +781,12 @@ function DoorStale({
 }
 
 /**
- * "Try again", and visibly trying.
+ * «Torna-ho a provar», i que es noti que ho prova.
  *
- * A refetch with its retries takes a few seconds to fail again, and a button
- * that looks exactly the same before and after reads as broken: this is what
- * made the old one look like it did nothing. Without signal the query waits
- * for it rather than failing, and the label says it is still trying.
+ * Un refresc amb els seus reintents triga uns segons a tornar a fallar, i un
+ * botó que es veu exactament igual abans i després sembla trencat: això feia
+ * que l'antic semblés que no fes res. Sense senyal la consulta espera en lloc
+ * de fallar, i l'etiqueta diu que encara ho intenta.
  */
 function RetryButton({
   retrying,
@@ -811,10 +811,10 @@ function RetryButton({
 }
 
 /**
- * The door while it loads. With the scanner's event already known from the
- * event list, its button is real rather than a skeleton: on a cold start over
- * a saturated network the first load can take minutes, and the queue behind
- * the scanner works without it.
+ * La porta mentre carrega. Amb l'esdeveniment de l'escàner ja conegut per la
+ * llista d'esdeveniments, el seu botó és real en lloc d'un esquelet: en una
+ * arrencada en fred amb una xarxa saturada la primera càrrega pot trigar
+ * minuts, i la cua que hi ha darrere de l'escàner funciona sense ella.
  */
 function DoorLoading({ scannerTo }: { readonly scannerTo: string | null }) {
   const { t } = useTranslation()
@@ -893,7 +893,7 @@ function CalendarSkeleton() {
   )
 }
 
-// ── the pieces the sections are made of ─────────────────────────────────────
+// ── les peces de què estan fetes les seccions ───────────────────────────────
 
 function SenseArxiu() {
   const { t } = useTranslation()
@@ -923,7 +923,7 @@ function Tool({
   )
 }
 
-/** A number that is a piece of work, and where to go and do it. */
+/** Un número que és una feina, i on anar a fer-la. */
 function Count({
   to,
   n,

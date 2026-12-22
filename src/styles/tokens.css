@@ -1,44 +1,47 @@
-/*  app-comi design tokens — TWO THEMES, AND THE HOUR CHOOSES.
+/*  Tokens de disseny d'app-comi — DOS TEMES, I L'HORA ÉS QUI TRIA.
  *
- *  DE DIA, PAPER. The app is a wall with posters on it: cream ground, black ink,
- *  and the brand red as a flat field. It is what the brand manual asks for (the
- *  mark in red or black on a light ground, never inverted) and what a phone in
- *  daylight can actually be read on.
+ *  DE DIA, PAPER. L'app és una paret amb cartells: fons crema, tinta negra i el
+ *  vermell de la marca com a camp pla. És el que demana el manual de la marca
+ *  (el logotip en vermell o negre sobre fons clar, mai invertit) i el que un
+ *  mòbil a ple dia pot llegir de veritat.
  *
- *  DE NIT, FOSC. While a party is on, and always at the door, behind the camera
- *  and in the photo viewer, the same names carry the dark values: a cream screen
- *  held up in a dark room is a torch in the eyes of whoever is in front of it.
- *  `src/ui/nit.ts` puts `data-tema="nit"` on the root element and says when.
+ *  DE NIT, FOSC. Mentre hi ha festa, i sempre a la porta, darrere de la càmera i
+ *  al visor de fotos, els mateixos noms porten els valors foscos: un full crema
+ *  aguantat en una sala a les fosques és un llum als ulls de qui té al davant.
+ *  `src/ui/nit.ts` posa `data-tema="nit"` a l'arrel i diu quan.
  *
- *  Nobody picks it. There is no setting and no `dark:` variant anywhere: screens
- *  use the names and the names change underneath them.
+ *  Ningú no el tria. No hi ha cap configuració ni cap variant `dark:` enlloc:
+ *  les pantalles fan servir els noms, i els noms canvien per sota.
  *
- *  FORKING THIS APP: everything association-specific lives in the two BRAND
- *  blocks below. If your colour is not red, also swap hue 27 for yours in them,
- *  and the hue of the neutrals if you want a paper that is not cream. Then
- *  replace the icons in public/ and fill in .env.
+ *  FER UNA CÒPIA D'AQUESTA APP: tot el que és específic de l'associació és als
+ *  dos blocs de MARCA de més avall. Si el teu color no és el vermell, canvia
+ *  també el to 27 pel teu en tots dos, i el to dels neutres si vols un paper que
+ *  no sigui crema. Després reemplaça les icones de public/ i omple .env.
  *
- *  Colours are oklch(). Every browser this app targets supports it
- *  (iOS Safari 16.4+, Chrome 111+). Some brand values sit outside sRGB on
- *  purpose: on a P3 phone they render vividly, elsewhere the browser gamut-maps
- *  them keeping lightness and hue. Do not "fix" them with hex fallbacks.
+ *  Els colors són oklch(). Tots els navegadors que aquesta app admet ho
+ *  suporten (iOS Safari 16.4+, Chrome 111+). Alguns valors de marca queden fora
+ *  de sRGB a propòsit: en un mòbil P3 es veuen vius, i a la resta el navegador
+ *  els ajusta mantenint la lluminositat i el to. No els arregleu amb
+ *  alternatives en hex.
  *
- *  Contrast is measured, not assumed: `src/design/contrast.test.ts` reads both
- *  blocks and holds every text colour to 4.5:1 on every ground it sits on.
+ *  El contrast es mesura, no s'assumeix: `src/design/contrast.test.ts` llegeix
+ *  tots dos blocs i exigeix 4.5:1 a cada color de text sobre cada fons on
+ *  apareix.
  */
 
 :root {
   color-scheme: light;
 
-  /* ─── SURFACES ─── cream paper, a sheet at a time ─────────────────────── */
-  --ds-bg-canvas: oklch(0.9 0.022 80); /* the desk behind the phone-width shell */
+  /* ─── SUPERFÍCIES ─── paper crema, un full a la vegada ─────────────────────── */
+  --ds-bg-canvas: oklch(0.9 0.022 80); /* l'escriptori darrere de la carcassa d'amplada de mòbil */
   --ds-bg-root: oklch(0.984 0.015 81);
-  --ds-bg-app: oklch(0.984 0.015 81); /* the wall */
+  --ds-bg-app: oklch(0.984 0.015 81); /* la paret */
   --ds-bg-bar: oklch(0.984 0.015 81);
   --ds-bg-bar-solid: oklch(0.984 0.015 81);
 
-  /* One to three are grounds, four to nine are lines: the same split the night
-   * values have, so a screen written against one reads right in the other. */
+  /* Del u al tres són fons, del quatre al nou són línies: la mateixa divisió que
+   * tenen els valors de nit, així que una pantalla escrita per a un dels dos es
+   * llegeix bé a l'altre. */
   --ds-surface-raised: oklch(0.984 0.015 81);
   --ds-surface-1: oklch(0.965 0.017 81);
   --ds-surface-2: oklch(0.95 0.018 81);
@@ -53,7 +56,7 @@
   --ds-border-hairline: var(--ds-surface-4);
   --ds-border: var(--ds-surface-7);
   --ds-border-strong: var(--ds-surface-9);
-  /* Chart marks carry data even when their labels are hidden on mobile. */
+  /* Les marques de gràfic porten dades encara que les etiquetes s'amaguin en mòbil. */
   --ds-chart-fill: oklch(0.55 0.02 55);
   --ds-border-input: oklch(0.58 0.02 60);
 
@@ -66,31 +69,33 @@
     var(--ds-bg-avatar) 7px 14px
   );
 
-  /* ─── TEXT ─── ink, never pure black on this paper ────────────────────── */
+  /* ─── TEXT ─── tinta, mai negre pur sobre aquest paper ────────────────────── */
   --ds-text-primary: oklch(0.2 0.012 36);
   --ds-text-secondary: oklch(0.33 0.014 45);
   --ds-text-muted: oklch(0.475 0.019 52);
   --ds-text-muted-lo: oklch(0.485 0.019 52);
   --ds-text-dim: oklch(0.485 0.019 52);
-  /* 4.5:1 on the wall and less on paper. Decorative and disabled states only. */
+  /* 4.5:1 sobre la paret, i menys sobre el paper. Només per a estats decoratius
+   * i desactivats. */
   --ds-text-faint: oklch(0.56 0.02 55);
-  /* 3:1. The "=" in the ranking's movement column. Never text. */
+  /* 3:1. El "=" de la columna de moviment del rànquing. Mai text. */
   --ds-text-faint-lo: oklch(0.66 0.02 60);
-  --ds-text-inverse: oklch(0.984 0.015 81); /* on a filled chip */
+  --ds-text-inverse: oklch(0.984 0.015 81); /* sobre un xip ple */
 
-  /* Google's sign-in button, which is theirs and not ours. Their brand
-   * guidelines require the button be white or dark with their exact mark on
-   * it, so these two are deliberately outside the warm neutral ramp: a cool
-   * near-white and a cool near-black, as they specify. Never reuse them. */
+  /* El botó d'inici de sessió de Google, que és seu i no nostre. Les seves guies
+   * de marca exigeixen que el botó sigui blanc o fosc amb la seva marca exacta,
+   * així que aquests dos són deliberadament fora de la rampa de neutres càlids:
+   * un blanc gairebé fred i un negre gairebé fred, tal com ells ho especifiquen.
+   * Mai no els reutilitzis. */
   --ds-google-bg: oklch(1 0 0);
   --ds-google-fg: oklch(0.28 0.01 260);
 
-  /* ─── BRAND ─── one of the two blocks a fork needs to touch ────────────
-   * The official red is a field and a headline. For words at reading size it is
-   * a step darker: on paper the official one falls to 4.26:1. */
+  /* ─── MARCA ─── un dels dos blocs que una còpia d'aquesta app ha de tocar ──────
+   * El vermell oficial és un camp i un titular. Per a paraules a mida de lectura
+   * és un pas més fosc: sobre paper l'oficial baixa a 4.26:1. */
   --ds-brand-red: #db0815;
   --ds-text-on-brand: #fff9ef;
-  --ds-mark: var(--ds-brand-red); /* the wordmark, on the ground of the theme */
+  --ds-mark: var(--ds-brand-red); /* el logotip, sobre el fons del tema */
   --ds-brand: oklch(0.562 0.227 27.7);
   --ds-brand-cta: var(--ds-brand-red);
   --ds-brand-strong: oklch(0.505 0.205 27.6);
@@ -103,34 +108,35 @@
   --ds-brand-tint: oklch(0.955 0.024 45);
   --ds-brand-tint-strong: oklch(0.935 0.035 40);
 
-  /* The strip pinned under the ranking header that tells you where you are. */
+  /* La franja fixada sota la capçalera del rànquing que diu on ets. */
   --ds-brand-banner: oklch(0.935 0.035 40);
   --ds-brand-banner-border: oklch(0.8 0.09 30);
   --ds-brand-banner-fg: oklch(0.33 0.014 45);
   --ds-link: oklch(0.505 0.205 27.6);
   --ds-link-hover: oklch(0.45 0.18 27.4);
   --ds-shadow-brand: 0 10px 30px oklch(0.562 0.227 27.7 / 0.28);
-  --ds-selected-fg: oklch(0.45 0.16 28); /* the position number on your own row */
+  --ds-selected-fg: oklch(0.45 0.16 28); /* el número de posició a la teva pròpia fila */
   /* ─── end brand block ────────────────────────────────────────────────── */
 
-  /* ─── STATE ─── deliberately outside the brand hue ─────────────────────
-   * HARD RULE: no state colour may use the brand hue. Red belongs to the
-   * association, not to failure. The scanner especially must never show brand
-   * red for a rejected QR — you get half a second to read it, at night, with a
-   * queue behind you. Enforced by src/design/states.test.ts, in both themes.
+  /* ─── ESTAT ─── deliberadament fora del to de la marca ─────────────────────
+   * REGLA DURA: cap color d'estat no pot fer servir el to de la marca. El vermell
+   * és de l'associació, no del fracàs. L'escàner sobretot no ha de mostrar mai
+   * el vermell de la marca per a un QR rebutjat: tens mig segon per llegir-ho,
+   * de nit, amb una cua darrere teu. Ho fa complir src/design/states.test.ts, en
+   * tots dos temes.
    *
-   * By day they are inks: dark enough to be words on paper. */
+   * De dia són tintes: prou fosques per ser paraules sobre paper. */
   --ds-success: oklch(0.44 0.12 149);
   --ds-success-hi: oklch(0.4 0.11 149);
-  /* A burnt orange, darker than the red words beside it: hue alone is 22 degrees
-   * and in greyscale that is nothing. */
+  /* Un taronja cremat, més fosc que les paraules vermelles al costat: el to per si
+   * sol és de 22 graus, i en escala de grisos això no és res. */
   --ds-error: oklch(0.44 0.11 50);
   --ds-warning: oklch(0.485 0.1 92);
   --ds-warning-deep: oklch(0.52 0.105 92);
-  --ds-badge-past-bg: oklch(0.82 0.14 88); /* the "already happened" chip */
+  --ds-badge-past-bg: oklch(0.82 0.14 88); /* el xip de «ja ha passat» */
   --ds-badge-past-fg: oklch(0.2 0.03 60);
-  --ds-unknown: oklch(0.46 0.16 300); /* violet: QR not from this association */
-  --ds-on-state: oklch(0.984 0.015 81); /* text on a filled state chip */
+  --ds-unknown: oklch(0.46 0.16 300); /* violeta: QR que no és d'aquesta associació */
+  --ds-on-state: oklch(0.984 0.015 81); /* text sobre un xip d'estat ple */
   --ds-bg-paid: oklch(0.955 0.03 149);
   --ds-bg-live: oklch(0.93 0.05 149);
   --ds-bg-winning: oklch(0.955 0.024 45);
@@ -139,20 +145,20 @@
   --ds-car-line: oklch(0.72 0.027 70);
   --ds-car-wheel: oklch(0.6 0.025 62);
   --ds-venue: oklch(0.95 0.018 81);
-  --ds-tape: oklch(0.88 0.07 95 / 0.9); /* what holds a note to the wall */
+  --ds-tape: oklch(0.88 0.07 95 / 0.9); /* el que aguanta una nota a la paret */
 
-  /* What sits over a photograph is dark in both themes: it is there so that
-   * light text can be read over whatever the picture happens to be. */
+  /* El que hi ha sobre una fotografia és fosc en tots dos temes: hi és perquè el
+   * text clar es pugui llegir sobre el que hi hagi a la imatge. */
   --ds-scrim-chip: oklch(0.16 0.012 25 / 0.85);
   --ds-scrim-bar: oklch(0.13 0.012 25 / 0.94);
   --ds-over-photo: oklch(0.984 0.015 81);
-  /* The veil under a sheet. */
+  /* El vel sota un full. */
   --ds-veil: oklch(0.16 0.012 36 / 0.62);
   --ds-bg-door-panel: oklch(0.934 0.019 80);
 
-  /* ─── SHARED BY BOTH ─────────────────────────────────────────────────── */
+  /* ─── COMUNS A TOTS DOS ─────────────────────────────────────────────────── */
   --ds-blur-bar: 14px;
-  --ds-selected-marker: 3px; /* width of the inset rail on a selected row */
+  --ds-selected-marker: 3px; /* amplada de la vora interior d'una fila seleccionada */
 
   /* ─── TYPOGRAPHY ─────────────────────────────────────────────────────── */
   --ds-font-display: 'Barlow Condensed', 'Barlow UI fallback', 'Inter Variable', sans-serif;
@@ -166,8 +172,8 @@
 
   /* Display — uppercase, compact leading. Barlow Condensed. */
   --ds-display-xs: 19px;
-  /* The screen title on seven screens. It had no step and was written
-   * as a literal every time. */
+  /* El títol de pantalla a set pantalles. No tenia escaló i s'escrivia com a
+   * literal cada vegada. */
   --ds-display-s: 30px;
   --ds-display-sm: 26px;
   --ds-display-md: 38px;
@@ -192,7 +198,7 @@
    * cap al graó del costat el dia que algú els miri. La llista no ha de créixer
    * cada cop que una pantalla vulgui mig píxel; aquests tres hi són perquè ja
    * eren a tot arreu, no perquè calguessin. */
-  --ds-fs-3xs: 0.6875rem; /* tab label, 11px at the default root size */
+  --ds-fs-3xs: 0.6875rem; /* etiqueta de pestanya, 11px a la mida d'arrel per defecte */
   --ds-fs-2xs: 0.75rem;
   --ds-fs-xs-lo: 0.75rem;
   --ds-fs-xs: 0.78125rem;
@@ -207,20 +213,20 @@
   --ds-fs-3xl: 1.375rem;
   --ds-leading-base: 1.3;
 
-  /* The name of a section, and of a field, a chip or a column. */
+  /* El nom d'una secció, i d'un camp, un xip o una columna. */
   --ds-label-size: 20px;
   --ds-label-size-sm: 16px;
 
   /* ─── RADII ──────────────────────────────────────────────────────────── */
-  /* DELIBERATE. The si/potser/no buttons and the point-reason buttons are
-   * square in the prototype. Do not round them. */
+  /* DELIBERAT. Els botons sí/potser/no i els del motiu del punt són quadrats al
+   * prototip. No els arrodoneixis. */
   --ds-radius-cta: 0;
   --ds-radius-hairline: 2px;
   --ds-radius-xs: 3px;
   --ds-radius-sm: 6px;
   --ds-radius-md: 8px;
   --ds-radius-lg: 10px;
-  --ds-radius-card: 14px; /* cards, pills, the centre tab square */
+  --ds-radius-card: 14px; /* targetes, píndoles, el quadrat central de la pestanya */
   --ds-radius-chip: 17px;
   --ds-radius-round: 21px;
   --ds-radius-circle: 50%;
@@ -234,11 +240,11 @@
   --ds-gap-sm: 12px;
   --ds-gap-md: 14px;
 
-  /* ─── LAYOUT AND SAFE AREAS ──────────────────────────────────────────── */
-  /* 430px, from the desktop mock: the app does not change on a laptop, it
-   * just stops stretching. Wider than the 390px the prototype is drawn at, so
-   * a modern phone uses its whole screen, and narrow enough that a line of
-   * text stays a line of text. */
+  /* ─── DISPOSICIÓ I ÀREES SEGURES ──────────────────────────────────────────── */
+  /* 430px, del maquetat d'escriptori: l'app no canvia en un portàtil, només
+   * deixa d'estirar-se. Més ampla que els 390px en què es dibuixa el prototip,
+   * perquè un mòbil modern usi tota la pantalla, i prou estreta perquè una línia
+   * de text segueixi sent una línia de text. */
   --ds-shell-max-w: 430px;
   /* Compte: amb `apple-mobile-web-app-status-bar-style: black` —el que tria
    * l'index.html, i hi diu per què— iOS reserva la barra d'estat i aquest
@@ -293,29 +299,29 @@
   --ds-sticky-top: 0px;
 
   /* ─── BUTTONS ────────────────────────────────────────────────────────── */
-  /* Catalan runs 15-20% longer than English. Buttons GROW, never clip.
-   * There is deliberately no --ds-btn-height. */
-  --ds-btn-min-h: 56px; /* the small CTA in the prototype */
-  --ds-btn-min-h-lg: 62px; /* the big one */
+  /* El català és entre un 15 i un 20% més llarg que l'anglès. Els botons CRESSEN,
+   * mai no es retallen. Per això no hi ha cap --ds-btn-height. */
+  --ds-btn-min-h: 56px; /* el petit CTA del prototip */
+  --ds-btn-min-h-lg: 62px; /* el gran */
   --ds-btn-pad-y: 14px;
   --ds-btn-pad-x: 18px;
   --ds-btn-fs: var(--ds-fs-xl);
   --ds-btn-fw: var(--ds-fw-bold);
   --ds-btn-leading: 1.15;
 
-  /* ─── MOTION ─── four lengths, and nothing in between ─────────────────
-   * There were eight, a few milliseconds apart, and nobody could say why one
-   * thing took 220 and the next 280. What decides now is how far it goes:
+  /* ─── MOVIMENT ─── quatre durades, i cap de mig ───────────────────────────
+   * N'hi havia vuit, a pocs mil·lisegons els uns dels altres, i ningú no sabia
+   * dir per què una cosa trigava 220 i la següent 280. Ara decideix fins on va:
    *
-   *   micro  something answers a finger where it is
-   *   func   something appears, leaves or changes places on the same screen
-   *   space  something crosses the screen: a poster opening, a sheet
-   *   expr   the three moments worth stopping for, and only those: you are in,
-   *          a new badge, a plan revealed
+   *   micro  alguna cosa respon a un dit on és
+   *   func   alguna cosa apareix, marxa o canvia de lloc a la mateixa pantalla
+   *   space  alguna cosa creua la pantalla: un cartell que s'obre, un full
+   *   expr   els tres moments que valen la pena, i només aquests: ets dins,
+   *          una insígnia nova, un pla destapat
    *
-   * Leaving is shorter than arriving, by the same factor everywhere: whatever is
-   * going away has already been read. Every movement can be turned around
-   * halfway (`src/ui/motion.ts`), and none of them holds up a tap. */
+   * Marxar és més curt que arribar, pel mateix factor a tot arreu: el que se'n
+   * va ja s'ha llegit. Tots els moviments es poden girar a mig camí
+   * (`src/ui/motion.ts`), i cap no retarda un toc. */
   --ds-dur-micro: 120ms;
   --ds-dur-func: 200ms;
   --ds-dur-space: 300ms;
@@ -323,23 +329,26 @@
   --ds-dur-out: 0.72;
   --ds-ease: cubic-bezier(0.2, 0, 0.2, 1);
   --ds-ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
-  /* The curve iOS uses for its own sheets: fast off the edge, long settle. */
+  /* La corba que fa servir iOS per als seus propis fulls: ràpida en sortir de la
+   * vora, i llarga en assentar-se. */
   --ds-ease-space: cubic-bezier(0.32, 0.72, 0, 1);
   --ds-ease-exit: cubic-bezier(0.4, 0, 1, 0.6);
-  /* A stamp: it lands, gives a little and stays. */
+  /* Un segell: aterra, cedeix una mica i es queda. */
   --ds-ease-stamp: cubic-bezier(0.3, 1.5, 0.5, 1);
   --ds-screen-rise: 10px;
 
-  /* ─── THE DOOR ─── the same in both themes, because it is always dark ────
-   * A camera picture is behind it and the phone is held up in a dark room. The
-   * scrims are what keep light text legible over whatever the lens points at. */
+  /* ─── LA PORTA ─── igual en tots dos temes, perquè sempre és fosca ────────
+   * Darrere hi ha la imatge de la càmera, i el mòbil se sosté en una sala a les
+   * fosques. Les capes de degradat són les que mantenen llegible el text clar
+   * sobre el que apunta l'objectiu. */
   --ds-bg-door: oklch(0.11 0.008 25);
-  /* On the white square a QR sits on, which is white in both themes. */
+  /* Sobre el quadrat blanc on es posa un QR, que és blanc en tots dos temes. */
   --ds-qr-text: oklch(0.42 0.012 45);
-  /* Under words laid on somebody's photo. Dark in both themes: a photo has none. */
+  /* Sota les paraules posades sobre la foto d'algú. Fosc en tots dos temes: una
+   * foto no en té. */
   --ds-bg-over-photo: oklch(0.13 0.012 25 / 0.82);
-  /* The verdict fills half the screen, so that it can be read out of the corner
-   * of an eye with an arm stretched out. Each ground carries its own text. */
+  /* El veredicte ocupa la meitat de la pantalla, perquè es pugui llegir de reüll
+   * amb el braç estès. Cada fons porta el seu propi text. */
   --ds-fill-success: oklch(0.46 0.12 149);
   --ds-fill-success-fg: oklch(0.984 0.015 81);
   --ds-fill-warning: oklch(0.84 0.15 85);
@@ -362,10 +371,10 @@
 :root[data-tema='nit'] {
   color-scheme: dark;
 
-  /* ─── SURFACES ─── warm neutrals tinted toward the brand hue ─────────── */
-  --ds-bg-canvas: oklch(0.1 0.008 25); /* behind the phone-width shell */
+  /* ─── SUPERFÍCIES ─── neutres càlids, tintats cap al to de la marca ──────── */
+  --ds-bg-canvas: oklch(0.1 0.008 25); /* darrere de la carcassa d'amplada de mòbil */
   --ds-bg-root: oklch(0.11 0.008 25); /* immersive screens (scanner) */
-  --ds-bg-app: oklch(0.15 0.012 25); /* the app background — 21 uses */
+  --ds-bg-app: oklch(0.15 0.012 25); /* el fons de l'app — 21 usos */
   --ds-bg-bar: oklch(0.13 0.012 25 / 0.96); /* tab bar, sheets, overlays */
   --ds-bg-bar-solid: oklch(0.13 0.012 25); /* @supports fallback */
 
@@ -383,7 +392,7 @@
   --ds-border-hairline: var(--ds-surface-3);
   --ds-border: var(--ds-surface-5); /* tab bar border-top */
   --ds-border-strong: var(--ds-surface-8);
-  /* Chart marks carry data even when their labels are hidden on mobile. */
+  /* Les marques de gràfic porten dades encara que les etiquetes s'amaguin en mòbil. */
   --ds-chart-fill: oklch(0.55 0.016 25);
   --ds-border-input: oklch(0.54 0.016 25);
 
@@ -396,28 +405,32 @@
     oklch(0.25 0.022 25) 7px 14px
   );
 
-  /* ─── TEXT ─── warm off-whites. Never pure white on this background. ───
-   * The prototype's 0.90/0.88/0.86/0.84 and 0.72/0.70/0.68/0.66 ramps are
-   * drift, not intent: the steps sit below the just-noticeable difference.
-   * Collapsed to one value each. Measured contrast on --ds-bg-app in comments. */
+  /* ─── TEXT ─── blancs càlids. Mai blanc pur sobre aquest fons. ───
+   * Les rampes 0.90/0.88/0.86/0.84 i 0.72/0.70/0.68/0.66 del prototip són una
+   * deriva, no una intenció: els passos queden per sota de la diferència
+   * perceptible. S'han reduït a un valor per a cada una. El contrast mesurat
+   * sobre --ds-bg-app és als comentaris. */
   --ds-text-primary: oklch(0.97 0.008 60); /* 18.0:1 */
   --ds-text-secondary: oklch(0.88 0.01 55); /* 13.7:1 */
   --ds-text-muted: oklch(0.7 0.012 50); /* 7.4:1 */
-  --ds-text-muted-lo: oklch(0.66 0.012 45); /* inactive tab label, 6.5:1 on bar */
-  /* 5.4:1 — eyebrows and labels. The most-used colour in the whole
-   * prototype (54 times). Keep it exact. */
+  --ds-text-muted-lo: oklch(
+    0.66 0.012 45
+  ); /* etiqueta de pestanya inactiva, 6.5:1 sobre la barra */
+  /* 5.4:1 — encapçalaments i etiquetes. El color més usat de tot el prototip
+   * (54 vegades). Cal mantenir-lo exacte. */
   --ds-text-dim: oklch(0.62 0.012 45);
-  /* 4.0:1 — BELOW AA for body text. Decorative and disabled states only. */
+  /* 4.0:1 — PER SOTA DE L'AA per al text del cos. Només per a estats decoratius
+   * i desactivats. */
   --ds-text-faint: oklch(0.595 0.012 45);
-  /* 3.4:1 — quieter than faint on purpose: the "=" in the ranking's
-   * movement column, which has to be visibly less loud than the arrows
-   * on either side of it. Never text. */
+  /* 3.4:1 — més apagat a propòsit que el feble: el "=" de la columna de moviment
+   * del rànquing, que ha de sonar visiblement menys que les fletxes de cada
+   * costat. Mai text. */
   --ds-text-faint-lo: oklch(0.5 0.012 45);
-  --ds-text-inverse: oklch(0.16 0.012 25); /* on a light or filled chip */
+  --ds-text-inverse: oklch(0.16 0.012 25); /* sobre un xip clar o ple */
 
-  /* ─── BRAND ─── the other block a fork needs to touch ──────────────────
-   * The lighter OKLCH accent is for rails, outlines and words on dark. The
-   * filled red and the cream on it are the same ones as by day. */
+  /* ─── MARCA ─── l'altre bloc que una còpia d'aquesta app ha de tocar ─────────
+   * L'accent OKLCH més clar és per a vores, línies i paraules sobre fons fosc.
+   * El vermell ple i el crema que hi ha a sobre són els mateixos que de dia. */
   --ds-mark: var(--ds-text-on-brand);
   --ds-brand: oklch(0.62 0.22 25);
   --ds-brand-strong: oklch(0.68 0.22 25);
@@ -430,82 +443,82 @@
   --ds-brand-tint: oklch(0.19 0.03 25); /* selected row, soft */
   --ds-brand-tint-strong: oklch(0.21 0.05 25); /* selected row */
 
-  /* The strip pinned under the ranking header that tells you where you are.
-   * A brand-tinted band rather than a card: it belongs to the header, and at
-   * the same lightness as a surface it would read as the first row of the
-   * table. */
+  /* La franja fixada sota la capçalera del rànquing que diu on ets. Una banda
+   * tintada de la marca i no una targeta: pertany a la capçalera, i amb la
+   * mateixa lluminositat que una superfície semblaria la primera fila de la
+   * taula. */
   --ds-brand-banner: oklch(0.24 0.06 25);
   --ds-brand-banner-border: oklch(0.35 0.1 25);
   --ds-brand-banner-fg: oklch(0.8 0.03 40);
   --ds-link: oklch(0.72 0.14 25);
   --ds-link-hover: oklch(0.82 0.14 25);
   --ds-shadow-brand: 0 10px 34px oklch(0.62 0.22 25 / 0.4);
-  --ds-selected-fg: oklch(0.86 0.06 30); /* the position number on your own row */
+  --ds-selected-fg: oklch(0.86 0.06 30); /* el número de posició a la teva pròpia fila */
   /* ─── end brand block ────────────────────────────────────────────────── */
 
-  /* ─── STATE ─── the same hard rule, and lights instead of inks ────────── */
-  /* Lifted from L 0.78, where it had exactly the same lightness as
-   * --ds-brand-label — a green delta and a red link, side by side on the home
-   * screen, identical in greyscale and to anyone with a red-green deficiency. */
+  /* ─── ESTAT ─── la mateixa regla dura, i llums en lloc de tintes ──────────── */
+  /* Pujat des de L 0.78, on tenia exactament la mateixa lluminositat que
+   * --ds-brand-label: un delta verd i un enllaç vermell, un al costat de l'altre
+   * a la pantalla d'inici, idèntics en escala de grisos i per a qui té un
+   * dèficit de percepció del vermell i el verd. */
   --ds-success: oklch(0.84 0.16 145); /* scanner tick, positive deltas, points */
   --ds-success-hi: oklch(0.88 0.16 145);
-  /* Bright orange. Separated from the brand in BOTH lightness (0.62 to 0.74)
-   * and hue (25 to 48), which is what lets them be told apart at low
-   * brightness. */
+  /* Taronja llum. Separat de la marca tant en lluminositat (0.62 a 0.74) com en
+   * to (25 a 48), que és el que permet distingir-los amb poca lluminositat. */
   --ds-error: oklch(0.62 0.19 48);
-  /* "QR already used", expiries. Moved from the prototype's hue 78 to 90. At
-   * 78 it sat only 30 degrees from --ds-error, and in the scanner those two
-   * ARE the two failure states. At 90 the gap is 42 degrees. A deliberate
-   * departure from the prototype. */
+  /* «QR ja utilitzat», caducitats. Mogut del to 78 del prototip al 90. A 78
+   * quedava només a 30 graus de --ds-error, i a l'escàner aquests dos SÓN els
+   * dos estats de fracàs. A 90 la distància és de 42 graus. Una desviació
+   * deliberada del prototip. */
   --ds-warning: oklch(0.84 0.15 90);
   --ds-warning-deep: oklch(0.68 0.15 86); /* last places, "full up", pending */
-  --ds-badge-past-bg: oklch(0.78 0.15 86); /* the "already happened" chip */
+  --ds-badge-past-bg: oklch(0.78 0.15 86); /* el xip de «ja ha passat» */
   --ds-badge-past-fg: oklch(0.17 0.03 60);
-  --ds-unknown: oklch(0.72 0.13 300); /* violet: QR not from this association */
-  --ds-on-state: oklch(0.16 0.012 25); /* dark text on a filled state chip */
-  /* The paid row's tint. Barely a colour — enough that a scan down the list
-   * finds the unpaid ones, not so much that twelve green rows shout. */
+  --ds-unknown: oklch(0.72 0.13 300); /* violeta: QR que no és d'aquesta associació */
+  --ds-on-state: oklch(0.16 0.012 25); /* text fosc sobre un xip d'estat ple */
+  /* El to de la fila pagada. Gairebé no és un color: prou perquè un cop d'ull a la
+   * llista trobi les no pagades, però no tant que dotze files verdes cridin. */
   --ds-bg-paid: oklch(0.185 0.02 145);
-  /* The "this is live" strip at the top of the event form. Louder than
-   * the paid row because it is a state, not a row in a list. */
+  /* La franja «això és en directe», a dalt del formulari d'esdeveniment. Més forta
+   * que la fila pagada perquè és un estat, no una fila d'una llista. */
   --ds-bg-live: oklch(0.22 0.05 145);
-  /* The idea that is winning, and the proportion bar under the rest. Barely a
-   * tint: one row out of five is highlighted and twelve rows of it would
-   * shout. */
+  /* La idea que guanya, i la barra de proporció sota la resta. Gairebé un to: una
+   * fila de cada cinc és la ressaltada, i dotze files així cridarien. */
   --ds-bg-winning: oklch(0.185 0.024 25);
   --ds-bar-idea: oklch(0.42 0.07 25);
-  /* The drawn car on the lifts screen. Quiet on purpose: the faces around it
-   * are what the picture is about, and a bright car would outrank them. */
+  /* El cotxe dibuixat a la pantalla d'ascensors. Discret a propòsit: les cares
+   * que hi ha al voltant són el que la imatge tracta, i un cotxe brillant les
+   * eclipsaria. */
   --ds-car-body: oklch(0.225 0.016 25);
   --ds-car-line: oklch(0.34 0.016 25);
   --ds-car-wheel: oklch(0.32 0.016 25);
-  /* The room on "who is inside now". Lighter than the app so the box reads
-   * as a place, dark enough that the faces around it stay the subject. */
+  /* La sala de «qui és dins ara». Més clara que l'app perquè la caixa es llegeixi
+   * com un lloc, i prou fosca perquè les cares del voltant siguin el subjecte. */
   --ds-venue: oklch(0.175 0.014 25);
   --ds-tape: oklch(0.5 0.05 95 / 0.8);
 
-  /* The "at the door right now" panel on the junta home. Warmer and lighter
-   * than the app behind it, because it is the one thing on that screen that
-   * is happening in the next few hours. */
+  /* El panell «a la porta ara mateix» de la pantalla inicial de la junta. Més
+   * càlid i més clar que l'app que hi ha darrere, perquè és l'única cosa
+   * d'aquella pantalla que passa en les properes hores. */
   --ds-bg-door-panel: oklch(0.19 0.03 25);
   --ds-veil: oklch(0.1 0.008 25 / 0.8);
 }
 
-/* Keep these accents independent of layout and of the action they confirm.
- * Everything here is opt-in by `no-preference`: with reduced motion the same
- * content simply appears in its final place. */
+/* Mantén aquests accents independents del disseny i de l'acció que confirmen.
+   * Tot això és opt-in per `no-preference`: amb moviment reduït, el mateix
+   * contingut simplement apareix al seu lloc final. */
 @media (prefers-reduced-motion: no-preference) {
   .motion-sheet {
     animation: comi-sheet-in var(--ds-dur-space) var(--ds-ease-space) both;
   }
 
-  /* The slip that says you are in. It comes up a little crooked and settles, and
-   * the character is stamped on it once it is there. */
+  /* El paper que diu que ets dins. Puja una mica torçat i s'assenta, i el
+   * personatge s'hi estampa un cop ja hi és. */
   .motion-slip {
     animation: comi-slip-in var(--ds-dur-expr) var(--ds-ease-enter) both;
   }
 
-  /* The strips on the profile, still swinging a little from being hung. */
+  /* Les tires del perfil, encara balancejant-se una mica des que es van penjar. */
   .motion-penja {
     transform-origin: 50% 0;
     animation: comi-penja var(--ds-dur-expr) ease-out backwards;

@@ -4,8 +4,9 @@ import { describe, expect, it, vi } from 'vitest'
 import { EventPreview, type PreviewData } from './EventPreview'
 
 /**
- * Scheduling a reveal leaves the editor free to inspect both member crops
- * while the covered preview omits the private content.
+ * Programar una destapada deixa l'editor lliure per inspeccionar els dos
+ * retalls de soci, mentre la previsualització tapada en omet el contingut
+ * privat.
  */
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { resolvedLanguage: 'ca' } }),

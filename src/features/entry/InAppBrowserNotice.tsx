@@ -6,19 +6,19 @@ import { Button, ButtonLink } from '@/ui/Button/Button'
 import { Notice } from '@/ui/Notice/Notice'
 
 /**
- * What the door says, instead of Google's button, inside another app's browser.
+ * Què diu la porta en lloc del botó de Google, dins del navegador d'una altra app.
  *
- * The link is the page as it is right now, query and all: the invitation code
- * rides in `?codi=`, and a copy that lost it would send somebody to the "ask
- * for access" door they were invited past. The hash goes, because nothing here
- * reads it and an intent URL cannot carry one.
+ * L'enllaç és la pàgina tal com està ara mateix, amb query i tot: el codi de la
+ * invitació va a `?codi=`, i una còpia que l'hagués perdut enviaria algú a la
+ * porta de «demana accés» davant de la qual ja l'havien convidat. El hash se'n
+ * va, perquè aquí ningú no el llegeix i una URL d'intent no en pot portar cap.
  *
- * Android gets a button that asks for Chrome. iOS has no equivalent that works
- * — a `x-safari-https://` scheme is dead in the current webviews — so there the
- * words and the copy button do the job, and the copy button has to prove it
- * worked: the label turns into the confirmation, and when the clipboard is
- * refused the link is put on screen in a field that selects itself, which is
- * the one fallback that cannot fail.
+ * Android obté un botó que demana Chrome. iOS no té cap equivalent que funcioni
+ * (un esquema `x-safari-https://` és mort en les webviews actuals), així que
+ * allà fan la feina les paraules i el botó de copiar, i el botó de copiar ha
+ * de demostrar que ha funcionat: l'etiqueta es converteix en la confirmació, i
+ * quan el portapapers es rebutja l'enllaç es mostra en un camp que es selecciona
+ * sol, que és l'única alternativa que no pot fallar.
  */
 
 function currentLink(): string {
@@ -28,17 +28,17 @@ function currentLink(): string {
 }
 
 /**
- * The async Clipboard API first; failing that, the old `execCommand` on a
- * throwaway textarea, which embedded webviews honour more often than they
- * expose `navigator.clipboard`. Only when both fail does the person get the
- * field to copy by hand.
+ * Primer l'API Clipboard asíncrona; si falla, el vell `execCommand` sobre un
+ * textarea de mentida, que les webviews incrustades respecten més sovint que
+ * exposar `navigator.clipboard`. Només quan fallen les dues, la persona rep el
+ * camp per copiar a mà.
  */
 async function writeClipboard(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text)
     return true
   } catch {
-    // Fall through to the legacy path.
+    // Cau al camí antic.
   }
   const area = document.createElement('textarea')
   area.value = text
@@ -74,7 +74,7 @@ export function InAppBrowserNotice({ className = '' }: { readonly className?: st
         setCopy('idle')
       }, 2500)
     } else {
-      // Not retried: the link is on screen now.
+      // No es reintenta: l'enllaç ja és a la pantalla.
       setCopy('failed')
     }
   }

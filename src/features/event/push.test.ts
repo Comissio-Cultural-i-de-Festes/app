@@ -10,7 +10,7 @@ vi.mock('@/lib/supabase', () => ({
 
 import { ensureSubscriptionSaved, sameKey } from './push'
 
-// AQIDBA is 1,2,3,4; BQYHCA is 5,6,7,8.
+// AQIDBA és 1,2,3,4; BQYHCA és 5,6,7,8.
 const CURRENT = Uint8Array.of(1, 2, 3, 4).buffer
 const OTHER = Uint8Array.of(5, 6, 7, 8).buffer
 

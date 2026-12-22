@@ -15,11 +15,12 @@ import { QrCard } from './QrCard'
 import { qrQuery, readCachedToken } from './api'
 
 /**
- * The door pass.
+ * La passada de la porta.
  *
- * Less is the whole design here: a big code, a big name under it, and nothing
- * competing with either. Somebody is holding this up in a queue, at night, to
- * a person who has ninety more to scan. The card itself lives in `QrCard`.
+ * Menys és tot el disseny aquí: un codi gran, un nom gran a sota i res que
+ * competeixi amb cap dels dos. Algú el té aixecat en una cua, de nit, davant
+ * d'una persona a qui encara en queden noranta per escanejar. La targeta en si
+ * viu a `QrCard`.
  */
 
 /** La targeta blanca, la mateixa mida, mentre el codi arriba. */
@@ -42,13 +43,13 @@ export function QrScreen() {
   const { data: profile } = useMyProfile()
   const [asking, setAsking] = useState(false)
 
-  // A profile that is not active has no door token and cannot get one — the
-  // door would turn them away anyway. Known BEFORE the request, so the screen
-  // says the true thing instead of asking the server a question whose NULL
-  // answer is indistinguishable from a request that never arrived.
+  // Un perfil que no està actiu no té token de porta i no en pot obtenir cap: la
+  // porta el rebutjaria igualment. Es coneix ABANS de la petició, perquè la
+  // pantalla digui la veritat en lloc de preguntar al servidor una cosa la
+  // resposta NULL de la qual és indistingible d'una petició que no ha arribat.
   //
-  // Only when the profile has actually loaded. Offline it has not, and offline
-  // is exactly when the cached token below has to win.
+  // Només quan el perfil s'ha carregat de debò. Fora de línia no s'ha carregat,
+  // i fora de línia és exactament quan el token desat ha de guanyar.
   const inactive = profile !== undefined && profile !== null && profile.estat !== 'actiu'
 
   const token = useQuery({
@@ -57,14 +58,15 @@ export function QrScreen() {
     initialData: () => readCachedToken(userId) ?? undefined,
   })
   const view = useAvailability(token)
-  // The query may already have the server's pass when storage rejects the
-  // write. Compare a read-back for this account, including after a rotation.
+  // La consulta pot tenir ja el passi del servidor quan l'emmagatzematge rebutja
+  // l'escriptura. Compara una lectura per a aquest compte, també després d'una
+  // rotació.
   const saved = token.data !== undefined && readCachedToken(userId) === token.data
 
-  // Keeps the screen from dimming while it is being shown. There is no way to
-  // raise the brightness from a web page — the line below asks the person to
-  // do that — but there is a way to stop the phone deciding, thirty seconds
-  // into a queue, that nobody is looking at it.
+  // Evita que la pantalla s'enfosqueixi mentre es mostra. No hi ha manera de pujar
+  // la brillantor des d'una pàgina web (la línia de sota demana a la persona que
+  // ho faci), però sí de fer que el mòbil no decideixi, trenta segons dins d'una
+  // cua, que ningú no el mira.
   useEffect(() => {
     let lock: WakeLockSentinel | null = null
     let cancelled = false
@@ -75,7 +77,7 @@ export function QrScreen() {
         else lock = sentinel
       },
       () => {
-        /* denied, or the tab is not visible. Nothing depends on it. */
+        /* denegat, o la pestanya no és visible. Res no en depèn. */
       },
     )
 

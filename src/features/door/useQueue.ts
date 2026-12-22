@@ -5,21 +5,21 @@ import { type QueuedScan, onReconnect, pending, usable } from '@/lib/queue'
 import { type Settled, flushQueue, onSettled } from './api'
 
 /**
- * How many scans are still waiting, and getting them sent.
+ * Quants escaneigs queden encara pendents d'enviar.
  *
- * Shared by both door screens rather than living on the scanner, because a
- * night can be run entirely from the manual list — a flat battery, a QR that
- * will not read — and a queue that only drains on a screen nobody opened is a
- * queue that never drains.
+ * Es comparteix entre les dues pantalles de la porta en lloc de viure a
+ * l'escàner, perquè una nit es pot fer tota des de la llista manual (una
+ * bateria morta, un QR que no es llegeix), i una cua que només es buida en
+ * una pantalla que ningú no ha obert és una cua que mai no es buida.
  */
 export interface QueueState {
-  /** Waiting to be sent. */
+  /** Esperant per ser enviat. */
   readonly queued: number
-  /** Set aside, not waiting for anything: somebody has to look. See `Held`. */
+  /** Apartats, sense esperar res: algú els ha de mirar. Vegeu `Held`. */
   readonly held: readonly QueuedScan[]
   /**
-   * Whether this phone can write the queue at all. False means a scan with no
-   * signal goes nowhere, and the junta should know before the first one.
+   * Si aquest mòbil pot escriure la cua. Fals vol dir que un escaneig sense
+   * senyal no va enlloc, i la junta ho ha de saber abans del primer.
    */
   readonly usable: boolean
   readonly online: boolean
@@ -36,8 +36,8 @@ export function useQueue(): QueueState {
   const [canWrite, setCanWrite] = useState(true)
   const [online, setOnline] = useState(() => navigator.onLine)
 
-  // The rows and not `count()`: the held ones are in the same store and are
-  // not waiting for anything, so a single number would count them as queued.
+  // Les files i no `count()`: les retingudes són a la mateixa taula però no
+  // esperen res, així que un sol número les comptaria com a en cua.
   const refresh = useCallback(() => {
     void pending().then((all) => {
       const held = all.filter((row) => row.held !== undefined)
@@ -46,10 +46,11 @@ export function useQueue(): QueueState {
     void usable().then(setCanWrite)
   }, [])
 
-  // An open that answered after the deadline, or once an older tab let go.
-  // Without this, "no es pot desar la cua" stayed up over a queue that works.
-  // And every answer, because the flush is not always this hook's: the root
-  // runs one too (`useScanDrain`), and the count has to follow it.
+  // Una obertura que va respondre després del termini, o quan una pestanya més
+  // antiga va deixar anar. Sense això, «no es pot desar la cua» quedava visible
+  // sobre una cua que funciona. I cada resposta, perquè el buidatge no és sempre
+  // d'aquest hook: l'arrel també n'executa un (`useScanDrain`), i el comptador
+  // ha de seguir-lo.
   useEffect(() => {
     refresh()
     const offs = [onReconnect(refresh), onSettled(refresh)]
@@ -72,8 +73,9 @@ export function useQueue(): QueueState {
 
     window.addEventListener('online', wentOnline)
     window.addEventListener('offline', wentOffline)
-    // `online` fires on a change, not on a recovery the browser did not
-    // notice — a captive portal, a tunnel — so there is a slow poll behind it.
+    // `online` es dispara en un canvi, no en una recuperació que el navegador no
+    // ha notat (un portal captiu, un túnel), així que hi ha una consulta lenta
+    // al darrere.
     const timer = window.setInterval(() => {
       if (navigator.onLine) drain()
     }, RETRY_MS)
@@ -89,12 +91,13 @@ export function useQueue(): QueueState {
 }
 
 /**
- * Hears the answer to a scan that was only "saved" when it was made.
+ * Sent la resposta a un escaneig que només estava «desat» quan es va fer.
  *
- * Whichever screen ran the flush, every mounted one is told: the row that said
- * "saved, it goes when there is signal" is not necessarily on the screen that
- * happened to send it. The handler is read through a ref so a screen can pass
- * a fresh closure each render without re-subscribing.
+ * Sigui quina pantalla hagi executat el buidatge, s'avisa a totes les que
+ * estan muntades: la fila que deia «desat, quan hi hagi senyal s'enviarà» no
+ * és necessàriament a la pantalla que la va enviar. El handler es llegeix a
+ * través d'una ref perquè una pantalla pugui passar una closure nova a cada
+ * render sense tornar a subscriure's.
  */
 export function useSettled(handler: (answer: Settled) => void): void {
   const latest = useRef(handler)
@@ -111,12 +114,13 @@ export function useSettled(handler: (answer: Settled) => void): void {
 }
 
 /**
- * The line beside the count on both door screens, or null when all is well.
+ * La línia al costat del comptador de les dues pantalles de la porta, o null
+ * quan tot va bé.
  *
- * A queue that cannot be written comes first, whatever the count says: "0 a
- * la cua, sense xarxa" reads as a door that is coping, and with no queue it is
- * a door where every scan goes nowhere. Those two keys take no count — they
- * are not plurals, and passing one would send i18next looking for `_one`.
+ * Una cua que no es pot escriure va primer, digui el que digui el comptador:
+ * «0 a la cua, sense xarxa» sembla una porta que s'ho apanya, i sense cua és
+ * una porta on cada escaneig no va enlloc. Aquestes dues claus no reben cap
+ * comptador: no són plurals, i passar-ne un faria que i18next busqués `_one`.
  */
 export function queueNotice(
   state: QueueState,

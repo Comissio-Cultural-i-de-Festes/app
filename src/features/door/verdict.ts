@@ -168,6 +168,11 @@ export function displacedWorthSaying(outcome: DoorOutcome): boolean {
 const isFine = (outcome: DoorOutcome): boolean =>
   outcome.kind === 'sent' && SCAN_PRESENTATION[outcome.result.status].tone === 'success'
 
+/** En llegir un altre QR, la línia només marxa si era un sí. */
+export function keptOnRead(shown: DoorOutcome | null): DoorOutcome | null {
+  return shown !== null && !isFine(shown) ? shown : null
+}
+
 /** Només hi ha una línia, i un sí no tapa una cosa per resoldre. */
 export function keepDisplaced(shown: DoorOutcome | null, next: DoorOutcome): DoorOutcome {
   return shown !== null && isFine(next) && !isFine(shown) ? shown : next

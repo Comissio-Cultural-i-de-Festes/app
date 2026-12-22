@@ -149,6 +149,26 @@ describe('veredictes de l’escàner', () => {
     now.mockRestore()
   })
 
+  it('un «no» que ha arribat tard no s’esborra en llegir el QR següent', async () => {
+    let arriba: (result: CheckInResult) => void = () => undefined
+    scan
+      .mockReturnValueOnce(new Promise((resolve) => (arriba = resolve)))
+      .mockResolvedValue({ status: 'ok' })
+    await openScanner()
+
+    act(() => capture?.('QR A'))
+    act(() => capture?.('QR B'))
+    await act(async () => {
+      arriba({ status: 'not_a_member' })
+      await Promise.resolve()
+    })
+    await screen.findByText('door.displacedUnknown')
+
+    act(() => capture?.('QR C'))
+    expect(screen.getByText('door.displacedUnknown')).toBeInTheDocument()
+    await screen.findByText('scanner.ok')
+  })
+
   it('«Desfés» treu la persona que diu la targeta', async () => {
     const USER = '00000000-0000-4000-8000-0000000000a1'
     scan.mockResolvedValue({ status: 'ok', nombre: 'Persona Inventada', user_id: USER })

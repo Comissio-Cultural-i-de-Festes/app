@@ -26,6 +26,7 @@ import {
   displacedWorthSaying,
   isSaved,
   keepDisplaced,
+  keptOnRead,
   owes,
   shownOf,
   verdictFill,
@@ -122,7 +123,7 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
       latestRequest.current = request.clientRequestId
       const isLatest = () => latestRequest.current === request.clientRequestId
       setCard({ request, outcome: null })
-      setDisplaced(null)
+      setDisplaced(keptOnRead)
       buzz(READ_BUZZ)
 
       const arrived = (answer: DoorOutcome) => {

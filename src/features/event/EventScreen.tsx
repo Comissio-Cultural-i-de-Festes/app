@@ -51,6 +51,7 @@ import { useBack } from '@/lib/useBack'
 import { CalendarRow } from './Calendar'
 import { MeetingActa, MeetingRoster } from './Meeting'
 import { facesNames, useFaceNames } from './names'
+import { trossos } from './enllacos'
 import { eventPhase } from './phase'
 import { ViatgerBlock } from './ViatgerBlock'
 import { BigCountdown, InterestBlock } from './Teaser'
@@ -279,7 +280,9 @@ function Fitxa({ id }: { readonly id: string }) {
                 es llegeix i es recorre. A la porta, primer «ja hi ets?». */}
             {checkin === null ? peu : null}
             {e.teaser === null || e.teaser.trim() === '' ? null : (
-              <p className="text-2xl leading-[1.3] font-semibold [text-wrap:pretty]">{e.teaser}</p>
+              <p className="text-2xl leading-[1.3] font-semibold [overflow-wrap:anywhere] [text-wrap:pretty]">
+                {e.teaser}
+              </p>
             )}
             {e.descripcion === null ? null : <Text>{e.descripcion}</Text>}
             {e.transport_info === null ? null : (
@@ -404,8 +407,24 @@ function Text({
   readonly className?: string
 }) {
   return (
-    <p className={`text-lg leading-[1.5] whitespace-pre-line [text-wrap:pretty] ${className}`}>
-      {children}
+    <p
+      className={`text-lg leading-[1.5] whitespace-pre-line [overflow-wrap:anywhere] [text-wrap:pretty] ${className}`}
+    >
+      {trossos(children).map(({ text, enllac }, i) =>
+        enllac ? (
+          <a
+            key={i}
+            href={text}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-current underline underline-offset-4"
+          >
+            {text}
+          </a>
+        ) : (
+          text
+        ),
+      )}
     </p>
   )
 }

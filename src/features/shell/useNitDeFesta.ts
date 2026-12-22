@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
 
@@ -37,6 +37,8 @@ export function useNitDeFesta(): void {
     queryKey: homeKeys.upcoming(horizon),
     queryFn: () => fetchUpcoming(horizon),
     enabled: pathname.startsWith('/esdeveniment/'),
+    // La clau porta l'hora: sense la llista d'abans, a cada hora en punt es faria de dia.
+    placeholderData: keepPreviousData,
   })
 
   useNit(esNitDeFesta(events.data ?? [], now))

@@ -325,7 +325,7 @@ function Formulari({
 
   return (
     <>
-      <Notice as="div" tone="neutral">
+      <Notice as="div">
         <p className="text-md font-bold text-fg [text-wrap:pretty]">{t('viatger.privacy.what')}</p>
         <p className="mt-4 text-sm text-fg-secondary [text-wrap:pretty]">
           {t('viatger.privacy.who')}

@@ -208,7 +208,7 @@ function Panel({
   const ready = accepta ? event !== '' : nota.trim() !== ''
 
   return (
-    <div className={`border-l-[3px] border-brand bg-surface-1 pt-6 pb-7 ${GUTTER}`}>
+    <div className={`bg-surface-3 pt-6 pb-7 ${GUTTER}`}>
       {accepta ? (
         <>
           <label className="eyebrow block text-fg" htmlFor="idea-event">

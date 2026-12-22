@@ -31,10 +31,6 @@ export function PendingLine({ className = '' }: { readonly className?: string })
         'flex items-center gap-3 text-sm font-bold text-[var(--ds-warning-deep)] ' + className
       }
     >
-      <span
-        aria-hidden="true"
-        className="size-[8px] flex-none animate-pulse rounded-full bg-[var(--ds-warning-deep)]"
-      />
       {online
         ? t('checkin.pending', { count: queued })
         : t('checkin.pendingOffline', { count: queued })}

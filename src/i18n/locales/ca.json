@@ -2109,7 +2109,7 @@
     "none": "cap hora aquest curs",
     "activities_one": "{{count}} activitat",
     "activities_other": "{{count}} activitats",
-    "window": "{{des}} → {{fins}}",
+    "window": "{{des}} - {{fins}}",
     "today": "avui",
     "always": "tot el que has fet",
     "pending": "{{h}} encara per visar",

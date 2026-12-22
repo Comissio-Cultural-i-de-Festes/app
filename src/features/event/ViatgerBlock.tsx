@@ -127,7 +127,7 @@ export function ViatgerBlock({ eventId }: { readonly eventId: string }) {
           </Button>
         </Notice>
       ) : (
-        <Notice as="div" tone="ok" className="mt-6">
+        <Notice as="div" className="mt-6">
           <p className="text-base font-bold [text-wrap:pretty]">{t('viatger.block.doneTitle')}</p>
           <p className="mt-3 text-sm text-fg-secondary [text-wrap:pretty]">
             {t('viatger.block.doneBody', { date: dia })}

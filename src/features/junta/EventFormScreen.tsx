@@ -546,7 +546,7 @@ function EventForm() {
           {/* Per què el formulari s'ha encongit. Sense la frase, sembla que la
               pantalla s'hagi trencat. */}
           {isMeeting ? (
-            <Notice as="div" tone="neutral" className="mt-2 mb-9">
+            <Notice as="div" className="mt-2 mb-9">
               <p className="text-md font-bold [text-wrap:pretty]">{t('junta.form.meetingHasNo')}</p>
               <p className="mt-3 text-sm-lo leading-[1.4] text-fg-muted-lo [text-wrap:pretty]">
                 {t('junta.form.meetingHasNoSub')}

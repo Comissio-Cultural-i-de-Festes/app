@@ -62,7 +62,7 @@ export function StreakCard() {
       <h2 className="eyebrow text-fg">{t('streak.title')}</h2>
 
       {shape === 'trencada' && trencada_el !== null ? (
-        <Notice as="div" tone="neutral" className="mt-6">
+        <Notice as="div" className="mt-6">
           <p className="text-base font-bold [text-wrap:pretty]">
             {t('streak.broken.title', { n: perduda })}
           </p>

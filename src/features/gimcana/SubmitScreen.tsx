@@ -138,7 +138,7 @@ export function SubmitScreen() {
             {/* El «no val» de l'última vegada, amb el perquè. Sense ell, tornar
                 a provar-ho és endevinar. */}
             {prova.estat === 'rebutjada' ? (
-              <Notice as="div" tone="neutral" className="mt-7">
+              <Notice as="div" className="mt-7">
                 <p className="text-base font-bold [text-wrap:pretty]">
                   {t('gimcana.rejected.title')}
                 </p>

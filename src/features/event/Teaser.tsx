@@ -134,7 +134,7 @@ export function InterestBlock({
         // Ja premut. Una caixa verda i no el botó una altra vegada: el que fa
         // falta saber és què passarà i quan, no que es pot tornar a prémer.
         <>
-          <div className="border-l-[3px] border-success bg-surface-2 px-9 py-8">
+          <div className="bg-surface-3 px-9 py-8">
             <p className="text-base font-bold [text-wrap:pretty]">
               {t('event.teaser.done', { count: quants })}
             </p>

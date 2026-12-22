@@ -152,7 +152,7 @@ export function InvitesScreen() {
               </div>
 
               <p className="eyebrow-sm mt-9 text-fg-muted">{t('junta.invites.willPaste')}</p>
-              <Notice tone="neutral" size="tight" className="mt-4">
+              <Notice size="tight" className="mt-4">
                 {shareText}
               </Notice>
 

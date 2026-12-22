@@ -109,8 +109,8 @@ export function GimcanaTeamsBlock({
     onMutate: async ({ userId, to }: Move) => {
       await client.cancelQueries({ queryKey: peopleKey })
       const before =
-        client.getQueryData<PersonRow[]>(peopleKey)?.find((p) => p.user_id === userId)
-          ?.equip_id ?? null
+        client.getQueryData<PersonRow[]>(peopleKey)?.find((p) => p.user_id === userId)?.equip_id ??
+        null
       client.setQueryData<PersonRow[]>(peopleKey, (rows) =>
         rows === undefined ? rows : withTeam(rows, userId, to),
       )
@@ -157,7 +157,13 @@ export function GimcanaTeamsBlock({
     const to = tapTarget(person, active)
     setRefused(false)
     setKept((k) => new Set(k).add(person.user_id))
-    setLast({ userId: person.user_id, nombre: person.nombre, from: person.equip_id, to, undone: false })
+    setLast({
+      userId: person.user_id,
+      nombre: person.nombre,
+      from: person.equip_id,
+      to,
+      undone: false,
+    })
     move.mutate({ userId: person.user_id, to })
   }
 
@@ -279,7 +285,10 @@ export function GimcanaTeamsBlock({
       {teams.isPending || people.isPending ? (
         <Skeleton className="mt-6">
           {[0, 1, 2, 3, 4].map((n) => (
-            <div key={n} className={`flex items-center gap-5 border-b border-surface-4 py-6 ${GUTTER}`}>
+            <div
+              key={n}
+              className={`flex items-center gap-5 border-b border-surface-4 py-6 ${GUTTER}`}
+            >
               <SkeletonBar w="w-[26px]" h="h-[26px]" className="rounded-full" />
               <SkeletonBar w="w-[36px]" h="h-[36px]" className="rounded-full" />
               <span className="flex-1">
@@ -290,7 +299,10 @@ export function GimcanaTeamsBlock({
           ))}
         </Skeleton>
       ) : teams.isError || people.isError ? (
-        <p role="alert" className={`mt-6 text-md font-bold text-error [text-wrap:pretty] ${GUTTER}`}>
+        <p
+          role="alert"
+          className={`mt-6 text-md font-bold text-error [text-wrap:pretty] ${GUTTER}`}
+        >
           {t(errorKey(teams.error ?? people.error))}
         </p>
       ) : teamList.length === 0 ? (
@@ -312,7 +324,9 @@ export function GimcanaTeamsBlock({
       ) : (
         <>
           <div className={`mt-6 ${GUTTER}`}>
-            <p className="text-sm text-fg-muted [text-wrap:pretty]">{t('junta.gimcana.teamsLead')}</p>
+            <p className="text-sm text-fg-muted [text-wrap:pretty]">
+              {t('junta.gimcana.teamsLead')}
+            </p>
             <input
               value={query}
               onChange={(e) => {
@@ -340,11 +354,8 @@ export function GimcanaTeamsBlock({
                   }}
                   className={
                     'flex min-h-[46px] items-center justify-center px-4 py-3 text-md font-bold [text-wrap:balance] ' +
-                    // Suau i no ple: el vermell ple ja diu a dalt a quin equip
-                    // van els tocs, i dos botons vermells competien per ser «el
-                    // que mana». Aquest és un filtre de la llista i prou.
                     (onlyFree === only
-                      ? 'selected--soft text-fg'
+                      ? 'bg-brand-cta text-on-brand'
                       : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg-secondary')
                   }
                 >
@@ -407,7 +418,9 @@ export function GimcanaTeamsBlock({
                         <span
                           className={
                             'mt-[3px] block text-sm-lo [text-wrap:pretty] ' +
-                            (person.equip_id === null ? 'text-[var(--ds-warning-deep)]' : 'text-fg-muted')
+                            (person.equip_id === null
+                              ? 'text-[var(--ds-warning-deep)]'
+                              : 'text-fg-muted')
                           }
                         >
                           {sub}

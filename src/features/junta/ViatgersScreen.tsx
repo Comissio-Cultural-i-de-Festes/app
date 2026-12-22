@@ -132,7 +132,7 @@ export function ViatgersScreen() {
       ) : (
         <>
           <section className={`pt-8 ${GUTTER}`}>
-            <Notice tone="neutral">
+            <Notice>
               {t('junta.viatgers.note')}
               {e == null
                 ? null

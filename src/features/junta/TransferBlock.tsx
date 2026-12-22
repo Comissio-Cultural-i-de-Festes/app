@@ -124,7 +124,7 @@ export function TransferBlock({ admins }: { readonly admins: readonly RoleRow[] 
         <div className="mt-12 border-t border-surface-5 pt-9">
           <p className="eyebrow-sm text-warning-deep">{t('junta.roles.transfer.step2')}</p>
 
-          <div className="mt-6 border-l-[3px] border-warning bg-surface-1 px-9 py-8">
+          <div className="mt-6 bg-surface-3 px-9 py-8">
             <p className="display text-d-xs leading-[1.05] [text-wrap:balance]">
               {t('junta.roles.transfer.willBe', { name: chosen.nombre })}
             </p>

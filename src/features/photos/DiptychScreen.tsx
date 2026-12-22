@@ -168,7 +168,7 @@ export function DiptychScreen() {
               </div>
             ) : null}
 
-            <p className="mt-5 border-l-[3px] border-brand-cta bg-surface-3 px-7 py-6 text-sm text-fg-secondary [text-wrap:pretty]">
+            <p className="mt-5 bg-surface-3 px-7 py-6 text-sm text-fg [text-wrap:pretty]">
               {t('diptych.nobodyElse')}
             </p>
 

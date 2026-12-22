@@ -1,47 +1,15 @@
 /**
- * L'avís amb el filet de color a l'esquerra.
- *
- * Cinc pantalles el tenien escrit a mà amb la mateixa cadena de classes: el
- * perfil pendent d'aprovar a l'Inici, la sessió que s'ha quedat al navegador a
- * l'entrada, la posició a la llista d'espera d'un esdeveniment, la prova de
- * gimcana desada sense cobertura i les dues notes del bloc de fitxatge. Cinc
- * còpies volen dir cinc coses que poden derivar per separat, i tres ja havien
- * derivat: una no portava `role="status"` i una altra no tenia color de text.
- *
- * L'ambre és perill i el vermell és marca —mai un estat— i per això el to de
- * l'avís no arriba mai a `--ds-brand`. El verd és per a «fet», que és l'altra
- * meitat del bloc de fitxatge.
- *
- * El neutre va arribar més tard, i la prova que faltava és que `EventScreen` i
- * `SubmitScreen` feien servir aquest component en un lloc i escrivien el neutre
- * a mà vint línies més avall: no era mandra, era un to que no hi era.
- *
- * NO ÉS PER A UNA LÍNIA DE TEXT. La junta té quatre confirmacions que són text
- * de color i prou —«Fet: 3 persones», «Desat»— amb `role="status"` escrit a mà.
- * Passar-les per aquí els posaria una caixa que no demanaven. Això és l'avís
- * amb filet; una línia que confirma no ho és.
- *
- * El marge queda fora: cada pantalla el vol diferent (el de l'Inici va a sang
- * amb el gutter propi, el de l'entrada respira 26 px) i posar-lo aquí seria
- * decidir per elles. El `padding` sí que és aquí, en dues mides, perquè és el
- * que fa que l'avís es reconegui d'una pantalla a l'altra.
+ * L'avís en caixa. El que passa ho diu el text; una línia que només confirma va
+ * amb `DoneLine`.
  */
 
-const TONES = {
-  ok: { box: 'border-success bg-surface-2 ', text: 'text-fg ' },
-  warn: { box: 'border-warning bg-surface-1 ', text: 'text-fg-secondary ' },
-  neutral: { box: 'border-surface-7 bg-surface-1 ', text: 'text-fg-secondary ' },
-} as const
-
 export function Notice({
-  tone = 'warn',
   size = 'default',
   as: As = 'p',
   live = false,
   className = '',
   children,
 }: {
-  readonly tone?: keyof typeof TONES
   /** `tight` per als avisos que ja viuen dins d'un bloc amb coixí propi. */
   readonly size?: 'default' | 'tight'
   /**
@@ -80,10 +48,9 @@ export function Notice({
     <As
       {...(live ? { role: 'status' as const } : {})}
       className={
-        'border-l-[3px] ' +
+        'bg-surface-3 ' +
         (size === 'tight' ? 'px-7 py-6 ' : 'px-[18px] py-[15px] ') +
-        TONES[tone].box +
-        (paragraph ? `text-md [text-wrap:pretty] ${TONES[tone].text}` : '') +
+        (paragraph ? 'text-md text-fg [text-wrap:pretty] ' : '') +
         (As === 'span' ? 'block ' : '') +
         className
       }

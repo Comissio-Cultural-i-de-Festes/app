@@ -115,12 +115,6 @@ export function InsideScreen() {
 
       <div className={`pt-6 pb-4 ${GUTTER}`}>
         <p className="flex items-center gap-5">
-          {live ? (
-            <span
-              aria-hidden="true"
-              className="size-[10px] flex-none animate-pulse rounded-full bg-success"
-            />
-          ) : null}
           <span className={`eyebrow ${live ? 'text-success' : 'text-fg-muted'}`}>
             {t(live ? 'inside.now' : 'inside.was')}
           </span>

@@ -53,7 +53,7 @@ export function ReportSheet({
             className={
               'min-h-[44px] px-8 py-7 text-left text-base font-semibold ' +
               (reason === r
-                ? 'selected--soft text-fg'
+                ? 'bg-brand-cta text-on-brand'
                 : 'border border-surface-5 text-fg-secondary')
             }
           >

@@ -100,10 +100,6 @@ export function IdeasScreen() {
           role="status"
           className={`flex items-center gap-3 pb-6 text-sm font-bold text-[var(--ds-warning-deep)] ${GUTTER}`}
         >
-          <span
-            aria-hidden="true"
-            className="size-[8px] flex-none animate-pulse rounded-full bg-[var(--ds-warning-deep)]"
-          />
           {queue.online
             ? t('ideas.queued', { count: queue.queued })
             : t('ideas.queuedOffline', { count: queue.queued })}
@@ -393,7 +389,7 @@ function Mine({
               {/* El motiu, i qui l'ha escrit. Un segell sense frase és exactament el que
                   aquesta columna existeix per substituir. */}
               {p.nota_junta === null ? null : (
-                <Notice as="span" tone="neutral" size="tight" className="mt-5">
+                <Notice as="span" size="tight" className="mt-5">
                   <span className="eyebrow block text-[var(--ds-text-muted-lo)]">
                     {t('ideas.juntaSays')}
                   </span>

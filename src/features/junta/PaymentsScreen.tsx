@@ -493,7 +493,7 @@ function PaidList({
           </div>
         )}
 
-        <Notice tone="neutral" size="tight" className="mt-8 font-medium">
+        <Notice size="tight" className="mt-8 font-medium">
           {t(head.noticeKey)}
         </Notice>
       </section>

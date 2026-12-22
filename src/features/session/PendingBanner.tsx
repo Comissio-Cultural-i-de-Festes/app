@@ -48,8 +48,8 @@ import { Button } from '@/ui/Button/Button'
  * codi (`PendingNote`) només es pinta per a un pendent.
  */
 
-/** El filet ambre i el fons, iguals a les dues cares. */
-const SKIN = 'border-b border-surface-6 border-l-[3px] border-l-warning bg-surface-1'
+/** El fons, igual a les dues cares. */
+const SKIN = 'border-b border-surface-6 bg-surface-3'
 
 export function PendingBanner({
   showing,

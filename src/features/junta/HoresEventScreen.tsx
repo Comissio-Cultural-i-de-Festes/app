@@ -191,7 +191,7 @@ export function HoresEventScreen() {
               </>
             ) : (
               <>
-                <div className="border-l-[3px] border-success bg-surface-2 px-9 py-7">
+                <div className="bg-surface-3 px-9 py-7">
                   <p className="text-base font-bold [text-wrap:pretty]">
                     {t('junta.hores.signedBy', {
                       data: formatDayMonth(new Date(visat), locale),

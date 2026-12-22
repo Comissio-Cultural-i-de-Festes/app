@@ -189,7 +189,7 @@ export function MyRideScreen() {
                 selector i no per sota: és tota la diferència entre això i afegir
                 algú al teu cotxe. */}
             {mine.seats.length >= mine.places ? null : inviting ? (
-              <div className="mt-8 border-l-[3px] border-brand bg-surface-1 px-6 pt-6 pb-7">
+              <div className="mt-8 bg-surface-3 px-6 pt-6 pb-7">
                 <p className="eyebrow text-fg">{t('rides.holdFor')}</p>
                 <p className="mt-3 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
                   {t('rides.holdNote')}

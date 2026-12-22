@@ -334,14 +334,8 @@ function RoleOption({
 
 function RoleTag({ role }: { readonly role: MemberRole }) {
   const { t } = useTranslation()
-  const brand = role === 'owner'
   return (
-    <span
-      className={
-        'flex-none px-[7px] py-[4px] text-2xs font-extrabold tracking-[0.1em] uppercase ' +
-        (brand ? 'bg-brand-cta text-on-brand' : 'bg-surface-6 text-fg-secondary')
-      }
-    >
+    <span className="flex-none text-sm-lo font-bold text-brand-label">
       {t(`junta.roles.role.${role}`)}
     </span>
   )

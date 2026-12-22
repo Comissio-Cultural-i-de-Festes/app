@@ -2109,7 +2109,7 @@
     "none": "ninguna hora este curso",
     "activities_one": "{{count}} actividad",
     "activities_other": "{{count}} actividades",
-    "window": "{{des}} → {{fins}}",
+    "window": "{{des}} - {{fins}}",
     "today": "hoy",
     "always": "todo lo que has hecho",
     "pending": "{{h}} aún por visar",

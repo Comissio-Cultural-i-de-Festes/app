@@ -129,7 +129,7 @@ export function GimcanaValidateScreen() {
         ) : (
           <>
             {gone ? (
-              <Notice tone="neutral">{t('junta.gimcana.photoGone')}</Notice>
+              <Notice>{t('junta.gimcana.photoGone')}</Notice>
             ) : (
               <div className="h-[250px] w-full bg-surface-3">
                 {urls.data?.get(current.path) === undefined ? null : (

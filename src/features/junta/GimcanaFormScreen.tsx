@@ -184,12 +184,14 @@ export function GimcanaFormScreen() {
               className={
                 'min-h-[44px] px-7 py-6 text-left ' +
                 (chosen === m
-                  ? 'selected--soft text-fg'
+                  ? 'bg-brand-cta text-on-brand'
                   : 'border border-surface-5 text-fg-secondary')
               }
             >
               <span className="block text-base font-bold">{t(`junta.gimcana.mena.${m}`)}</span>
-              <span className="mt-1 block text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
+              <span
+                className={`mt-1 block text-sm-lo [text-wrap:pretty] ${chosen === m ? '' : 'text-fg-muted-lo'}`}
+              >
                 {t(`junta.gimcana.menaSub.${m}`)}
               </span>
             </button>

@@ -81,7 +81,7 @@ export function HeldScans({
   }
 
   return (
-    <div role="alert" className={`border-l-[3px] border-error ${className}`}>
+    <div role="alert" className={`bg-surface-3 px-6 py-5 ${className}`}>
       <p className="text-sm font-bold text-error [text-wrap:pretty]">
         {t('door.held', { count: rows.length })}
       </p>

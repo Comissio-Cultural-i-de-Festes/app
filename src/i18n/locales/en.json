@@ -2109,7 +2109,7 @@
     "none": "no hours this year",
     "activities_one": "{{count}} activity",
     "activities_other": "{{count}} activities",
-    "window": "{{des}} → {{fins}}",
+    "window": "{{des}} - {{fins}}",
     "today": "today",
     "always": "everything you've done",
     "pending": "{{h}} still to sign off",

@@ -410,10 +410,9 @@
   }
 
   /* El to d'error i el d'avís són per a paper clar, i aquesta caixa és negra a les
-   * dues bandes: es llegeix en crema i la vora diu que alguna cosa no va. */
+   * dues bandes: es llegeix en crema. */
   .tires-avis > [role='alert'],
   .tires-avis > .text-warning {
-    border-left: 6px solid var(--ds-brand-red);
     color: oklch(0.984 0.015 81) !important;
   }
 

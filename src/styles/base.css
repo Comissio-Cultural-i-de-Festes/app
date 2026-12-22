@@ -197,11 +197,6 @@
     box-shadow: inset var(--ds-selected-marker) 0 0 var(--ds-brand);
   }
 
-  .selected--soft {
-    background: var(--ds-brand-tint);
-    box-shadow: inset var(--ds-selected-marker) 0 0 var(--ds-brand);
-  }
-
   .avatar-placeholder {
     background-color: var(--ds-bg-avatar);
     background-image: var(--ds-pattern-avatar);

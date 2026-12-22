@@ -173,23 +173,21 @@ export function CheckinBlock({
             <p className="pt-6 text-base leading-[1.4] text-fg-secondary [text-wrap:pretty]">
               {t('checkin.lede')}
             </p>
-            {state.kind === 'queued' ? <Note tone="warn">{t('checkin.queued')}</Note> : null}
+            {state.kind === 'queued' ? <Note>{t('checkin.queued')}</Note> : null}
             {state.kind === 'notSaved' ? (
               <p role="alert" className="mt-6 text-md font-bold text-error [text-wrap:pretty]">
                 {t(errorKey(state.error))}
               </p>
             ) : null}
             {state.kind === 'nofix' ? (
-              <Note tone="warn">{t(`checkin.nofix.${state.why}`, { app: brand.shortName })}</Note>
+              <Note>{t(`checkin.nofix.${state.why}`, { app: brand.shortName })}</Note>
             ) : null}
             {verdict?.estat === 'lluny' ? (
-              <Note tone="warn">{t('checkin.far', { metres: verdict.metres })}</Note>
+              <Note>{t('checkin.far', { metres: verdict.metres })}</Note>
             ) : null}
-            {verdict?.estat === 'tancat' ? <Note tone="warn">{t('checkin.closed')}</Note> : null}
-            {verdict?.estat === 'sense_lloc' ? (
-              <Note tone="warn">{t('checkin.noPlace')}</Note>
-            ) : null}
-            {verdict?.estat === 'no_hi_es' ? <Note tone="warn">{t('checkin.gone')}</Note> : null}
+            {verdict?.estat === 'tancat' ? <Note>{t('checkin.closed')}</Note> : null}
+            {verdict?.estat === 'sense_lloc' ? <Note>{t('checkin.noPlace')}</Note> : null}
+            {verdict?.estat === 'no_hi_es' ? <Note>{t('checkin.gone')}</Note> : null}
           </>
         )}
       </div>
@@ -215,15 +213,9 @@ function Done({ event }: { readonly event: EventRow }) {
   )
 }
 
-function Note({
-  tone,
-  children,
-}: {
-  readonly tone: 'ok' | 'warn'
-  readonly children: React.ReactNode
-}) {
+function Note({ children }: { readonly children: React.ReactNode }) {
   return (
-    <Notice tone={tone} size="tight" live className="mt-6">
+    <Notice size="tight" live className="mt-6">
       {children}
     </Notice>
   )

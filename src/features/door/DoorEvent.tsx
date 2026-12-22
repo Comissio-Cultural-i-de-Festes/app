@@ -9,7 +9,9 @@ import { portesRecordades } from '@/features/junta/portesRecordades'
 import { UserIdContext } from '@/features/session/context'
 import { formatDateTime, formatTime, formatWeekdayLong } from '@/i18n/format'
 import { toLocale } from '@/i18n/locales'
+import { isPermanent } from '@/lib/db'
 import type { EventRow } from '@/lib/schema'
+import { useStalled } from '@/lib/useAvailability'
 import { useOnline } from '@/lib/useOnline'
 
 export interface DoorIdentity extends Pick<EventRow, 'titulo' | 'starts_at'> {
@@ -17,7 +19,31 @@ export interface DoorIdentity extends Pick<EventRow, 'titulo' | 'starts_at'> {
   readonly priceCents: number | null
 }
 
-/** Mount operational controls only after the current route has a known identity. */
+/**
+ * Quant s'espera el servidor abans d'obrir amb la porta desada en aquest mòbil.
+ *
+ * Molt menys que els deu segons de la resta de l'app: aquí hi ha cua, i el que
+ * es pot ensenyar mentrestant —el títol i l'hora de l'últim cop— ja serveix per
+ * escanejar. Una wifi que contesta, encara que vagi lenta, hi arriba abans.
+ */
+export const DOOR_PATIENCE_MS = 4_000
+
+/**
+ * Mount operational controls only after the current route has a known identity.
+ *
+ * UN REFRESC QUE FALLA NO TANCA LA PORTA. Abans el tancava: amb una wifi que no
+ * contesta, als vint-i-pocs segons d'esgotar els reintents desapareixien la
+ * càmera, l'últim veredicte i el «Desfés», amb les dades de l'esdeveniment
+ * encara a la memòria. Saber qui és la porta no caduca perquè la xarxa se'n
+ * vagi, i l'escàner és justament l'eina que funciona sense: cada lectura va a
+ * la cua abans de sortir.
+ *
+ * I `navigator.onLine` NO DECIDEIX SOL. Diu que hi ha una interfície aixecada,
+ * no que contesti ningú (`useOnline.ts`), o sigui que la porta desada també val
+ * quan la consulta ha fallat per la xarxa o fa massa que espera. El que no
+ * l'obre és una resposta: si el servidor diu que l'esdeveniment no hi és, o que
+ * qui pregunta no pot, la còpia del mòbil no hi té res a dir.
+ */
 export function DoorSession({
   id,
   backTo,
@@ -36,12 +62,20 @@ export function DoorSession({
     enabled: id !== '',
   })
   const live = query.data
-  if (live != null && (!online || !query.isError)) {
+  const slow = useStalled(
+    live === undefined && query.fetchStatus === 'fetching',
+    0,
+    DOOR_PATIENCE_MS,
+  )
+  if (live != null) {
     return children({ ...live, priceCents: live.precio_cents, savedAt: null })
   }
 
-  // A remembered door belongs to this account and route, and is only usable offline.
-  const saved = !online && userId !== null ? portesRecordades(userId) : null
+  // A remembered door belongs to this account and route, and only stands in for
+  // an answer that has not come.
+  const unanswered =
+    live === undefined && (!online || slow || (query.isError && !isPermanent(query.error)))
+  const saved = unanswered && userId !== null ? portesRecordades(userId) : null
   const door = saved?.portes.find((entry) => entry.id === id)
   if (saved != null && door != null) {
     return children({ ...door, priceCents: null, savedAt: saved.desat })

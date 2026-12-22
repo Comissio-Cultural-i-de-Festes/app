@@ -14,8 +14,9 @@ import { Wordmark } from '@/ui/Logo/Logo'
 import { Notice } from '@/ui/Notice/Notice'
 
 import { GoogleButton } from './GoogleButton'
+import { hadSession } from './hadSession'
 import { InAppBrowserNotice } from './InAppBrowserNotice'
-import { rememberReturn } from './returnTo'
+import { isReturnPath, rememberReturn } from './returnTo'
 import { looksStranded, signInWithGoogle } from './useGoogleSignIn'
 import { INVITE_PARAM, readInviteCode, useInvite } from './useInvite'
 
@@ -80,7 +81,12 @@ export function EntryScreen() {
   const [inApp] = useState(() => inAppBrowser() !== null)
 
   const [code] = useState(() => readInviteCode())
+  // Sense codi, qui pot ser que ja sigui soci: ve de la icona, ja havia entrat en
+  // aquest mòbil o segueix l'enllaç d'un pla.
+  const [returning] = useState(() => code === null && hadSession())
+  const [toPlan] = useState(() => code === null && isReturnPath(window.location.pathname))
   const [fromIcon] = useState(() => code === null && isStandalone())
+  const known = returning || toPlan || fromIcon
 
   // Mentre es comprova, o si la comprovació no ha arribat, la porta és la de
   // la invitació: el codi hi és, i res no diu que no valgui.
@@ -146,9 +152,13 @@ export function EntryScreen() {
             text={
               invited
                 ? t('entry.invited.title')
-                : fromIcon
-                  ? t('entry.app.title')
-                  : t('entry.open.title')
+                : toPlan
+                  ? t('entry.app.planTitle')
+                  : returning
+                    ? t('entry.app.againTitle')
+                    : fromIcon
+                      ? t('entry.app.title')
+                      : t('entry.open.title')
             }
             alt={0.66}
             linies={2}
@@ -158,10 +168,12 @@ export function EntryScreen() {
           {inApp
             ? invited
               ? t('entry.inApp.ledeInvited')
-              : t('entry.inApp.ledeOpen')
+              : known
+                ? t('entry.inApp.ledeBack')
+                : t('entry.inApp.ledeOpen')
             : invited
               ? t('entry.invited.lede')
-              : fromIcon
+              : known
                 ? t('entry.app.lede')
                 : t('entry.open.lede')}
         </p>
@@ -190,9 +202,8 @@ export function EntryScreen() {
             un codi hi va el codi; sense codi hi va l'absència de codi, en guions, i
             diu qui el resol. Un espai buit allà només es llegiria com una pantalla
             que no ha acabat de carregar. */}
-        {/* Des de la icona, el bloc del «cap codi · ho aprova la junta» no hi va:
-            qui hi és sol ser algú que ja ha entrat amb una invitació. */}
-        {fromIcon ? null : (
+        {/* A qui pot ser que ja sigui soci no se li diu que ve sense codi. */}
+        {known ? null : (
           <dl className="flex flex-wrap items-end justify-between gap-x-6">
             <div className="min-w-0">
               <dt className="text-md font-semibold text-fg-muted">
@@ -215,7 +226,7 @@ export function EntryScreen() {
         )}
 
         {!inApp && (
-          <div className={fromIcon ? '' : 'mt-6'}>
+          <div className={known ? '' : 'mt-6'}>
             <GoogleButton onClick={() => void google()} disabled={busy}>
               {busy ? t('entry.sending') : invited ? t('entry.invited.cta') : t('entry.open.cta')}
             </GoogleButton>
@@ -232,7 +243,7 @@ export function EntryScreen() {
           <p className="mt-6 text-sm text-fg-muted [text-wrap:pretty]">
             {invited
               ? t('entry.invited.reassurance')
-              : fromIcon
+              : known
                 ? t('entry.app.reassurance')
                 : t('entry.open.reassurance')}
           </p>
@@ -288,7 +299,7 @@ export function EntryScreen() {
           <p className="mt-[18px] text-md font-bold [text-wrap:pretty]">
             {t('entry.hasCode.question')}{' '}
             <span className="text-brand-label">
-              {fromIcon ? t('entry.app.hasCodeHint') : t('entry.hasCode.hint')}
+              {known ? t('entry.app.hasCodeHint') : t('entry.hasCode.hint')}
             </span>
           </p>
         )}

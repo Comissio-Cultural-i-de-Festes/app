@@ -111,7 +111,8 @@
       "copy": "Copia el enlace",
       "copied": "Enlace copiado",
       "copyFailed": "No se ha podido copiar. Mantén pulsado el enlace de debajo, cópialo y pégalo en el navegador.",
-      "linkLabel": "Enlace de acceso"
+      "linkLabel": "Enlace de acceso",
+      "ledeBack": "Abre el enlace en el navegador del móvil y entra con Google."
     },
     "sending": "Un segundo…",
     "invited": {
@@ -133,7 +134,9 @@
       "title": "Entra",
       "lede": "Entra con tu cuenta de Google. Si ya te han aceptado, entra y listo; si no, una vez dentro verás cómo va.",
       "reassurance": "De la cuenta solo cogemos el nombre, el correo y la foto. Si aún no te han aceptado, la junta te dará acceso a mano, normalmente el mismo día.",
-      "hasCodeHint": "Escríbelo en el aviso de arriba una vez dentro."
+      "hasCodeHint": "Escríbelo en el aviso de arriba una vez dentro.",
+      "againTitle": "Vuelve a entrar",
+      "planTitle": "Entra para ver el plan"
     },
     "invite": {
       "label": "Invitación",
@@ -1901,7 +1904,7 @@
       "schoolFirst": "Elige primero la escuela",
       "other": "No está en la lista",
       "otherPlaceholder": "Escribe cómo se llama",
-      "listFailed": "No hemos podido cargar la lista de grados. Puedes seguir y ponerlo luego en el perfil."
+      "listFailed": "No hemos podido cargar la lista de grados. Puedes continuar sin ponerlo."
     },
     "year": {
       "label": "Curso",
@@ -1915,7 +1918,7 @@
       "label": "Teléfono",
       "prefix": "+34",
       "placeholder": "600 00 00 00",
-      "why": "Solo para añadirte al grupo de WhatsApp. No sale en tu perfil ni lo ve nadie más que la junta.",
+      "why": "Para añadirte al grupo de WhatsApp. No sale en tu perfil: lo ve la junta y, si subes a su coche, quien conduce.",
       "invalid": "Este número no acaba de cuadrar. Déjalo en blanco si no lo quieres poner."
     },
     "instagram": {
@@ -1931,7 +1934,7 @@
       "pickSchool": "Elige la escuela y entras",
       "fix": "Repasa el teléfono o el Instagram"
     },
-    "later": "Todo esto lo puedes cambiar después en tu perfil."
+    "later": "Después puedes cambiar el nombre, la foto y el Instagram en tu perfil. Para cambiar lo demás, escribe a la junta."
   },
   "badges": {
     "title": "Pegatinas",

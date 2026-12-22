@@ -111,7 +111,8 @@
       "copy": "Copia l'enllaç",
       "copied": "Enllaç copiat",
       "copyFailed": "No s'ha pogut copiar. Mantén premut l'enllaç d'aquí sota, copia'l i enganxa'l al navegador.",
-      "linkLabel": "Enllaç d'accés"
+      "linkLabel": "Enllaç d'accés",
+      "ledeBack": "Obre l'enllaç al navegador del mòbil i entra amb Google."
     },
     "sending": "Un segon…",
     "invited": {
@@ -133,7 +134,9 @@
       "title": "Entra",
       "lede": "Entra amb el teu compte de Google. Si ja t'han acceptat, entra i ja està; si no, un cop dins veuràs com va.",
       "reassurance": "Del compte només agafem el nom, el correu i la foto. Si encara no t'han acceptat, la junta et donarà l'accés a mà, normalment el mateix dia.",
-      "hasCodeHint": "Escriu-lo a l'avís de dalt un cop dins."
+      "hasCodeHint": "Escriu-lo a l'avís de dalt un cop dins.",
+      "againTitle": "Torna a entrar",
+      "planTitle": "Entra per veure el pla"
     },
     "invite": {
       "label": "Invitació",
@@ -1901,7 +1904,7 @@
       "schoolFirst": "Tria primer l'escola",
       "other": "No hi és a la llista",
       "otherPlaceholder": "Escriu com es diu",
-      "listFailed": "No hem pogut carregar la llista de graus. Pots continuar i posar-ho després al perfil."
+      "listFailed": "No hem pogut carregar la llista de graus. Pots continuar sense posar-lo."
     },
     "year": {
       "label": "Curs",
@@ -1915,7 +1918,7 @@
       "label": "Telèfon",
       "prefix": "+34",
       "placeholder": "600 00 00 00",
-      "why": "Només per afegir-te al grup de WhatsApp. No surt al teu perfil ni el veu ningú més que la junta.",
+      "why": "Per afegir-te al grup de WhatsApp. No surt al teu perfil: el veu la junta i, si puges al seu cotxe, qui condueix.",
       "invalid": "Aquest número no acaba de quadrar. Deixa-ho en blanc si no el vols posar."
     },
     "instagram": {
@@ -1931,7 +1934,7 @@
       "pickSchool": "Tria l'escola i entres",
       "fix": "Repassa el telèfon o l'Instagram"
     },
-    "later": "Tot això ho pots canviar després al teu perfil."
+    "later": "Després pots canviar el nom, la foto i l'Instagram al teu perfil. Per canviar la resta, escriu a la junta."
   },
   "badges": {
     "title": "Adhesius",

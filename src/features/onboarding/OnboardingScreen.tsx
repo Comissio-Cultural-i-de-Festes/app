@@ -107,6 +107,7 @@ export function OnboardingScreen() {
   const { closed, pending } = accessOf(profile)
   const grauId = useId()
   const phoneId = useId()
+  const phoneMsgId = useId()
   const igId = useId()
   const igMsgId = useId()
 
@@ -323,8 +324,9 @@ export function OnboardingScreen() {
                 setGrau(picked === OTHER ? '' : picked)
               }}
               className={
-                'mt-4 min-h-[50px] w-full border-[1.5px] border-surface-7 bg-surface-1 px-[14px] ' +
-                'py-[13px] text-lg font-semibold text-fg outline-none disabled:text-fg-faint'
+                'mt-4 min-h-[50px] w-full border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 px-[14px] ' +
+                'py-[13px] text-lg font-semibold text-fg outline-none focus:border-brand-strong ' +
+                'disabled:text-fg-faint'
               }
             >
               <option value="">
@@ -357,8 +359,8 @@ export function OnboardingScreen() {
                 placeholder={t('onboarding.degree.otherPlaceholder')}
                 aria-label={t('onboarding.degree.other')}
                 className={
-                  'mt-4 min-h-[50px] w-full border-[1.5px] border-surface-7 bg-surface-1 px-[14px] ' +
-                  'py-[13px] text-lg font-semibold text-fg outline-none ' +
+                  'mt-4 min-h-[50px] w-full border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 px-[14px] ' +
+                  'py-[13px] text-lg font-semibold text-fg outline-none focus:border-brand-strong ' +
                   'caret-[var(--ds-brand-strong)] placeholder:font-medium placeholder:text-fg-faint'
                 }
               />
@@ -388,7 +390,7 @@ export function OnboardingScreen() {
                       'flex min-h-[50px] flex-1 items-center justify-center text-xl font-bold ' +
                       (on
                         ? 'bg-brand-cta text-on-brand'
-                        : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg-secondary')
+                        : 'border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 text-fg-secondary')
                     }
                   >
                     {t(`onboarding.year.${String(n)}`)}
@@ -407,7 +409,9 @@ export function OnboardingScreen() {
         <div
           className={
             'mt-4 flex min-h-[50px] items-center gap-[10px] border-[1.5px] bg-surface-1 px-[14px] py-[13px] ' +
-            (phoneOk ? 'border-surface-7' : 'border-warning')
+            (phoneOk
+              ? 'border-[var(--ds-border-input)] focus-within:border-brand-strong'
+              : 'border-warning')
           }
         >
           <span aria-hidden="true" className="flex-none text-lg font-semibold text-fg-faint">
@@ -426,6 +430,8 @@ export function OnboardingScreen() {
             inputMode="tel"
             autoComplete="tel-national"
             enterKeyHint="done"
+            aria-invalid={!phoneOk}
+            aria-describedby={phoneMsgId}
             placeholder={t('onboarding.phone.placeholder')}
             className={
               'w-full flex-1 border-0 bg-transparent p-0 text-lg font-semibold tracking-[0.02em] ' +
@@ -434,23 +440,20 @@ export function OnboardingScreen() {
             }
           />
         </div>
-        <p className="mt-4 text-sm-lo font-medium text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
+        <p
+          id={phoneMsgId}
+          aria-live="polite"
+          className={
+            'mt-4 text-sm-lo font-medium [text-wrap:pretty] ' +
+            (phoneOk ? 'text-[var(--ds-text-muted-lo)]' : 'text-warning')
+          }
+        >
           {phoneOk ? t('onboarding.phone.why') : t('onboarding.phone.invalid')}
         </p>
       </section>
 
-      {/* Al costat del telèfon perquè són les dues maneres de trobar algú, i
-          just després perquè aquesta és pública i l'altra no: llegides
-          seguides, les dues línies de sota ho diuen sense haver-ho d'explicar.
-          L'arrova va dibuixada i no escrita, com el `+34`.
-
-          AQUEST CAMP DIU EL SEU REFÚS COM EL DIUEN LES PANTALLES DE JUNTA
-          —vora en ambre, frase en ambre i `aria-describedby`— i el del telèfon
-          de sobre encara no: només se li encén la vora. No és un descuit, és
-          on s'ha posat la ratlla. Portar-hi el telèfon voldria dir tocar-li
-          també l'`aria-invalid` que no té, i és un camp d'una altra decisió;
-          pintar-li només el color el deixaria dient a l'ull una cosa que no diu
-          al lector de pantalla, que és pitjor que el que hi ha ara. */}
+      {/* L'Instagram va just després del telèfon: aquest és públic i l'altre no,
+          i les dues línies de sota ho diuen. */}
       <section className={`mt-9 ${GUTTER}`}>
         <label htmlFor={igId} className="block eyebrow text-fg">
           {t('onboarding.instagram.label')}
@@ -458,7 +461,9 @@ export function OnboardingScreen() {
         <div
           className={
             'mt-4 flex min-h-[50px] items-center gap-[10px] border-[1.5px] bg-surface-1 px-[14px] py-[13px] ' +
-            (igOk ? 'border-surface-7' : 'border-warning')
+            (igOk
+              ? 'border-[var(--ds-border-input)] focus-within:border-brand-strong'
+              : 'border-warning')
           }
         >
           <span aria-hidden="true" className="flex-none text-lg font-semibold text-fg-faint">

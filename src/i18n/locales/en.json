@@ -111,7 +111,8 @@
       "copy": "Copy link",
       "copied": "Link copied",
       "copyFailed": "Couldn't copy. Press and hold the link below, copy it and paste it into your browser.",
-      "linkLabel": "Sign-in link"
+      "linkLabel": "Sign-in link",
+      "ledeBack": "Open the link in your phone’s browser and sign in with Google."
     },
     "sending": "One sec…",
     "invited": {
@@ -133,7 +134,9 @@
       "title": "Sign in",
       "lede": "Sign in with your Google account. If you've already been accepted, that's all; if not, you'll see how it works once you're in.",
       "reassurance": "We only take your name, email and photo from the account. If you haven't been accepted yet, the board will let you in by hand, usually the same day.",
-      "hasCodeHint": "Type it into the notice at the top once you're in."
+      "hasCodeHint": "Type it into the notice at the top once you're in.",
+      "againTitle": "Sign in again",
+      "planTitle": "Sign in to see the plan"
     },
     "invite": {
       "label": "Invitation",
@@ -1901,7 +1904,7 @@
       "schoolFirst": "Pick your school first",
       "other": "Not on the list",
       "otherPlaceholder": "Type what it is called",
-      "listFailed": "We couldn't load the list of degrees. Carry on and add it later from your profile."
+      "listFailed": "We couldn’t load the list of degrees. You can carry on without it."
     },
     "year": {
       "label": "Year",
@@ -1915,7 +1918,7 @@
       "label": "Phone",
       "prefix": "+34",
       "placeholder": "600 00 00 00",
-      "why": "Only so we can add you to the WhatsApp group. It doesn't appear on your profile, and only the board sees it.",
+      "why": "So we can add you to the WhatsApp group. It isn’t on your profile: the board sees it and, if you get into their car, the driver.",
       "invalid": "That number doesn't look right. Leave it blank if you would rather not."
     },
     "instagram": {
@@ -1931,7 +1934,7 @@
       "pickSchool": "Pick a school and you're in",
       "fix": "Check the phone or the Instagram"
     },
-    "later": "You can change all of this later in your profile."
+    "later": "You can change your name, photo and Instagram later in your profile. To change anything else, message the board."
   },
   "badges": {
     "title": "Stickers",

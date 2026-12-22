@@ -24,6 +24,7 @@ import { useNitDeFesta } from '@/features/shell/useNitDeFesta'
 import { clearOAuthMark } from '@/features/entry/useGoogleSignIn'
 import { discardInvite, pendingInvite } from '@/features/entry/pendingInvite'
 import { ReturnToLink } from '@/features/entry/ReturnToLink'
+import { rememberSession } from '@/features/entry/hadSession'
 import { forgetReturn } from '@/features/entry/returnTo'
 import { oblidaLesPortes } from '@/features/junta/portesRecordades'
 import { useForgetReturn } from '@/features/entry/useForgetReturn'
@@ -398,6 +399,7 @@ function Gates() {
         clearStartHint()
       }
       signedIn.current = next !== null
+      if (next !== null) rememberSession()
       setQueueOwner(next?.user.id ?? null)
       // Abans de pintar res amb la sessió nova: qui entra no ha de veure ni un
       // instant el que tenia a la cau qui marxa.

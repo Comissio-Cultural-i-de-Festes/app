@@ -121,3 +121,28 @@ describe('the door, from the icon and without a code', () => {
     expect(screen.getByRole('heading', { name: 'entry.open.title' })).toBeInTheDocument()
   })
 })
+
+describe('sense sessió i sense codi', () => {
+  afterEach(() => {
+    localStorage.clear()
+  })
+
+  it('a qui ja havia entrat li demana que torni a entrar', () => {
+    localStorage.setItem('comi.had.session', '1')
+    render(<EntryScreen />)
+    expect(screen.getByRole('heading', { name: 'entry.app.againTitle' })).toBeTruthy()
+    expect(screen.queryByText('entry.open.noCodeValue')).toBeNull()
+  })
+
+  it('amb l’enllaç d’un pla diu que cal entrar per veure’l', () => {
+    window.history.replaceState({}, '', '/esdeveniment/abc')
+    render(<EntryScreen />)
+    expect(screen.getByRole('heading', { name: 'entry.app.planTitle' })).toBeTruthy()
+    expect(screen.queryByText('entry.open.noCodeValue')).toBeNull()
+  })
+
+  it('la primera vegada diu que no hi ha codi', () => {
+    render(<EntryScreen />)
+    expect(screen.getByText('entry.open.noCodeValue')).toBeTruthy()
+  })
+})

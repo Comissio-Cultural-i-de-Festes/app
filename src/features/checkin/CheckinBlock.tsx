@@ -1,5 +1,5 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { brand } from '@/config/brand'
@@ -10,16 +10,18 @@ import { insideKeys } from '@/features/event/insideApi'
 import { photoKeys } from '@/features/photos/api'
 import { formatTime } from '@/i18n/format'
 import { toLocale } from '@/i18n/locales'
+import { isPermanent } from '@/lib/db'
 import { errorKey } from '@/lib/errors'
 import { NotSaved } from '@/lib/queue'
 import type { EventRow } from '@/lib/schema'
 import { Tires } from '@/ui/Cartell/Tires'
 import { tintaDe } from '@/ui/Cartell/tinta'
-import { Notice } from '@/ui/Notice/Notice'
 
-import { type Verdict, PositionFailure, checkInHere, getFix } from './api'
+import { FailedNotice } from './FailedNotice'
+import { type Verdict, PositionFailure, checkInHere, getFix, queuedCheckins } from './api'
 import { checkinQueueKeys } from './useCheckinPending'
 import { ButtonLink } from '@/ui/Button/Button'
+import { useFailedCheckin } from './useFailedCheckin'
 
 /**
  * «Soc aquí».
@@ -34,6 +36,9 @@ import { ButtonLink } from '@/ui/Button/Button'
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 
+/** Quant es queda «Ja hi ets» al peu de la pantalla abans de baixar al seu lloc. */
+const LLEGIR_MS = 8_000
+
 type State =
   | { readonly kind: 'idle' }
   | { readonly kind: 'locating' }
@@ -42,8 +47,8 @@ type State =
   | { readonly kind: 'nofix'; readonly why: PositionFailure['kind'] }
   /** Sense cobertura: apuntat a la cua i s'enviarà sol. */
   | { readonly kind: 'queued' }
-  /** Sense cobertura i sense on apuntar-ho: no sortirà sol, s'ha de tornar a prémer. */
-  | { readonly kind: 'notSaved'; readonly error: NotSaved }
+  /** No s'ha pogut apuntar enlloc, o el servidor ha dit que no: s'ha de tornar a prémer. */
+  | { readonly kind: 'refused'; readonly error: unknown }
 
 export function CheckinBlock({
   event,
@@ -100,8 +105,9 @@ export function CheckinBlock({
         setState({ kind: 'nofix', why: cause.kind })
         return
       }
-      if (cause instanceof NotSaved) {
-        setState({ kind: 'notSaved', error: cause })
+      // Un refús del servidor no és falta de cobertura, i dir que sortirà sol seria fals.
+      if (cause instanceof NotSaved || isPermanent(cause)) {
+        setState({ kind: 'refused', error: cause })
         return
       }
       // Qualsevol altra cosa vol dir que no hi ha arribat: el fitxatge ja és a
@@ -127,13 +133,55 @@ export function CheckinBlock({
   const verdict = state.kind === 'verdict' ? state.verdict : null
   const done = verdict?.estat === 'fet' || verdict?.estat === 'ja_hi_ets' ? verdict : null
 
+  // Sortirà sol: mentre és a la cua la tira penja, i no convida a tornar-ho a fer.
+  const cua = useQuery({
+    queryKey: [...checkinQueueKeys.pending(), event.id],
+    queryFn: async () => (await queuedCheckins()).some((q) => q.eventId === event.id),
+    networkMode: 'always',
+  })
+  const enCua = done === null && !busy && cua.data === true
+  // El que ha dit el servidor d'un que era a la cua, quan ja n'ha sortit.
+  const refusat = useFailedCheckin()?.eventId === event.id
+
+  const [llegit, setLlegit] = useState(false)
+  const fet = done !== null
+  useEffect(() => {
+    if (!fet) return
+    const id = window.setTimeout(() => {
+      setLlegit(true)
+    }, LLEGIR_MS)
+    return () => {
+      window.clearTimeout(id)
+    }
+  }, [fet])
+
+  const avis =
+    state.kind === 'queued'
+      ? cua.data === false
+        ? null
+        : t('checkin.queued')
+      : state.kind === 'refused'
+        ? t(errorKey(state.error))
+        : state.kind === 'nofix'
+          ? t(`checkin.nofix.${state.why}`, { app: brand.shortName })
+          : verdict?.estat === 'lluny'
+            ? t('checkin.far', { metres: verdict.metres })
+            : verdict?.estat === 'tancat'
+              ? t('checkin.closed')
+              : verdict?.estat === 'sense_lloc'
+                ? t('checkin.noPlace')
+                : verdict?.estat === 'no_hi_es'
+                  ? t('checkin.gone')
+                  : null
+
   return (
     // L'ancoratge que l'Inici fa servir per portar aquí en un toc. La tira penja
     // del cartell de sobre, i per això no hi ha cap títol al mig: el que es
     // pregunta ho diu ella.
     <section id="soc-aqui">
-      {/* Al peu de la pantalla mentre és la cosa a fer, com les tres respostes. */}
-      <div className={done === null ? 'peu-tires' : ''}>
+      {/* Al peu de la pantalla mentre és la cosa a fer, com les tres respostes, i el
+          resultat a sobre: al flux quedava fora de la vista. */}
+      <div className={llegit ? '' : 'peu-tires'}>
         <Tires
           nom={t('checkin.title')}
           tinta={tintaDe(event.tipo)}
@@ -154,11 +202,33 @@ export function CheckinBlock({
             },
           ]}
           feta={done === null ? null : 'aqui'}
-          enviant={busy ? 'aqui' : null}
-          espera={t(state.kind === 'sending' ? 'checkin.sending' : 'checkin.locating')}
+          enviant={busy || enCua ? 'aqui' : null}
+          espera={
+            enCua
+              ? t('checkin.pending', { count: 1 })
+              : t(state.kind === 'sending' ? 'checkin.sending' : 'checkin.locating')
+          }
           onTria={() => {
             go.mutate()
           }}
+          avis={
+            avis !== null ? (
+              <div role={state.kind === 'refused' ? 'alert' : 'status'}>
+                <p className="[text-wrap:pretty]">{avis}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setState({ kind: 'idle' })
+                  }}
+                  className="min-h-[44px] font-bold underline decoration-2 underline-offset-4"
+                >
+                  {t('checkin.failed.ok')}
+                </button>
+              </div>
+            ) : refusat && !busy && !enCua && !fet ? (
+              <FailedNotice />
+            ) : null
+          }
         />
       </div>
       <p role="status" className="sr-only">
@@ -169,26 +239,9 @@ export function CheckinBlock({
         {done?.estat === 'fet' ? (
           <Done event={event} />
         ) : done !== null ? null : (
-          <>
-            <p className="pt-6 text-base leading-[1.4] text-fg-secondary [text-wrap:pretty]">
-              {t('checkin.lede')}
-            </p>
-            {state.kind === 'queued' ? <Note>{t('checkin.queued')}</Note> : null}
-            {state.kind === 'notSaved' ? (
-              <p role="alert" className="mt-6 text-md font-bold text-error [text-wrap:pretty]">
-                {t(errorKey(state.error))}
-              </p>
-            ) : null}
-            {state.kind === 'nofix' ? (
-              <Note>{t(`checkin.nofix.${state.why}`, { app: brand.shortName })}</Note>
-            ) : null}
-            {verdict?.estat === 'lluny' ? (
-              <Note>{t('checkin.far', { metres: verdict.metres })}</Note>
-            ) : null}
-            {verdict?.estat === 'tancat' ? <Note>{t('checkin.closed')}</Note> : null}
-            {verdict?.estat === 'sense_lloc' ? <Note>{t('checkin.noPlace')}</Note> : null}
-            {verdict?.estat === 'no_hi_es' ? <Note>{t('checkin.gone')}</Note> : null}
-          </>
+          <p className="pt-6 text-base leading-[1.4] text-fg-secondary [text-wrap:pretty]">
+            {t('checkin.lede')}
+          </p>
         )}
       </div>
     </section>
@@ -210,13 +263,5 @@ function Done({ event }: { readonly event: EventRow }) {
       </ButtonLink>
       <p className="mt-5 text-sm-lo text-fg-muted [text-wrap:pretty]">{t('checkin.photoNote')}</p>
     </>
-  )
-}
-
-function Note({ children }: { readonly children: React.ReactNode }) {
-  return (
-    <Notice size="tight" live className="mt-6">
-      {children}
-    </Notice>
   )
 }

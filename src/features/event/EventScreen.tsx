@@ -235,7 +235,7 @@ export function EventScreen() {
   return (
     <main
       data-fitxa={id}
-      className={`min-h-dvh bg-app ${strips || (checkin !== null && !justCheckedIn) ? 'amb-tires' : 'with-tabbar'}`}
+      className={`min-h-dvh bg-app ${strips || checkin !== null ? 'amb-tires' : 'with-tabbar'}`}
     >
       {isMeeting ? (
         <Reunio event={e} closed={closed} peu={peu} />

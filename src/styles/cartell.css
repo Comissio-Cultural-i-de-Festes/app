@@ -200,6 +200,12 @@
     );
   }
 
+  /* El segell cau a sobre del dibuix i no de la lletra: en una pantalla baixa, amb un
+   * títol de dues línies, tapava les últimes. */
+  .cartell-fitxa:has(> .segell) .cartell-dins {
+    padding-bottom: 27cqw;
+  }
+
   /* El de la fitxa. La fletxa de tornar hi va a sobre, i per això el text comença
    * més avall; el que resta fins a les tires és per als fets. */
   .cartell-fitxa {

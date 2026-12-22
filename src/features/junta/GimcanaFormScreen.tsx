@@ -171,7 +171,7 @@ export function GimcanaFormScreen() {
 
         {/* ── com es fan els equips ── */}
         <p className="eyebrow-sm mt-10">{t('junta.gimcana.teamsHow')}</p>
-        <div className="mt-4 grid gap-4">
+        <div className="mt-4 grid grid-cols-1 gap-4">
           {MENES.map((m) => (
             <button
               key={m}
@@ -270,7 +270,7 @@ export function GimcanaFormScreen() {
         {existing !== null && chosen !== 'escoles' && chosen === existing.mena_equips ? (
           <div className="mt-7 border border-surface-5 bg-surface-1 px-8 py-7">
             <p className="text-base font-bold">{t('junta.gimcana.namesTitle')}</p>
-            <div className="mt-5 grid gap-4">
+            <div className="mt-5 grid grid-cols-1 gap-4">
               {names.map((n, i) => (
                 <div key={n.id ?? `nou-${String(i)}`} className="flex items-center gap-3">
                   <input
@@ -367,7 +367,7 @@ export function GimcanaFormScreen() {
 
         {/* ── les proves ── */}
         <p className="eyebrow-sm mt-10">{t('junta.gimcana.proves')}</p>
-        <div className="mt-4 grid gap-4">
+        <div className="mt-4 grid grid-cols-1 gap-4">
           {list.map((p, i) => (
             <div key={i} className="flex items-center gap-5">
               <input

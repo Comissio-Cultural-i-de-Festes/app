@@ -192,11 +192,11 @@ function Fila({ soci }: { readonly soci: HoresSoci }) {
       className={`flex min-h-[64px] flex-wrap items-center gap-5 border-b border-surface-4 py-6 ${GUTTER}`}
     >
       <Avatar src={soci.avatar_url} size={40} />
-      <span className="min-w-0 flex-1">
+      <span className="min-w-0 flex-1 basis-[110px]">
         <span className="block text-lg font-semibold text-fg">{soci.nombre}</span>
         {on === '' ? null : <span className="mt-1 block text-sm-lo text-fg-muted-lo">{on}</span>}
       </span>
-      <span className="flex-none text-right">
+      <span className="ml-auto text-right">
         <span className="tabular block text-lg font-extrabold">
           {formatHores(soci.minuts, locale)}
         </span>

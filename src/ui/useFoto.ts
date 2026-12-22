@@ -3,6 +3,9 @@ import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 're
 /** Tan a prop com això de la finestra ja es demana: mitja pantalla de dit. */
 const MARGE = '350px 0px'
 
+/** Una foto de dalt que no contesta no pot deixar les altres sense demanar. */
+const TERMINI_MS = 5_000
+
 /** Quantes fotos de les que manen encara s'estan baixant, i qui n'espera el final. */
 let primeres = 0
 const esperen = new Set<() => void>()
@@ -21,6 +24,8 @@ const esperen = new Set<() => void>()
 export function useFoto<T extends Element>(
   foto: string | null,
   prioritat = false,
+  /** Encara no se sap si la de dalt en té: no és l'hora de demanar aquesta. */
+  espera = false,
 ): {
   readonly ref: RefObject<T | null>
   readonly src: string | undefined
@@ -43,11 +48,15 @@ export function useFoto<T extends Element>(
       if (primeres === 0) for (const avisa of [...esperen]) avisa()
     }
     acaba.current = fi
-    return fi
+    const termini = window.setTimeout(fi, TERMINI_MS)
+    return () => {
+      window.clearTimeout(termini)
+      fi()
+    }
   }, [prioritat, foto])
 
   useEffect(() => {
-    if (torn || foto === null) return
+    if (torn || foto === null || espera) return
     const ara = () => {
       setTorn(true)
     }
@@ -59,7 +68,7 @@ export function useFoto<T extends Element>(
     return () => {
       esperen.delete(ara)
     }
-  }, [torn, foto])
+  }, [torn, foto, espera])
 
   useEffect(() => {
     const node = ref.current

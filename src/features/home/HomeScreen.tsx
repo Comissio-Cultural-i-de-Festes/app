@@ -135,6 +135,9 @@ export function HomeScreen() {
   const covers = useCovers([pathOf(hero), ...rest.map(pathOf), pathOf(home.previous)])
   const cover = (e: EventRow | null | undefined) => covers.data?.get(pathOf(e) ?? '') ?? null
 
+  const senseSignar = pathOf(hero) !== null && cover(hero) === null
+  const massa = useStalled(senseSignar, 0, 5_000)
+
   // Un de sol per damunt del cartell, per ordre: una nit que no va comptar pesa
   // més que una foto que encara es pot fer aquesta nit. L'altre no desapareix:
   // baixa just sota les tires.
@@ -231,6 +234,7 @@ export function HomeScreen() {
           summary={summaryOf(home.summaries, home.previous.id)}
           closed={closed}
           foto={cover(home.previous)}
+          espera={home.isPending || (senseSignar && !massa)}
         />
       ) : null}
       {home.isPending ? null : <Escoles home={home} closed={closed} />}
@@ -627,17 +631,20 @@ function Record({
   summary,
   closed,
   foto,
+  espera,
 }: {
   readonly event: EventRow
   readonly summary: EventSummary
   readonly closed: boolean
   readonly foto: string | null
+  /** La foto de dalt encara no s'ha demanat. */
+  readonly espera: boolean
 }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   const { attended, mine } = summary
   const link = `/esdeveniment/${event.id}`
-  const { ref, src } = useFoto<HTMLImageElement>(foto)
+  const { ref, src } = useFoto<HTMLImageElement>(foto, false, espera)
 
   return (
     <section className="pt-12">

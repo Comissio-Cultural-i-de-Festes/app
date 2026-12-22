@@ -44,6 +44,8 @@ export interface Tira {
 
 /** Quant s'ha d'estirar perquè s'arrenqui, en píxels de dit. */
 const PROU = 42
+/** Quant pot trigar el navegador a afegir el clic d'una estirada. */
+const CLIC_MS = 400
 /** Quan el servidor triga més que això, la tira diu que espera. */
 const PACIENCIA_MS = 700
 
@@ -170,9 +172,9 @@ function UnaTira({
       data-gran={gran || undefined}
       data-feta={feta || undefined}
       data-pendent={pendent ? (lenta ? 'lenta' : 'si') : undefined}
-      onClick={() => {
-        // Un clic que tanca una estirada no és un clic.
-        if (estirada) setEstirada(false)
+      onClick={(e) => {
+        // Un clic que tanca una estirada no és un clic. El del teclat (`detail` 0), sí.
+        if (estirada && e.detail !== 0) setEstirada(false)
         else tria()
       }}
       className="tira-forat"
@@ -201,6 +203,10 @@ function cau(paper: HTMLElement | null, tinta: Tinta): void {
   copia.dataset.tinta = tinta
   copia.setAttribute('aria-hidden', 'true')
   copia.className = 'tira-cau'
+  // La mida i el retall de la gran pengen del botó, que no es copia.
+  const forat = paper.closest<HTMLElement>('.tira-forat')
+  if (forat?.dataset.gran !== undefined) copia.dataset.gran = forat.dataset.gran
+  copia.style.setProperty('--em', forat?.style.getPropertyValue('--em') ?? '')
   Object.assign(copia.style, {
     left: `${String(caixa.left)}px`,
     top: `${String(caixa.top)}px`,
@@ -245,6 +251,16 @@ function useEstirar(
   // Si l'últim gest va ser una estirada, el clic que el navegador hi afegeix no
   // compta. En estat i no en un ref perquè el llegeix el clic del render d'ara.
   const [estirada, setEstirada] = useState(false)
+  // El clic ve de seguida o no ve: després, el següent ja és un altre.
+  useEffect(() => {
+    if (!estirada) return
+    const id = window.setTimeout(() => {
+      setEstirada(false)
+    }, CLIC_MS)
+    return () => {
+      window.clearTimeout(id)
+    }
+  }, [estirada])
   const latest = useRef(arrenca)
   useEffect(() => {
     latest.current = arrenca

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 
 import { titleIsHidden } from '@/features/event/title'
 import { horizonIso } from '@/features/home/api'
+import { alCartell } from '@/features/home/finestra'
 import { useUserId } from '@/features/session/useUserId'
 import { unwrapAs } from '@/lib/db'
 import type { EventRow } from '@/lib/schema'
@@ -37,7 +38,8 @@ async function fetchMine(horizon: string, userId: string): Promise<EventRow[]> {
       .select(COLUMNS)
       .in('id', ids)
       .eq('published', true)
-      .gte('starts_at', horizon)
+      // Pel final i no per l'inici: un cap de setmana encara és teu mentre hi ets.
+      .or(alCartell(horizon))
       .order('starts_at'),
   )
 }

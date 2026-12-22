@@ -52,7 +52,7 @@ describe('arrencar una tira', () => {
     expect(dit(si, 101, 112).defaultPrevented).toBe(true)
     dit(si, 102, 160)
     fireEvent.touchEnd(si)
-    fireEvent.click(si)
+    fireEvent.click(si, { detail: 1 })
     expect(onTria).toHaveBeenCalledExactlyOnceWith('si')
   })
 
@@ -62,8 +62,17 @@ describe('arrencar una tira', () => {
     dit(si, 100, 112)
     dit(si, 100, 125)
     fireEvent.touchEnd(si)
-    fireEvent.click(si)
+    fireEvent.click(si, { detail: 1 })
     expect(onTria).not.toHaveBeenCalled()
+  })
+
+  it('i una estirada que no arriba no es menja el Retorn següent', () => {
+    const { onTria, si } = pinta()
+    toca(si)
+    dit(si, 100, 112)
+    fireEvent.touchEnd(si)
+    fireEvent.click(si, { detail: 0 })
+    expect(onTria).toHaveBeenCalledExactlyOnceWith('si')
   })
 
   it('pujar la pantalla des d’una tira és pujar la pantalla', () => {

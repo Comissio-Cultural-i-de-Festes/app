@@ -152,6 +152,15 @@
     line-height: 0.95;
   }
 
+  /* A la porta el nom es llegeix d'un cop d'ull: per sota de 28 px, parteix. */
+  .titol-porta > [style] {
+    font-size: max(28px, min(calc(98.5cqw / var(--em)), 62cqw));
+    line-height: 0.95;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
   /* El que hi ha estampat a sobre: hi vas, potser, ple. */
   .segell {
     position: absolute;

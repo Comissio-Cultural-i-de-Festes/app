@@ -426,7 +426,13 @@ function Verdict({
                 )}
               </p>
               <div className="@container flex max-w-[480px] flex-1 flex-col justify-center py-5">
-                <Titol as="p" text={result?.nombre ?? t(bigWords(outcome))} alt={0.34} linies={2} />
+                <Titol
+                  as="p"
+                  className="titol-porta"
+                  text={result?.nombre ?? t(bigWords(outcome))}
+                  alt={0.34}
+                  linies={2}
+                />
                 {detail === '' ? null : (
                   <p className="mt-5 text-xl font-semibold [text-wrap:pretty]">{detail}</p>
                 )}

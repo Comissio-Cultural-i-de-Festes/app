@@ -260,7 +260,8 @@
       "done_one": "Done. We'll let you know.",
       "done_other": "Done. {{count}} of you are waiting to hear.",
       "doneSub": "It'll be at the top of the wall the first time you open the app.",
-      "undo": "Actually, don't tell me"
+      "undo": "Actually, don't tell me",
+      "unknown": "We couldn’t check whether you already asked to be notified."
     },
     "past": "Already happened",
     "live": "Right now",
@@ -308,7 +309,8 @@
     "earned_one": "{{count}} point for whoever was there.",
     "earned_other": "{{count}} points for whoever was there.",
     "whoNames_one": "{{people}} is going",
-    "whoNames_other": "{{people}} are going"
+    "whoNames_other": "{{people}} are going",
+    "copyFailed": "Couldn’t copy. The link is:"
   },
   "eventType": {
     "fiesta": "Party",

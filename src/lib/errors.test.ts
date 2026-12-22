@@ -206,6 +206,12 @@ describe('errorKey', () => {
    * a la pantalla de trencat. Es va veure obrint `/soci/:id` amb
    * `member_badges` retornant un 500 sense codi.
    */
+  it('un error que ha contestat el servidor no culpa la cobertura', () => {
+    for (const code of ['XX000', '57014', '53300']) {
+      expect(errorKey(db(code), true), code).toBe('errors.generic')
+    }
+  })
+
   it('survives an error payload with no code at all', () => {
     const sense = new DbError({ message: 'boom' } as unknown as PostgrestError)
 

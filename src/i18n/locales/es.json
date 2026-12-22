@@ -260,7 +260,8 @@
       "done_one": "Hecho. Te avisaremos.",
       "done_other": "Hecho. Ya sois {{count}} esperando el aviso.",
       "doneSub": "Lo tendrás en la pared, destacado, la primera vez que abras la app.",
-      "undo": "Mejor no me avises"
+      "undo": "Mejor no me avises",
+      "unknown": "No se ha podido leer si ya has pedido el aviso."
     },
     "past": "Ya ha pasado",
     "live": "Ahora mismo",
@@ -308,7 +309,8 @@
     "earned_one": "{{count}} punto para quien fue.",
     "earned_other": "{{count}} puntos para quien fue.",
     "whoNames_one": "Va {{people}}",
-    "whoNames_other": "Van {{people}}"
+    "whoNames_other": "Van {{people}}",
+    "copyFailed": "No se ha podido copiar. El enlace es:"
   },
   "eventType": {
     "fiesta": "Fiesta",

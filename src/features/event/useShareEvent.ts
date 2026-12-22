@@ -21,10 +21,13 @@ import { eventTitle } from './title'
 export function useShareEvent(event: Pick<EventRow, 'id' | 'titulo'>) {
   const { t } = useTranslation()
   const [copied, setCopied] = useState(false)
+  // L'enllaç, quan no s'ha pogut copiar i s'ha d'ensenyar.
+  const [uncopied, setUncopied] = useState<string | null>(null)
 
   const send = async (): Promise<void> => {
     const link = `${window.location.origin}/esdeveniment/${event.id}`
     const text = t('event.shareText', { title: eventTitle(event.titulo), link })
+    setUncopied(null)
     try {
       if (typeof navigator.share === 'function') {
         await navigator.share({ text })
@@ -35,13 +38,12 @@ export function useShareEvent(event: Pick<EventRow, 'id' | 'titulo'>) {
       setTimeout(() => {
         setCopied(false)
       }, 2500)
-    } catch {
-      // La fulla de compartir s'ha tancat, o el portapapers s'ha rebutjat. Cap de
-      // les dues coses és un error que valgui la pena mostrar: no s'ha perdut res,
-      // i la persona mira el que volia enviar.
+    } catch (cause) {
       setCopied(false)
+      // Tancar el full de compartir no és cap error.
+      if (!(cause instanceof DOMException && cause.name === 'AbortError')) setUncopied(link)
     }
   }
 
-  return { copied, share: () => void send() }
+  return { copied, uncopied, share: () => void send() }
 }

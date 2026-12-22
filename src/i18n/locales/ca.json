@@ -260,7 +260,8 @@
       "done_one": "Fet. T'avisarem.",
       "done_other": "Fet. Ja sou {{count}} esperant l'avís.",
       "doneSub": "Ho tindràs a la paret, destacat, la primera vegada que obris l'app.",
-      "undo": "Millor no m'avisis"
+      "undo": "Millor no m'avisis",
+      "unknown": "No s'ha pogut llegir si ja has demanat l'avís."
     },
     "past": "Ja ha passat",
     "live": "Ara mateix",
@@ -308,7 +309,8 @@
     "earned_one": "{{count}} punt per a qui hi va ser.",
     "earned_other": "{{count}} punts per a qui hi va ser.",
     "whoNames_one": "Hi va {{people}}",
-    "whoNames_other": "Hi van {{people}}"
+    "whoNames_other": "Hi van {{people}}",
+    "copyFailed": "No s'ha pogut copiar. L'enllaç és:"
   },
   "eventType": {
     "fiesta": "Festa",

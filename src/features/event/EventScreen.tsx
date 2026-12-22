@@ -462,15 +462,25 @@ function Estat({ mine }: { readonly mine: string | null }) {
 
 function Envia({ event }: { readonly event: EventRow }) {
   const { t } = useTranslation()
-  const { copied, share } = useShareEvent(event)
+  const { copied, uncopied, share } = useShareEvent(event)
   return (
-    <button
-      type="button"
-      onClick={share}
-      className="inline-flex min-h-[44px] items-center self-start text-lg font-bold underline decoration-2 underline-offset-4"
-    >
-      {copied ? t('event.shared') : t(event.tipo === 'reunio' ? 'actions.share' : 'event.send')}
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={share}
+        className="inline-flex min-h-[44px] items-center self-start text-lg font-bold underline decoration-2 underline-offset-4"
+      >
+        {copied ? t('event.shared') : t(event.tipo === 'reunio' ? 'actions.share' : 'event.send')}
+      </button>
+      {uncopied === null ? null : (
+        <p role="alert" className="text-md [text-wrap:pretty]">
+          {t('event.copyFailed')}{' '}
+          <a href={uncopied} className="font-bold break-all text-inherit select-all">
+            {uncopied}
+          </a>
+        </p>
+      )}
+    </>
   )
 }
 

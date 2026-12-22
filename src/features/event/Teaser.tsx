@@ -125,6 +125,20 @@ export function InterestBlock({
     )
   }
 
+  // Sense saber si ja l'ha demanat, el botó diria que no.
+  if (interest.isError && interest.data === undefined) {
+    return (
+      <div className="pt-8">
+        <p role="alert" className="mb-5 text-md font-bold [text-wrap:pretty]">
+          {t('event.teaser.unknown')}
+        </p>
+        <Button variant="secondary" onClick={() => void interest.refetch()}>
+          {t('actions.retry')}
+        </Button>
+      </div>
+    )
+  }
+
   const vol = interest.data?.vol ?? false
   const quants = interest.data?.quants ?? 0
 

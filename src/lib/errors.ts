@@ -105,6 +105,9 @@ export function errorKey(error: unknown, online = navigator.onLine): string {
     if (error.code === 'PGRST202' || error.code === 'PGRST203') return 'errors.behindServer'
     if (error.code.startsWith('PGRST')) return 'errors.generic'
     if (error.code === '429') return 'errors.rateLimited'
+    // Amb codi, el servidor ha contestat: no és la cobertura. Sense codi és que
+    // la petició no hi ha arribat o que ha respost la passarel·la.
+    if (error.code !== '') return 'errors.generic'
   }
 
   // Qualsevol altra cosa és una fallada de transport o un servidor que no ha contestat.

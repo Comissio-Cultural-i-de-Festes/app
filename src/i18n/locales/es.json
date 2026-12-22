@@ -2296,7 +2296,11 @@
     "takeIt": "Me subo",
     "declineIt": "No voy",
     "invitedOk": "Plaza guardada. Ahora le toca decidir.",
-    "myCar": "Tu coche"
+    "myCar": "Tu coche",
+    "ends": "La actividad termina",
+    "timeEarly": "Esta hora es antes de que empiece. ¿Seguro?",
+    "returnNote": "Esta es la hora de ida. Pon la de vuelta en las notas.",
+    "returnNoteEnd": "Esta es la hora de ida. La actividad termina {{when}}; si vuelves a otra hora, ponlo en las notas."
   },
   "scanner": {
     "ok": "Está dentro",

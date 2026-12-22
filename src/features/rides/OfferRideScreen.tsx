@@ -9,7 +9,8 @@ import { fetchPointValues, fromLocalInput, toLocalInput } from '@/features/junta
 import { Field, INPUT } from '@/features/junta/formBits'
 import { JuntaHeader } from '@/features/junta/JuntaHeader'
 import { useUserId } from '@/features/session/useUserId'
-import { APP_TIME_ZONE } from '@/i18n/format'
+import { APP_TIME_ZONE, formatTime, formatWeekdayLong } from '@/i18n/format'
+import { toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
 import { useBack } from '@/lib/useBack'
 
@@ -36,7 +37,8 @@ const SENTITS: readonly Sentit[] = ['anada', 'tornada', 'anada_tornada']
 const LEAD_MS = 90 * 60 * 1000
 
 export function OfferRideScreen() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const locale = toLocale(i18n.resolvedLanguage)
   const { eventId } = useParams()
   const id = eventId ?? ''
   const { back } = useBack(`/esdeveniment/${id}/cotxes`)
@@ -64,10 +66,16 @@ export function OfferRideScreen() {
   // formulari d'esdeveniment.
   const starts =
     event.data === undefined || event.data === null ? null : new Date(event.data.starts_at)
+  const endsAt = event.data?.ends_at ?? null
+  // La tornada es proposa a l'hora que s'acaba. Sense hora final, el camp queda buit.
   const suggested =
     starts === null
       ? ''
-      : toLocalInput(new Date(starts.getTime() - LEAD_MS).toISOString(), APP_TIME_ZONE)
+      : sentit === 'tornada'
+        ? endsAt === null
+          ? ''
+          : toLocalInput(endsAt, APP_TIME_ZONE)
+        : toLocalInput(new Date(starts.getTime() - LEAD_MS).toISOString(), APP_TIME_ZONE)
   const shown = hora ?? suggested
 
   const save = useMutation({
@@ -99,10 +107,15 @@ export function OfferRideScreen() {
       ? null
       : chosenMs < now
         ? 'past'
-        : // Només l'anada: qui torna hi va després que comenci, evidentment.
-          sentit !== 'tornada' && starts !== null && chosenMs > starts.getTime()
-          ? 'late'
-          : null
+        : starts === null
+          ? null
+          : sentit === 'tornada'
+            ? chosenMs < starts.getTime()
+              ? 'early'
+              : null
+            : chosenMs > starts.getTime()
+              ? 'late'
+              : null
 
   return (
     <main className="with-tabbar min-h-dvh bg-app">
@@ -130,7 +143,7 @@ export function OfferRideScreen() {
                   'flex min-h-[48px] flex-1 items-center justify-center text-lg font-bold ' +
                   (places === n
                     ? 'bg-brand-cta text-on-brand'
-                    : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg-secondary')
+                    : 'border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 text-fg-secondary')
                 }
               >
                 {n}
@@ -147,13 +160,15 @@ export function OfferRideScreen() {
                 type="button"
                 aria-pressed={sentit === s}
                 onClick={() => {
+                  // Una hora d'anada no serveix per a la tornada, i al revés.
+                  if ((s === 'tornada') !== (sentit === 'tornada')) setHora(null)
                   setSentit(s)
                 }}
                 className={
                   'flex min-h-[48px] flex-1 items-center justify-center px-2 text-md font-bold [text-wrap:balance] ' +
                   (sentit === s
                     ? 'bg-brand-cta text-on-brand'
-                    : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg-secondary')
+                    : 'border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 text-fg-secondary')
                 }
               >
                 {t(`rides.sentit.${s}`)}
@@ -185,9 +200,22 @@ export function OfferRideScreen() {
           />
           {timeOdd === null ? null : (
             <p role="status" className="mt-3 text-sm font-semibold text-warning [text-wrap:pretty]">
-              {timeOdd === 'past' ? t('rides.timePast') : t('rides.timeOdd')}
+              {timeOdd === 'past'
+                ? t('rides.timePast')
+                : timeOdd === 'early'
+                  ? t('rides.timeEarly')
+                  : t('rides.timeOdd')}
             </p>
           )}
+          {sentit === 'anada_tornada' ? (
+            <p className="mt-3 text-sm text-fg-muted [text-wrap:pretty]">
+              {endsAt === null
+                ? t('rides.returnNote')
+                : t('rides.returnNoteEnd', {
+                    when: `${formatWeekdayLong(new Date(endsAt), locale)} ${formatTime(new Date(endsAt), locale)}`,
+                  })}
+            </p>
+          ) : null}
         </Field>
 
         <Field label={t('rides.notes')}>

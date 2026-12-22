@@ -2296,7 +2296,11 @@
     "takeIt": "Hi pujo",
     "declineIt": "No hi vaig",
     "invitedOk": "Plaça guardada. Ara li toca decidir.",
-    "myCar": "El teu cotxe"
+    "myCar": "El teu cotxe",
+    "ends": "L'activitat s'acaba",
+    "timeEarly": "Aquesta hora és abans que comenci. Segur?",
+    "returnNote": "Aquesta és l'hora d'anada. Posa la de tornada a les notes.",
+    "returnNoteEnd": "Aquesta és l'hora d'anada. L'activitat s'acaba {{when}}; si tornes a una altra hora, posa-ho a les notes."
   },
   "scanner": {
     "ok": "És dins",

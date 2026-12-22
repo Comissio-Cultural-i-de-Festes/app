@@ -2296,7 +2296,11 @@
     "takeIt": "I'm in",
     "declineIt": "Not going",
     "invitedOk": "Seat held. Now it's their call.",
-    "myCar": "Your car"
+    "myCar": "Your car",
+    "ends": "The event ends",
+    "timeEarly": "This is before it starts. Are you sure?",
+    "returnNote": "This is the time you set off. Put the return time in the notes.",
+    "returnNoteEnd": "This is the time you set off. The event ends {{when}}; if you head back at another time, say so in the notes."
   },
   "scanner": {
     "ok": "Checked in",

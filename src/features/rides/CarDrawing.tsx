@@ -162,10 +162,8 @@ function Empty() {
     <li className="flex w-[56px] flex-none flex-col items-center">
       <span
         aria-hidden="true"
-        className="grid size-[46px] place-items-center rounded-full border-2 border-dashed border-current text-xl text-fg-muted"
-      >
-        +
-      </span>
+        className="block size-[46px] rounded-full border-2 border-dashed border-current text-fg-muted"
+      />
       <span className="mt-4 block text-center text-xs font-semibold whitespace-nowrap text-fg-muted">
         {t('rides.freeSeat')}
       </span>

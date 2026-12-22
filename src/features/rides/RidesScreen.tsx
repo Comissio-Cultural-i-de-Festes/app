@@ -76,6 +76,12 @@ export function RidesScreen() {
   })
 
   const rows = rides.data ?? []
+  // La resposta surt dins del cotxe tocat. Si el cotxe ja no hi és, surt a dalt.
+  const noteRide = note === null ? null : (join.variables ?? null)
+  const errorRide = join.isError ? join.variables : leave.isError ? leave.variables : null
+  const noteText = note === null ? null : t(`rides.${noteKey(note)}`)
+  const errorText = errorRide === null ? null : t(errorKey(join.error ?? leave.error))
+  const gone = (rideId: string | null) => rideId !== null && !rows.some((r) => r.id === rideId)
   const seatsLeft = rows.reduce((n, r) => n + Math.max(0, r.places - r.seats.length), 0)
 
   return (
@@ -107,16 +113,10 @@ export function RidesScreen() {
           {points === '' ? t('rides.offerShort') : t('rides.offer', { points })}
         </ButtonLink>
 
-        {note === null ? null : (
-          <p role="status" className="pt-7 text-md font-bold text-warning [text-wrap:pretty]">
-            {t(`rides.${noteKey(note)}`)}
-          </p>
-        )}
-        {join.isError || leave.isError ? (
-          <p role="alert" className="pt-7 text-md font-bold text-error [text-wrap:pretty]">
-            {t(errorKey(join.error ?? leave.error))}
-          </p>
-        ) : null}
+        <Resposta
+          note={gone(noteRide) ? noteText : null}
+          error={gone(errorRide) ? errorText : null}
+        />
       </div>
 
       {rides.isPending ? (
@@ -137,12 +137,25 @@ export function RidesScreen() {
               meId={meId}
               locale={locale}
               from={event.data?.titulo ?? t('nav.home')}
+              endsAt={event.data?.ends_at ?? null}
               busy={join.isPending || leave.isPending}
+              sending={
+                join.isPending && join.variables === ride.id
+                  ? 'join'
+                  : leave.isPending && leave.variables === ride.id
+                    ? 'leave'
+                    : null
+              }
+              note={ride.id === noteRide ? noteText : null}
+              error={ride.id === errorRide ? errorText : null}
               onJoin={() => {
                 setNote(null)
+                leave.reset()
                 join.mutate(ride.id)
               }}
               onLeave={() => {
+                setNote(null)
+                join.reset()
                 leave.mutate(ride.id)
               }}
             />
@@ -162,12 +175,40 @@ function noteKey(result: JoinResult): string {
   return 'gone'
 }
 
+/** El que ha contestat el servidor en pujar o baixar. */
+function Resposta({
+  note,
+  error,
+}: {
+  readonly note: string | null
+  readonly error: string | null
+}) {
+  return (
+    <>
+      {note === null ? null : (
+        <p role="status" className="pt-5 text-md font-bold text-warning [text-wrap:pretty]">
+          {note}
+        </p>
+      )}
+      {error === null ? null : (
+        <p role="alert" className="pt-5 text-md font-bold text-error [text-wrap:pretty]">
+          {error}
+        </p>
+      )}
+    </>
+  )
+}
+
 function Card({
   ride,
   meId,
   locale,
   from,
+  endsAt,
   busy,
+  sending,
+  note,
+  error,
   onJoin,
   onLeave,
 }: {
@@ -176,7 +217,11 @@ function Card({
   readonly locale: Locale
   /** El nom d'aquesta activitat, que viatja fins a les cares del dibuix. */
   readonly from: string
+  readonly endsAt: string | null
   readonly busy: boolean
+  readonly sending: 'join' | 'leave' | null
+  readonly note: string | null
+  readonly error: string | null
   readonly onJoin: () => void
   readonly onLeave: () => void
 }) {
@@ -188,6 +233,7 @@ function Card({
   const iDrive = ride.driver_id === meId
   const driverName = ride.driver?.nombre ?? ''
   const when = ride.hora_sortida === null ? null : new Date(ride.hora_sortida)
+  const moment = (d: Date) => `${formatWeekdayLong(d, locale)} ${formatTime(d, locale)}`
 
   return (
     <section className={`mt-8 border-t-[3px] border-fg pt-6 pb-4 ${GUTTER}`}>
@@ -208,12 +254,12 @@ function Card({
 
       <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-4">
         <Fact label={t('rides.from')} value={ride.origen} />
-        <Fact
-          label={t(`rides.sentit.${ride.sentit}`)}
-          value={
-            when === null ? '—' : `${formatWeekdayLong(when, locale)} ${formatTime(when, locale)}`
-          }
-        />
+        <Fact label={t(`rides.sentit.${ride.sentit}`)} value={when === null ? '—' : moment(when)} />
+        {/* El cotxe només desa l'hora de sortida: de la tornada se sap quan
+            s'acaba l'activitat. */}
+        {ride.sentit === 'anada_tornada' && endsAt !== null ? (
+          <Fact label={t('rides.ends')} value={moment(new Date(endsAt))} />
+        ) : null}
       </dl>
 
       {ride.notes === null ? null : (
@@ -231,7 +277,7 @@ function Card({
           </p>
           <div className="mt-6 flex flex-wrap gap-4">
             <Button size="sm" className="flex-1" disabled={busy} onClick={onJoin}>
-              {t('rides.takeIt')}
+              {sending === 'join' ? t('state.updating') : t('rides.takeIt')}
             </Button>
             <Button
               variant="secondary"
@@ -240,7 +286,7 @@ function Card({
               disabled={busy}
               onClick={onLeave}
             >
-              {t('rides.declineIt')}
+              {sending === 'leave' ? t('state.updating') : t('rides.declineIt')}
             </Button>
           </div>
         </div>
@@ -254,13 +300,19 @@ function Card({
         </ButtonLink>
       ) : iAmIn ? (
         <Button variant="secondary" className="mt-7" disabled={busy} onClick={onLeave}>
-          {t('rides.leave')}
+          {sending === 'leave' ? t('state.updating') : t('rides.leave')}
         </Button>
       ) : (
         <Button className="mt-7" disabled={busy || free === 0} onClick={onJoin}>
-          {free === 0 ? t('rides.full') : t('rides.join')}
+          {sending === 'join'
+            ? t('state.updating')
+            : free === 0
+              ? t('rides.full')
+              : t('rides.join')}
         </Button>
       )}
+
+      <Resposta note={note} error={error} />
 
       {/*
         El conductor ja sap que veurà els telèfons —ho diu `phoneNote` al

@@ -2,8 +2,8 @@
 -- dins el desfaria el mateix `db push` que acaba d'aplicar-lo.
 --
 -- Es pot aplicar amb la 103 posada o sense. Abans, el client ha de tornar a ser
--- el d'abans: el nou crida `waitlist_my_turn`, `admin_shared_phones` i
--- `award_points` amb l'identificador de petició.
+-- el d'abans: el nou crida `waitlist_my_turn`, `admin_shared_phones`,
+-- `admin_create_event` i `award_points` amb l'identificador de petició.
 --
 -- El que no torna: qui hagi entrat des de la cua conserva la plaça, els codis de
 -- vuit caràcters continuen valent i les línies del registre es queden. Per això
@@ -19,6 +19,10 @@ drop function if exists private.registra_esdeveniment_directe();
 drop function if exists private.registra_nom_directe();
 drop function if exists public.admin_shared_phones();
 drop function if exists public.waitlist_my_turn(uuid);
+drop function if exists public.admin_create_event(
+  uuid, text, text, timestamptz, int, int, int, text, timestamptz, boolean, text, text, timestamptz, text, text, boolean, boolean, text
+);
+drop table if exists private.event_peticions;
 drop function if exists public.award_points(uuid, uuid, text, int, text, uuid);
 
 drop policy if exists att_delete_self on public.attendances;

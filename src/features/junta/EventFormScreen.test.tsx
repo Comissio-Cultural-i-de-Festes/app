@@ -10,7 +10,7 @@ import type { EventDraft, Geo } from './eventFormApi'
 
 // Un desat a mitges no pot fer que el segon intent creï un altre esdeveniment.
 
-const saveEvent = vi.fn<(draft: EventDraft) => Promise<string>>()
+const saveEvent = vi.fn<(draft: EventDraft, requestId: string) => Promise<string>>()
 const saveGeo = vi.fn<(id: string, geo: Geo | null) => Promise<void>>()
 const uploadCover = vi.fn<() => Promise<string>>()
 const fetchTemplates = vi.fn()
@@ -107,6 +107,19 @@ describe('tornar a publicar després d’un desat a mitges', () => {
     await publica(2)
 
     expect(saveEvent.mock.calls.map(([d]) => d.id)).toEqual([null, 'nou-1'])
+  })
+
+  it('si s’ha perdut la resposta, repeteix la mateixa petició', async () => {
+    saveEvent.mockRejectedValue(new TypeError('Failed to fetch'))
+    munta()
+
+    await publica(1)
+    await publica(2)
+
+    const [primer, segon] = saveEvent.mock.calls
+    expect([primer?.[0].id, segon?.[0].id]).toEqual([null, null])
+    expect(primer?.[1]).toMatch(/^[0-9a-f-]{36}$/)
+    expect(segon?.[1]).toBe(primer?.[1])
   })
 
   it('actualitza quan el que ha fallat és el mapa', async () => {

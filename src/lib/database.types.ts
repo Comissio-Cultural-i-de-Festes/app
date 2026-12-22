@@ -1796,6 +1796,29 @@ export type Database = {
         Args: { p_acta?: string; p_event_id: string; p_user_ids: string[] }
         Returns: Json
       }
+      admin_create_event: {
+        Args: {
+          p_abast?: string
+          p_cal_confirmacio?: boolean
+          p_client_request_id: string
+          p_cover_url?: string
+          p_descripcion?: string
+          p_ends_at?: string
+          p_plazas?: number
+          p_precio_cents?: number
+          p_published?: boolean
+          p_puntos?: number
+          p_reveal_at?: string
+          p_starts_at: string
+          p_te_cotxes?: boolean
+          p_teaser?: string
+          p_tipo: string
+          p_titulo: string
+          p_transport_info?: string
+          p_ubicacion?: string
+        }
+        Returns: string
+      }
       admin_create_invite: {
         Args: { p_expires_at?: string; p_max_usos?: number }
         Returns: {

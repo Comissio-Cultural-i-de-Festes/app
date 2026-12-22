@@ -1723,7 +1723,7 @@
       },
       "going": {
         "title": "On dius que vas",
-        "p1": "Quan dius que vas a alguna cosa, surts a la llista de qui hi va. Quan hi entres per la porta, també queda l'hora exacta i si has pagat, i això ho veu qualsevol soci.",
+        "p1": "Quan dius que vas a alguna cosa, surts a la llista de qui hi va fins que s'acaba. Després, els socis només veuen qui hi va entrar. L'hora d'entrada i si has pagat ho veu la junta.",
         "p2": "Sumat, això és un calendari de les teves nits, i qualsevol soci el pot llegir. Al rànquing sí que pots deixar de sortir des del teu perfil: llavors no surts a la llista, però els punts segueixen sumant per a la teva escola i, com que les llistes d'assistència són obertes, no és cap manera d'amagar-los."
       },
       "photos": {

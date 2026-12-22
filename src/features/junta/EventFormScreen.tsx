@@ -152,12 +152,20 @@ function EventForm() {
   const save = useMutation({
     mutationFn: async (publish: boolean) => {
       let coverPath = form.cover_url
+      // L'id es queda al formulari així que la fila existeix: si després falla
+      // la portada o el mapa, el segon intent l'actualitza.
+      const desa = async (draft: EventDraft) => {
+        const saved = await saveEvent(draft)
+        setEdits((prev) => ({ ...(prev ?? form), id: saved }))
+        return saved
+      }
+
       let eventId: string
       if (cover !== null) {
         // Es puja sota l'id del propi esdeveniment, així que un esdeveniment nou ha
         // d'existir primer. Desar dues vegades surt més barat que inventar un id
         // aquí i deixar la pujada orfe si el desament falla després.
-        eventId = await saveEvent(draftFrom(form, publish, coverPath))
+        eventId = await desa(draftFrom(form, publish, coverPath))
         try {
           coverPath = await uploadCover(cover.file, eventId)
         } catch (cause) {
@@ -166,12 +174,12 @@ function EventForm() {
           // quinze camps. Aquesta és la frase certa.
           throw new CoverFailed(cause)
         }
-        eventId = await saveEvent(
+        eventId = await desa(
           draftFrom({ ...form, id: eventId, cover_url: coverPath }, publish, coverPath),
         )
         dropOldCovers(eventId, coverPath)
       } else {
-        eventId = await saveEvent(draftFrom(form, publish, coverPath))
+        eventId = await desa(draftFrom(form, publish, coverPath))
       }
 
       // Després i per separat, pel mateix motiu que la portada: fins que

@@ -3,15 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { errorKey } from '@/lib/errors'
 import { Button } from '@/ui/Button/Button'
 
-/** Sense cobertura la consulta no falla, queda en pausa: també compta. */
-export function noLlegida(q: {
-  readonly data: unknown
-  readonly isError: boolean
-  readonly isPaused: boolean
-}): boolean {
-  return q.data === undefined && (q.isError || q.isPaused)
-}
-
 export function LecturaFallida({
   query,
   className = 'px-[var(--ds-gutter)] pt-8',

@@ -44,6 +44,8 @@ import { useWakeLock } from './useWakeLock'
  */
 
 const COOLDOWN_MS = 2200
+/** Passat això, la persona de qui parla la línia ja no és a prop. */
+const DISPLACED_MS = 30_000
 /** Més curta que qualsevol veredicte: només diu que el QR s'ha llegit. */
 const READ_BUZZ = [20]
 
@@ -78,6 +80,15 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
   const [card, setCard] = useState<Card | null>(null)
   const outcome = card?.outcome ?? null
   const [displaced, setDisplaced] = useState<DoorOutcome | null>(null)
+  useEffect(() => {
+    if (displaced === null) return
+    const id = window.setTimeout(() => {
+      setDisplaced(null)
+    }, DISPLACED_MS)
+    return () => {
+      window.clearTimeout(id)
+    }
+  }, [displaced])
   const lastToken = useRef<{
     value: string
     at: number

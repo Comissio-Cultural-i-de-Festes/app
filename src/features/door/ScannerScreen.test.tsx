@@ -149,7 +149,8 @@ describe('veredictes de l’escàner', () => {
     now.mockRestore()
   })
 
-  it('un «no» que ha arribat tard no s’esborra en llegir el QR següent', async () => {
+  it('un «no» que ha arribat tard no s’esborra en llegir el QR següent, i marxa sol', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
     let arriba: (result: CheckInResult) => void = () => undefined
     scan
       .mockReturnValueOnce(new Promise((resolve) => (arriba = resolve)))
@@ -167,6 +168,12 @@ describe('veredictes de l’escàner', () => {
     act(() => capture?.('QR C'))
     expect(screen.getByText('door.displacedUnknown')).toBeInTheDocument()
     await screen.findByText('scanner.ok')
+
+    act(() => {
+      vi.advanceTimersByTime(30_000)
+    })
+    expect(screen.queryByText('door.displacedUnknown')).not.toBeInTheDocument()
+    vi.useRealTimers()
   })
 
   it('«Desfés» treu la persona que diu la targeta', async () => {

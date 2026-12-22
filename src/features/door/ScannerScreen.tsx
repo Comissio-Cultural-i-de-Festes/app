@@ -165,6 +165,7 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
 
   return (
     <main className="flex h-dvh min-h-[520px] flex-col bg-[var(--ds-bg-door)] text-fg">
+      <h1 className="sr-only">{t('door.backToScanner')}</h1>
       <header className="flex items-center gap-6 px-7 pt-[calc(var(--ds-safe-top-min)+2px)] pb-6">
         <Link
           to="/junta"

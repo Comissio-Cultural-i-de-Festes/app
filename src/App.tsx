@@ -13,6 +13,7 @@ import { UserIdContext } from '@/features/session/context'
 import { useBootSession } from '@/features/session/useBootSession'
 import { useQrPrefetch } from '@/features/qr/useQrPrefetch'
 import { GateWaiting } from '@/features/shell/Gate'
+import { useTitolDePagina } from '@/features/shell/useTitolDePagina'
 import { RequireOnboarding } from '@/features/shell/RequireOnboarding'
 import { TabLayout } from '@/features/shell/TabLayout'
 import { useNitDeFesta } from '@/features/shell/useNitDeFesta'
@@ -354,6 +355,7 @@ export default function App() {
  */
 function Gates() {
   const { t } = useTranslation()
+  useTitolDePagina()
   const client = useQueryClient()
   const lastUser = useRef<string | null>(null)
   const signedIn = useRef(false)

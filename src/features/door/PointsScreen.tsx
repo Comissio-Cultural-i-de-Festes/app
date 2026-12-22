@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
 import { fetchPointValues } from '@/features/junta/eventFormApi'
+import { useUserId } from '@/features/session/useUserId'
 import { Avatar } from '@/ui/Avatar/Avatar'
 
 import { byName, matchesName } from '@/lib/nom'
@@ -35,12 +36,19 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
   const { t } = useTranslation()
   const { onClick: onBack } = useBack('/junta')
   const client = useQueryClient()
+  const jo = useUserId()
 
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
   const [given, setGiven] = useState<{ people: number; points: number } | null>(null)
   const [query, setQuery] = useState('')
   /** Quants l'han rebut ja de la tanda que hi ha en marxa, o de la que s'ha tallat. */
   const [done, setDone] = useState(0)
+
+  /**
+   * L'identificador de cada donació que encara no consta. La clau porta motiu i punts
+   * perquè la base refusa el mateix identificador per a una altra cosa.
+   */
+  const peticions = useRef(new Map<string, string>())
 
   const roster = useQuery({
     queryKey: doorKeys.roster(id),
@@ -49,9 +57,10 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
   })
   const values = useQuery({ queryKey: doorKeys.pointValues(), queryFn: fetchPointValues })
 
-  const here = (roster.data ?? [])
-    .filter((r) => r.checked_in)
-    .sort((a, b) => byName(a.nombre, b.nombre))
+  const fitxats = (roster.data ?? []).filter((r) => r.checked_in)
+  // Un mateix no hi surt: la base refusa els punts propis i tallaria la tanda.
+  const jaHiSoc = fitxats.some((r) => r.user_id === jo)
+  const here = fitxats.filter((r) => r.user_id !== jo).sort((a, b) => byName(a.nombre, b.nombre))
   const found = here.filter((r) => matchesName(r.nombre, query.trim()))
   const motives = doorMotives(values.data)
 
@@ -69,10 +78,23 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
       setDone(0)
       // Qui ja els té surt de la tria de seguida: si la tanda es talla, tornar a
       // tocar el motiu no l'hi torna a sumar.
-      return awardPoints(userIds, id, motivo, punts, (userId) => {
-        setDone((n) => n + 1)
-        setPicked((previous) => new Set([...previous].filter((other) => other !== userId)))
-      })
+      const clau = (userId: string) => `${userId}|${motivo}|${String(punts)}`
+      return awardPoints(
+        userIds,
+        id,
+        motivo,
+        punts,
+        (userId) => {
+          const peticio = peticions.current.get(clau(userId)) ?? crypto.randomUUID()
+          peticions.current.set(clau(userId), peticio)
+          return peticio
+        },
+        (userId) => {
+          peticions.current.delete(clau(userId))
+          setDone((n) => n + 1)
+          setPicked((previous) => new Set([...previous].filter((other) => other !== userId)))
+        },
+      )
     },
     onSuccess: (_data, variables) => {
       setGiven({ people: variables.userIds.length, points: variables.punts })
@@ -165,9 +187,11 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
             {t('door.rosterRefused')}
           </p>
         ) : here.length === 0 ? (
-          <p className="px-[var(--ds-gutter)] pt-10 text-md text-fg-muted [text-wrap:pretty]">
-            {t('door.nobodyHere')}
-          </p>
+          jaHiSoc ? null : (
+            <p className="px-[var(--ds-gutter)] pt-10 text-md text-fg-muted [text-wrap:pretty]">
+              {t('door.nobodyHere')}
+            </p>
+          )
         ) : found.length === 0 ? (
           <p className="px-[var(--ds-gutter)] pt-10 text-md text-fg-muted [text-wrap:pretty]">
             {t('door.noMatchHere')}
@@ -221,6 +245,11 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
           </ul>
         )}
 
+        {jaHiSoc ? (
+          <p className="px-[var(--ds-gutter)] pt-8 text-sm text-fg-muted [text-wrap:pretty]">
+            {t('door.pointsSelf')}
+          </p>
+        ) : null}
         <p className="px-[var(--ds-gutter)] py-8 text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
           {t('door.pointsUndo')}
         </p>

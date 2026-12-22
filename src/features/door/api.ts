@@ -519,6 +519,8 @@ export async function awardPoints(
   eventId: string,
   motivo: string,
   puntos: number,
+  /** El mateix en reintentar: si ja s'havien desat, la base no els torna a sumar. */
+  requestId: (userId: string) => string,
   /** Per a cada persona que ja els té, abans de passar a la següent. */
   onGiven?: (userId: string) => void,
 ): Promise<void> {
@@ -530,6 +532,7 @@ export async function awardPoints(
       p_event_id: eventId,
       p_motivo: motivo,
       p_puntos: puntos,
+      p_client_request_id: requestId(userId),
     })
     if (error) throw new DbError(error)
     onGiven?.(userId)

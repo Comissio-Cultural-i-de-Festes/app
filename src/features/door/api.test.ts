@@ -477,7 +477,13 @@ describe('awarding points to several people', () => {
       .mockResolvedValueOnce({ data: null, error: null })
       .mockResolvedValueOnce({ data: null, error: { message: 'boom', code: '' } })
 
-    await expect(awardPoints(['a', 'b', 'c', 'd'], EVENT, 'montaje', 20)).rejects.toBeDefined()
+    await expect(
+      awardPoints(['a', 'b', 'c', 'd'], EVENT, 'montaje', 20, (userId) => `peticio-${userId}`),
+    ).rejects.toBeDefined()
+    expect(rpc).toHaveBeenLastCalledWith(
+      'award_points',
+      expect.objectContaining({ p_user_id: 'c', p_client_request_id: 'peticio-c' }),
+    )
     expect(rpc).toHaveBeenCalledTimes(3)
   })
 })

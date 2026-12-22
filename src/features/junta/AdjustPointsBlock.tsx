@@ -46,6 +46,9 @@ export function AdjustPointsBlock({
   // El botó desactivat perdria el focus: torna al primer camp.
   const primerCamp = useRef<HTMLInputElement>(null)
 
+  /** Val per a uns punts i un esdeveniment; si canvien, és un altre ajust. */
+  const peticio = useRef<{ clau: string; id: string } | null>(null)
+
   const events = useQuery({
     queryKey: memberPointsKeys.events(),
     queryFn: () => fetchAjustEvents(),
@@ -57,14 +60,18 @@ export function AdjustPointsBlock({
   const desa = useMutation({
     mutationFn: () => {
       if (!valid) throw new Error('formulari incomplet')
+      const clau = `${String(lectura.punts)}|${eventId}`
+      if (peticio.current?.clau !== clau) peticio.current = { clau, id: crypto.randomUUID() }
       return adjustPoints({
         userId,
         punts: lectura.punts,
         nota: lectura.nota,
         eventId: eventId === '' ? null : eventId,
+        requestId: peticio.current.id,
       })
     },
     onSuccess: async () => {
+      peticio.current = null
       // Es copia abans de buidar el formulari.
       setFet(valid ? lectura.punts : null)
       setPunts('')

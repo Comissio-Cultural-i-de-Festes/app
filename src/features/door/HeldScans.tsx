@@ -28,13 +28,11 @@ import { statusWords } from './verdict'
  * Només s'ofereix tornar a enviar el que podria rebre una altra resposta
  * (`resendable`): els refusats, i un esdeveniment que no estava obert.
  *
- * TRES LÍNIES, I LA RESTA DARRERE D'UN TOC. A l'escàner això va a la capçalera
- * per sobre de la càmera, i una llista sense límit (un QR d'un desconegut
- * aixecat sense senyal es llegeix cada dos segons) empenyia el visor fora de
- * la pantalla. Tres bastan per dir què passa; el comptador diu quants són.
+ * UNA LÍNIA AMB EL COMPTADOR, I LA LLISTA DARRERE D'UN TOC. A l'escàner això va
+ * per sobre de la càmera, i amb les files a la vista, en un mòbil petit el nom i
+ * els botons del veredicte quedaven fora de la pantalla. Oberta, la llista fa
+ * scroll dins seu.
  */
-const SHOWN = 3
-
 export function HeldScans({
   rows,
   names,
@@ -53,7 +51,9 @@ export function HeldScans({
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.language)
   const [busy, setBusy] = useState(false)
-  const [all, setAll] = useState(false)
+  const [open, setOpen] = useState(false)
+  // Les que hi havia en demanar-ho: una que arribi mentre es confirma no s'ha vist.
+  const [dropping, setDropping] = useState<readonly string[] | null>(null)
 
   if (rows.length === 0) return null
 
@@ -82,59 +82,97 @@ export function HeldScans({
   }
 
   return (
-    <div role="alert" className={`bg-surface-3 px-6 py-5 ${className}`}>
-      <p className="text-sm font-bold text-error [text-wrap:pretty]">
-        {t('door.held', { count: rows.length })}
-      </p>
-      <ul className="mt-2">
-        {(all ? rows : rows.slice(0, SHOWN)).map((row) => (
-          <li key={row.clientRequestId} className="flex items-center gap-4">
-            <p className="min-w-0 flex-1 text-sm text-fg [overflow-wrap:anywhere] [text-wrap:pretty]">
-              <span className="font-bold">{who(row)}</span>
-              {' · '}
-              {t('door.heldAt', { hora: formatTime(new Date(row.at), locale) })}
-              {' · '}
-              {why(row)}
-            </p>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => {
-                act(() => discardHeld(row.clientRequestId))
-              }}
-              className="min-h-[44px] flex-none px-2 text-sm font-bold text-fg-secondary disabled:opacity-50"
-            >
-              {t('door.heldDrop')}
-            </button>
-          </li>
-        ))}
-      </ul>
-      <div className="flex flex-wrap gap-x-8">
-        {rows.length > SHOWN ? (
-          <button
-            type="button"
-            aria-expanded={all}
-            onClick={() => {
-              setAll(!all)
-            }}
-            className="min-h-[44px] text-sm font-bold text-fg-secondary"
-          >
-            {all ? t('door.heldLess') : t('door.heldMore', { n: rows.length - SHOWN })}
-          </button>
-        ) : null}
-        {rows.some((row) => row.held !== undefined && resendable(row.held)) ? (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              act(resendHeld)
-            }}
-            className="min-h-[44px] text-sm font-bold text-brand-label disabled:opacity-50"
-          >
-            {t('door.heldRetry')}
-          </button>
-        ) : null}
-      </div>
+    <div className={`bg-surface-3 px-6 ${className}`}>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => {
+          setOpen(!open)
+          setDropping(null)
+        }}
+        className="flex min-h-[44px] w-full items-center justify-between gap-4 text-left text-sm font-bold text-error"
+      >
+        <span role="alert">{t('door.held', { count: rows.length })}</span>
+        <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+      </button>
+      {!open ? null : (
+        <div className="max-h-[30dvh] overflow-y-auto">
+          <ul>
+            {rows.map((row) => (
+              <li key={row.clientRequestId} className="flex items-center gap-4">
+                <p className="min-w-0 flex-1 text-sm text-fg [overflow-wrap:anywhere] [text-wrap:pretty]">
+                  <span className="font-bold">{who(row)}</span>
+                  {' · '}
+                  {t('door.heldAt', { hora: formatTime(new Date(row.at), locale) })}
+                  {' · '}
+                  {why(row)}
+                </p>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    act(() => discardHeld(row.clientRequestId))
+                  }}
+                  className="min-h-[44px] flex-none px-2 text-sm font-bold text-fg-secondary disabled:opacity-50"
+                >
+                  {t('door.heldDrop')}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {dropping === null ? (
+            <div className="flex flex-wrap gap-x-8">
+              {rows.some((row) => row.held !== undefined && resendable(row.held)) ? (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    act(resendHeld)
+                  }}
+                  className="min-h-[44px] text-sm font-bold text-brand-label disabled:opacity-50"
+                >
+                  {t('door.heldRetry')}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  setDropping(rows.map((row) => row.clientRequestId))
+                }}
+                className="min-h-[44px] text-sm font-bold text-fg-secondary disabled:opacity-50"
+              >
+                {t('door.heldDropAll')}
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-x-8">
+              <p role="alert" className="text-sm font-bold [text-wrap:pretty]">
+                {t('door.heldConfirm', { count: dropping.length })}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setDropping(null)
+                  act(() => Promise.all(dropping.map(discardHeld)))
+                }}
+                className="min-h-[44px] text-sm font-bold text-error"
+              >
+                {t('door.heldDropAll')}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDropping(null)
+                }}
+                className="min-h-[44px] text-sm font-bold text-fg-secondary"
+              >
+                {t('actions.cancel')}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 }

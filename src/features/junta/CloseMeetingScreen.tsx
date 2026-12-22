@@ -19,7 +19,7 @@ import { noLlegida } from './noLlegida'
 import { INPUT } from './formBits'
 import { juntaHomeKeys } from './homeApi'
 import { meetingListKeys } from './meetingsApi'
-import { Button } from '@/ui/Button/Button'
+import { Button, ButtonLink } from '@/ui/Button/Button'
 
 /**
  * Tanca la reunió, i és aquí on es donen els punts.
@@ -35,9 +35,8 @@ import { Button } from '@/ui/Button/Button'
  * que havien dit és la millor conjectura, i canviar-la és un toc.
  *
  * ES POT TORNAR A TANCAR. `points_log_asistencia_unic` fa que no es pagui dues
- * vegades, i treure algú de la llista el deixa de comptar: la RPC posa a 'no'
- * qui ja no hi surti. Per tant equivocar-se aquí es corregeix tornant-hi, que
- * és el que la frase de sota del botó promet.
+ * vegades, i la RPC posa a 'no' qui ja no hi surti. Els punts que ja havia
+ * rebut, en canvi, es queden.
  *
  * I PER AIXÒ EL QUADRE DE L'ACTA ARRENCA AMB EL QUE HI HA DESAT. Arrencava en
  * blanc, i tornar a entrar a corregir una assistència esborrava l'acta sense
@@ -91,6 +90,7 @@ export function CloseMeetingScreen() {
   // corregir una assistència s'enduia el que hi havia escrit. Ara el quadre
   // surt amb el que hi ha desat.
   const [acta, setActa] = useState<string | null>(null)
+  const [now] = useState(() => Date.now())
   const written = acta ?? event.data?.acta ?? ''
 
   const close = useMutation({
@@ -140,6 +140,32 @@ export function CloseMeetingScreen() {
         <p role="alert" className={`pt-8 text-md font-bold text-error ${GUTTER}`}>
           {t('errors.notFound')}
         </p>
+      </main>
+    )
+  }
+
+  if (Date.parse(e.starts_at) > now) {
+    return (
+      <main className="min-h-dvh bg-app lg:mx-auto lg:max-w-[960px]">
+        <JuntaHeader
+          viaHistory
+          to="/junta"
+          label={t('junta.back')}
+          title={t('meeting.closeTitle')}
+          senseTornar
+        />
+        <div className={`pt-8 ${GUTTER}`}>
+          <p className="eyebrow-sm text-fg-muted">
+            {formatDateTime(new Date(e.starts_at), locale)}
+          </p>
+          <p className="mt-4 text-xl leading-[1.2] font-bold [text-wrap:pretty]">
+            {eventTitle(e.titulo)}
+          </p>
+          <p className="mt-6 text-md text-fg-secondary [text-wrap:pretty]">{t('meeting.notYet')}</p>
+          <ButtonLink variant="secondary" className="mt-8" to={`/junta/esdeveniment/${id}`}>
+            {t('meeting.edit')}
+          </ButtonLink>
+        </div>
       </main>
     )
   }
@@ -237,7 +263,7 @@ export function CloseMeetingScreen() {
               : t('meeting.closeCtaNoPoints')}
         </Button>
         <p className="mt-5 text-center text-sm-lo leading-[1.4] text-fg-muted-lo [text-wrap:pretty]">
-          {t('meeting.closeAgain')}
+          {t(punts > 0 ? 'meeting.closeAgain' : 'meeting.closeAgainNoPoints')}
         </p>
 
         {close.isError ? (

@@ -964,11 +964,12 @@ function Row({
  * resta dels blocs. En ordre invers: el que fa falta primer és tancar la que
  * s'acaba de fer, no veure la del mes que ve.
  */
-function Meetings() {
+export function Meetings() {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
 
   const meetings = useQuery({ queryKey: meetingListKeys.list(), queryFn: fetchMeetings })
+  const [now] = useState(() => Date.now())
 
   if (meetings.isPending) return <CalendarSkeleton />
 
@@ -992,6 +993,8 @@ function Meetings() {
           {rows.map((m) => {
             const closed = m.tancada_at !== null
             const starts = new Date(m.starts_at)
+            // Fins que comenci no hi ha res a tancar: es va a editar.
+            const ahead = !closed && starts.getTime() > now
             const sub = closed
               ? [
                   t('meeting.closed'),
@@ -1003,14 +1006,17 @@ function Meetings() {
                   .filter((part): part is string => part !== null && part !== '')
                   .join(' · ')
 
-            return (
+            const row = (
               <Link
                 key={m.id}
-                // Oberta, l'acció és tancar-la; tancada, s'hi va a llegir
-                // l'acta. Dos destins i una sola fila, perquè és la mateixa
-                // reunió en dos moments.
-                to={closed ? `/esdeveniment/${m.id}` : `/junta/reunio/${m.id}/tanca`}
-                className={ROW}
+                to={
+                  closed
+                    ? `/esdeveniment/${m.id}`
+                    : ahead
+                      ? `/junta/esdeveniment/${m.id}`
+                      : `/junta/reunio/${m.id}/tanca`
+                }
+                className={closed ? `${ROW} border-b-0` : ROW}
               >
                 <span className="w-[50px] flex-none text-left">
                   <span className="eyebrow block text-[var(--ds-text-muted-lo)]">
@@ -1040,7 +1046,7 @@ function Meetings() {
                     </span>
                   )}
                 </span>
-                {closed ? (
+                {closed || ahead ? (
                   <Chevron />
                 ) : (
                   <span className="flex-none text-md font-bold text-brand-label [text-wrap:balance]">
@@ -1048,6 +1054,18 @@ function Meetings() {
                   </span>
                 )}
               </Link>
+            )
+            if (!closed) return row
+            return (
+              <div key={m.id} className="border-b border-surface-4">
+                {row}
+                <Link
+                  to={`/junta/reunio/${m.id}/tanca`}
+                  className={`flex min-h-[44px] items-center text-md font-bold text-brand-label ${GUTTER}`}
+                >
+                  {t('meeting.fix')}
+                </Link>
+              </div>
             )
           })}
         </div>

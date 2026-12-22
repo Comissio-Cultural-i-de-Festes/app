@@ -167,8 +167,8 @@ function UnaTira({
       ref={boto}
       type="button"
       aria-pressed={feta}
-      aria-disabled={feta || undefined}
-      disabled={disabled}
+      // I no `disabled`: el focus se n'aniria a l'inici de la pàgina en contestar.
+      aria-disabled={feta || disabled || undefined}
       data-gran={gran || undefined}
       data-feta={feta || undefined}
       data-pendent={pendent ? (lenta ? 'lenta' : 'si') : undefined}

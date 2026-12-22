@@ -228,6 +228,7 @@ export function CheckinBlock({
                 <button
                   type="button"
                   onClick={() => {
+                    document.querySelector<HTMLElement>('#soc-aqui button.tira-forat')?.focus()
                     setState({ kind: 'idle' })
                   }}
                   className="min-h-[44px] font-bold underline decoration-2 underline-offset-4"

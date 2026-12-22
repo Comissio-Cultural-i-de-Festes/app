@@ -107,7 +107,9 @@ describe('amb la pàgina baixada', () => {
 describe('el que diu cada tira', () => {
   it('mentre s’envia, cap no es pot tocar i cap no està feta', () => {
     const { onTria, si } = pinta({ enviant: 'si' })
-    expect(si).toBeDisabled()
+    expect(si).toHaveAttribute('aria-disabled', 'true')
+    si.focus()
+    expect(si).toHaveFocus()
     expect(si).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByRole('group')).toHaveAttribute('aria-busy', 'true')
     fireEvent.click(si)

@@ -32,6 +32,26 @@
     --segell: oklch(0.984 0.015 81);
   }
 
+  /* L'anell vermell de l'app no es veu sobre el vermell ni sobre el negre. Els `negre`
+   * que no pinten el paper, com una fitxa passada, es queden amb el de sempre. */
+  [data-tinta]:not([data-tinta='negre']) :focus-visible,
+  :is(.cartell, .tapat, .resguard, article)[data-tinta='negre'] :focus-visible {
+    outline-color: var(--text);
+  }
+
+  :is(.tires-avis, .avis-global) :focus-visible {
+    outline-color: currentColor;
+  }
+
+  /* El de dalt de la paret va de vora a vora: l'anell de l'enllaç queia fora. */
+  a:focus-visible > :is(.cartell-gran, .cartell-gran.tapat)::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    z-index: 5;
+    border: 3px solid var(--text);
+  }
+
   .cartell {
     position: relative;
     container-type: inline-size;
@@ -125,7 +145,7 @@
     margin-bottom: 0.045em;
     font-size: min(calc(98.5cqw / var(--em)), 62cqw);
     line-height: 0.78;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   .titol > [data-accent] {
@@ -193,7 +213,7 @@
     min-height: clamp(
       232px,
       calc(
-        100svh - var(--ds-safe-top-min) - 58px - 104px -
+        100svh - var(--ds-safe-top-min) - 58px - var(--tires) -
           var(--tabbar-height, var(--ds-tabbar-offset))
       ),
       620px
@@ -209,7 +229,7 @@
   /* El de la fitxa. La fletxa de tornar hi va a sobre, i per això el text comença
    * més avall; el que resta fins a les tires és per als fets. */
   .cartell-fitxa {
-    min-height: clamp(244px, calc(100svh - 104px - 204px - var(--ds-safe-bottom)), 600px);
+    min-height: clamp(244px, calc(100svh - var(--tires) - 204px - var(--ds-safe-bottom)), 600px);
   }
 
   .cartell-fitxa .cartell-dins {
@@ -355,11 +375,16 @@
     container-type: inline-size;
   }
 
+  /* Creix amb la lletra del sistema: fixa, la línia petita queia a sobre de la gran. */
+  :root {
+    --tires: clamp(104px, 5.6rem, 184px);
+  }
+
   .tires {
     display: grid;
     grid-template-columns: 2.1fr 1fr 1fr;
     gap: 3px;
-    height: 104px;
+    height: var(--tires);
   }
 
   .tires[data-tires='1'] {
@@ -393,11 +418,11 @@
   }
 
   .amb-tires {
-    padding-bottom: calc(104px + var(--ds-safe-bottom));
+    padding-bottom: calc(var(--tires) + var(--ds-safe-bottom));
   }
 
   html:has(.amb-tires) {
-    scroll-padding-bottom: calc(110px + var(--ds-safe-bottom));
+    scroll-padding-bottom: calc(var(--tires) + var(--ds-safe-bottom) + 6px);
   }
 
   html:has(.peu-tires) [data-barra] {
@@ -442,7 +467,7 @@
   }
 
   html:has(.peu-tires) .avis-global {
-    bottom: calc(104px + var(--ds-safe-bottom) + 10px);
+    bottom: calc(var(--tires) + var(--ds-safe-bottom) + 10px);
   }
 
   .avis-global-caixa {
@@ -476,14 +501,28 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  .tira-forat:disabled {
+  .tira-forat[aria-disabled='true'] {
     cursor: default;
   }
 
+  /* El focus es dibuixa a la tira i no al botó: la tira va a sobre i el tapava. */
   .tira-forat:focus-visible {
     z-index: 1;
-    outline: 3px solid var(--ds-text-primary);
-    outline-offset: -6px;
+    outline: none;
+  }
+
+  .tira-forat:focus-visible .tira::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 3px solid var(--lletra);
+  }
+
+  .tira-forat:focus-visible .tira-rastre::after {
+    content: '';
+    position: absolute;
+    inset: 17px 6px 6px;
+    border: 3px solid var(--ds-text-primary);
   }
 
   .tira {
@@ -499,6 +538,7 @@
     font-size: clamp(20px, 6.4cqw, 25px);
     font-weight: var(--ds-fw-bold);
     line-height: 0.9;
+    overflow-wrap: anywhere;
     text-transform: uppercase;
     transform-origin: 96% 0;
     transition: transform var(--ds-dur-func) var(--ds-ease-stamp);
@@ -624,6 +664,11 @@
   @media (forced-colors: active) {
     .tira {
       border: 1px solid;
+    }
+
+    .tira-forat[aria-pressed='true'] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
     }
   }
 

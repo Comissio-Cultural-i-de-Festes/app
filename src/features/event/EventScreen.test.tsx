@@ -232,7 +232,7 @@ describe('una resposta pendent del servidor', () => {
       await waitFor(() => {
         expect(yes).toHaveAttribute('data-pendent')
       })
-      expect(yes).toBeDisabled()
+      expect(yes).toHaveAttribute('aria-disabled', 'true')
       fireEvent.click(yes)
       expect(setAnswer).toHaveBeenCalledExactlyOnceWith(EVENT.id, 'si')
       expect(yes).toHaveAttribute('aria-pressed', 'false')
@@ -275,7 +275,7 @@ describe('una resposta pendent del servidor', () => {
     fireEvent.click(yes)
     expect(await screen.findByRole('alert')).toBeInTheDocument()
     expect(yes).not.toHaveAttribute('data-pendent')
-    expect(yes).toBeEnabled()
+    expect(yes).not.toHaveAttribute('aria-disabled')
     expect(yes).toHaveAttribute('aria-pressed', 'false')
   })
 

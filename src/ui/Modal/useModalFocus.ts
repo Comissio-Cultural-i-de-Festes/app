@@ -55,12 +55,17 @@ export function useModalFocus(panel: RefObject<HTMLElement | null>, onClose: () 
       const items = [...panel.current.querySelectorAll<HTMLElement>(FOCUSABLE)]
       const firstItem = items[0]
       const lastItem = items[items.length - 1]
-      if (firstItem === undefined || lastItem === undefined) return
+      if (firstItem === undefined || lastItem === undefined) {
+        e.preventDefault()
+        return
+      }
 
-      if (e.shiftKey && document.activeElement === firstItem) {
+      // Clicar el fons del panell hi deixa el focus a ell, que no és cap dels elements.
+      const fora = !items.some((item) => item === document.activeElement)
+      if (e.shiftKey && (fora || document.activeElement === firstItem)) {
         e.preventDefault()
         lastItem.focus()
-      } else if (!e.shiftKey && document.activeElement === lastItem) {
+      } else if (!e.shiftKey && (fora || document.activeElement === lastItem)) {
         e.preventDefault()
         firstItem.focus()
       }

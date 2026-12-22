@@ -1,5 +1,5 @@
 import { eventPhase } from '@/features/event/phase'
-import { APP_TIME_ZONE } from '@/i18n/format'
+import { zonedHour } from '@/i18n/format'
 import type { EventRow } from '@/lib/schema'
 
 /**
@@ -19,19 +19,10 @@ import type { EventRow } from '@/lib/schema'
 const FA_FOSC = 20
 const FA_CLAR = 7
 
-function horaLocal(now: number): number {
-  const hour = new Intl.DateTimeFormat('en-GB', {
-    hour: '2-digit',
-    hourCycle: 'h23',
-    timeZone: APP_TIME_ZONE,
-  }).format(now)
-  return Number(hour)
-}
-
 type Hores = Pick<EventRow, 'tipo' | 'starts_at' | 'ends_at'>
 
 export function esNitDeFesta(events: readonly Hores[], now: number): boolean {
-  const hora = horaLocal(now)
+  const hora = zonedHour(new Date(now))
   if (hora < FA_FOSC && hora >= FA_CLAR) return false
   return events.some(
     (e) => e.tipo !== 'reunio' && eventPhase(e.starts_at, e.ends_at, now) === 'live',

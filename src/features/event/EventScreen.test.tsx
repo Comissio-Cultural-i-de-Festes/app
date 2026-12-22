@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -6,10 +6,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { HomeScreen } from '@/features/home/HomeScreen'
 import type * as SupabaseModule from '@/lib/supabase'
 import type * as HomeHooks from '@/features/home/useHome'
-import { CallToAction } from '@/features/home/CallToAction'
-import { type AnswerResult, fetchSummaries, homeKeys, setAnswer } from '@/features/home/api'
+import { type AnswerResult, fetchSummaries, setAnswer } from '@/features/home/api'
 import type * as HomeApi from '@/features/home/api'
-import { dayStartIso, emptySummary } from '@/features/home/summary'
+import { emptySummary } from '@/features/home/summary'
 import { accessOf } from '@/features/session/access'
 import { UserIdContext } from '@/features/session/context'
 import type { EventRow } from '@/lib/schema'
@@ -20,8 +19,8 @@ import type * as EventApi from './api'
 import type * as MeetingApi from './meetingApi'
 
 /**
- * The pilot moves the invitation to respond while preserving access, reveal
- * and check-in behavior and leaving the verdict to the attendance request.
+ * El que la fitxa i la paret comparteixen: les tires. S'arrenquen quan el servidor
+ * ho diu i no abans, i el que se celebra és un sí d'aquesta crida.
  */
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { resolvedLanguage: 'ca' } }),
@@ -42,7 +41,6 @@ vi.mock('./meetingApi', async (original) => ({
   fetchRoster: () => Promise.resolve([]),
 }))
 vi.mock('@/features/session/useMyProfile', () => ({ useAccess: () => ACTIVE }))
-vi.mock('@/features/profile/StreakLine', () => ({ StreakLine: () => null }))
 vi.mock('@/features/gimcana/GimcanaLink', () => ({ GimcanaLink: () => null }))
 vi.mock('./ViatgerBlock', () => ({ ViatgerBlock: () => null }))
 vi.mock('@/features/checkin/CheckinBlock', () => ({
@@ -120,30 +118,14 @@ function renderScreen({ home = false, hash = '' } = {}) {
   return render(
     <QueryClientProvider client={queryClient}>
       <UserIdContext.Provider value="membre-alfa">
-        <MemoryRouter initialEntries={[`/esdeveniment/${EVENT.id}${hash}`]}>
+        <MemoryRouter initialEntries={[home ? '/' : `/esdeveniment/${EVENT.id}${hash}`]}>
           <Routes>
-            <Route path="/esdeveniment/:id" element={home ? <HomeDecision /> : <EventScreen />} />
+            <Route path="/" element={<HomeScreen />} />
+            <Route path="/esdeveniment/:id" element={<EventScreen />} />
           </Routes>
         </MemoryRouter>
       </UserIdContext.Provider>
     </QueryClientProvider>,
-  )
-}
-
-function HomeDecision() {
-  const desde = dayStartIso(new Date())
-  const summaries = useQuery({
-    queryKey: homeKeys.summaries([EVENT.id], desde),
-    queryFn: () => fetchSummaries([EVENT.id], desde),
-  })
-  return (
-    <CallToAction
-      event={EVENT}
-      summaries={summaries.data ?? []}
-      access={ACTIVE}
-      answers={summaries.isPending ? 'waiting' : 'known'}
-      onRetry={() => void summaries.refetch()}
-    />
   )
 }
 
@@ -158,12 +140,13 @@ beforeEach(() => {
 describe('la resposta a la fitxa', () => {
   it('mostra lloc, preu, places i avís abans de respondre, i el calendari després', async () => {
     renderScreen()
-    const yes = await screen.findByRole('button', { name: 'actions.yes' })
+    const yes = await screen.findByRole('button', { name: /actions\.yes/ })
+    // El que passa si l'arrenques es diu a la mateixa tira, abans de tocar-la.
+    expect(yes).toHaveTextContent('tires.pista.si')
     for (const before of [
       screen.getByText('Sala Inventada'),
       screen.getByText(/5\s*€/),
-      screen.getByText('home.places.left'),
-      screen.getByText('event.ask.yesWarning'),
+      screen.getByText(/event\.left/),
     ]) {
       expect(before.compareDocumentPosition(yes)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     }
@@ -182,12 +165,12 @@ describe('la resposta a la fitxa', () => {
       starts_at: new Date(Date.now() + 30 * 60_000).toISOString(),
     })
     renderScreen({ hash: '#soc-aqui' })
-    const yes = await screen.findByRole('button', { name: 'actions.yes' })
+    const yes = await screen.findByRole('button', { name: /actions\.yes/ })
     const checkin = screen.getByRole('button', { name: 'checkin.here' })
     expect(checkin.compareDocumentPosition(yes)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     expect(scrollIntoView).toHaveBeenCalledWith({ block: 'center' })
     fireEvent.click(checkin)
-    expect(screen.queryByRole('button', { name: 'actions.yes' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /actions\.yes/ })).not.toBeInTheDocument()
     expect(checkin).toBeInTheDocument()
   })
 
@@ -201,12 +184,13 @@ describe('la resposta a la fitxa', () => {
       transport_info: 'Transport reservat',
     })
     const { container } = renderScreen()
-    await screen.findByRole('heading', { name: '? ? ?' })
-    expect(screen.queryByRole('button', { name: 'actions.share' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'actions.yes' })).not.toBeInTheDocument()
+    await screen.findByRole('heading', { name: 'paret.covered' })
+    expect(screen.getByText('Pista reservada')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'event.send' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /actions\.yes/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'event.calendar.add' })).not.toBeInTheDocument()
     expect(
-      screen.queryByText(/Sala Inventada|Descripció de prova|reservad/i),
+      screen.queryByText(/Sala Inventada|Descripció de prova|Transport reservat/i),
     ).not.toBeInTheDocument()
     expect(container.querySelector('img')).toBeNull()
   })
@@ -214,45 +198,88 @@ describe('la resposta a la fitxa', () => {
   it('conserva l’acta, els punts i les dues opcions mentre la reunió és oberta', async () => {
     vi.mocked(fetchEvent).mockResolvedValue({ ...EVENT, tipo: 'reunio', acta: 'Acta de prova' })
     renderScreen()
-    expect(await screen.findByRole('button', { name: 'meeting.yes' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /meeting\.yes/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'meeting.no' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'actions.maybe' })).not.toBeInTheDocument()
     expect(screen.getByText('Acta de prova')).toBeInTheDocument()
-    expect(screen.getByText('meeting.points')).toBeInTheDocument()
+    expect(screen.getAllByText('meeting.points').length).toBeGreaterThan(0)
   })
 })
 
-describe('una plaça pendent del servidor', () => {
-  it.each([
-    { home: true, action: 'home.cta.join' },
-    { home: false, action: 'actions.yes' },
-  ])(
-    'manté $action pendent i reflecteix la llista d’espera del servidor',
-    async ({ home, action }) => {
+describe('una resposta pendent del servidor', () => {
+  it.each([{ home: true }, { home: false }])(
+    'la tira penja i no diu res fins que contesta (paret: $home)',
+    async ({ home }) => {
       let finish!: (result: AnswerResult) => void
-      const call = new Promise<AnswerResult>((resolve) => {
-        finish = resolve
-      })
-      vi.mocked(setAnswer).mockReturnValue(call)
+      vi.mocked(setAnswer).mockReturnValue(
+        new Promise<AnswerResult>((resolve) => {
+          finish = resolve
+        }),
+      )
       renderScreen({ home })
-      const yes = await screen.findByRole('button', { name: action })
+      const yes = await screen.findByRole('button', { name: /actions\.yes/ })
       fireEvent.click(yes)
       await waitFor(() => {
-        expect(
-          screen.getByRole('button', { name: home ? 'state.updating' : action }),
-        ).toBeDisabled()
+        expect(yes).toHaveAttribute('data-pendent')
       })
-      fireEvent.click(screen.getByRole('button', { name: home ? 'state.updating' : action }))
+      expect(yes).toBeDisabled()
+      fireEvent.click(yes)
       expect(setAnswer).toHaveBeenCalledExactlyOnceWith(EVENT.id, 'si')
-      expect(screen.queryByText('home.cta.going')).not.toBeInTheDocument()
-      expect(screen.queryByText('event.said.yes')).not.toBeInTheDocument()
-      expect(screen.queryByText('event.queue.position')).not.toBeInTheDocument()
+      expect(yes).toHaveAttribute('aria-pressed', 'false')
+      expect(screen.queryByText('tires.feta.si')).not.toBeInTheDocument()
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
-      vi.mocked(fetchSummaries).mockResolvedValue([{ ...emptySummary(EVENT.id), mine: 'espera' }])
+      // El servidor no diu que sí: hi ha cua. Ni resguard ni «ets dins».
+      if (!home) {
+        vi.mocked(fetchSummaries).mockResolvedValue([{ ...emptySummary(EVENT.id), mine: 'espera' }])
+      }
       finish({ estado: 'espera', ple: true, posicio: 3 })
-      expect(await screen.findByText('event.queue.position')).toBeInTheDocument()
+      expect(await screen.findByText('tires.dit.cua')).toBeInTheDocument()
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      if (!home) expect(await screen.findByText('tires.feta.cua')).toBeInTheDocument()
     },
   )
+
+  it('un sí del servidor porta el resguard, i un no no', async () => {
+    vi.mocked(setAnswer).mockResolvedValue({ estado: 'si', ple: false, posicio: null })
+    vi.mocked(fetchSummaries).mockResolvedValue([
+      { ...emptySummary(EVENT.id), mine: 'si', going: 1 },
+    ])
+    vi.mocked(fetchSummaries).mockResolvedValueOnce([emptySummary(EVENT.id)])
+    renderScreen()
+    fireEvent.click(await screen.findByRole('button', { name: /actions\.yes/ }))
+    expect(await screen.findByRole('dialog', { name: 'resguard.title' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'resguard.back' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    vi.mocked(setAnswer).mockResolvedValue({ estado: 'no', ple: false, posicio: null })
+    fireEvent.click(screen.getByRole('button', { name: /actions\.no/ }))
+    expect(await screen.findByText('tires.dit.no')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('si falla, la tira torna al seu lloc i ho diu', async () => {
+    vi.mocked(setAnswer).mockRejectedValue(new Error('Failed to fetch'))
+    renderScreen()
+    const yes = await screen.findByRole('button', { name: /actions\.yes/ })
+    fireEvent.click(yes)
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(yes).not.toHaveAttribute('data-pendent')
+    expect(yes).toBeEnabled()
+    expect(yes).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('una reunió tampoc no es dona per contestada abans d’hora', async () => {
+    vi.mocked(fetchEvent).mockResolvedValue({ ...EVENT, tipo: 'reunio' })
+    vi.mocked(setAnswer).mockReturnValue(new Promise(() => undefined))
+    renderScreen()
+    const yes = await screen.findByRole('button', { name: /meeting\.yes/ })
+    fireEvent.click(yes)
+    await waitFor(() => {
+      expect(yes).toHaveAttribute('data-pendent')
+    })
+    expect(yes).toHaveAttribute('aria-pressed', 'false')
+  })
 })
 
 it('Inici ofereix una sola inscripció si coincideixen la revelació i el destacat', async () => {
@@ -280,8 +307,8 @@ it('Inici ofereix una sola inscripció si coincideixen la revelació i el destac
     </QueryClientProvider>,
   )
   await screen.findByText('event.revealed.now')
-  expect(screen.getAllByText('Festa Alfa')).toHaveLength(1)
-  const buttons = screen.getAllByRole('button', { name: 'home.cta.join' })
+  expect(screen.getAllByRole('heading', { name: 'Festa Alfa' })).toHaveLength(1)
+  const buttons = screen.getAllByRole('button', { name: /actions\.yes/ })
   expect(buttons).toHaveLength(1)
   fireEvent.click(buttons[0]!)
   fireEvent.click(buttons[0]!)
@@ -296,10 +323,10 @@ it.each([false, true])(
       { ...emptySummary(EVENT.id), mine: 'si', going: 1 },
     ])
     renderScreen()
-    const yes = await screen.findByRole('button', { name: 'actions.yes', pressed: true })
-    expect(screen.getByText('event.said.yes')).toBeVisible()
-    expect(screen.queryByText('event.ask.full')).toBeNull()
-    expect(screen.queryByText('event.ask.request')).toBeNull()
+    const yes = await screen.findByRole('button', { name: /actions\.yes/, pressed: true })
+    expect(screen.getByText('tires.feta.si')).toBeVisible()
+    expect(screen.queryByText('tires.cua')).toBeNull()
+    expect(screen.queryByText('tires.demana')).toBeNull()
     fireEvent.click(yes)
     expect(setAnswer).not.toHaveBeenCalled()
   },

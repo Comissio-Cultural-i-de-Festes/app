@@ -262,7 +262,6 @@ function EventForm() {
       {previewing ? (
         <EventPreview
           data={previewFrom(form, coverPreview)}
-          locale={locale}
           onClose={() => {
             setPreviewing(false)
           }}
@@ -859,6 +858,7 @@ function previewFrom(form: FormState, coverUrl: string | null): PreviewData {
   const places = Number.parseInt(form.plazas, 10)
 
   return {
+    tipo: form.tipo,
     titulo: form.titulo,
     teaser: form.teaser,
     startsAt: starts === null ? null : new Date(starts),
@@ -869,6 +869,7 @@ function previewFrom(form: FormState, coverUrl: string | null): PreviewData {
     coverUrl,
     transport: form.transport_info,
     descripcion: form.descripcion,
+    revealAt: reveal === null ? null : new Date(reveal),
     hidden: reveal !== null && Date.parse(reveal) > Date.now(),
   }
 }

@@ -15,7 +15,6 @@
     "back": "Back",
     "save": "Save",
     "share": "Share",
-    "signIn": "Sign in",
     "signOut": "Sign out"
   },
   "crash": {
@@ -192,19 +191,9 @@
     "empresa": "Business and Social Sciences",
     "salut": "Health Sciences"
   },
-  "escolaOf": {
-    "politecnica": "the Polytechnic",
-    "empresa": "Business",
-    "salut": "Health Sciences"
-  },
   "escolaShort": {
     "politecnica": "Polytechnic",
     "empresa": "Business & Social Sci.",
-    "salut": "Health Sciences"
-  },
-  "escolaSubject": {
-    "politecnica": "The Polytechnic",
-    "empresa": "Business",
     "salut": "Health Sciences"
   },
   "extern": "From outside",
@@ -213,11 +202,7 @@
       "now": "It can be said now"
     },
     "calendar": {
-      "offerTitle": "Want it in your phone's calendar?",
-      "offerBody": "With the time, the place and a link back here. It's a file you open once: if we change the time, you'll need to download it again.",
-      "addShort": "Add it",
       "add": "Add it to the calendar",
-      "noThanks": "No thanks",
       "isThere": "File downloaded",
       "again": "Download it again",
       "fromTo": "{{day}}, {{from}} – {{to}}",
@@ -233,10 +218,10 @@
       "pushNo": "No need",
       "pushWhenSub": "The system prompt comes after this “Yes”.",
       "pushFail": {
-        "unsupported": "This browser doesn't do notifications. On iPhone the app has to be added to the home screen. You'll still find it on Home the day it opens.",
-        "unconfigured": "Phone notifications aren't plugged in yet. You'll find it on Home the day it opens.",
-        "denied": "You said no to notifications, and this page can't ask again. You'll still find it on Home the day it opens.",
-        "failed": "We couldn't turn the phone notification on. You'll still find it on Home the day it opens."
+        "unsupported": "This browser doesn't do notifications. On iPhone the app has to be added to the home screen. You'll still find it on the wall the day it opens.",
+        "unconfigured": "Phone notifications aren't plugged in yet. You'll find it on the wall the day it opens.",
+        "denied": "You said no to notifications, and this page can't ask again. You'll still find it on the wall the day it opens.",
+        "failed": "We couldn't turn the phone notification on. You'll still find it on the wall the day it opens."
       },
       "chip": "Still hidden",
       "willBeKnown": "Known in",
@@ -257,82 +242,52 @@
       "waiting_other": "are waiting",
       "done_one": "Done. You'll know before anybody else.",
       "done_other": "Done. You're one of the {{count}} who will know first.",
-      "doneSub": "It'll be at the top of Home the first time you open the app.",
-      "undo": "Actually, don't tell me",
-      "willKnowIn": "Known in {{count}} days",
-      "willKnowInOne": "Known tomorrow"
+      "doneSub": "It'll be at the top of the wall the first time you open the app.",
+      "undo": "Actually, don't tell me"
     },
     "past": "Already happened",
     "live": "Right now",
     "whoComes_one": "{{count}} person going",
     "whoComes_other": "{{count}} going",
-    "whoCame_one": "{{count}} person came",
-    "whoCame_other": "{{count}} came",
-    "onlyYeses": "Only the yeses appear here.",
-    "movement_one": "{{count}} signed up today",
-    "movement_other": "{{count}} signed up today",
     "facts": {
       "when": "When",
       "where": "Where",
       "price": "Price",
       "free": "Free",
       "until": "{{from}} until {{to}}",
-      "untilDay": "{{from}} until {{to}}"
+      "untilDay": "{{from}} until {{to}}",
+      "ends": "Until"
     },
     "full": "Completely full",
     "fullNoQueue": "Nobody is waiting yet. Join the list and you're first if somebody drops out.",
     "fullWithQueue_one": "{{count}} person is waiting. People always drop out.",
     "fullWithQueue_other": "{{count}} are waiting. People always drop out.",
-    "wereThere": "were there",
-    "areThere": "are there",
-    "pointsForComing": "points for coming",
     "transport": "Getting home",
     "ask": {
-      "yourAnswer": "Your response",
-      "title": "Coming? Say so now, even if it's a maybe",
-      "full": "No places left. You can join the waiting list",
       "queue": "Join list",
-      "yesWarning": "If you say yes, your face goes on the attendee list and everybody sees it.",
-      "yesPublic": "Your face is on the attendee list.",
-      "privateAnswer": "Maybes and can't-makes go to the board only.",
-      "queuePrivate": "Being on the list doesn't show anywhere. Only the board sees it.",
-      "queueWarning": "Joining the list doesn't show anywhere. If a place frees up, the board will tell you.",
-      "confirmTitle": "Want to come? The board hands out the places",
-      "request": "Ask for a place",
-      "requestWarning": "Asking isn't having. The board decides, and we tell you in the group.",
-      "requestedPrivate": "Nobody can see that you asked. Only the board.",
       "paused": "No connection. Your answer is waiting here and will go out when the network is back: don't close the app.",
       "offline": "No connection, so your answer didn't go out. Try again when you have signal.",
       "slow": "The connection is very slow: your answer hasn't arrived yet."
     },
-    "queue": {
-      "onList": "You're on the waiting list. If somebody drops out, the board will tell you.",
-      "position": "You're {{position}} on the waiting list. If somebody drops out, the board will tell you."
-    },
     "gone": {
       "title": "Nothing here",
       "body": "This event is gone, or you can't see it yet. Go back and see what is on.",
-      "back": "Back to Home"
+      "back": "Back to the wall"
     },
     "said": {
-      "yes": "You're in: {{when}}, {{where}}.",
-      "yesNoPlace": "You're in: {{when}}.",
       "yesSub": "Change it whenever you like, but say so early: the board is counting on you.",
-      "maybe": "You said maybe. We're holding your place.",
       "maybeSub": "If it turns out you can’t, say so and the place goes to someone else.",
-      "no": "You said no. Another time.",
-      "noSub": "If you change your mind, come back while there are places left.",
-      "nothing": "You haven't said anything yet.",
-      "nothingSub": "Three taps and you're done. Maybe counts too.",
-      "requested": "You've asked. The board still has to confirm it.",
       "requestedSub": "Don't buy tickets yet. We'll tell you in the group once it's decided.",
       "refused": "Not this time.",
       "refusedSub": "There were more people than beds. Ask again if anything changes."
     },
-    "lastOne": "of {{total}}. Hurry.",
-    "lastOneSub": "This won't last half an hour.",
     "shareText": "{{title}} — coming? {{link}}",
-    "shared": "Copied"
+    "shared": "Copied",
+    "left_one": "{{count}} place left of {{total}}.",
+    "left_other": "{{count}} places left of {{total}}.",
+    "send": "Send the poster to somebody",
+    "earned_one": "{{count}} point for whoever was there.",
+    "earned_other": "{{count}} points for whoever was there."
   },
   "eventType": {
     "fiesta": "Party",
@@ -403,24 +358,11 @@
     }
   },
   "home": {
-    "greeting": {
-      "morning": "Morning, {{name}}",
-      "afternoon": "Afternoon, {{name}}",
-      "evening": "Evening, {{name}}"
-    },
     "places": {
       "left_one": "{{count}} left",
-      "left_other": "{{count}} left",
-      "full": "Full",
-      "of": "out of {{total}}",
-      "total": "{{total}} places"
+      "left_other": "{{count}} left"
     },
-    "going_one": "{{count}} going",
-    "going_other": "{{count}} going",
     "cta": {
-      "join": "Count me in",
-      "confirm": "You said maybe · confirm",
-      "going": "You're going · change it",
       "unknown": "We can't tell if you're going."
     },
     "movement": {
@@ -433,21 +375,8 @@
     },
     "rank": {
       "you": "You're {{position}} of {{total}}",
-      "pointsWord": "points",
-      "school": "{{school}} is {{position}}",
-      "behind_one": "{{count}} point behind {{school}}",
-      "behind_other": "{{count}} points behind {{school}}",
       "link": "See the ranking",
       "comeback": "Your best streak is {{best}}. The first one you come to starts another."
-    },
-    "recap": {
-      "title": "Last time",
-      "were_one": "{{count}} was there and we still laugh about it",
-      "were_other": "{{count}} of us were there and we still laugh about it",
-      "points": "points, if you were there"
-    },
-    "upcoming": {
-      "title": "What else is coming"
     },
     "empty": {
       "title": "Nothing right now",
@@ -827,8 +756,8 @@
         "comi": "The whole comi"
       },
       "abastSub": {
-        "junta": "It appears on nobody's Home. Members can't see it even with the link, and it gives nobody points or streak.",
-        "comi": "It appears on everybody's Home, under the parties, and everyone can say whether they will be there."
+        "junta": "It appears on nobody's wall. Members can't see it even with the link, and it gives nobody points or streak.",
+        "comi": "It appears on everybody's wall, under the parties, and everyone can say whether they will be there."
       },
       "pointsMeetingHint": "They're given when you close the meeting, not when people confirm: whoever says they'll be there and isn't, earns none.",
       "meetingHasNo": "A meeting has no places, no price, no cover and no cars",
@@ -867,18 +796,18 @@
       "previewNoDate": "Set a time and it opens by itself",
       "previewHiddenFields": "The place, the description, the cover and getting home: hidden until then.",
       "publish": "Publish",
-      "publishNow": "It appears on everyone's Home straight away.",
+      "publishNow": "It appears on everyone's wall straight away.",
       "publishHidden": "It opens by itself at the time you set. Nothing else to do.",
       "saveDraft": "Save and close",
       "saveChanges": "Save the changes",
-      "saveChangesNote": "It's already on everyone's Home: the change shows straight away.",
+      "saveChangesNote": "It's already on everyone's wall: the change shows straight away.",
       "live": "Published",
       "liveSub_one": "{{count}} person can see it right now.",
       "liveSub_other": "{{count}} people can see it right now.",
       "liveSubPlain": "The whole comi can see it right now.",
       "draft": "Draft",
       "draftSub": "Nobody but you can see it.",
-      "unpublishAsk": "Unpublish it and it disappears from everyone’s Home. Anyone already signed up stays signed up.",
+      "unpublishAsk": "Unpublish it and it disappears from everyone’s wall. Anyone already signed up stays signed up.",
       "unpublish": "Unpublish it",
       "countdown": "Opens in",
       "leftDaysHours": "{{days}}d {{hours}}h",
@@ -887,7 +816,7 @@
       "delete": "Delete this event",
       "deleteAsk": "Sure? It goes for good, along with everyone who signed up. This can't be undone.",
       "deleteConfirm": "Delete it",
-      "deleteHasPoints": "This one has points on it and can't be deleted: the points would be left with nothing to say where they came from. Unpublish it and it disappears from everyone’s Home.",
+      "deleteHasPoints": "This one has points on it and can't be deleted: the points would be left with nothing to say where they came from. Unpublish it and it disappears from everyone’s wall.",
       "previewBeforeReveal": "Before reveal",
       "previewAfterReveal": "After reveal",
       "previewDetail": "Event details",
@@ -1842,13 +1771,6 @@
     "canYou": "Can you be there?",
     "yes": "I'll be there",
     "no": "I can't be there",
-    "saidYes": "You said you'll be there.",
-    "saidYesSub": "The +{{punts}} points arrive when the meeting is closed and you're on the list.",
-    "saidYesNoPoints": "You said you'll be there.",
-    "saidNo": "You said you can't be there.",
-    "saidNoSub": "If you change your mind, come back and say so: there are few of you and it matters whether it happens.",
-    "nothing": "You haven't said anything yet.",
-    "nothingSub": "Tap one of the two buttons so the board knows whether you will be there.",
     "willBe": "{{quants}} of {{total}} will be there",
     "were": "{{quants}} of {{total}} were there",
     "points": "+{{punts}} if you're there",
@@ -1920,7 +1842,7 @@
     }
   },
   "nav": {
-    "home": "Home",
+    "home": "Wall",
     "ranking": "Ranking",
     "qr": "My QR",
     "proposals": "Ideas",
@@ -2162,8 +2084,7 @@
       "title": "The streak stopped at {{n}}",
       "body": "Those {{n}} stay as your best. The next event starts another one, the same for everybody.",
       "ok": "Got it"
-    },
-    "atStake": "You're on {{n}} in a row. This one counts."
+    }
   },
   "hores": {
     "title": "Your hours",
@@ -2271,7 +2192,8 @@
     "listed": "{{count}} on the list",
     "mine": "You · {{name}}",
     "cutOff": "Showing the top positions.",
-    "nothingYet": "Nobody has any points yet. The first event gets it started."
+    "nothingYet": "Nobody has any points yet. The first event gets it started.",
+    "schoolsPerCap": "Points per person: being more doesn’t win it."
   },
   "rides": {
     "title": "Lifts",
@@ -2391,8 +2313,70 @@
   },
   "units": {
     "points_one": "{{count}} point",
-    "points_other": "{{count}} points",
-    "placesLeft_one": "{{count}} place left",
-    "placesLeft_other": "{{count}} places left"
+    "points_other": "{{count}} points"
+  },
+  "tires": {
+    "nom": "Are you coming?",
+    "cua": "Queue up",
+    "demana": "Ask for a place",
+    "espera": "One moment…",
+    "pista": {
+      "si": "People will see you’re going",
+      "cua": "The queue is private",
+      "demana": "The committee decides"
+    },
+    "feta": {
+      "si": "It’s yours",
+      "siSub": "Can’t make it? Tear another",
+      "cua": "You’re in the queue",
+      "cuaSub": "{{position}} on the list",
+      "demanada": "Asked for",
+      "potser": "Maybe",
+      "no": "Not going",
+      "reunio": "You’ll be there",
+      "reunioSub": "Points once it’s closed"
+    },
+    "dit": {
+      "potser": "Down as a maybe, and only the committee sees it. Tear the other one when you know.",
+      "no": "No problem, next time. Only the committee sees it.",
+      "cua": "You’re in the queue. If somebody drops out, the committee will tell you.",
+      "demanada": "Asked for. We’ll tell you in the group once it’s decided.",
+      "reunio": "Noted: you’ll be there."
+    }
+  },
+  "resguard": {
+    "title": "You’re in",
+    "with_one": "You’re going with {{count}} other person. Your face is on the list.",
+    "with_other": "You’re going with {{count}} others. Your face is on the list.",
+    "first": "You open the list. Your face is on it.",
+    "calendar": "Add to calendar",
+    "tell": "Tell somebody",
+    "back": "Back to the poster"
+  },
+  "paret": {
+    "title": "The wall",
+    "more": "What else is up",
+    "until": "until {{hora}}",
+    "untilDay": "until {{dia}}",
+    "segell": {
+      "aqui": "You’re\nhere",
+      "hiVas": "You’re\ngoing",
+      "potser": "May\nbe",
+      "cua": "In the\nqueue",
+      "demanada": "Pen\nding",
+      "ple": "Full"
+    },
+    "covered": "We can’t say yet",
+    "uncovers": "Uncovered {{when}}",
+    "clue": "Clue:",
+    "record_one": "{{count}} person was there.",
+    "record_other": "There were {{count}} of us.",
+    "photos": "See the photos",
+    "schools": "The schools, this year",
+    "yours": "{{school}}, yours",
+    "in": "You’re here",
+    "inSub": "Checked in. The points are yours.",
+    "already_one": "{{count}} already here",
+    "already_other": "{{count}} already here"
   }
 }

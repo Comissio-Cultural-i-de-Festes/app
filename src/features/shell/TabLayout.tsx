@@ -4,6 +4,7 @@ import { Link, Outlet, useLocation } from 'react-router'
 
 import { PendingBanner } from '@/features/session/PendingBanner'
 import { usePendingBanner } from '@/features/session/pendingState'
+import { volant } from '@/features/event/vol'
 import { enterScreen } from '@/ui/motion'
 import { TabBar, type TabId } from '@/ui/TabBar/TabBar'
 
@@ -40,6 +41,7 @@ import { TabBar, type TabId } from '@/ui/TabBar/TabBar'
  *  - El QR tampoc. És el que s'ensenya a la porta amb la cua darrere, i un
  *    codi que encara s'està movent és un codi que l'escàner no llegeix.
  *  - El que ja hi era quan canvia només la cerca (`?…`) no és una pantalla nova.
+ *  - Un cartell que vola cap a la seva fitxa ja és l'entrada (`event/vol.tsx`).
  *
  * Amb `transform`, el contenidor es converteix en el bloc de referència dels
  * seus fills `fixed` mentre dura l'animació. Per això embolcalla només
@@ -80,6 +82,7 @@ export function TabLayout() {
     const before = shown.current
     shown.current = pathname
     if (before === null || before === pathname || pathname.startsWith('/qr')) return
+    if (volant()) return
     enterScreen(screen.current)
   }, [pathname])
   useLayoutEffect(() => {

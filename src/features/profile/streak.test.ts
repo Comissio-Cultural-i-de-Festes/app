@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { ackStreakBreak, type Streak, streakIsAtStake, streakShape, wasAcked } from './streak'
+import { ackStreakBreak, type Streak, streakShape, wasAcked } from './streak'
 
 const BASE: Streak = {
   actual: 0,
@@ -65,15 +65,5 @@ describe('«Entesos»', () => {
   it('ensenya l’avís en comptes d’amagar-lo quan no es pot llegir res', () => {
     localStorage.setItem('comi.streak.ack', 'això no és json')
     expect(streakShape({ ...BASE, perduda: 9, trencada_el: DESEMBRE })).toBe('trencada')
-  })
-})
-
-describe('quan la ratxa hi compta, a l’esdeveniment', () => {
-  it('només amb una de viva', () => {
-    expect(streakIsAtStake({ ...BASE, actual: 7 })).toBe(true)
-    // Demanar-li una ratxa a qui no ha vingut mai és demanar-li una cosa que
-    // encara no vol.
-    expect(streakIsAtStake({ ...BASE, actual: 0 })).toBe(false)
-    expect(streakIsAtStake(undefined)).toBe(false)
   })
 })

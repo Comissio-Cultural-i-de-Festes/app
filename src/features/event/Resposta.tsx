@@ -1,0 +1,225 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { Suspense, lazy, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import type { AnswersState } from '@/features/home/answer'
+import type { EventSummary } from '@/features/home/summary'
+import { useAnswer } from '@/features/home/useHome'
+import type { Answer } from '@/lib/model'
+import type { EventRow } from '@/lib/schema'
+import { type Tira, Tires } from '@/ui/Cartell/Tires'
+import { tintaDe } from '@/ui/Cartell/tinta'
+
+import { AnswerNote } from './AnswerNote'
+import { meetingKeys } from './meetingApi'
+
+/**
+ * «Hi vaig», «potser» i «no puc», sota el cartell.
+ *
+ * LA MATEIXA PEÇA A L'INICI I A LA FITXA. Eren dues: un botó a l'Inici que només
+ * sabia dir que sí i tres botons a la fitxa, cadascun amb la seva llista d'estats.
+ * Ara es pot contestar des de la paret sense entrar enlloc, i el que diu cada tira
+ * es decideix en un sol lloc.
+ *
+ * EL QUE DIU LA TIRA GRAN NO ÉS SEMPRE «HI VAIG». Amb el pla ple, arrencar-la és
+ * posar-se a la cua, i en un viatge on decideix la junta és demanar plaça.
+ * Prometre una altra cosa seria la mena d'èxit que després no ho era. I la línia
+ * petita diu el que cal saber abans de tocar: si es veurà que hi vas.
+ *
+ * UNA REUNIÓ EN TÉ DUES. Sou pocs i un «potser» no ajuda a decidir si es fa. I no
+ * porta resguard: qui hi serà ho diu la llista de sobre, que es veu sencera.
+ *
+ * EL RESGUARD SURT NOMÉS D'UN SÍ DEL SERVIDOR A AQUESTA CRIDA. No de `mine`, que
+ * també canvia quan torna una recàrrega o quan has contestat des d'un altre
+ * mòbil: aplaudir una resposta de fa tres dies no és un moment, és soroll.
+ */
+
+const loadResguard = () => import('./Resguard')
+const Resguard = lazy(loadResguard)
+
+/** Quant es queda a la vista el que ha dit l'última resposta. */
+const AVIS_MS = 4_500
+
+type Dit = 'potser' | 'no' | 'cua' | 'demanada' | 'reunio'
+
+export function Resposta({
+  event,
+  summary,
+  left,
+  answers,
+  position = null,
+  onRetry,
+}: {
+  readonly event: EventRow
+  readonly summary: EventSummary
+  readonly left: number | null
+  readonly answers: AnswersState
+  /** El lloc a la cua, ja escrit: «3r». */
+  readonly position?: string | null
+  readonly onRetry: () => void
+}) {
+  const { t } = useTranslation()
+  const client = useQueryClient()
+  const answer = useAnswer(event.id)
+  const { mine } = summary
+  const tinta = tintaDe(event.tipo)
+  const reunio = event.tipo === 'reunio'
+
+  const [enviant, setEnviant] = useState<Answer | null>(null)
+  const [dins, setDins] = useState(false)
+  const [dit, setDit] = useState<Dit | null>(null)
+  useEffect(() => {
+    if (dit === null) return
+    const id = window.setTimeout(() => {
+      setDit(null)
+    }, AVIS_MS)
+    return () => {
+      window.clearTimeout(id)
+    }
+  }, [dit])
+
+  if (answers !== 'known') {
+    return (
+      <div data-tinta={tinta} className="tires-caixa">
+        <div className="tires" data-tires="1" aria-busy={answers === 'waiting'}>
+          <div className="tira-forat">
+            <div className="tira" />
+            {answers === 'waiting' ? null : (
+              // Un «Hi vaig» aquí podria trepitjar una llista d'espera o una
+              // sol·licitud que no es veu: `set_attendance` reescriu la fila.
+              <div
+                role="status"
+                className="absolute inset-0 flex items-center justify-between gap-5 px-8 pt-4 text-md font-semibold text-[var(--text)]"
+              >
+                <p className="[text-wrap:pretty]">{t('home.cta.unknown')}</p>
+                <button
+                  type="button"
+                  onClick={onRetry}
+                  className="min-h-[44px] flex-none text-md font-bold underline decoration-2 underline-offset-4"
+                >
+                  {t('actions.retry')}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  const full = left === 0
+  const request = event.cal_confirmacio && mine !== 'si'
+  const queues = full && !request && mine !== 'si'
+
+  const si: Tira = reunio
+    ? {
+        id: 'si',
+        text: t('meeting.yes'),
+        pista: event.puntos > 0 ? t('meeting.points', { punts: event.puntos }) : undefined,
+        feta: t('tires.feta.reunio'),
+        nota: event.puntos > 0 ? t('tires.feta.reunioSub') : t('tires.feta.siSub'),
+      }
+    : mine === 'espera'
+      ? {
+          id: 'si',
+          text: t('event.ask.queue'),
+          feta: t('tires.feta.cua'),
+          nota: position === null ? undefined : t('tires.feta.cuaSub', { position }),
+        }
+      : mine === 'sollicitat'
+        ? {
+            id: 'si',
+            text: t('tires.demana'),
+            feta: t('tires.feta.demanada'),
+            nota: t('tires.pista.demana'),
+          }
+        : {
+            id: 'si',
+            text: request ? t('tires.demana') : queues ? t('tires.cua') : t('actions.yes'),
+            pista: t(
+              request ? 'tires.pista.demana' : queues ? 'tires.pista.cua' : 'tires.pista.si',
+            ),
+            feta: t('tires.feta.si'),
+            nota: t('tires.feta.siSub'),
+          }
+
+  const feta =
+    mine === 'si' || mine === 'asistio' || mine === 'espera' || mine === 'sollicitat'
+      ? 'si'
+      : mine === 'potser' || mine === 'no'
+        ? mine
+        : null
+
+  const tria = (id: string) => {
+    const estado = id as Answer
+    setEnviant(estado)
+    setDit(null)
+    // Es demana ara i no en confirmar-se: quan el servidor contesti, el resguard
+    // ja hi és. Si no hi arriba, el cartell queda segellat igual.
+    if (estado === 'si') void loadResguard().catch(() => undefined)
+    answer.mutate(
+      { eventId: event.id, estado, optimistic: false },
+      {
+        onSuccess: (result) => {
+          if (reunio) void client.invalidateQueries({ queryKey: meetingKeys.roster(event.id) })
+          if (result.estado === 'si') {
+            if (reunio) setDit('reunio')
+            else setDins(true)
+          } else if (result.estado === 'espera') setDit('cua')
+          else if (result.estado === 'sollicitat') setDit('demanada')
+          else if (result.estado === 'potser' || result.estado === 'no') setDit(result.estado)
+        },
+        onSettled: () => {
+          setEnviant(null)
+        },
+      },
+    )
+  }
+
+  return (
+    <>
+      <Tires
+        nom={t(reunio ? 'meeting.canYou' : 'tires.nom')}
+        tinta={tinta}
+        tires={[
+          si,
+          ...(reunio
+            ? []
+            : [{ id: 'potser', text: t('actions.maybe'), feta: t('tires.feta.potser') }]),
+          {
+            id: 'no',
+            text: t(reunio ? 'meeting.no' : 'actions.no'),
+            feta: t('tires.feta.no'),
+          },
+        ]}
+        feta={feta}
+        // `isPending` també és cert quan la mateixa resposta surt d'una altra
+        // targeta de la pantalla: aleshores no se sap quina tira és, i s'aturen
+        // totes sense penjar-ne cap.
+        enviant={answer.isPending ? (enviant ?? 'altra') : null}
+        espera={t('tires.espera')}
+        onTria={tria}
+        avis={
+          <>
+            <AnswerNote answer={answer} />
+            <p role="status" className={dit === null ? 'sr-only' : ''}>
+              {dit === null ? '' : t(`tires.dit.${dit}`)}
+            </p>
+          </>
+        }
+      />
+      {dins ? (
+        <Suspense fallback={null}>
+          <Resguard
+            event={event}
+            faces={summary.faces}
+            going={Math.max(1, summary.going)}
+            onClose={() => {
+              setDins(false)
+            }}
+          />
+        </Suspense>
+      ) : null}
+    </>
+  )
+}

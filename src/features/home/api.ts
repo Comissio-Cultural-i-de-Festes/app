@@ -72,6 +72,9 @@ export async function fetchPrevious(horizon: string): Promise<EventRow[]> {
       .from('events_public')
       .select(EVENT_COLUMNS)
       .eq('published', true)
+      // L'última vegada que ens vam veure de festa. Una assemblea també és
+      // passada, però ningú no la recorda amb una foto.
+      .neq('tipo', 'reunio')
       .or(jaHiVamSer(horizon))
       .order('starts_at', { ascending: false })
       .limit(1),

@@ -6,7 +6,7 @@ import { toLocale } from '@/i18n/locales'
 import type { CalendarEvent } from '@/lib/ics'
 import type { EventRow } from '@/lib/schema'
 
-import { downloadIcs, markAdded, markDeclined, wasAdded, wasDeclined } from './icsStore'
+import { downloadIcs, markAdded, wasAdded } from './icsStore'
 import { CalendarIcon } from './icons'
 import { endsOnOtherDay } from './interval'
 import { titleIsHidden } from './title'
@@ -34,6 +34,18 @@ import { titleIsHidden } from './title'
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 
+/**
+ * Baixa el fitxer i ho apunta, o diu que no ha pogut.
+ *
+ * Es marca abans de baixar: si l'escriptura falla —Safari en privat llança— val
+ * més una marca d'una descàrrega que no ha passat que oferir-la per sempre a qui
+ * ja la té. La fila permanent ja convida a tornar-hi.
+ */
+export function addToCalendar(event: EventRow): boolean {
+  markAdded(event.id)
+  return downloadIcs([toCalendarEvent(event)])
+}
+
 function toCalendarEvent(event: EventRow): CalendarEvent {
   return {
     id: event.id,
@@ -43,71 +55,6 @@ function toCalendarEvent(event: EventRow): CalendarEvent {
     ubicacio: event.ubicacion,
     descripcio: event.descripcion,
   }
-}
-
-/**
- * La proposta, al final del bloc de la resposta.
- *
- * La fitxa la munta quan s'ha dit que sí. La proposta s'amaga si ja s'ha
- * afegit, s'ha declinat o l'esdeveniment encara no es pot revelar.
- */
-export function CalendarOffer({ event }: { readonly event: EventRow }) {
-  const { t } = useTranslation()
-  const [gone, setGone] = useState(false)
-  const [failed, setFailed] = useState(false)
-
-  if (titleIsHidden(event.titulo)) return null
-  if (gone || wasAdded(event.id) || wasDeclined(event.id)) return null
-
-  return (
-    <div className="mt-7 border-t border-surface-5 pt-7">
-      <p className="text-md font-bold leading-[1.35] [text-wrap:pretty]">
-        {t('event.calendar.offerTitle')}
-      </p>
-      <p className="mt-3 text-sm-lo leading-[1.4] text-fg-muted-lo [text-wrap:pretty]">
-        {t('event.calendar.offerBody')}
-      </p>
-
-      <div className="mt-6 flex gap-4">
-        <button
-          type="button"
-          onClick={() => {
-            // Es marca abans de baixar: si l'escriptura falla —Safari en
-            // privat llança— val més una marca d'una descàrrega que no ha
-            // passat que oferir-la per sempre a qui ja la té. La fila
-            // permanent ja convida a tornar-hi.
-            markAdded(event.id)
-            if (!downloadIcs([toCalendarEvent(event)])) setFailed(true)
-            else setGone(true)
-          }}
-          className="flex min-h-[48px] flex-1 items-center justify-center gap-[9px] rounded-cta border-0 bg-brand-cta px-6 font-body text-base font-bold text-on-brand [text-wrap:balance]"
-        >
-          <CalendarIcon size={19} className="flex-none" />
-          {/* L'etiqueta curta: dins d'una fila de dos botons, «Afegeix-ho al
-              calendari» en català es parteix en dues línies i el «No, gràcies»
-              del costat queda estret. La fila permanent, que té l'ample
-              sencer, sí que porta la llarga. */}
-          <span>{t('event.calendar.addShort')}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            markDeclined(event.id)
-            setGone(true)
-          }}
-          className="flex min-h-[48px] flex-none items-center justify-center bg-transparent px-6 font-body text-base font-bold text-fg-muted [text-wrap:balance]"
-        >
-          {t('event.calendar.noThanks')}
-        </button>
-      </div>
-
-      {failed ? (
-        <p role="alert" className="mt-4 text-md font-bold text-error [text-wrap:pretty]">
-          {t('event.calendar.failed')}
-        </p>
-      ) : null}
-    </div>
-  )
 }
 
 /**
@@ -142,8 +89,7 @@ export function CalendarRow({ event }: { readonly event: EventRow }) {
           })
 
   const go = () => {
-    markAdded(event.id)
-    if (downloadIcs([toCalendarEvent(event)])) {
+    if (addToCalendar(event)) {
       setAdded(true)
       setFailed(false)
     } else {

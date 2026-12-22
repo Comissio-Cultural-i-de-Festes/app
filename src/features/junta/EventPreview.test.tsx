@@ -8,10 +8,11 @@ import { EventPreview, type PreviewData } from './EventPreview'
  * while the covered preview omits the private content.
  */
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({ t: (key: string) => key, i18n: { resolvedLanguage: 'ca' } }),
 }))
 
 const DATA: PreviewData = {
+  tipo: 'fiesta',
   titulo: 'Festa Alfa',
   teaser: '',
   startsAt: null,
@@ -22,29 +23,32 @@ const DATA: PreviewData = {
   coverUrl: '/portada-de-prova.webp',
   transport: '',
   descripcion: 'Descripció de prova',
+  revealAt: new Date('2099-01-01T12:00:00Z'),
   hidden: true,
 }
 
 describe('la previsualització de la portada', () => {
   it('distingeix els dos retalls i deixa comparar la versió revelada', () => {
-    const { container } = render(<EventPreview data={DATA} locale="ca" onClose={vi.fn()} />)
-    expect(screen.getByRole('heading', { name: '? ? ?' })).toBeInTheDocument()
+    const { container } = render(<EventPreview data={DATA} onClose={vi.fn()} />)
+    expect(screen.getByRole('heading', { name: 'paret.covered' })).toBeInTheDocument()
+    expect(screen.queryByText(DATA.titulo)).not.toBeInTheDocument()
     expect(screen.queryByText(DATA.ubicacion)).not.toBeInTheDocument()
     expect(container.querySelector('img')).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: 'junta.form.previewAfterReveal' }))
     expect(screen.getByRole('heading', { name: DATA.titulo })).toBeInTheDocument()
     expect(screen.getByText(DATA.ubicacion)).toBeInTheDocument()
-    expect(container.querySelector('img')?.parentElement).toHaveClass('h-[min(42vw,22svh,180px)]')
+    expect(container.querySelector('img')).toHaveAttribute('src', DATA.coverUrl)
+    expect(container.querySelector('.cartell-fitxa')).not.toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: 'nav.home' }))
-    const cover = container.querySelector('img')
-    expect(cover).toHaveAttribute('src', DATA.coverUrl)
-    expect(cover?.parentElement).toHaveClass('h-[min(49vw,25svh,210px)]')
+    // El gran i el petit: són els dos llocs de la paret on pot caure.
+    expect(container.querySelectorAll('img')).toHaveLength(2)
+    expect(container.querySelector('.cartell-gran')).not.toBeNull()
     expect(screen.getByRole('button', { name: 'nav.home' })).toHaveAttribute('aria-pressed', 'true')
 
     fireEvent.click(screen.getByRole('button', { name: 'junta.form.previewBeforeReveal' }))
-    expect(screen.getByRole('heading', { name: '? ? ?' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'paret.covered' })).toBeInTheDocument()
     expect(container.querySelector('img')).toBeNull()
   })
 
@@ -53,7 +57,7 @@ describe('la previsualització de la portada', () => {
     render(<button type="button">Obre</button>)
     const opener = screen.getByRole('button', { name: 'Obre' })
     opener.focus()
-    const preview = render(<EventPreview data={DATA} locale="ca" onClose={onClose} />)
+    const preview = render(<EventPreview data={DATA} onClose={onClose} />)
 
     expect(screen.getByRole('button', { name: 'nav.home' })).toHaveFocus()
     fireEvent.keyDown(window, { key: 'Escape' })

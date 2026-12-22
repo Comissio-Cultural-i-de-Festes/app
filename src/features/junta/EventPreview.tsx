@@ -1,21 +1,23 @@
 import { type ReactNode, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { formatPrice } from '@/features/event/api'
-import { Cover, EventHeading, Fact, Places } from '@/features/event/detail'
-import { HiddenChip } from '@/features/event/Teaser'
-import { eventTitle } from '@/features/event/title'
-import { whenText } from '@/features/event/whenText'
-import { HomeHero } from '@/features/home/HomeHero'
-import { INTL_LOCALE, type Locale } from '@/i18n/locales'
+import { CartellDe } from '@/features/event/CartellDe'
+import { CartellFitxa } from '@/features/event/CartellFitxa'
+import { Fact, Fets, FetsDe, Qui } from '@/features/event/detail'
+import { Tapat } from '@/features/event/Tapat'
 import { Button } from '@/ui/Button/Button'
+import { tintaDe } from '@/ui/Cartell/tinta'
 import { useModalFocus } from '@/ui/Modal/useModalFocus'
 
 /**
- * The two crops use the member components at the member column width.
- * Scheduled events can be checked in both reveal states before saving.
+ * El cartell tal com quedarà, abans de desar-lo.
+ *
+ * Amb els mateixos components que la paret i la fitxa i a la mateixa amplada: si
+ * el títol es parteix lleig o la foto no aguanta la tinta, es veu aquí i no al
+ * grup de WhatsApp. Un pla programat es pot mirar tapat i destapat.
  */
 export interface PreviewData {
+  readonly tipo: string
   readonly titulo: string
   readonly teaser: string
   readonly startsAt: Date | null
@@ -26,6 +28,7 @@ export interface PreviewData {
   readonly coverUrl: string | null
   readonly transport: string
   readonly descripcion: string
+  readonly revealAt: Date | null
   /** Whether the reveal clock is set and still in the future. */
   readonly hidden: boolean
 }
@@ -34,11 +37,9 @@ const GUTTER = 'px-[var(--ds-gutter)]'
 
 export function EventPreview({
   data,
-  locale,
   onClose,
 }: {
   readonly data: PreviewData
-  readonly locale: Locale
   readonly onClose: () => void
 }) {
   const { t } = useTranslation()
@@ -48,15 +49,26 @@ export function EventPreview({
   useModalFocus(panel, onClose)
 
   const covered = data.hidden && !showRevealed
-  const title = covered ? null : data.titulo.trim() || t('junta.form.previewTitle')
-  const coverUrl = covered ? null : data.coverUrl
-  const price = formatPrice(data.precioCents, INTL_LOCALE[locale]) ?? t('event.facts.free')
+  // Sense data encara no hi ha cartell: es posa la d'avui, que és on s'obre el
+  // calendari del formulari.
+  const [avui] = useState(() => new Date())
+  const event = {
+    id: 'previsualitzacio',
+    tipo: data.tipo,
+    titulo: data.titulo.trim() || t('junta.form.previewTitle'),
+    starts_at: (data.startsAt ?? avui).toISOString(),
+    ends_at: data.endsAt?.toISOString() ?? null,
+    ubicacion: data.ubicacion.trim() === '' ? null : data.ubicacion,
+    precio_cents: data.precioCents,
+    teaser: data.teaser.trim() === '' ? null : data.teaser,
+    reveal_at: data.revealAt?.toISOString() ?? null,
+  }
   const close = (
     <button
       type="button"
       onClick={onClose}
       aria-label={t('actions.close')}
-      className="grid size-[44px] flex-none place-items-center rounded-full bg-[oklch(0.15_0.012_25/0.7)] text-2xl text-fg backdrop-blur-[6px]"
+      className="grid size-[44px] flex-none place-items-center bg-fg text-2xl text-inverse"
     >
       <span aria-hidden="true">✕</span>
     </button>
@@ -98,69 +110,82 @@ export function EventPreview({
           ) : null}
         </div>
 
-        {surface === 'home' ? (
-          <HomeHero title={title} start={data.startsAt} locale={locale} coverUrl={coverUrl} />
-        ) : (
-          <>
-            <Cover coverUrl={coverUrl} phase="upcoming" corner={close} />
-            <EventHeading title={eventTitle(title)} hasCover={coverUrl !== null} plain={covered}>
-              {covered ? <HiddenChip /> : null}
-            </EventHeading>
-            <section className={`border-b border-surface-7 py-6 ${GUTTER}`}>
-              {data.startsAt === null ? null : (
-                <Fact
-                  label={t('event.facts.when')}
-                  value={whenText(data.startsAt, data.endsAt, locale, t)}
-                />
-              )}
-              {covered ? (
-                <Fact label={t('event.facts.where')} value={t('event.teaser.notYet')} unknown />
-              ) : data.ubicacion.trim() === '' ? null : (
-                <Fact label={t('event.facts.where')} value={data.ubicacion} />
-              )}
-              <Fact
-                label={t('event.facts.price')}
-                value={covered ? t('event.teaser.notYet') : price}
-                unknown={covered}
-              />
-            </section>
-          </>
-        )}
-
         {covered ? (
-          <p className={`pt-9 pb-12 text-md text-fg-muted [text-wrap:pretty] ${GUTTER}`}>
-            {t('junta.form.previewHiddenFields')}
-          </p>
-        ) : surface === 'detail' ? (
           <>
-            <Places
-              total={data.plazas}
-              puntos={0}
-              left={data.plazas}
-              going={0}
-              phase="upcoming"
-              waiting={0}
-            />
-            {data.teaser.trim() === '' ? null : (
-              <p className={`pt-8 text-lg text-fg-secondary [text-wrap:pretty] ${GUTTER}`}>
-                {data.teaser}
-              </p>
-            )}
-            {data.transport.trim() === '' ? null : (
-              <section className={`pt-12 ${GUTTER}`}>
-                <h2 className="eyebrow text-fg-muted">{t('event.transport')}</h2>
-                <p className="mt-6 text-base text-fg-secondary [text-wrap:pretty]">
-                  {data.transport}
-                </p>
-              </section>
-            )}
-            {data.descripcion.trim() === '' ? null : (
-              <p className={`pt-9 pb-8 text-base text-fg-secondary [text-wrap:pretty] ${GUTTER}`}>
-                {data.descripcion}
-              </p>
-            )}
+            <div data-tinta="negre">
+              <Tapat event={event} as="h2" className="h-[380px]" />
+            </div>
+            {surface === 'detail' ? (
+              <div className={`pt-9 ${GUTTER}`}>
+                <Fets>
+                  <Fact label={t('event.facts.where')} value={t('event.teaser.notYet')} unknown />
+                  <Fact label={t('event.facts.price')} value={t('event.teaser.notYet')} unknown />
+                </Fets>
+              </div>
+            ) : null}
+            <p className={`pt-9 pb-12 text-md text-fg-muted [text-wrap:pretty] ${GUTTER}`}>
+              {t('junta.form.previewHiddenFields')}
+            </p>
           </>
-        ) : null}
+        ) : surface === 'home' ? (
+          <>
+            <CartellDe
+              as="h2"
+              event={event}
+              foto={data.coverUrl}
+              now={avui.getTime()}
+              alt={0.86}
+              className="cartell-gran"
+            />
+            {/* I petit, a mitja amplada: és com es veu quan no és el que ve. */}
+            <div className="mur pt-9">
+              <CartellDe event={event} foto={data.coverUrl} now={avui.getTime()} alt={1.1} />
+            </div>
+          </>
+        ) : (
+          <div
+            data-tinta={tintaDe(data.tipo)}
+            className="bg-[var(--paper)] pb-12 text-[var(--text)] [--vora:var(--paper)]"
+          >
+            <CartellFitxa
+              as="h2"
+              event={event}
+              foto={data.coverUrl}
+              mine={null}
+              left={data.plazas}
+              now={avui.getTime()}
+            />
+            <div className={`flex flex-col gap-9 pt-7 ${GUTTER}`}>
+              <Qui
+                phase="upcoming"
+                faces={[]}
+                going={0}
+                left={data.plazas}
+                total={data.plazas}
+                waiting={0}
+              />
+              <FetsDe event={event} />
+              {event.teaser === null ? null : (
+                <p className="text-2xl leading-[1.3] font-semibold [text-wrap:pretty]">
+                  {event.teaser}
+                </p>
+              )}
+              {data.descripcion.trim() === '' ? null : (
+                <p className="text-lg leading-[1.5] whitespace-pre-line [text-wrap:pretty]">
+                  {data.descripcion}
+                </p>
+              )}
+              {data.transport.trim() === '' ? null : (
+                <div>
+                  <h2 className="display text-d-xs">{t('event.transport')}</h2>
+                  <p className="mt-3 text-lg leading-[1.5] whitespace-pre-line [text-wrap:pretty]">
+                    {data.transport}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         <div className={`pt-9 pb-[calc(var(--ds-safe-bottom)+24px)] ${GUTTER}`}>
           <Button variant="secondary" onClick={onClose}>

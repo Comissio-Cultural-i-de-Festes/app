@@ -30,7 +30,6 @@ import { type CalendarEvent, buildIcs, icsFilename } from '@/lib/ics'
  */
 
 const ADDED_KEY = 'comi.calendar.added'
-const DECLINED_KEY = 'comi.calendar.declined'
 
 function read(key: string): readonly string[] {
   try {
@@ -59,17 +58,8 @@ export function wasAdded(eventId: string): boolean {
   return read(ADDED_KEY).includes(eventId)
 }
 
-/** I si s'ha dit «no, gràcies» a la proposta, que la fa desaparèixer per sempre. */
-export function wasDeclined(eventId: string): boolean {
-  return read(DECLINED_KEY).includes(eventId)
-}
-
 export function markAdded(eventId: string): void {
   add(ADDED_KEY, eventId)
-}
-
-export function markDeclined(eventId: string): void {
-  add(DECLINED_KEY, eventId)
 }
 
 /**

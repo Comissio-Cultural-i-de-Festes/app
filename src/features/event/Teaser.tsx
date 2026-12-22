@@ -167,7 +167,7 @@ export function InterestBlock({
               'font-body font-bold text-on-brand disabled:opacity-45 [text-wrap:balance] ' +
               (size === 'hero'
                 ? 'min-h-[56px] px-[18px] py-[15px] text-2xl tracking-[-0.01em]'
-                : 'min-h-[60px] px-[18px] py-9 text-2xl shadow-brand')
+                : 'min-h-[60px] px-[18px] py-9 text-2xl')
             }
           >
             {t('event.teaser.notify')}

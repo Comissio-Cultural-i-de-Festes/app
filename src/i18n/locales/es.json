@@ -15,7 +15,6 @@
     "back": "Atrás",
     "save": "Guarda",
     "share": "Comparte",
-    "signIn": "Entra",
     "signOut": "Cierra la sesión"
   },
   "crash": {
@@ -192,20 +191,10 @@
     "empresa": "Empresa y Ciencias Sociales",
     "salut": "Ciencias de la Salud"
   },
-  "escolaOf": {
-    "politecnica": "de la Politécnica",
-    "empresa": "de Empresa",
-    "salut": "de la Salud"
-  },
   "escolaShort": {
     "politecnica": "Politécnica",
     "empresa": "Empresa y C. Sociales",
     "salut": "Ciencias de la Salud"
-  },
-  "escolaSubject": {
-    "politecnica": "La Politécnica",
-    "empresa": "Empresa",
-    "salut": "La Salud"
   },
   "extern": "De fuera",
   "event": {
@@ -213,11 +202,7 @@
       "now": "Ya se puede decir"
     },
     "calendar": {
-      "offerTitle": "¿Lo quieres en el calendario del móvil?",
-      "offerBody": "Con la hora, el sitio y un enlace para volver aquí. Es un archivo que se abre una vez: si cambiamos la hora, tendrás que volver a bajarlo.",
-      "addShort": "Añádelo",
       "add": "Añádelo al calendario",
-      "noThanks": "No, gracias",
       "isThere": "Archivo descargado",
       "again": "Vuelve a bajarlo",
       "fromTo": "{{day}}, {{from}} – {{to}}",
@@ -233,10 +218,10 @@
       "pushNo": "No hace falta",
       "pushWhenSub": "El permiso del sistema sale después de este «Sí».",
       "pushFail": {
-        "unsupported": "Este navegador no hace avisos. En el iPhone hay que tener la app añadida a la pantalla de inicio. Igualmente lo tendrás en el Inicio el día que se abra.",
-        "unconfigured": "Los avisos al móvil todavía no están enchufados. Lo tendrás en el Inicio el día que se abra.",
-        "denied": "Dijiste que no a los avisos, y desde aquí ya no se puede volver a pedir. Lo tendrás en el Inicio el día que se abra.",
-        "failed": "No hemos podido activar el aviso del móvil. Lo tendrás en el Inicio el día que se abra."
+        "unsupported": "Este navegador no hace avisos. En el iPhone hay que tener la app añadida a la pantalla de inicio. Igualmente lo tendrás en la pared el día que se abra.",
+        "unconfigured": "Los avisos al móvil todavía no están enchufados. Lo tendrás en la pared el día que se abra.",
+        "denied": "Dijiste que no a los avisos, y desde aquí ya no se puede volver a pedir. Lo tendrás en la pared el día que se abra.",
+        "failed": "No hemos podido activar el aviso del móvil. Lo tendrás en la pared el día que se abra."
       },
       "chip": "Todavía oculto",
       "willBeKnown": "Se sabrá dentro de",
@@ -257,82 +242,52 @@
       "waiting_other": "están pendientes",
       "done_one": "Hecho. Lo sabrás antes que nadie.",
       "done_other": "Hecho. Eres de los {{count}} que lo sabrán primero.",
-      "doneSub": "Lo tendrás en el Inicio, destacado, la primera vez que abras la app.",
-      "undo": "Mejor no me avises",
-      "willKnowIn": "Se sabrá dentro de {{count}} días",
-      "willKnowInOne": "Se sabrá mañana"
+      "doneSub": "Lo tendrás en la pared, destacado, la primera vez que abras la app.",
+      "undo": "Mejor no me avises"
     },
     "past": "Ya ha pasado",
     "live": "Ahora mismo",
     "whoComes_one": "Va {{count}} persona",
     "whoComes_other": "Van {{count}}",
-    "whoCame_one": "Vino {{count}} persona",
-    "whoCame_other": "Vinieron {{count}}",
-    "onlyYeses": "Solo salen los que han dicho que sí.",
-    "movement_one": "{{count}} se ha apuntado hoy",
-    "movement_other": "{{count}} se han apuntado hoy",
     "facts": {
       "when": "Cuándo",
       "where": "Dónde",
       "price": "Precio",
       "free": "Gratis",
       "until": "{{from}} hasta las {{to}}",
-      "untilDay": "{{from}} hasta el {{to}}"
+      "untilDay": "{{from}} hasta el {{to}}",
+      "ends": "Hasta"
     },
     "full": "Lleno del todo",
     "fullNoQueue": "Todavía no espera nadie. Apúntate y, si alguien se echa atrás, la plaza es tuya.",
     "fullWithQueue_one": "Hay {{count}} persona esperando. La gente se echa atrás siempre.",
     "fullWithQueue_other": "Hay {{count}} esperando. La gente se echa atrás siempre.",
-    "wereThere": "fuimos",
-    "areThere": "estamos",
-    "pointsForComing": "puntos por venir",
     "transport": "Cómo se vuelve",
     "ask": {
-      "yourAnswer": "Tu respuesta",
-      "title": "¿Vienes? Dilo ahora, aunque sea quizá",
-      "full": "No quedan plazas. Puedes ponerte en la lista de espera",
       "queue": "A la lista",
-      "yesWarning": "Si dices que vas, tu cara sale en la lista de asistentes y la ve todo el mundo.",
-      "yesPublic": "Tu cara sale en la lista de asistentes.",
-      "privateAnswer": "El quizá y el no puedo solo los ve la junta.",
-      "queuePrivate": "Estar en la lista no sale en ningún sitio. Solo lo ve la junta.",
-      "queueWarning": "Ponerte en la lista no sale en ningún sitio. Si se libera una plaza, la junta te avisa.",
-      "confirmTitle": "¿Quieres venir? Las plazas las reparte la junta",
-      "request": "Pide plaza",
-      "requestWarning": "Pedirla no es tenerla. Lo decide la junta y te lo decimos por el grupo.",
-      "requestedPrivate": "Que lo hayas pedido no sale en ningún sitio. Solo lo ve la junta.",
       "paused": "Sin conexión. La respuesta espera aquí y se enviará cuando vuelva la red: no cierres la app.",
       "offline": "Sin conexión, la respuesta no ha salido. Vuelve a intentarlo cuando tengas cobertura.",
       "slow": "La conexión va muy lenta: la respuesta todavía no ha llegado."
     },
-    "queue": {
-      "onList": "Estás en la lista de espera. Si alguien se echa atrás, la junta te avisa.",
-      "position": "Eres el {{position}} de la lista de espera. Si alguien se echa atrás, la junta te avisa."
-    },
     "gone": {
       "title": "Aquí no hay nada",
-      "body": "Este evento ya no está, o todavía no puedes verlo. Vuelve al Inicio y mira qué hay.",
-      "back": "Vuelve al Inicio"
+      "body": "Este evento ya no está, o todavía no puedes verlo. Vuelve a la pared y mira qué hay.",
+      "back": "Vuelve a la pared"
     },
     "said": {
-      "yes": "Estás dentro: {{when}}, {{where}}.",
-      "yesNoPlace": "Estás dentro: {{when}}.",
       "yesSub": "Cámbialo cuando quieras, pero dilo pronto: la junta cuenta contigo.",
-      "maybe": "Has dicho quizá. Te guardamos la plaza.",
       "maybeSub": "Si al final no puedes, dilo y la plaza pasa a otra persona.",
-      "no": "Has dicho que no. Otra vez será.",
-      "noSub": "Si cambias de idea, vuelve mientras queden plazas.",
-      "nothing": "Todavía no has dicho nada.",
-      "nothingSub": "Tres toques y ya está. El quizá también vale.",
-      "requested": "Lo has pedido. Falta que la junta lo confirme.",
       "requestedSub": "No compres billetes todavía. Cuando esté decidido te lo decimos por el grupo.",
       "refused": "Esta vez no entras.",
       "refusedSub": "Había más gente que camas. Vuelve a pedirlo si se mueve algo."
     },
-    "lastOne": "de {{total}}. Corre.",
-    "lastOneSub": "Esto no dura ni media hora.",
     "shareText": "{{title}} — ¿te vienes? {{link}}",
-    "shared": "Copiado"
+    "shared": "Copiado",
+    "left_one": "Queda {{count}} plaza de {{total}}.",
+    "left_other": "Quedan {{count}} plazas de {{total}}.",
+    "send": "Envía el cartel a alguien",
+    "earned_one": "{{count}} punto para quien fue.",
+    "earned_other": "{{count}} puntos para quien fue."
   },
   "eventType": {
     "fiesta": "Fiesta",
@@ -403,24 +358,11 @@
     }
   },
   "home": {
-    "greeting": {
-      "morning": "Buenos días, {{name}}",
-      "afternoon": "Buenas tardes, {{name}}",
-      "evening": "Buenas noches, {{name}}"
-    },
     "places": {
       "left_one": "Queda {{count}}",
-      "left_other": "Quedan {{count}}",
-      "full": "Lleno",
-      "of": "plazas de {{total}}",
-      "total": "{{total}} plazas"
+      "left_other": "Quedan {{count}}"
     },
-    "going_one": "va {{count}}",
-    "going_other": "van {{count}}",
     "cta": {
-      "join": "Apúntate",
-      "confirm": "Dijiste quizá · confirma",
-      "going": "Ya vas · cámbialo",
       "unknown": "No podemos saber si vas."
     },
     "movement": {
@@ -433,21 +375,8 @@
     },
     "rank": {
       "you": "Vas {{position}} de {{total}}",
-      "pointsWord": "puntos",
-      "school": "{{school}} va {{position}}",
-      "behind_one": "a {{count}} punto {{school}}",
-      "behind_other": "a {{count}} puntos {{school}}",
       "link": "Mira el ranking",
       "comeback": "Tu mejor racha es de {{best}}. La primera que vengas, empiezas otra."
-    },
-    "recap": {
-      "title": "La última vez",
-      "were_one": "{{count}} estuvo y todavía nos reímos",
-      "were_other": "Fuimos {{count}} y aún nos reímos",
-      "points": "puntos, si estuviste"
-    },
-    "upcoming": {
-      "title": "Qué más viene"
     },
     "empty": {
       "title": "Ahora mismo, nada",
@@ -827,8 +756,8 @@
         "comi": "Toda la comi"
       },
       "abastSub": {
-        "junta": "No sale en el Inicio de nadie. Los socios no la ven ni sabiendo el enlace, y no da puntos ni racha a nadie.",
-        "comi": "Sale en el Inicio de todos, debajo de las fiestas, y todos pueden decir si estarán."
+        "junta": "No sale en la pared de nadie. Los socios no la ven ni sabiendo el enlace, y no da puntos ni racha a nadie.",
+        "comi": "Sale en la pared de todos, debajo de las fiestas, y todos pueden decir si estarán."
       },
       "pointsMeetingHint": "Se dan cuando cierres la reunión, no al confirmar: quien dice que estará y no está, no suma puntos.",
       "meetingHasNo": "Una reunión no tiene plazas, ni precio, ni portada, ni coches",
@@ -867,18 +796,18 @@
       "previewNoDate": "Pon una hora y se destapará solo",
       "previewHiddenFields": "El sitio, la descripción, la portada y cómo se vuelve: escondidos hasta entonces.",
       "publish": "Publícalo",
-      "publishNow": "Se verá enseguida en el Inicio de todos.",
+      "publishNow": "Se verá enseguida en la pared de todos.",
       "publishHidden": "Se destapa solo a la hora que has puesto. No tienes que hacer nada más.",
       "saveDraft": "Guarda y cierra",
       "saveChanges": "Guarda los cambios",
-      "saveChangesNote": "Ya está en el Inicio de todos: el cambio se ve enseguida.",
+      "saveChangesNote": "Ya está en la pared de todos: el cambio se ve enseguida.",
       "live": "Publicado",
       "liveSub_one": "Lo ve {{count}} persona de la comi, ahora mismo.",
       "liveSub_other": "Lo ven {{count}} personas de la comi, ahora mismo.",
       "liveSubPlain": "Lo ve toda la comi, ahora mismo.",
       "draft": "Borrador",
       "draftSub": "No lo ve nadie más que vosotros.",
-      "unpublishAsk": "Si lo despublicas, desaparece del Inicio de todos. Los que se han apuntado siguen apuntados.",
+      "unpublishAsk": "Si lo despublicas, desaparece de la pared de todos. Los que se han apuntado siguen apuntados.",
       "unpublish": "Despublícalo",
       "countdown": "Faltan",
       "leftDaysHours": "{{days}} d {{hours}} h",
@@ -887,7 +816,7 @@
       "delete": "Borra este evento",
       "deleteAsk": "¿Seguro? Desaparece para siempre, con quien se haya apuntado. No se puede deshacer.",
       "deleteConfirm": "Bórralo",
-      "deleteHasPoints": "Este ya tiene puntos dados y no se puede borrar: los puntos se quedarían sin saber de dónde vienen. Despublícalo y desaparece del Inicio de todos.",
+      "deleteHasPoints": "Este ya tiene puntos dados y no se puede borrar: los puntos se quedarían sin saber de dónde vienen. Despublícalo y desaparece de la pared de todos.",
       "previewBeforeReveal": "Antes de revelar",
       "previewAfterReveal": "Tras revelar",
       "previewDetail": "Ficha",
@@ -1842,13 +1771,6 @@
     "canYou": "¿Puedes estar?",
     "yes": "Estaré",
     "no": "No puedo estar",
-    "saidYes": "Has dicho que estarás.",
-    "saidYesSub": "Los +{{punts}} puntos los tendrás cuando se cierre la reunión y conste que estabas.",
-    "saidYesNoPoints": "Has dicho que estarás.",
-    "saidNo": "Has dicho que no puedes estar.",
-    "saidNoSub": "Si cambias de idea, vuelve y dilo: sois pocos y hay que saber si se hace.",
-    "nothing": "Todavía no has dicho nada.",
-    "nothingSub": "Toca uno de los dos botones para que la junta sepa si estarás.",
     "willBe": "{{quants}} de {{total}} estarán",
     "were": "{{quants}} de {{total}} estaban",
     "points": "+{{punts}} si estás",
@@ -1920,7 +1842,7 @@
     }
   },
   "nav": {
-    "home": "Inicio",
+    "home": "Pared",
     "ranking": "Ranking",
     "qr": "Mi QR",
     "proposals": "Ideas",
@@ -2162,8 +2084,7 @@
       "title": "La racha se ha quedado en {{n}}",
       "body": "Esas {{n}} quedan como tu mejor marca. La próxima actividad empieza otra, igual para todos.",
       "ok": "Entendido"
-    },
-    "atStake": "Llevas {{n}} seguidas. Esta cuenta."
+    }
   },
   "hores": {
     "title": "Tus horas",
@@ -2271,7 +2192,8 @@
     "listed": "{{count}} en la lista",
     "mine": "Tú · {{name}}",
     "cutOff": "Se muestran las primeras posiciones.",
-    "nothingYet": "Todavía no hay puntos de nadie. El primer evento los pondrá en marcha."
+    "nothingYet": "Todavía no hay puntos de nadie. El primer evento los pondrá en marcha.",
+    "schoolsPerCap": "Puntos por persona: ser más no hace ganar."
   },
   "rides": {
     "title": "Coches",
@@ -2391,8 +2313,70 @@
   },
   "units": {
     "points_one": "{{count}} punto",
-    "points_other": "{{count}} puntos",
-    "placesLeft_one": "Queda {{count}} plaza",
-    "placesLeft_other": "Quedan {{count}} plazas"
+    "points_other": "{{count}} puntos"
+  },
+  "tires": {
+    "nom": "¿Vienes?",
+    "cua": "Haz cola",
+    "demana": "Pide plaza",
+    "espera": "Un momento…",
+    "pista": {
+      "si": "Se verá que vas",
+      "cua": "La cola no se ve",
+      "demana": "Lo decide la junta"
+    },
+    "feta": {
+      "si": "La tienes tú",
+      "siSub": "Si no puedes, arranca otra",
+      "cua": "Estás en la cola",
+      "cuaSub": "Vas {{position}} en la lista",
+      "demanada": "Pedida",
+      "potser": "Quizá",
+      "no": "No vas",
+      "reunio": "Estarás",
+      "reunioSub": "Los puntos, al cerrarla"
+    },
+    "dit": {
+      "potser": "Queda como quizá, y solo lo ve la junta. Cuando lo sepas, arranca la otra.",
+      "no": "Ningún problema, otra vez será. Solo lo ve la junta.",
+      "cua": "Estás en la cola. Si alguien se echa atrás, la junta te avisa.",
+      "demanada": "Pedida. Cuando esté decidido te lo decimos por el grupo.",
+      "reunio": "Apuntado: estarás."
+    }
+  },
+  "resguard": {
+    "title": "Estás dentro",
+    "with_one": "Vas con {{count}} persona más. Tu cara ya sale en la lista.",
+    "with_other": "Vas con {{count}} más. Tu cara ya sale en la lista.",
+    "first": "Abres tú la lista. Tu cara ya sale.",
+    "calendar": "Al calendario",
+    "tell": "Avisa a alguien",
+    "back": "Volver al cartel"
+  },
+  "paret": {
+    "title": "La pared",
+    "more": "Qué más hay colgado",
+    "until": "hasta las {{hora}}",
+    "untilDay": "hasta {{dia}}",
+    "segell": {
+      "aqui": "Estás\naquí",
+      "hiVas": "Vas",
+      "potser": "Qui\nzá",
+      "cua": "En\ncola",
+      "demanada": "En\ncurso",
+      "ple": "Lleno"
+    },
+    "covered": "Aún no se puede decir",
+    "uncovers": "Se destapa {{when}}",
+    "clue": "Pista:",
+    "record_one": "Fue {{count}} persona.",
+    "record_other": "Fuimos {{count}}.",
+    "photos": "Mira las fotos",
+    "schools": "Las escuelas, este curso",
+    "yours": "{{school}}, la tuya",
+    "in": "Ya estás",
+    "inSub": "Fichaje hecho. Los puntos ya son tuyos.",
+    "already_one": "{{count}} ya está",
+    "already_other": "{{count}} ya están"
   }
 }

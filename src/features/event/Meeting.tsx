@@ -1,10 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import type { Answer } from '@/lib/model'
 import type { EventRow } from '@/lib/schema'
 import { Avatar } from '@/ui/Avatar/Avatar'
-import { Notice } from '@/ui/Notice/Notice'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { fetchRoster, meetingKeys } from './meetingApi'
@@ -127,83 +125,6 @@ export function MeetingRoster({ event }: { readonly event: EventRow }) {
           ))}
         </ul>
       ) : null}
-    </section>
-  )
-}
-
-/**
- * «Hi pots ser?»: dos botons.
- *
- * No reutilitza l'`AnswerBlock` de les festes perquè allà la pregunta és una
- * altra, hi ha tres respostes, i tot el bloc parla de places, llista d'espera i
- * confirmació —coses que una reunió no té. Un component amb sis interruptors
- * per servir les dues seria més difícil de llegir que dos components.
- */
-export function MeetingAnswer({
-  event,
-  mine,
-  pending,
-  onAnswer,
-}: {
-  readonly event: EventRow
-  readonly mine: string | null
-  readonly pending: boolean
-  readonly onAnswer: (a: Answer) => void
-}) {
-  const { t } = useTranslation()
-  const said = mine === 'si' || mine === 'asistio' ? 'si' : mine === 'no' ? 'no' : null
-  const punts = event.puntos
-
-  return (
-    <section className={`pt-12 ${GUTTER}`}>
-      <h2 className="text-lg font-bold [text-wrap:pretty]">{t('meeting.canYou')}</h2>
-
-      <Notice as="div" tone="neutral" className="mt-6">
-        <p className="text-base font-bold [text-wrap:pretty]">
-          {said === 'si'
-            ? t('meeting.saidYes')
-            : said === 'no'
-              ? t('meeting.saidNo')
-              : t('meeting.nothing')}
-        </p>
-        <p className="mt-3 text-sm text-fg-muted [text-wrap:pretty]">
-          {said === 'si'
-            ? punts > 0
-              ? t('meeting.saidYesSub', { punts })
-              : t('meeting.saidYesNoPoints')
-            : said === 'no'
-              ? t('meeting.saidNoSub')
-              : t('meeting.nothingSub')}
-        </p>
-      </Notice>
-
-      {/* Dos i no tres. El `grid-cols-2` i no el `ButtonGroup` de tres
-          columnes: la fila té dues decisions i han de fer la mateixa amplada. */}
-      <div className="mt-6 grid grid-cols-2 gap-[6px]">
-        {(['si', 'no'] as const).map((a) => {
-          const on = said === a
-          return (
-            <button
-              key={a}
-              type="button"
-              disabled={pending}
-              aria-pressed={on}
-              onClick={() => {
-                onAnswer(a satisfies Answer)
-              }}
-              className={
-                'flex min-h-[56px] items-center justify-center px-4 py-4 font-body text-lg font-bold ' +
-                '[text-wrap:balance] disabled:opacity-70 ' +
-                (on || (a === 'si' && said === null)
-                  ? 'bg-brand-cta text-on-brand'
-                  : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg-secondary')
-              }
-            >
-              {t(a === 'si' ? 'meeting.yes' : 'meeting.no')}
-            </button>
-          )
-        })}
-      </div>
     </section>
   )
 }

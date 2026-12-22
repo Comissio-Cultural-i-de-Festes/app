@@ -14,6 +14,8 @@ import { toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
 import { NotSaved } from '@/lib/queue'
 import type { EventRow } from '@/lib/schema'
+import { Tires } from '@/ui/Cartell/Tires'
+import { tintaDe } from '@/ui/Cartell/tinta'
 import { Notice } from '@/ui/Notice/Notice'
 
 import { type Verdict, PositionFailure, checkInHere, getFix } from './api'
@@ -122,76 +124,81 @@ export function CheckinBlock({
 
   const busy = state.kind === 'locating' || state.kind === 'sending'
 
+  const verdict = state.kind === 'verdict' ? state.verdict : null
+  const done = verdict?.estat === 'fet' || verdict?.estat === 'ja_hi_ets' ? verdict : null
+
   return (
-    // L'ancoratge que l'Inici fa servir per portar aquí en un toc.
-    <section id="soc-aqui" className={`pt-12 ${GUTTER}`}>
-      <h2 className="display text-d-sm [text-wrap:balance]">{t('checkin.title')}</h2>
-      <p className="mt-5 text-base text-fg-secondary [text-wrap:pretty]">{t('checkin.lede')}</p>
+    // L'ancoratge que l'Inici fa servir per portar aquí en un toc. La tira penja
+    // del cartell de sobre, i per això no hi ha cap títol al mig: el que es
+    // pregunta ho diu ella.
+    <section id="soc-aqui">
+      <Tires
+        nom={t('checkin.title')}
+        tinta={tintaDe(event.tipo)}
+        tires={[
+          {
+            id: 'aqui',
+            text: t('checkin.here'),
+            pista: t('checkin.title'),
+            feta: t('paret.in'),
+            nota:
+              done === null
+                ? undefined
+                : done.estat === 'ja_hi_ets'
+                  ? t('checkin.already', { hora: formatTime(new Date(done.quan), locale) })
+                  : done.punts > 0
+                    ? t('checkin.done', { count: done.punts })
+                    : t('checkin.doneNoPoints'),
+          },
+        ]}
+        feta={done === null ? null : 'aqui'}
+        enviant={busy ? 'aqui' : null}
+        espera={t(state.kind === 'sending' ? 'checkin.sending' : 'checkin.locating')}
+        onTria={() => {
+          go.mutate()
+        }}
+      />
+      <p role="status" className="sr-only">
+        {done === null ? '' : t('paret.in')}
+      </p>
 
-      {state.kind === 'verdict' && state.verdict.estat === 'fet' ? (
-        <Done event={event} punts={state.verdict.punts} />
-      ) : state.kind === 'verdict' && state.verdict.estat === 'ja_hi_ets' ? (
-        <Note tone="ok">
-          {t('checkin.already', { hora: formatTime(new Date(state.verdict.quan), locale) })}
-        </Note>
-      ) : (
-        <>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              go.mutate()
-            }}
-            className="mt-8 flex min-h-[58px] w-full items-center justify-center bg-brand-cta px-8 py-7 text-lg font-bold text-on-brand [text-wrap:balance] disabled:opacity-60"
-          >
-            {state.kind === 'locating'
-              ? t('checkin.locating')
-              : state.kind === 'sending'
-                ? t('checkin.sending')
-                : t('checkin.here')}
-          </button>
-
-          {state.kind === 'queued' ? <Note tone="warn">{t('checkin.queued')}</Note> : null}
-
-          {state.kind === 'notSaved' ? (
-            <p role="alert" className="mt-6 text-md font-bold text-error [text-wrap:pretty]">
-              {t(errorKey(state.error))}
+      <div className={GUTTER}>
+        {done?.estat === 'fet' ? (
+          <Done event={event} />
+        ) : done !== null ? null : (
+          <>
+            <p className="pt-6 text-base leading-[1.4] text-fg-secondary [text-wrap:pretty]">
+              {t('checkin.lede')}
             </p>
-          ) : null}
-
-          {state.kind === 'nofix' ? (
-            <Note tone="warn">{t(`checkin.nofix.${state.why}`, { app: brand.shortName })}</Note>
-          ) : null}
-
-          {state.kind === 'verdict' && state.verdict.estat === 'lluny' ? (
-            <Note tone="warn">{t('checkin.far', { metres: state.verdict.metres })}</Note>
-          ) : null}
-
-          {state.kind === 'verdict' && state.verdict.estat === 'tancat' ? (
-            <Note tone="warn">{t('checkin.closed')}</Note>
-          ) : null}
-
-          {state.kind === 'verdict' && state.verdict.estat === 'sense_lloc' ? (
-            <Note tone="warn">{t('checkin.noPlace')}</Note>
-          ) : null}
-
-          {state.kind === 'verdict' && state.verdict.estat === 'no_hi_es' ? (
-            <Note tone="warn">{t('checkin.gone')}</Note>
-          ) : null}
-        </>
-      )}
+            {state.kind === 'queued' ? <Note tone="warn">{t('checkin.queued')}</Note> : null}
+            {state.kind === 'notSaved' ? (
+              <p role="alert" className="mt-6 text-md font-bold text-error [text-wrap:pretty]">
+                {t(errorKey(state.error))}
+              </p>
+            ) : null}
+            {state.kind === 'nofix' ? (
+              <Note tone="warn">{t(`checkin.nofix.${state.why}`, { app: brand.shortName })}</Note>
+            ) : null}
+            {verdict?.estat === 'lluny' ? (
+              <Note tone="warn">{t('checkin.far', { metres: verdict.metres })}</Note>
+            ) : null}
+            {verdict?.estat === 'tancat' ? <Note tone="warn">{t('checkin.closed')}</Note> : null}
+            {verdict?.estat === 'sense_lloc' ? (
+              <Note tone="warn">{t('checkin.noPlace')}</Note>
+            ) : null}
+            {verdict?.estat === 'no_hi_es' ? <Note tone="warn">{t('checkin.gone')}</Note> : null}
+          </>
+        )}
+      </div>
     </section>
   )
 }
 
-/** Fitxat. Els punts ja hi són, i la foto s'ofereix sense obligar. */
-function Done({ event, punts }: { readonly event: EventRow; readonly punts: number }) {
+/** Fitxat: la insígnia, si n'hi ha, i la foto, que s'ofereix sense obligar. */
+function Done({ event }: { readonly event: EventRow }) {
   const { t } = useTranslation()
   return (
     <>
-      <Notice tone="ok" size="tight" live className="mt-8 font-bold">
-        {punts > 0 ? t('checkin.done', { count: punts }) : t('checkin.doneNoPoints')}
-      </Notice>
       <NewBadgeCard />
       <Link
         to={`/perfil/nits/${event.id}/camera?half=entrada`}

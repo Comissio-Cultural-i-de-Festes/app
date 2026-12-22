@@ -86,15 +86,3 @@ export function streakShape(streak: Streak): StreakShape {
   }
   return 'cap'
 }
-
-/**
- * Si la ratxa d'aquesta persona depèn de l'activitat que està mirant.
- *
- * És l'única cosa de tota la fase que empeny, i empeny una vegada: una línia
- * sota la pregunta de si hi va, sense avís ni repetició. Amb zero no es diu res
- * — «comença una ratxa» a algú que no ha vingut mai és demanar-li una cosa que
- * encara no vol.
- */
-export function streakIsAtStake(streak: Streak | undefined): boolean {
-  return streak !== undefined && streak.actual > 0
-}

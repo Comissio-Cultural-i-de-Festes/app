@@ -8,6 +8,7 @@ import { HomeScreen } from '@/features/home/HomeScreen'
 import { useCheckinQueue } from '@/features/checkin/useCheckinQueue'
 import { useScanDrain } from '@/features/door/useScanDrain'
 import { useKeepPushFresh } from '@/features/event/useKeepPushFresh'
+import { CapaDeVol } from '@/features/event/vol'
 import { UserIdContext } from '@/features/session/context'
 import { useBootSession } from '@/features/session/useBootSession'
 import { useQrPrefetch } from '@/features/qr/useQrPrefetch'
@@ -510,6 +511,9 @@ function Gates() {
       <PrefetchQr />
       <KeepPushFresh />
       <NitDeFesta />
+      {/* Abans de les rutes: en tornar a la paret ha de saber si hi ha un
+          cartell a l'aire abans que la pantalla decideixi com entra. */}
+      <CapaDeVol />
       <Routes>
         {/* Asked once, and it has to be its own route rather than a gate in
             front of everything: a redirect that fires on every render would

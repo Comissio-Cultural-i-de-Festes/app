@@ -11,6 +11,7 @@ import { NavRow } from '@/ui/Row/Row'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { fetchJuntaAnteriors, juntaEventKeys, juntaHorizonIso } from './eventsApi'
+import { Button } from '@/ui/Button/Button'
 
 /**
  * Les activitats que ja s'han acabat, plegades al rebedor (issue #29).
@@ -83,13 +84,14 @@ export function AnteriorsBlock() {
               <p role="alert" className="text-md font-bold text-error [text-wrap:pretty]">
                 {t(errorKey(anteriors.error))}
               </p>
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
+                className="mt-5"
                 onClick={() => void anteriors.refetch()}
-                className="mt-5 min-h-[46px] border-[1.5px] border-warning px-5 text-md font-bold text-warning"
               >
                 {t('actions.retry')}
-              </button>
+              </Button>
             </div>
           ) : rows.length === 0 ? (
             <p className="mt-6 text-md text-fg-muted [text-wrap:pretty]">
@@ -116,16 +118,16 @@ export function AnteriorsBlock() {
               {/* Si n'han arribat menys de les que es demanaven, no n'hi ha
                   més: el botó seria una promesa buida. */}
               {rows.length < n ? null : (
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  className="mt-6"
                   disabled={anteriors.isFetching}
                   onClick={() => {
                     setN(n + PAGE)
                   }}
-                  className="mt-6 min-h-[46px] w-full border-[1.5px] border-surface-7 px-5 text-md font-bold text-fg-secondary [text-wrap:balance] disabled:opacity-70"
                 >
                   {anteriors.isFetching ? t('state.loading') : t('junta.home.anteriorsMore')}
-                </button>
+                </Button>
               )}
             </>
           )}

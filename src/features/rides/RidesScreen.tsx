@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 
 import { env } from '@/config/env'
 import { doorKeys } from '@/features/door/api'
@@ -12,7 +12,7 @@ import { useUserId } from '@/features/session/useUserId'
 import { formatTime, formatWeekdayLong } from '@/i18n/format'
 import { type Locale, toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
-import { ButtonLink } from '@/ui/Button/Button'
+import { Button, ButtonLink } from '@/ui/Button/Button'
 import { Nota } from '@/ui/Nota/Nota'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
@@ -97,12 +97,14 @@ export function RidesScreen() {
 
         {/* Mai no espera la llista: algú que ha vingut aquí per oferir un cotxe no s'ha
             de retardar per un recompte. */}
-        <Link
+        <ButtonLink
+          variant="secondary"
+          size="sm"
+          className="mt-6"
           to={`/esdeveniment/${id}/cotxes/nou`}
-          className="mt-6 inline-flex min-h-[50px] items-center px-7 text-lg font-bold text-fg no-underline shadow-[inset_0_0_0_2px_currentColor] [text-wrap:balance]"
         >
           {points === '' ? t('rides.offerShort') : t('rides.offer', { points })}
-        </Link>
+        </ButtonLink>
 
         {note === null ? null : (
           <p role="status" className="pt-7 text-md font-bold text-warning [text-wrap:pretty]">
@@ -236,49 +238,36 @@ function Card({
             {t('rides.yourSeatSub', { who: ride.driver?.nombre ?? '' })}
           </p>
           <div className="mt-6 flex flex-wrap gap-4">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={onJoin}
-              className="min-h-[48px] flex-1 bg-brand-cta px-5 text-md font-bold text-on-brand disabled:opacity-50"
-            >
+            <Button size="sm" className="flex-1" disabled={busy} onClick={onJoin}>
               {t('rides.takeIt')}
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="flex-none"
               disabled={busy}
               onClick={onLeave}
-              className="min-h-[48px] flex-none border-0 bg-transparent px-5 text-lg font-bold text-fg shadow-[inset_0_0_0_2px_currentColor] disabled:opacity-60"
             >
               {t('rides.declineIt')}
-            </button>
+            </Button>
           </div>
         </div>
       ) : iDrive ? (
-        <Link
+        <ButtonLink
+          variant="secondary"
+          className="mt-7"
           to={`/esdeveniment/${ride.event_id}/cotxes/${ride.id}`}
-          className="mt-7 flex min-h-[54px] w-full items-center justify-center px-6 text-lg font-bold text-fg no-underline shadow-[inset_0_0_0_2px_currentColor] [text-wrap:balance]"
         >
           {t('rides.mine')}
-        </Link>
+        </ButtonLink>
       ) : iAmIn ? (
-        <button
-          type="button"
-          disabled={busy}
-          onClick={onLeave}
-          className="mt-7 min-h-[54px] w-full border-0 bg-transparent px-6 text-lg font-bold text-fg shadow-[inset_0_0_0_2px_currentColor] [text-wrap:balance] disabled:opacity-60"
-        >
+        <Button variant="secondary" className="mt-7" disabled={busy} onClick={onLeave}>
           {t('rides.leave')}
-        </button>
+        </Button>
       ) : (
-        <button
-          type="button"
-          disabled={busy || free === 0}
-          onClick={onJoin}
-          className="mt-7 min-h-[54px] w-full bg-brand-cta px-6 text-lg font-bold text-on-brand [text-wrap:balance] disabled:opacity-50"
-        >
+        <Button className="mt-7" disabled={busy || free === 0} onClick={onJoin}>
           {free === 0 ? t('rides.full') : t('rides.join')}
-        </button>
+        </Button>
       )}
 
       {/*
@@ -359,14 +348,16 @@ function Failed({ error, onRetry }: { readonly error: unknown; readonly onRetry:
           {t('actions.retry')}
         </button>
         {env.whatsappUrl === null ? null : (
-          <a
+          <ButtonLink
+            variant="secondary"
+            size="sm"
+            className="flex-1"
             href={env.whatsappUrl}
             target="_blank"
             rel="noreferrer"
-            className="flex min-h-[50px] flex-1 items-center justify-center border-[1.5px] border-surface-7 px-6 text-md font-bold text-fg-secondary no-underline"
           >
             {t('rides.failedGroup')}
-          </a>
+          </ButtonLink>
         )}
       </div>
 

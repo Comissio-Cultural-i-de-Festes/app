@@ -22,6 +22,7 @@ import { NavRow } from '@/ui/Row/Row'
 
 import { JuntaHeader } from './JuntaHeader'
 import { useBack } from '@/lib/useBack'
+import { Button } from '@/ui/Button/Button'
 
 /**
  * Muntar la gimcana, des de dins de l'activitat.
@@ -212,8 +213,10 @@ export function GimcanaFormScreen() {
                 }}
                 className={`${INPUT_BOX} tabular w-[92px] flex-none`}
               />
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
+                className="flex-1"
                 disabled={shuffle.isPending || confirmShuffle}
                 onClick={() => {
                   // Remenar refà tots els equips. Si ja hi ha gent posada —a mà
@@ -221,10 +224,9 @@ export function GimcanaFormScreen() {
                   if (placed > 0) setConfirmShuffle(true)
                   else shuffle.mutate()
                 }}
-                className="flex min-h-[50px] flex-1 items-center justify-center border-[1.5px] border-surface-7 px-6 py-5 text-md font-bold text-fg-secondary [text-wrap:balance] disabled:opacity-60"
               >
                 {t('junta.gimcana.shuffle')}
-              </button>
+              </Button>
             </div>
             {confirmShuffle ? (
               <Confirm
@@ -300,31 +302,31 @@ export function GimcanaFormScreen() {
                   </button>
                 </div>
               ))}
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => {
                   setTeamNames([...names, { nom: '' }])
                 }}
-                className="flex min-h-[50px] items-center justify-center border-[1.5px] border-surface-7 px-7 py-5 text-md font-bold text-fg-secondary"
               >
                 {t('junta.gimcana.addTeam')}
-              </button>
+              </Button>
             </div>
             {orphaned > 0 ? (
               <p className="mt-5 text-sm font-bold text-[var(--ds-warning-deep)] [text-wrap:pretty]">
                 {t('junta.gimcana.willOrphan', { count: orphaned })}
               </p>
             ) : null}
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              className="mt-5"
               disabled={named.isPending}
               onClick={() => {
                 named.mutate({ equips: names, orphaned })
               }}
-              className="mt-5 flex min-h-[50px] w-full items-center justify-center border-[1.5px] border-surface-7 px-7 py-5 text-md font-bold text-fg-secondary disabled:opacity-60"
             >
               {t('junta.gimcana.saveTeams')}
-            </button>
+            </Button>
             {named.data === 'equip_amb_fotos' ? (
               <p role="alert" className="mt-5 text-md font-bold text-warning [text-wrap:pretty]">
                 {t('junta.gimcana.teamHasPhotos')}
@@ -398,30 +400,29 @@ export function GimcanaFormScreen() {
               />
             </div>
           ))}
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => {
               setProves([...list, { titol: '', descripcio: '', punts: 10, ordre: list.length + 1 }])
             }}
-            className="flex min-h-[50px] items-center justify-center border-[1.5px] border-surface-7 px-7 py-5 text-md font-bold text-fg-secondary"
           >
             {t('junta.gimcana.addProva')}
-          </button>
+          </Button>
         </div>
         <p className="mt-5 text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
           {t('junta.gimcana.provesNote')}
         </p>
 
-        <button
-          type="button"
+        <Button
+          className="mt-10"
           disabled={save.isPending}
           onClick={() => {
             save.mutate()
           }}
-          className="mt-10 flex min-h-[56px] w-full items-center justify-center bg-brand-cta px-9 py-7 text-xl font-bold text-on-brand [text-wrap:balance] disabled:opacity-60"
         >
           {t('junta.gimcana.publish')}
-        </button>
+        </Button>
 
         {save.isError ? (
           <p role="alert" className="mt-5 text-md font-bold text-error [text-wrap:pretty]">

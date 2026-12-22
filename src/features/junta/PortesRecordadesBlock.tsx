@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 
 import { eventTitle } from '@/features/event/title'
 import { useUserId } from '@/features/session/useUserId'
@@ -8,6 +7,7 @@ import { formatTime, formatWeekdayLong } from '@/i18n/format'
 import { toLocale } from '@/i18n/locales'
 
 import { portesRecordades } from './portesRecordades'
+import { ButtonLink } from '@/ui/Button/Button'
 
 /**
  * L'escàner de les portes desades, quan no se'n sap res de més nou.
@@ -48,18 +48,10 @@ export function PortesRecordadesBlock({ className = '' }: { readonly className?:
           <li key={p.id}>
             <p className="text-lg font-bold [text-wrap:balance]">{eventTitle(p.titulo)}</p>
             <div className="mt-4 grid grid-cols-2 gap-5">
-              <Link
-                to={`/junta/escaner/${p.id}`}
-                className="flex min-h-[56px] items-center justify-center bg-brand-cta px-6 text-lg font-bold text-on-brand no-underline [text-wrap:balance]"
-              >
-                {t('junta.scan')}
-              </Link>
-              <Link
-                to={`/junta/alta/${p.id}`}
-                className="flex min-h-[56px] items-center justify-center border-[1.5px] border-surface-7 px-6 text-lg font-bold text-fg no-underline [text-wrap:balance]"
-              >
+              <ButtonLink to={`/junta/escaner/${p.id}`}>{t('junta.scan')}</ButtonLink>
+              <ButtonLink variant="secondary" to={`/junta/alta/${p.id}`}>
                 {t('junta.form.eines.alta.title')}
-              </Link>
+              </ButtonLink>
             </div>
           </li>
         ))}

@@ -8,6 +8,7 @@ import { EVENT_PHOTOS } from '@/lib/storage'
 import { useSignedUrls } from '@/lib/useSignedUrls'
 
 import { JuntaHeader } from './JuntaHeader'
+import { Button } from '@/ui/Button/Button'
 
 /**
  * Les fotos que algú ha demanat que mireu.
@@ -94,26 +95,26 @@ export function PhotoReportsScreen() {
                 </div>
 
                 <div className="mt-6 grid grid-cols-2 gap-4">
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     disabled={decide.isPending}
                     onClick={() => {
                       decide.mutate({ id: r.photo_id, hide: true })
                     }}
-                    className="flex min-h-[46px] items-center justify-center border-[1.5px] border-warning px-6 py-4 text-md font-bold text-warning [text-wrap:balance] disabled:opacity-60"
                   >
                     {t('junta.photos.hide')}
-                  </button>
-                  <button
-                    type="button"
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     disabled={decide.isPending}
                     onClick={() => {
                       decide.mutate({ id: r.photo_id, hide: false })
                     }}
-                    className="flex min-h-[46px] items-center justify-center border-[1.5px] border-surface-7 px-6 py-4 text-md font-bold text-fg-secondary [text-wrap:balance] disabled:opacity-60"
                   >
                     {t('junta.photos.keep')}
-                  </button>
+                  </Button>
                 </div>
               </li>
             ))}

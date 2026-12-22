@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 
 import { formatTime } from '@/i18n/format'
 import { toLocale } from '@/i18n/locales'
@@ -8,6 +7,8 @@ import { DOOR_PHOTOS } from '@/lib/storage'
 import { useSignedUrls } from '@/lib/useSignedUrls'
 
 import { fetchNights, pathsOf, photoKeys } from './api'
+import { ButtonLink } from '@/ui/Button/Button'
+import { NavRow } from '@/ui/Row/Row'
 
 /**
  * «La teva nit», a la pàgina d'un esdeveniment passat.
@@ -70,21 +71,13 @@ export function MyNightBlock({ eventId }: { readonly eventId: string }) {
 
       {exit === null ? (
         <>
-          <Link
-            to={`/perfil/nits/${eventId}/camera`}
-            className="mt-8 flex min-h-[56px] w-full items-center justify-center bg-brand-cta px-8 py-7 text-lg font-bold text-on-brand no-underline [text-wrap:balance]"
-          >
+          <ButtonLink className="mt-8" to={`/perfil/nits/${eventId}/camera`}>
             {t('diptych.takeExit')}
-          </Link>
+          </ButtonLink>
           <p className="mt-5 text-sm text-fg-muted [text-wrap:pretty]">{t('diptych.staysHere')}</p>
         </>
       ) : (
-        <Link
-          to={`/perfil/nits/${eventId}`}
-          className="mt-8 flex min-h-[56px] w-full items-center justify-center border border-surface-8 bg-surface-2 px-8 py-7 text-md font-bold text-fg no-underline [text-wrap:balance]"
-        >
-          {t('diptych.seeIt')}
-        </Link>
+        <NavRow to={`/perfil/nits/${eventId}`} title={t('diptych.seeIt')} className="mt-5" />
       )}
     </section>
   )

@@ -10,6 +10,8 @@ import { wasAdded } from './icsStore'
 import { CalendarIcon } from './icons'
 import { endsOnOtherDay } from './interval'
 import { titleIsHidden } from './title'
+import { Chevron } from '@/ui/Chevron/Chevron'
+import { ROW } from '@/ui/Row/Row'
 
 /**
  * Al calendari del telèfon: la proposta i la fila permanent.
@@ -103,20 +105,14 @@ export function CalendarRow({ event }: { readonly event: EventRow }) {
           </button>
         </div>
       ) : (
-        <button
-          type="button"
-          onClick={go}
-          className="flex min-h-[56px] w-full items-center justify-between gap-6 border border-surface-8 bg-surface-2 p-7 text-left font-body"
-        >
-          <span className="flex items-center gap-6">
+        <button type="button" onClick={go} className={`${ROW} min-h-[56px] w-full text-left`}>
+          <span className="flex min-w-0 flex-1 items-center gap-6">
             <CalendarIcon className="flex-none text-brand-accent" />
             <span className="text-base font-bold text-fg [text-wrap:balance]">
               {t('event.calendar.add')}
             </span>
           </span>
-          <span aria-hidden="true" className="flex-none text-xl text-fg-muted">
-            ›
-          </span>
+          <Chevron />
         </button>
       )}
 

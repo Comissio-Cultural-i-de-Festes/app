@@ -23,6 +23,7 @@ import {
   setRole,
 } from './rolesApi'
 import { TransferBlock } from './TransferBlock'
+import { Button } from '@/ui/Button/Button'
 
 /**
  * Qui la porta.
@@ -202,17 +203,18 @@ export function RolesScreen() {
                       {t('junta.roles.demoteBody')}
                     </p>
                     <div className="mt-7 flex gap-4">
-                      <button
-                        type="button"
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className="flex-1"
                         disabled={change.isPending}
                         onClick={() => {
                           change.mutate({ id: row.id, role: 'member' })
                           setDone({ nombre: row.nombre, role: 'member' })
                         }}
-                        className="flex min-h-[46px] flex-1 items-center justify-center border-[1.5px] border-warning px-5 font-body text-md font-bold text-warning disabled:opacity-45 [text-wrap:balance]"
                       >
                         {t('junta.roles.demote')}
-                      </button>
+                      </Button>
                       <button
                         type="button"
                         onClick={() => setConfirming(null)}
@@ -257,13 +259,9 @@ export function RolesScreen() {
             onCancel={() => setPicking(false)}
           />
         ) : (
-          <button
-            type="button"
-            onClick={() => setPicking(true)}
-            className="flex min-h-[54px] w-full items-center justify-center border-[1.5px] border-dashed border-[var(--ds-border-input)] px-7 py-6 font-body text-lg font-bold text-fg [text-wrap:balance]"
-          >
+          <Button variant="secondary" onClick={() => setPicking(true)}>
             {t('junta.roles.nameAdmin')}
-          </button>
+          </Button>
         )}
       </div>
 

@@ -22,6 +22,7 @@ import {
   setMemberState,
   usesOf,
 } from './invitesApi'
+import { Button } from '@/ui/Button/Button'
 
 /**
  * Qui hi entra.
@@ -155,13 +156,9 @@ export function InvitesScreen() {
                 {shareText}
               </Notice>
 
-              <button
-                type="button"
-                onClick={() => void copy()}
-                className="mt-6 flex min-h-[56px] w-full items-center justify-center bg-brand-cta px-9 py-4 text-lg font-bold text-on-brand [text-wrap:balance]"
-              >
+              <Button className="mt-6" onClick={() => void copy()}>
                 {copied ? t('junta.invites.copied') : t('junta.invites.copy')}
-              </button>
+              </Button>
             </>
           )}
 
@@ -176,16 +173,17 @@ export function InvitesScreen() {
                 {t('junta.invites.killSure')}
               </p>
               <div className="mt-5 flex gap-4">
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="flex-1"
                   disabled={rotate.isPending}
                   onClick={() => {
                     rotate.mutate(live)
                   }}
-                  className="min-h-[46px] flex-1 border-[1.5px] border-warning px-5 text-md font-bold text-warning disabled:opacity-60"
                 >
                   {rotate.isPending ? t('state.updating') : t('junta.invites.killAndRemake')}
-                </button>
+                </Button>
                 <button
                   type="button"
                   onClick={() => {
@@ -199,24 +197,28 @@ export function InvitesScreen() {
             </div>
           ) : (
             <>
-              <button
-                type="button"
-                disabled={rotate.isPending}
-                onClick={() => {
-                  if (live === null) {
+              {live === null ? (
+                <Button
+                  className="mt-9"
+                  disabled={rotate.isPending}
+                  onClick={() => {
                     rotate.mutate(live)
-                  } else {
+                  }}
+                >
+                  {rotate.isPending ? t('state.updating') : t('junta.invites.makeFirst')}
+                </Button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={rotate.isPending}
+                  onClick={() => {
                     setConfirming(true)
-                  }
-                }}
-                className="mt-9 min-h-[44px] cursor-pointer border-0 bg-transparent p-0 text-left text-md font-bold text-warning disabled:opacity-70"
-              >
-                {rotate.isPending
-                  ? t('state.updating')
-                  : live === null
-                    ? t('junta.invites.makeFirst')
-                    : t('junta.invites.killAndRemake')}
-              </button>
+                  }}
+                  className="mt-9 min-h-[44px] cursor-pointer border-0 bg-transparent p-0 text-left text-md font-bold text-fg underline underline-offset-2 disabled:opacity-70"
+                >
+                  {rotate.isPending ? t('state.updating') : t('junta.invites.killAndRemake')}
+                </button>
+              )}
               <p className="mt-2 text-sm text-fg-muted-lo [text-wrap:pretty]">
                 {t('junta.invites.killExplains')}
               </p>
@@ -273,28 +275,29 @@ export function InvitesScreen() {
                       {formatDateTime(new Date(p.created_at), locale)}
                     </p>
                   </div>
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="flex-none"
                     disabled={deciding !== null}
                     onClick={() => {
                       setDeciding(p.id)
                       decide.mutate({ id: p.id, estat: 'baixa', nombre: p.nombre })
                     }}
-                    className="min-h-[44px] min-w-[52px] flex-none border-[1.5px] border-surface-7 px-6 text-md font-bold text-fg-secondary disabled:opacity-70"
                   >
                     {t('junta.invites.reject')}
-                  </button>
-                  <button
-                    type="button"
+                  </Button>
+                  <Button
+                    size="sm"
+                    className="flex-none"
                     disabled={deciding !== null}
                     onClick={() => {
                       setDeciding(p.id)
                       decide.mutate({ id: p.id, estat: 'actiu', nombre: p.nombre })
                     }}
-                    className="min-h-[44px] flex-none bg-brand-cta px-6 text-md font-bold text-on-brand disabled:opacity-70"
                   >
                     {t('junta.invites.letIn')}
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>

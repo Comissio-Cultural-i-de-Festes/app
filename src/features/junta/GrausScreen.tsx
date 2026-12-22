@@ -10,6 +10,7 @@ import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { type Grau, configKeys, deleteGrau, fetchAllGraus, saveGrau } from './configApi'
 import { INPUT } from './formBits'
 import { JuntaHeader } from './JuntaHeader'
+import { Button } from '@/ui/Button/Button'
 
 /**
  * La llista de graus que ofereix la pantalla de primera vegada.
@@ -122,16 +123,16 @@ function GrausBlock() {
 
                       {confirming === grau.id ? (
                         <span className="flex flex-none items-center gap-3">
-                          <button
-                            type="button"
+                          <Button
+                            variant="secondary"
+                            size="sm"
                             disabled={busy}
                             onClick={() => {
                               remove.mutate(grau.id)
                             }}
-                            className="min-h-[44px] border-[1.5px] border-[var(--ds-warning)] px-4 text-sm font-bold text-[var(--ds-warning)] disabled:opacity-60"
                           >
                             {t('actions.confirm')}
-                          </button>
+                          </Button>
                           <button
                             type="button"
                             onClick={() => {
@@ -183,17 +184,17 @@ function GrausBlock() {
                 />
               </div>
             ) : (
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                className="mt-5"
                 disabled={busy}
                 onClick={() => {
                   setConfirming(null)
                   setDraft({ id: null, escola, nom: '', ordre: String(mine.length + 1) })
                 }}
-                className="mt-5 min-h-[46px] w-full border-[1.5px] border-surface-7 px-6 text-md font-bold text-fg-secondary disabled:opacity-60"
               >
                 {t('junta.config.graus.add')}
-              </button>
+              </Button>
             )}
           </section>
         )
@@ -241,14 +242,9 @@ function DraftForm({
           }}
           className="min-h-[46px] w-[86px] flex-none border-[1.5px] border-surface-7 bg-surface-1 px-4 text-center text-lg font-bold text-fg outline-none focus:border-brand-strong"
         />
-        <button
-          type="button"
-          disabled={!valid || busy}
-          onClick={onSave}
-          className="min-h-[46px] flex-1 bg-brand-cta px-6 text-md font-bold text-on-brand disabled:opacity-50"
-        >
+        <Button size="sm" className="flex-1" disabled={!valid || busy} onClick={onSave}>
           {busy ? t('state.updating') : t('actions.save')}
-        </button>
+        </Button>
         <button
           type="button"
           onClick={onCancel}

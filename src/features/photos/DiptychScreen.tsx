@@ -13,6 +13,7 @@ import { DOOR_PHOTOS } from '@/lib/storage'
 import { useSignedUrls } from '@/lib/useSignedUrls'
 
 import { type Night, fetchNights, pathsOf, photoKeys, removeExitPhoto, shapeOf } from './api'
+import { ButtonLink } from '@/ui/Button/Button'
 
 /**
  * Les teves nits, dues fotografies cada vegada.
@@ -140,13 +141,9 @@ export function DiptychScreen() {
 
           <section className={`pt-9 ${GUTTER}`}>
             {night.exit_photo_url === null ? (
-              <Link
-                to={`/perfil/nits/${night.event_id}/camera`}
-                state={{ from: 'diptych' }}
-                className="flex min-h-[56px] w-full items-center justify-center bg-brand-cta px-8 py-7 text-lg font-bold text-on-brand no-underline [text-wrap:balance]"
-              >
+              <ButtonLink to={`/perfil/nits/${night.event_id}/camera`} state={{ from: 'diptych' }}>
                 {t('diptych.takeExit')}
-              </Link>
+              </ButtonLink>
             ) : null}
 
             {/* Només amb les dues meitats. Compartir-ne una no és un díptic, i els dibuixos
@@ -182,7 +179,7 @@ export function DiptychScreen() {
                 onClick={() => {
                   forget.mutate(night.event_id)
                 }}
-                className="mt-6 inline-flex min-h-[46px] items-center text-base font-bold text-[var(--ds-warning)] disabled:opacity-50"
+                className="mt-6 inline-flex min-h-[46px] items-center text-base font-bold text-fg underline underline-offset-2 disabled:opacity-50"
               >
                 {t('diptych.forgetExit')}
               </button>

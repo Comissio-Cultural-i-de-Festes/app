@@ -1,6 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 
 import { formatTime } from '@/i18n/format'
 import { toLocale } from '@/i18n/locales'
@@ -9,6 +8,7 @@ import type { EventRow } from '@/lib/schema'
 import { photoKeys } from './api'
 import { dismissExitCard } from './exitCard'
 import { useExitOffer } from './useExitOffer'
+import { ButtonLink } from '@/ui/Button/Button'
 
 /**
  * L'endemà al matí.
@@ -46,12 +46,9 @@ export function ExitPhotoCard({ event: candidate }: { readonly event: EventRow |
           : t('exitCard.bodyWithTime', { titol: event.titulo, hora: formatTime(inAt, locale) })}
       </p>
 
-      <Link
-        to={`/perfil/nits/${event.id}/camera`}
-        className="mt-8 flex min-h-[56px] w-full items-center justify-center bg-brand-cta px-8 py-7 text-lg font-bold text-on-brand no-underline [text-wrap:balance]"
-      >
+      <ButtonLink className="mt-8" to={`/perfil/nits/${event.id}/camera`}>
         {t('diptych.takeExit')}
-      </Link>
+      </ButtonLink>
 
       <div className="mt-6 flex items-center justify-between gap-6">
         <button

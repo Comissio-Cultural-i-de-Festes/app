@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 
 import { useUserId } from '@/features/session/useUserId'
 import { Avatar } from '@/ui/Avatar/Avatar'
 
 import { fetchRides, rideKeys } from './api'
+import { NavRow } from '@/ui/Row/Row'
 
 /**
  * El camí cap als cotxes, des de l'esdeveniment.
@@ -81,17 +81,13 @@ export function RidesBlock({ eventId }: { readonly eventId: string }) {
         </>
       )}
 
-      <Link
+      <NavRow
         to={`/esdeveniment/${eventId}/cotxes`}
-        className="mt-7 flex min-h-[54px] w-full items-center justify-between gap-5 border-[1.5px] border-surface-7 px-7 text-lg font-bold text-fg no-underline"
-      >
-        <span className="min-w-0 flex-1 [text-wrap:balance]">
-          {iAmIn ? t('rides.title') : rows.length === 0 ? t('rides.offerShort') : t('rides.goUp')}
-        </span>
-        <span aria-hidden="true" className="flex-none text-2xl text-[var(--ds-text-muted-lo)]">
-          ›
-        </span>
-      </Link>
+        title={
+          iAmIn ? t('rides.title') : rows.length === 0 ? t('rides.offerShort') : t('rides.goUp')
+        }
+        className="mt-5"
+      />
     </section>
   )
 }

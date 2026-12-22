@@ -7,6 +7,7 @@ import { move } from '@/ui/motion'
 
 import type { BadgeCard } from './catalogue'
 import { Dibuix } from './Plafo'
+import { Button } from '@/ui/Button/Button'
 
 /**
  * El moment de tenir-ne un de nou, i d'enganxar-lo.
@@ -87,13 +88,9 @@ export function AdhesiuNou({
         <p className="mt-5 text-xl leading-[1.35] [text-wrap:pretty]">
           {t(`badges.${card.key}.won`)}
         </p>
-        <button
-          type="button"
-          onClick={stick}
-          className="mt-8 min-h-[62px] w-full border-0 bg-brand-cta px-7 text-xl font-bold text-on-brand"
-        >
+        <Button className="mt-8" onClick={stick}>
           {t('badges.stick')}
-        </button>
+        </Button>
       </div>
     </div>
   )

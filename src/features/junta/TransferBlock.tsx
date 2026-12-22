@@ -9,6 +9,7 @@ import { Avatar } from '@/ui/Avatar/Avatar'
 
 import { memberKeys } from './membersApi'
 import { type RoleRow, roleKeys, transferOwner } from './rolesApi'
+import { Button } from '@/ui/Button/Button'
 
 /**
  * Traspassar la propietat, en dos passos i amb una casella.
@@ -65,13 +66,9 @@ export function TransferBlock({ admins }: { readonly admins: readonly RoleRow[] 
         <p className="mt-5 text-sm leading-[1.4] text-fg-muted [text-wrap:pretty]">
           {t('junta.roles.transfer.why')}
         </p>
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="mt-8 flex min-h-[48px] w-full items-center justify-center border-[1.5px] border-warning px-7 py-6 font-body text-base font-bold text-warning [text-wrap:balance]"
-        >
+        <Button variant="secondary" className="mt-8" onClick={() => setOpen(true)}>
           {t('junta.roles.transfer.start')}
-        </button>
+        </Button>
       </section>
     )
   }
@@ -159,16 +156,16 @@ export function TransferBlock({ admins }: { readonly admins: readonly RoleRow[] 
             </button>
           </div>
 
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            className="mt-8"
             disabled={!agreed || transfer.isPending}
             onClick={() => transfer.mutate(chosen.id)}
-            className="mt-8 flex min-h-[56px] w-full items-center justify-center border-[1.5px] border-warning px-7 py-8 font-body text-lg font-bold text-warning disabled:opacity-45 [text-wrap:balance]"
           >
             {transfer.isPending
               ? t('state.saving')
               : t('junta.roles.transfer.confirm', { name: chosen.nombre })}
-          </button>
+          </Button>
 
           {transfer.isError ? (
             <p role="alert" className="mt-5 text-md font-bold text-error [text-wrap:pretty]">

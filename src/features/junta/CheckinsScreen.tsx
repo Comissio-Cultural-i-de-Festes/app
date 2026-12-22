@@ -119,7 +119,7 @@ export function CheckinsScreen() {
                   undo.reset()
                   setConfirming(r.user_id)
                 }}
-                className="min-h-[44px] flex-none px-3 text-sm font-bold text-warning disabled:opacity-50"
+                className="min-h-[44px] flex-none px-3 text-sm font-bold text-fg underline underline-offset-2 disabled:opacity-50"
               >
                 {t('junta.checkins.undo')}
               </button>

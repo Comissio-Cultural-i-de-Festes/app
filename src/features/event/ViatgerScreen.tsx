@@ -563,7 +563,7 @@ function Formulari({
           </p>
         ) : null}
 
-        <Button type="submit" size="lg" disabled={desa.isPending || esborra.isPending}>
+        <Button type="submit" disabled={desa.isPending || esborra.isPending}>
           {desa.isPending ? t('state.saving') : t('viatger.save')}
         </Button>
 

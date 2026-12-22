@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { InviteCodeSheet } from './InviteCodeSheet'
+import { Button } from '@/ui/Button/Button'
 
 /**
  * «Encara no ets dins», a dalt de tot, fins que la junta t'accepti.
@@ -130,13 +131,9 @@ export function PendingBanner({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setAsking(true)}
-              className="mt-8 flex min-h-[48px] w-full items-center justify-center border-[1.5px] border-border-strong bg-surface-2 px-7 py-6 text-base font-bold text-fg [text-wrap:balance]"
-            >
+            <Button variant="secondary" className="mt-8" onClick={() => setAsking(true)}>
               {t('pending.haveCode')}
-            </button>
+            </Button>
             <p className="mt-5 text-sm-lo leading-[1.4] text-fg-muted-lo [text-wrap:pretty]">
               {t('pending.haveCodeHint')}
             </p>

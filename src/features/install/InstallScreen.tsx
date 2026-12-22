@@ -97,12 +97,9 @@ export function InstallScreen({ onDone, onLater }: InstallScreenProps) {
 
           <div className="mt-10">
             {spent ? (
-              <Button size="lg" onClick={onDone}>
-                {t('install.done')}
-              </Button>
+              <Button onClick={onDone}>{t('install.done')}</Button>
             ) : (
               <Button
-                size="lg"
                 onClick={() => {
                   // Acceptar-lo tanca la pantalla. Descartar-lo la deixa on
                   // era, però el diàleg ja no tornarà: el botó passa a ser el
@@ -233,7 +230,6 @@ export function InstallScreen({ onDone, onLater }: InstallScreenProps) {
         }
       >
         <Button
-          size="lg"
           onClick={() => {
             // Ara i no al «seguir al navegador»: la majoria tancarà la pestanya
             // i obrirà la icona, que és el que se li demana, i aquest Safari

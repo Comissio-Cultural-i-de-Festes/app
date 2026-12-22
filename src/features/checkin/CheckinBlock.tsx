@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 
 import { brand } from '@/config/brand'
 import { badgeKeys } from '@/features/badges/api'
@@ -20,6 +19,7 @@ import { Notice } from '@/ui/Notice/Notice'
 
 import { type Verdict, PositionFailure, checkInHere, getFix } from './api'
 import { checkinQueueKeys } from './useCheckinPending'
+import { ButtonLink } from '@/ui/Button/Button'
 
 /**
  * «Soc aquí».
@@ -203,12 +203,13 @@ function Done({ event }: { readonly event: EventRow }) {
   return (
     <>
       <NewBadgeCard />
-      <Link
+      <ButtonLink
+        variant="secondary"
+        className="mt-6"
         to={`/perfil/nits/${event.id}/camera?half=entrada`}
-        className="mt-6 flex min-h-[56px] w-full items-center justify-center border border-surface-8 bg-surface-2 px-8 py-7 text-md font-bold text-fg no-underline [text-wrap:balance]"
       >
         {t('checkin.takePhoto')}
-      </Link>
+      </ButtonLink>
       <p className="mt-5 text-sm-lo text-fg-muted [text-wrap:pretty]">{t('checkin.photoNote')}</p>
     </>
   )

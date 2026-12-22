@@ -20,6 +20,7 @@ import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { type Proposal, fetchMyVotes, fetchProposals, proposalKeys, vote, withdraw } from './api'
 import { useIdeaQueue } from './useIdeaQueue'
+import { ButtonLink } from '@/ui/Button/Button'
 
 /**
  * Idees, que hi són per omplir les setmanes en què no hi ha res.
@@ -85,12 +86,9 @@ export function IdeasScreen() {
           <h1 className="display text-d-md">{t('ideas.title')}</h1>
           {/* Mai no espera la llista. Algú que ha obert aquesta pantalla per dir
               alguna cosa no s'ha de retardar per un recompte. */}
-          <Link
-            to="/idees/nova"
-            className="flex min-h-[48px] flex-none items-center bg-brand-cta px-8 text-lg font-bold text-on-brand no-underline"
-          >
+          <ButtonLink size="sm" className="flex-none" to="/idees/nova">
             {t('ideas.propose')}
-          </Link>
+          </ButtonLink>
         </div>
         <p className="mt-3 max-w-[340px] text-md text-fg-muted [text-wrap:pretty]">
           {t('ideas.lede')}
@@ -457,12 +455,9 @@ function Empty({ points }: { readonly points: string }) {
         {t('ideas.emptyPickNote')}
       </p>
 
-      <Link
-        to="/idees/nova"
-        className="mt-9 flex min-h-[56px] w-full items-center justify-center bg-brand-cta px-8 text-lg font-bold text-on-brand no-underline [text-wrap:balance]"
-      >
+      <ButtonLink className="mt-9" to="/idees/nova">
         {t('ideas.emptyCta')}
-      </Link>
+      </ButtonLink>
       <p className="mt-6 pb-8 text-sm text-fg-muted [text-wrap:pretty]">
         {t('ideas.emptyFoot', { points })}
       </p>
@@ -507,12 +502,9 @@ function Failed({
         >
           {t('actions.retry')}
         </button>
-        <Link
-          to="/idees/nova"
-          className="flex min-h-[50px] flex-1 items-center justify-center px-6 text-lg font-bold text-fg no-underline shadow-[inset_0_0_0_2px_currentColor]"
-        >
+        <ButtonLink variant="secondary" size="sm" className="flex-1" to="/idees/nova">
           {t('ideas.failedAnyway')}
-        </Link>
+        </ButtonLink>
       </div>
 
       <div className="mt-10 border-t border-surface-4 pt-8">

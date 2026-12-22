@@ -15,6 +15,7 @@ import { Notice } from '@/ui/Notice/Notice'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { JuntaHeader } from './JuntaHeader'
+import { Button } from '@/ui/Button/Button'
 
 /**
  * Validar la gimcana.
@@ -162,18 +163,16 @@ export function GimcanaValidateScreen() {
             </p>
 
             <div className="mt-7 grid grid-cols-2 items-stretch gap-5">
-              <button
-                type="button"
+              <Button
                 disabled={decide.isPending}
                 onClick={() => {
                   decide.mutate({ id: current.id, val: true })
                 }}
-                className="flex min-h-[62px] items-center justify-center bg-brand-cta px-6 py-6 text-xl font-bold text-on-brand [text-wrap:balance] disabled:opacity-60"
               >
                 {t('junta.gimcana.yes', { n: current.punts })}
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="secondary"
                 disabled={decide.isPending}
                 onClick={() => {
                   if (refusing) {
@@ -185,13 +184,9 @@ export function GimcanaValidateScreen() {
                     requestAnimationFrame(() => why.current?.focus())
                   }
                 }}
-                className={
-                  'flex min-h-[62px] items-center justify-center border-[1.5px] px-6 py-6 text-xl font-bold [text-wrap:balance] disabled:opacity-60 ' +
-                  (refusing ? 'border-warning text-warning' : 'border-surface-7 text-fg-secondary')
-                }
               >
                 {refusing ? t('junta.gimcana.confirmNo') : t('junta.gimcana.no')}
-              </button>
+              </Button>
             </div>
 
             {/* El perquè és opcional al camp i obligatori a l'esperit: sense

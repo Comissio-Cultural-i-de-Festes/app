@@ -15,6 +15,7 @@ import { useBack } from '@/lib/useBack'
 import { useQuery } from '@tanstack/react-query'
 
 import { propose, proposalKeys } from './api'
+import { Button } from '@/ui/Button/Button'
 
 /**
  * Dos camps, i dues frases sobre què passa després.
@@ -132,16 +133,15 @@ export function NewIdeaScreen() {
           </p>
         ) : null}
 
-        <button
-          type="button"
+        <Button
+          className="mt-8"
           disabled={!valid || save.isPending}
           onClick={() => {
             save.mutate()
           }}
-          className="mt-8 min-h-[56px] w-full bg-brand-cta px-8 text-lg font-bold text-on-brand [text-wrap:balance] disabled:opacity-50"
         >
           {save.isPending ? t('state.updating') : t('ideas.publish')}
-        </button>
+        </Button>
 
         <p className="mt-5 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
           {t('ideas.withdrawNote')}

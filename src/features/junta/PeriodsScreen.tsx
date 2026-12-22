@@ -10,6 +10,7 @@ import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { chainFromPeriods, periodsFromChain, savePeriods } from './configApi'
 import { Field, INPUT } from './formBits'
 import { JuntaHeader } from './JuntaHeader'
+import { Button } from '@/ui/Button/Button'
 
 /**
  * Quan comença cada terme.
@@ -122,16 +123,14 @@ function PeriodsBlock() {
         </p>
       ) : null}
 
-      <button
-        type="button"
+      <Button
         disabled={!ordered || edits === null || save.isPending}
         onClick={() => {
           save.mutate()
         }}
-        className="min-h-[52px] w-full bg-brand-cta px-8 text-lg font-bold text-on-brand [text-wrap:balance] disabled:opacity-50"
       >
         {save.isPending ? t('state.updating') : t('actions.save')}
-      </button>
+      </Button>
 
       {saved && edits === null ? (
         <p role="status" className="pt-5 text-md font-bold text-success">

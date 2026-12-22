@@ -89,9 +89,7 @@ export function InAppBrowserNotice({ className = '' }: { readonly className?: st
       <div className="mt-6 flex flex-col gap-[10px]">
         {android && (
           <>
-            <ButtonLink href={androidChromeIntent(link)} size="lg">
-              {t('entry.inApp.androidCta')}
-            </ButtonLink>
+            <ButtonLink href={androidChromeIntent(link)}>{t('entry.inApp.androidCta')}</ButtonLink>
             <p className="text-sm text-fg-muted [text-wrap:pretty]">
               {t('entry.inApp.androidHint')}
             </p>
@@ -99,7 +97,6 @@ export function InAppBrowserNotice({ className = '' }: { readonly className?: st
         )}
         <Button
           type="button"
-          size="lg"
           variant={android ? 'secondary' : 'primary'}
           onClick={() => void copyLink()}
         >

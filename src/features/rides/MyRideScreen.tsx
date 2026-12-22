@@ -22,6 +22,7 @@ import {
   rideKeys,
   withdrawRide,
 } from './api'
+import { Button, ButtonLink } from '@/ui/Button/Button'
 
 /**
  * El cotxe propi del conductor, amb els números.
@@ -165,12 +166,14 @@ export function MyRideScreen() {
                     </span>
                   </span>
                   {r.telefon === null ? null : (
-                    <a
+                    <ButtonLink
+                      variant="secondary"
+                      size="sm"
+                      className="flex-none"
                       href={`tel:${r.telefon.replace(/\s/g, '')}`}
-                      className="flex min-h-[44px] flex-none items-center border-[1.5px] border-surface-7 px-5 text-sm font-bold text-fg no-underline"
                     >
                       {t('rides.call')}
-                    </a>
+                    </ButtonLink>
                   )}
                 </li>
               ))}
@@ -239,16 +242,16 @@ export function MyRideScreen() {
                 </button>
               </div>
             ) : (
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                className="mt-8"
                 onClick={() => {
                   setHeld(null)
                   setInviting(true)
                 }}
-                className="mt-8 min-h-[52px] w-full border-[1.5px] border-surface-7 px-6 text-md font-bold text-fg [text-wrap:balance]"
               >
                 {t('rides.hold')}
-              </button>
+              </Button>
             )}
 
             {held === null ? null : (
@@ -266,14 +269,15 @@ export function MyRideScreen() {
             ) : null}
 
             {nudge === null || riders.length === 0 ? null : (
-              <a
+              <ButtonLink
+                variant="secondary"
+                className="mt-8"
                 href={nudge}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-8 flex min-h-[52px] w-full items-center justify-center border-[1.5px] border-surface-7 px-6 text-md font-bold text-fg no-underline [text-wrap:balance]"
               >
                 {t('rides.nudge')}
-              </a>
+              </ButtonLink>
             )}
 
             {remove.isError ? (
@@ -291,16 +295,17 @@ export function MyRideScreen() {
                   {t('rides.withdrawSure', { count: riders.length })}
                 </p>
                 <div className="mt-6 flex flex-wrap gap-4">
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="flex-1"
                     disabled={remove.isPending}
                     onClick={() => {
                       remove.mutate()
                     }}
-                    className="min-h-[48px] flex-1 border-[1.5px] border-[var(--ds-warning)] px-5 text-md font-bold text-[var(--ds-warning)] disabled:opacity-60"
                   >
                     {t('rides.withdraw')}
-                  </button>
+                  </Button>
                   <button
                     type="button"
                     onClick={() => {

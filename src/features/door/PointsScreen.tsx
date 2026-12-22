@@ -237,14 +237,13 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
           ) : null
         ) : (
           <div className="mt-6 grid grid-cols-2 gap-[9px]">
-            {motives.map(({ clau, punts, strong, wide }) => (
+            {motives.map(({ clau, punts, wide }) => (
               // El botó de la casa, amb el contingut en dues línies: aquests són
               // els únics CTA de l'app que porten una xifra a sobre de
               // l'etiqueta, i el que ha de ser igual que la resta és l'alçada
               // mínima, el cantell quadrat i que creixin amb el text.
               <Button
                 key={clau}
-                variant={strong ? 'primary' : 'secondary'}
                 className={`flex-col gap-1 ${wide ? 'col-span-2' : ''}`}
                 disabled={picked.size === 0 || award.isPending}
                 onClick={() => {

@@ -336,23 +336,21 @@ export function JuntaHome() {
           <p className="mt-2 text-sm text-fg-muted [text-wrap:pretty]">
             {t('junta.home.soonFailedSub')}
           </p>
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
+            className="mt-5"
             onClick={() => void events.refetch()}
-            className="mt-5 min-h-[46px] border-[1.5px] border-warning px-5 text-md font-bold text-warning"
           >
             {t('actions.retry')}
-          </button>
+          </Button>
         </div>
       ) : events.data.length === 0 ? (
         <div className={`pt-6 ${GUTTER}`}>
           <p className="text-md text-fg-muted [text-wrap:pretty]">{t('junta.home.soonEmpty')}</p>
-          <Link
-            to="/junta/esdeveniment/nou"
-            className="mt-5 inline-flex min-h-[46px] items-center border-[1.5px] border-surface-7 px-5 text-md font-bold text-fg-secondary no-underline"
-          >
+          <ButtonLink variant="secondary" size="sm" className="mt-5" to="/junta/esdeveniment/nou">
             {t('junta.home.soonFirst')}
-          </Link>
+          </ButtonLink>
         </div>
       ) : (
         <div className="mt-6">
@@ -694,12 +692,9 @@ function DoorFailed({
           className="min-h-[50px] flex-1 px-6 text-md"
         />
         {scannerTo === null ? null : (
-          <Link
-            to={scannerTo}
-            className="flex min-h-[50px] flex-1 items-center justify-center border-[1.5px] border-surface-7 px-6 text-md font-bold text-fg-secondary no-underline"
-          >
+          <ButtonLink variant="secondary" size="sm" className="flex-1" to={scannerTo}>
             {t('junta.home.openScanner')}
-          </Link>
+          </ButtonLink>
         )}
       </div>
       {scannerTo === null ? null : (
@@ -789,14 +784,15 @@ function RetryButton({
 }) {
   const { t } = useTranslation()
   return (
-    <button
-      type="button"
+    <Button
+      variant="secondary"
+      size="sm"
+      className={className}
       onClick={onRetry}
       disabled={retrying}
-      className={`border-[1.5px] border-warning font-bold text-warning disabled:opacity-70 ${className}`}
     >
       {retrying ? t('junta.home.doorRetrying') : t('actions.retry')}
-    </button>
+    </Button>
   )
 }
 
@@ -1073,12 +1069,9 @@ function Meetings() {
       )}
 
       <div className={`pt-7 ${GUTTER}`}>
-        <Link
-          to="/junta/esdeveniment/nou?tipus=reunio"
-          className="flex min-h-[54px] w-full items-center justify-center border-[1.5px] border-dashed border-[var(--ds-border-input)] px-7 py-6 text-lg font-bold text-fg no-underline [text-wrap:balance]"
-        >
+        <ButtonLink variant="secondary" to="/junta/esdeveniment/nou?tipus=reunio">
           {t('meeting.callNew')}
-        </Link>
+        </ButtonLink>
       </div>
     </>
   )

@@ -6,6 +6,7 @@ import { errorKey } from '@/lib/errors'
 import { Sheet, SheetClose } from '@/ui/Sheet/Sheet'
 
 import { type ReportReason, reportPhoto } from './api'
+import { Button } from '@/ui/Button/Button'
 
 /**
  * «Què li passa, a aquesta foto?»
@@ -61,16 +62,15 @@ export function ReportSheet({
         ))}
       </div>
 
-      <button
-        type="button"
+      <Button
+        className="mt-7"
         disabled={send.isPending}
         onClick={() => {
           send.mutate()
         }}
-        className="mt-7 flex min-h-[56px] w-full items-center justify-center bg-brand-cta px-9 py-7 text-xl font-bold text-on-brand [text-wrap:balance] disabled:opacity-60"
       >
         {send.isPending ? t('state.loading') : t('gallery.report.send')}
-      </button>
+      </Button>
 
       {send.isError ? (
         <p role="alert" className="mt-5 text-md font-bold text-error [text-wrap:pretty]">

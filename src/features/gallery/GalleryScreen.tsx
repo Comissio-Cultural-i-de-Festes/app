@@ -17,6 +17,7 @@ import { useSignedUrls } from '@/lib/useSignedUrls'
 
 import { fetchPhotos, galleryKeys, uploadPhoto } from './api'
 import { Viewer } from './Viewer'
+import { Button } from '@/ui/Button/Button'
 
 /**
  * La graella d'una nit.
@@ -136,16 +137,15 @@ export function GalleryScreen() {
                 void run(files)
               }}
             />
-            <button
-              type="button"
+            <Button
+              className="mt-6"
               disabled={busy}
               onClick={() => {
                 picker.current?.click()
               }}
-              className="mt-6 flex min-h-[50px] w-full items-center justify-center bg-brand-cta px-8 py-6 text-base font-bold text-on-brand [text-wrap:balance] disabled:opacity-60"
             >
               {t('gallery.upload')}
-            </button>
+            </Button>
             <p className="mt-4 text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
               {t('gallery.whoCanUpload')}
             </p>
@@ -272,7 +272,7 @@ function Progress({
         <button
           type="button"
           onClick={onRetry}
-          className="mt-6 min-h-[44px] text-md font-bold text-warning"
+          className="mt-6 min-h-[44px] text-md font-bold text-fg underline underline-offset-2"
         >
           {t('actions.retry')}
         </button>

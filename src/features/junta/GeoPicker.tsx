@@ -7,6 +7,7 @@ import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import type { Point } from './GeoMap'
 import { Field, INPUT } from './formBits'
 import { MIN_QUERY, type Place, searchPlaces } from './geocode'
+import { Button } from '@/ui/Button/Button'
 
 /**
  * On és, preguntat una sola vegada.
@@ -207,16 +208,17 @@ export function GeoPicker({
           )}
 
           <div className="mt-6 flex flex-wrap items-center gap-5">
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="sm"
+              className="flex-none"
               disabled={locating}
               onClick={() => {
                 void here()
               }}
-              className="min-h-[48px] flex-none border border-surface-8 bg-surface-2 px-7 text-md font-bold text-fg disabled:opacity-60"
             >
               {locating ? t('junta.geo.locating') : t('junta.geo.here')}
-            </button>
+            </Button>
             {value === null ? null : (
               <>
                 <span className="text-sm-lo text-fg-muted tabular-nums">
@@ -228,7 +230,7 @@ export function GeoPicker({
                     onChange(null)
                     setCoords('')
                   }}
-                  className="min-h-[48px] flex-none px-3 text-md font-bold text-[var(--ds-warning)]"
+                  className="min-h-[48px] flex-none px-3 text-md font-bold text-fg underline underline-offset-2"
                 >
                   {t('junta.geo.clear')}
                 </button>

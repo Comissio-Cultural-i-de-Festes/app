@@ -301,8 +301,7 @@
   /* ─── BUTTONS ────────────────────────────────────────────────────────── */
   /* El català és entre un 15 i un 20% més llarg que l'anglès. Els botons CRESSEN,
    * mai no es retallen. Per això no hi ha cap --ds-btn-height. */
-  --ds-btn-min-h: 56px; /* el petit CTA del prototip */
-  --ds-btn-min-h-lg: 62px; /* el gran */
+  --ds-btn-min-h: 56px;
   --ds-btn-pad-y: 14px;
   --ds-btn-pad-x: 18px;
   --ds-btn-fs: var(--ds-fs-xl);

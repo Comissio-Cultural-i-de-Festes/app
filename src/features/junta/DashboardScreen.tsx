@@ -20,6 +20,7 @@ import {
 } from './dashboardApi'
 import { splitPoints } from './dashboardPoints'
 import { JuntaHeader } from './JuntaHeader'
+import { ButtonLink } from '@/ui/Button/Button'
 
 /**
  * El tauler.
@@ -405,15 +406,17 @@ function Person({
           {t('junta.dashboard.drifting.noPhone')}
         </span>
       ) : (
-        <a
+        <ButtonLink
+          variant="secondary"
+          size="sm"
+          className="lg:flex-none"
           href={href}
           target="_blank"
           rel="noreferrer"
           aria-label={`${t('junta.dashboard.drifting.write')} · ${who.nom}`}
-          className="flex min-h-[40px] items-center justify-center border-[1.5px] border-surface-7 px-8 text-sm font-bold text-fg-secondary no-underline lg:flex-none"
         >
           {t('junta.dashboard.drifting.write')}
-        </a>
+        </ButtonLink>
       )}
     </li>
   )

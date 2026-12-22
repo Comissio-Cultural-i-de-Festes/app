@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 
 import { useUserId } from '@/features/session/useUserId'
 import { formatDayMonth } from '@/i18n/format'
@@ -23,6 +22,7 @@ import {
   pendentsKeys,
   retiraPendent,
 } from './pendentsApi'
+import { ButtonLink } from '@/ui/Button/Button'
 
 /**
  * Els avisos pendents, al rebedor de `/junta`: qui espera, per què, i què s'hi
@@ -74,12 +74,9 @@ export function AvisosPendentsBlock() {
   return (
     <div className="mt-6">
       <div className={GUTTER}>
-        <Link
-          to="/junta/pendents/nou"
-          className="flex min-h-[54px] w-full items-center justify-center border-[1.5px] border-dashed border-[var(--ds-border-input)] px-7 py-6 text-lg font-bold text-fg no-underline [text-wrap:balance]"
-        >
+        <ButtonLink variant="secondary" to="/junta/pendents/nou">
           {t('junta.pendents.nou')}
-        </Link>
+        </ButtonLink>
       </div>
 
       {esperen.isError ? (
@@ -241,7 +238,7 @@ function Fila({ row }: { readonly row: PendentRow }) {
             onClick={() => {
               setObert('retira')
             }}
-            className="min-h-[44px] px-4 text-sm font-bold text-warning [text-wrap:balance]"
+            className="min-h-[44px] px-4 text-sm font-bold text-fg underline underline-offset-2 [text-wrap:balance]"
           >
             {t('junta.pendents.retira')}
           </button>

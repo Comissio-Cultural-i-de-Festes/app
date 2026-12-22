@@ -141,14 +141,14 @@ export function EditProfileScreen() {
         <span className="relative inline-block">
           <Avatar src={profile?.avatar_url ?? null} size={112} />
         </span>
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          className="mt-9"
           onClick={() => setPicking(true)}
           disabled={photo.isPending}
-          className="mt-9 flex min-h-[48px] w-full items-center justify-center border-[1.5px] border-border-strong bg-surface-2 px-7 py-6 font-body text-lg font-bold text-fg disabled:opacity-45 [text-wrap:balance]"
         >
           {photo.isPending ? t('state.saving') : t('profile.photo.change')}
-        </button>
+        </Button>
         <p className="mt-5 text-sm-lo leading-[1.4] text-fg-muted-lo [text-wrap:pretty]">
           {t('profile.photo.where')}
         </p>
@@ -253,7 +253,6 @@ export function EditProfileScreen() {
 
       <section className={`pt-14 pb-12 ${GUTTER}`}>
         <Button
-          size="lg"
           disabled={trimmed === '' || !changed || !igOk || rename.isPending}
           onClick={() => {
             rename.mutate({ nombre: trimmed, instagram: igValue })

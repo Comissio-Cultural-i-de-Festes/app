@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { type Card, drawCard } from '@/lib/cards'
 import { cardFilename, canShareFiles, shareCard } from '@/lib/share'
+import { Button } from '@/ui/Button/Button'
 
 /**
  * El botó que fa una targeta i la lliura.
@@ -95,25 +96,19 @@ export function ShareCard({
               ? t('share.card')
               : t('share.download')
 
-  const solid = variant === 'solid'
-
   return (
     <>
-      <button
-        type="button"
+      <Button
+        variant={variant === 'solid' ? 'primary' : 'secondary'}
+        className="gap-6"
         disabled={state === 'working'}
         onClick={() => {
           void press()
         }}
-        className={
-          solid
-            ? 'flex min-h-[58px] w-full items-center justify-center gap-6 bg-brand-cta px-8 py-7 text-lg font-bold text-on-brand [text-wrap:balance] disabled:opacity-60'
-            : 'flex min-h-[58px] w-full items-center justify-center gap-6 border border-surface-8 bg-surface-2 px-8 py-7 text-md font-bold text-fg [text-wrap:balance] disabled:opacity-60'
-        }
       >
         <UpArrow down={!canShare} />
         {label}
-      </button>
+      </Button>
       <p className="mt-5 text-sm-lo text-fg-muted [text-wrap:pretty]">
         {canShare ? t('share.nothingAuto') : t('share.downloadNote')}
       </p>

@@ -27,6 +27,7 @@ import {
   visaHores,
 } from './horesApi'
 import { type CampsHores, campsDesDeMinuts, minutsDesDeCamps } from './horesForm'
+import { Button } from '@/ui/Button/Button'
 
 /**
  * Les hores d'una activitat, persona a persona.
@@ -172,16 +173,14 @@ export function HoresEventScreen() {
               </p>
             ) : visat === null ? (
               <>
-                <button
-                  type="button"
+                <Button
                   disabled={visa.isPending}
                   onClick={() => {
                     visa.mutate(true)
                   }}
-                  className="flex min-h-[60px] w-full items-center justify-center bg-brand-cta px-8 py-4 text-2xl font-bold text-on-brand [text-wrap:balance] disabled:opacity-70"
                 >
                   {visa.isPending ? t('state.updating') : t('junta.hores.sign')}
-                </button>
+                </Button>
                 <p className="mt-4 text-center text-sm text-fg-muted-lo [text-wrap:pretty]">
                   {dades.persones === 0
                     ? t('junta.hores.signNobody')
@@ -217,25 +216,27 @@ export function HoresEventScreen() {
                       })}
                     </p>
                     <div className="mt-6 flex gap-4">
-                      <button
-                        type="button"
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className="flex-1"
                         disabled={visa.isPending}
                         onClick={() => {
                           visa.mutate(false)
                         }}
-                        className="min-h-[48px] flex-1 border-[1.5px] border-warning px-6 text-md font-bold text-warning disabled:opacity-70"
                       >
                         {t('junta.hores.unsign')}
-                      </button>
-                      <button
-                        type="button"
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className="flex-1"
                         onClick={() => {
                           setDesfent(false)
                         }}
-                        className="min-h-[48px] flex-1 border-[1.5px] border-surface-7 px-6 text-md font-bold text-fg-secondary"
                       >
                         {t('actions.cancel')}
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 ) : (
@@ -244,7 +245,7 @@ export function HoresEventScreen() {
                     onClick={() => {
                       setDesfent(true)
                     }}
-                    className="mt-9 min-h-[48px] w-full text-md font-bold text-warning"
+                    className="mt-9 min-h-[48px] w-full text-md font-bold text-fg underline underline-offset-2"
                   >
                     {t('junta.hores.unsign')}
                   </button>
@@ -337,16 +338,16 @@ function Fila({
                 setCamps({ ...camps, minuts: v })
               }}
             />
-            <button
-              type="button"
+            <Button
+              size="sm"
+              className="flex-none"
               disabled={minuts === null || desa.isPending}
               onClick={() => {
                 if (minuts !== null) desa.mutate(minuts)
               }}
-              className="min-h-[46px] w-[76px] flex-none bg-brand-cta px-3 text-sm font-bold text-on-brand disabled:opacity-50"
             >
               {desa.isPending ? '…' : t('actions.save')}
-            </button>
+            </Button>
           </div>
 
           {/* Buidar el camp no serveix per treure l'excepció: «buit» no es

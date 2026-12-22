@@ -11,6 +11,7 @@ import { fetchJuntaEvents, juntaEventKeys, juntaHorizonIso } from './eventsApi'
 import { INPUT } from './formBits'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { JuntaHeader } from './JuntaHeader'
+import { Button } from '@/ui/Button/Button'
 
 /**
  * La mateixa llista que veu tothom, amb dos botons més.
@@ -115,28 +116,28 @@ export function IdeasReviewScreen() {
                 />
               ) : (
                 <div className={`flex flex-wrap gap-4 pb-7 ${GUTTER}`}>
-                  <button
-                    type="button"
+                  <Button
+                    size="sm"
+                    className="flex-1"
                     onClick={() => {
                       setNote(null)
                       setNota('')
                       setOpen({ id: p.id, accepta: true })
                     }}
-                    className="min-h-[46px] flex-1 bg-brand-cta px-5 text-md font-bold text-on-brand [text-wrap:balance]"
                   >
                     {t('ideas.accept')}
-                  </button>
-                  <button
-                    type="button"
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     onClick={() => {
                       setNote(null)
                       setNota('')
                       setOpen({ id: p.id, accepta: false })
                     }}
-                    className="min-h-[46px] flex-none border-[1.5px] border-surface-7 px-5 text-md font-bold text-fg-secondary"
                   >
                     {t('ideas.discard')}
-                  </button>
+                  </Button>
                 </div>
               )}
             </li>
@@ -259,24 +260,18 @@ function Panel({
       )}
 
       <div className="mt-6 flex flex-wrap gap-4">
-        <button
-          type="button"
+        <Button
+          variant={accepta ? 'primary' : 'secondary'}
+          size="sm"
+          className="flex-1"
           disabled={!ready || busy}
           onClick={onSend}
-          className={
-            'min-h-[46px] flex-1 px-5 text-md font-bold [text-wrap:balance] disabled:opacity-50 ' +
-            (accepta ? 'bg-brand-cta text-on-brand' : 'border-[1.5px] border-warning text-warning')
-          }
         >
           {busy ? t('state.updating') : accepta ? t('ideas.accept') : t('ideas.discard')}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="min-h-[46px] flex-none px-5 text-md font-bold text-fg-muted"
-        >
+        </Button>
+        <Button variant="ghost" size="sm" onClick={onCancel}>
           {t('actions.cancel')}
-        </button>
+        </Button>
       </div>
     </div>
   )

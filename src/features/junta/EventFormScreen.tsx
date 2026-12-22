@@ -42,6 +42,7 @@ import {
   setPublished,
   toLocalInput,
 } from './eventFormApi'
+import { Button } from '@/ui/Button/Button'
 
 /**
  * Crear un esdeveniment, i editar-ne un.
@@ -665,25 +666,18 @@ function EventForm() {
           />
 
           <section className={`pt-12 ${GUTTER}`}>
-            <button
-              type="button"
+            <Button
               disabled={!ready || save.isPending}
               onClick={() => {
                 save.mutate(true)
               }}
-              className={
-                'flex min-h-[60px] w-full items-center justify-center px-8 py-4 text-2xl font-bold [text-wrap:balance] ' +
-                (ready
-                  ? 'bg-brand-cta text-on-brand'
-                  : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg-muted')
-              }
             >
               {save.isPending
                 ? t('state.updating')
                 : live
                   ? t('junta.form.saveChanges')
                   : t('junta.form.publish')}
-            </button>
+            </Button>
             <p className="mt-4 text-center text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
               {form.reveal_at !== ''
                 ? t('junta.form.publishHidden')
@@ -909,25 +903,27 @@ function DeleteEvent({ eventId }: { readonly eventId: string }) {
         <>
           <p className="text-md font-bold [text-wrap:pretty]">{t('junta.form.deleteAsk')}</p>
           <div className="mt-6 flex gap-4">
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="sm"
+              className="flex-1"
               disabled={remove.isPending}
               onClick={() => {
                 remove.mutate()
               }}
-              className="min-h-[48px] flex-1 border-[1.5px] border-[var(--ds-warning)] px-6 text-md font-bold text-[var(--ds-warning)] disabled:opacity-70"
             >
               {t('junta.form.deleteConfirm')}
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="flex-1"
               onClick={() => {
                 setAsking(false)
               }}
-              className="min-h-[48px] flex-1 border-[1.5px] border-surface-7 px-6 text-md font-bold text-fg-secondary"
             >
               {t('actions.cancel')}
-            </button>
+            </Button>
           </div>
         </>
       ) : (
@@ -936,7 +932,7 @@ function DeleteEvent({ eventId }: { readonly eventId: string }) {
           onClick={() => {
             setAsking(true)
           }}
-          className="min-h-[48px] w-full text-center text-md font-bold text-[var(--ds-warning)]"
+          className="min-h-[48px] w-full text-center text-md font-bold text-fg underline underline-offset-2"
         >
           {t('junta.form.delete')}
         </button>
@@ -1043,25 +1039,27 @@ function PublishedStrip({
         <div className={`border-b border-surface-5 bg-surface-1 py-8 ${GUTTER}`}>
           <p className="text-md font-bold [text-wrap:pretty]">{t('junta.form.unpublishAsk')}</p>
           <div className="mt-6 flex gap-4">
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="sm"
+              className="flex-1"
               disabled={flip.isPending}
               onClick={() => {
                 flip.mutate(false)
               }}
-              className="min-h-[48px] flex-1 border-[1.5px] border-[var(--ds-warning)] px-6 text-md font-bold text-[var(--ds-warning)] disabled:opacity-70"
             >
               {t('junta.form.unpublish')}
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="flex-1"
               onClick={() => {
                 setConfirming(false)
               }}
-              className="min-h-[48px] flex-1 border-[1.5px] border-surface-7 px-6 text-md font-bold text-fg-secondary"
             >
               {t('actions.cancel')}
-            </button>
+            </Button>
           </div>
         </div>
       ) : null}

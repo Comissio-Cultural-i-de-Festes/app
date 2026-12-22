@@ -15,6 +15,7 @@ import { useBack } from '@/lib/useBack'
 
 import { type Sentit, offerRide, rideKeys } from './api'
 import { rideReward } from './reward'
+import { Button } from '@/ui/Button/Button'
 
 /**
  * Quatre coses, i una frase sobre els números de telèfon.
@@ -212,16 +213,15 @@ export function OfferRideScreen() {
           </p>
         ) : null}
 
-        <button
-          type="button"
+        <Button
+          className="mt-8"
           disabled={!valid || save.isPending}
           onClick={() => {
             save.mutate()
           }}
-          className="mt-8 min-h-[56px] w-full bg-brand-cta px-8 text-lg font-bold text-on-brand [text-wrap:balance] disabled:opacity-50"
         >
           {save.isPending ? t('state.updating') : t('rides.offerCta')}
-        </button>
+        </Button>
 
         {reward === null ? null : (
           <p className="mt-5 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">

@@ -256,7 +256,7 @@ export function AvisosBlock({
                         setRetirant(row.id)
                         setNota('')
                       }}
-                      className="mt-5 -ml-4 min-h-[44px] px-4 text-sm font-bold text-warning [text-wrap:balance]"
+                      className="mt-5 -ml-4 min-h-[44px] px-4 text-sm font-bold text-fg underline underline-offset-2 [text-wrap:balance]"
                     >
                       {t('junta.soci.avisos.withdraw')}
                     </button>

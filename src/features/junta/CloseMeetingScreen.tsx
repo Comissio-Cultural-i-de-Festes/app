@@ -17,6 +17,7 @@ import { JuntaHeader } from './JuntaHeader'
 import { INPUT } from './formBits'
 import { juntaHomeKeys } from './homeApi'
 import { meetingListKeys } from './meetingsApi'
+import { Button } from '@/ui/Button/Button'
 
 /**
  * Tanca la reunió, i és aquí on es donen els punts.
@@ -206,18 +207,13 @@ export function CloseMeetingScreen() {
       </section>
 
       <section className={`pt-12 ${GUTTER}`}>
-        <button
-          type="button"
-          disabled={close.isPending}
-          onClick={() => close.mutate([...chosen])}
-          className="flex min-h-[60px] w-full items-center justify-center rounded-cta border-0 bg-brand-cta px-7 py-9 font-body text-2xl font-bold text-on-brand disabled:opacity-45 [text-wrap:balance]"
-        >
+        <Button disabled={close.isPending} onClick={() => close.mutate([...chosen])}>
           {close.isPending
             ? t('state.saving')
             : punts > 0
               ? t('meeting.closeCta')
               : t('meeting.closeCtaNoPoints')}
-        </button>
+        </Button>
         <p className="mt-5 text-center text-sm-lo leading-[1.4] text-fg-muted-lo [text-wrap:pretty]">
           {t('meeting.closeAgain')}
         </p>

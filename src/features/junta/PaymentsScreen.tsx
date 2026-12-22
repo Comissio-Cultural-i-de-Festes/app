@@ -33,6 +33,7 @@ import {
   paymentKeys,
   setPaid,
 } from './paymentsApi'
+import { Button } from '@/ui/Button/Button'
 
 /**
  * Qui ha pagat, i qui porta això.
@@ -215,28 +216,27 @@ function Requests({ eventId }: { readonly eventId: string }) {
             </MemberLink>
             {refusing === r.id ? null : (
               <span className="ml-auto flex min-w-0 flex-wrap items-center gap-3">
-                <button
-                  type="button"
+                <Button
+                  size="sm"
                   disabled={decide.isPending}
                   onClick={() => {
                     setNote(null)
                     decide.mutate({ userId: r.user_id, accepta: true })
                   }}
-                  className="min-h-[44px] bg-brand-cta px-5 text-md font-bold text-on-brand disabled:opacity-70"
                 >
                   {t('junta.payments.confirmIn')}
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
                   disabled={decide.isPending}
                   onClick={() => {
                     setNote(null)
                     setRefusing(r.id)
                   }}
-                  className="min-h-[44px] border-[1.5px] border-surface-7 px-5 text-md font-bold text-fg-secondary disabled:opacity-70"
                 >
                   {t('junta.payments.refuse')}
-                </button>
+                </Button>
               </span>
             )}
 
@@ -344,16 +344,16 @@ function Queue({ eventId }: { readonly eventId: string }) {
                 </span>
               </MemberLink>
             </div>
-            <button
-              type="button"
+            <Button
+              size="sm"
+              className="ml-auto"
               disabled={letIn.isPending}
               onClick={() => {
                 letIn.mutate(r.id)
               }}
-              className="ml-auto min-h-[44px] bg-brand-cta px-6 text-md font-bold text-on-brand disabled:opacity-70"
             >
               {t('junta.invites.letIn')}
-            </button>
+            </Button>
           </li>
         ))}
       </ul>

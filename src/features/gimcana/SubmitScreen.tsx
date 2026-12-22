@@ -13,6 +13,7 @@ import { useBack } from '@/lib/useBack'
 
 import { fetchGimcana, gimcanaKeys, isQueued, NoTeamYet, NotSaved, submitProva } from './api'
 import { useProvesQueue } from './useProvesQueue'
+import { Button } from '@/ui/Button/Button'
 
 /**
  * Enviar una prova.
@@ -179,16 +180,15 @@ export function SubmitScreen() {
               )}
             </button>
 
-            <button
-              type="button"
+            <Button
+              className="mt-7"
               disabled={photo === null || send.isPending}
               onClick={() => {
                 send.mutate()
               }}
-              className="mt-7 flex min-h-[56px] w-full items-center justify-center bg-brand-cta px-9 py-7 text-xl font-bold text-on-brand [text-wrap:balance] disabled:opacity-45"
             >
               {send.isPending ? t('state.loading') : t('gimcana.send')}
-            </button>
+            </Button>
 
             {/* Una xarxa caiguda no és un error aquí: la foto ja és a la cua i
                 sortirà sola. Ensenyar «sense connexió» en vermell faria pensar que

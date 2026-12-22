@@ -398,7 +398,7 @@ export function ProfileScreen() {
             type="button"
             disabled={closing}
             onClick={() => void askSignOut()}
-            className="cursor-pointer border-0 bg-transparent p-0 pt-9 pb-4 text-base font-bold text-warning"
+            className="cursor-pointer border-0 bg-transparent p-0 pt-9 pb-4 text-base font-bold text-fg underline underline-offset-2"
           >
             {t('actions.signOut')}
           </button>

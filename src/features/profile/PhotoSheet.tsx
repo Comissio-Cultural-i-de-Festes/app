@@ -116,7 +116,7 @@ export function PhotoSheet({
           <button
             type="button"
             onClick={onClear}
-            className="flex min-h-[52px] w-full items-center justify-center border-0 bg-transparent px-9 py-6 font-body text-base font-bold text-warning [text-wrap:balance]"
+            className="flex min-h-[52px] w-full items-center justify-center border-0 bg-transparent px-9 py-6 font-body text-base font-bold text-fg underline underline-offset-2 [text-wrap:balance]"
           >
             {t('profile.photo.clear')}
           </button>

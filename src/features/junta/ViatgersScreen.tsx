@@ -146,7 +146,6 @@ export function ViatgersScreen() {
 
           <section className={`pt-12 ${GUTTER}`}>
             <Button
-              size="lg"
               disabled={exporta.isPending}
               onClick={() => {
                 setExportat(null)

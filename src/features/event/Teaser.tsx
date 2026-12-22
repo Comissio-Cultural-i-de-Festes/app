@@ -14,6 +14,7 @@ import {
   pushGranted,
   subscribeToPush,
 } from './push'
+import { Button } from '@/ui/Button/Button'
 
 /**
  * El que es pot dir d'un esdeveniment que encara no es pot dir.
@@ -156,20 +157,9 @@ export function InterestBlock({
         </>
       ) : (
         <>
-          <button
-            type="button"
-            disabled={toggle.isPending}
-            onClick={() => toggle.mutate(true)}
-            className={
-              'flex w-full items-center justify-center border-0 rounded-cta bg-brand-cta ' +
-              'font-body font-bold text-on-brand disabled:opacity-45 [text-wrap:balance] ' +
-              (size === 'hero'
-                ? 'min-h-[56px] px-[18px] py-[15px] text-2xl tracking-[-0.01em]'
-                : 'min-h-[60px] px-[18px] py-9 text-2xl')
-            }
-          >
+          <Button disabled={toggle.isPending} onClick={() => toggle.mutate(true)}>
             {t('event.teaser.notify')}
-          </button>
+          </Button>
           <p className="mt-5 text-md-lo text-fg-muted [text-wrap:pretty]">
             {size === 'hero' ? t('event.teaser.notifySubShort') : t('event.teaser.notifySub')}
           </p>
@@ -279,8 +269,9 @@ function PushOffer() {
         </p>
 
         <div className="mt-8 flex gap-4">
-          <button
-            type="button"
+          <Button
+            size="sm"
+            className="flex-1"
             disabled={busy}
             onClick={() => {
               setBusy(true)
@@ -290,17 +281,12 @@ function PushOffer() {
                 if (result.ok) setAsked(true)
               })
             }}
-            className="flex min-h-[50px] flex-1 items-center justify-center rounded-cta border-0 bg-brand-cta px-6 font-body text-base font-bold text-on-brand disabled:opacity-45 [text-wrap:balance]"
           >
             {busy ? t('state.updating') : t('event.teaser.pushYes')}
-          </button>
-          <button
-            type="button"
-            onClick={() => setAsked(true)}
-            className="flex min-h-[50px] flex-none items-center justify-center bg-transparent px-6 font-body text-base font-bold text-fg-muted [text-wrap:balance]"
-          >
+          </Button>
+          <Button variant="ghost" size="sm" className="flex-none" onClick={() => setAsked(true)}>
             {t('event.teaser.pushNo')}
-          </button>
+          </Button>
         </div>
       </div>
 

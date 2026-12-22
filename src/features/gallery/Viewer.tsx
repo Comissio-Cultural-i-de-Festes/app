@@ -203,7 +203,7 @@ export function Viewer({
             onClick={() => {
               setReporting(true)
             }}
-            className="min-h-[44px] text-md font-bold text-warning disabled:text-fg-muted-lo"
+            className="min-h-[44px] text-md font-bold text-fg underline underline-offset-2 disabled:text-fg-muted-lo"
           >
             {photo.denunciada ? t('gallery.report.already') : t('gallery.report.action')}
           </button>
@@ -215,7 +215,7 @@ export function Viewer({
               onClick={() => {
                 remove.mutate()
               }}
-              className="min-h-[44px] text-md font-bold text-warning disabled:opacity-60"
+              className="min-h-[44px] text-md font-bold text-fg underline underline-offset-2 disabled:opacity-60"
             >
               {t('gallery.delete')}
             </button>

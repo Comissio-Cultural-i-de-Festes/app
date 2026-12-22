@@ -61,7 +61,7 @@ export function FailedNotice() {
           forgetFailed(oldest.id)
           void client.invalidateQueries({ queryKey: checkinQueueKeys.failed() })
         }}
-        className="mt-5 block min-h-[44px] text-md font-bold text-warning"
+        className="mt-5 block min-h-[44px] text-md font-bold text-fg underline underline-offset-2"
       >
         {t('checkin.failed.ok')}
       </button>

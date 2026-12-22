@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 
 import { errorKey } from '@/lib/errors'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
@@ -8,6 +7,7 @@ import { EVENT_PHOTOS } from '@/lib/storage'
 import { useSignedUrls } from '@/lib/useSignedUrls'
 
 import { fetchPhotoCount, fetchPhotos, galleryKeys } from './api'
+import { NavRow } from '@/ui/Row/Row'
 
 /**
  * On comença la galeria: tres miniatures al detall d'una activitat passada.
@@ -100,15 +100,11 @@ export function GalleryBlock({ eventId }: { readonly eventId: string }) {
         </div>
       )}
 
-      <Link
+      <NavRow
         to={`/esdeveniment/${eventId}/fotos`}
-        className="mt-5 flex min-h-[50px] items-center justify-between border-[1.5px] border-surface-7 px-8 py-5 text-md font-bold text-fg-secondary no-underline"
-      >
-        {total === 0 ? t('gallery.openEmpty') : t('gallery.openAll')}
-        <span aria-hidden="true" className="text-xl text-fg-muted-lo">
-          ›
-        </span>
-      </Link>
+        title={total === 0 ? t('gallery.openEmpty') : t('gallery.openAll')}
+        className="mt-3"
+      />
     </section>
   )
 }

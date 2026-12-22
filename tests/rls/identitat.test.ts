@@ -100,7 +100,10 @@ it('aprova el soci i marca només l’assistència del segon esdeveniment', asyn
   await join(alfa, second, 'si')
 
   const load = () =>
-    junta.from('attendances').select('id, event_id, estado, pagado').in('event_id', [first, second])
+    serviceClient()
+      .from('attendances')
+      .select('id, event_id, estado, pagado')
+      .in('event_id', [first, second])
   const before = await load()
   expect(before.error).toBeNull()
   const a = before.data?.find((row) => row.event_id === first)

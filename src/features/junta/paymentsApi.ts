@@ -1,4 +1,4 @@
-import { DbError, unwrapAs } from '@/lib/db'
+import { DbError } from '@/lib/db'
 import type { Escola } from '@/lib/model'
 import { supabase } from '@/lib/supabase'
 
@@ -25,23 +25,33 @@ export const paymentKeys = {
 }
 
 /**
- * Tothom que ha dit que sí, i si ha pagat.
- *
- * L'embed anomena la seva clau forana. `attendances` arriba a `profiles` dues
- * vegades: una com a soci i una com a qui el va fitxar. Un `profiles(...)`
- * sense qualificar torna com a PGRST201 en lloc d'una suposició.
+ * Per RPC i no de la taula: el permís de lectura d'una columna és el mateix per a la
+ * junta i per a un soci, i `pagado` no l'ha de llegir cap soci.
  */
+async function attendees(eventId: string, estados: string[]): Promise<AttendeeRow[]> {
+  const { data, error } = await supabase.rpc('admin_attendees', {
+    p_event_id: eventId,
+    p_estados: estados,
+  })
+  if (error) throw new DbError(error)
+  return data.map((r) => ({
+    id: r.id,
+    user_id: r.user_id,
+    pagado: r.pagado,
+    estado: r.estado,
+    profiles: {
+      nombre: r.nombre,
+      avatar_url: r.avatar_url,
+      escola: r.escola as Escola | null,
+      extern: r.extern,
+      curs: r.curs,
+    },
+  }))
+}
+
+/** Tothom que ha dit que sí, i si ha pagat. */
 export async function fetchAttendees(eventId: string): Promise<AttendeeRow[]> {
-  return unwrapAs<AttendeeRow[]>(
-    supabase
-      .from('attendances')
-      .select(
-        'id, user_id, pagado, estado, profiles!attendances_user_id_fkey(nombre, avatar_url, escola, extern, curs)',
-      )
-      .eq('event_id', eventId)
-      .in('estado', ['si', 'asistio'])
-      .order('created_at', { ascending: true }),
-  )
+  return attendees(eventId, ['si', 'asistio'])
 }
 
 /**
@@ -51,16 +61,7 @@ export async function fetchAttendees(eventId: string): Promise<AttendeeRow[]> {
  * pròpia posició i un total, i res sobre ningú més.
  */
 export async function fetchQueue(eventId: string): Promise<AttendeeRow[]> {
-  return unwrapAs<AttendeeRow[]>(
-    supabase
-      .from('attendances')
-      .select(
-        'id, user_id, pagado, estado, profiles!attendances_user_id_fkey(nombre, avatar_url, escola, extern, curs)',
-      )
-      .eq('event_id', eventId)
-      .eq('estado', 'espera')
-      .order('created_at', { ascending: true }),
-  )
+  return attendees(eventId, ['espera'])
 }
 
 /**
@@ -85,16 +86,7 @@ export async function setPaid(attendanceId: string, pagado: boolean): Promise<vo
 
 /** Sense numerar: la junta tria, no és per ordre d’arribada. */
 export async function fetchRequests(eventId: string): Promise<AttendeeRow[]> {
-  return unwrapAs<AttendeeRow[]>(
-    supabase
-      .from('attendances')
-      .select(
-        'id, user_id, pagado, estado, profiles!attendances_user_id_fkey(nombre, avatar_url, escola, extern, curs)',
-      )
-      .eq('event_id', eventId)
-      .eq('estado', 'sollicitat')
-      .order('created_at', { ascending: true }),
-  )
+  return attendees(eventId, ['sollicitat'])
 }
 
 /** Què ha retornat la decisió. `sense_places` és una resposta, no una falta. */

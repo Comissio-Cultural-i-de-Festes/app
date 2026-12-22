@@ -1536,6 +1536,7 @@
       "undoConfirm": "Treu el fitxatge",
       "undoSure": "Es treuen a {{nombre}} el fitxatge i els punts que li va donar. No es pot desfer des d'aquí; queda al registre.",
       "walkin": "no estava apuntat",
+      "late": "va arribar al servidor {{quan}}",
       "metres_one": "a {{count}} m",
       "metres_other": "a {{count}} m",
       "via": {

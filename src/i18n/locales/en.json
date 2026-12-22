@@ -1536,6 +1536,7 @@
       "undoConfirm": "Remove check-in",
       "undoSure": "This removes {{nombre}}'s check-in and the points it gave. It can't be undone from here; it stays in the log.",
       "walkin": "wasn't signed up",
+      "late": "reached the server {{quan}}",
       "metres_one": "{{count}} m away",
       "metres_other": "{{count}} m away",
       "via": {

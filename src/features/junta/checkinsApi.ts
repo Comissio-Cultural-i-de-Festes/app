@@ -21,6 +21,8 @@ export interface CheckinRow {
   readonly checkin_precisio_m: number | null
   readonly was_registered: boolean | null
   readonly pagado: boolean | null
+  /** Quan va arribar al servidor; `checked_in_at` és l'hora que en diu el mòbil. */
+  readonly arribat_at: string | null
 }
 
 export const checkinKeys = {

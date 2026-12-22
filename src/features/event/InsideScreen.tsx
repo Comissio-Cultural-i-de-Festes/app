@@ -78,11 +78,10 @@ export function InsideScreen() {
   const rows = inside.data ?? []
   // Primer els meus, perquè qui busca el seu nom s'hi trobi, i després les
   // arribades més recents, que és la meitat de la sala que són notícia.
-  const ordered = [...rows].sort((a, b) => {
-    if (a.user_id === meId) return -1
-    if (b.user_id === meId) return 1
-    return b.checked_in_at.localeCompare(a.checked_in_at)
-  })
+  const ordered = [
+    ...rows.filter((r) => r.user_id === meId),
+    ...rows.filter((r) => r.user_id !== meId),
+  ]
   // L'última casella és el recompte de sobrants, tret que hi càpiguen tots.
   const full = ordered.length > RING.length
   const shown = ordered.slice(0, full ? RING.length - 1 : RING.length)

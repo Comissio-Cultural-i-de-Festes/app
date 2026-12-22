@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 
 import { eventKeys, fetchEvent } from '@/features/event/api'
-import { formatTime } from '@/i18n/format'
+import { formatDateTime, formatTime } from '@/i18n/format'
 import { toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
 import { useAvailability } from '@/lib/useAvailability'
@@ -156,8 +156,19 @@ function facts(r: CheckinRow, locale: ReturnType<typeof toLocale>, t: T): string
       ? t('junta.checkins.metres', { count: Math.round(r.checkin_dist_m) })
       : null,
     r.was_registered === false ? t('junta.checkins.walkin') : null,
+    vaArribarTard(r)
+      ? t('junta.checkins.late', { quan: formatDateTime(new Date(r.arribat_at ?? ''), locale) })
+      : null,
   ]
   return parts.filter((p): p is string => p !== null).join(' · ')
+}
+
+/** Entre l'hora del mòbil i la del servidor. Sense cobertura és normal que passi. */
+const TARD_MS = 15 * 60_000
+
+function vaArribarTard(r: CheckinRow): boolean {
+  if (r.arribat_at == null || r.checked_in_at === null) return false
+  return Date.parse(r.arribat_at) - Date.parse(r.checked_in_at) > TARD_MS
 }
 
 /** Cara, nom, i la línia de l'hora i la porta; i el «desfés» a la dreta. */

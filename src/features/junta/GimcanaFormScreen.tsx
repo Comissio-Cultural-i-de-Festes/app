@@ -19,8 +19,10 @@ import { errorKey } from '@/lib/errors'
 import { Confirm } from '@/ui/Confirm/Confirm'
 import { DoneLine } from '@/ui/Notice/DoneLine'
 import { NavRow } from '@/ui/Row/Row'
+import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { JuntaHeader } from './JuntaHeader'
+import { LecturaFallida, noLlegida } from './LecturaFallida'
 import { useBack } from '@/lib/useBack'
 import { Button } from '@/ui/Button/Button'
 import { INPUT_BOX } from './formBits'
@@ -148,6 +150,31 @@ export function GimcanaFormScreen() {
   const orphaned = (teams.data ?? [])
     .filter((team) => !kept.has(team.id))
     .reduce((sum, team) => sum + team.quants, 0)
+
+  // Desar substitueix la llista sencera de proves: sense haver-la llegida, les
+  // esborraria totes i les fotos amb elles.
+  if (gimcana.data === undefined) {
+    return (
+      <main className="min-h-dvh bg-app pb-10 lg:mx-auto lg:max-w-[960px]">
+        <JuntaHeader
+          viaHistory
+          to={`/junta/esdeveniment/${id}`}
+          label={t('junta.gimcana.leave')}
+          title={t('gimcana.title')}
+          senseTornar
+        />
+        {noLlegida(gimcana) ? (
+          <LecturaFallida query={gimcana} />
+        ) : (
+          <Skeleton className={`pt-6 ${GUTTER}`}>
+            <SkeletonBar w="w-[72%]" h="h-[14px]" />
+            <SkeletonBar w="w-full" h="h-[56px]" className="mt-10" />
+            <SkeletonBar w="w-full" h="h-[56px]" className="mt-4" />
+          </Skeleton>
+        )}
+      </main>
+    )
+  }
 
   return (
     <main className="min-h-dvh bg-app pb-10 lg:mx-auto lg:max-w-[960px]">

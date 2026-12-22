@@ -1,8 +1,8 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
 
 import { fetchUpcoming, homeKeys, horizonIso } from '@/features/home/api'
+import { useNow } from '@/lib/useNow'
 import { useNit } from '@/ui/nit'
 
 import { esNitDeFesta } from './nitDeFesta'
@@ -12,19 +12,8 @@ import { esNitDeFesta } from './nitDeFesta'
  * A l'escàner no.
  */
 
-const MINUTE = 60_000
-
 export function useNitDeFesta(): void {
-  const [now, setNow] = useState(Date.now)
-  useEffect(() => {
-    const tick = window.setInterval(() => {
-      setNow(Date.now())
-    }, MINUTE)
-    return () => {
-      window.clearInterval(tick)
-    }
-  }, [])
-
+  const now = useNow()
   const { pathname } = useLocation()
   const horizon = horizonIso(now)
   const events = useQuery({

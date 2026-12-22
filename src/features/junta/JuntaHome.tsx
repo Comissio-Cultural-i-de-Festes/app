@@ -18,6 +18,7 @@ import {
 } from '@/i18n/format'
 import { type Locale, toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
+import { useNow } from '@/lib/useNow'
 import { Button, ButtonLink } from '@/ui/Button/Button'
 import { Titol } from '@/ui/Cartell/Titol'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
@@ -669,21 +670,17 @@ function DoorStale({
   readonly onRetry: () => void
 }) {
   const { t } = useTranslation()
-  const [now, setNow] = useState(Date.now)
+  const now = useNow()
   // Un refresc que encara està en marxa no és notícia durant els primers dos
   // segons: cada tornada a l'app en comença un, i una franja que apareix i
   // desapareix sobre el botó de l'escàner mouria el botó sota el polze. Un que
   // ha fallat es diu de seguida.
   const [patient, setPatient] = useState(false)
   useEffect(() => {
-    const tick = window.setInterval(() => {
-      setNow(Date.now())
-    }, 30_000)
     const wait = window.setTimeout(() => {
       setPatient(true)
     }, 2_000)
     return () => {
-      window.clearInterval(tick)
       window.clearTimeout(wait)
     }
   }, [])

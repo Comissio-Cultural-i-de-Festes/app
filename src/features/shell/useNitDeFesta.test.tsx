@@ -47,3 +47,12 @@ it('abans de la festa és clara', () => {
   openAt('2026-12-24T12:00:00Z')
   expect(document.documentElement.dataset.tema).toBeUndefined()
 })
+
+it('en tornar a primer pla es posa en hora sense esperar el minut', () => {
+  openAt('2026-12-24T12:00:00Z')
+  act(() => {
+    vi.setSystemTime(new Date('2026-12-24T22:00:00Z'))
+    window.dispatchEvent(new Event('pageshow'))
+  })
+  expect(document.documentElement.dataset.tema).toBe('nit')
+})

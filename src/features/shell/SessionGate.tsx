@@ -33,7 +33,7 @@ export function SessionGate({
           onClick={() => {
             setShowing(false)
           }}
-          className="min-h-[44px] px-4 text-md font-bold text-brand-label"
+          className="min-h-[44px] border-0 bg-transparent px-4 text-lg font-bold text-fg underline decoration-2 underline-offset-4"
         >
           {t('qr.pocketBack')}
         </button>
@@ -43,7 +43,7 @@ export function SessionGate({
 
   return (
     <GateUnreachable message={message} onRetry={onRetry}>
-      <div className="mt-6 w-full max-w-[340px]">
+      <div className="w-full">
         <Button
           variant="secondary"
           onClick={() => {

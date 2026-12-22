@@ -1,6 +1,9 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 
 import i18n from '@/i18n'
+import { Button } from '@/ui/Button/Button'
+import { Wordmark } from '@/ui/Logo/Logo'
+import { Nota } from '@/ui/Nota/Nota'
 
 import { isMissingChunk } from './missingChunk'
 
@@ -73,19 +76,24 @@ export class ErrorBoundary extends Component<{ readonly children: ReactNode }, S
     const body = i18n.t(offline ? 'crash.offlineBody' : stale ? 'crash.staleBody' : 'crash.body')
 
     return (
-      <main className="flex min-h-dvh flex-col justify-center bg-app px-[var(--ds-gutter)]">
-        <h1 className="display text-d-s [text-wrap:balance]">{title}</h1>
-        <p className="mt-5 text-base text-fg-secondary [text-wrap:pretty]">{body}</p>
-        <button
-          type="button"
-          onClick={() => {
-            sessionStorage.removeItem(RELOADED)
-            window.location.reload()
-          }}
-          className="mt-9 min-h-[56px] w-full bg-brand-cta px-8 text-lg font-bold text-on-brand [text-wrap:balance]"
+      <main className="mx-auto flex min-h-dvh w-full max-w-[460px] flex-col justify-center gap-8 bg-app px-[var(--ds-gutter)]">
+        <Wordmark size={64} />
+        <Nota
+          as="h1"
+          titol={title}
+          accio={
+            <Button
+              onClick={() => {
+                sessionStorage.removeItem(RELOADED)
+                window.location.reload()
+              }}
+            >
+              {offline ? i18n.t('actions.retry') : i18n.t('crash.reload')}
+            </Button>
+          }
         >
-          {offline ? i18n.t('actions.retry') : i18n.t('crash.reload')}
-        </button>
+          {body}
+        </Nota>
       </main>
     )
   }

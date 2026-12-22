@@ -30,9 +30,12 @@ import { useStartPrefetch } from './useStartPrefetch'
  */
 export function RequireOnboarding() {
   const profile = useMyProfile()
-  useStartPrefetch(profile.data)
+  // Qui ja ha entrat en aquest mòbil no espera el perfil per veure la seva paret:
+  // era una pantalla en blanc a cada obertura, mentre les dades ja venien. Si el
+  // perfil arriba i diu que falta l'escola, se'n va al primer cop igualment.
+  const known = useStartPrefetch(profile.data)
   const { loading } = useAvailability(profile, { clock: PROFILE_CLOCK })
-  const [through, setThrough] = useState(false)
+  const [through, setThrough] = useState(known)
   const { pathname } = useLocation()
   const toOnboarding = !profile.isError && needsOnboarding(profile.data)
 

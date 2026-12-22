@@ -15,20 +15,25 @@ import { prefetchHome, prefetchJunta } from './startPrefetch'
  * és l'únic lloc des d'on les consultes surten a la vegada que el perfil. Només
  * mira la ruta en muntar-se; la porta no es desmunta en navegar, i el que es
  * demana després ho fa cada pantalla.
+ *
+ * Torna si aquest mòbil ja sap que aquest compte ha fet el primer cop.
  */
-export function useStartPrefetch(profile: MyProfile | null | undefined): void {
+export function useStartPrefetch(profile: MyProfile | null | undefined): boolean {
   const client = useQueryClient()
   const userId = useUserId()
   const { pathname } = useLocation()
   const [first] = useState(pathname)
+  const [hint] = useState(() => readStartHint(userId))
 
   useEffect(() => {
-    const plan = startPlan(first, readStartHint(userId))
+    const plan = startPlan(first, hint)
     if (plan === 'home') void prefetchHome(client, userId)
     if (plan === 'junta') void prefetchJunta(client)
-  }, [client, userId, first])
+  }, [client, userId, first, hint])
 
   useEffect(() => {
     if (profile) writeStartHint(userId, profile)
   }, [userId, profile])
+
+  return hint?.escola === true
 }

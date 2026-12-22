@@ -594,4 +594,15 @@
     fill: none;
     stroke: none;
   }
+
+  /* La marca, mentre s'espera. */
+  .espera > * {
+    animation: espera var(--ds-dur-func) var(--ds-ease-enter) 300ms both;
+  }
+
+  @keyframes espera {
+    from {
+      opacity: 0;
+    }
+  }
 }

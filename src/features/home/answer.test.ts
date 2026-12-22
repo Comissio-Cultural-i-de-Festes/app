@@ -144,6 +144,13 @@ describe('homeCta', () => {
     expect(homeCta('potser', true, 'known')).toBe('checkin')
     expect(homeCta('espera', true, 'known')).toBe('queued')
   })
+  it('i un cop ha començat, també qui no ha dit res; qui ha dit que no, no', () => {
+    expect(homeCta(null, true, 'known', true)).toBe('checkin')
+    expect(homeCta(null, true, 'known', false)).toBe('join')
+    expect(homeCta('no', true, 'known', true)).toBe('join')
+    expect(homeCta('rebutjat', true, 'known', true)).toBe('join')
+    expect(homeCta(null, true, 'waiting', true)).toBe('waiting')
+  })
   it('mentre no han arribat les assistències no es diu res de la meva resposta', () => {
     expect(homeCta(null, false, 'waiting')).toBe('waiting')
     expect(homeCta('si', true, 'waiting')).toBe('waiting')

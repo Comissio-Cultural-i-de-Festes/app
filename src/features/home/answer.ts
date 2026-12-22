@@ -114,17 +114,24 @@ export type HomeCta = 'waiting' | 'unknown' | 'checkin' | 'going' | 'queued' | '
  * fitxat li trepitjaria la fila, o fallaria. Sense saber què hi ha, el
  * botó d'apuntar-s'hi és una pregunta que no es pot fer; surt una línia que ho
  * diu i un «torna-ho a provar».
+ *
+ * AMB LA FESTA EN MARXA, QUI NO HA DIT RES TAMBÉ FITXA. `check_in_here` accepta qui no
+ * s'havia apuntat, i la fitxa del mateix pla ja li ho pregunta. L'hora d'abans de
+ * començar, no: encara pot voler dir que hi va. I qui havia dit que no no pot rebre com
+ * a única tira la de fitxar.
  */
 export function homeCta(
   mine: AttendanceState | null,
   canCheckIn: boolean,
   answers: AnswersState,
+  live = false,
 ): HomeCta {
   if (answers === 'waiting') return 'waiting'
   if (answers === 'unavailable') return 'unknown'
   if (mine === 'espera') return 'queued'
   if (mine === 'sollicitat') return 'requested'
   if (canCheckIn && (mine === 'si' || mine === 'potser')) return 'checkin'
+  if (canCheckIn && live && mine === null) return 'checkin'
   if (mine === 'si' || mine === 'asistio') return 'going'
   return 'join'
 }

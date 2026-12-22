@@ -361,9 +361,14 @@ function Gran({
       : (formatPrice(event.precio_cents, INTL_LOCALE[locale]) ?? t('event.facts.free'))
   // Fitxar era el flux més car de l'app: obrir, tocar el cartell, recórrer avall
   // i llavors «Soc aquí». Mentre la finestra és oberta i encara no consto dins, la
-  // tira porta directe a l'àncora del bloc: un toc, zero scroll. Només per a qui
-  // hi anava: qui havia dit que no no pot rebre com a única tira la de fitxar.
-  const cta = homeCta(mine, isOpen(checkinWindow(event.starts_at, event.ends_at), now), answers)
+  // tira porta directe a l'àncora del bloc: un toc, zero scroll. Una reunió no es
+  // fitxa: la seva pantalla no en té, de «Soc aquí».
+  const cta = homeCta(
+    mine,
+    event.tipo !== 'reunio' && isOpen(checkinWindow(event.starts_at, event.ends_at), now),
+    answers,
+    eventPhase(event.starts_at, event.ends_at, now) === 'live',
+  )
 
   return (
     <section>

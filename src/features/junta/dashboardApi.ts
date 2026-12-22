@@ -85,5 +85,8 @@ export async function fetchDashboard(bounds: Bounds): Promise<Dashboard> {
 export function whatsappHref(telefon: string | null): string | null {
   if (telefon === null) return null
   const digits = telefon.replace(/[^\d+]/g, '').replace(/^\+/, '')
-  return digits === '' ? null : `https://wa.me/${digits}`
+  if (digits === '') return null
+  // `wa.me` vol el prefix, i sense obre el xat d'un número d'un altre país.
+  const spanish = /^[67]\d{8}$/.test(digits) && !telefon.trim().startsWith('+')
+  return `https://wa.me/${spanish ? '34' : ''}${digits}`
 }

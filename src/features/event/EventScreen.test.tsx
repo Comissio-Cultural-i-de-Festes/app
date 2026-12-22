@@ -66,8 +66,8 @@ vi.mock('@/features/home/useHome', async (original) => {
       profile: { estat: 'actiu', nombre: 'Soci Alfa' },
       hero: EVENT,
       previous: null,
-      rest: [],
-      summaries: [emptySummary(EVENT.id)],
+      rest: RESTA,
+      summaries: [EVENT, ...RESTA].map((e) => emptySummary(e.id)),
       schools: [],
     }),
   }
@@ -120,6 +120,8 @@ const EVENT: EventRow = {
   hores_verificat_per: null,
 }
 
+/** Els altres plans de la paret falsa. */
+const RESTA: EventRow[] = []
 /** El que torna `events_public` per als plans revelats. */
 const REVELATS: EventRow[] = [EVENT]
 
@@ -450,4 +452,29 @@ it('qui és a la cua agafa la plaça lliure des d’aquí, i ple encara no', asy
     expect(setAnswer).toHaveBeenCalledExactlyOnceWith(EVENT.id, 'si')
   })
   expect(await screen.findByRole('dialog', { name: 'resguard.title' })).toBeInTheDocument()
+})
+
+it('tocar un pla acabat de revelar el contesta, encara que la llista el dugui tapat', async () => {
+  const altre = { ...EVENT, id: 'event-bravo', titulo: 'Festa Bravo' }
+  revealedRpc.mockImplementation(
+    (name: string) =>
+      Promise.resolve({
+        data: name === 'my_revealed_interests' ? [altre.id] : null,
+        error: null,
+      }) as never,
+  )
+  REVELATS.splice(0, REVELATS.length, altre)
+  RESTA.push({ ...altre, titulo: null, revelat: false })
+  vi.mocked(setAnswer).mockReturnValue(new Promise(() => undefined))
+  renderScreen({ home: true })
+  await screen.findByRole('heading', { level: 2, name: /Festa Bravo/ })
+  const yes = await screen.findByRole('button', { name: /actions\.yes/ })
+  fireEvent.pointerDown(yes)
+  fireEvent.click(yes)
+  await waitFor(() => {
+    expect(setAnswer).toHaveBeenCalledExactlyOnceWith(altre.id, 'si')
+  })
+  expect(screen.getByRole('heading', { level: 2, name: /Festa Bravo/ })).toBeInTheDocument()
+  RESTA.length = 0
+  REVELATS.splice(0, REVELATS.length, EVENT)
 })

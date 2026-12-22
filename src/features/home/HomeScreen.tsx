@@ -107,7 +107,10 @@ export function HomeScreen() {
   // Menys si n'hi ha un en marxa: aquest és per a ara, i l'altre pot esperar.
   const ara =
     home.hero !== null && eventPhase(home.hero.starts_at, home.hero.ends_at, now) === 'live'
-  const events = [...(home.hero === null ? [] : [home.hero]), ...home.rest]
+  // La llista pot ser d'abans de la revelació i dur-lo encara tapat: val el destapat.
+  const events = [...(home.hero === null ? [] : [home.hero]), ...home.rest].map((e) =>
+    e.id === revealed?.id && titleIsHidden(e.titulo) ? revealed : e,
+  )
   if (revealed !== null && !events.some((e) => e.id === revealed.id)) events.push(revealed)
   // El que ja s'ha tocat es queda a dalt fins que se'n surti: la revelació pot arribar
   // amb la resposta a mig enviar, i el resguard sortiria amb el nom d'un altre pla.

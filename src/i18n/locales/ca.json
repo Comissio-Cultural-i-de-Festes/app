@@ -63,6 +63,8 @@
     "searchName": "Escriu el nom",
     "nobodyExpected": "Encara no hi ha ningú apuntat ni fitxat.",
     "noMatch": "Cap nom així a la llista. Prova pel cognom. Si no hi és, que demani entrar i l'aproves demà.",
+    "lettingIn": "Fitxant…",
+    "noMatchHere": "Cap nom així entre qui ha fitxat.",
     "letIn": "Fitxa’l",
     "alreadyIn": "Ja és dins",
     "undoing": "Desfent…",

@@ -63,6 +63,8 @@
     "searchName": "Escribe el nombre",
     "nobodyExpected": "Todavía no hay nadie apuntado ni fichado.",
     "noMatch": "Ningún nombre así en la lista. Prueba por el apellido. Si no está, que pida entrar y lo apruebas mañana.",
+    "lettingIn": "Fichando…",
+    "noMatchHere": "Ningún nombre así entre quienes han fichado.",
     "letIn": "Ficha",
     "alreadyIn": "Ya está dentro",
     "undoing": "Deshaciendo…",

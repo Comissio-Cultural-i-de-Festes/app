@@ -1,4 +1,5 @@
 import type { PersonRow } from '@/features/gimcana/api'
+import { fold } from '@/lib/nom'
 
 /**
  * La lògica de repartir la gent en equips, sense pantalla.
@@ -37,16 +38,6 @@ export function countByTeam(people: readonly PersonRow[]): Map<string | null, nu
   const counts = new Map<string | null, number>()
   for (const p of people) counts.set(p.equip_id, (counts.get(p.equip_id) ?? 0) + 1)
   return counts
-}
-
-/**
- * Per buscar un nom: sense majúscules i sense accents.
- *
- * Amb el mòbil a la mà, «Joan» es busca com «joan» i «Martí» com «marti». Una
- * cerca que demanés l'accent exacte faria dir «no hi és» d'algú que hi és.
- */
-export function fold(text: string): string {
-  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('ca')
 }
 
 export function visiblePeople(

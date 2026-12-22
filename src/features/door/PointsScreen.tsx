@@ -6,6 +6,7 @@ import { Link, useParams } from 'react-router'
 import { fetchPointValues } from '@/features/junta/eventFormApi'
 import { Avatar } from '@/ui/Avatar/Avatar'
 
+import { byName, matchesName } from '@/lib/nom'
 import { errorKey } from '@/lib/errors'
 import { Button } from '@/ui/Button/Button'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
@@ -46,6 +47,7 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
 
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
   const [given, setGiven] = useState<{ people: number; points: number } | null>(null)
+  const [query, setQuery] = useState('')
   /** Quants l'han rebut ja de la tanda que hi ha en marxa, o de la que s'ha tallat. */
   const [done, setDone] = useState(0)
 
@@ -56,7 +58,10 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
   })
   const values = useQuery({ queryKey: doorKeys.pointValues(), queryFn: fetchPointValues })
 
-  const here = (roster.data ?? []).filter((r) => r.checked_in)
+  const here = (roster.data ?? [])
+    .filter((r) => r.checked_in)
+    .sort((a, b) => byName(a.nombre, b.nombre))
+  const found = here.filter((r) => matchesName(r.nombre, query.trim()))
   const motives = doorMotives(values.data)
 
   const award = useMutation({
@@ -130,6 +135,25 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
           <p className="eyebrow text-fg">{t('door.whoIsHere', { count: here.length })}</p>
         </div>
 
+        {here.length === 0 ? null : (
+          <div className="border-b border-surface-5 px-[var(--ds-gutter)] py-4">
+            <input
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value)
+              }}
+              className="min-h-[48px] w-full border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 px-6 text-lg font-semibold text-fg outline-none focus:border-brand-strong placeholder:font-medium placeholder:text-fg-dim"
+              type="search"
+              enterKeyHint="search"
+              aria-label={t('door.searchName')}
+              placeholder={t('door.searchName')}
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+            />
+          </div>
+        )}
+
         {roster.isError ? (
           <RosterNotice
             roster={roster}
@@ -153,9 +177,13 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
           <p className="px-[var(--ds-gutter)] pt-10 text-md text-fg-muted [text-wrap:pretty]">
             {t('door.nobodyHere')}
           </p>
+        ) : found.length === 0 ? (
+          <p className="px-[var(--ds-gutter)] pt-10 text-md text-fg-muted [text-wrap:pretty]">
+            {t('door.noMatchHere')}
+          </p>
         ) : (
           <ul>
-            {here.map((row) => {
+            {found.map((row) => {
               const on = picked.has(row.user_id)
               return (
                 <li key={row.user_id}>

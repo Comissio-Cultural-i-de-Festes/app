@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 
 import { escolaLabel } from '@/features/member/escolaLabel'
 import { memberSubtitle } from '@/features/member/subtitle'
+import { matchesName } from '@/lib/nom'
 import { errorKey } from '@/lib/errors'
 import { Avatar } from '@/ui/Avatar/Avatar'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
@@ -68,9 +69,9 @@ export function MembersScreen() {
   const perSoci = compta(comptes.data ?? [], des_de, fins_a, pesos)
 
   const rows = members.data ?? []
-  const needle = query.trim().toLowerCase()
+  const needle = query.trim()
   const mine = rows.filter((r) => r.estat === tab)
-  const shown = needle === '' ? mine : mine.filter((r) => r.nombre.toLowerCase().includes(needle))
+  const shown = needle === '' ? mine : mine.filter((r) => matchesName(r.nombre, needle))
   const actius = rows.filter((r) => r.estat === 'actiu').length
 
   return (

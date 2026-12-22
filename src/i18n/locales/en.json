@@ -63,6 +63,8 @@
     "searchName": "Type the name",
     "nobodyExpected": "Nobody has signed up or checked in yet.",
     "noMatch": "No name like that. Try the surname. If they aren't there, have them ask to join and approve them tomorrow.",
+    "lettingIn": "Checking in…",
+    "noMatchHere": "No name like that among those checked in.",
     "letIn": "Check them in",
     "alreadyIn": "Already in",
     "undoing": "Undoing…",

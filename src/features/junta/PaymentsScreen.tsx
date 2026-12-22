@@ -10,6 +10,7 @@ import { escolaLabel } from '@/features/member/escolaLabel'
 import { memberSubtitle } from '@/features/member/subtitle'
 import { formatDateTime } from '@/i18n/format'
 import { INTL_LOCALE, toLocale } from '@/i18n/locales'
+import { byName } from '@/lib/nom'
 import { errorKey } from '@/lib/errors'
 import type { EventRow } from '@/lib/schema'
 import { Avatar } from '@/ui/Avatar/Avatar'
@@ -131,7 +132,9 @@ export function PaymentsScreen() {
             <Fragment key={event.id}>
               <PaidList
                 event={event}
-                rows={attendees.data ?? []}
+                rows={[...(attendees.data ?? [])].sort((a, b) =>
+                  byName(a.profiles?.nombre ?? '', b.profiles?.nombre ?? ''),
+                )}
                 loading={attendees.isPending}
                 error={attendees.error}
               />

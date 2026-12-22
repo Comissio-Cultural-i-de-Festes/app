@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
+import { byName, matchesName } from '@/lib/nom'
+import { toneVar } from '@/design/states'
 import { useAvailability } from '@/lib/useAvailability'
 import { useBack } from '@/lib/useBack'
 
@@ -23,7 +25,14 @@ import { RosterNotice } from './RosterNotice'
 import { queueNotice, useQueue, useSettled } from './useQueue'
 import { type Undo, undoNoteKey, useUndo } from './useUndo'
 import { useWaitlisted } from './useWaitlisted'
-import { shownOf, statusWords, verdictFill } from './verdict'
+import {
+  displacedWorthSaying,
+  isSaved,
+  keepDisplaced,
+  shownOf,
+  statusWords,
+  verdictFill,
+} from './verdict'
 
 /**
  * Fitxar algú pel nom.
@@ -59,7 +68,9 @@ import { shownOf, statusWords, verdictFill } from './verdict'
 interface LastIn {
   readonly userId: string
   readonly nombre: string
-  readonly outcome: DoorOutcome
+  readonly request: string
+  /** Sense resultat, encara s'està fitxant. */
+  readonly outcome: DoorOutcome | null
 }
 
 export function ManualScreen() {
@@ -76,8 +87,10 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
   const { onClick: onBack } = useBack(`/junta/escaner/${id}`)
   const [query, setQuery] = useState('')
   const [done, setDone] = useState<Record<string, DoorOutcome>>({})
-  const [busy, setBusy] = useState<string | null>(null)
+  const [busy, setBusy] = useState<ReadonlySet<string>>(() => new Set())
   const [last, setLast] = useState<LastIn | null>(null)
+  const [late, setLate] = useState<DoorOutcome | null>(null)
+  const latestRequest = useRef<string | null>(null)
   const queue = useQueue()
   const { refresh: refreshQueue } = queue
   const notice = queueNotice(queue)
@@ -102,12 +115,13 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
     [roster.data],
   )
 
-  const needle = query.trim().toLowerCase()
+  const needle = query.trim()
   const rows = roster.data ?? []
-  const shown =
-    needle === ''
-      ? rows.filter((r) => r.estado === 'si' || r.checked_in)
-      : rows.filter((r) => r.nombre.toLowerCase().includes(needle))
+  const shown = rows
+    .filter((r) =>
+      needle === '' ? r.estado === 'si' || r.checked_in : matchesName(r.nombre, needle),
+    )
+    .sort((a, b) => byName(a.nombre, b.nombre))
 
   // Tornar la fila a l'abast és la meitat de desfer. La tira pot dir «fet
   // enrere» tot el que vulgui; si el nom de sota encara diu «Ja és dins», la
@@ -139,33 +153,44 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
       ),
     )
     setLast((previous) =>
-      previous === null ? null : { ...previous, outcome: settleOutcome(previous.outcome, answer) },
+      previous?.outcome == null
+        ? previous
+        : { ...previous, outcome: settleOutcome(previous.outcome, answer) },
     )
     void roster.refetch()
   })
 
   function letIn(row: RosterRow) {
-    setBusy(row.user_id)
     const request = {
       clientRequestId: crypto.randomUUID(),
       eventId: id,
       qrToken: null,
       userId: row.user_id,
     }
+    const mine = { userId: row.user_id, nombre: row.nombre, request: request.clientRequestId }
+    latestRequest.current = request.clientRequestId
+    setBusy((previous) => new Set(previous).add(row.user_id))
+    setLast({ ...mine, outcome: null })
+    setLate(null)
+
+    // La tira és del darrer toc: una resposta d'un d'abans va a la seva fila i a
+    // la línia de sobre, i no s'emporta el «Desfés».
+    const arrived = (outcome: DoorOutcome) => {
+      setDone((previous) => ({ ...previous, [row.user_id]: outcome }))
+      if (latestRequest.current === request.clientRequestId) setLast({ ...mine, outcome })
+      else if (displacedWorthSaying(outcome)) setLate((shown) => keepDisplaced(shown, outcome))
+    }
+
     void scan(request)
       .then((result) => {
-        const outcome: DoorOutcome = { kind: 'sent', request, result }
-        setDone((previous) => ({ ...previous, [row.user_id]: outcome }))
-        setLast({ userId: row.user_id, nombre: row.nombre, outcome })
+        arrived({ kind: 'sent', request, result })
         void roster.refetch()
       })
       .catch((cause: unknown) => {
-        const outcome = outcomeFromFailure(request, cause)
-        setDone((previous) => ({ ...previous, [row.user_id]: outcome }))
-        setLast({ userId: row.user_id, nombre: row.nombre, outcome })
+        arrived(outcomeFromFailure(request, cause))
       })
       .finally(() => {
-        setBusy(null)
+        setBusy((previous) => new Set([...previous].filter((other) => other !== row.user_id)))
         refreshQueue()
       })
   }
@@ -234,15 +259,13 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
       />
 
       <DisplacedLine
-        outcome={null}
+        outcome={late}
         stray={undoLast.stray}
         priceCents={priceCents}
         waitlisted={waitlisted}
       />
 
-      {last === null ? null : (
-        <LastInStrip last={last} undo={undoLast} priceCents={priceCents} waitlisted={waitlisted} />
-      )}
+      <LastInStrip last={last} undo={undoLast} priceCents={priceCents} waitlisted={waitlisted} />
 
       {view.unavailable ? (
         <RosterNotice roster={roster} messageKey={view.messageKey} onRetry={view.retry} />
@@ -269,15 +292,22 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
         <ul className="pb-[calc(var(--ds-safe-bottom)+24px)]">
           {shown.map((row) => {
             const outcome = done[row.user_id]
-            // Posat a la cua compta com a dins. La persona ja ha passat la porta; només
-            // la fila arriba tard, i dir a la junta que torni a tocar la faria
-            // entrar dues vegades a la cua.
-            const already = row.checked_in || outcome?.kind === 'sent' || outcome?.kind === 'queued'
+            const said = outcome === undefined ? null : shownOf(outcome, waitlisted)
+            const result = outcome?.kind === 'sent' ? outcome.result : null
+            const inside =
+              row.checked_in ||
+              (result !== null &&
+                (said?.admitted === true || result.status === 'already_checked_in'))
+            // A la cua, tornar-lo a tocar hi posaria un segon fitxatge que el
+            // «Desfés» del primer no trauria.
+            const waiting = outcome !== undefined && isSaved(outcome)
+            const blocked = inside || waiting
+            const sending = busy.has(row.user_id)
             return (
               <li key={row.user_id}>
                 <button
                   type="button"
-                  disabled={busy !== null || already}
+                  disabled={sending || blocked}
                   onClick={() => {
                     letIn(row)
                   }}
@@ -288,7 +318,7 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
                 >
                   <span className="min-w-0 flex-1 basis-[150px] [overflow-wrap:anywhere]">
                     <span
-                      className={'block text-2xl font-bold ' + (already ? 'text-fg-muted' : '')}
+                      className={'block text-2xl font-bold ' + (blocked ? 'text-fg-muted' : '')}
                     >
                       {row.nombre}
                     </span>
@@ -302,7 +332,9 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
                         .join(' · ')}
                     </span>
                   </span>
-                  {outcome === undefined && !already ? (
+                  {sending ? (
+                    <span className="max-w-full text-md font-bold">{t('door.lettingIn')}</span>
+                  ) : said === null && !inside ? (
                     // El dibuix d'un botó, a tota la fila: el que es prem és el nom.
                     <span
                       aria-hidden="true"
@@ -312,20 +344,16 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
                     </span>
                   ) : (
                     <span
-                      className={
-                        'max-w-full text-md font-bold [overflow-wrap:anywhere] ' +
-                        (already ? 'text-success' : 'text-warning')
-                      }
+                      style={{
+                        color: toneVar(
+                          said === null || (inside && !said.admitted) ? 'success' : said.tone,
+                        ),
+                      }}
+                      className="max-w-full text-md font-bold [overflow-wrap:anywhere]"
                     >
-                      {outcome === undefined
+                      {said === null
                         ? t('door.alreadyIn')
-                        : t(
-                            statusWords(
-                              shownOf(outcome, waitlisted),
-                              outcome.kind === 'sent' ? outcome.result : null,
-                              priceCents,
-                            ).headlineKey,
-                          )}
+                        : t(statusWords(said, result, priceCents).headlineKey)}
                     </span>
                   )}
                 </button>
@@ -342,7 +370,8 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
  * L'última persona deixada entrar, i la manera de desfer-ho.
  *
  * Pintada com el veredicte de l'escàner i no com una fila: és la resposta al
- * darrer toc, i té uns quatre segons per ser vista abans del nom següent.
+ * darrer toc, i té uns quatre segons per ser vista abans del nom següent. La
+ * regió viva hi és sempre i el de dins és nou a cada toc.
  */
 function LastInStrip({
   last,
@@ -350,41 +379,71 @@ function LastInStrip({
   priceCents,
   waitlisted,
 }: {
-  readonly waitlisted: ReadonlySet<string>
-  readonly last: LastIn
+  readonly last: LastIn | null
   readonly undo: Undo
   /** Cèntims de l'esdeveniment, o null mentre no se sàpiga. */
   readonly priceCents: number | null
+  readonly waitlisted: ReadonlySet<string>
+}) {
+  return (
+    <div role="status" aria-live="polite">
+      {last === null ? null : (
+        <Strip
+          key={last.request}
+          last={last}
+          undo={undo}
+          priceCents={priceCents}
+          waitlisted={waitlisted}
+        />
+      )}
+    </div>
+  )
+}
+
+function Strip({
+  last,
+  undo,
+  priceCents,
+  waitlisted,
+}: {
+  readonly last: LastIn
+  readonly undo: Undo
+  readonly priceCents: number | null
+  readonly waitlisted: ReadonlySet<string>
 }) {
   const { t } = useTranslation()
-  const shown = shownOf(last.outcome, waitlisted)
+  const { outcome } = last
+  const shown = outcome === null ? null : shownOf(outcome, waitlisted)
   const noteKey = undoNoteKey(undo.state, undo.error)
 
   // Un cop desfeta, la tira es posa grisa, perquè un tic verd sobre «fet enrere»
   // es llegiria com un fitxatge des de l'altra punta de la sala.
   const gone = undo.state === 'undone' || undo.state === 'dropped'
-  const fill = verdictFill(last.outcome, gone, shown)
+  const fill = outcome === null || shown === null ? 'quiet' : verdictFill(outcome, gone, shown)
 
-  const result = last.outcome.kind === 'sent' ? last.outcome.result : null
+  const result = outcome?.kind === 'sent' ? outcome.result : null
   const points = result?.points_awarded ?? 0
   // La frase surt de `verdict.ts` i no de `shown.messageKey`: és el mateix
   // estat i el mateix preu que a l'escàner, i per tant les mateixes paraules.
-  const words = statusWords(shown, result, priceCents)
-  const detail = [t(words.headlineKey), points > 0 ? t('units.points', { count: points }) : null]
-    .filter((s): s is string => s !== null)
-    .join(' · ')
+  const detail =
+    shown === null
+      ? t('door.checking')
+      : [
+          t(statusWords(shown, result, priceCents).headlineKey),
+          points > 0 ? t('units.points', { count: points }) : null,
+        ]
+          .filter((s): s is string => s !== null)
+          .join(' · ')
 
   return (
     <div
-      role="status"
-      aria-live="polite"
       style={{
         backgroundColor: `var(--ds-fill-${fill})`,
         color: `var(--ds-fill-${fill}-fg)`,
       }}
       className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 px-[var(--ds-gutter)] py-6"
     >
-      <ScanGlyph icon={shown.icon} />
+      {shown === null ? null : <ScanGlyph icon={shown.icon} />}
       <div className="min-w-0 flex-1 basis-[180px] [overflow-wrap:anywhere]">
         <p className="display text-d-s">{last.nombre}</p>
         <p className="mt-1 text-base font-bold">

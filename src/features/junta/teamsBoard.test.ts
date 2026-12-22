@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 
 import type { PersonRow } from '@/features/gimcana/api'
 
-import { countByTeam, fold, tapTarget, visiblePeople, withTeam } from './teamsBoard'
+import { fold } from '@/lib/nom'
+
+import { countByTeam, tapTarget, visiblePeople, withTeam } from './teamsBoard'
 
 /**
  * Repartir equips: què passa en tocar una fila, i què es veu.

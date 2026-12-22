@@ -85,35 +85,32 @@ export async function shrinkImage(file: File): Promise<Blob> {
   try {
     bitmap = await createImageBitmap(file)
   } catch (cause) {
-    // Únic cas que és culpa del fitxer. Tot el que ve després pot fallar per
-    // motius del navegador —sense canvas, sense codificador— i aleshores
-    // tornar l'original és la degradació correcta.
     throw new UnreadableImage(cause)
   }
 
+  // L'original no es puja mai: porta l'EXIF, amb el lloc on es va fer la foto.
   try {
     const scale = Math.min(1, COVER_EDGE / Math.max(bitmap.width, bitmap.height))
 
     const canvas = document.createElement('canvas')
     // `Math.max(1, …)`, com a `encodeJpeg`: un retall panoràmic de 5000×1
     // arrodoneix el costat curt a zero, i un canvas de dimensió zero fa que
-    // `toBlob` torni null. Llavors sortiríem per l'`?? file` de sota amb el
-    // fitxer original i les metadades a dins, que és justament el camí que es
-    // va tancar traient la drecera.
+    // `toBlob` torni null.
     canvas.width = Math.max(1, Math.round(bitmap.width * scale))
     canvas.height = Math.max(1, Math.round(bitmap.height * scale))
 
     const context = canvas.getContext('2d')
-    if (context === null) return file
+    if (context === null) throw new Error('no canvas')
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
     bitmap.close()
 
     const blob = await new Promise<Blob | null>((resolve) => {
       canvas.toBlob(resolve, encodingFor(file.type), COVER_QUALITY)
     })
-    return blob ?? file
-  } catch {
-    return file
+    if (blob === null) throw new Error('no blob')
+    return blob
+  } catch (cause) {
+    throw new UnreadableImage(cause)
   }
 }
 
@@ -141,11 +138,8 @@ function encodingFor(sourceType: string): string {
 /**
  * Torna a codificar una imatge a JPEG, encongida si cal.
  *
- * `shrinkImage` torna el fitxer tal com va arribar quan no val la pena
- * re-codificar-lo, i per a una portada això està bé. Per a la galeria no: el
- * seu bucket només accepta JPEG i WebP, o sigui que un PNG petit passaria pel
- * camí ràpid i el rebutjaria el servidor — o pitjor, s'hi desaria amb un tipus
- * declarat que no és el que té a dins. Aquí sempre en surt un JPEG.
+ * Una portada pot sortir en WebP (`encodingFor`). D'aquí sempre en surt un JPEG,
+ * que és el tipus amb què es desen les fotos.
  */
 async function encodeJpeg(
   source: Blob,

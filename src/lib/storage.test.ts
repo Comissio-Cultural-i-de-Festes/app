@@ -136,15 +136,12 @@ describe('shrinkImage', () => {
     expect(dibuixat[4]).toBeGreaterThanOrEqual(1)
   })
 
-  // La degradació que es queda: sense canvas no hi ha manera de treure res, i
-  // pujar l'original és millor que no pujar. És l'únic camí que conserva les
-  // metadades, i cal un navegador trencat per a arribar-hi.
-  it('si el canvas no dona blob, torna l original en lloc de petar', async () => {
+  // L'original porta el lloc on es va fer la foto, i la política de privadesa diu
+  // que sempre es treu.
+  it('si el canvas falla, error, i no el fitxer original', async () => {
     bitmap(1200, 900)
     muntaCanvas(null)
-    const original = fitxer(500_000)
-
-    expect(await shrinkImage(original)).toBe(original)
+    await expect(shrinkImage(fitxer(500_000))).rejects.toBeInstanceOf(UnreadableImage)
   })
 
   it('un fitxer que el navegador no sap llegir es para abans de pujar-se', async () => {

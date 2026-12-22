@@ -424,6 +424,15 @@
     color: oklch(0.984 0.015 81) !important;
   }
 
+  /* La pregunta porta botons, i els de la casa són per al paper de l'app. */
+  .tires-avis > .tires-pregunta {
+    padding: 16px 16px 14px;
+    border: 3px solid var(--ds-text-primary);
+    background: var(--ds-bg-app);
+    color: var(--ds-text-primary);
+    outline: none;
+  }
+
   .tira-forat {
     position: relative;
     padding: 0;

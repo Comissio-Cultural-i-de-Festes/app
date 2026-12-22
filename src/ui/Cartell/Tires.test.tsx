@@ -1,5 +1,5 @@
 import { createEvent, fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { Tires } from './Tires'
 
@@ -73,6 +73,25 @@ describe('arrencar una tira', () => {
     expect(dit(si, 100, 40).defaultPrevented).toBe(false)
     fireEvent.touchEnd(si)
     expect(onTria).not.toHaveBeenCalled()
+  })
+})
+
+describe('amb la pàgina baixada', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('baixar el dit des d’una tira és tornar amunt, i no contestar', () => {
+    vi.stubGlobal('scrollY', 280)
+    const { onTria, si } = pinta()
+    toca(si)
+    expect(dit(si, 100, 112).defaultPrevented).toBe(false)
+    expect(dit(si, 100, 300).defaultPrevented).toBe(false)
+    fireEvent.touchEnd(si)
+    expect(onTria).not.toHaveBeenCalled()
+    // Tocar-la segueix valent.
+    fireEvent.click(si)
+    expect(onTria).toHaveBeenCalledExactlyOnceWith('si')
   })
 })
 

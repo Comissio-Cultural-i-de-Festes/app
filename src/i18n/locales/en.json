@@ -2311,6 +2311,12 @@
       "reunio": "You’ll be there",
       "reunioSub": "Points once it’s closed"
     },
+    "perd": {
+      "placa": "It's full: if you give up your place, someone else can take it.",
+      "dades": "The traveller details you filled in will be deleted.",
+      "potserDades": "If you had filled in your traveller details, they will be deleted.",
+      "cta": "Change my answer"
+    },
     "dit": {
       "potser": "Down as a maybe. Only the board sees it.",
       "no": "OK. Only the board sees it.",

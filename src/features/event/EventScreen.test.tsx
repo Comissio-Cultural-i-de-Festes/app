@@ -17,6 +17,7 @@ import { EventScreen } from './EventScreen'
 import { fetchEvent } from './api'
 import type * as EventApi from './api'
 import type * as MeetingApi from './meetingApi'
+import type * as ViatgerApi from './viatgerApi'
 
 /**
  * El que la fitxa i la paret comparteixen: les tires. S'arrenquen quan el servidor
@@ -39,6 +40,12 @@ vi.mock('./api', async (original) => ({
 vi.mock('./meetingApi', async (original) => ({
   ...(await original<typeof MeetingApi>()),
   fetchRoster: () => Promise.resolve([]),
+}))
+const demanaViatger = vi.hoisted(() => vi.fn(() => Promise.resolve(false)))
+vi.mock('./viatgerApi', async (original) => ({
+  ...(await original<typeof ViatgerApi>()),
+  fetchDemanaViatger: demanaViatger,
+  fetchMevaMarca: () => Promise.resolve({ updated_at: '2098-01-01T00:00:00Z' }),
 }))
 vi.mock('@/features/session/useMyProfile', () => ({ useAccess: () => ACTIVE }))
 vi.mock('@/features/gimcana/GimcanaLink', () => ({ GimcanaLink: () => null }))
@@ -331,3 +338,42 @@ it.each([false, true])(
     expect(setAnswer).not.toHaveBeenCalled()
   },
 )
+
+describe('una resposta que et fa perdre alguna cosa', () => {
+  const amb = (plazas: number) => {
+    vi.mocked(fetchEvent).mockResolvedValue({ ...EVENT, plazas })
+    vi.mocked(fetchSummaries).mockResolvedValue([
+      { ...emptySummary(EVENT.id), mine: 'si', going: 1 },
+    ])
+    vi.mocked(setAnswer).mockResolvedValue({ estado: 'no', ple: true, posicio: null })
+    renderScreen()
+    return screen.findByRole('button', { name: /actions\.yes/, pressed: true })
+  }
+  const no = () => screen.getByRole('button', { name: /actions\.no/ })
+
+  it('la plaça d’un pla ple es demana abans, i es pot dir que no', async () => {
+    await amb(1)
+    fireEvent.click(no())
+    expect(screen.getByText(/tires\.perd\.placa/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'actions.cancel' }))
+    expect(screen.queryByText(/tires\.perd\.placa/)).not.toBeInTheDocument()
+    expect(setAnswer).not.toHaveBeenCalled()
+
+    fireEvent.click(no())
+    fireEvent.click(screen.getByRole('button', { name: 'tires.perd.cta' }))
+    await waitFor(() => {
+      expect(setAnswer).toHaveBeenCalledExactlyOnceWith(EVENT.id, 'no')
+    })
+  })
+
+  it('les dades de viatger també, encara que hi hagi lloc', async () => {
+    demanaViatger.mockResolvedValueOnce(true)
+    await amb(20)
+    await waitFor(() => {
+      expect(demanaViatger).toHaveBeenCalled()
+    })
+    fireEvent.click(no())
+    expect(await screen.findByText(/tires\.perd\.(dades|potserDades)/)).toBeInTheDocument()
+    expect(setAnswer).not.toHaveBeenCalled()
+  })
+})

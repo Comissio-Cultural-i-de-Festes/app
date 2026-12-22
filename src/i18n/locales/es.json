@@ -2311,6 +2311,12 @@
       "reunio": "Estarás",
       "reunioSub": "Los puntos, al cerrarla"
     },
+    "perd": {
+      "placa": "El plan está lleno: si dejas la plaza, la puede coger otra persona.",
+      "dades": "Se borrarán los datos de viajero que has puesto.",
+      "potserDades": "Si habías puesto los datos de viajero, se borrarán.",
+      "cta": "Cambia la respuesta"
+    },
     "dit": {
       "potser": "Queda como quizá. Solo lo ve la junta.",
       "no": "De acuerdo. Solo lo ve la junta.",

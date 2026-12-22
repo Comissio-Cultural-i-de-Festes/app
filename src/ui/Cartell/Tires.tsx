@@ -25,10 +25,9 @@ import type { Tinta } from './tinta'
  *   - Tot es pot girar a mig camí. Cap estat no espera que n'acabi un altre: són
  *     transicions de CSS, que surten d'on la tira és ara.
  *
- * EL DIT CAP AVALL ARRENCA, I CAP AMUNT FA SCROLL. Les tires són on el polze
- * comença a pujar la pantalla; quedar-se tots els gestos hauria clavat la pàgina
- * just allà. Es decideix amb els primers píxels del moviment, i només si van cap
- * avall se li pren el gest al navegador.
+ * EL DIT CAP AVALL ARRENCA, I NOMÉS A DALT DE TOT. Més avall, baixar el dit és com es
+ * torna a pujar la pàgina, i les tires són on el polze comença a fer-ho: allà el gest és
+ * del navegador. Es decideix amb els primers píxels del moviment.
  */
 
 export interface Tira {
@@ -253,6 +252,8 @@ function useEstirar(
     let y = 0
     let dy = 0
     let gest: 'cap' | 'espera' | 'estira' | 'scroll' = 'cap'
+    // Amb el ratolí, arrossegar no mou la pàgina i val sempre.
+    let ambDit = false
 
     const segueix = (cx: number, cy: number) => {
       dy = Math.max(0, cy - y)
@@ -275,7 +276,7 @@ function useEstirar(
       if (gest === 'espera') {
         const [ax, ay] = [Math.abs(cx - x), cy - y]
         if (Math.max(ax, Math.abs(ay)) < 5) return false
-        gest = ay > ax ? 'estira' : 'scroll'
+        gest = ay > ax && !(ambDit && window.scrollY > 0) ? 'estira' : 'scroll'
       }
       if (gest !== 'estira') return false
       segueix(cx, cy)
@@ -293,7 +294,9 @@ function useEstirar(
 
     const touchstart = (e: TouchEvent) => {
       const t = e.touches[0]
+      ambDit = true
       if (t !== undefined) comenca(t.clientX, t.clientY)
+      if (e.touches.length > 1) gest = 'scroll'
     }
     const touchmove = (e: TouchEvent) => {
       const t = e.touches[0]
@@ -317,6 +320,7 @@ function useEstirar(
     }
     const mousedown = (e: MouseEvent) => {
       if (e.button !== 0) return
+      ambDit = false
       comenca(e.clientX, e.clientY)
       window.addEventListener('mousemove', mousemove)
       window.addEventListener('mouseup', mouseup)

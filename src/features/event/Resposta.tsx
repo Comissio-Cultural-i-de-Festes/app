@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { AnswersState } from '@/features/home/answer'
@@ -9,9 +9,13 @@ import type { Answer } from '@/lib/model'
 import type { EventRow } from '@/lib/schema'
 import { type Tira, Tires } from '@/ui/Cartell/Tires'
 import { tintaDe } from '@/ui/Cartell/tinta'
+import { Confirm } from '@/ui/Confirm/Confirm'
 
 import { AnswerNote } from './AnswerNote'
 import { meetingKeys } from './meetingApi'
+import { type Perdua, perdues } from './perdues'
+import { useDadesPosades } from './useDadesPosades'
+import { esApuntat } from './viatger'
 
 /**
  * «Hi vaig», «potser» i «no puc», sota el cartell.
@@ -68,6 +72,12 @@ export function Resposta({
   const [enviant, setEnviant] = useState<Answer | null>(null)
   const [dins, setDins] = useState(false)
   const [dit, setDit] = useState<Dit | null>(null)
+  /** Una resposta que faria perdre alguna cosa, esperant que es digui que sí. */
+  const [dubte, setDubte] = useState<{
+    readonly estado: Answer
+    readonly perd: readonly Perdua[]
+  } | null>(null)
+  const dades = useDadesPosades(event.id, answers === 'known' && esApuntat(mine))
   useEffect(() => {
     if (dit === null) return
     const id = window.setTimeout(() => {
@@ -152,6 +162,16 @@ export function Resposta({
 
   const tria = (id: string) => {
     const estado = id as Answer
+    const perd = perdues(mine, estado, left, dades)
+    if (perd.length === 0) envia(estado)
+    else {
+      setDit(null)
+      setDubte({ estado, perd })
+    }
+  }
+
+  const envia = (estado: Answer) => {
+    setDubte(null)
     setEnviant(estado)
     setDit(null)
     // Es demana ara i no en confirmar-se: quan el servidor contesti, el resguard
@@ -201,6 +221,17 @@ export function Resposta({
         onTria={tria}
         avis={
           <>
+            {dubte === null ? null : (
+              <Pregunta
+                perd={dubte.perd}
+                onConfirm={() => {
+                  envia(dubte.estado)
+                }}
+                onCancel={() => {
+                  setDubte(null)
+                }}
+              />
+            )}
             <AnswerNote answer={answer} />
             <p role="status" className={dit === null ? 'sr-only' : ''}>
               {dit === null ? '' : t(`tires.dit.${dit}`)}
@@ -221,5 +252,57 @@ export function Resposta({
         </Suspense>
       ) : null}
     </>
+  )
+}
+
+/** «Segur?», sobre les tires, i només quan hi ha alguna cosa a perdre. */
+function Pregunta({
+  perd,
+  onConfirm,
+  onCancel,
+}: {
+  readonly perd: readonly Perdua[]
+  readonly onConfirm: () => void
+  readonly onCancel: () => void
+}) {
+  const { t } = useTranslation()
+  const caixa = useRef<HTMLDivElement>(null)
+  const surt = useRef(onCancel)
+  useEffect(() => {
+    surt.current = onCancel
+  })
+  // El focus hi va en obrir-se i torna a la tira en tancar-se: es pinta abans que les
+  // tires, i qui no la veu no sabria que hi ha una pregunta.
+  useEffect(() => {
+    const tira = document.activeElement
+    caixa.current?.focus()
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') surt.current()
+    }
+    window.addEventListener('keydown', tecla)
+    return () => {
+      window.removeEventListener('keydown', tecla)
+      if (tira instanceof HTMLElement) tira.focus()
+    }
+  }, [])
+  return (
+    <div
+      ref={caixa}
+      role="group"
+      tabIndex={-1}
+      aria-labelledby="tires-pregunta"
+      className="tires-pregunta"
+    >
+      <Confirm
+        cta={t('tires.perd.cta')}
+        cancel={t('actions.cancel')}
+        onConfirm={onConfirm}
+        onCancel={onCancel}
+      >
+        <p id="tires-pregunta" className="[text-wrap:pretty]">
+          {perd.map((p) => t(`tires.perd.${p}`)).join(' ')}
+        </p>
+      </Confirm>
+    </div>
   )
 }

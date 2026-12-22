@@ -2311,6 +2311,12 @@
       "reunio": "Hi seràs",
       "reunioSub": "Els punts, quan es tanqui"
     },
+    "perd": {
+      "placa": "El pla és ple: si deixes la plaça, la pot agafar algú altre.",
+      "dades": "S'esborraran les dades de viatger que hi has posat.",
+      "potserDades": "Si hi havies posat les dades de viatger, s'esborraran.",
+      "cta": "Canvia la resposta"
+    },
     "dit": {
       "potser": "Queda com a potser. Només ho veu la junta.",
       "no": "D'acord. Només ho veu la junta.",

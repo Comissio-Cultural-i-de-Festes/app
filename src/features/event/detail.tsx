@@ -146,8 +146,10 @@ export function Qui({
       : mine === 'si' || mine === 'asistio' || mine === 'sollicitat' || waiting === null
         ? null
         : waiting > 0
-          ? t('event.fullWithQueue', { count: waiting })
-          : t('event.fullNoQueue')
+          ? t(left === 0 ? 'event.fullWithQueue' : 'event.leftQueue', { count: waiting })
+          : left === 0
+            ? t('event.fullNoQueue')
+            : null
   const parts =
     phase === 'over'
       ? [going === 0 ? null : t('paret.record', { count: going })]
@@ -163,7 +165,9 @@ export function Qui({
               ? null
               : left === 0
                 ? [`${t('event.full')}.`, cua].filter((p) => p !== null).join(' ')
-                : t('event.left', { count: left, total }),
+                : [t('event.left', { count: left, total }), cua]
+                    .filter((p) => p !== null)
+                    .join(' '),
           ]
   const text = parts.filter((p): p is string => p !== null).join(' ')
   if (text === '') return null

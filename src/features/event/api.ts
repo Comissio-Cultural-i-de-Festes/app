@@ -26,22 +26,27 @@ export async function fetchEvent(id: string): Promise<EventRow | null> {
 export interface WaitlistStatus {
   readonly posicio: number | null
   readonly total: number
+  /** Si ara dic que sí, hi entro. */
+  readonly meToca: boolean
 }
 
 /** Funcions definer: un soci no pot llegir les files dels altres a la cua. */
 export async function fetchWaitlist(eventId: string): Promise<WaitlistStatus> {
-  const [position, size] = await Promise.all([
+  const [position, size, turn] = await Promise.all([
     supabase.rpc('waitlist_position', { p_event_id: eventId }),
     supabase.rpc('waitlist_size', { p_event_id: eventId }),
+    supabase.rpc('waitlist_my_turn', { p_event_id: eventId }),
   ])
 
   // Sense `?? null` ni `?? 0`: convertirien un error en «no hi ha ningú».
   if (position.error) throw new DbError(position.error)
   if (size.error) throw new DbError(size.error)
+  if (turn.error) throw new DbError(turn.error)
 
   return {
     posicio: position.data ?? null,
     total: size.data ?? 0,
+    meToca: turn.data ?? false,
   }
 }
 

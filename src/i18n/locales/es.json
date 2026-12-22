@@ -304,6 +304,8 @@
     "shared": "Copiado",
     "left_one": "Queda {{count}} plaza de {{total}}.",
     "left_other": "Quedan {{count}} plazas de {{total}}.",
+    "leftQueue_one": "Hay {{count}} persona en la cola, que va primero.",
+    "leftQueue_other": "Hay {{count}} personas en la cola, que van primero.",
     "send": "Envía el cartel a alguien",
     "earned_one": "{{count}} punto para quien fue.",
     "earned_other": "{{count}} puntos para quien fue.",
@@ -755,7 +757,7 @@
       "whoRuns": "Quién lleva esto",
       "queue_one": "Lista de espera · {{count}}",
       "queue_other": "Lista de espera · {{count}}",
-      "queueSub": "En el orden en que se han puesto. Si se libera una plaza, decidís vosotros quién entra.",
+      "queueSub": "En el orden en que se han puesto. Si se libera una plaza, el primero la puede coger desde el móvil. Vosotros podéis hacer entrar a quien queráis.",
       "requests_one": "{{count}} ha pedido plaza",
       "requests_other": "{{count}} han pedido plaza",
       "requestsTitle": "Solicitudes de plaza",
@@ -2353,10 +2355,12 @@
     "obre": "Abre el cartel",
     "nom": "¿Vienes?",
     "cua": "Haz cola",
+    "entra": "Coge la plaza",
     "demana": "Pide plaza",
     "espera": "Un momento…",
     "pista": {
-      "lliure": "Hay una plaza libre",
+      "toca": "Te toca a ti",
+      "siQueda": "Si queda plaza",
       "si": "Se verá que vas",
       "cua": "La cola no se ve",
       "demana": "Lo decide la junta"
@@ -2374,7 +2378,7 @@
       "reunioSub": "Los puntos, al cerrarla"
     },
     "perd": {
-      "placa": "El plan está lleno: si dejas la plaza, la puede coger otra persona.",
+      "placa": "Si dejas la plaza, la puede coger otra persona.",
       "aprovada": "La junta ya te había aceptado. Si cambias la respuesta, tendrás que volver a pedirlo.",
       "dades": "Se borrarán los datos de viajero que has puesto.",
       "potserDades": "Si habías puesto los datos de viajero, se borrarán.",
@@ -2384,7 +2388,7 @@
       "reunioNo": "De acuerdo. Lo verá quien esté convocado.",
       "potser": "Queda como quizá, que no guarda plaza. Solo lo ve la junta.",
       "no": "De acuerdo. Solo lo ve la junta.",
-      "cua": "Estás en la cola. Si queda una plaza libre, tienes que cogerla desde aquí.",
+      "cua": "Estás en la cola. Cuando te toque, podrás coger la plaza desde aquí.",
       "demanada": "Pedida. Cuando esté decidido te lo decimos por el grupo.",
       "reunio": "Apuntado: estarás."
     }

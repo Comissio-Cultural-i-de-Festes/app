@@ -10,11 +10,12 @@ import { CartellDe } from '@/features/event/CartellDe'
 import { Resposta } from '@/features/event/Resposta'
 import { Destapa, Full, Tapat } from '@/features/event/Tapat'
 import { InterestBlock, InterestCount } from '@/features/event/Teaser'
-import { eventKeys, fetchWaitlist, formatPrice } from '@/features/event/api'
+import { formatPrice } from '@/features/event/api'
 import { segellDe } from '@/features/event/cartell'
 import { countdown, countdownLabel, countdownShape } from '@/features/event/countdown'
 import { eventPhase } from '@/features/event/phase'
 import { eventTitle, titleIsHidden } from '@/features/event/title'
+import { useCua } from '@/features/event/useCua'
 import { useRevealed } from '@/features/event/useRevealed'
 import { enlaira } from '@/features/event/vol'
 import { InstallCard } from '@/features/install/InstallCard'
@@ -36,7 +37,6 @@ import { Wordmark } from '@/ui/Logo/Logo'
 import { Nota } from '@/ui/Nota/Nota'
 import { useFoto } from '@/ui/useFoto'
 import { Skeleton } from '@/ui/Skeleton/Skeleton'
-import { useQuery } from '@tanstack/react-query'
 
 import { type EventRow, placesLeft } from './api'
 import { type AnswersState, homeCta } from './answer'
@@ -305,11 +305,7 @@ function Gran({
   // Sense accés les assistències no es poden llegir i `going` és zero per
   // força: les places que en sortirien serien totes les de l'esdeveniment.
   const left = closed || answers !== 'known' ? null : placesLeft(event, going)
-  const waitlist = useQuery({
-    queryKey: eventKeys.waitlist(event.id),
-    queryFn: () => fetchWaitlist(event.id),
-    enabled: mine === 'espera',
-  })
+  const cua = useCua(event.id, !closed && (event.plazas !== null || mine === 'espera'))
   const link = `/esdeveniment/${event.id}`
 
   // Un pla tapat no té res a contestar: hi ha el full, el temps que falta i
@@ -399,10 +395,10 @@ function Gran({
             event={event}
             summary={summary}
             left={left}
-            answers={answers}
-            position={
-              waitlist.data?.posicio == null ? null : formatOrdinal(waitlist.data.posicio, locale)
-            }
+            answers={left !== null && cua.carregant ? 'waiting' : answers}
+            position={cua.posicio === null ? null : formatOrdinal(cua.posicio, locale)}
+            meToca={cua.meToca}
+            esperant={cua.esperant}
             onRetry={onRetry}
           />
         </div>
@@ -427,6 +423,12 @@ function Gran({
               ]
                 .filter((part): part is string => part !== null)
                 .map((part) => `${part}.`)
+                .concat(
+                  // Amb gent esperant, el que queda no és per a qui arriba ara.
+                  left && cua.esperant && (mine === null || mine === 'potser' || mine === 'no')
+                    ? t('event.leftQueue', { count: cua.esperant })
+                    : [],
+                )
                 .join(' ')}
               {summary.recent_total > 0 ? (
                 <span className="block text-md font-medium text-fg-muted">

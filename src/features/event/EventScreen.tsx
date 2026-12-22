@@ -37,7 +37,7 @@ import { PendingNote } from '@/features/session/PendingNote'
 import { useAccess } from '@/features/session/useMyProfile'
 import { RidesBlock } from '@/features/rides/RidesBlock'
 
-import { eventKeys, fetchEvent, fetchWaitlist, formatPrice } from './api'
+import { eventKeys, fetchEvent, formatPrice } from './api'
 import { diaDeCartell } from './cartell'
 import { CartellFitxa } from './CartellFitxa'
 import { Resposta } from './Resposta'
@@ -55,6 +55,7 @@ import { trossos } from './enllacos'
 import { eventPhase } from './phase'
 import { ViatgerBlock } from './ViatgerBlock'
 import { BigCountdown, InterestBlock } from './Teaser'
+import { useCua } from './useCua'
 import { useShareEvent } from './useShareEvent'
 import { eventTitle, titleIsHidden } from './title'
 import { faltaTornar } from './faltaTornar'
@@ -109,10 +110,7 @@ function Fitxa({ id }: { readonly id: string }) {
   // places serien les de l'esdeveniment sencer i les tires, les d'algú que no
   // ha contestat. Es pinta el que no en depèn, com a la paret.
   const answers = useAvailability(summaries)
-  const waitlist = useQuery({
-    queryKey: eventKeys.waitlist(id),
-    queryFn: () => fetchWaitlist(id),
-  })
+  const cua = useCua(id)
   const names = useFaceNames(summaryOf(summaries.data ?? [], id).faces)
   const coverPath = titleIsHidden(event.data?.titulo) ? null : (event.data?.cover_url ?? null)
   const covers = useCovers([coverPath])
@@ -200,9 +198,9 @@ function Fitxa({ id }: { readonly id: string }) {
         going={phase === 'over' || (phase === 'live' && attended > 0) ? attended : going}
         left={left}
         total={e.plazas}
-        waiting={waitlist.data?.total ?? null}
+        waiting={cua.esperant}
         mine={mine}
-        davant={waitlist.data?.posicio == null ? null : waitlist.data.posicio - 1}
+        davant={cua.posicio === null ? null : cua.posicio - 1}
       />
     ) : null
 
@@ -225,10 +223,18 @@ function Fitxa({ id }: { readonly id: string }) {
         event={e}
         summary={summary}
         left={left}
-        answers={answers.loading ? 'waiting' : answers.unavailable ? 'unavailable' : 'known'}
-        position={
-          waitlist.data?.posicio == null ? null : formatOrdinal(waitlist.data.posicio, locale)
+        answers={
+          answers.loading
+            ? 'waiting'
+            : answers.unavailable
+              ? 'unavailable'
+              : left !== null && cua.carregant
+                ? 'waiting'
+                : 'known'
         }
+        position={cua.posicio === null ? null : formatOrdinal(cua.posicio, locale)}
+        meToca={cua.meToca}
+        esperant={cua.esperant}
         onRetry={answers.retry}
       />
     </div>

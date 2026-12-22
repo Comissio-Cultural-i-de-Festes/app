@@ -8,7 +8,7 @@ export type Perdua = 'placa' | 'aprovada' | 'dades' | 'potserDades'
 /**
  * Què es perd si ara es contesta `estado`.
  *
- * Amb el pla ple, la plaça que deixes la pot agafar qualsevol. On decideix la junta, el
+ * Amb el pla ple o amb cua, la plaça que deixes la pot agafar un altre. On decideix la junta, el
  * sí que ja t'havia donat s'ha de tornar a demanar. I la base esborra les
  * dades de viatger de qui deixa d'estar apuntat (migració 90). `dades` és `null` quan no
  * s'ha pogut saber si n'hi ha.

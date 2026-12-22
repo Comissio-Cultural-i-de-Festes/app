@@ -290,7 +290,11 @@ export default defineConfig(({ mode, command }) => {
       }),
     ],
     resolve: {
-      alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+      alias: {
+        '@': fileURLToPath(new URL('./src', import.meta.url)),
+        // supabase-js el porta sempre i l'app no el fa servir: el perquè, al fitxer.
+        '@supabase/realtime-js': fileURLToPath(new URL('./src/lib/noRealtime.ts', import.meta.url)),
+      },
     },
     server: { host: true, port: 5173 },
     build: { sourcemap: true },

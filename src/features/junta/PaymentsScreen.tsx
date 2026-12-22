@@ -636,10 +636,10 @@ function PaidRow({
             'flex size-[26px] flex-none items-center justify-center rounded-full text-sm font-extrabold ' +
             (row.pagado
               ? 'bg-success text-[var(--ds-bg-app)]'
-              : 'border-[1.5px] border-[var(--ds-border-input)] text-transparent')
+              : 'border-[1.5px] border-[var(--ds-border-input)]')
           }
         >
-          ✓
+          {row.pagado ? '✓' : null}
         </span>
         <Avatar src={row.profiles?.avatar_url ?? null} size={36} />
         <span className="min-w-0 flex-1">

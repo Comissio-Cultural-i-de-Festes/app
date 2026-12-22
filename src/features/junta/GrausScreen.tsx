@@ -110,6 +110,7 @@ function GrausBlock() {
                       className="flex min-h-[60px] items-center gap-4 border-b border-surface-4 py-4"
                     >
                       <button
+                        id={grau.id}
                         type="button"
                         disabled={busy}
                         onClick={() => {
@@ -146,6 +147,7 @@ function GrausBlock() {
                       ) : (
                         <button
                           type="button"
+                          aria-describedby={grau.id}
                           disabled={busy}
                           onClick={() => {
                             setConfirming(grau.id)

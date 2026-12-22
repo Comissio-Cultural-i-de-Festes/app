@@ -80,6 +80,14 @@ function munta() {
 }
 
 describe('CheckinsScreen, treient un fitxatge', () => {
+  it('cada «Treu-ho» diu de qui és', async () => {
+    munta()
+    const botons = await screen.findAllByRole('button', { name: 'junta.checkins.undo' })
+
+    expect(botons[0]).toHaveAccessibleDescription('Alfa Bravo')
+    expect(botons[1]).toHaveAccessibleDescription('Charlie Delta')
+  })
+
   it('un toc a «Treu-ho» no esborra res: demana confirmació', async () => {
     munta()
     const botons = await screen.findAllByRole('button', { name: 'junta.checkins.undo' })

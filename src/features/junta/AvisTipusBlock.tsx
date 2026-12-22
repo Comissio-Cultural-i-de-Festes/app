@@ -87,6 +87,7 @@ export function AvisTipusBlock() {
   // Un identificador per fila i un per al formulari de sota: el text que diu
   // per què no es pot desar penja del camp per `aria-describedby`, no crida.
   const errFila = useId()
+  const nomFila = useId()
   const errClau = useId()
   const errNou = useId()
 
@@ -171,6 +172,7 @@ export function AvisTipusBlock() {
             <li key={row.clau} className="border-b border-surface-4 py-6">
               <div className="flex min-h-[46px] items-center gap-5">
                 <span
+                  id={`${nomFila}-${row.clau}`}
                   className={
                     'min-w-0 flex-1 text-lg font-semibold [text-wrap:pretty] ' +
                     (actiu ? '' : 'text-fg-muted line-through')
@@ -181,6 +183,7 @@ export function AvisTipusBlock() {
                 <button
                   type="button"
                   aria-pressed={actiu}
+                  aria-describedby={`${nomFila}-${row.clau}`}
                   onClick={() => {
                     change({ actiu: !actiu })
                   }}
@@ -205,7 +208,7 @@ export function AvisTipusBlock() {
                     max={3}
                     value={gravetat}
                     aria-invalid={lectura === 'gravetat'}
-                    aria-describedby={lectura === 'gravetat' ? `${errFila}-${row.clau}` : undefined}
+                    aria-describedby={`${nomFila}-${row.clau}${lectura === 'gravetat' ? ` ${errFila}-${row.clau}` : ''}`}
                     onChange={(e) => {
                       change({ gravetat: e.target.value })
                     }}
@@ -222,7 +225,7 @@ export function AvisTipusBlock() {
                     maxLength={5}
                     value={punts}
                     aria-invalid={lectura === 'punts'}
-                    aria-describedby={lectura === 'punts' ? `${errFila}-${row.clau}` : undefined}
+                    aria-describedby={`${nomFila}-${row.clau}${lectura === 'punts' ? ` ${errFila}-${row.clau}` : ''}`}
                     onChange={(e) => {
                       change({ punts: e.target.value })
                     }}

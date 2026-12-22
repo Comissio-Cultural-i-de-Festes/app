@@ -1,9 +1,13 @@
-import { type ReactNode, useState } from 'react'
+import { type CSSProperties, type ReactNode, useState } from 'react'
 
 import { useFoto } from '@/ui/useFoto'
 
+import { ample } from './lletra'
 import { Titol } from './Titol'
 import type { Tinta } from './tinta'
+
+/** L'amplada en em de la línia més llarga. */
+const mesLlarga = (text: string) => Math.max(...text.split('\n').map(ample))
 
 /**
  * Tot en `cqw`, perquè el petit i el gran siguin el mateix dibuix. El que ve va a una
@@ -35,7 +39,7 @@ export function Cartell({
   /** La línia de dalt: el dia a un costat i l'hora a l'altre. */
   readonly esquerra: ReactNode
   readonly dreta: ReactNode
-  readonly segell?: ReactNode
+  readonly segell?: string | null
   readonly alt?: number
   /** El de dalt de tot: la foto es demana abans que les altres. */
   readonly prioritat?: boolean
@@ -76,7 +80,11 @@ export function Cartell({
         />
       </div>
       {children}
-      {segell === null ? null : <span className="segell">{segell}</span>}
+      {segell === null ? null : (
+        <span className="segell" style={{ '--em': mesLlarga(segell) } as CSSProperties}>
+          {segell}
+        </span>
+      )}
     </div>
   )
 }

@@ -167,7 +167,8 @@
     box-shadow: 0 2px 0 rgb(0 0 0 / 0.2);
     color: var(--segell-lletra);
     font-family: var(--ds-font-display);
-    font-size: max(8cqw, 18px);
+    /* La línia més llarga hi cap sencera: partir la paraula en canviava el sentit. */
+    font-size: min(max(8cqw, 18px), calc(max(23cqw, 58px) * 0.86 / var(--em, 1)));
     font-weight: var(--ds-fw-bold);
     line-height: 0.86;
     text-align: center;
@@ -472,7 +473,6 @@
 
   .avis-global-caixa {
     padding: 12px 14px 4px;
-    border-left: 6px solid var(--ds-brand-red);
     background: oklch(0.2 0.012 36);
     color: oklch(0.984 0.015 81);
     font-size: var(--ds-fs-base);
@@ -530,15 +530,14 @@
     inset: 0;
     display: flex;
     align-items: flex-end;
-    padding: 0 8px 14px 16px;
+    padding: 0 6px 14px 10px;
     background: var(--paper);
     clip-path: polygon(0 0, 100% 0, 98% 100%, 1% 96%);
     color: var(--lletra);
     font-family: var(--ds-font-display);
-    font-size: clamp(20px, 6.4cqw, 25px);
+    font-size: clamp(16px, 6.2cqw, 25px);
     font-weight: var(--ds-fw-bold);
     line-height: 0.9;
-    overflow-wrap: anywhere;
     text-transform: uppercase;
     transform-origin: 96% 0;
     transition: transform var(--ds-dur-func) var(--ds-ease-stamp);
@@ -579,6 +578,7 @@
   /* Tan gran com hi càpiga en una línia (`--em`, de `lletra.ts`): amb dues trepitjava la
    * línia petita, que és on diu qui ho decideix. */
   [data-gran] .tira {
+    padding-left: 16px;
     clip-path: polygon(0 0, 100% 0, 99.4% 97%, 60% 100%, 0 98%);
     font-size: min(clamp(36px, 12.4cqw, 50px), calc((var(--gran, 51cqw) - 30px) / var(--em, 1)));
     line-height: 0.8;

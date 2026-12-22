@@ -1723,7 +1723,7 @@
       },
       "going": {
         "title": "Dónde dices que vas",
-        "p1": "Cuando dices que vas a algo, sales en la lista de quién va. Cuando entras por la puerta, queda también la hora exacta y si has pagado, y eso lo ve cualquier socio.",
+        "p1": "Cuando dices que vas a algo, sales en la lista de quién va hasta que termina. Después, los socios solo ven quién entró. La hora de entrada y si has pagado lo ve la junta.",
         "p2": "Sumado, esto es un calendario de tus noches, y cualquier socio puede leerlo. Del ranking sí puedes dejar de salir desde tu perfil: entonces no sales en la lista, pero los puntos siguen sumando para tu escuela y, como las listas de asistencia son abiertas, no sirve para esconderlos."
       },
       "photos": {

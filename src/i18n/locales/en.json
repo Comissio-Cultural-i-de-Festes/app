@@ -1723,7 +1723,7 @@
       },
       "going": {
         "title": "Where you say you are going",
-        "p1": "When you say you are going to something, you appear on the list of who is going. When you come through the door, the exact time and whether you have paid are recorded too, and any member can see that.",
+        "p1": "When you say you are going to something, you appear on the list of who is going until it ends. After that, members only see who came in. The time you came in and whether you have paid are visible to the board.",
         "p2": "Added up, that is a calendar of your nights out, and any member can read it. You can take yourself off the ranking from your profile: you then do not appear on the list, but your points still count towards your school and, since attendance lists are open, it is no way of hiding them."
       },
       "photos": {

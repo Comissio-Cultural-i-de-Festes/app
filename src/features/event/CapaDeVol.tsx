@@ -4,7 +4,7 @@ import { NavigationType, useLocation, useNavigationType } from 'react-router'
 import { motionAllowed, move } from '@/ui/motion'
 
 import { CartellFitxa } from './CartellFitxa'
-import { type Vol, actual, posa, useVol } from './vol'
+import { type Vol, actual, desfaLaParet, posa, useVol } from './vol'
 
 /** Com més s'espera que la fitxa sigui a sota abans de treure la còpia igualment. */
 const MAX_ESPERA_MS = 6_000
@@ -143,19 +143,43 @@ export function CapaDeVol() {
 
   if (vol === null) return null
   return (
+    <>
+      <Fons vol={vol} />
+      <div
+        ref={capa}
+        aria-hidden="true"
+        className="pointer-events-none fixed top-0 left-1/2 z-30 w-full max-w-[var(--ds-shell-max-w)] -ml-[min(50vw,calc(var(--ds-shell-max-w)/2))] origin-top-left"
+      >
+        <CartellFitxa
+          event={vol.event}
+          foto={vol.foto}
+          mine={vol.mine}
+          left={vol.left}
+          now={vol.now}
+        />
+      </div>
+    </>
+  )
+}
+
+/**
+ * La paret d'on surt el cartell, que s'esvaeix a sota mentre ell creix.
+ *
+ * En navegar, la paret de debò desapareix en el mateix fotograma, i el cartell
+ * creixia sobre un buit. Aquesta és una còpia sense vida: ni es toca ni s'escolta.
+ */
+function Fons({ vol }: { readonly vol: Vol }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (ref.current !== null) desfaLaParet(vol, ref.current)
+  }, [vol])
+  return (
     <div
-      ref={capa}
+      ref={ref}
       aria-hidden="true"
-      className="pointer-events-none fixed top-0 left-1/2 z-30 w-full max-w-[var(--ds-shell-max-w)] -ml-[min(50vw,calc(var(--ds-shell-max-w)/2))] origin-top-left"
-    >
-      <CartellFitxa
-        event={vol.event}
-        foto={vol.foto}
-        mine={vol.mine}
-        left={vol.left}
-        now={vol.now}
-      />
-    </div>
+      inert
+      className="pointer-events-none fixed inset-0 left-1/2 z-30 w-full max-w-[var(--ds-shell-max-w)] -translate-x-1/2 overflow-hidden"
+    />
   )
 }
 

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 import type { AttendanceState } from '@/lib/model'
-import { motionAllowed } from '@/ui/motion'
+import { after, motionAllowed, move } from '@/ui/motion'
 
 import type { PlaDeFitxa } from './CartellFitxa'
 
@@ -19,6 +19,13 @@ export interface Vol {
   /** D'on ha sortit, en píxels de pantalla. */
   readonly from: DOMRect
   readonly now: number
+  /** La paret tal com era, per desfer-la a sota mentre el cartell creix. */
+  readonly fons: Fons
+}
+
+interface Fons {
+  readonly node: HTMLElement
+  readonly y: number
 }
 
 let vol: Vol | null = null
@@ -33,11 +40,46 @@ export function volant(): boolean {
   return vol !== null
 }
 
+/**
+ * Una còpia muda de la paret. Sense ids ni encapçalaments, que hi serien dues vegades,
+ * i sense el cartell que s'enlaira, que és a sobre.
+ */
+function copia(paret: HTMLElement, id: string): HTMLElement {
+  const node = paret.cloneNode(true) as HTMLElement
+  for (const amb of node.querySelectorAll('[id]')) amb.removeAttribute('id')
+  for (const h of node.querySelectorAll('h1')) h.remove()
+  const seu = node.querySelector<HTMLElement>(`[data-cartell="${id}"]`)
+  if (seu !== null) seu.style.visibility = 'hidden'
+  return node
+}
+
 /** Al clic de l'enllaç d'un cartell, abans que navegui. */
-export function enlaira(link: Element, pla: Omit<Vol, 'from' | 'now'>): void {
+export function enlaira(link: Element, pla: Omit<Vol, 'from' | 'now' | 'fons'>): void {
   const cartell = link.querySelector('[data-cartell]')
   if (cartell === null || !motionAllowed()) return
-  posa({ ...pla, from: cartell.getBoundingClientRect(), now: Date.now() })
+  const paret = link.closest('main')
+  if (paret === null) return
+  posa({
+    ...pla,
+    from: cartell.getBoundingClientRect(),
+    now: Date.now(),
+    fons: { node: copia(paret, pla.event.id), y: window.scrollY },
+  })
+}
+
+/** Els que ja s'han vist marxar: a la tornada, la paret que hi ha és la de debò. */
+const desfets = new WeakSet<Vol>()
+
+/** Posa la còpia de la paret a `lloc` i l'esvaeix, un sol cop per vol. */
+export function desfaLaParet(pla: Vol, lloc: HTMLElement): void {
+  if (desfets.has(pla)) return
+  desfets.add(pla)
+  const { node, y } = pla.fons
+  node.style.marginTop = `${String(-y)}px`
+  lloc.append(node)
+  after(move(lloc, [{ opacity: 1 }, { opacity: 0 }], { length: 'func', leaving: true }), () => {
+    node.remove()
+  })
 }
 
 /** El d'ara mateix, fora de cap render. */

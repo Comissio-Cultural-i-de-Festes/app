@@ -159,6 +159,7 @@ export function EventPreview({
               <Qui
                 phase="upcoming"
                 faces={[]}
+                noms={[]}
                 going={0}
                 left={data.plazas}
                 total={data.plazas}

@@ -71,10 +71,9 @@ export function Field({
   readonly hintId?: string
   readonly children: ReactNode
 }) {
-  // Not `<label htmlFor>`: the id was landing on the wrapper div, which is not
-  // a form control, so the association was void — no accessible name on any of
-  // these inputs and no enlarged tap target from the label either. A named
-  // group works for the three-button rows as well as the single inputs.
+  // I no `<label htmlFor>`: l'id anava a parar al `div` de fora, que no és cap
+  // control, i ni el camp tenia nom ni l'etiqueta el feia més gran de tocar. Un grup
+  // amb nom serveix igual per a un camp sol que per a una fila de tres botons.
   //
   // El nom del control, per tant, el posa `Field`: cada `input`, `textarea` o
   // `select` fill directe que no en dugui apunta a la mateixa etiqueta. Així
@@ -91,7 +90,7 @@ export function Field({
       <span id={id} className="block eyebrow text-fg-muted">
         {label}
       </span>
-      <div role="group" aria-labelledby={id}>
+      <div role="group" aria-labelledby={id} className="mt-3">
         {named}
       </div>
       {hint === undefined ? null : (

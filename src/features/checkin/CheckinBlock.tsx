@@ -22,9 +22,9 @@ import { type Verdict, PositionFailure, checkInHere, getFix } from './api'
 import { checkinQueueKeys } from './useCheckinPending'
 
 /**
- * «Sóc aquí».
+ * «Soc aquí».
  *
- * Substitueix la pregunta de «hi véns?» mentre la festa passa: quan ja hi ets,
+ * Substitueix la pregunta de «hi vens?» mentre la festa passa: quan ja hi ets,
  * dir si vindràs no és la pregunta.
  *
  * Un sol botó i un veredicte. Res es decideix aquí — la distància la calcula
@@ -132,32 +132,35 @@ export function CheckinBlock({
     // del cartell de sobre, i per això no hi ha cap títol al mig: el que es
     // pregunta ho diu ella.
     <section id="soc-aqui">
-      <Tires
-        nom={t('checkin.title')}
-        tinta={tintaDe(event.tipo)}
-        tires={[
-          {
-            id: 'aqui',
-            text: t('checkin.here'),
-            pista: t('checkin.title'),
-            feta: t('paret.in'),
-            nota:
-              done === null
-                ? undefined
-                : done.estat === 'ja_hi_ets'
-                  ? t('checkin.already', { hora: formatTime(new Date(done.quan), locale) })
-                  : done.punts > 0
-                    ? t('checkin.done', { count: done.punts })
-                    : t('checkin.doneNoPoints'),
-          },
-        ]}
-        feta={done === null ? null : 'aqui'}
-        enviant={busy ? 'aqui' : null}
-        espera={t(state.kind === 'sending' ? 'checkin.sending' : 'checkin.locating')}
-        onTria={() => {
-          go.mutate()
-        }}
-      />
+      {/* Al peu de la pantalla mentre és la cosa a fer, com les tres respostes. */}
+      <div className={done === null ? 'peu-tires' : ''}>
+        <Tires
+          nom={t('checkin.title')}
+          tinta={tintaDe(event.tipo)}
+          tires={[
+            {
+              id: 'aqui',
+              text: t('checkin.here'),
+              pista: t('checkin.title'),
+              feta: t('paret.in'),
+              nota:
+                done === null
+                  ? undefined
+                  : done.estat === 'ja_hi_ets'
+                    ? t('checkin.already', { hora: formatTime(new Date(done.quan), locale) })
+                    : done.punts > 0
+                      ? t('checkin.done', { count: done.punts })
+                      : t('checkin.doneNoPoints'),
+            },
+          ]}
+          feta={done === null ? null : 'aqui'}
+          enviant={busy ? 'aqui' : null}
+          espera={t(state.kind === 'sending' ? 'checkin.sending' : 'checkin.locating')}
+          onTria={() => {
+            go.mutate()
+          }}
+        />
+      </div>
       <p role="status" className="sr-only">
         {done === null ? '' : t('paret.in')}
       </p>

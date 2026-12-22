@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next'
 
 import { mascot } from '@/config/mascot'
 import type { Face } from '@/features/home/summary'
-import { formatDateLong } from '@/i18n/format'
+import { peopleLine } from '@/features/home/movementLine'
+import { useUserId } from '@/features/session/useUserId'
+import { formatTime } from '@/i18n/format'
 import { toLocale } from '@/i18n/locales'
 import type { EventRow } from '@/lib/schema'
 import { Cares } from '@/ui/Avatar/Cares'
@@ -12,6 +14,8 @@ import { tintaDe } from '@/ui/Cartell/tinta'
 import { Sheet, SheetClose } from '@/ui/Sheet/Sheet'
 
 import { addToCalendar } from './addToCalendar'
+import { diaDeCartell } from './cartell'
+import { facesNames, useFaceNames } from './names'
 import { eventTitle } from './title'
 import { useShareEvent } from './useShareEvent'
 
@@ -44,6 +48,10 @@ export default function Resguard({
   const { copied, share } = useShareEvent(event)
   const [calendar, setCalendar] = useState<'idle' | 'done' | 'failed'>('idle')
   const others = going - 1
+  const userId = useUserId()
+  const altres = faces.filter((face) => face.user_id !== userId)
+  const names = useFaceNames(altres)
+  const noms = facesNames(altres, names.data)
 
   return (
     <Sheet label={t('resguard.title')} onClose={onClose} skin="bare">
@@ -54,10 +62,11 @@ export default function Resguard({
           </span>
         )}
         <p className="display mb-5 pr-[136px] text-d-xs">
-          {formatDateLong(new Date(event.starts_at), locale)}
+          {diaDeCartell(new Date(event.starts_at), locale)},{' '}
+          {formatTime(new Date(event.starts_at), locale)}
         </p>
-        <div className={mascot === null ? '' : 'pr-[136px]'}>
-          <Titol as="h2" text={t('resguard.title')} linies={2} />
+        <div className={mascot === null ? '' : 'pr-[104px]'}>
+          <Titol as="h2" text={t('resguard.title')} alt={0.62} linies={2} />
         </div>
         <p className="display mt-6 text-d-sm [overflow-wrap:anywhere]">
           {eventTitle(event.titulo)}
@@ -71,7 +80,11 @@ export default function Resguard({
         <div className="mt-8 flex items-center gap-6">
           <Cares faces={faces} size={36} className="flex-none" />
           <p className="text-base leading-[1.35] font-semibold [text-wrap:pretty]">
-            {others > 0 ? t('resguard.with', { count: others }) : t('resguard.first')}
+            {others === 0
+              ? t('resguard.first')
+              : noms.length === 0
+                ? t('resguard.with', { count: others })
+                : t('resguard.names', { people: peopleLine(noms, others, t) })}
           </p>
         </div>
 

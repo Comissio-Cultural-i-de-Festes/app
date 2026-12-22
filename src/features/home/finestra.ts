@@ -7,7 +7,7 @@ import { IN_PROGRESS_MS } from '@/lib/eventEnd'
  * sis hores després de començar, durés el que durés. Per a una festa és la
  * nit; per a la casa rural, de divendres a les quatre a diumenge a les sis,
  * volia dir que divendres a les deu del vespre la fitxa —la gimcana, els
- * cotxes, el «Sóc aquí»— baixava a «hi vam ser» amb tothom encara a dins.
+ * cotxes, el «Soc aquí»— baixava a «hi vam ser» amb tothom encara a dins.
  *
  * Ara hi és fins que s'acaba, amb el final de `endOfEvent`: `ends_at`, i si no
  * en té, les sis hores de sempre. És el mateix final que fa servir la fitxa

@@ -34,7 +34,7 @@ const BASE =
   '[text-wrap:balance] whitespace-normal [overflow-wrap:break-word] hyphens-auto ' +
   'cursor-pointer [touch-action:manipulation] [-webkit-tap-highlight-color:transparent] ' +
   'transition-[background-color,transform] duration-[var(--ds-dur-micro)] ease-[var(--ds-ease)] ' +
-  'motion-safe:active:scale-[0.96] disabled:cursor-default disabled:opacity-45 motion-safe:disabled:active:scale-100'
+  'motion-safe:active:scale-[0.96] disabled:cursor-default motion-safe:disabled:active:scale-100'
 
 const SIZES: Record<ButtonSize, string> = {
   md: 'min-h-[var(--ds-btn-min-h)] font-body text-xl font-bold',
@@ -48,7 +48,7 @@ const SIZES: Record<ButtonSize, string> = {
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-brand-cta text-on-brand hover:bg-[var(--ds-brand-hover)]',
-  secondary: 'bg-transparent text-fg shadow-[inset_0_0_0_2px_currentColor]',
+  secondary: 'bg-transparent text-fg shadow-[inset_0_0_0_2px_currentColor] disabled:opacity-45',
   ghost: 'bg-transparent text-fg-muted',
   // Amber, not red. Red is the association, not danger.
   //

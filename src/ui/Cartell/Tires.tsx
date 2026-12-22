@@ -96,6 +96,7 @@ export function Tires({
             gran={i === 0}
             feta={feta === tira.id}
             pendent={enviant === tira.id}
+            lenta={enviant === tira.id && lenta}
             text={enviant === tira.id && lenta ? espera : tira.text}
             disabled={disabled || enviant !== null}
             onTria={onTria}
@@ -112,6 +113,7 @@ function UnaTira({
   gran,
   feta,
   pendent,
+  lenta,
   text,
   disabled,
   onTria,
@@ -121,6 +123,8 @@ function UnaTira({
   readonly gran: boolean
   readonly feta: boolean
   readonly pendent: boolean
+  /** Ja diu que s'està esperant, en lloc de la resposta. */
+  readonly lenta: boolean
   readonly text: string
   readonly disabled: boolean
   readonly onTria: (id: string) => void
@@ -161,7 +165,7 @@ function UnaTira({
       disabled={disabled}
       data-gran={gran || undefined}
       data-feta={feta || undefined}
-      data-pendent={pendent || undefined}
+      data-pendent={pendent ? (lenta ? 'lenta' : 'si') : undefined}
       onClick={() => {
         // Un clic que tanca una estirada no és un clic.
         if (estirada) setEstirada(false)

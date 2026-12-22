@@ -17,7 +17,7 @@ function pinta(extra: Partial<Parameters<typeof Tires>[0]> = {}) {
   const onTria = vi.fn()
   render(
     <Tires
-      nom="Hi véns?"
+      nom="Hi vens?"
       tinta="vermell"
       tires={tires}
       feta={null}

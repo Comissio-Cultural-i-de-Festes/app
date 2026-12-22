@@ -13,7 +13,7 @@ vi.mock('react-i18next', () => ({
 }))
 
 describe('qui hi va', () => {
-  const base = { faces: [], going: 16, left: 4, total: 20, waiting: 0 } as const
+  const base = { faces: [], noms: [], going: 16, left: 4, total: 20, waiting: 0 } as const
 
   it('abans de començar, la gent i les places que queden', () => {
     render(<Qui {...base} phase="upcoming" />)

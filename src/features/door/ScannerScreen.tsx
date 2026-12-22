@@ -167,7 +167,7 @@ function ScannerDoor({ id, identity }: { readonly id: string; readonly identity:
   const expected = roster.data?.filter((r) => r.estado === 'si' || r.checked_in).length ?? 0
 
   return (
-    <main className="flex h-dvh min-h-[520px] flex-col bg-[var(--ds-bg-door)] text-fg">
+    <main className="flex h-dvh min-h-[520px] flex-col bg-[var(--ds-bg-door)] text-fg lg:mx-auto lg:h-[calc(100dvh-62px)] lg:max-w-[560px]">
       <h1 className="sr-only">{t('door.backToScanner')}</h1>
       <header className="flex items-center gap-6 px-7 pt-[calc(var(--ds-safe-top-min)+2px)] pb-6">
         <Link
@@ -275,6 +275,7 @@ function Reticle() {
 function bigWords(outcome: DoorOutcome): string {
   if (isSaved(outcome)) return 'door.big.saved'
   if (outcome.kind === 'unsaved') return 'door.big.notSaved'
+  if (outcome.kind === 'sent' && outcome.result.status === 'not_a_member') return 'door.big.notOurs'
   return 'door.unknownPerson'
 }
 

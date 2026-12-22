@@ -74,7 +74,9 @@ export function useFoto<T extends Element>(
     return () => {
       observer.disconnect()
     }
-  }, [vist])
+    // `foto` també: qui no pinta cap `<img>` fins que n'hi ha una, no té res a mirar
+    // fins aleshores.
+  }, [vist, foto])
 
   return {
     ref,

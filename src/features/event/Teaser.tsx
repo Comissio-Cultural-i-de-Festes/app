@@ -55,9 +55,7 @@ export function BigCountdown({ revealAt }: { readonly revealAt: string }) {
       <p className="tabular display text-d-lg leading-[0.85] tracking-[-0.05em]">
         {String(value).padStart(2, '0')}
       </p>
-      <p className="mt-1 text-2xs font-extrabold tracking-[0.08em] uppercase text-fg-dim">
-        {label}
-      </p>
+      <p className="mt-3 text-md text-fg-muted">{label}</p>
     </div>
   )
 
@@ -68,7 +66,7 @@ export function BigCountdown({ revealAt }: { readonly revealAt: string }) {
   )
 
   return (
-    <section className="mt-10 border-y border-surface-7 p-10">
+    <section className="mt-9 border-y-[3px] border-fg py-7">
       <p className="eyebrow-sm text-fg-muted">{t('event.teaser.willBeKnown')}</p>
       <div className="mt-4 flex items-end gap-6">
         {cell(c.days, t('event.teaser.days'))}

@@ -86,7 +86,8 @@
     "areIn": "están dentro",
     "big": {
       "saved": "Guardado",
-      "notSaved": "Sin guardar"
+      "notSaved": "Sin guardar",
+      "notOurs": "No es nuestro"
     }
   },
   "entry": {
@@ -291,7 +292,9 @@
     "left_other": "Quedan {{count}} plazas de {{total}}.",
     "send": "Envía el cartel a alguien",
     "earned_one": "{{count}} punto para quien fue.",
-    "earned_other": "{{count}} puntos para quien fue."
+    "earned_other": "{{count}} puntos para quien fue.",
+    "whoNames_one": "Va {{people}}",
+    "whoNames_other": "Van {{people}}"
   },
   "eventType": {
     "fiesta": "Fiesta",
@@ -2283,7 +2286,7 @@
     "invitedOk": "Plaza guardada. Ahora le toca decidir."
   },
   "scanner": {
-    "ok": "Fichado. Ya está dentro",
+    "ok": "Está dentro",
     "okWalkin": "No estaba apuntado, pero adelante",
     "okWalkinReview": "Entra, pero no estaba apuntado ni ha pagado",
     "okWalkinReviewFree": "Entra, pero no estaba apuntado",
@@ -2356,7 +2359,8 @@
     "first": "Abres tú la lista. Tu cara ya sale.",
     "calendar": "Al calendario",
     "tell": "Avisa a alguien",
-    "back": "Volver al cartel"
+    "back": "Volver al cartel",
+    "names": "Vas con {{people}}."
   },
   "paret": {
     "title": "La pared",

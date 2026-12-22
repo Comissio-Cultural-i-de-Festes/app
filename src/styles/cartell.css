@@ -409,6 +409,14 @@
     line-height: 1.35;
   }
 
+  /* El to d'error i el d'avís són per a paper clar, i aquesta caixa és negra a les
+   * dues bandes: es llegeix en crema i la vora diu que alguna cosa no va. */
+  .tires-avis > [role='alert'],
+  .tires-avis > .text-warning {
+    border-left: 6px solid var(--ds-brand-red);
+    color: oklch(0.984 0.015 81) !important;
+  }
+
   .tira-forat {
     position: relative;
     padding: 0;
@@ -483,6 +491,12 @@
 
   .tira-forat:last-child:not([data-gran]) .tira {
     clip-path: polygon(0 0, 100% 0, 100% 95%, 2% 99%);
+  }
+
+  /* «Un moment…» és un avís i no la resposta: petit i en una línia. */
+  [data-pendent='lenta'] .tira {
+    font-size: 24px;
+    white-space: nowrap;
   }
 
   /* Demanada i sense resposta: penja d'una punta. */
@@ -601,15 +615,21 @@
     translate: -2px 1px;
   }
 
-  /* L'adhesiu que encara no hi és: el retall, sense tinta. */
+  /* L'adhesiu que encara no hi és: el mateix dibuix, només amb la línia. */
   .adhesiu-buit .tall {
-    fill: var(--ds-surface-3);
-    stroke: var(--ds-surface-3);
+    fill: none;
+    stroke: var(--ds-text-muted);
+    stroke-width: 2.5;
   }
 
-  .adhesiu-buit .tinta {
+  .adhesiu-buit path.tinta {
     fill: none;
-    stroke: none;
+    stroke: var(--ds-text-muted);
+    stroke-width: 2.5;
+  }
+
+  .adhesiu-buit text.tinta {
+    fill: var(--ds-text-muted);
   }
 
   /* La marca, mentre s'espera. */
@@ -622,4 +642,14 @@
       opacity: 0;
     }
   }
+}
+
+/* Un botó que ara no es pot prémer. Fora de les capes perquè guanyi a les classes de
+ * color de cada pantalla: n'hi havia dos d'estils, i el rosa amb lletra blanca no
+ * arribava a 2,5 de contrast. */
+button:disabled.bg-brand-cta {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--ds-surface-8);
+  color: var(--ds-text-muted);
+  opacity: 1;
 }

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
+import { peopleLine } from '@/features/home/movementLine'
 import type { Face } from '@/features/home/summary'
 import { formatTime } from '@/i18n/format'
 import { INTL_LOCALE, toLocale } from '@/i18n/locales'
@@ -40,7 +41,7 @@ export function Torna() {
         to="/"
         onClick={onClick}
         aria-label={t('actions.back')}
-        className="absolute top-[var(--ds-safe-top-min)] left-[10px] grid size-[48px] place-items-center bg-[var(--lletra)] text-3xl font-bold text-[var(--paper)] no-underline"
+        className="absolute top-[var(--ds-safe-top-min)] left-[10px] grid size-[48px] place-items-center bg-[var(--torna,var(--lletra))] text-3xl font-bold text-[var(--torna-lletra,var(--paper))] no-underline"
       >
         <span aria-hidden="true">←</span>
       </Link>
@@ -84,7 +85,7 @@ export function Fact({
           (frase
             ? 'text-lg leading-[1.35] font-semibold [text-wrap:pretty]'
             : 'display text-d-sm leading-[1.02]') +
-          (unknown ? ' text-unknown' : '')
+          (unknown ? ' text-fg-muted' : '')
         }
       >
         {value}
@@ -139,6 +140,7 @@ export function FetsDe({
 export function Qui({
   phase,
   faces,
+  noms,
   going,
   left,
   total,
@@ -146,6 +148,8 @@ export function Qui({
 }: {
   readonly phase: EventPhase
   readonly faces: readonly Face[]
+  /** Els de les primeres cares. Buit mentre no se saben. */
+  readonly noms: readonly string[]
   readonly going: number
   /** Null quan no hi ha topall, o quan no se sap quanta gent hi va. */
   readonly left: number | null
@@ -159,7 +163,11 @@ export function Qui({
       : phase === 'live'
         ? [going === 0 ? null : `${t('event.whoComes', { count: going })}.`]
         : [
-            going === 0 ? null : `${t('event.whoComes', { count: going })}.`,
+            going === 0
+              ? null
+              : noms.length === 0
+                ? `${t('event.whoComes', { count: going })}.`
+                : `${t('event.whoNames', { count: going, people: peopleLine(noms, going, t) })}.`,
             left === null
               ? null
               : left === 0

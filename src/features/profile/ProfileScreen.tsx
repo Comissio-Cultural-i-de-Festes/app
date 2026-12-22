@@ -384,10 +384,10 @@ export function ProfileScreen() {
                   void i18n.changeLanguage(code)
                 }}
                 className={
-                  'min-h-[44px] rounded-chip px-4 text-sm font-bold ' +
+                  'min-h-[44px] border-0 bg-transparent px-3 text-md font-bold ' +
                   (code === locale
-                    ? 'bg-brand-cta text-on-brand'
-                    : 'border border-border-strong text-fg-secondary')
+                    ? 'text-brand-label underline decoration-[3px] underline-offset-[6px]'
+                    : 'text-fg-muted')
                 }
               >
                 {t(`language.${code}`)}

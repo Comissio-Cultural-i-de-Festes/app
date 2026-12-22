@@ -49,6 +49,7 @@ import { useBack } from '@/lib/useBack'
 
 import { CalendarRow } from './Calendar'
 import { MeetingActa, MeetingRoster } from './Meeting'
+import { facesNames, useFaceNames } from './names'
 import { eventPhase } from './phase'
 import { ViatgerBlock } from './ViatgerBlock'
 import { BigCountdown, InterestBlock } from './Teaser'
@@ -110,6 +111,7 @@ export function EventScreen() {
     queryKey: eventKeys.waitlist(id),
     queryFn: () => fetchWaitlist(id),
   })
+  const names = useFaceNames(summaryOf(summaries.data ?? [], id).faces)
   const coverPath = titleIsHidden(event.data?.titulo) ? null : (event.data?.cover_url ?? null)
   const covers = useCovers([coverPath])
 
@@ -162,6 +164,7 @@ export function EventScreen() {
   const e = event.data
   const summary = summaryOf(summaries.data ?? [], id)
   const { going, faces, mine, attended } = summary
+  const noms = facesNames(faces, names.data)
   // Començada i acabada no són el mateix. El que es fa ABANS —dir que hi vas,
   // compartir-la, desar-la al calendari— es tanca en començar; el que DESCRIU la
   // nit —el temps del verb, la foto en color— espera que acabi.
@@ -174,7 +177,7 @@ export function EventScreen() {
   const left = known ? placesLeft(e, going) : null
   const cover = covers.data?.get(coverPath ?? '') ?? null
 
-  // Mentre la festa passa, la pregunta deixa de ser «hi véns?». I un cop fitxat
+  // Mentre la festa passa, la pregunta deixa de ser «hi vens?». I un cop fitxat
   // tampoc es torna a fer. Una reunió es pot contestar fins que la junta la tanca.
   const asks = isMeeting
     ? e.tancada_at === null
@@ -193,6 +196,7 @@ export function EventScreen() {
       <Qui
         phase={phase}
         faces={faces}
+        noms={phase === 'upcoming' ? noms : []}
         going={phase === 'live' && attended > 0 ? attended : going}
         left={left}
         total={e.plazas}
@@ -212,8 +216,9 @@ export function EventScreen() {
     />
   ) : null
 
+  // Si ja es pot fitxar, al peu hi va «Soc aquí» i la resposta segueix al seu lloc.
   const peu = strips ? (
-    <div className="peu-tires">
+    <div className={checkin === null ? 'peu-tires' : ''}>
       <Resposta
         event={e}
         summary={summary}
@@ -228,11 +233,17 @@ export function EventScreen() {
   ) : null
 
   return (
-    <main data-fitxa={id} className={`min-h-dvh bg-app ${strips ? 'amb-tires' : 'with-tabbar'}`}>
+    <main
+      data-fitxa={id}
+      className={`min-h-dvh bg-app ${strips || (checkin !== null && !justCheckedIn) ? 'amb-tires' : 'with-tabbar'}`}
+    >
       {isMeeting ? (
         <Reunio event={e} closed={closed} peu={peu} />
       ) : hidden ? (
-        <div data-tinta="negre">
+        <div
+          data-tinta="negre"
+          className="contents [--torna-lletra:oklch(0.984_0.015_81)] [--torna:oklch(0.2_0.012_36)]"
+        >
           <Torna />
           <Tapat event={e} as="h1" className="cartell-fitxa" />
         </div>
@@ -253,7 +264,7 @@ export function EventScreen() {
           <div className={`flex flex-col gap-9 pt-7 pb-12 [--vora:var(--paper)] ${GUTTER}`}>
             {qui}
             <FetsDe event={e} />
-            <Estat mine={mine} />
+            {started && mine === 'si' ? null : <Estat mine={mine} />}
             {/* Al peu de la pantalla (`fixed`) sigui on sigui: això és l'ordre amb què
                 es llegeix i es recorre. A la porta, primer «ja hi ets?». */}
             {checkin === null ? peu : null}

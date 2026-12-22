@@ -86,7 +86,8 @@
     "areIn": "són dins",
     "big": {
       "saved": "Desat",
-      "notSaved": "No desat"
+      "notSaved": "No desat",
+      "notOurs": "No és nostre"
     }
   },
   "entry": {
@@ -285,13 +286,15 @@
       "refused": "Aquest cop no hi entres.",
       "refusedSub": "Hi havia més gent que llits. Torna-ho a demanar si es mou res."
     },
-    "shareText": "{{title}} — hi véns? {{link}}",
+    "shareText": "{{title}} — hi vens? {{link}}",
     "shared": "Copiat",
     "left_one": "Queda {{count}} plaça de {{total}}.",
     "left_other": "Queden {{count}} places de {{total}}.",
     "send": "Envia el cartell a algú",
     "earned_one": "{{count}} punt per a qui hi va ser.",
-    "earned_other": "{{count}} punts per a qui hi va ser."
+    "earned_other": "{{count}} punts per a qui hi va ser.",
+    "whoNames_one": "Hi va {{people}}",
+    "whoNames_other": "Hi van {{people}}"
   },
   "eventType": {
     "fiesta": "Festa",
@@ -405,7 +408,7 @@
   "checkin": {
     "title": "Ja hi ets?",
     "lede": "Fitxa des d'aquí mateix. Mira on ets i, si ets al lloc, ja està: no cal que ningú t'escanegi res.",
-    "here": "Sóc aquí",
+    "here": "Soc aquí",
     "locating": "Mirant on ets…",
     "sending": "Fitxant…",
     "done_one": "Fitxat. {{count}} punt.",
@@ -510,7 +513,7 @@
     "failed": "No s'ha pogut fer la targeta",
     "nothingAuto": "No es publica res sol. Decideixes tu, cada vegada.",
     "downloadNote": "Aquest mòbil no comparteix imatges des del navegador. La tens a les fotos i la puges tu.",
-    "checkin": "Ja sóc dins",
+    "checkin": "Ja soc dins",
     "ranking": "Rànquing de la comi",
     "recap": "ja ha passat",
     "weAre": "{{dins}} de {{total}} ja hi som",
@@ -761,7 +764,7 @@
         "comi": "Tota la comi"
       },
       "abastSub": {
-        "junta": "No surt a la paret de ningú. Els socis no la veuen ni sabent-ne l'enllaç, i no dóna punts ni ratxa a ningú.",
+        "junta": "No surt a la paret de ningú. Els socis no la veuen ni sabent-ne l'enllaç, i no dona punts ni ratxa a ningú.",
         "comi": "Surt a la paret de tothom, sota les festes, i tots hi poden dir si hi seran."
       },
       "pointsMeetingHint": "Es donen quan tanquis la reunió, no en confirmar: qui diu que hi serà i no hi és, no en fa.",
@@ -801,11 +804,11 @@
       "previewNoDate": "Posa-hi una hora i es destaparà sol",
       "previewHiddenFields": "El lloc, la descripció, la portada i com es torna: amagats fins llavors.",
       "publish": "Publica-ho",
-      "publishNow": "Es veurà de seguida a l’inici de tothom.",
+      "publishNow": "Es veurà de seguida a la paret de tothom.",
       "publishHidden": "Es destapa sol a l'hora que has posat. No has de fer res més.",
       "saveDraft": "Guarda i plega",
       "saveChanges": "Desa els canvis",
-      "saveChangesNote": "Ja és a l’inici de tothom: el canvi es veu de seguida.",
+      "saveChangesNote": "Ja és a la paret de tothom: el canvi es veu de seguida.",
       "live": "Publicat",
       "liveSub_one": "Ho veu {{count}} persona de la comi, ara mateix.",
       "liveSub_other": "Ho veuen {{count}} persones de la comi, ara mateix.",
@@ -821,7 +824,7 @@
       "delete": "Esborra aquest esdeveniment",
       "deleteAsk": "Segur? Desapareix per sempre, amb qui s'hi hagi apuntat. No es pot desfer.",
       "deleteConfirm": "Esborra-ho",
-      "deleteHasPoints": "Aquest ja té punts donats i no es pot esborrar: els punts es quedarien sense saber d’on venen. Despublica’l i desapareix de l’inici de tothom.",
+      "deleteHasPoints": "Aquest ja té punts donats i no es pot esborrar: els punts es quedarien sense saber d’on venen. Despublica’l i desapareix de la paret de tothom.",
       "previewBeforeReveal": "Abans de revelar",
       "previewAfterReveal": "Un cop revelat",
       "previewDetail": "Fitxa",
@@ -1142,7 +1145,7 @@
       "means": {
         "member": "Perd el panell de junta. Els punts, les assistències i les fotos es queden.",
         "admin": "Crea esdeveniments, escaneja, aprova socis i nomena admins.",
-        "owner": "Només n'hi pot haver un. Es dóna des de «Traspassa la propietat»."
+        "owner": "Només n'hi pot haver un. Es dona des de «Traspassa la propietat»."
       },
       "log": {
         "named": "{{actor}} ha fet {{target}} admin",
@@ -1306,7 +1309,7 @@
       "lead": "Dades des del setembre. S’actualitza sol; no cal exportar res.",
       "drifting": {
         "title": "Seguiment",
-        "lead": "Venien sovint i fa dues activitats seguides que no vénen.",
+        "lead": "Venien sovint i fa dues activitats seguides que no venen.",
         "none": "Ningú despenjat ara mateix. Millor.",
         "was": "Va venir a {{n}} de les {{total}} que li comptaven",
         "last": "Última: {{event}} · {{when}}",
@@ -1441,9 +1444,9 @@
       "hint": "Escriu-la i tria-la de la llista: així la gent la llegeix i, alhora, hi pot fitxar. Sense punt al mapa només queda l'escàner.",
       "placeholder": "Sala Alfa, Carrer Inventat 12…",
       "searching": "Buscant…",
-      "noPoint": "Encara no hi ha punt. Tria un resultat, prem «sóc aquí» o enganxa-hi les coordenades.",
+      "noPoint": "Encara no hi ha punt. Tria un resultat, prem «soc aquí» o enganxa-hi les coordenades.",
       "mapLabel": "Mapa amb el punt de l'esdeveniment",
-      "here": "Sóc aquí",
+      "here": "Soc aquí",
       "locating": "Mirant on ets…",
       "clear": "Treu el punt",
       "noFix": "No hem pogut saber on ets. Tria un resultat de la cerca o enganxa-hi les coordenades.",
@@ -1790,7 +1793,7 @@
     "saidNoShort": "Havia dit que no hi podia ser",
     "saidYesShort": "Havia dit que hi seria",
     "noAnswer": "No va dir res",
-    "closeCta": "Tanca-la i dóna els punts",
+    "closeCta": "Tanca-la i dona els punts",
     "closeCtaNoPoints": "Tanca-la",
     "closeAgain": "Es pot tornar a obrir mentre no acabi el trimestre. Cada canvi queda al registre.",
     "shared": "repartits en tancar-la",
@@ -1958,7 +1961,7 @@
       "title": "A muntar",
       "hint": "Vine a muntar una activitat",
       "done": "Has vingut a muntar",
-      "about": "Has vingut abans que ningú a fer la part que no es veu. La dóna la junta amb els punts de muntatge.",
+      "about": "Has vingut abans que ningú a fer la part que no es veu. La dona la junta amb els punts de muntatge.",
       "won": "Has vingut a muntar. Es queda al teu perfil."
     },
     "copilot": {
@@ -2258,7 +2261,7 @@
     "driverPhones": "Aquests telèfons només els veus tu, i només dels que han pujat al teu cotxe. Ells no veuen el teu, ni els telèfons entre ells.",
     "call": "Trucar",
     "nudge": "Avisa'ls a tots",
-    "nudgeText": "Sóc {{who}} i porto el cotxe a {{event}}: {{when}} des de {{from}}.",
+    "nudgeText": "Soc {{who}} i porto el cotxe a {{event}}: {{when}} des de {{from}}.",
     "withdraw": "Retiro el cotxe",
     "withdrawSure": "Si el retires, els {{count}} es queden sense plaça. Avisa’ls tu pel grup: fes-ho aviat, no divendres.",
     "boarded_one": "{{count}} ha pujat",
@@ -2283,7 +2286,7 @@
     "invitedOk": "Plaça guardada. Ara li toca decidir."
   },
   "scanner": {
-    "ok": "Fitxat. Ja és dins",
+    "ok": "És dins",
     "okWalkin": "No estava apuntat, però endavant",
     "okWalkinReview": "Entra, però no estava apuntat ni ha pagat",
     "okWalkinReviewFree": "Entra, però no estava apuntat",
@@ -2321,7 +2324,7 @@
     "points_other": "{{count}} punts"
   },
   "tires": {
-    "nom": "Hi véns?",
+    "nom": "Hi vens?",
     "cua": "Fes cua",
     "demana": "Demana plaça",
     "espera": "Un moment…",
@@ -2356,7 +2359,8 @@
     "first": "Obres tu la llista. La teva cara ja hi surt.",
     "calendar": "Al calendari",
     "tell": "Avisa algú",
-    "back": "Torna al cartell"
+    "back": "Torna al cartell",
+    "names": "Hi vas amb {{people}}."
   },
   "paret": {
     "title": "La paret",

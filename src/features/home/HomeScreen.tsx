@@ -13,6 +13,7 @@ import { InterestBlock, InterestCount } from '@/features/event/Teaser'
 import { eventKeys, fetchWaitlist, formatPrice } from '@/features/event/api'
 import { segellDe } from '@/features/event/cartell'
 import { countdown, countdownLabel, countdownShape } from '@/features/event/countdown'
+import { eventPhase } from '@/features/event/phase'
 import { eventTitle, titleIsHidden } from '@/features/event/title'
 import { useRevealed } from '@/features/event/useRevealed'
 import { enlaira } from '@/features/event/vol'
@@ -81,7 +82,10 @@ export function HomeScreen() {
   // tocava: és la resposta a una cosa que vas demanar tu. El que hi havia baixa a
   // la paret, i torna al seu lloc quan hagis contestat i tornis.
   const revealed = useRevealed()
-  const hero = revealed ?? home.hero
+  // Menys si n'hi ha un en marxa: aquest és per a ara, i l'altre pot esperar.
+  const ara =
+    home.hero !== null && eventPhase(home.hero.starts_at, home.hero.ends_at, now) === 'live'
+  const hero = ara ? home.hero : (revealed ?? home.hero)
   const rest = [...(home.hero === null ? [] : [home.hero]), ...home.rest].filter(
     (e) => e.id !== hero?.id,
   )
@@ -312,7 +316,7 @@ function Gran({
       ? null
       : (formatPrice(event.precio_cents, INTL_LOCALE[locale]) ?? t('event.facts.free'))
   // Fitxar era el flux més car de l'app: obrir, tocar el cartell, recórrer avall
-  // i llavors «Sóc aquí». Mentre la finestra és oberta i encara no consto dins, la
+  // i llavors «Soc aquí». Mentre la finestra és oberta i encara no consto dins, la
   // tira porta directe a l'àncora del bloc: un toc, zero scroll. Només per a qui
   // hi anava: qui havia dit que no no pot rebre com a única tira la de fitxar.
   const cta = homeCta(mine, isOpen(checkinWindow(event.starts_at, event.ends_at), now), answers)

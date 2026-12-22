@@ -16,7 +16,7 @@ export type Escola = (typeof ESCOLES)[number]
  * El quart va arribar amb la migració 48.
  *
  * Una reunió no és una festa amb un interruptor posat —no té places, ni preu,
- * ni portada, ni cotxes, i el que demana no és «hi véns?» sinó «hi pots
+ * ni portada, ni cotxes, i el que demana no és «hi vens?» sinó «hi pots
  * ser?»— i per això és un valor de `tipo` i no un booleà més, a diferència de
  * `cal_confirmacio` i `te_cotxes`.
  */

@@ -20,13 +20,19 @@ type Translate = ReturnType<typeof useTranslation>['t']
  * els noms: l'endemà d'una festa gran es va anunciar que n'eren 245.
  */
 export function movementLine(names: readonly string[], total: number, t: Translate): string {
+  return t('home.movement.line', {
+    people: peopleLine(names, total, t),
+    count: Math.max(total, Math.min(names.length, 2)),
+  })
+}
+
+/** Dos noms i un recompte: «Marc, Júlia i 3 més». */
+export function peopleLine(names: readonly string[], total: number, t: Translate): string {
   const shown = names.slice(0, 2).map(firstName)
   const others = Math.max(0, total - shown.length)
 
   // La «i» va amb el que acaba la llista. Amb un recompte després, els dos noms
   // van separats per una coma, o la línia diria «Marc i Júlia i 2 més».
   const listed = shown.join(others > 0 ? t('home.movement.comma') : t('home.movement.and'))
-  const people = others > 0 ? t('home.movement.more', { people: listed, count: others }) : listed
-
-  return t('home.movement.line', { people, count: Math.max(total, shown.length) })
+  return others > 0 ? t('home.movement.more', { people: listed, count: others }) : listed
 }

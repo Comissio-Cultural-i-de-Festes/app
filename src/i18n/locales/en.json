@@ -86,7 +86,8 @@
     "areIn": "are in",
     "big": {
       "saved": "Saved",
-      "notSaved": "Not saved"
+      "notSaved": "Not saved",
+      "notOurs": "Not ours"
     }
   },
   "entry": {
@@ -291,7 +292,9 @@
     "left_other": "{{count}} places left of {{total}}.",
     "send": "Send the poster to somebody",
     "earned_one": "{{count}} point for whoever was there.",
-    "earned_other": "{{count}} points for whoever was there."
+    "earned_other": "{{count}} points for whoever was there.",
+    "whoNames_one": "{{people}} is going",
+    "whoNames_other": "{{people}} are going"
   },
   "eventType": {
     "fiesta": "Party",
@@ -2328,7 +2331,7 @@
     "pista": {
       "si": "People will see you’re going",
       "cua": "The queue is private",
-      "demana": "The committee decides"
+      "demana": "The board decides"
     },
     "feta": {
       "si": "It’s yours",
@@ -2342,9 +2345,9 @@
       "reunioSub": "Points once it’s closed"
     },
     "dit": {
-      "potser": "Down as a maybe, and only the committee sees it. Tear the other one when you know.",
-      "no": "No problem, next time. Only the committee sees it.",
-      "cua": "You’re in the queue. If somebody drops out, the committee will tell you.",
+      "potser": "Down as a maybe, and only the board sees it. Tear the other one when you know.",
+      "no": "No problem, next time. Only the board sees it.",
+      "cua": "You’re in the queue. If somebody drops out, the board will tell you.",
       "demanada": "Asked for. We’ll tell you in the group once it’s decided.",
       "reunio": "Noted: you’ll be there."
     }
@@ -2356,7 +2359,8 @@
     "first": "You open the list. Your face is on it.",
     "calendar": "Add to calendar",
     "tell": "Tell somebody",
-    "back": "Back to the poster"
+    "back": "Back to the poster",
+    "names": "You’re going with {{people}}."
   },
   "paret": {
     "title": "The wall",

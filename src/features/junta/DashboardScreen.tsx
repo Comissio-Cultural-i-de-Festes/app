@@ -39,7 +39,7 @@ import { JuntaHeader } from './JuntaHeader'
  */
 
 const GUTTER = 'px-[var(--ds-gutter)] lg:px-14'
-const CARD = 'border border-surface-5 bg-surface-1 px-10 py-10'
+const CARD = 'border-t-[3px] border-fg pt-6 pb-4'
 const ACTION = 'mt-6 text-sm font-bold text-brand-label [text-wrap:pretty]'
 
 export function DashboardScreen() {
@@ -71,7 +71,7 @@ export function DashboardScreen() {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-x-8">
             {(periods.data ?? []).map((p) => (
               <Chip
                 key={p.codi}
@@ -149,7 +149,7 @@ function Cards({
         <div className="flex items-center gap-8">
           <p className="tabular display text-d-lg text-warning">{String(data.despenjats.length)}</p>
           <div className="min-w-0 flex-1">
-            <h2 className="display text-d-xs">{t('junta.dashboard.drifting.title')}</h2>
+            <h2 className="display text-d-sm">{t('junta.dashboard.drifting.title')}</h2>
             <p className="mt-[3px] text-sm text-fg-muted [text-wrap:pretty]">
               {t('junta.dashboard.drifting.lead')}
             </p>
@@ -175,7 +175,7 @@ function Cards({
       <div className="mt-9 grid gap-9 lg:grid-cols-3">
         {/* Assistència: el que es llegeix és la forma de la corba. */}
         <section className={CARD}>
-          <h2 className="eyebrow text-fg-muted">{t('junta.dashboard.attendance.title')}</h2>
+          <h2 className="display text-d-sm">{t('junta.dashboard.attendance.title')}</h2>
           {/* `title` nomes parla amb el ratoli: al mobil —on aquest tauler
               tambe es mira— i a un lector de pantalla, les barres eren
               decoracio muda. Una llista amb nom per barra es recorrible. */}
@@ -195,7 +195,7 @@ function Cards({
                       <div className="flex h-[106px] flex-col justify-end">
                         <span className="tabular mb-1 text-sm font-bold">{a.quants}</span>
                         <span
-                          className="bg-[var(--ds-chart-fill)]"
+                          className="bg-fg"
                           style={{ height: `${String((a.quants / maxAttendance) * 80)}px` }}
                         />
                       </div>
@@ -235,7 +235,7 @@ function Cards({
             mitjana diu el contrari del que passa: una casa rural de divuit
             places sempre plena no és menys popular que una festa de quaranta. */}
         <section className={CARD}>
-          <h2 className="eyebrow text-fg-muted">{t('junta.dashboard.types.title')}</h2>
+          <h2 className="display text-d-sm">{t('junta.dashboard.types.title')}</h2>
           <div className="mt-8 grid gap-7">
             {data.per_tipus.map((r) => (
               <div key={r.tipo}>
@@ -245,9 +245,9 @@ function Cards({
                     {t('junta.dashboard.types.avg', { n: averageLabel.format(r.mitjana) })}
                   </span>
                 </div>
-                <div aria-hidden="true" className="mt-[5px] h-[8px] bg-surface-3">
+                <div aria-hidden="true" className="mt-[5px] h-[14px]">
                   <div
-                    className="h-[8px] bg-[var(--ds-chart-fill)]"
+                    className="h-[14px] bg-fg"
                     style={{ width: `${String(Math.round((r.mitjana / maxType) * 100))}%` }}
                   />
                 </div>
@@ -262,7 +262,7 @@ function Cards({
         </section>
 
         <section className={CARD}>
-          <h2 className="eyebrow text-fg-muted">{t('junta.dashboard.schools.title')}</h2>
+          <h2 className="display text-d-sm">{t('junta.dashboard.schools.title')}</h2>
           <ul className="mt-6">
             {data.escoles.map((s) => (
               <li
@@ -296,7 +296,7 @@ function Cards({
 
       <div className="mt-9 grid items-start gap-9 lg:grid-cols-[2fr_1fr]">
         <section className={CARD}>
-          <h2 className="eyebrow text-fg-muted">{t('junta.dashboard.points.title')}</h2>
+          <h2 className="display text-d-sm">{t('junta.dashboard.points.title')}</h2>
           <div className="mt-8 grid gap-6">
             {sources.map((r) => (
               <div key={r.motivo}>
@@ -306,11 +306,8 @@ function Cards({
                     {r.punts} {t('share.points')} · {r.pct}%
                   </span>
                 </div>
-                <div aria-hidden="true" className="h-[8px] bg-surface-3">
-                  <div
-                    className="h-[8px] bg-[var(--ds-chart-fill)]"
-                    style={{ width: `${String(r.pct)}%` }}
-                  />
+                <div aria-hidden="true" className="h-[14px]">
+                  <div className="h-[14px] bg-fg" style={{ width: `${String(r.pct)}%` }} />
                 </div>
               </div>
             ))}
@@ -354,7 +351,7 @@ function Cards({
 
         {/* El que el tauler encara no pot dir, escrit a la pantalla i no en un
             comentari: la junta canvia cada any i algú preguntarà. */}
-        <section className="border border-surface-5 px-10 py-10">
+        <section className="border-t-[3px] border-fg pt-6 pb-4">
           <h2 className="eyebrow-sm text-brand-accent">{t('junta.dashboard.limits.title')}</h2>
           <ul className="mt-5 grid gap-4 text-sm text-fg-secondary">
             <li className="[text-wrap:pretty]">— {t('junta.dashboard.limits.years')}</li>
@@ -437,10 +434,8 @@ function Chip({
       aria-pressed={on}
       onClick={onClick}
       className={
-        'flex min-h-[40px] items-center rounded-round px-8 text-sm-lo ' +
-        (on
-          ? 'bg-brand-cta font-bold text-on-brand'
-          : 'border border-border-strong font-semibold text-fg-secondary')
+        'display flex min-h-[44px] items-center border-0 border-b-[6px] bg-transparent px-0 pt-3 text-d-xs ' +
+        (on ? 'border-brand-cta text-brand-icon' : 'border-transparent text-fg-muted')
       }
     >
       {children}

@@ -16,7 +16,9 @@ import { prefetchHome, prefetchJunta } from './startPrefetch'
  * mira la ruta en muntar-se; la porta no es desmunta en navegar, i el que es
  * demana després ho fa cada pantalla.
  *
- * Torna si aquest mòbil ja sap que aquest compte ha fet el primer cop.
+ * Torna si aquest mòbil ja sap que aquest compte és actiu i ha fet el primer cop. A
+ * un pendent o una baixa la RLS li torna buit, i abans del perfil un recompte buit
+ * es pintaria com si fos el de debò.
  */
 export function useStartPrefetch(profile: MyProfile | null | undefined): boolean {
   const client = useQueryClient()
@@ -35,5 +37,5 @@ export function useStartPrefetch(profile: MyProfile | null | undefined): boolean
     if (profile) writeStartHint(userId, profile)
   }, [userId, profile])
 
-  return hint?.escola === true
+  return hint?.escola === true && hint.estat === 'actiu'
 }

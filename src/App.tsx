@@ -516,7 +516,9 @@ function Gates() {
   if (!session) return <EntryScreen />
 
   return (
-    <UserIdContext value={session.user.id}>
+    // Amb `key`: si la sessió canvia de persona sense passar per la porta, el que hi
+    // havia a mig escriure no es pot desar al compte de qui acaba d'entrar.
+    <UserIdContext key={session.user.id} value={session.user.id}>
       {/* A l'arrel i no a cap pantalla: es fitxa a la porta i tot seguit es
           guarda el mòbil, o sigui que la pantalla on es va prémer el botó no
           es torna a obrir. */}

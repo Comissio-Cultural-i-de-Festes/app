@@ -582,7 +582,7 @@ function PaidRow({
           <PaymentMemberName profile={row.profiles} />
           <span
             className={
-              'mt-[2px] block text-sm-lo font-bold tracking-[0.06em] uppercase ' +
+              'mt-[2px] block text-sm-lo font-bold ' +
               (row.pagado ? 'text-success' : 'text-warning-deep')
             }
           >

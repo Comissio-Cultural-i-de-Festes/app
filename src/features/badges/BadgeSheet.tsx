@@ -120,7 +120,7 @@ export function BadgeSheet({
                     'box-content rounded-full border-2 border-app ' + (i === 0 ? '' : '-ml-[9px]')
                   }
                 >
-                  <Avatar src={src} size={28} />
+                  <Avatar src={src} size={26} />
                 </span>
               ))}
             </span>

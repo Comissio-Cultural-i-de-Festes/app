@@ -298,7 +298,7 @@ function Fact({ label, value }: { readonly label: string; readonly value: string
 function Empty({ points, eventId }: { readonly points: string; readonly eventId: string }) {
   const { t } = useTranslation()
   return (
-    <section className="px-[12px] pt-9">
+    <section className="px-[var(--ds-gutter)] pt-9">
       <Nota
         titol={t('rides.emptyTitle')}
         accio={

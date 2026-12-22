@@ -119,7 +119,7 @@ export function QrScreen() {
 
           <div className="mx-auto mt-10 grid aspect-square w-full max-w-[260px] place-items-center border-[3px] border-dashed border-fg p-8">
             <div>
-              <p className="display text-d-md text-brand-icon [text-wrap:balance]">
+              <p className="display text-d-md text-brand-icon [text-wrap:balance] [:root[data-tema=nit]_&]:text-fg">
                 {t('qr.notYet.title')}
               </p>
               <p className="mt-5 text-md leading-[1.4] [text-wrap:pretty]">

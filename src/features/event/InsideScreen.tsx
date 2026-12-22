@@ -156,7 +156,7 @@ export function InsideScreen() {
                 {rows.length}
               </span>
               {e?.ubicacion == null ? null : (
-                <span className="eyebrow mt-5 max-w-full truncate px-4 text-xs-lo tracking-[0.18em] text-fg-muted">
+                <span className="eyebrow mt-5 max-w-full truncate px-4 text-xs-lo text-fg-muted">
                   {e.ubicacion}
                 </span>
               )}

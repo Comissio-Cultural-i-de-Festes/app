@@ -158,7 +158,7 @@ export function MyRideScreen() {
                   key={r.user_id}
                   className={`flex min-h-[64px] items-center gap-5 border-t border-surface-4 py-6 ${GUTTER}`}
                 >
-                  <Avatar src={null} size={40} />
+                  <Avatar src={null} size={36} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-base font-bold">{r.nombre}</span>
                     <span className="tabular mt-[2px] block text-sm-lo text-[var(--ds-text-muted-lo)]">
@@ -218,7 +218,7 @@ export function MyRideScreen() {
                           }}
                           className="flex min-h-[52px] w-full items-center gap-4 border-b border-surface-4 text-left disabled:opacity-60"
                         >
-                          <Avatar src={c.avatar_url} size={30} />
+                          <Avatar src={c.avatar_url} size={36} />
                           <span className="min-w-0 flex-1 truncate text-base font-semibold">
                             {c.nombre}
                           </span>

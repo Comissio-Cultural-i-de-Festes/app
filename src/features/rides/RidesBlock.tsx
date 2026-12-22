@@ -67,7 +67,7 @@ export function RidesBlock({ eventId }: { readonly eventId: string }) {
                   className={index === 0 ? '' : '-ml-5'}
                   style={{ zIndex: FACES - index }}
                 >
-                  <Avatar src={f.url} size={34} />
+                  <Avatar src={f.url} size={36} />
                 </span>
               ))}
             </span>

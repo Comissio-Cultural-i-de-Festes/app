@@ -180,7 +180,7 @@ function Fila({ soci }: { readonly soci: HoresSoci }) {
     <li
       className={`flex min-h-[64px] flex-wrap items-center gap-5 border-b border-surface-4 py-6 ${GUTTER}`}
     >
-      <Avatar src={soci.avatar_url} size={40} />
+      <Avatar src={soci.avatar_url} size={36} />
       <span className="min-w-0 flex-1 basis-[110px]">
         <span className="block text-lg font-semibold text-fg">{soci.nombre}</span>
         {on === '' ? null : <span className="mt-1 block text-sm-lo text-fg-muted-lo">{on}</span>}
@@ -214,7 +214,7 @@ function HoresSkeleton() {
       </div>
       {[0, 1, 2, 3, 4].map((i) => (
         <div key={i} className={`flex items-center gap-5 border-b border-surface-4 py-6 ${GUTTER}`}>
-          <SkeletonBar w="w-[40px]" h="h-[40px]" className="flex-none rounded-round" />
+          <SkeletonBar w="w-[36px]" h="h-[36px]" className="flex-none rounded-round" />
           <div className="min-w-0 flex-1">
             <SkeletonBar w="w-[45%]" h="h-[15px]" />
             <SkeletonBar w="w-[30%]" h="h-[10px]" className="mt-3" />

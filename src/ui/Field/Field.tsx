@@ -1,12 +1,8 @@
 import type { InputHTMLAttributes, ReactNode, Ref } from 'react'
 
 /**
- * El bloc amb vora i una etiqueta en majúscules a sobre del contingut, de la
- * pantalla d'invitació. S'usa tant per al codi d'invitació de només lectura com
- * per als camps que la persona escriu, i per això la carcassa és a part de
- * l'entrada.
- *
- * Quadrat, com tot el que pren una decisió en aquestes pantalles.
+ * Un camp: l'etiqueta a sobre i la caixa a sota, com a la resta de formularis.
+ * La carcassa va a part de l'entrada perquè el codi d'invitació només es llegeix.
  */
 
 interface FieldShellProps {
@@ -33,7 +29,7 @@ interface FieldShellProps {
   readonly invalid?: boolean
 }
 
-const LABEL = 'eyebrow-sm text-fg-muted'
+const LABEL = 'eyebrow mb-2 block text-fg'
 
 export function FieldShell({
   label,
@@ -49,20 +45,20 @@ export function FieldShell({
   const edge = variant === 'dashed' ? 'border-dashed border-[var(--ds-border-input)]' : solid
 
   return (
-    <div
-      className={`flex items-center justify-between gap-3 border ${edge} bg-surface-1 px-[18px] py-[15px]`}
-    >
-      <div className="min-w-0 flex-1">
-        {htmlFor ? (
-          <label className={`block ${LABEL}`} htmlFor={htmlFor}>
-            {label}
-          </label>
-        ) : (
-          <div className={LABEL}>{label}</div>
-        )}
-        {children}
+    <div>
+      {htmlFor ? (
+        <label className={LABEL} htmlFor={htmlFor}>
+          {label}
+        </label>
+      ) : (
+        <div className={LABEL}>{label}</div>
+      )}
+      <div
+        className={`flex min-h-[53px] items-center justify-between gap-3 border ${edge} bg-surface-1 px-[14px] py-3`}
+      >
+        <div className="min-w-0 flex-1">{children}</div>
+        {aside}
       </div>
-      {aside}
     </div>
   )
 }
@@ -105,7 +101,7 @@ export function TextField({ id, label, ref, prefix, ...rest }: TextFieldProps) {
       id={id}
       ref={ref}
       className={
-        'mt-[7px] min-h-[30px] w-full border-0 bg-transparent p-0 text-xl font-semibold ' +
+        'min-h-[27px] w-full border-0 bg-transparent p-0 text-lg font-semibold ' +
         'text-fg caret-[var(--ds-brand-strong)] outline-none ' +
         'placeholder:text-[var(--ds-text-faint)] placeholder:font-normal'
       }
@@ -118,10 +114,7 @@ export function TextField({ id, label, ref, prefix, ...rest }: TextFieldProps) {
         input
       ) : (
         <div className="flex items-baseline gap-[3px]">
-          <span
-            aria-hidden="true"
-            className="mt-[7px] flex-none text-xl font-semibold text-fg-faint"
-          >
+          <span aria-hidden="true" className="flex-none text-lg font-semibold text-fg-faint">
             {prefix}
           </span>
           {input}

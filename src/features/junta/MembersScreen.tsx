@@ -147,7 +147,7 @@ export function MembersScreen() {
                 to={`/junta/socis/${row.id}`}
                 className={`flex min-h-[64px] items-center gap-5 py-6 text-fg no-underline ${GUTTER}`}
               >
-                <Avatar src={row.avatar_url} size={40} />
+                <Avatar src={row.avatar_url} size={36} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-3">
                     <span className="min-w-0 truncate text-lg font-semibold">{row.nombre}</span>
@@ -213,7 +213,7 @@ function MembersSkeleton() {
           key={i}
           className={`flex min-h-[64px] items-center gap-5 border-b border-surface-4 py-6 ${GUTTER}`}
         >
-          <SkeletonBar w="w-[40px]" h="h-[40px]" className="flex-none rounded-round" />
+          <SkeletonBar w="w-[36px]" h="h-[36px]" className="flex-none rounded-round" />
           <div className="min-w-0 flex-1">
             <SkeletonBar w="w-[62%]" h="h-[15px]" />
             <SkeletonBar w="w-[45%]" h="h-[10px]" className="mt-3" />

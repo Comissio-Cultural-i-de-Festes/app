@@ -69,7 +69,7 @@ export function ScoreboardScreen() {
           {t(errorKey(board.error))}
         </p>
       ) : !anyPoints ? (
-        <div className="px-[12px] pt-8">
+        <div className="px-[var(--ds-gutter)] pt-8">
           <Nota titol={t('gimcana.boardEmpty')} />
         </div>
       ) : (

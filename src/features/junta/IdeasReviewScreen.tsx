@@ -157,7 +157,7 @@ function Row({ proposal }: { readonly proposal: Proposal }) {
       <span className="min-w-0 flex-1">
         <span className="block text-base font-bold [text-wrap:pretty]">{proposal.titol}</span>
         <span className="mt-2 flex items-center gap-3">
-          <Avatar src={proposal.autor?.avatar_url ?? null} size={20} />
+          <Avatar src={proposal.autor?.avatar_url ?? null} size={26} />
           <span className="min-w-0 truncate text-sm-lo text-[var(--ds-text-muted-lo)]">
             {proposal.autor?.nombre ?? ''}
           </span>

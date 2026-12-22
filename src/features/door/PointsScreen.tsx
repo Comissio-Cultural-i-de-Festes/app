@@ -183,10 +183,10 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
                     >
                       ✓
                     </span>
-                    <Avatar src={null} size={34} />
+                    <Avatar src={null} size={36} />
                     <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       <span className="block text-base font-semibold">{row.nombre}</span>
-                      <span className="mt-[2px] block text-xs-lo font-semibold tracking-[0.05em] text-[var(--ds-text-muted-lo)] uppercase">
+                      <span className="mt-[2px] block text-xs-lo font-semibold text-[var(--ds-text-muted-lo)]">
                         {[
                           row.escola === null ? null : t(`escolaShort.${row.escola}`),
                           row.curs === null ? null : t(`onboarding.year.${row.curs}`),

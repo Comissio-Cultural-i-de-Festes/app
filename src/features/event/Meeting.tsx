@@ -74,7 +74,7 @@ export function MeetingRoster({ event }: { readonly event: EventRow }) {
               className="relative rounded-full border-2 border-app [box-sizing:content-box]"
               style={{ marginLeft: index === 0 ? 0 : -11, zIndex: 5 - index }}
             >
-              <Avatar src={row.avatar_url} size={34} />
+              <Avatar src={row.avatar_url} size={36} />
             </span>
           ))}
         </div>
@@ -99,7 +99,7 @@ export function MeetingRoster({ event }: { readonly event: EventRow }) {
               key={row.user_id}
               className="flex min-h-[52px] items-center gap-5 border-b border-surface-4 py-5"
             >
-              <Avatar src={row.avatar_url} size={32} />
+              <Avatar src={row.avatar_url} size={36} />
               <span className="min-w-0 flex-1 truncate text-base font-semibold">{row.nombre}</span>
               <span
                 className={

@@ -113,12 +113,14 @@ export function GalleryScreen() {
 
       <div className={`pt-6 ${GUTTER}`}>
         <p className="tabular text-md font-semibold text-fg-muted">
-          {t('gallery.countShort', {
-            n: photos.data?.length ?? 0,
-            people: t('gallery.people', {
-              count: new Set((photos.data ?? []).map((p) => p.user_id)).size,
-            }),
-          })}
+          {photos.data === undefined
+            ? '\u00a0'
+            : t('gallery.countShort', {
+                n: photos.data.length,
+                people: t('gallery.people', {
+                  count: new Set(photos.data.map((p) => p.user_id)).size,
+                }),
+              })}
         </p>
 
         {wasThere ? (
@@ -289,7 +291,7 @@ function Progress({
 function Empty({ wasThere }: { readonly wasThere: boolean }) {
   const { t } = useTranslation()
   return (
-    <div className="px-[12px] pt-9 pb-10">
+    <div className="px-[var(--ds-gutter)] pt-9 pb-10">
       <Nota titol={t('gallery.empty.title')}>
         {wasThere ? t('gallery.empty.yours') : t('gallery.empty.theirs')}
       </Nota>

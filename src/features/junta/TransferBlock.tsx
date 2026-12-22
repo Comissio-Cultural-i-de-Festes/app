@@ -97,7 +97,7 @@ export function TransferBlock({ admins }: { readonly admins: readonly RoleRow[] 
                   (chosen?.id === row.id ? 'bg-brand-tint-soft' : '')
                 }
               >
-                <Avatar src={row.avatar_url} size={32} />
+                <Avatar src={row.avatar_url} size={36} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-base font-semibold">{row.nombre}</span>
                   <span className="mt-[2px] block text-sm-lo text-fg-muted-lo">

@@ -183,7 +183,7 @@ export function Qui({
 
   return (
     <div className="flex items-center gap-6">
-      <Cares faces={faces} size={38} max={4} className="flex-none" />
+      <Cares faces={faces} size={36} max={4} className="flex-none" />
       <p className="min-w-0 text-lg leading-[1.35] font-semibold [text-wrap:pretty]">{text}</p>
     </div>
   )

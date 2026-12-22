@@ -247,7 +247,7 @@ export function ProvesScreen() {
 /** Una nota a la paret, amb l'aire que té aquí. */
 function Buida(props: ComponentProps<typeof Nota>) {
   return (
-    <div className="px-[12px] pt-9">
+    <div className="px-[var(--ds-gutter)] pt-9">
       <Nota {...props} />
     </div>
   )

@@ -268,7 +268,7 @@ function Row({
           <span className="block truncate text-base font-semibold text-fg">{row.nombre}</span>
           <span
             className={
-              'mt-[2px] block text-sm-lo font-bold tracking-[0.06em] uppercase ' +
+              'mt-[2px] block text-sm-lo font-bold ' +
               (on ? 'text-success' : row.estado === 'no' ? 'text-warning-deep' : 'text-fg-muted-lo')
             }
           >

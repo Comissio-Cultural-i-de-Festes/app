@@ -62,7 +62,13 @@ function QrPass({ token, name, subtitle = '', children }: QrCardProps) {
       {name === '' && subtitle === '' ? null : (
         <div className="@container w-[min(100%,48svh)] max-w-[430px]">
           {name === '' ? null : (
-            <Titol as="p" text={name} alt={0.24} linies={2} className="text-brand-icon" />
+            <Titol
+              as="p"
+              text={name}
+              alt={0.24}
+              linies={2}
+              className="text-brand-icon [:root[data-tema=nit]_&]:text-fg"
+            />
           )}
           {subtitle === '' ? null : (
             <p className="mt-4 text-lg font-semibold [overflow-wrap:anywhere]">{subtitle}</p>

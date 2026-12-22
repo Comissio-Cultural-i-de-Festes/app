@@ -463,6 +463,11 @@
   }
 
   /* La línia de punts per on s'arrenca. */
+  /* De nit la tinta negra quasi és el fons: les tires s'han de veure separades. */
+  :root[data-tema='nit'] [data-tinta='negre'] .tira {
+    background: oklch(0.29 0.016 36);
+  }
+
   .tira::before {
     content: '';
     position: absolute;

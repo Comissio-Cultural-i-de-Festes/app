@@ -94,7 +94,9 @@ export function RankingScreen() {
       <div className="sticky top-[var(--ds-sticky-top)] z-20 border-b-[3px] border-fg bg-app pt-[var(--ds-safe-top-min)]">
         <div className={`flex flex-col gap-4 pt-4 ${GUTTER}`}>
           <h1 className="display text-d-md">{t('nav.ranking')}</h1>
-          {periods.data && periods.data.length > 1 ? (
+          {periods.data === undefined ? (
+            <div className="min-h-[44px]" />
+          ) : periods.data.length > 1 ? (
             // La fila fa scroll amb la barra amagada: en un mòbil estret el
             // darrer trimestre queda tallat fora i res no deia que s'hi
             // pogués arribar. El degradat només hi és mentre queda fila per
@@ -130,7 +132,7 @@ export function RankingScreen() {
       </div>
 
       {board.isError ? (
-        <div className="px-[12px] pt-10">
+        <div className="px-[var(--ds-gutter)] pt-10">
           <Nota
             alerta
             titol={t(board.messageKey)}
@@ -148,7 +150,7 @@ export function RankingScreen() {
       ) : board.isPending ? (
         <BoardSkeleton />
       ) : board.rows.length === 0 && board.schools.length === 0 ? (
-        <div className="px-[12px] pt-10">
+        <div className="px-[var(--ds-gutter)] pt-10">
           <Nota
             titol={t('ranking.nothingYet')}
             accio={
@@ -365,7 +367,7 @@ function MemberLine({
           {row.posicio}
         </p>
 
-        <Avatar src={row.avatar_url} size={40} />
+        <Avatar src={row.avatar_url} size={36} />
 
         <div className="min-w-0 flex-1">
           <p

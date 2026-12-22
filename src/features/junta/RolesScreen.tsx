@@ -134,7 +134,7 @@ export function RolesScreen() {
                 }
               >
                 <div className={`flex min-h-[64px] items-center gap-5 py-6 ${GUTTER}`}>
-                  <Avatar src={row.avatar_url} size={40} ring={isMe} />
+                  <Avatar src={row.avatar_url} size={36} ring={isMe} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-lg font-bold">{row.nombre}</span>
                     <span className="mt-[2px] block text-sm-lo text-fg-muted">
@@ -472,7 +472,7 @@ function MemberPicker({
                 onClick={() => onPick(r)}
                 className="flex min-h-[52px] w-full items-center gap-4 border-b border-surface-4 px-6 py-5 text-left"
               >
-                <Avatar src={r.avatar_url} size={32} />
+                <Avatar src={r.avatar_url} size={36} />
                 <span className="min-w-0 flex-1 truncate text-base font-semibold">{r.nombre}</span>
                 <span className="flex-none text-md font-bold text-brand-label">
                   {t('junta.roles.makeAdmin')}
@@ -494,7 +494,7 @@ function RolesSkeleton() {
           key={i}
           className="flex min-h-[64px] items-center gap-5 border-b border-surface-4 px-[var(--ds-gutter)] py-6"
         >
-          <SkeletonBar w="w-[40px]" h="h-[40px]" className="flex-none rounded-round" />
+          <SkeletonBar w="w-[36px]" h="h-[36px]" className="flex-none rounded-round" />
           <div className="min-w-0 flex-1">
             <SkeletonBar w="w-[48%]" h="h-[16px]" />
             <SkeletonBar w="w-[64%]" h="h-[11px]" className="mt-[2px]" />

@@ -389,7 +389,7 @@ function Person({
   return (
     <li className="flex flex-wrap items-start gap-x-7 gap-y-4 border-t border-surface-4 py-6 lg:items-center">
       <div className="flex min-w-0 flex-[1_1_240px] items-start gap-5">
-        <Avatar src={null} size={34} />
+        <Avatar src={null} size={36} />
         <div className="min-w-0">
           <p className="text-base font-bold [overflow-wrap:anywhere]">{who.nom}</p>
           {schoolYear === '' ? null : <p className="mt-1 text-xs text-fg-muted">{schoolYear}</p>}

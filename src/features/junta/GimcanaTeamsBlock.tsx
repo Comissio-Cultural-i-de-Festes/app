@@ -260,7 +260,7 @@ export function GimcanaTeamsBlock({
                   <button
                     type="button"
                     onClick={undo}
-                    className="-mr-3 flex min-h-[44px] flex-none items-center px-3 text-[13px] font-extrabold tracking-[0.06em] text-success uppercase"
+                    className="-mr-3 flex min-h-[44px] flex-none items-center px-3 text-sm font-bold text-success"
                   >
                     {t('actions.undo')}
                   </button>

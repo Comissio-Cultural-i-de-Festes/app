@@ -678,11 +678,11 @@
     "title": "Zona junta",
     "back": "Junta",
     "scan": "Escanejar",
-    "givePoints": "Donar punts",
+    "givePoints": "Dona punts",
     "needsSignalTitle": "Aquesta pantalla necessita cobertura",
     "needsSignalBody": "Encara no és al mòbil, i sense xarxa no es pot baixar. La porta sí que funciona sense xarxa.",
     "needsSignalBack": "Torna a la zona junta",
-    "newEvent": "Crear esdeveniment",
+    "newEvent": "Crea un esdeveniment",
     "noEvents": "Encara no hi ha res al calendari. Crea el primer.",
     "draft": "esborrany",
     "youAreAdmin": "Ets admin: pots crear esdeveniments, fitxar gent, donar punts i nomenar altres admins.",
@@ -691,8 +691,8 @@
       "title": "Ve de fora",
       "isExtern": "Marcat com a extern: no té escola i no compta per a cap.",
       "isNot": "Si no és de cap de les tres escoles, marca'l aquí. Se li treuen l'escola, el grau i el curs, i els seus punts deixen de comptar per a l'escola.",
-      "mark": "Marcar com a extern",
-      "unmark": "Treure'l d'extern",
+      "mark": "Marca com a extern",
+      "unmark": "Treu-lo d'extern",
       "unmarkHint": "La pròxima vegada que obri l'app haurà de triar l'escola."
     },
     "invites": {
@@ -708,8 +708,8 @@
       "copy": "Copia-ho per al WhatsApp",
       "copied": "Copiat · ja pots enganxar-ho",
       "shareText": "Entra a la comi: {{link}} — el codi és {{code}}. Entres amb el Google i llestos.",
-      "killAndRemake": "Matar aquest codi i fer-ne un altre",
-      "makeFirst": "Fer el primer codi",
+      "killAndRemake": "Anul·la aquest codi i fes-ne un altre",
+      "makeFirst": "Fes el primer codi",
       "killExplains": "Qui ja ha entrat es queda dins. Només deixa de funcionar per als nous.",
       "killSure": "El codi que està enganxat al grup deixarà de funcionar a l'instant. Els que ja han entrat no es toquen.",
       "none": "Ara mateix no hi ha cap codi actiu. Ningú pot entrar amb invitació.",
@@ -851,7 +851,7 @@
           "sub": "Per a qui no porta el QR a mà."
         },
         "punts": {
-          "title": "Donar punts",
+          "title": "Dona punts",
           "sub": "Per la feina feta, també l'endemà."
         },
         "pagaments": {
@@ -867,7 +867,7 @@
           "sub": "Proves, equips i quan s'obre."
         },
         "validaGimcana": {
-          "title": "Validar la gimcana",
+          "title": "Valida la gimcana",
           "sub": "Les fotos que esperen resposta."
         }
       }
@@ -894,11 +894,11 @@
         "punts": "Punts suggerits",
         "inUse": "En ús",
         "retired": "Retirat",
-        "newHeading": "Afegir-ne un",
+        "newHeading": "Afegeix-ne un",
         "newHint": "La clau és el nom intern i no es pot canviar després; en minúscules i amb guions baixos. L'etiqueta és el que llegirà la gent si la clau no té traducció.",
         "newClau": "Clau, p. ex. se_en_va_aviat",
         "newEtiqueta": "Etiqueta",
-        "newCta": "Afegir el tipus",
+        "newCta": "Afegeix el tipus",
         "gravetatBad": "La gravetat va de {{min}} a {{max}}.",
         "puntsBad": "Un número enter entre -{{max}} i 0: un avís no dona punts.",
         "clauBad": "En minúscules, sense accents ni espais, començant per lletra. Els talls van amb guió baix.",
@@ -952,7 +952,7 @@
     },
     "soci": {
       "backLabel": "La seva fitxa",
-      "publicProfile": "Veure el seu perfil",
+      "publicProfile": "Mira el seu perfil",
       "publicProfileSub": "El que qualsevol soci veu d'aquesta persona.",
       "ledger": {
         "title": "El registre de punts",
@@ -1167,7 +1167,7 @@
       "unknown": "Algú que ja no hi és",
       "unknownTarget": "algú que ja no hi és",
       "other": "{{actor}} ha fet una cosa: {{accio}}",
-      "detail": "Veure el detall",
+      "detail": "Mira el detall",
       "more": "Carrega'n més",
       "empty": "Encara no hi ha res al registre.",
       "end": "Ja no hi ha res més.",
@@ -1228,16 +1228,16 @@
       "doorYes": "han dit sí",
       "doorIn": "han fitxat",
       "doorFree": "places lliures",
-      "doorGimcana": "Validar la gimcana",
-      "doorGimcanaQueue_one": "Validar la gimcana · {{count}} foto",
-      "doorGimcanaQueue_other": "Validar la gimcana · {{count}} fotos",
+      "doorGimcana": "Valida la gimcana",
+      "doorGimcanaQueue_one": "Valida la gimcana · {{count}} foto",
+      "doorGimcanaQueue_other": "Valida la gimcana · {{count}} fotos",
       "doorNone": "A la porta",
       "doorNoneSub": "Aquests dies no hi ha res. L'escàner surt aquí el dia abans, i sempre és a la fitxa de cada activitat.",
       "doorLoading": "Carregant la porta…",
       "doorFailed": "No s'ha pogut llegir la porta",
       "doorFailedSub": "Torna-ho a provar.",
       "doorFailedNote": "L'escàner desa el que fitxis i ho puja quan torni la connexió.",
-      "openScanner": "Obrir l'escàner",
+      "openScanner": "Obre l'escàner",
       "doorStale": "Dades de fa {{n}} min. No s'han pogut actualitzar.",
       "doorStaleNow": "Dades de fa un moment. No s'han pogut actualitzar.",
       "doorStaleRefreshing": "Dades de fa {{n}} min. S'estan actualitzant…",
@@ -1280,7 +1280,7 @@
       "soon": "Els que venen",
       "soonCount": "{{count}} al calendari",
       "soonEmpty": "Encara no hi ha res al calendari.",
-      "soonFirst": "Crear el primer",
+      "soonFirst": "Crea el primer",
       "anteriors": "Anteriors",
       "anteriorsSub": "Les que ja s'han acabat, de la més recent enrere. Cadascuna té les seves eines a la fitxa.",
       "anteriorsMore": "Mostrar-ne més",
@@ -1887,9 +1887,9 @@
       "invalid": "Això no és un nom d'usuari. Només lletres, xifres, punt i guió baix, i sense l'adreça sencera."
     },
     "cta": {
-      "ready": "Entrar",
+      "ready": "Entra",
       "pickSchoolPending": "Tria l'escola i continues",
-      "readyPending": "Continuar",
+      "readyPending": "Continua",
       "pickSchool": "Tria l'escola i entres",
       "fix": "Repassa el telèfon o l'Instagram"
     },

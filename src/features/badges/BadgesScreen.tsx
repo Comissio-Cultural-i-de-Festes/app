@@ -62,7 +62,7 @@ export function BadgesScreen() {
           </div>
         </Skeleton>
       ) : badges.isError ? (
-        <div className="px-[12px] pt-10">
+        <div className="px-[var(--ds-gutter)] pt-10">
           <Nota
             alerta
             titol={t(errorKey(badges.error))}

@@ -48,7 +48,13 @@ export function PersonHead({
   return (
     <header className={`max-w-[430px] ${className}`}>
       <div className="grid grid-cols-[minmax(0,1fr)_118px] items-end gap-7">
-        <Titol as="h1" text={nombre} alt={0.62} linies={3} className="text-brand-icon" />
+        <Titol
+          as="h1"
+          text={nombre}
+          alt={0.62}
+          linies={3}
+          className="text-brand-icon [:root[data-tema=nit]_&]:text-fg"
+        />
         {edit === undefined ? (
           cara
         ) : (

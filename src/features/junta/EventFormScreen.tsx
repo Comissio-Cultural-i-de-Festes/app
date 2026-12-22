@@ -356,7 +356,7 @@ function EventForm() {
                     type="button"
                     onClick={() => {
                       if (dirty) setCopying(e)
-                      else setForm(templateFrom(e))
+                      else setForm(templateFrom(e, form.id))
                     }}
                     className="flex min-h-[64px] w-full flex-wrap items-center gap-x-4 gap-y-2 border-[1.5px] border-surface-7 bg-surface-1 px-8 py-6 text-left"
                   >
@@ -379,7 +379,7 @@ function EventForm() {
                       cta={t('junta.form.copyCta')}
                       cancel={t('actions.cancel')}
                       onConfirm={() => {
-                        setForm(templateFrom(e))
+                        setForm(templateFrom(e, form.id))
                         setCopying(null)
                       }}
                       onCancel={() => {
@@ -878,11 +878,11 @@ function formFrom(e: EventRow): FormState {
   }
 }
 
-/** Es copia la forma, no les dates ni la portada. */
-function templateFrom(e: EventRow): FormState {
+/** Es copia la forma, no les dates ni la portada. `id` és el de la fila que s'omple. */
+function templateFrom(e: EventRow, id: string | null): FormState {
   return {
     ...formFrom(e),
-    id: null,
+    id,
     starts_at: '',
     ends_at: '',
     reveal_at: '',

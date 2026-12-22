@@ -13,6 +13,7 @@ import type { EventDraft, Geo } from './eventFormApi'
 const saveEvent = vi.fn<(draft: EventDraft) => Promise<string>>()
 const saveGeo = vi.fn<(id: string, geo: Geo | null) => Promise<void>>()
 const uploadCover = vi.fn<() => Promise<string>>()
+const fetchTemplates = vi.fn()
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { resolvedLanguage: 'ca' } }),
@@ -40,7 +41,7 @@ vi.mock('./GeoPicker', () => ({
 }))
 vi.mock('./eventFormApi', async (importOriginal) => ({
   ...(await importOriginal<typeof EventFormApi>()),
-  fetchTemplates: () => Promise.resolve([]),
+  fetchTemplates: () => fetchTemplates() as unknown,
   fetchPointValues: () => Promise.resolve([]),
   dropOldCovers: () => undefined,
   saveEvent,
@@ -74,6 +75,7 @@ beforeEach(() => {
   saveEvent.mockReset().mockResolvedValue('nou-1')
   saveGeo.mockReset().mockResolvedValue(undefined)
   uploadCover.mockReset().mockResolvedValue('nou-1/portada.webp')
+  fetchTemplates.mockReset().mockResolvedValue([])
   URL.createObjectURL = () => 'blob:portada'
   URL.revokeObjectURL = () => undefined
 })
@@ -98,6 +100,42 @@ describe('tornar a publicar després d’un desat a mitges', () => {
     fireEvent.click(screen.getByRole('button', { name: 'punt' }))
 
     await publica(1)
+    await publica(2)
+
+    expect(saveEvent.mock.calls.map(([d]) => d.id)).toEqual([null, 'nou-1'])
+  })
+
+  it('actualitza també després de copiar-ne un d’anterior', async () => {
+    fetchTemplates.mockResolvedValue([
+      {
+        id: 'vell',
+        titulo: 'Sopar',
+        tipo: 'fiesta',
+        starts_at: '2025-01-10T20:00:00Z',
+        ends_at: '2025-01-10T23:00:00Z',
+        reveal_at: null,
+        ubicacion: null,
+        descripcion: null,
+        plazas: null,
+        precio_cents: 0,
+        puntos: 5,
+        teaser: null,
+        transport_info: null,
+        cover_url: null,
+        cal_confirmacio: false,
+        te_cotxes: false,
+        abast: 'comi',
+      },
+    ])
+    saveGeo.mockRejectedValue(new Error('sense xarxa'))
+    munta()
+    fireEvent.click(screen.getByRole('button', { name: 'punt' }))
+    await publica(1)
+
+    fireEvent.click(await screen.findByRole('button', { name: /Sopar/ }))
+    toca('junta.form.copyCta')
+    escriu('junta.form.starts', '2030-01-10T21:00')
+    escriu('junta.form.ends', '2030-01-11T02:00')
     await publica(2)
 
     expect(saveEvent.mock.calls.map(([d]) => d.id)).toEqual([null, 'nou-1'])

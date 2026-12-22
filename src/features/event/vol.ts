@@ -1,9 +1,10 @@
-import { useSyncExternalStore } from 'react'
+import { type MouseEvent, useSyncExternalStore } from 'react'
 
 import type { AttendanceState } from '@/lib/model'
 import { after, motionAllowed, move } from '@/ui/motion'
 
 import type { PlaDeFitxa } from './CartellFitxa'
+import { titleIsHidden } from './title'
 
 /**
  * El cartell que hi ha a l'aire, si n'hi ha cap. Qui el pinta i com vola és a
@@ -54,7 +55,15 @@ function copia(paret: HTMLElement, id: string): HTMLElement {
 }
 
 /** Al clic de l'enllaç d'un cartell, abans que navegui. */
-export function enlaira(link: Element, pla: Omit<Vol, 'from' | 'now' | 'fons'>): void {
+export function enlaira(
+  clic: MouseEvent<HTMLElement>,
+  pla: Omit<Vol, 'from' | 'now' | 'fons'>,
+): void {
+  // En una pestanya nova la paret no es mou d'on és.
+  if (clic.button !== 0 || clic.metaKey || clic.ctrlKey || clic.shiftKey || clic.altKey) return
+  // Un pla tapat no té cap cartell que pugui créixer.
+  if (titleIsHidden(pla.event.titulo)) return
+  const link = clic.currentTarget
   const cartell = link.querySelector('[data-cartell]')
   if (cartell === null || !motionAllowed()) return
   const paret = link.closest('main')

@@ -60,6 +60,8 @@ export function CapaDeVol() {
     const node = capa.current
     if (vol === null || node === null || darrer.current === vol) return
     darrer.current = vol
+    // La capa és la mateixa: una tornada a mitges hi deixaria la seva posició a sobre.
+    animacio.current?.cancel()
     animacio.current = move(node, [desDe(node, vol.from), QUIET], {
       length: 'space',
       ease: 'space',
@@ -89,6 +91,12 @@ export function CapaDeVol() {
   useLayoutEffect(() => {
     const venia = abans.current
     abans.current = pathname
+    const alAire = actual()
+    if (alAire !== null && pathname !== '/' && pathname !== camiDe(alAire.event.id)) {
+      darrer.current = null
+      posa(null)
+      return
+    }
     const pla = darrer.current
     if (pla === null || venia !== camiDe(pla.event.id) || pathname !== '/') return
     const enlaire = actual() === pla
@@ -99,8 +107,11 @@ export function CapaDeVol() {
       posa(null)
       return
     }
-    const desti = document.querySelector<HTMLElement>(`[data-cartell="${pla.event.id}"]`)
-    if (desti === null) {
+    // El de la paret, i no la còpia que vola, que també en porta un.
+    const desti = [
+      ...document.querySelectorAll<HTMLElement>(`[data-cartell="${pla.event.id}"]`),
+    ].find((node) => node.closest('[data-vol]') === null)
+    if (desti === undefined) {
       darrer.current = null
       posa(null)
       return
@@ -113,8 +124,9 @@ export function CapaDeVol() {
       const node = capa.current
       const fi = () => {
         desti.style.visibility = ''
-        darrer.current = null
-        posa(null)
+        if (darrer.current === pla) darrer.current = null
+        // Mentre tornava se'n pot haver tocat un altre: aquell ja no és d'aquesta animació.
+        if (actual() === pla) posa(null)
       }
       if (node === null) {
         fi()
@@ -147,6 +159,7 @@ export function CapaDeVol() {
       <Fons vol={vol} />
       <div
         ref={capa}
+        data-vol
         aria-hidden="true"
         className="pointer-events-none fixed top-0 left-1/2 z-30 w-full max-w-[var(--ds-shell-max-w)] -ml-[min(50vw,calc(var(--ds-shell-max-w)/2))] origin-top-left"
       >
@@ -176,6 +189,7 @@ function Fons({ vol }: { readonly vol: Vol }) {
   return (
     <div
       ref={ref}
+      data-vol
       aria-hidden="true"
       inert
       className="pointer-events-none fixed inset-0 left-1/2 z-30 w-full max-w-[var(--ds-shell-max-w)] -translate-x-1/2 overflow-hidden"

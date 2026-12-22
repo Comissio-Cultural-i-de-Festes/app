@@ -139,6 +139,7 @@ function Fitxa({ id }: { readonly id: string }) {
   if (view.unavailable) {
     return (
       <Buida
+        id={id}
         alerta
         titol={t(view.messageKey)}
         accio={
@@ -153,6 +154,7 @@ function Fitxa({ id }: { readonly id: string }) {
   if (event.data == null) {
     return (
       <Buida
+        id={id}
         titol={t('event.gone.title')}
         accio={
           <Link
@@ -565,9 +567,12 @@ function Reunio({
   )
 }
 
-function Buida({ titol, ...nota }: ComponentProps<typeof Nota>) {
+function Buida({ id, titol, ...nota }: ComponentProps<typeof Nota> & { readonly id: string }) {
   return (
-    <main className="with-tabbar min-h-dvh bg-app px-[12px] pt-[calc(var(--ds-safe-top-min)+20px)]">
+    <main
+      data-fitxa={id}
+      className="with-tabbar min-h-dvh bg-app px-[12px] pt-[calc(var(--ds-safe-top-min)+20px)]"
+    >
       <div data-tinta="negre" className="-ml-[2px] h-[68px]">
         <Torna />
       </div>

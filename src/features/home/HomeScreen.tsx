@@ -375,7 +375,7 @@ function Gran({
       <Link
         to={link}
         onClick={(e) => {
-          enlaira(e.currentTarget, { event, foto, mine, left })
+          enlaira(e, { event, foto, mine, left })
         }}
         className="block no-underline"
       >
@@ -565,7 +565,7 @@ function Mur({
                     <Link
                       to={`/esdeveniment/${event.id}`}
                       onClick={(e) => {
-                        enlaira(e.currentTarget, { event, foto, mine, left })
+                        enlaira(e, { event, foto, mine, left })
                       }}
                       className="block no-underline"
                     >

@@ -139,6 +139,7 @@
   --ds-car-line: oklch(0.72 0.027 70);
   --ds-car-wheel: oklch(0.6 0.025 62);
   --ds-venue: oklch(0.95 0.018 81);
+  --ds-tape: oklch(0.88 0.07 95 / 0.9); /* what holds a note to the wall */
 
   /* What sits over a photograph is dark in both themes: it is there so that
    * light text can be read over whatever the picture happens to be. */
@@ -206,13 +207,9 @@
   --ds-fs-3xl: 22px;
   --ds-leading-base: 1.3;
 
-  --ds-eyebrow-size: 12px;
-  --ds-eyebrow-weight: 800;
-  --ds-eyebrow-tracking: 0.16em; /* what 18 of the 23 eyebrows were written at */
-  /* The same label one step down: inside a bordered block, on a chip, above a
-   * field. Tighter tracking because it is set smaller. */
-  --ds-eyebrow-size-sm: 11px;
-  --ds-eyebrow-tracking-sm: 0.14em;
+  /* The name of a section, and of a field, a chip or a column. */
+  --ds-label-size: 20px;
+  --ds-label-size-sm: 16px;
 
   /* ─── RADII ──────────────────────────────────────────────────────────── */
   /* DELIBERATE. The si/potser/no buttons and the point-reason buttons are
@@ -261,13 +258,8 @@
   --ds-safe-left: env(safe-area-inset-left, 0px);
   --ds-safe-right: env(safe-area-inset-right, 0px);
 
-  --ds-tabbar-item-h: 60px;
-  --ds-tabbar-pad-t: 9px;
-  --ds-tabbar-pad-b: 6px;
-  --ds-tabbar-pad-x: 4px;
-  --ds-tabbar-h: calc(
-    1px + var(--ds-tabbar-pad-t) + var(--ds-tabbar-item-h) + var(--ds-tabbar-pad-b)
-  );
+  --ds-tabbar-item-h: 64px;
+  --ds-tabbar-h: calc(3px + var(--ds-tabbar-item-h));
   --ds-tabbar-offset: calc(var(--ds-tabbar-h) + var(--ds-safe-bottom));
 
   /* La banda de «encara no ets dins», plegada.
@@ -472,6 +464,7 @@
   /* The room on "who is inside now". Lighter than the app so the box reads
    * as a place, dark enough that the faces around it stay the subject. */
   --ds-venue: oklch(0.175 0.014 25);
+  --ds-tape: oklch(0.5 0.05 95 / 0.8);
 
   /* The "at the door right now" panel on the junta home. Warmer and lighter
    * than the app behind it, because it is the one thing on that screen that
@@ -488,6 +481,12 @@
     animation: comi-sheet-in var(--ds-dur-space) var(--ds-ease-space) both;
   }
 
+  /* The slip that says you are in. It comes up a little crooked and settles, and
+   * the character is stamped on it once it is there. */
+  .motion-slip {
+    animation: comi-slip-in var(--ds-dur-expr) var(--ds-ease-enter) both;
+  }
+
   .motion-scrim {
     animation: comi-fade-in var(--ds-dur-func) var(--ds-ease) both;
   }
@@ -500,12 +499,38 @@
     animation: comi-pop var(--ds-dur-expr) var(--ds-ease-enter) both;
   }
 
+  [data-motion-moment='stamp'] {
+    animation: comi-stamp var(--ds-dur-space) var(--ds-ease-stamp) 260ms both;
+  }
+
   @keyframes comi-sheet-in {
     from {
       transform: translateY(100%);
     }
 
     to {
+      transform: none;
+    }
+  }
+
+  @keyframes comi-slip-in {
+    from {
+      transform: translateY(100%) rotate(2.5deg);
+    }
+
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes comi-stamp {
+    from {
+      opacity: 0;
+      transform: scale(1.9) rotate(-26deg);
+    }
+
+    to {
+      opacity: 1;
       transform: none;
     }
   }

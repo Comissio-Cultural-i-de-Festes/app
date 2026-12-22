@@ -152,20 +152,27 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* The name of a section, and one step down, of a field or a chip.
+   *
+   * They were eleven-pixel capitals set wide apart, which is the label every
+   * dashboard has. In the poster face at a size that can be read they are what
+   * they were meant to be: a heading. The colour is the one a screen gives them. */
   .eyebrow {
-    font-size: var(--ds-eyebrow-size);
-    font-weight: var(--ds-eyebrow-weight);
-    letter-spacing: var(--ds-eyebrow-tracking);
+    font-family: var(--ds-font-display);
+    font-size: var(--ds-label-size);
+    font-weight: var(--ds-fw-bold);
+    line-height: 1.05;
     text-transform: uppercase;
-    color: var(--ds-text-dim);
+    color: var(--ds-text-primary);
   }
 
   .eyebrow-sm {
-    font-size: var(--ds-eyebrow-size-sm);
-    font-weight: var(--ds-eyebrow-weight);
-    letter-spacing: var(--ds-eyebrow-tracking-sm);
+    font-family: var(--ds-font-display);
+    font-size: var(--ds-label-size-sm);
+    font-weight: var(--ds-fw-bold);
+    line-height: 1.05;
     text-transform: uppercase;
-    color: var(--ds-text-dim);
+    color: var(--ds-text-secondary);
   }
 
   .font-display {

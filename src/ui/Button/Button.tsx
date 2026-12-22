@@ -45,7 +45,7 @@ const SIZES: Record<ButtonSize, string> = {
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-brand-cta text-on-brand hover:bg-[var(--ds-brand-hover)]',
-  secondary: 'bg-surface-2 text-fg shadow-[inset_0_0_0_1px_var(--ds-border-strong)]',
+  secondary: 'bg-transparent text-fg shadow-[inset_0_0_0_2px_currentColor]',
   ghost: 'bg-transparent text-fg-muted',
   // Amber, not red. Red is the association, not danger.
   //

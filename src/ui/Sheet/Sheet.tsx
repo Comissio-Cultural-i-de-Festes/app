@@ -37,10 +37,13 @@ const CloseContext = createContext<(() => void) | null>(null)
 export function Sheet({
   label,
   onClose,
+  skin = 'paper',
   children,
 }: {
   /** Què és, per a qui no el veu. */
   readonly label: string
+  /** `bare` per al que porta el seu propi paper i la seva vora: el resguard. */
+  readonly skin?: 'paper' | 'bare'
   readonly onClose: () => void
   readonly children: React.ReactNode
 }) {
@@ -83,7 +86,12 @@ export function Sheet({
       <div
         ref={panel}
         tabIndex={-1}
-        className="motion-sheet relative max-h-[85dvh] overflow-y-auto rounded-t-card border-t border-border-strong bg-surface-2 px-10 pt-9 pb-[calc(var(--ds-safe-bottom)+28px)]"
+        className={
+          'relative max-h-[92dvh] overflow-y-auto ' +
+          (skin === 'bare'
+            ? 'motion-slip'
+            : 'motion-sheet border-t-[3px] border-fg bg-app px-10 pt-9 pb-[calc(var(--ds-safe-bottom)+28px)]')
+        }
       >
         <CloseContext value={close}>{children}</CloseContext>
       </div>
@@ -95,9 +103,25 @@ export function Sheet({
  * El botó de tancar de la cantonada, 44 px com tots els de l'app. Dins d'un
  * `Sheet` tanca amb l'animació del full; `onClose` és el que s'acaba cridant.
  */
-export function SheetClose({ onClose }: { readonly onClose: () => void }) {
+export function SheetClose({
+  onClose,
+  className,
+  children,
+}: {
+  readonly onClose: () => void
+  /** Per a qui el vol amb paraules i no amb una creu. */
+  readonly className?: string
+  readonly children?: React.ReactNode
+}) {
   const { t } = useTranslation()
   const close = useContext(CloseContext) ?? onClose
+  if (children !== undefined) {
+    return (
+      <button type="button" onClick={close} className={className}>
+        {children}
+      </button>
+    )
+  }
   return (
     <button
       type="button"

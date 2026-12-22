@@ -1447,6 +1447,7 @@
       "validateTitle": "Validar la gimcana",
       "inQueue_one": "{{count}} a la cua",
       "inQueue_other": "{{count}} a la cua",
+      "skip": "Passa a la següent",
       "photoGone": "La foto ja no hi és: les fotos de la gimcana s’esborren trenta dies després de tancar-la.",
       "queueEmpty": "Cap foto esperant.",
       "yes": "Val: +{{n}}",

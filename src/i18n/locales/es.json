@@ -1447,6 +1447,7 @@
       "validateTitle": "Validar la gincana",
       "inQueue_one": "{{count}} en la cola",
       "inQueue_other": "{{count}} en la cola",
+      "skip": "Pasa a la siguiente",
       "photoGone": "La foto ya no está: las fotos de la gincana se borran treinta días después de cerrarla.",
       "queueEmpty": "Ninguna foto esperando.",
       "yes": "Vale: +{{n}}",

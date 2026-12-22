@@ -53,7 +53,9 @@ export function GimcanaValidateScreen() {
   const view = useAvailability(queue)
 
   const rows = queue.data ?? []
-  const current = rows[0] ?? null
+  // Les que es deixen per després, per no quedar-se en una foto que no es veu.
+  const [skipped, setSkipped] = useState(0)
+  const current = rows[skipped % Math.max(rows.length, 1)] ?? null
 
   // Una prova de fa més de trenta dies no es demana: la foto ja no hi és o està
   // a punt de marxar, i la pantalla pintaria un requadre buit sense dir per què.
@@ -69,7 +71,9 @@ export function GimcanaValidateScreen() {
   // Només es decideix amb la foto a la vista.
   const [shown, setShown] = useState<{ readonly url: string; readonly ok: boolean } | null>(null)
   const seen = shown?.ok === true && shown.url === url
-  const broken = url === undefined ? signing.isError : shown?.url === url && !shown.ok
+  // Una firma `null` és un objecte que no hi és o que no es pot llegir.
+  const broken =
+    url === undefined ? signing.isError || signing.data === null : shown?.url === url && !shown.ok
 
   const decide = useMutation({
     mutationFn: ({ id, val }: { id: string; val: boolean }) =>
@@ -190,7 +194,7 @@ export function GimcanaValidateScreen() {
               </Button>
               <Button
                 variant="secondary"
-                disabled={decide.isPending || !(gone || seen)}
+                disabled={decide.isPending || !(gone || seen || broken)}
                 onClick={() => {
                   if (refusing) {
                     decide.mutate({ id: current.id, val: false })
@@ -205,6 +209,22 @@ export function GimcanaValidateScreen() {
                 {refusing ? t('junta.gimcana.confirmNo') : t('junta.gimcana.no')}
               </Button>
             </div>
+
+            {broken && rows.length > 1 ? (
+              <Button
+                variant="secondary"
+                size="sm"
+                className="mt-5"
+                disabled={decide.isPending}
+                onClick={() => {
+                  setSkipped(skipped + 1)
+                  setRefusing(false)
+                  setMotiu('')
+                }}
+              >
+                {t('junta.gimcana.skip')}
+              </Button>
+            ) : null}
 
             {/* El perquè és opcional. */}
             {refusing ? (

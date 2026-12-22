@@ -16,13 +16,12 @@
   src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
 }
 
-/* Un substitut ample pot afegir una línia al cartell abans que Barlow estigui a
- * punt. Cal dimensionar el bold local com un tipus condensat durant aquest
- * breu interval. */
+/* Mentre Barlow no arriba, cap línia no pot ser més ampla que la de debò: el títol
+ * es partiria i el cartell saltaria. La O i la Q són les més justes. */
 @font-face {
   font-family: 'Barlow UI fallback';
   src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold');
   font-style: normal;
   font-weight: 700;
-  size-adjust: 68%;
+  size-adjust: 60%;
 }

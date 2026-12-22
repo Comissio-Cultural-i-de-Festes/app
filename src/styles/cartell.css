@@ -363,10 +363,14 @@
   }
 
   .tires[data-tires='1'] {
+    --gran: 100cqw;
+
     grid-template-columns: 1fr;
   }
 
   .tires[data-tires='2'] {
+    --gran: 62cqw;
+
     grid-template-columns: 1.7fr 1fr;
   }
 
@@ -532,9 +536,11 @@
     color: var(--text);
   }
 
+  /* Tan gran com hi càpiga en una línia (`--em`, de `lletra.ts`): amb dues trepitjava la
+   * línia petita, que és on diu qui ho decideix. */
   [data-gran] .tira {
     clip-path: polygon(0 0, 100% 0, 99.4% 97%, 60% 100%, 0 98%);
-    font-size: clamp(36px, 12.4cqw, 50px);
+    font-size: min(clamp(36px, 12.4cqw, 50px), calc((var(--gran, 51cqw) - 30px) / var(--em, 1)));
     line-height: 0.8;
   }
 

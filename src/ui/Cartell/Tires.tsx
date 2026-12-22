@@ -10,6 +10,7 @@ import {
 import { useStalled } from '@/lib/useAvailability'
 import { after, move, motionAllowed } from '@/ui/motion'
 
+import { ample } from './lletra'
 import type { Tinta } from './tinta'
 
 /**
@@ -171,6 +172,7 @@ function UnaTira({
         else tria()
       }}
       className="tira-forat"
+      style={gran ? ({ '--em': ample(tira.text).toFixed(3) } as CSSProperties) : undefined}
     >
       {feta ? (
         <span className="tira-rastre">

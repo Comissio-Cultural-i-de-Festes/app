@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import type { ReactElement, ReactNode } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type * as EventApi from '@/features/event/api'
 import type * as MeetingApi from '@/features/event/meetingApi'
@@ -21,6 +21,9 @@ const meeting = (id: string, starts_at: string, tancada_at: string | null) => ({
   acta: null,
 })
 
+const fetchEvent = vi.fn()
+const fetchRoster = vi.fn()
+
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { resolvedLanguage: 'ca' } }),
 }))
@@ -34,12 +37,11 @@ vi.mock('react-router', () => ({
 }))
 vi.mock('@/features/event/api', async (importOriginal) => ({
   ...(await importOriginal<typeof EventApi>()),
-  fetchEvent: () =>
-    Promise.resolve({ id: 'e1', titulo: 'Reunió Alfa', starts_at: DEMA, puntos: 5, acta: null }),
+  fetchEvent: () => fetchEvent() as unknown,
 }))
 vi.mock('@/features/event/meetingApi', async (importOriginal) => ({
   ...(await importOriginal<typeof MeetingApi>()),
-  fetchRoster: () => Promise.resolve([]),
+  fetchRoster: () => fetchRoster() as unknown,
 }))
 vi.mock('./meetingsApi', async (importOriginal) => ({
   ...(await importOriginal<typeof MeetingsApi>()),
@@ -58,6 +60,21 @@ function munta(element: ReactElement) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(<QueryClientProvider client={client}>{element}</QueryClientProvider>)
 }
+
+const reunio = (extra: object) => ({
+  id: 'e1',
+  titulo: 'Reunió Alfa',
+  starts_at: DEMA,
+  puntos: 5,
+  acta: null,
+  tancada_at: null,
+  ...extra,
+})
+
+beforeEach(() => {
+  fetchEvent.mockReset().mockResolvedValue(reunio({}))
+  fetchRoster.mockReset().mockResolvedValue([])
+})
 
 const href = (name: RegExp) => screen.getByRole('link', { name }).getAttribute('href')
 
@@ -86,5 +103,19 @@ describe('tancar abans d’hora', () => {
     await screen.findByText('meeting.notYet')
     expect(screen.queryByRole('button', { name: 'meeting.closeCta' })).toBeNull()
     expect(href(/meeting.edit/)).toBe('/junta/esdeveniment/e1')
+  })
+})
+
+describe('corregir una reunió tancada', () => {
+  it('només surt marcat qui consta que hi era', async () => {
+    fetchEvent.mockResolvedValue(reunio({ starts_at: AHIR, tancada_at: AHIR }))
+    fetchRoster.mockResolvedValue([
+      { user_id: 'a', nombre: 'Alfa', estado: 'asistio' },
+      { user_id: 'b', nombre: 'Beta', estado: 'si' },
+    ])
+    munta(<CloseMeetingScreen />)
+
+    expect(await screen.findByRole('button', { name: /Alfa/, pressed: true })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Beta/ })).toHaveAttribute('aria-pressed', 'false')
   })
 })

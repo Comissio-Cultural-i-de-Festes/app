@@ -150,10 +150,12 @@ export function CloseMeetingScreen() {
   }
 
   const rows = roster.data
-  // Qui havia dit que hi seria, o qui ja consta que hi era si això és una
-  // segona passada.
+  // En corregir-ne una de tancada, un «sí» sense assistència és algú que no hi
+  // era, i tornar-lo a marcar li donaria els punts.
   const suggested = new Set(
-    rows.filter((r) => r.estado === 'si' || r.estado === 'asistio').map((r) => r.user_id),
+    rows
+      .filter((r) => r.estado === 'asistio' || (e.tancada_at === null && r.estado === 'si'))
+      .map((r) => r.user_id),
   )
   const chosen = picked ?? suggested
   const punts = e.puntos

@@ -31,6 +31,16 @@ const MAX_EDGE = 1600
 const JPEG_QUALITY = 0.82
 
 /**
+ * Una portada, més petita que una foto de galeria.
+ *
+ * És la primera imatge que es demana en obrir l'app, amb la cobertura que hi hagi, i
+ * no s'amplia mai: al cartell va a una sola tinta i a l'amplada del mòbil. A 1600 px
+ * eren uns quatre-cents kB; així en són menys de la meitat i no es nota.
+ */
+const COVER_EDGE = 1280
+const COVER_QUALITY = 0.75
+
+/**
  * Shrinks a photo before it leaves the phone.
  *
  * A modern phone camera produces eight to twelve megabytes a frame. Uploading
@@ -81,7 +91,7 @@ export async function shrinkImage(file: File): Promise<Blob> {
   }
 
   try {
-    const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height))
+    const scale = Math.min(1, COVER_EDGE / Math.max(bitmap.width, bitmap.height))
 
     const canvas = document.createElement('canvas')
     // `Math.max(1, …)`, com a `encodeJpeg`: un retall panoràmic de 5000×1
@@ -98,7 +108,7 @@ export async function shrinkImage(file: File): Promise<Blob> {
     bitmap.close()
 
     const blob = await new Promise<Blob | null>((resolve) => {
-      canvas.toBlob(resolve, encodingFor(file.type), JPEG_QUALITY)
+      canvas.toBlob(resolve, encodingFor(file.type), COVER_QUALITY)
     })
     return blob ?? file
   } catch {

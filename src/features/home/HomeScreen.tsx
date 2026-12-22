@@ -31,6 +31,7 @@ import { tintaDe } from '@/ui/Cartell/tinta'
 import { useCovers } from '@/ui/Cover/useCovers'
 import { Wordmark } from '@/ui/Logo/Logo'
 import { Nota } from '@/ui/Nota/Nota'
+import { useFoto } from '@/ui/useFoto'
 import { Skeleton } from '@/ui/Skeleton/Skeleton'
 import { useQuery } from '@tanstack/react-query'
 
@@ -575,19 +576,23 @@ function Record({
   const locale = toLocale(i18n.resolvedLanguage)
   const { attended, mine } = summary
   const link = `/esdeveniment/${event.id}`
+  const { ref, src } = useFoto<HTMLImageElement>(foto)
 
   return (
     <section className="pt-12">
       <Link to={link} className="block text-fg no-underline">
         {foto === null ? (
           <div data-tinta="paper" className="relative h-[120px] overflow-hidden bg-[var(--paper)]">
-            <span aria-hidden="true" className="cartell-dia text-[180px]!">
-              {formatDayNumber(new Date(event.starts_at), locale)}
-            </span>
+            <span
+              aria-hidden="true"
+              className="cartell-dia text-[180px]!"
+              data-dia={formatDayNumber(new Date(event.starts_at), locale)}
+            />
           </div>
         ) : (
           <img
-            src={foto}
+            ref={ref}
+            src={src}
             alt=""
             className="h-[min(270px,64vw)] w-full bg-surface-3 object-cover"
             loading="lazy"

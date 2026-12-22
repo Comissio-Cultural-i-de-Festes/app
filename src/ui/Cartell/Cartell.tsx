@@ -1,5 +1,7 @@
 import { type ReactNode, useState } from 'react'
 
+import { useFoto } from '@/ui/useFoto'
+
 import { Titol } from './Titol'
 import type { Tinta } from './tinta'
 
@@ -55,25 +57,25 @@ export function Cartell({
 }) {
   const [trencada, setTrencada] = useState<string | null>(null)
   const ambFoto = foto !== null && foto !== trencada
+  const { ref, src, fet } = useFoto<HTMLDivElement>(ambFoto ? foto : null, prioritat)
 
   return (
-    <div data-cartell={id} data-tinta={tinta} className={`cartell ${className}`}>
+    <div ref={ref} data-cartell={id} data-tinta={tinta} className={`cartell ${className}`}>
       {ambFoto ? (
         <img
-          src={foto}
+          src={src}
           alt=""
           decoding="async"
-          loading={prioritat ? 'eager' : 'lazy'}
           fetchPriority={prioritat ? 'high' : 'auto'}
+          onLoad={fet}
           onError={() => {
+            fet()
             setTrencada(foto)
           }}
           className="cartell-foto"
         />
       ) : dia === undefined ? null : (
-        <span aria-hidden="true" className="cartell-dia">
-          {dia}
-        </span>
+        <span aria-hidden="true" className="cartell-dia" data-dia={dia} />
       )}
       <div className="cartell-dins">
         <p className="cartell-dades">

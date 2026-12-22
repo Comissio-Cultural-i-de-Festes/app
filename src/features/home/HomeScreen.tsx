@@ -25,6 +25,7 @@ import { type Access, accessOf } from '@/features/session/access'
 import { formatDateTime, formatDayNumber, formatOrdinal } from '@/i18n/format'
 import { INTL_LOCALE, type Locale, toLocale } from '@/i18n/locales'
 import { useStalled } from '@/lib/useAvailability'
+import { useNow } from '@/lib/useNow'
 import { useOnline } from '@/lib/useOnline'
 import { Avatar } from '@/ui/Avatar/Avatar'
 import { Cares } from '@/ui/Avatar/Cares'
@@ -89,7 +90,7 @@ export function HomeScreen() {
   // la paret, i torna al seu lloc quan hagis contestat i tornis.
   const revealed = useRevealed()
   const home = useHome(revealed?.id)
-  const [now] = useState(Date.now)
+  const now = useNow()
 
   // Ja aprovat? Un perfil pendent pot llegir el calendari (això és el que la
   // porta li promet), però totes les escriptures i totes les llistes de noms

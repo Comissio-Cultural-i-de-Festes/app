@@ -81,10 +81,13 @@ export function useHome(revelat?: string): Home {
   const upcoming = useQuery({
     queryKey: homeKeys.upcoming(horizon),
     queryFn: () => fetchUpcoming(horizon),
+    // La clau canvia a cada hora en punt, i la paret no s'ha de buidar mentre torna.
+    placeholderData: keepPreviousData,
   })
   const previous = useQuery({
     queryKey: homeKeys.previous(horizon),
     queryFn: () => fetchPrevious(horizon),
+    placeholderData: keepPreviousData,
   })
 
   // Tot a la pantalla alhora, perquè les places lliures siguin correctes també

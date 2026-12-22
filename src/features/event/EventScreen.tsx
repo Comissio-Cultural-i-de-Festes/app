@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { type ComponentProps, type ReactNode, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useParams } from 'react-router'
@@ -16,6 +16,7 @@ import {
 import { toLocale } from '@/i18n/locales'
 import { type Card, loadCardImage } from '@/lib/cards'
 import { useAvailability } from '@/lib/useAvailability'
+import { useNow } from '@/lib/useNow'
 import type { EventRow } from '@/lib/schema'
 import { Button } from '@/ui/Button/Button'
 import { Titol } from '@/ui/Cartell/Titol'
@@ -72,20 +73,25 @@ const GUTTER = 'px-[var(--ds-gutter)]'
  * en queda. Una reunió no té cartell, i un pla tapat és el cartell amb el full.
  */
 export function EventScreen() {
+  const { id = '' } = useParams()
+  // D'un pla a un altre es comença de nou: el que s'ha fitxat aquí no val allà.
+  return <Fitxa key={id} id={id} />
+}
+
+function Fitxa({ id }: { readonly id: string }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   // Qui encara és pendent no llegeix les assistències dels altres ni pot
   // contestar: tot el que en depèn queda fora de la pantalla en lloc de
   // pintar-se a zero o de fallar en prémer-ho.
   const { closed } = useAccess()
-  const { id = '' } = useParams()
   const { hash: locationHash } = useLocation()
   const { onClick: goBack } = useBack()
 
-  // Una sola lectura del rellotge per a tota la pantalla, feta una vegada. Cridar
+  // Una sola lectura del rellotge per a tota la pantalla. Cridar
   // Date.now() dos cops durant un render pot posar «ja ha passat» i «s'ha
   // apuntat avui» a bandes diferents de la mateixa mitjanit.
-  const [now] = useState(() => new Date())
+  const now = new Date(useNow())
   const [justCheckedIn, setJustCheckedIn] = useState(false)
 
   const event = useQuery({ queryKey: eventKeys.one(id), queryFn: () => fetchEvent(id) })
@@ -102,6 +108,8 @@ export function EventScreen() {
   const summaries = useQuery({
     queryKey: homeKeys.summaries([id], desde),
     queryFn: () => fetchSummaries([id], desde),
+    // `desde` canvia a mitjanit, i les tires no han de marxar a mitja festa.
+    placeholderData: keepPreviousData,
   })
   // Si el resum no arriba, no se sap quanta gent hi va ni què vaig dir: les
   // places serien les de l'esdeveniment sencer i les tires, les d'algú que no

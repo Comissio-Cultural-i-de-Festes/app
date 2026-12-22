@@ -483,15 +483,18 @@ async function change<T>(storeName: string, key: string, edit: (row: T) => T): P
  * La de l'escàner també, encara que porti a qui es fitxa: una sola regla —una
  * cua és de la sessió que la va fer— s'entén i es pot comprovar, i quatre
  * excepcions no.
+ *
+ * `de` es diu quan la sessió ja no hi és i `owner` ja no és de ningú.
  */
-export async function clearAllQueues(): Promise<void> {
+export async function clearAllQueues(de: string | null = owner): Promise<void> {
   await Promise.all(
     [SCANS, IDEAS, HERE, PROVES].map((name) =>
       run(name, 'readwrite', (store) => {
         const all = store.getAll() as IDBRequest<(Owned & Record<string, unknown>)[]>
         all.addEventListener('success', () => {
           const key = name === SCANS ? 'clientRequestId' : 'id'
-          for (const row of all.result) if (isMine(row)) store.delete(String(row[key]))
+          for (const row of all.result)
+            if (row.owner === undefined || row.owner === de) store.delete(String(row[key]))
         })
         return all
       }),

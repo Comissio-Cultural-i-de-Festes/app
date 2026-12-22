@@ -9,20 +9,18 @@ import { type BadgeRow, badgeKeys, fetchMyBadges, markBadgesSeen } from '@/featu
 import { BadgeSheet } from '@/features/badges/BadgeSheet'
 import { Falten, Plafo } from '@/features/badges/Plafo'
 import { type BadgeCard, cardOf, CATALOGUE, hintOf, isEarned } from '@/features/badges/catalogue'
-import { clearFailedCheckins } from '@/features/checkin/failed'
 import { escolaLabel } from '@/features/member/escolaLabel'
 import { memberSubtitle } from '@/features/member/subtitle'
-import { forgetCachedTokens } from '@/features/qr/api'
 import { periodBounds, rankingKeys } from '@/features/ranking/api'
 import { fetchRanking } from '@/features/ranking/api'
 import { defaultPeriod, usePeriods } from '@/features/ranking/useRanking'
+import { signOutHere } from '@/features/session/signOut'
 import { isJunta, useAccess, useMyProfile } from '@/features/session/useMyProfile'
 import { useUserId } from '@/features/session/useUserId'
 import { formatOrdinal } from '@/i18n/format'
 import { SUPPORTED_LOCALES, toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
-import { clearStartHint } from '@/features/shell/startHint'
-import { HERE, IDEAS, PROVES, SCANS, clearAllQueues, count } from '@/lib/queue'
+import { HERE, IDEAS, PROVES, SCANS, count } from '@/lib/queue'
 import { invalidateData } from '@/lib/signedQuery'
 import type { EventType } from '@/lib/model'
 import { ButtonLink } from '@/ui/Button/Button'
@@ -32,7 +30,6 @@ import { move } from '@/ui/motion'
 import { PersonHead, PersonHeadSkeleton } from '@/ui/PersonHead/PersonHead'
 import { NavRow, ROW } from '@/ui/Row/Row'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
-import { supabase } from '@/lib/supabase'
 
 import { AvisosCard } from './AvisosCard'
 import { puntsColor } from './ledger'
@@ -117,6 +114,7 @@ export function ProfileScreen() {
 
   // Quantes coses esperen xarxa, o `null` mentre no s'ha preguntat.
   const [pending, setPending] = useState<number | null>(null)
+  const [closing, setClosing] = useState(false)
 
   // `signOut()` buida les quatre cues a posta —el telèfon es comparteix— però
   // fer-ho sense dir-ho vol dir que els punts d'aquella nit s'evaporen amb un
@@ -133,19 +131,8 @@ export function ProfileScreen() {
   }
 
   async function signOut(): Promise<void> {
-    // Abans que la sessió es perdi, no després: un cop no hi és, aquest component
-    // es desmunta i ja no queda ningú per executar la neteja.
-    forgetCachedTokens()
-    // I les cues. Un fitxatge, una idea o una prova de gimcana que esperen
-    // s'atribueixen a qui hi hagi la sessió quan surtin, no a qui les va fer:
-    // en un telèfon compartit això vol dir fitxar algú altre a nom teu.
-    await clearAllQueues()
-    // I l'avís d'un fitxatge refusat, pel mateix motiu: diu on eres i quin dia.
-    clearFailedCheckins()
-    clearStartHint()
-    // La cau de React Query —les dades de viatger incloses— la buida
-    // `forgetOnUserChange` a `App.tsx` quan la sessió canvia de persona.
-    await supabase.auth.signOut()
+    setClosing(true)
+    if (!(await signOutHere(userId))) setClosing(false)
   }
 
   // Què diu la fila d'Ajustos, que és tres coses diferents: la de Google, una
@@ -409,6 +396,7 @@ export function ProfileScreen() {
         {pending === null ? (
           <button
             type="button"
+            disabled={closing}
             onClick={() => void askSignOut()}
             className="cursor-pointer border-0 bg-transparent p-0 pt-9 pb-4 text-base font-bold text-warning"
           >
@@ -422,6 +410,7 @@ export function ProfileScreen() {
             className="pt-9 pb-4"
             cta={t('profile.signOutPending.anyway')}
             cancel={t('profile.signOutPending.wait')}
+            busy={closing}
             onConfirm={() => void signOut()}
             onCancel={() => {
               setPending(null)

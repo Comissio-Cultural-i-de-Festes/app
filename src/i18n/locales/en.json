@@ -286,7 +286,7 @@
     },
     "said": {
       "yesSub": "If you can't make it after all, change it here.",
-      "maybeSub": "When you know, change it here.",
+      "maybeSub": "A maybe doesn't hold a place. When you know, change it here.",
       "requestedSub": "Don't buy tickets yet. We'll tell you in the group once it's decided.",
       "refused": "Not this time.",
       "refusedSub": "There wasn't room for everyone. If something changes, you can ask again."
@@ -2300,11 +2300,13 @@
     "demana": "Ask for a place",
     "espera": "One moment…",
     "pista": {
+      "lliure": "A place is free",
       "si": "People will see you’re going",
       "cua": "The queue is private",
       "demana": "The board decides"
     },
     "feta": {
+      "reunioNo": "You won't be there",
       "si": "It’s yours",
       "siSub": "Can’t make it? Tear another",
       "cua": "You’re in the queue",
@@ -2322,9 +2324,10 @@
       "cta": "Change my answer"
     },
     "dit": {
-      "potser": "Down as a maybe. Only the board sees it.",
+      "reunioNo": "OK. Everyone called to the meeting will see it.",
+      "potser": "Down as a maybe, which doesn't hold a place. Only the board sees it.",
       "no": "OK. Only the board sees it.",
-      "cua": "You’re in the queue. If somebody drops out, the board will tell you.",
+      "cua": "You're in the queue. If a place opens up, you have to take it from here.",
       "demanada": "Asked for. We’ll tell you in the group once it’s decided.",
       "reunio": "Noted: you’ll be there."
     }

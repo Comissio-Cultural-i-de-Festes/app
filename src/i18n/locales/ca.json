@@ -286,7 +286,7 @@
     },
     "said": {
       "yesSub": "Si al final no pots venir, canvia-ho aquí.",
-      "maybeSub": "Quan ho sàpigues, canvia-ho aquí.",
+      "maybeSub": "Un potser no guarda plaça. Quan ho sàpigues, canvia-ho aquí.",
       "requestedSub": "No compris bitllets encara. Quan estigui decidit t’ho diem pel grup.",
       "refused": "Aquest cop no hi entres.",
       "refusedSub": "No hi havia lloc per a tothom. Si es mou res, la pots tornar a demanar."
@@ -2300,11 +2300,13 @@
     "demana": "Demana plaça",
     "espera": "Un moment…",
     "pista": {
+      "lliure": "Hi ha una plaça lliure",
       "si": "Es veurà que hi vas",
       "cua": "La cua no es veu",
       "demana": "Ho decideix la junta"
     },
     "feta": {
+      "reunioNo": "No hi seràs",
       "si": "La tens tu",
       "siSub": "Si no pots, arrenca’n una altra",
       "cua": "Ets a la cua",
@@ -2322,9 +2324,10 @@
       "cta": "Canvia la resposta"
     },
     "dit": {
-      "potser": "Queda com a potser. Només ho veu la junta.",
+      "reunioNo": "D'acord. Ho veurà qui hi està convocat.",
+      "potser": "Queda com a potser, que no guarda plaça. Només ho veu la junta.",
       "no": "D'acord. Només ho veu la junta.",
-      "cua": "Ets a la cua. Si algú es fa enrere, la junta t’avisa.",
+      "cua": "Ets a la cua. Si queda una plaça lliure, l'has d'agafar des d'aquí.",
       "demanada": "Demanada. Quan estigui decidit t’ho diem pel grup.",
       "reunio": "Apuntat: hi seràs."
     }
@@ -2349,7 +2352,7 @@
       "hiVas": "Hi\nvas",
       "potser": "Pot\nser",
       "cua": "A la\ncua",
-      "demanada": "En\ncurs",
+      "demanada": "Dema\nnada",
       "ple": "Ple"
     },
     "covered": "Encara no es pot dir",

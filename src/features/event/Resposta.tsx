@@ -46,7 +46,7 @@ const Resguard = lazy(loadResguard)
 /** Quant es queda a la vista el que ha dit l'última resposta. */
 const AVIS_MS = 4_500
 
-type Dit = 'potser' | 'no' | 'cua' | 'demanada' | 'reunio'
+type Dit = 'potser' | 'no' | 'cua' | 'demanada' | 'reunio' | 'reunioNo'
 
 interface Props {
   readonly event: EventRow
@@ -100,6 +100,8 @@ function Contesta({
 
   const [dins, setDins] = useState(false)
   const [dit, setDit] = useState<Dit | null>(null)
+  /** El servidor ha dit que és ple i el recompte d'aquí encara no ho sap. */
+  const [acabaDeSerPle, setAcabaDeSerPle] = useState(false)
   /** Una resposta que faria perdre alguna cosa, esperant que es digui que sí. */
   const [dubte, setDubte] = useState<{
     readonly estado: Answer
@@ -149,6 +151,10 @@ function Contesta({
   const request = event.cal_confirmacio && mine !== 'si'
   const queues = full && !request && mine !== 'si'
 
+  // Qui és a la cua d'un pla on ara hi ha lloc l'ha d'agafar: no l'hi dona ningú.
+  if (acabaDeSerPle && full) setAcabaDeSerPle(false)
+  const lliure = mine === 'espera' && !full && !acabaDeSerPle
+
   const si: Tira = reunio
     ? {
         id: 'si',
@@ -157,7 +163,7 @@ function Contesta({
         feta: t('tires.feta.reunio'),
         nota: event.puntos > 0 ? t('tires.feta.reunioSub') : t('tires.feta.siSub'),
       }
-    : mine === 'espera'
+    : mine === 'espera' && !lliure
       ? {
           id: 'si',
           text: t('event.ask.queue'),
@@ -175,14 +181,20 @@ function Contesta({
             id: 'si',
             text: request ? t('tires.demana') : queues ? t('tires.cua') : t('actions.yes'),
             pista: t(
-              request ? 'tires.pista.demana' : queues ? 'tires.pista.cua' : 'tires.pista.si',
+              request
+                ? 'tires.pista.demana'
+                : queues
+                  ? 'tires.pista.cua'
+                  : lliure
+                    ? 'tires.pista.lliure'
+                    : 'tires.pista.si',
             ),
             feta: t('tires.feta.si'),
             nota: t('tires.feta.siSub'),
           }
 
   const feta =
-    mine === 'si' || mine === 'asistio' || mine === 'espera' || mine === 'sollicitat'
+    mine === 'si' || mine === 'asistio' || (mine === 'espera' && !lliure) || mine === 'sollicitat'
       ? 'si'
       : mine === 'potser' || mine === 'no'
         ? mine
@@ -212,9 +224,12 @@ function Contesta({
           if (result.estado === 'si') {
             if (reunio) setDit('reunio')
             else setDins(true)
-          } else if (result.estado === 'espera') setDit('cua')
-          else if (result.estado === 'sollicitat') setDit('demanada')
-          else if (result.estado === 'potser' || result.estado === 'no') setDit(result.estado)
+          } else if (result.estado === 'espera') {
+            setDit('cua')
+            setAcabaDeSerPle(true)
+          } else if (result.estado === 'sollicitat') setDit('demanada')
+          else if (result.estado === 'no') setDit(reunio ? 'reunioNo' : 'no')
+          else if (result.estado === 'potser') setDit('potser')
         },
       },
     )
@@ -233,7 +248,7 @@ function Contesta({
           {
             id: 'no',
             text: t(reunio ? 'meeting.no' : 'actions.no'),
-            feta: t('tires.feta.no'),
+            feta: t(reunio ? 'tires.feta.reunioNo' : 'tires.feta.no'),
           },
         ]}
         feta={feta}

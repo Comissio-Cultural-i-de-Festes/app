@@ -286,7 +286,7 @@
     },
     "said": {
       "yesSub": "Si al final no puedes venir, cámbialo aquí.",
-      "maybeSub": "Cuando lo sepas, cámbialo aquí.",
+      "maybeSub": "Un quizá no guarda plaza. Cuando lo sepas, cámbialo aquí.",
       "requestedSub": "No compres billetes todavía. Cuando esté decidido te lo decimos por el grupo.",
       "refused": "Esta vez no entras.",
       "refusedSub": "No había sitio para todos. Si se mueve algo, puedes volver a pedirla."
@@ -2300,11 +2300,13 @@
     "demana": "Pide plaza",
     "espera": "Un momento…",
     "pista": {
+      "lliure": "Hay una plaza libre",
       "si": "Se verá que vas",
       "cua": "La cola no se ve",
       "demana": "Lo decide la junta"
     },
     "feta": {
+      "reunioNo": "No estarás",
       "si": "La tienes tú",
       "siSub": "Si no puedes, arranca otra",
       "cua": "Estás en la cola",
@@ -2322,9 +2324,10 @@
       "cta": "Cambia la respuesta"
     },
     "dit": {
-      "potser": "Queda como quizá. Solo lo ve la junta.",
+      "reunioNo": "De acuerdo. Lo verá quien esté convocado.",
+      "potser": "Queda como quizá, que no guarda plaza. Solo lo ve la junta.",
       "no": "De acuerdo. Solo lo ve la junta.",
-      "cua": "Estás en la cola. Si alguien se echa atrás, la junta te avisa.",
+      "cua": "Estás en la cola. Si queda una plaza libre, tienes que cogerla desde aquí.",
       "demanada": "Pedida. Cuando esté decidido te lo decimos por el grupo.",
       "reunio": "Apuntado: estarás."
     }
@@ -2349,7 +2352,7 @@
       "hiVas": "Vas",
       "potser": "Qui\nzá",
       "cua": "En\ncola",
-      "demanada": "En\ncurso",
+      "demanada": "Pe\ndida",
       "ple": "Lleno"
     },
     "covered": "Aún no se puede decir",

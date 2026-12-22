@@ -85,9 +85,19 @@ export function desfaLaParet(pla: Vol, lloc: HTMLElement): void {
 /** El d'ara mateix, fora de cap render. */
 export const actual = (): Vol | null => vol
 
+/**
+ * Quan ja no l'escolta ningú, el vol s'acaba: si no, el cartell d'una sessió es
+ * tornaria a pintar a la de qui entra després. Fora del hook perquè no s'hi torni a
+ * subscriure a cada render.
+ */
+function escolta(o: () => void): () => void {
+  oients.add(o)
+  return () => {
+    oients.delete(o)
+    if (oients.size === 0) vol = null
+  }
+}
+
 export function useVol(): Vol | null {
-  return useSyncExternalStore((o) => {
-    oients.add(o)
-    return () => oients.delete(o)
-  }, actual)
+  return useSyncExternalStore(escolta, actual)
 }

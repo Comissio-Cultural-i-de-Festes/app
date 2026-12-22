@@ -59,12 +59,15 @@ export function RolesScreen() {
     enabled: picking,
   })
 
-  // `done` el posa qui prem, amb el nom que tenia la fila en aquell moment:
-  // en baixar algú la fila desapareix de la llista, i llegir-lo després de la
-  // invalidació ja no el trobaria.
+  // El nom ve amb la crida: en baixar algú, la seva fila desapareix de la llista.
   const change = useMutation({
-    mutationFn: ({ id, role }: { id: string; role: MemberRole }) => setRole(id, role),
-    onSuccess: async () => {
+    mutationFn: ({ id, role }: { id: string; role: MemberRole; nombre: string }) =>
+      setRole(id, role),
+    onMutate: () => {
+      setDone(null)
+    },
+    onSuccess: async (_data, { nombre, role }) => {
+      setDone({ nombre, role })
       setOpen(null)
       setConfirming(null)
       setPicking(false)
@@ -165,8 +168,7 @@ export function RolesScreen() {
                               setConfirming(row)
                               setOpen(null)
                             } else {
-                              change.mutate({ id: row.id, role })
-                              setDone({ nombre: row.nombre, role })
+                              change.mutate({ id: row.id, role, nombre: row.nombre })
                             }
                           }}
                         />
@@ -190,8 +192,7 @@ export function RolesScreen() {
                         className="flex-1"
                         disabled={change.isPending}
                         onClick={() => {
-                          change.mutate({ id: row.id, role: 'member' })
-                          setDone({ nombre: row.nombre, role: 'member' })
+                          change.mutate({ id: row.id, role: 'member', nombre: row.nombre })
                         }}
                       >
                         {t('junta.roles.demote')}
@@ -236,8 +237,7 @@ export function RolesScreen() {
             loading={members.isPending}
             busy={change.isPending}
             onPick={(row) => {
-              change.mutate({ id: row.id, role: 'admin' })
-              setDone({ nombre: row.nombre, role: 'admin' })
+              change.mutate({ id: row.id, role: 'admin', nombre: row.nombre })
             }}
             onCancel={() => setPicking(false)}
           />

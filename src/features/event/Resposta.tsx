@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { AnswersState } from '@/features/home/answer'
 import type { EventSummary } from '@/features/home/summary'
-import { useAnswer } from '@/features/home/useHome'
+import { oblidaFallada, useAnswer } from '@/features/home/useHome'
 import type { Answer } from '@/lib/model'
 import type { EventRow } from '@/lib/schema'
 import { type Tira, Tires } from '@/ui/Cartell/Tires'
@@ -14,6 +14,8 @@ import { Confirm } from '@/ui/Confirm/Confirm'
 import { AnswerNote } from './AnswerNote'
 import { meetingKeys } from './meetingApi'
 import { type Perdua, perdues } from './perdues'
+import { jaVista, marcaVista, useEsVeu } from './respostaALaVista'
+import { eventTitle } from './title'
 import { useDadesPosades } from './useDadesPosades'
 import { esApuntat } from './viatger'
 
@@ -46,14 +48,7 @@ const AVIS_MS = 4_500
 
 type Dit = 'potser' | 'no' | 'cua' | 'demanada' | 'reunio'
 
-export function Resposta({
-  event,
-  summary,
-  left,
-  answers,
-  position = null,
-  onRetry,
-}: {
+interface Props {
   readonly event: EventRow
   readonly summary: EventSummary
   readonly left: number | null
@@ -61,7 +56,27 @@ export function Resposta({
   /** El lloc a la cua, ja escrit: «3r». */
   readonly position?: string | null
   readonly onRetry: () => void
-}) {
+}
+
+export function Resposta(props: Props) {
+  const caixa = useRef<HTMLDivElement>(null)
+  const esVeu = useEsVeu(caixa, props.event.id, props.answers === 'known')
+  return (
+    <div ref={caixa}>
+      <Contesta {...props} esVeu={esVeu} />
+    </div>
+  )
+}
+
+function Contesta({
+  event,
+  summary,
+  left,
+  answers,
+  position = null,
+  onRetry,
+  esVeu,
+}: Props & { readonly esVeu: boolean }) {
   const { t } = useTranslation()
   const client = useQueryClient()
   const answer = useAnswer(event.id)
@@ -69,7 +84,20 @@ export function Resposta({
   const tinta = tintaDe(event.tipo)
   const reunio = event.tipo === 'reunio'
 
-  const [enviant, setEnviant] = useState<Answer | null>(null)
+  const { falladaId } = answer
+  const fallada = useRef(falladaId)
+  useEffect(() => {
+    fallada.current = falladaId
+    if (falladaId !== null && esVeu) marcaVista(falladaId)
+  }, [falladaId, esVeu])
+  useEffect(
+    () => () => {
+      if (fallada.current !== null && jaVista(fallada.current))
+        oblidaFallada(client, fallada.current)
+    },
+    [client],
+  )
+
   const [dins, setDins] = useState(false)
   const [dit, setDit] = useState<Dit | null>(null)
   /** Una resposta que faria perdre alguna cosa, esperant que es digui que sí. */
@@ -172,13 +200,12 @@ export function Resposta({
 
   const envia = (estado: Answer) => {
     setDubte(null)
-    setEnviant(estado)
     setDit(null)
     // Es demana ara i no en confirmar-se: quan el servidor contesti, el resguard
     // ja hi és. Si no hi arriba, el cartell queda segellat igual.
     if (estado === 'si') void loadResguard().catch(() => undefined)
     answer.mutate(
-      { eventId: event.id, estado, optimistic: false },
+      { eventId: event.id, estado, optimistic: false, titol: eventTitle(event.titulo) },
       {
         onSuccess: (result) => {
           if (reunio) void client.invalidateQueries({ queryKey: meetingKeys.roster(event.id) })
@@ -188,9 +215,6 @@ export function Resposta({
           } else if (result.estado === 'espera') setDit('cua')
           else if (result.estado === 'sollicitat') setDit('demanada')
           else if (result.estado === 'potser' || result.estado === 'no') setDit(result.estado)
-        },
-        onSettled: () => {
-          setEnviant(null)
         },
       },
     )
@@ -213,10 +237,7 @@ export function Resposta({
           },
         ]}
         feta={feta}
-        // `isPending` també és cert quan la mateixa resposta surt d'una altra
-        // targeta de la pantalla: aleshores no se sap quina tira és, i s'aturen
-        // totes sense penjar-ne cap.
-        enviant={answer.isPending ? (enviant ?? 'altra') : null}
+        enviant={answer.enviant}
         espera={t('tires.espera')}
         onTria={tria}
         avis={

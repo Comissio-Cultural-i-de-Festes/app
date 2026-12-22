@@ -424,6 +424,34 @@
     color: oklch(0.984 0.015 81) !important;
   }
 
+  /* El mateix avís, quan les tires ja no són a la pantalla. */
+  .avis-global {
+    position: fixed;
+    right: 0;
+    bottom: calc(var(--tabbar-height, var(--ds-tabbar-offset)) + 10px);
+    left: 0;
+    z-index: 45;
+    max-width: var(--ds-shell-max-w);
+    margin-inline: auto;
+    padding-inline: 12px;
+    pointer-events: none;
+  }
+
+  html:has(.peu-tires) .avis-global {
+    bottom: calc(104px + var(--ds-safe-bottom) + 10px);
+  }
+
+  .avis-global-caixa {
+    padding: 12px 14px 4px;
+    border-left: 6px solid var(--ds-brand-red);
+    background: oklch(0.2 0.012 36);
+    color: oklch(0.984 0.015 81);
+    font-size: var(--ds-fs-base);
+    font-weight: var(--ds-fw-semibold);
+    line-height: 1.35;
+    pointer-events: auto;
+  }
+
   /* La pregunta porta botons, i els de la casa són per al paper de l'app. */
   .tires-avis > .tires-pregunta {
     padding: 16px 16px 14px;

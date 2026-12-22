@@ -2291,6 +2291,8 @@
     "points_other": "{{count}} punts"
   },
   "tires": {
+    "perduda": "La teva resposta a «{{titol}}» no ha arribat. Torna-la a donar des del cartell.",
+    "obre": "Obre el cartell",
     "nom": "Hi vens?",
     "cua": "Fes cua",
     "demana": "Demana plaça",

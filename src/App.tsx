@@ -9,6 +9,7 @@ import { useCheckinQueue } from '@/features/checkin/useCheckinQueue'
 import { useScanDrain } from '@/features/door/useScanDrain'
 import { useKeepPushFresh } from '@/features/event/useKeepPushFresh'
 import { CapaDeVol } from '@/features/event/CapaDeVol'
+import { RespostaPerduda } from '@/features/event/RespostaPerduda'
 import { UserIdContext } from '@/features/session/context'
 import { isJunta, useMyProfile } from '@/features/session/useMyProfile'
 import { useBootSession } from '@/features/session/useBootSession'
@@ -530,6 +531,7 @@ function Gates() {
       {/* Abans de les rutes: en tornar a la paret ha de saber si hi ha un
           cartell a l'aire abans que la pantalla decideixi com entra. */}
       <CapaDeVol />
+      <RespostaPerduda />
       <Routes>
         {/* Es pregunta una sola vegada, i ha de ser una ruta pròpia en lloc d'una guarda
             davant de tot: una redirecció que es dispara a cada render atraparia

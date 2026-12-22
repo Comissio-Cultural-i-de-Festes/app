@@ -2291,6 +2291,8 @@
     "points_other": "{{count}} points"
   },
   "tires": {
+    "perduda": "Your answer to “{{titol}}” didn't go through. Give it again from the poster.",
+    "obre": "Open the poster",
     "nom": "Are you coming?",
     "cua": "Queue up",
     "demana": "Ask for a place",

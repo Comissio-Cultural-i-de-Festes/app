@@ -5,6 +5,7 @@ import {
   onlineManager,
   useIsMutating,
   useMutation,
+  useMutationState,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
@@ -190,6 +191,57 @@ export interface AnswerVars {
   readonly estado: Answer
   /** Les places poden canviar a la vegada que la resposta viatja al servidor. */
   readonly optimistic?: boolean
+  /** El nom del pla, per dir quina ha fallat des d'una altra pantalla. */
+  readonly titol?: string
+}
+
+export interface Fallada {
+  readonly id: number
+  readonly eventId: string
+  readonly titol: string
+  readonly error: Error
+}
+
+const clauDe = (userId: string) => ['answer', userId] as const
+
+interface Intent {
+  readonly id: number
+  readonly vars: AnswerVars | undefined
+  readonly status: string
+  readonly isPaused: boolean
+  readonly error: Error | null
+}
+
+/** Les respostes d'aquesta sessió, de la més vella a la més nova. Viuen a la cau i no a la
+ *  pantalla, i per això hi són també després de canviar-ne. */
+function useIntents(userId: string): readonly Intent[] {
+  return useMutationState({
+    filters: { mutationKey: clauDe(userId), exact: true },
+    select: (m): Intent => ({
+      id: m.mutationId,
+      vars: m.state.variables as AnswerVars | undefined,
+      status: m.state.status,
+      isPaused: m.state.isPaused,
+      error: m.state.error,
+    }),
+  })
+}
+
+/** La darrera de cada pla, si ha fallat. */
+export function useFallades(): readonly Fallada[] {
+  const darreres = new Map<string, Intent>()
+  for (const i of useIntents(useUserId())) if (i.vars) darreres.set(i.vars.eventId, i)
+  return [...darreres.values()].flatMap(({ id, vars, error, status }) =>
+    status === 'error' && error !== null && vars !== undefined
+      ? [{ id, eventId: vars.eventId, titol: vars.titol ?? '', error }]
+      : [],
+  )
+}
+
+export function oblidaFallada(client: QueryClient, id: number): void {
+  const cache = client.getMutationCache()
+  const mutation = cache.getAll().find((m) => m.mutationId === id)
+  if (mutation?.state.status === 'error') cache.remove(mutation)
 }
 
 /** El resum d'abans de l'esdeveniment, per consulta; només aquest, que és el que es desfà. */
@@ -222,7 +274,7 @@ export function useAnswer(eventId?: string) {
     }
   }
 
-  const mutationKey = ['answer', userId] as const
+  const mutationKey = clauDe(userId)
   const pending = (id: string | undefined) => ({
     mutationKey,
     exact: true,
@@ -231,8 +283,11 @@ export function useAnswer(eventId?: string) {
       id === undefined || (mutation.state.variables as AnswerVars | undefined)?.eventId === id,
   })
   const sharedPending = useIsMutating(pending(eventId)) > 0
+  const darrer = useIntents(userId).findLast((i) => i.vars?.eventId === eventId)
   const answer = useMutation({
     mutationKey,
+    // Una fallada s'ha de poder dir encara que es trigui a tornar a mirar l'app.
+    gcTime: Infinity,
     // Una a una, de totes les pantalles: una resposta vella que arribés
     // després d'una de nova la sobreescriuria al servidor. Una sola cua i no
     // una per esdeveniment perquè `scope` és estàtic i la clau depèn de la
@@ -280,6 +335,11 @@ export function useAnswer(eventId?: string) {
   return {
     ...answer,
     isPending: sharedPending,
+    /** La que hi ha a l'aire, sigui quina sigui la pantalla d'on va sortir. */
+    enviant: darrer?.status === 'pending' ? (darrer.vars?.estado ?? null) : null,
+    isPaused: darrer?.status === 'pending' && darrer.isPaused,
+    error: darrer?.status === 'error' ? darrer.error : null,
+    falladaId: darrer?.status === 'error' ? darrer.id : null,
     mutate: (...args: Parameters<typeof answer.mutate>) => {
       // La caché canvia de manera síncrona, abans que React pugui desactivar cap
       // dels dos botons.

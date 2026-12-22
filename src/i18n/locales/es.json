@@ -2291,6 +2291,8 @@
     "points_other": "{{count}} puntos"
   },
   "tires": {
+    "perduda": "Tu respuesta a «{{titol}}» no ha llegado. Vuelve a darla desde el cartel.",
+    "obre": "Abre el cartel",
     "nom": "¿Vienes?",
     "cua": "Haz cola",
     "demana": "Pide plaza",

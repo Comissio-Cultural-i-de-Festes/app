@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next'
 
 import { formatDayMonth, formatTime } from '@/i18n/format'
 import { toLocale } from '@/i18n/locales'
-import type { CalendarEvent } from '@/lib/ics'
 import type { EventRow } from '@/lib/schema'
 
-import { downloadIcs, markAdded, wasAdded } from './icsStore'
+import { addToCalendar } from './addToCalendar'
+import { wasAdded } from './icsStore'
 import { CalendarIcon } from './icons'
 import { endsOnOtherDay } from './interval'
 import { titleIsHidden } from './title'
@@ -33,29 +33,6 @@ import { titleIsHidden } from './title'
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
-
-/**
- * Baixa el fitxer i ho apunta, o diu que no ha pogut.
- *
- * Es marca abans de baixar: si l'escriptura falla —Safari en privat llança— val
- * més una marca d'una descàrrega que no ha passat que oferir-la per sempre a qui
- * ja la té. La fila permanent ja convida a tornar-hi.
- */
-export function addToCalendar(event: EventRow): boolean {
-  markAdded(event.id)
-  return downloadIcs([toCalendarEvent(event)])
-}
-
-function toCalendarEvent(event: EventRow): CalendarEvent {
-  return {
-    id: event.id,
-    titol: event.titulo ?? '',
-    startsAt: event.starts_at,
-    endsAt: event.ends_at,
-    ubicacio: event.ubicacion,
-    descripcio: event.descripcion,
-  }
-}
 
 /**
  * La fila permanent, disponible després de la resposta.

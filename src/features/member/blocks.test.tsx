@@ -83,7 +83,9 @@ vi.mock('@/lib/supabase', () => {
 const { MemberStandingBlock } = await import('./MemberStandingBlock')
 const { MemberStreakCard } = await import('./MemberStreakCard')
 const { MemberBadgesBlock } = await import('./MemberBadgesBlock')
-const { MemberNightsBlock } = await import('./MemberNightsBlock')
+const { Penja } = await import('@/features/profile/Penja')
+
+const Nits = () => <Penja userId={SOCI} title="On ha estat" empty={frase('member.nights.empty')} />
 
 const SOCI = '00000000-0000-4000-8000-00000000fb01'
 
@@ -154,16 +156,29 @@ describe('la ratxa', () => {
     pinta(<MemberStreakCard userId={SOCI} />)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(frase('errors.forbidden'))
-    expect(screen.queryByText(frase('member.streak.none'))).not.toBeInTheDocument()
+    expect(screen.queryByText('0')).not.toBeInTheDocument()
   })
 
-  it('i una ratxa de zero de debò és un zero sense avís', async () => {
-    respostes.set('member_streak', { data: { actual: 0, millor: 0 }, error: null })
+  it('i una de zero de debò no surt, ni com a zero ni com a avís', async () => {
+    respostes.set('member_streak', { data: { actual: 0, millor: 3 }, error: null })
 
-    pinta(<MemberStreakCard userId={SOCI} />)
+    const { container } = pinta(
+      <>
+        <MemberStreakCard userId={SOCI} />
+        <MemberBadgesBlock userId={SOCI} />
+      </>,
+    )
 
-    expect(await screen.findByText(frase('member.streak.none'))).toBeInTheDocument()
+    // El bloc del costat fa de rellotge: quan ha contestat, aquest també.
+    expect(await screen.findByText(frase('member.badges.empty'))).toBeInTheDocument()
+    expect(container.textContent).not.toContain(frase('streak.title'))
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('una de viva, sí', async () => {
+    respostes.set('member_streak', { data: { actual: 4, millor: 6 }, error: null })
+    pinta(<MemberStreakCard userId={SOCI} />)
+    expect(await screen.findByText('4')).toBeInTheDocument()
   })
 })
 
@@ -191,7 +206,7 @@ describe('les nits', () => {
   it('diuen que han petat, i no que no consta enlloc', async () => {
     respostes.set('attendances', PETA)
 
-    pinta(<MemberNightsBlock userId={SOCI} />)
+    pinta(<Nits />)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(frase('errors.forbidden'))
     expect(screen.queryByText(frase('member.nights.empty'))).not.toBeInTheDocument()
@@ -200,7 +215,7 @@ describe('les nits', () => {
   it('i qui de debò no consta enlloc ho llegeix sense cap avís', async () => {
     respostes.set('attendances', BUIT)
 
-    pinta(<MemberNightsBlock userId={SOCI} />)
+    pinta(<Nits />)
 
     expect(await screen.findByText(frase('member.nights.empty'))).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -223,7 +238,7 @@ describe('els quatre alhora, que és com es veuen', () => {
         <MemberStandingBlock userId={SOCI} />
         <MemberStreakCard userId={SOCI} />
         <MemberBadgesBlock userId={SOCI} />
-        <MemberNightsBlock userId={SOCI} />
+        <Nits />
       </>,
     )
 

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { expect, it, vi } from 'vitest'
 
@@ -51,6 +51,10 @@ it('mostra totes les persones empatades al tall i plega el bloc d’escoles buit
       </MemoryRouter>
     </QueryClientProvider>,
   )
+
+  // Qui mira és el primer: els tres de dalt i el seu tram són els mateixos.
+  expect(screen.getAllByRole('listitem')).toHaveLength(3)
+  fireEvent.click(screen.getByRole('button', { name: 'ranking.all' }))
 
   expect(screen.getByText('Zelaf 100')).toBeVisible()
   expect(screen.getByText('Zelaf 101')).toBeVisible()

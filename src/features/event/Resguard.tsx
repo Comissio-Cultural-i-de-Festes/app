@@ -11,7 +11,7 @@ import { Titol } from '@/ui/Cartell/Titol'
 import { tintaDe } from '@/ui/Cartell/tinta'
 import { Sheet, SheetClose } from '@/ui/Sheet/Sheet'
 
-import { addToCalendar } from './Calendar'
+import { addToCalendar } from './addToCalendar'
 import { eventTitle } from './title'
 import { useShareEvent } from './useShareEvent'
 

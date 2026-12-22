@@ -8,6 +8,7 @@ import { Sheet, SheetClose } from '@/ui/Sheet/Sheet'
 
 import { type BadgeRow, badgeKeys, fetchHolders } from './api'
 import type { BadgeCard } from './catalogue'
+import { Dibuix } from './Plafo'
 
 /**
  * Una insígnia, de prop.
@@ -51,15 +52,12 @@ export function BadgeSheet({
         <SheetClose onClose={onClose} />
       </div>
       <div className="mt-4 flex items-center gap-7">
-        <span
-          aria-hidden="true"
-          className={
-            'grid size-[76px] flex-none place-items-center ' +
-            (earned ? 'bg-on-brand text-brand-strong' : 'border border-surface-5 text-fg-muted')
-          }
-        >
-          <card.Mark size={42} />
-        </span>
+        <Dibuix
+          card={card}
+          earned={new Set(rows.map((row) => row.codi))}
+          buit={!earned}
+          className="w-[112px] flex-none -rotate-6 drop-shadow-[0_1.5px_0_rgb(0_0_0/0.28)]"
+        />
         <div className="min-w-0">
           {earned ? (
             <p className="text-sm font-bold text-fg-secondary">{t('badges.earned')}</p>
@@ -119,8 +117,7 @@ export function BadgeSheet({
                 <span
                   key={src}
                   className={
-                    'box-content rounded-full border-2 border-surface-2 ' +
-                    (i === 0 ? '' : '-ml-[9px]')
+                    'box-content rounded-full border-2 border-app ' + (i === 0 ? '' : '-ml-[9px]')
                   }
                 >
                   <Avatar src={src} size={28} />

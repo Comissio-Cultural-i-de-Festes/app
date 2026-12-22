@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { errorKey } from '@/lib/errors'
-import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { fetchMemberStreak, sociKeys } from './api'
 
@@ -34,23 +33,9 @@ export function MemberStreakCard({ userId }: { readonly userId: string }) {
     queryFn: () => fetchMemberStreak(userId),
   })
 
-  if (streak.isPending) {
-    return (
-      <section className="px-[var(--ds-gutter)] pt-6">
-        <h2 className="eyebrow text-fg-muted">{t('streak.title')}</h2>
-        {/* L'esquelet té la mida del bloc de debò —el número gros a l'esquerra i
-            les dues línies al costat— perquè el que arribi no empenyi les
-            insígnies cap avall. És l'única manera que la pantalla no salti. */}
-        <Skeleton className="flex items-center gap-7 border-b border-surface-4 pt-6 pb-7">
-          <SkeletonBar w="w-[54px]" h="h-[44px]" />
-          <span className="min-w-0 flex-1">
-            <SkeletonBar w="w-[60%]" h="h-[14px]" />
-            <SkeletonBar w="w-[40%]" h="h-[11px]" className="mt-[6px]" />
-          </span>
-        </Skeleton>
-      </section>
-    )
-  }
+  // Sense esquelet: gairebé sempre és que no n'hi ha, i una silueta que després
+  // s'esfuma és un salt per no res.
+  if (streak.isPending) return null
 
   if (streak.isError) {
     return (
@@ -63,32 +48,26 @@ export function MemberStreakCard({ userId }: { readonly userId: string }) {
     )
   }
 
-  if (streak.data === null) return null
+  // Un zero no surt, com al perfil propi: la ratxa d'un altre que s'ha acabat no és
+  // cosa de ningú més.
+  if (streak.data === null || streak.data.actual === 0) return null
 
   const { actual, millor } = streak.data
 
-  // Tres frases i no dues. «La seva millor marca: 3» a qui en porta 3 ara
-  // mateix seria dir dues vegades el mateix número amb dos noms diferents.
-  const sub =
-    millor === 0
-      ? t('member.streak.never')
-      : actual === millor
-        ? t('member.streak.bestNow')
-        : t('member.streak.best', { best: millor })
-
   return (
-    <section className="px-[var(--ds-gutter)] pt-6">
-      <h2 className="eyebrow text-fg-muted">{t('streak.title')}</h2>
-
-      <div className="flex items-center gap-7 border-b border-surface-4 pt-6 pb-7">
-        <p className={'display tabular text-d-lg ' + (actual === 0 ? 'text-fg-faint' : '')}>
-          {String(actual)}
-        </p>
+    <section className="px-[var(--ds-gutter)] pt-9">
+      <h2 className="eyebrow">{t('streak.title')}</h2>
+      <div className="flex items-center gap-7 pt-5">
+        <p className="display tabular text-d-lg">{String(actual)}</p>
         <div className="min-w-0 flex-1">
-          <p className="text-base font-bold [text-wrap:pretty]">
-            {actual === 0 ? t('member.streak.none') : t('streak.label', { count: actual })}
+          <p className="text-lg font-bold [text-wrap:pretty]">
+            {t('streak.label', { count: actual })}
           </p>
-          <p className="mt-[3px] text-sm-lo text-fg-muted-lo [text-wrap:pretty]">{sub}</p>
+          <p className="mt-1 text-base text-fg-muted [text-wrap:pretty]">
+            {actual === millor
+              ? t('member.streak.bestNow')
+              : t('member.streak.best', { best: millor })}
+          </p>
         </div>
       </div>
     </section>

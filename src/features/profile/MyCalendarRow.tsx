@@ -1,16 +1,11 @@
-import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { downloadIcs, markAdded } from '@/features/event/icsStore'
 import { CalendarIcon } from '@/features/event/icons'
-import { titleIsHidden } from '@/features/event/title'
-import { horizonIso } from '@/features/home/api'
-import { useUserId } from '@/features/session/useUserId'
-import { unwrapAs } from '@/lib/db'
 import type { CalendarEvent } from '@/lib/ics'
-import type { EventRow } from '@/lib/schema'
-import { supabase } from '@/lib/supabase'
+
+import { useMyEvents } from './useMyEvents'
 
 /**
  * «Les meves al calendari»: tot el que has dit que sí, d'una tirada.
@@ -33,65 +28,14 @@ import { supabase } from '@/lib/supabase'
  * és pitjor que cap botó.
  */
 
-const COLUMNS =
-  'id, titulo, tipo, starts_at, teaser, reveal_at, revelat, plazas, precio_cents, ' +
-  'puntos, published, cal_confirmacio, te_cotxes, descripcion, ubicacion, ends_at, cover_url, ' +
-  'transport_info, abast, tancada_at, acta'
-
-const myCalendarKeys = {
-  mine: (userId: string, horizon: string) =>
-    ['profile', 'calendar', userId, horizon] as const,
-}
-
-/**
- * Els que vénen i a què has dit que sí.
- *
- * Dues peticions i no una amb un `join`: `attendances` no té clau forana cap a
- * `events_public` —és una vista— i incrustar-la per `events` tornaria a portar
- * el problema del títol. Els identificadors primer, la vista després.
- */
-async function fetchMine(horizon: string, userId: string): Promise<EventRow[]> {
-  // `.eq('user_id', …)` i no confiar en la RLS: `att_select_public_si` deixa
-  // llegir els «sí» de TOTHOM a posta, perque la llista de qui ve es publica.
-  // Sense el filtre, aquesta funcio no baixava el calendari de qui la prem
-  // sino el de tota l'associacio.
-  const rows = await unwrapAs<{ readonly event_id: string }[]>(
-    supabase
-      .from('attendances')
-      .select('event_id')
-      .eq('user_id', userId)
-      .in('estado', ['si', 'asistio']),
-  )
-  const ids = rows.map((r) => r.event_id)
-  if (ids.length === 0) return []
-
-  return unwrapAs<EventRow[]>(
-    supabase
-      .from('events_public')
-      .select(COLUMNS)
-      .in('id', ids)
-      .eq('published', true)
-      .gte('starts_at', horizon)
-      .order('starts_at'),
-  )
-}
-
 export function MyCalendarRow({ className = '' }: { readonly className?: string }) {
   const { t } = useTranslation()
-  const userId = useUserId()
-  const horizon = horizonIso()
   const [failed, setFailed] = useState(false)
-
-  const mine = useQuery({
-    queryKey: myCalendarKeys.mine(userId, horizon),
-    queryFn: () => fetchMine(horizon, userId),
-  })
-
-  const events = (mine.data ?? []).filter((e) => !titleIsHidden(e.titulo))
+  const { events, isPending } = useMyEvents()
   // Cap esquelet: és una fila d'ajustos entre altres files d'ajustos, i una
   // silueta que apareix i desapareix hi faria un salt per una cosa que
   // normalment no hi és.
-  if (mine.isPending || events.length === 0) return null
+  if (isPending || events.length === 0) return null
 
   const calendar: CalendarEvent[] = events.map((e) => ({
     id: e.id,

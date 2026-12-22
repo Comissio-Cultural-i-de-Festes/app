@@ -3,23 +3,16 @@ import { Link } from 'react-router'
 
 import { ComebackLine } from '@/features/profile/ComebackLine'
 import { useComeback } from '@/features/profile/useComeback'
+import { Barres } from '@/features/ranking/Barres'
 import { formatOrdinal } from '@/i18n/format'
-import { INTL_LOCALE, toLocale } from '@/i18n/locales'
+import { toLocale } from '@/i18n/locales'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import type { Home } from './useHome'
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 
-/**
- * Les escoles, i després tu.
- *
- * EL NÚMERO ÉS LA MITJANA PER PERSONA, que és el que les ordena
- * (`ranking_escoles_period`). La pantalla ensenyava el total, i amb el total al
- * davant semblava que una escola gran guanyés per mida, que és just el que la
- * mitjana evita. La barra fa el mateix número i en proporció exacta: a mitja
- * mitjana, mitja barra.
- */
+/** Les escoles, i després tu: el que és de tots passa davant del que és d'un. */
 export function Escoles({ home, closed }: { readonly home: Home; readonly closed: boolean }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
@@ -31,38 +24,13 @@ export function Escoles({ home, closed }: { readonly home: Home; readonly closed
   if (!closed && !hidden && (home.rankingLoading || comeback.loading)) return <EscolesSkeleton />
   if (!home.me || home.schools.length === 0) return null
 
-  const mine = home.profile?.escola ?? null
-  const top = Math.max(...home.schools.map((s) => s.punts_per_membre), 1)
-  const mitjana = new Intl.NumberFormat(INTL_LOCALE[locale], { maximumFractionDigits: 0 })
-
   return (
     <section className={`pt-12 pb-10 ${GUTTER}`}>
       <h2 className="display text-d-s">{t('paret.schools')}</h2>
       <p className="mt-3 text-md text-fg-muted">{t('ranking.schoolsPerCap')}</p>
-      <ol className="mt-6 flex flex-col gap-6">
-        {home.schools.map((s) => {
-          const meva = s.escola === mine
-          return (
-            <li key={s.escola}>
-              <div className="flex items-baseline justify-between gap-6">
-                <span className={`text-lg font-bold ${meva ? 'text-brand-label' : ''}`}>
-                  {meva
-                    ? t('paret.yours', { school: t(`escola.${s.escola}`) })
-                    : t(`escola.${s.escola}`)}
-                </span>
-                <span className="display tabular flex-none text-d-sm">
-                  {mitjana.format(s.punts_per_membre)}
-                </span>
-              </div>
-              <span
-                aria-hidden="true"
-                className={`mt-2 block h-[14px] ${meva ? 'bg-brand-cta' : 'bg-fg'}`}
-                style={{ width: `${String(Math.max(1, (s.punts_per_membre / top) * 100))}%` }}
-              />
-            </li>
-          )
-        })}
-      </ol>
+      <div className="mt-6">
+        <Barres schools={home.schools} mine={home.profile?.escola ?? null} />
+      </div>
       <p className="mt-7 text-lg font-semibold">
         {t('home.rank.you', {
           position: formatOrdinal(home.me.posicio, locale),

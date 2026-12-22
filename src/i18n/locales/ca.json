@@ -1902,16 +1902,16 @@
     "later": "Tot això ho pots canviar després al teu perfil."
   },
   "badges": {
-    "title": "Insígnies",
-    "all": "Totes ›",
+    "title": "Adhesius",
+    "all": "Mira’ls tots",
     "count": "{{n}} de {{total}}",
-    "new": "Insígnia nova",
-    "lead": "Es guanyen fent coses, no demanant-les. Ningú te’n pot donar cap.",
-    "leadEmpty": "Encara cap, i és el punt de partida de tothom. Totes viuen d’anar a coses: la primera cau el primer dia.",
-    "stripEmpty": "Encara cap. La primera cau el primer dia que vinguis.",
+    "new": "Adhesiu nou",
+    "lead": "Es guanyen fent coses, no demanant-los. Ningú te’n pot donar cap.",
+    "leadEmpty": "Encara cap, i és el punt de partida de tothom. Tots viuen d’anar a coses: el primer cau el primer dia.",
+    "stripEmpty": "Encara cap. El primer cau el primer dia que vinguis.",
     "footerGrid": "Les que et falten diuen com es guanyen. Cap compta enrere, cap caduca.",
-    "footer": "Una insígnia guanyada no marxa mai, ni que deixis de complir la condició.",
-    "holders": "La tenen {{n}} de {{total}}",
+    "footer": "Un adhesiu guanyat no marxa mai, ni que deixis de complir la condició.",
+    "holders": "El tenen {{n}} de {{total}}",
     "soFar": "en portes {{n}}",
     "progress": "En portes {{n}} de {{target}}",
     "earnedAt": "{{event}} · {{month}}",
@@ -1919,21 +1919,21 @@
       "title": "La primera",
       "hint": "El primer fitxatge",
       "done": "El teu primer fitxatge",
-      "about": "El dia que vas entrar per una porta i va quedar constància. No se’n pot tenir cap altra abans que aquesta.",
+      "about": "El dia que vas entrar per una porta i va quedar constància. No se’n pot tenir cap altre abans que aquest.",
       "won": "Ja hi ha una primera vegada. Es queda al teu perfil."
     },
     "activitats": {
       "title": "Cinc, deu, vint-i-cinc",
       "hint": "Vine a cinc activitats",
       "done": "Activitats a les quals has vingut",
-      "about": "Activitats a les quals has vingut. Una sola insígnia que puja de nivell: no cal col·leccionar-ne tres.",
+      "about": "Activitats a les quals has vingut. Un sol adhesiu que puja de número: no cal col·leccionar-ne tres.",
       "won": "Una activitat més de les que compten. Es queda al teu perfil."
     },
     "capDeSetmana": {
       "title": "Cap de setmana",
       "hint": "La primera casa rural",
       "done": "La teva primera casa rural",
-      "about": "Una casa rural no és una nit, són dos dies amb la mateixa gent. És l’única insígnia que demana fer les maletes.",
+      "about": "Una casa rural no és una nit, són dos dies amb la mateixa gent. És l’únic adhesiu que demana fer les maletes.",
       "won": "Primer cap de setmana. Es queda al teu perfil."
     },
     "deTot": {
@@ -1968,7 +1968,7 @@
       "title": "Va ser idea meva",
       "hint": "Una proposta teva que tira endavant",
       "done": "Una proposta teva, acceptada",
-      "about": "Vas proposar una cosa i la junta la va acceptar. De totes les insígnies, és la que deixa més rastre.",
+      "about": "Vas proposar una cosa i la junta la va acceptar. De tots els adhesius, és el que deixa més rastre.",
       "won": "La teva idea tira endavant. Es queda al teu perfil."
     },
     "entradaISortida": {
@@ -1985,8 +1985,11 @@
       "about": "Dels cinc primers a fitxar, i només en activitats amb deu persones o més. Arribar aviat quan hi ha gent.",
       "won": "Has fitxat dels cinc primers. Es queda al teu perfil."
     },
-    "latest": "Darrera insígnia",
-    "earned": "Insígnia guanyada"
+    "earned": "Guanyat",
+    "mine": "Els teus adhesius",
+    "missing": "Els que encara no",
+    "missingSub": "Cap caduca i cap té compte enrere.",
+    "stick": "Enganxa’l al perfil"
   },
   "profile": {
     "photo": {
@@ -2023,8 +2026,7 @@
     "youAreJunta": "Ets de la junta",
     "stats": {
       "points": "punts",
-      "position": "de {{total}}",
-      "attended": "hi has anat"
+      "position": "de {{total}}"
     },
     "breakdown": {
       "title": "D'on venen els punts",
@@ -2053,7 +2055,6 @@
       "publicOn": "Hi surts amb nom i cara.",
       "publicOff": "No hi surts, però els teus punts segueixen sumant per la teva escola.",
       "junta": "Zona junta",
-      "juntaSub": "Escàner, punts, invitacions",
       "nights": "Les teves nits",
       "nightsSub": "El díptic d'entrada i sortida de cada festa",
       "calendar": "Les meves al calendari",
@@ -2066,6 +2067,11 @@
       "warn_other": "Tens {{count}} coses pendents d'enviar. Si surts ara es perdran.",
       "anyway": "Surt igualment",
       "wait": "Espera"
+    },
+    "penja": {
+      "penja": "On has estat",
+      "next": "Aquí s’hi penja la pròxima, quan hagis vingut.",
+      "none": "Encara no has estat a res. La primera es penja aquí."
     }
   },
   "streak": {
@@ -2119,18 +2125,14 @@
       "hidden": "Ha demanat no sortir al rànquing, així que els seus punts no es diuen aquí."
     },
     "streak": {
-      "none": "cap ratxa en marxa",
-      "never": "Encara no n'ha fet cap.",
       "best": "La seva millor marca: {{best}}",
       "bestNow": "La seva millor marca, ara mateix."
     },
     "badges": {
-      "empty": "Encara no en té cap. La primera cau el primer dia."
+      "empty": "Encara no en té cap. El primer cau el primer dia."
     },
     "nights": {
       "title": "On ha estat",
-      "count_one": "{{count}} activitat",
-      "count_other": "{{count}} activitats",
       "empty": "Encara no consta a cap activitat."
     }
   },
@@ -2185,15 +2187,14 @@
     "schools": "Escoles",
     "schoolFoot_one": "{{members}} membres · {{count}} esdeveniment",
     "schoolFoot_other": "{{members}} membres · {{count}} esdeveniments",
-    "yours": "la teva",
     "thisWeek_one": "+{{count}} aquesta setmana",
     "thisWeek_other": "+{{count}} aquesta setmana",
     "individual": "Individual",
-    "listed": "{{count}} a la llista",
     "mine": "Tu · {{name}}",
     "cutOff": "Es mostren les primeres posicions.",
     "nothingYet": "Encara no hi ha punts de ningú. El primer esdeveniment els posarà en marxa.",
-    "schoolsPerCap": "Punts per persona: ser més no fa guanyar."
+    "schoolsPerCap": "Punts per persona: ser més no fa guanyar.",
+    "all": "Tota la llista: {{count}}"
   },
   "rides": {
     "title": "Cotxes",

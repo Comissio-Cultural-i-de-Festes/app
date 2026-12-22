@@ -487,6 +487,12 @@
     animation: comi-slip-in var(--ds-dur-expr) var(--ds-ease-enter) both;
   }
 
+  /* The strips on the profile, still swinging a little from being hung. */
+  .motion-penja {
+    transform-origin: 50% 0;
+    animation: comi-penja var(--ds-dur-expr) ease-out backwards;
+  }
+
   .motion-scrim {
     animation: comi-fade-in var(--ds-dur-func) var(--ds-ease) both;
   }
@@ -531,6 +537,20 @@
 
     to {
       opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes comi-penja {
+    from {
+      transform: rotate(5deg);
+    }
+
+    45% {
+      transform: rotate(-2.4deg);
+    }
+
+    to {
       transform: none;
     }
   }

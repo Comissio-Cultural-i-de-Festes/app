@@ -1,10 +1,15 @@
-import { useLayoutEffect, useRef, useSyncExternalStore } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { NavigationType, useLocation, useNavigationType } from 'react-router'
 
-import type { AttendanceState } from '@/lib/model'
 import { motionAllowed, move } from '@/ui/motion'
 
-import { CartellFitxa, type PlaDeFitxa } from './CartellFitxa'
+import { CartellFitxa } from './CartellFitxa'
+import { type Vol, actual, posa, useVol } from './vol'
+
+/** Com més s'espera que la fitxa sigui a sota abans de treure la còpia igualment. */
+const MAX_ESPERA_MS = 6_000
+
+const camiDe = (id: string) => `/esdeveniment/${id}`
 
 /**
  * El cartell petit de la paret es fa gran fins a ser la fitxa, i torna.
@@ -23,48 +28,8 @@ import { CartellFitxa, type PlaDeFitxa } from './CartellFitxa'
  * dues alhora es trepitgen (`hasUAVisualTransition`).
  */
 
-interface Vol {
-  readonly event: PlaDeFitxa
-  readonly foto: string | null
-  readonly mine: AttendanceState | null
-  readonly left: number | null
-  /** D'on ha sortit, en píxels de pantalla. */
-  readonly from: DOMRect
-  readonly now: number
-}
-
-let vol: Vol | null = null
-const oients = new Set<() => void>()
-function posa(next: Vol | null): void {
-  vol = next
-  for (const o of oients) o()
-}
-
-/** Hi ha un cartell a l'aire: la pantalla no ha de fer la seva entrada a sota. */
-export function volant(): boolean {
-  return vol !== null
-}
-
-/** Al clic de l'enllaç d'un cartell, abans que navegui. */
-export function enlaira(link: Element, pla: Omit<Vol, 'from' | 'now'>): void {
-  const cartell = link.querySelector('[data-cartell]')
-  if (cartell === null || !motionAllowed()) return
-  posa({ ...pla, from: cartell.getBoundingClientRect(), now: Date.now() })
-}
-
-/** Com més s'espera que la fitxa sigui a sota abans de treure la còpia igualment. */
-const MAX_ESPERA_MS = 6_000
-
-const camiDe = (id: string) => `/esdeveniment/${id}`
-
 export function CapaDeVol() {
-  const actual = useSyncExternalStore(
-    (o) => {
-      oients.add(o)
-      return () => oients.delete(o)
-    },
-    () => vol,
-  )
+  const vol = useVol()
   const { pathname } = useLocation()
   const tipus = useNavigationType()
   const capa = useRef<HTMLDivElement>(null)
@@ -93,9 +58,9 @@ export function CapaDeVol() {
   // L'enlairament: la còpia acaba de néixer, a la mida de la fitxa.
   useLayoutEffect(() => {
     const node = capa.current
-    if (actual === null || node === null || darrer.current === actual) return
-    darrer.current = actual
-    animacio.current = move(node, [desDe(node, actual.from), QUIET], {
+    if (vol === null || node === null || darrer.current === vol) return
+    darrer.current = vol
+    animacio.current = move(node, [desDe(node, vol.from), QUIET], {
       length: 'space',
       ease: 'space',
     })
@@ -107,9 +72,9 @@ export function CapaDeVol() {
     let frame = 0
     const aterra = () => {
       const arribat = animacio.current?.playState === 'finished'
-      const hiEs = document.querySelector(`[data-fitxa="${actual.event.id}"]`) !== null
+      const hiEs = document.querySelector(`[data-fitxa="${vol.event.id}"]`) !== null
       if ((arribat && hiEs) || Date.now() - since > MAX_ESPERA_MS) {
-        if (vol === actual) posa(null)
+        if (actual() === vol) posa(null)
         return
       }
       frame = requestAnimationFrame(aterra)
@@ -118,7 +83,7 @@ export function CapaDeVol() {
     return () => {
       cancelAnimationFrame(frame)
     }
-  }, [actual])
+  }, [vol])
 
   // La tornada, quan la paret torna a ser a la pantalla.
   useLayoutEffect(() => {
@@ -126,7 +91,7 @@ export function CapaDeVol() {
     abans.current = pathname
     const pla = darrer.current
     if (pla === null || venia !== camiDe(pla.event.id) || pathname !== '/') return
-    const enlaire = vol === pla
+    const enlaire = actual() === pla
     const veia = enlaire || scroll.current < 80
     if (tipus !== NavigationType.Pop || delSistema.current || !veia || !motionAllowed()) {
       delSistema.current = false
@@ -176,7 +141,7 @@ export function CapaDeVol() {
     }
   }, [pathname, tipus])
 
-  if (actual === null) return null
+  if (vol === null) return null
   return (
     <div
       ref={capa}
@@ -184,11 +149,11 @@ export function CapaDeVol() {
       className="pointer-events-none fixed top-0 left-1/2 z-30 w-full max-w-[var(--ds-shell-max-w)] -ml-[min(50vw,calc(var(--ds-shell-max-w)/2))] origin-top-left"
     >
       <CartellFitxa
-        event={actual.event}
-        foto={actual.foto}
-        mine={actual.mine}
-        left={actual.left}
-        now={actual.now}
+        event={vol.event}
+        foto={vol.foto}
+        mine={vol.mine}
+        left={vol.left}
+        now={vol.now}
       />
     </div>
   )

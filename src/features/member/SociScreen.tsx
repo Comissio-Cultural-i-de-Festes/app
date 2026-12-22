@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useLocation, useParams } from 'react-router'
 
 import { JuntaHeader } from '@/features/junta/JuntaHeader'
+import { Penja } from '@/features/profile/Penja'
 import { instagramUrl } from '@/features/profile/instagram'
 import { fetchProfile, profileKeys } from '@/features/session/profile'
 import { isJunta, useMyProfile } from '@/features/session/useMyProfile'
@@ -12,7 +13,6 @@ import { PersonHead, PersonHeadSkeleton } from '@/ui/PersonHead/PersonHead'
 import { NavRow } from '@/ui/Row/Row'
 
 import { MemberBadgesBlock } from './MemberBadgesBlock'
-import { MemberNightsBlock } from './MemberNightsBlock'
 import { MemberStandingBlock } from './MemberStandingBlock'
 import { MemberStreakCard } from './MemberStreakCard'
 import { readFrom } from './route'
@@ -195,10 +195,12 @@ export function SociScreen() {
         />
       )}
 
+      {/* On ha estat i què hi ha guanyat, i després els números. És el que diu qui
+          és algú aquí, i el que fa que li puguis dir alguna cosa. */}
+      <Penja userId={userId} title={t('member.nights.title')} empty={t('member.nights.empty')} />
+      <MemberBadgesBlock userId={userId} />
       <MemberStandingBlock userId={userId} />
       <MemberStreakCard userId={userId} />
-      <MemberBadgesBlock userId={userId} />
-      <MemberNightsBlock userId={userId} />
 
       {/* LA PORTA CAP A LA FITXA DE LA JUNTA, i només per a qui és de la junta.
           Les dues pantalles parlen de la mateixa persona i fins ara no

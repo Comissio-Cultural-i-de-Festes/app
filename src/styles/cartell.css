@@ -583,4 +583,15 @@
     height: 100px;
     translate: -2px 1px;
   }
+
+  /* L'adhesiu que encara no hi és: el retall, sense tinta. */
+  .adhesiu-buit .tall {
+    fill: var(--ds-surface-3);
+    stroke: var(--ds-surface-3);
+  }
+
+  .adhesiu-buit .tinta {
+    fill: none;
+    stroke: none;
+  }
 }

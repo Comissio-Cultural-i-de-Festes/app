@@ -1902,15 +1902,15 @@
     "later": "You can change all of this later in your profile."
   },
   "badges": {
-    "title": "Badges",
-    "all": "All of them ›",
+    "title": "Stickers",
+    "all": "See them all",
     "count": "{{n}} of {{total}}",
-    "new": "New badge",
+    "new": "New sticker",
     "lead": "You earn them by doing things, not by asking. Nobody can hand you one.",
     "leadEmpty": "None yet, and that's where everybody starts. They all come from turning up: the first one lands on day one.",
     "stripEmpty": "None yet. The first one lands the first day you come.",
     "footerGrid": "The ones you're missing tell you how they are earned. None counts down, none expires.",
-    "footer": "A badge you've earned never goes away, even if you stop meeting the condition.",
+    "footer": "A sticker you've earned never goes away, even if you stop meeting the condition.",
     "holders": "{{n}} of {{total}} have it",
     "soFar": "you're on {{n}}",
     "progress": "You're on {{n}} of {{target}}",
@@ -1919,21 +1919,21 @@
       "title": "The first one",
       "hint": "Your first check-in",
       "done": "Your first check-in",
-      "about": "The day you walked through a door and it was recorded. No other badge can come before this one.",
+      "about": "The day you walked through a door and it was recorded. No other sticker can come before this one.",
       "won": "There's a first time now. It stays on your profile."
     },
     "activitats": {
       "title": "Five, ten, twenty-five",
       "hint": "Come to five events",
       "done": "Events you have turned up to",
-      "about": "Events you have turned up to. One badge that levels up: there's no set of three to collect.",
+      "about": "Events you have turned up to. One sticker whose number goes up: there's no set of three to collect.",
       "won": "One more event that counts. It stays on your profile."
     },
     "capDeSetmana": {
       "title": "Weekend away",
       "hint": "Your first country house",
       "done": "Your first country house",
-      "about": "A country house isn't a night, it's two days with the same people. The only badge that asks you to pack.",
+      "about": "A country house isn't a night, it's two days with the same people. The only sticker that asks you to pack.",
       "won": "First weekend away. It stays on your profile."
     },
     "deTot": {
@@ -1968,7 +1968,7 @@
       "title": "That was my idea",
       "hint": "An idea of yours that goes ahead",
       "done": "An idea of yours, taken up",
-      "about": "You suggested something and the board took it up. Of all the badges, this is the one that leaves the most behind.",
+      "about": "You suggested something and the board took it up. Of all the stickers, this is the one that leaves the most behind.",
       "won": "Your idea is going ahead. It stays on your profile."
     },
     "entradaISortida": {
@@ -1985,8 +1985,11 @@
       "about": "Among the first five to check in, and only at events with ten people or more. Turning up early when it matters.",
       "won": "You checked in among the first five. It stays on your profile."
     },
-    "latest": "Latest badge",
-    "earned": "Badge earned"
+    "earned": "Earned",
+    "mine": "Your stickers",
+    "missing": "The ones not yet",
+    "missingSub": "None expire and none have a countdown.",
+    "stick": "Stick it on your profile"
   },
   "profile": {
     "photo": {
@@ -2023,8 +2026,7 @@
     "youAreJunta": "You're on the board",
     "stats": {
       "points": "points",
-      "position": "of {{total}}",
-      "attended": "turned up"
+      "position": "of {{total}}"
     },
     "breakdown": {
       "title": "Where the points came from",
@@ -2053,7 +2055,6 @@
       "publicOn": "You appear with your name and face.",
       "publicOff": "You don't appear, but your points still count for your school.",
       "junta": "Board area",
-      "juntaSub": "Scanner, points, invitations",
       "nights": "Your nights",
       "nightsSub": "The in-and-out diptych from every party",
       "calendar": "Mine, into the calendar",
@@ -2066,6 +2067,11 @@
       "warn_other": "You have {{count}} things still to send. Leaving now loses them.",
       "anyway": "Leave anyway",
       "wait": "Wait"
+    },
+    "penja": {
+      "penja": "Where you’ve been",
+      "next": "The next one hangs here, once you’ve been.",
+      "none": "You haven’t been to anything yet. The first one hangs here."
     }
   },
   "streak": {
@@ -2119,8 +2125,6 @@
       "hidden": "They have asked to stay out of the ranking, so their points aren't shown here."
     },
     "streak": {
-      "none": "no streak running",
-      "never": "No streak yet.",
       "best": "Their best run: {{best}}",
       "bestNow": "Their best run, right now."
     },
@@ -2129,8 +2133,6 @@
     },
     "nights": {
       "title": "Where they have been",
-      "count_one": "{{count}} activity",
-      "count_other": "{{count}} activities",
       "empty": "Not down for any activity yet."
     }
   },
@@ -2185,15 +2187,14 @@
     "schools": "Schools",
     "schoolFoot_one": "{{members}} members · {{count}} event",
     "schoolFoot_other": "{{members}} members · {{count}} events",
-    "yours": "yours",
     "thisWeek_one": "+{{count}} this week",
     "thisWeek_other": "+{{count}} this week",
     "individual": "Individual",
-    "listed": "{{count}} on the list",
     "mine": "You · {{name}}",
     "cutOff": "Showing the top positions.",
     "nothingYet": "Nobody has any points yet. The first event gets it started.",
-    "schoolsPerCap": "Points per person: being more doesn’t win it."
+    "schoolsPerCap": "Points per person: being more doesn’t win it.",
+    "all": "The whole list: {{count}}"
   },
   "rides": {
     "title": "Lifts",

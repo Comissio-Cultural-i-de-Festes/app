@@ -41,6 +41,10 @@ export function StreakCard() {
   const { actual, millor, perduda, trencada_el } = streak.data
   const shape = acked ? 'cap' : streakShape(streak.data)
 
+  // Un zero no surt. «Cap ratxa en marxa» era el número més gran del perfil per a
+  // gairebé tothom gairebé sempre, i no diu res que algú vulgui saber.
+  if (actual === 0 && shape !== 'trencada') return null
+
   // Quatre frases i no tres. «En marxa» amb zero seria dir-li a algú que té
   // una ratxa quan acaba de perdre-la, i «Comença a la primera que vinguis» a
   // qui en portava dotze seria fer com si no hagués passat res.

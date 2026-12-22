@@ -1902,15 +1902,15 @@
     "later": "Todo esto lo puedes cambiar después en tu perfil."
   },
   "badges": {
-    "title": "Insignias",
-    "all": "Todas ›",
+    "title": "Pegatinas",
+    "all": "Míralas todas",
     "count": "{{n}} de {{total}}",
-    "new": "Insignia nueva",
+    "new": "Pegatina nueva",
     "lead": "Se ganan haciendo cosas, no pidiéndolas. Nadie te puede dar ninguna.",
     "leadEmpty": "Todavía ninguna, y es el punto de partida de todos. Todas viven de ir a cosas: la primera cae el primer día.",
     "stripEmpty": "Todavía ninguna. La primera cae el primer día que vengas.",
     "footerGrid": "Las que te faltan dicen cómo se ganan. Ninguna cuenta atrás, ninguna caduca.",
-    "footer": "Una insignia ganada no se va nunca, ni aunque dejes de cumplir la condición.",
+    "footer": "Una pegatina ganada no se va nunca, ni aunque dejes de cumplir la condición.",
     "holders": "La tienen {{n}} de {{total}}",
     "soFar": "llevas {{n}}",
     "progress": "Llevas {{n}} de {{target}}",
@@ -1926,14 +1926,14 @@
       "title": "Cinco, diez, veinticinco",
       "hint": "Ven a cinco actividades",
       "done": "Actividades a las que has venido",
-      "about": "Actividades a las que has venido. Una sola insignia que sube de nivel: no hay que coleccionar tres.",
+      "about": "Actividades a las que has venido. Una sola pegatina que sube de número: no hay que coleccionar tres.",
       "won": "Una actividad más de las que cuentan. Se queda en tu perfil."
     },
     "capDeSetmana": {
       "title": "Fin de semana",
       "hint": "La primera casa rural",
       "done": "Tu primera casa rural",
-      "about": "Una casa rural no es una noche, son dos días con la misma gente. Es la única insignia que pide hacer la maleta.",
+      "about": "Una casa rural no es una noche, son dos días con la misma gente. Es la única pegatina que pide hacer la maleta.",
       "won": "Primer fin de semana. Se queda en tu perfil."
     },
     "deTot": {
@@ -1968,7 +1968,7 @@
       "title": "Fue idea mía",
       "hint": "Una propuesta tuya que sale adelante",
       "done": "Una propuesta tuya, aceptada",
-      "about": "Propusiste algo y la junta lo aceptó. De todas las insignias, es la que deja más rastro.",
+      "about": "Propusiste algo y la junta lo aceptó. De todas las pegatinas, es la que deja más rastro.",
       "won": "Tu idea sale adelante. Se queda en tu perfil."
     },
     "entradaISortida": {
@@ -1985,8 +1985,11 @@
       "about": "De los cinco primeros en fichar, y solo en actividades con diez personas o más. Llegar pronto cuando hay gente.",
       "won": "Has fichado entre los cinco primeros. Se queda en tu perfil."
     },
-    "latest": "Última insignia",
-    "earned": "Insignia conseguida"
+    "earned": "Conseguida",
+    "mine": "Tus pegatinas",
+    "missing": "Las que todavía no",
+    "missingSub": "Ninguna caduca y ninguna tiene cuenta atrás.",
+    "stick": "Pégala en el perfil"
   },
   "profile": {
     "photo": {
@@ -2023,8 +2026,7 @@
     "youAreJunta": "Eres de la junta",
     "stats": {
       "points": "puntos",
-      "position": "de {{total}}",
-      "attended": "has ido"
+      "position": "de {{total}}"
     },
     "breakdown": {
       "title": "De dónde vienen los puntos",
@@ -2053,7 +2055,6 @@
       "publicOn": "Sales con nombre y cara.",
       "publicOff": "No sales, pero tus puntos siguen sumando para tu escuela.",
       "junta": "Zona junta",
-      "juntaSub": "Escáner, puntos, invitaciones",
       "nights": "Tus noches",
       "nightsSub": "El díptico de entrada y salida de cada fiesta",
       "calendar": "Las mías, al calendario",
@@ -2066,6 +2067,11 @@
       "warn_other": "Tienes {{count}} cosas pendientes de enviar. Si sales ahora se perderán.",
       "anyway": "Sal igualmente",
       "wait": "Espera"
+    },
+    "penja": {
+      "penja": "Dónde has estado",
+      "next": "Aquí se cuelga la próxima, cuando hayas venido.",
+      "none": "Todavía no has estado en nada. La primera se cuelga aquí."
     }
   },
   "streak": {
@@ -2119,8 +2125,6 @@
       "hidden": "Ha pedido no salir en el ranking, así que sus puntos no se dicen aquí."
     },
     "streak": {
-      "none": "ninguna racha en marcha",
-      "never": "Todavía no ha hecho ninguna.",
       "best": "Su mejor marca: {{best}}",
       "bestNow": "Su mejor marca, ahora mismo."
     },
@@ -2129,8 +2133,6 @@
     },
     "nights": {
       "title": "Dónde ha estado",
-      "count_one": "{{count}} actividad",
-      "count_other": "{{count}} actividades",
       "empty": "Todavía no consta en ninguna actividad."
     }
   },
@@ -2185,15 +2187,14 @@
     "schools": "Escuelas",
     "schoolFoot_one": "{{members}} miembros · {{count}} evento",
     "schoolFoot_other": "{{members}} miembros · {{count}} eventos",
-    "yours": "la tuya",
     "thisWeek_one": "+{{count}} esta semana",
     "thisWeek_other": "+{{count}} esta semana",
     "individual": "Individual",
-    "listed": "{{count}} en la lista",
     "mine": "Tú · {{name}}",
     "cutOff": "Se muestran las primeras posiciones.",
     "nothingYet": "Todavía no hay puntos de nadie. El primer evento los pondrá en marcha.",
-    "schoolsPerCap": "Puntos por persona: ser más no hace ganar."
+    "schoolsPerCap": "Puntos por persona: ser más no hace ganar.",
+    "all": "Toda la lista: {{count}}"
   },
   "rides": {
     "title": "Coches",

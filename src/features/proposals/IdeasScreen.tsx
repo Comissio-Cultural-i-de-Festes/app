@@ -438,7 +438,7 @@ function Empty({ points }: { readonly points: string }) {
     <section className={`pt-6 ${GUTTER}`}>
       <Nota titol={t('ideas.emptyTitle')}>{t('ideas.emptyLede')}</Nota>
 
-      <p className="eyebrow pt-10 text-fg-muted">{t('ideas.emptyPick')}</p>
+      <p className="eyebrow pt-10 text-fg">{t('ideas.emptyPick')}</p>
       <ul className="mt-4">
         {SEEDS.map((key) => (
           <li key={key}>
@@ -508,7 +508,7 @@ function Failed({
       </div>
 
       <div className="mt-10 border-t border-surface-4 pt-8">
-        <p className="eyebrow text-fg-muted">{t('ideas.failedVotes')}</p>
+        <p className="eyebrow text-fg">{t('ideas.failedVotes')}</p>
         <p className="display mt-3 text-d-sm leading-none text-fg-muted">—</p>
         <p className="mt-3 text-sm text-fg-muted [text-wrap:pretty]">{t('ideas.failedVotesSub')}</p>
       </div>

@@ -360,7 +360,7 @@ function RecentChanges({
 
   return (
     <section className={`mt-14 border-t border-surface-5 pt-9 ${GUTTER}`}>
-      <h2 className="eyebrow text-fg-muted">{t('junta.roles.recent')}</h2>
+      <h2 className="eyebrow text-fg">{t('junta.roles.recent')}</h2>
 
       {pending ? (
         <Skeleton className="mt-1">

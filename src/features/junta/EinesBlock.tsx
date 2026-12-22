@@ -60,7 +60,7 @@ export function EinesBlock({ event }: { readonly event: EventRow }) {
 
   return (
     <div className="mb-9">
-      <h3 className="eyebrow text-fg-muted">{t('junta.form.eines.title')}</h3>
+      <h3 className="eyebrow text-fg">{t('junta.form.eines.title')}</h3>
       <p className="mt-[7px] text-sm-lo text-fg-muted-lo [text-wrap:pretty]">{lede}</p>
       <div className="mt-6 border-t border-surface-4">
         {eines.map((eina) => (

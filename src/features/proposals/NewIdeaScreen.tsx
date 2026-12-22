@@ -84,7 +84,7 @@ export function NewIdeaScreen() {
       <JuntaHeader viaHistory to="/idees" label={t('ideas.title')} title={t('ideas.newTitle')} />
 
       <div className={`pt-8 ${GUTTER}`}>
-        <h2 className="text-lg font-bold [text-wrap:balance]">{t('ideas.newHeading')}</h2>
+        <h2 className="eyebrow text-fg [text-wrap:balance]">{t('ideas.newHeading')}</h2>
         <p className="mt-4 pb-8 text-md text-fg-secondary [text-wrap:pretty]">
           {t('ideas.newLede')}
         </p>

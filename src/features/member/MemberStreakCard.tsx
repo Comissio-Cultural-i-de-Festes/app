@@ -40,7 +40,7 @@ export function MemberStreakCard({ userId }: { readonly userId: string }) {
   if (streak.isError) {
     return (
       <section className="px-[var(--ds-gutter)] pt-6">
-        <h2 className="eyebrow text-fg-muted">{t('streak.title')}</h2>
+        <h2 className="eyebrow text-fg">{t('streak.title')}</h2>
         <p role="alert" className="py-8 text-md font-bold text-error [text-wrap:pretty]">
           {t(errorKey(streak.error))}
         </p>

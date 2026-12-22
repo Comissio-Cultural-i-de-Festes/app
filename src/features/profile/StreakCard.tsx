@@ -59,7 +59,7 @@ export function StreakCard() {
 
   return (
     <section className="pt-6 px-[var(--ds-gutter)]">
-      <h2 className="eyebrow text-fg-muted">{t('streak.title')}</h2>
+      <h2 className="eyebrow text-fg">{t('streak.title')}</h2>
 
       {shape === 'trencada' && trencada_el !== null ? (
         <Notice as="div" tone="neutral" className="mt-6">

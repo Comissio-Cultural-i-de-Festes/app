@@ -150,7 +150,7 @@ function Cards({
         <div className="flex items-center gap-8">
           <p className="tabular display text-d-lg text-warning">{String(data.despenjats.length)}</p>
           <div className="min-w-0 flex-1">
-            <h2 className="display text-d-sm">{t('junta.dashboard.drifting.title')}</h2>
+            <h2 className="display text-d-s">{t('junta.dashboard.drifting.title')}</h2>
             <p className="mt-[3px] text-sm text-fg-muted [text-wrap:pretty]">
               {t('junta.dashboard.drifting.lead')}
             </p>
@@ -176,7 +176,7 @@ function Cards({
       <div className="mt-9 grid gap-9 lg:grid-cols-3">
         {/* Assistència: el que es llegeix és la forma de la corba. */}
         <section className={CARD}>
-          <h2 className="display text-d-sm">{t('junta.dashboard.attendance.title')}</h2>
+          <h2 className="display text-d-s">{t('junta.dashboard.attendance.title')}</h2>
           {/* `title` nomes parla amb el ratoli: al mobil —on aquest tauler
               tambe es mira— i a un lector de pantalla, les barres eren
               decoracio muda. Una llista amb nom per barra es recorrible. */}
@@ -236,7 +236,7 @@ function Cards({
             mitjana diu el contrari del que passa: una casa rural de divuit
             places sempre plena no és menys popular que una festa de quaranta. */}
         <section className={CARD}>
-          <h2 className="display text-d-sm">{t('junta.dashboard.types.title')}</h2>
+          <h2 className="display text-d-s">{t('junta.dashboard.types.title')}</h2>
           <div className="mt-8 grid gap-7">
             {data.per_tipus.map((r) => (
               <div key={r.tipo}>
@@ -263,7 +263,7 @@ function Cards({
         </section>
 
         <section className={CARD}>
-          <h2 className="display text-d-sm">{t('junta.dashboard.schools.title')}</h2>
+          <h2 className="display text-d-s">{t('junta.dashboard.schools.title')}</h2>
           <ul className="mt-6">
             {data.escoles.map((s) => (
               <li
@@ -297,7 +297,7 @@ function Cards({
 
       <div className="mt-9 grid items-start gap-9 lg:grid-cols-[2fr_1fr]">
         <section className={CARD}>
-          <h2 className="display text-d-sm">{t('junta.dashboard.points.title')}</h2>
+          <h2 className="display text-d-s">{t('junta.dashboard.points.title')}</h2>
           <div className="mt-8 grid gap-6">
             {sources.map((r) => (
               <div key={r.motivo}>
@@ -353,7 +353,7 @@ function Cards({
         {/* El que el tauler encara no pot dir, escrit a la pantalla i no en un
             comentari: la junta canvia cada any i algú preguntarà. */}
         <section className="border-t-[3px] border-fg pt-6 pb-4">
-          <h2 className="eyebrow-sm text-brand-accent">{t('junta.dashboard.limits.title')}</h2>
+          <h2 className="eyebrow text-fg">{t('junta.dashboard.limits.title')}</h2>
           <ul className="mt-5 grid gap-4 text-sm text-fg-secondary">
             <li className="[text-wrap:pretty]">— {t('junta.dashboard.limits.years')}</li>
             <li className="[text-wrap:pretty]">— {t('junta.dashboard.limits.write')}</li>

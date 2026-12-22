@@ -87,7 +87,7 @@ export function Field({
   )
   return (
     <div className="pb-9">
-      <span id={id} className="block eyebrow text-fg-muted">
+      <span id={id} className="block eyebrow text-fg">
         {label}
       </span>
       <div role="group" aria-labelledby={id} className="mt-3">

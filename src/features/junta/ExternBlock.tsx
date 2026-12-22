@@ -50,7 +50,7 @@ export function ExternBlock({
 
   return (
     <section className="mt-10 border border-surface-8 bg-surface-2 p-9">
-      <h2 className="eyebrow text-fg-muted">{t('junta.extern.title')}</h2>
+      <h2 className="eyebrow text-fg">{t('junta.extern.title')}</h2>
       <p className="mt-4 text-sm text-fg-secondary [text-wrap:pretty]">
         {t(extern ? 'junta.extern.isExtern' : 'junta.extern.isNot')}
       </p>

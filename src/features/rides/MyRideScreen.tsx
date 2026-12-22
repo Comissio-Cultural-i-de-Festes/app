@@ -190,7 +190,7 @@ export function MyRideScreen() {
                 algú al teu cotxe. */}
             {mine.seats.length >= mine.places ? null : inviting ? (
               <div className="mt-8 border-l-[3px] border-brand bg-surface-1 px-6 pt-6 pb-7">
-                <p className="eyebrow text-fg-muted">{t('rides.holdFor')}</p>
+                <p className="eyebrow text-fg">{t('rides.holdFor')}</p>
                 <p className="mt-3 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
                   {t('rides.holdNote')}
                 </p>

@@ -195,7 +195,7 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
           </p>
         )}
 
-        <h1 className="display mt-4 text-d-s leading-tight [text-wrap:balance] [@media(max-height:360px)]:sr-only">
+        <h1 className="display mt-4 text-d-md leading-tight [text-wrap:balance] [@media(max-height:360px)]:sr-only">
           {t('door.manualTitle')}
         </h1>
       </header>

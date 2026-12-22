@@ -44,7 +44,7 @@ export function MyNightBlock({ eventId }: { readonly eventId: string }) {
 
   return (
     <section className={`pt-12 ${GUTTER}`}>
-      <h2 className="eyebrow text-fg-muted">{t('diptych.yourNight')}</h2>
+      <h2 className="eyebrow text-fg">{t('diptych.yourNight')}</h2>
 
       <div className="mt-7 flex gap-6">
         <Pane

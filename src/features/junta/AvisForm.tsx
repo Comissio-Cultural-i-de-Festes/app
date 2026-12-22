@@ -188,7 +188,7 @@ export function AvisForm({
 
   return (
     <div className="mt-10 border border-surface-8 bg-surface-2 p-9">
-      <h3 className="eyebrow text-fg-muted">{t('junta.soci.avis.title')}</h3>
+      <h3 className="eyebrow text-fg">{t('junta.soci.avis.title')}</h3>
       <p className="mt-4 pb-9 text-sm text-fg-secondary [text-wrap:pretty]">
         {t('junta.soci.avis.lede')}
       </p>

@@ -297,7 +297,7 @@ function EventForm() {
       <div className="lg:grid lg:grid-cols-[1fr_372px] lg:items-start lg:gap-15 lg:px-14 lg:pb-16">
         {showTemplates ? (
           <section className={`pt-8 lg:col-start-1 lg:row-start-1 ${GUTTER}`}>
-            <h2 className="eyebrow text-fg-muted">{t('junta.form.templates')}</h2>
+            <h2 className="eyebrow text-fg">{t('junta.form.templates')}</h2>
             <ul className="mt-4 flex flex-col gap-4">
               {templates.data?.slice(0, 3).map((e) => (
                 <li key={e.id}>

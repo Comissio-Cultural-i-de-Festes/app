@@ -52,7 +52,7 @@ export function GalleryBlock({ eventId }: { readonly eventId: string }) {
   return (
     <section className="pt-12 px-[var(--ds-gutter)]">
       <div className="flex items-baseline justify-between gap-5">
-        <h2 className="eyebrow text-fg-muted">{t('gallery.title')}</h2>
+        <h2 className="eyebrow text-fg">{t('gallery.title')}</h2>
         {total === 0 ? null : (
           <span className="tabular text-sm-lo font-bold text-fg-muted-lo">
             {t('gallery.count', {

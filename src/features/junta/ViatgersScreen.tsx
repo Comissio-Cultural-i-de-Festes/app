@@ -222,7 +222,7 @@ function Llista({ apuntats }: { readonly apuntats: UseQueryResult<Apuntat[]> }) 
 
   return (
     <section className={`pt-10 ${GUTTER}`}>
-      <h2 className="eyebrow text-fg-muted">
+      <h2 className="eyebrow text-fg">
         {t('junta.viatgers.summary', { posades, total: llista.length })}
       </h2>
       <ul className="mt-3">

@@ -646,7 +646,7 @@ function DoorNone() {
   const { t } = useTranslation()
   return (
     <section className={`border-b border-surface-5 py-7 ${GUTTER}`}>
-      <h2 className="display text-d-sm">{t('junta.home.doorNone')}</h2>
+      <h2 className="display text-d-s">{t('junta.home.doorNone')}</h2>
       <p className="mt-3 text-md text-fg-secondary [text-wrap:pretty]">
         {t('junta.home.doorNoneSub')}
       </p>
@@ -809,7 +809,7 @@ function DoorLoading({ scannerTo }: { readonly scannerTo: string | null }) {
   if (scannerTo === null) {
     return (
       <section aria-busy="true" className={`border-b border-surface-5 py-7 ${GUTTER}`}>
-        <h2 className="display text-d-sm">{t('junta.home.doorNone')}</h2>
+        <h2 className="display text-d-s">{t('junta.home.doorNone')}</h2>
         <p className="mt-3 min-h-[2lh] text-md text-fg-muted">{t('junta.home.doorLoading')}</p>
       </section>
     )

@@ -119,7 +119,7 @@ export function InvitesScreen() {
 
       <div className="lg:grid lg:grid-cols-[404px_1fr] lg:items-start lg:gap-15 lg:px-14 lg:pb-16">
         <section className={`pt-8 ${GUTTER}`}>
-          <h2 className="eyebrow text-fg-muted">{t('junta.invites.whoEnters')}</h2>
+          <h2 className="eyebrow text-fg">{t('junta.invites.whoEnters')}</h2>
           <p className="mt-4 text-sm text-fg-muted [text-wrap:pretty]">
             {t('junta.invites.oneCode')}
           </p>
@@ -232,7 +232,7 @@ export function InvitesScreen() {
         </section>
 
         <section className={`pt-12 ${GUTTER}`}>
-          <h2 className="eyebrow text-fg-muted">{t('junta.invites.wantIn')}</h2>
+          <h2 className="eyebrow text-fg">{t('junta.invites.wantIn')}</h2>
 
           {decide.isError ? (
             <p role="alert" className="pt-6 text-md font-bold text-error [text-wrap:pretty]">

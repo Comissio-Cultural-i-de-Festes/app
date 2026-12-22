@@ -112,7 +112,7 @@ export function GimcanaValidateScreen() {
 
       <div className={`pt-7 ${GUTTER}`}>
         {event.data == null ? null : (
-          <p className="eyebrow mb-6 text-fg-muted [text-wrap:balance]">
+          <p className="eyebrow mb-6 text-fg [text-wrap:balance]">
             {eventTitle(event.data.titulo)}
           </p>
         )}

@@ -211,7 +211,7 @@ function Panel({
     <div className={`border-l-[3px] border-brand bg-surface-1 pt-6 pb-7 ${GUTTER}`}>
       {accepta ? (
         <>
-          <label className="eyebrow block text-fg-muted" htmlFor="idea-event">
+          <label className="eyebrow block text-fg" htmlFor="idea-event">
             {t('ideas.pickEvent')}
           </label>
           {events.length === 0 ? (
@@ -235,7 +235,7 @@ function Panel({
           )}
         </>
       ) : (
-        <p className="eyebrow text-fg-muted">{t('ideas.whyNot')}</p>
+        <p className="eyebrow text-fg">{t('ideas.whyNot')}</p>
       )}
 
       <textarea

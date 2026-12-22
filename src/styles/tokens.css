@@ -186,25 +186,15 @@
   --ds-display-leading-tight: 0.98;
   --ds-display-leading-loose: 1.08;
 
-  /* Body. The prototype's 18 distinct sizes (9.5 to 22, with half steps) are
-   * drift; the smallest label now scales with the root size.
-   *
-   * Tres van tornar. Es van escriure a mà 130 vegades a 43 fitxers —el codi
-   * nou inclòs— i a aquestes altures negar-ho no és tenir una escala de deu
-   * graons, és tenir-ne tretze amb tres d'anònims. Tenen nom `-lo` perquè són
-   * el mig graó de sota del seu.
-   *
-   * Amb 14.5 i 10.5 no s'ha fet: set usos cadascun, prou pocs per corregir-los
-   * cap al graó del costat el dia que algú els miri. La llista no ha de créixer
-   * cada cop que una pantalla vulgui mig píxel; aquests tres hi són perquè ja
-   * eren a tot arreu, no perquè calguessin. */
+  /* Tres noms comparteixen 13 i dos 14 i prou: els noms es queden perquè les
+   * pantalles els fan servir. */
   --ds-fs-3xs: 0.6875rem; /* etiqueta de pestanya, 11px a la mida d'arrel per defecte */
-  --ds-fs-2xs: 0.75rem;
-  --ds-fs-xs-lo: 0.75rem;
-  --ds-fs-xs: 0.78125rem;
+  --ds-fs-2xs: 0.8125rem;
+  --ds-fs-xs-lo: 0.8125rem;
+  --ds-fs-xs: 0.8125rem;
   --ds-fs-sm-lo: 0.8125rem;
-  --ds-fs-sm: 0.84375rem;
-  --ds-fs-md-lo: 0.84375rem;
+  --ds-fs-sm: 0.8125rem;
+  --ds-fs-md-lo: 0.8125rem;
   --ds-fs-md: 0.875rem;
   --ds-fs-base: 0.9375rem;
   --ds-fs-lg: 1rem;

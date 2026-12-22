@@ -191,9 +191,7 @@ function Requests({ eventId }: { readonly eventId: string }) {
 
   return (
     <section className={`pt-14 ${GUTTER}`}>
-      <h2 className="display text-d-sm leading-none">
-        {t('junta.payments.requests', { count: rows.length })}
-      </h2>
+      <h2 className="display text-d-s">{t('junta.payments.requests', { count: rows.length })}</h2>
       <p className="mt-4 text-sm text-fg-muted [text-wrap:pretty]">
         {t('junta.payments.requestsSub')}
       </p>
@@ -316,7 +314,7 @@ function Queue({ eventId }: { readonly eventId: string }) {
 
   return (
     <section className={`pt-14 ${GUTTER}`}>
-      <h2 className="display text-d-sm leading-none">
+      <h2 className="display text-d-s">
         {t('junta.payments.queue', { count: queue.data?.length ?? 0 })}
       </h2>
       <p className="mt-4 text-sm text-fg-muted [text-wrap:pretty]">
@@ -768,7 +766,7 @@ function WhoRuns() {
   return (
     <section className="mt-14 border-t border-surface-5 pt-9 lg:mt-0 lg:border-t-0">
       <div className={GUTTER}>
-        <h2 className="display text-d-sm leading-none">{t('junta.payments.whoRuns')}</h2>
+        <h2 className="display text-d-s">{t('junta.payments.whoRuns')}</h2>
         <NavRow
           to="/junta/rols"
           title={t('junta.roles.title')}

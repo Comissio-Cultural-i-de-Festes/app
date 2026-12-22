@@ -34,7 +34,7 @@ export function PortesRecordadesBlock({ className = '' }: { readonly className?:
 
   return (
     <section className={`w-full ${className}`}>
-      <p className="eyebrow text-fg-muted">
+      <p className="eyebrow text-fg">
         {t('junta.home.recordades.title', {
           hora: formatTime(new Date(recordades.desat), locale),
           dia: formatWeekdayLong(new Date(recordades.desat), locale),

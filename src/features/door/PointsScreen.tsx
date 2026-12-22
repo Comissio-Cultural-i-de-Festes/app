@@ -118,7 +118,7 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
           )}
         </div>
         <DoorEvent identity={identity} />
-        <h1 className="display mt-3 text-d-s leading-tight">{t('door.pointsTitle')}</h1>
+        <h1 className="display mt-3 text-d-md leading-tight">{t('door.pointsTitle')}</h1>
         <p className="mt-3 text-sm text-fg-muted [text-wrap:pretty]">{t('door.pointsLede')}</p>
       </header>
 
@@ -127,7 +127,7 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
           zoom gran. */}
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="flex items-center justify-between gap-6 border-b border-surface-5 px-[var(--ds-gutter)] py-5">
-          <p className="eyebrow text-fg-muted">{t('door.whoIsHere', { count: here.length })}</p>
+          <p className="eyebrow text-fg">{t('door.whoIsHere', { count: here.length })}</p>
         </div>
 
         {roster.isError ? (

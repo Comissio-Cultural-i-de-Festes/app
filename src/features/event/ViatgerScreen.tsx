@@ -347,7 +347,7 @@ function Formulari({
           if (lectura.ok) desa.mutate()
         }}
       >
-        <h2 className="eyebrow pb-8 text-fg-muted">{t('viatger.section.who')}</h2>
+        <h2 className="eyebrow pb-8 text-fg">{t('viatger.section.who')}</h2>
 
         <Field label={t('viatger.field.nom')}>
           <input
@@ -433,7 +433,7 @@ function Formulari({
           {error('nacionalitat', t('viatger.bad.nacionalitat'))}
         </Field>
 
-        <h2 className="eyebrow pt-6 pb-8 text-fg-muted">{t('viatger.section.document')}</h2>
+        <h2 className="eyebrow pt-6 pb-8 text-fg">{t('viatger.section.document')}</h2>
 
         <Field label={t('viatger.field.tipus_document')}>
           {triaUn('tipus_document', TIPUS_DOCUMENT, (o) => t(`viatger.document.${o}`))}
@@ -479,7 +479,7 @@ function Formulari({
           </Field>
         ) : null}
 
-        <h2 className="eyebrow pt-6 pb-8 text-fg-muted">{t('viatger.section.home')}</h2>
+        <h2 className="eyebrow pt-6 pb-8 text-fg">{t('viatger.section.home')}</h2>
 
         <Field label={t('viatger.field.adreca')}>
           <input
@@ -530,7 +530,7 @@ function Formulari({
           {error('pais', t('viatger.bad.pais'))}
         </Field>
 
-        <h2 className="eyebrow pt-6 pb-8 text-fg-muted">{t('viatger.section.emergency')}</h2>
+        <h2 className="eyebrow pt-6 pb-8 text-fg">{t('viatger.section.emergency')}</h2>
 
         <Field
           label={t('viatger.field.telefon_emergencia')}

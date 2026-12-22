@@ -196,7 +196,7 @@ export function DiptychScreen() {
 
       {others.length === 0 ? null : (
         <section className={`mt-10 border-t border-surface-5 pt-8 pb-10 ${GUTTER}`}>
-          <h2 className="eyebrow text-fg-muted">{t('diptych.previous')}</h2>
+          <h2 className="eyebrow text-fg">{t('diptych.previous')}</h2>
           <ul className="mt-7">
             {others.map((other) => (
               <li key={other.event_id} className="border-b border-surface-4 last:border-b-0">

@@ -136,7 +136,7 @@ export function AdjustPointsBlock({
 
   return (
     <section className={BOX}>
-      <h2 className="eyebrow text-fg-muted">{t('junta.soci.adjust.title')}</h2>
+      <h2 className="eyebrow text-fg">{t('junta.soci.adjust.title')}</h2>
       <p className="mt-4 pb-9 text-sm text-fg-secondary [text-wrap:pretty]">
         {t('junta.soci.adjust.lede')}
       </p>

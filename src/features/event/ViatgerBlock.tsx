@@ -92,7 +92,7 @@ export function ViatgerBlock({ eventId }: { readonly eventId: string }) {
 
   return (
     <section className={`pt-12 ${GUTTER}`}>
-      <h2 className="eyebrow text-fg-muted">{t('viatger.block.eyebrow')}</h2>
+      <h2 className="eyebrow text-fg">{t('viatger.block.eyebrow')}</h2>
 
       {meves.isPending ? (
         <SkeletonBar w="w-full" h="h-[96px]" className="mt-6" />

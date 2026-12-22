@@ -86,7 +86,7 @@ export function HoresStrip({
 
   return (
     <div className={BOX}>
-      <h3 className="eyebrow text-fg-muted">{t('junta.hores.stripTitle')}</h3>
+      <h3 className="eyebrow text-fg">{t('junta.hores.stripTitle')}</h3>
       <p className="mt-[7px] text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
         {t('junta.hores.why')}
       </p>
@@ -109,7 +109,9 @@ export function HoresStrip({
           aria-hidden="true"
           className={
             'grid size-[24px] flex-none place-items-center border-[1.5px] text-sm font-bold ' +
-            (aLaUni ? 'border-brand-cta bg-brand-cta text-on-brand' : 'border-surface-7 text-transparent')
+            (aLaUni
+              ? 'border-brand-cta bg-brand-cta text-on-brand'
+              : 'border-surface-7 text-transparent')
           }
         >
           ✓
@@ -192,9 +194,7 @@ export function HoresStrip({
             <span className="mt-[3px] block text-sm-lo [text-wrap:pretty]">
               <span
                 className={
-                  dades.visat_at === null
-                    ? 'font-bold text-warning-deep'
-                    : 'font-bold text-success'
+                  dades.visat_at === null ? 'font-bold text-warning-deep' : 'font-bold text-success'
                 }
               >
                 {dades.visat_at === null
@@ -229,7 +229,7 @@ function Camp({
 }) {
   return (
     <div>
-      <span className="block eyebrow text-fg-muted">{label}</span>
+      <span className="block eyebrow text-fg">{label}</span>
       <input
         type="number"
         inputMode="numeric"

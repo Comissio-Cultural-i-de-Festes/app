@@ -192,7 +192,7 @@ export function CloseMeetingScreen() {
       </section>
 
       <section className={`pt-12 ${GUTTER}`}>
-        <span className="eyebrow block text-fg-muted">{t('meeting.actaLabel')}</span>
+        <span className="eyebrow block text-fg">{t('meeting.actaLabel')}</span>
         <textarea
           value={written}
           onChange={(ev) => setActa(ev.target.value)}

@@ -60,9 +60,7 @@ export function TransferBlock({ admins }: { readonly admins: readonly RoleRow[] 
   if (!open) {
     return (
       <section className={`mt-12 border-t border-surface-5 pt-9 ${GUTTER}`}>
-        <h2 className="display text-d-xs leading-[1.05] [text-wrap:balance]">
-          {t('junta.roles.transfer.title')}
-        </h2>
+        <h2 className="eyebrow text-fg [text-wrap:balance]">{t('junta.roles.transfer.title')}</h2>
         <p className="mt-5 text-sm leading-[1.4] text-fg-muted [text-wrap:pretty]">
           {t('junta.roles.transfer.why')}
         </p>

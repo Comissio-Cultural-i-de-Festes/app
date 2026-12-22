@@ -842,11 +842,9 @@
       "confirm": "Quién entra",
       "confirmHint": "Márcalo y apuntarse será pedir plaza: nadie tendrá ninguna hasta que la junta lo confirme, una por una. Se marca solo en las casas rurales.",
       "confirmOn": "La junta confirma quién entra",
-      "confirmOff": "Quien se apunta tiene plaza enseguida",
       "cars": "Cómo se llega",
       "carsHint": "Márcalo y saldrá el bloque de coches compartidos en el detalle. Se marca solo en las casas rurales; desmárcalo si se llega a pie.",
       "carsOn": "Hay coches compartidos",
-      "carsOff": "Sin coches compartidos",
       "coverFailed": "La portada no se ha podido subir; el evento se ha guardado sin ella. Vuelve a probarlo cuando quieras.",
       "endsBeforeStarts": "El final es antes del inicio.",
       "endsRequired": "Falta la hora de final. Es de donde salen las horas de la memoria.",
@@ -885,7 +883,23 @@
           "title": "Valida la gincana",
           "sub": "Las fotos que esperan respuesta."
         }
-      }
+      },
+      "placesBad": "Debe ser 1 o más. Déjalo vacío si no hay límite.",
+      "priceBad": "El precio no puede ser negativo.",
+      "pointsBad": "Los puntos no pueden ser negativos.",
+      "missing": "Falta: {{what}}.",
+      "missingName": "el nombre",
+      "missingStart": "la hora de inicio",
+      "missingEnd": "la hora de fin",
+      "pastSure": "La fecha de inicio ya ha pasado.",
+      "pastCta": "Publícalo igualmente",
+      "leaveSure": "Hay cambios sin guardar.",
+      "leaveCta": "Salir sin guardar",
+      "keepEditing": "Seguir editando",
+      "copySure": "Copiarlo sustituirá lo que has escrito.",
+      "copyCta": "Sustituirlo",
+      "saveFirst": "Guarda los cambios antes de publicar o despublicar.",
+      "revealed": "Ya se ha destapado."
     },
     "config": {
       "saved": "Guardado.",

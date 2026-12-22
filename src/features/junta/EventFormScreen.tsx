@@ -2,7 +2,7 @@ import { eventTitle } from '@/features/event/title'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams, useSearchParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 
 import { eventKeys, fetchEvent } from '@/features/event/api'
 import { APP_TIME_ZONE, formatDateTime } from '@/i18n/format'
@@ -11,6 +11,7 @@ import type { Abast, EventType } from '@/lib/model'
 import { DbError } from '@/lib/db'
 import { errorKey } from '@/lib/errors'
 import type { EventRow } from '@/lib/schema'
+import { Confirm } from '@/ui/Confirm/Confirm'
 import { invalidateData } from '@/lib/signedQuery'
 import { uploadCover } from '@/lib/storage'
 import { useCovers } from '@/ui/Cover/useCovers'
@@ -88,6 +89,8 @@ function EventForm() {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   const { back } = useBack('/junta')
+  const navigate = useNavigate()
+  const errors = useId()
   const client = useQueryClient()
   const { id } = useParams()
   const editing = id !== undefined && id !== 'nou'
@@ -145,6 +148,13 @@ function EventForm() {
   })
   const [geoEdits, setGeoEdits] = useState<{ readonly value: Geo | null } | null>(null)
   const geo = geoEdits === null ? (savedGeo.data ?? null) : geoEdits.value
+
+  // Preguntes obertes abans de perdre el que s'ha escrit o de publicar al passat.
+  const dirty = edits !== null || cover !== null || geoEdits !== null
+  const [leaving, setLeaving] = useState<string | null>(null)
+  const [copying, setCopying] = useState<EventRow | null>(null)
+  const [pastAsk, setPastAsk] = useState(false)
+  const [now] = useState(() => Date.now())
 
   const covers = useCovers([form.cover_url])
   const coverPreview = cover?.url ?? covers.data?.get(form.cover_url ?? '') ?? null
@@ -215,8 +225,36 @@ function EventForm() {
   // no pas que el desat peti a l'altra banda.
   const endsMissing = form.ends_at === ''
 
+  // Un zero a places o un preu negatiu es convertien en «sense límit» i «gratis».
+  const placesBad = !isMeeting && form.plazas !== '' && !/^0*[1-9]\d*$/.test(form.plazas.trim())
+  const priceBad = !isMeeting && form.preu !== '' && !(Number(form.preu) >= 0)
+  const pointsBad =
+    !(isMeeting && form.abast === 'junta') && form.puntos !== '' && !(Number(form.puntos) >= 0)
+
+  const missing = [
+    form.titulo.trim() === '' ? t('junta.form.missingName') : null,
+    form.starts_at === '' ? t('junta.form.missingStart') : null,
+    endsMissing ? t('junta.form.missingEnd') : null,
+  ].filter((part): part is string => part !== null)
+
   const ready =
-    form.titulo.trim() !== '' && form.starts_at !== '' && !endsMissing && !endsBad && !revealBad
+    missing.length === 0 && !endsBad && !revealBad && !placesBad && !priceBad && !pointsBad
+
+  const invalid = (bad: boolean, name: string) =>
+    bad ? { 'aria-invalid': true, 'aria-describedby': `${errors}-${name}` } : {}
+  const warning = (name: string, text: string) => (
+    <p id={`${errors}-${name}`} role="alert" className="mt-3 text-sm font-semibold text-warning">
+      {text}
+    </p>
+  )
+
+  const publish = () => {
+    const starts = fromLocalInput(form.starts_at, APP_TIME_ZONE)
+    const saved = existing.data == null ? '' : formFrom(existing.data).starts_at
+    if (starts !== null && Date.parse(starts) < Date.now() && form.starts_at !== saved) {
+      setPastAsk(true)
+    } else save.mutate(true)
+  }
   const showTemplates = !editing && (templates.data?.length ?? 0) > 0
   // Sense plantilles no hi ha res per sobre dels camps, així que ocupen les
   // dues files en lloc de deixar un forat on hi hauria estat la llista.
@@ -268,7 +306,36 @@ function EventForm() {
   )
 
   return (
-    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+24px)]">
+    <main
+      className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+24px)]"
+      // En captura, abans que l'enllaç navegui: el router d'aquí no sap aturar-ho.
+      onClickCapture={(event) => {
+        const link = (event.target as Element).closest('a[href]')
+        if (!dirty || link === null || link.getAttribute('target') === '_blank') return
+        event.preventDefault()
+        event.stopPropagation()
+        setLeaving(link.getAttribute('href'))
+      }}
+    >
+      {leaving === null ? null : (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-fg bg-app px-[var(--ds-gutter)] pt-7 pb-[calc(var(--ds-safe-bottom)+24px)]">
+          <Confirm
+            cta={t('junta.form.leaveCta')}
+            cancel={t('junta.form.keepEditing')}
+            onConfirm={() => {
+              if (leaving === '/junta') back()
+              else void navigate(leaving)
+            }}
+            onCancel={() => {
+              setLeaving(null)
+            }}
+          >
+            <p role="alert" className="text-md font-bold [text-wrap:pretty]">
+              {t('junta.form.leaveSure')}
+            </p>
+          </Confirm>
+        </div>
+      )}
       {previewing ? (
         <EventPreview
           data={previewFrom(form, coverPreview)}
@@ -299,7 +366,11 @@ function EventForm() {
       </div>
 
       {editing && existing.data !== null && existing.data !== undefined ? (
-        <PublishedStrip eventId={existing.data.id} published={existing.data.published} />
+        <PublishedStrip
+          eventId={existing.data.id}
+          published={existing.data.published}
+          dirty={dirty}
+        />
       ) : null}
 
       <div className="lg:grid lg:grid-cols-[1fr_372px] lg:items-start lg:gap-15 lg:px-14 lg:pb-16">
@@ -312,7 +383,8 @@ function EventForm() {
                   <button
                     type="button"
                     onClick={() => {
-                      setForm(templateFrom(e))
+                      if (dirty) setCopying(e)
+                      else setForm(templateFrom(e))
                     }}
                     className="flex min-h-[64px] w-full flex-wrap items-center gap-x-4 gap-y-2 border-[1.5px] border-surface-7 bg-surface-1 px-8 py-6 text-left"
                   >
@@ -329,6 +401,24 @@ function EventForm() {
                       {t('junta.form.copyIt')}
                     </span>
                   </button>
+                  {copying?.id === e.id ? (
+                    <Confirm
+                      className="mt-4"
+                      cta={t('junta.form.copyCta')}
+                      cancel={t('actions.cancel')}
+                      onConfirm={() => {
+                        setForm(templateFrom(e))
+                        setCopying(null)
+                      }}
+                      onCancel={() => {
+                        setCopying(null)
+                      }}
+                    >
+                      <p className="text-md font-bold [text-wrap:pretty]">
+                        {t('junta.form.copySure')}
+                      </p>
+                    </Confirm>
+                  ) : null}
                 </li>
               ))}
             </ul>
@@ -464,16 +554,13 @@ function EventForm() {
               }}
               className={INPUT}
               aria-label={t('junta.form.ends')}
+              {...invalid(endsBad || (endsMissing && (editing || dirty)), 'ends')}
             />
-            {endsBad ? (
-              <p role="alert" className="mt-3 text-sm font-semibold text-warning">
-                {t('junta.form.endsBeforeStarts')}
-              </p>
-            ) : endsMissing ? (
-              <p role="alert" className="mt-3 text-sm font-semibold text-warning">
-                {t('junta.form.endsRequired')}
-              </p>
-            ) : null}
+            {endsBad
+              ? warning('ends', t('junta.form.endsBeforeStarts'))
+              : endsMissing && (editing || dirty)
+                ? warning('ends', t('junta.form.endsRequired'))
+                : null}
           </Field>
 
           <GeoPicker
@@ -502,7 +589,9 @@ function EventForm() {
                   placeholder={t('junta.form.noLimit')}
                   className={INPUT}
                   aria-label={t('junta.form.places')}
+                  {...invalid(placesBad, 'places')}
                 />
+                {placesBad ? warning('places', t('junta.form.placesBad')) : null}
               </Field>
             )}
             {isMeeting ? null : (
@@ -519,7 +608,9 @@ function EventForm() {
                   placeholder="0"
                   className={INPUT}
                   aria-label={t('junta.form.price')}
+                  {...invalid(priceBad, 'price')}
                 />
+                {priceBad ? warning('price', t('junta.form.priceBad')) : null}
               </Field>
             )}
             {isMeeting && form.abast === 'junta' ? null : (
@@ -538,7 +629,9 @@ function EventForm() {
                   placeholder={defaultPoints === null ? '' : String(defaultPoints)}
                   className={isMeeting ? `${INPUT_BOX} w-[96px]` : INPUT}
                   aria-label={t('junta.form.points')}
+                  {...invalid(pointsBad, 'points')}
                 />
+                {pointsBad ? warning('points', t('junta.form.pointsBad')) : null}
               </Field>
             )}
           </div>
@@ -589,7 +682,7 @@ function EventForm() {
                   ✓
                 </span>
                 <span className="min-w-0 flex-1 text-md font-bold [text-wrap:pretty]">
-                  {form.cal_confirmacio ? t('junta.form.confirmOn') : t('junta.form.confirmOff')}
+                  {t('junta.form.confirmOn')}
                 </span>
               </button>
             </Field>
@@ -622,7 +715,7 @@ function EventForm() {
                   ✓
                 </span>
                 <span className="min-w-0 flex-1 text-md font-bold [text-wrap:pretty]">
-                  {form.te_cotxes ? t('junta.form.carsOn') : t('junta.form.carsOff')}
+                  {t('junta.form.carsOn')}
                 </span>
               </button>
             </Field>
@@ -674,20 +767,41 @@ function EventForm() {
           />
 
           <section className={`pt-12 ${GUTTER}`}>
-            <Button
-              disabled={!ready || save.isPending}
-              onClick={() => {
-                save.mutate(true)
-              }}
-            >
-              {save.isPending
-                ? t('state.updating')
-                : live
-                  ? t('junta.form.saveChanges')
-                  : t('junta.form.publish')}
-            </Button>
+            {pastAsk ? (
+              <Confirm
+                cta={t('junta.form.pastCta')}
+                cancel={t('actions.cancel')}
+                busy={save.isPending}
+                disabled={!ready}
+                onConfirm={() => {
+                  setPastAsk(false)
+                  save.mutate(true)
+                }}
+                onCancel={() => {
+                  setPastAsk(false)
+                }}
+              >
+                <p role="alert" className="text-md font-bold [text-wrap:pretty]">
+                  {t('junta.form.pastSure')}
+                </p>
+              </Confirm>
+            ) : (
+              <Button disabled={!ready || save.isPending} onClick={publish}>
+                {save.isPending
+                  ? t('state.updating')
+                  : live
+                    ? t('junta.form.saveChanges')
+                    : t('junta.form.publish')}
+              </Button>
+            )}
+            {missing.length === 0 ? null : (
+              <p className="mt-4 text-center text-sm font-bold [text-wrap:pretty]">
+                {t('junta.form.missing', { what: missing.join(', ') })}
+              </p>
+            )}
             <p className="mt-4 text-center text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
-              {form.reveal_at !== ''
+              {form.reveal_at !== '' &&
+              Date.parse(fromLocalInput(form.reveal_at, APP_TIME_ZONE) ?? '') > now
                 ? t('junta.form.publishHidden')
                 : live
                   ? t('junta.form.saveChangesNote')
@@ -818,22 +932,24 @@ function draftFrom(form: FormState, published: boolean, coverPath: string | null
   const price = Number.parseFloat(form.preu)
   const places = Number.parseInt(form.plazas, 10)
   const pts = Number.parseInt(form.puntos, 10)
+  const meeting = form.tipo === 'reunio'
 
   return {
     id: form.id,
     titulo: form.titulo.trim(),
     tipo: form.tipo,
-    cal_confirmacio: form.cal_confirmacio,
-    te_cotxes: form.te_cotxes,
+    // Els camps amagats d'una reunió conservarien el que hi havia abans del canvi de tipus.
+    cal_confirmacio: !meeting && form.cal_confirmacio,
+    te_cotxes: !meeting && form.te_cotxes,
     // L'àmbit només s'envia amb el que és de debò: `admin_save_event` refusa
     // una festa d'àmbit junta, i enviar-l'hi seria un 22023 per un camp que la
     // pantalla ni ensenya quan el tipus no és una reunió.
     abast: form.tipo === 'reunio' ? form.abast : 'comi',
     starts_at: fromLocalInput(form.starts_at, APP_TIME_ZONE) ?? new Date().toISOString(),
     ends_at: fromLocalInput(form.ends_at, APP_TIME_ZONE),
-    plazas: Number.isFinite(places) && places > 0 ? places : null,
-    precio_cents: Number.isFinite(price) && price > 0 ? Math.round(price * 100) : 0,
-    puntos: Number.isFinite(pts) ? pts : null,
+    plazas: !meeting && Number.isFinite(places) && places > 0 ? places : null,
+    precio_cents: !meeting && Number.isFinite(price) && price > 0 ? Math.round(price * 100) : 0,
+    puntos: Number.isFinite(pts) && pts >= 0 ? pts : null,
     teaser: blankToNull(form.teaser),
     reveal_at: fromLocalInput(form.reveal_at, APP_TIME_ZONE),
     published,
@@ -965,9 +1081,12 @@ function DeleteEvent({ eventId }: { readonly eventId: string }) {
 function PublishedStrip({
   eventId,
   published,
+  dirty,
 }: {
   readonly eventId: string
   readonly published: boolean
+  /** Amb canvis sense desar, publicaria la versió vella. */
+  readonly dirty: boolean
 }) {
   const { t } = useTranslation()
   const client = useQueryClient()
@@ -997,7 +1116,7 @@ function PublishedStrip({
         type="button"
         role="switch"
         aria-checked={published}
-        disabled={flip.isPending}
+        disabled={flip.isPending || dirty}
         onClick={() => {
           // Una manera és una decisió que es desfà amb un altre toc; l'altra treu
           // la cosa de dos-cents mòbils. Només una de les dues demana confirmació.
@@ -1034,7 +1153,13 @@ function PublishedStrip({
         </span>
       </button>
 
-      {confirming ? (
+      {dirty ? (
+        <p className={`pt-4 text-sm font-semibold text-fg-muted ${GUTTER}`}>
+          {t('junta.form.saveFirst')}
+        </p>
+      ) : null}
+
+      {confirming && !dirty ? (
         <div className={`border-b border-surface-5 bg-surface-1 py-8 ${GUTTER}`}>
           <p className="text-md font-bold [text-wrap:pretty]">{t('junta.form.unpublishAsk')}</p>
           <div className="mt-6 flex gap-4">
@@ -1087,9 +1212,20 @@ function CoverPicker({
 
   return (
     <div>
+      <input
+        id={id}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="peer sr-only"
+        aria-label={t('junta.form.coverEmpty')}
+        onChange={(e) => {
+          const picked = e.target.files?.[0]
+          if (picked) onPick(picked)
+        }}
+      />
       <label
         htmlFor={id}
-        className="relative flex h-[180px] cursor-pointer items-center justify-center overflow-hidden border-[1.5px] border-dashed border-[var(--ds-border-input)] bg-surface-1"
+        className="peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-fg peer-focus-visible:outline-solid relative flex h-[180px] cursor-pointer items-center justify-center overflow-hidden border-[1.5px] border-dashed border-[var(--ds-border-input)] bg-surface-1"
       >
         {shown === null ? (
           <span className="px-8 text-center text-md text-fg-muted [text-wrap:pretty]">
@@ -1099,17 +1235,6 @@ function CoverPicker({
           <img src={shown} alt="" className="size-full object-cover" />
         )}
       </label>
-      <input
-        id={id}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        className="sr-only"
-        aria-label={t('junta.form.coverEmpty')}
-        onChange={(e) => {
-          const picked = e.target.files?.[0]
-          if (picked) onPick(picked)
-        }}
-      />
       <p className="mt-4 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
         {t('junta.form.coverHint')}
       </p>
@@ -1130,6 +1255,9 @@ function RevealBlock({
   const on = form.reveal_at !== ''
   const when = fromLocalInput(form.reveal_at, APP_TIME_ZONE)
   const left = when === null ? null : timeLeft(when, t)
+  const done = when !== null && left === null
+  const bad = on && form.starts_at !== '' && form.reveal_at >= form.starts_at
+  const errorId = useId()
 
   return (
     <section className={`border-y border-surface-7 py-9 ${GUTTER}`}>
@@ -1180,9 +1308,10 @@ function RevealBlock({
               }}
               className={INPUT}
               aria-label={t('junta.form.revealAt')}
+              {...(bad ? { 'aria-invalid': true, 'aria-describedby': errorId } : {})}
             />
-            {form.starts_at !== '' && form.reveal_at >= form.starts_at ? (
-              <p role="alert" className="mt-3 text-sm font-semibold text-warning">
+            {bad ? (
+              <p id={errorId} role="alert" className="mt-3 text-sm font-semibold text-warning">
                 {t('junta.form.revealAfterStarts')}
               </p>
             ) : null}
@@ -1212,22 +1341,26 @@ function RevealBlock({
           {/* Dibuixat, no descrit: això és el que veu un soci fins que s'acaba el
               temps, i és la part del formulari l'efecte de la qual no es veu
               des del mateix formulari. */}
-          <div className="border border-surface-7 bg-surface-1 p-8">
-            <p className="eyebrow-sm text-[var(--ds-warning-deep)]">
-              {t('junta.form.stillHidden')}
-            </p>
-            <p className="display mt-4 text-d-sm [text-wrap:balance]">{eventTitle(null)}</p>
-            <p className="mt-6 text-sm font-bold text-fg-muted">
-              {when === null
-                ? t('junta.form.previewNoDate')
-                : t('junta.form.previewOpens', {
-                    when: formatDateTime(new Date(when), locale),
-                  })}
-            </p>
-            <p className="mt-4 text-sm-lo text-[var(--ds-text-muted-lo)]">
-              {t('junta.form.previewHiddenFields')}
-            </p>
-          </div>
+          {done ? (
+            <p className="text-md font-bold [text-wrap:pretty]">{t('junta.form.revealed')}</p>
+          ) : (
+            <div className="border border-surface-7 bg-surface-1 p-8">
+              <p className="eyebrow-sm text-[var(--ds-warning-deep)]">
+                {t('junta.form.stillHidden')}
+              </p>
+              <p className="display mt-4 text-d-sm [text-wrap:balance]">{eventTitle(null)}</p>
+              <p className="mt-6 text-sm font-bold text-fg-muted">
+                {when === null
+                  ? t('junta.form.previewNoDate')
+                  : t('junta.form.previewOpens', {
+                      when: formatDateTime(new Date(when), locale),
+                    })}
+              </p>
+              <p className="mt-4 text-sm-lo text-[var(--ds-text-muted-lo)]">
+                {t('junta.form.previewHiddenFields')}
+              </p>
+            </div>
+          )}
         </div>
       ) : null}
     </section>

@@ -22,7 +22,9 @@ vi.mock('react-router', () => ({
   useSearchParams: () => [new URLSearchParams()],
   useNavigate: () => vi.fn(),
   useLocation: () => ({ pathname: '/', search: '', key: 'default' }),
-  Link: ({ children }: { readonly children: ReactNode }) => <a href="#">{children}</a>,
+  Link: ({ to, children }: { readonly to: string; readonly children: ReactNode }) => (
+    <a href={to}>{children}</a>
+  ),
 }))
 vi.mock('@/lib/storage', async (importOriginal) => ({
   ...(await importOriginal<typeof Storage>()),
@@ -99,5 +101,63 @@ describe('tornar a publicar després d’un desat a mitges', () => {
     await publica(2)
 
     expect(saveEvent.mock.calls.map(([d]) => d.id)).toEqual([null, 'nou-1'])
+  })
+})
+
+const toca = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
+const escriu = (label: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(label, { selector: 'input' }), { target: { value } })
+
+describe('els valors que no poden ser', () => {
+  it.each([
+    ['junta.form.places', '0', 'junta.form.placesBad'],
+    ['junta.form.price', '-5', 'junta.form.priceBad'],
+    ['junta.form.points', '-50', 'junta.form.pointsBad'],
+  ])('%s = %s avisa al camp i no deixa publicar', (label, value, avis) => {
+    munta()
+    escriu(label, value)
+
+    expect(screen.getByLabelText(label, { selector: 'input' })).toBeInvalid()
+    expect(screen.getByLabelText(label, { selector: 'input' })).toHaveAccessibleDescription(avis)
+    expect(screen.getByRole('button', { name: 'junta.form.publish' })).toBeDisabled()
+  })
+
+  it('una data passada es confirma abans de publicar', async () => {
+    munta()
+    escriu('junta.form.starts', '2020-01-10T21:00')
+    escriu('junta.form.ends', '2020-01-11T02:00')
+
+    toca('junta.form.publish')
+    expect(saveEvent).not.toHaveBeenCalled()
+
+    toca('junta.form.pastCta')
+    await waitFor(() => expect(saveEvent).toHaveBeenCalled())
+  })
+
+  it('una reunió que era casa rural no s’emporta places, preu, confirmació ni cotxes', async () => {
+    munta()
+    escriu('junta.form.places', '8')
+    escriu('junta.form.price', '5')
+    toca('eventType.casa_rural')
+    toca('eventType.reunio')
+    toca('junta.form.publish')
+
+    await waitFor(() => expect(saveEvent).toHaveBeenCalled())
+    expect(saveEvent.mock.calls[0]?.[0]).toMatchObject({
+      plazas: null,
+      precio_cents: 0,
+      cal_confirmacio: false,
+      te_cotxes: false,
+    })
+  })
+})
+
+describe('el que s’ha escrit no es perd sense preguntar', () => {
+  it('sortir amb canvis demana confirmació', () => {
+    munta()
+    const surt = screen.getAllByRole('link', { name: /junta.form.leaveIt/ })[0]!
+
+    expect(fireEvent.click(surt)).toBe(false)
+    expect(screen.getByRole('button', { name: 'junta.form.leaveCta' })).toBeInTheDocument()
   })
 })

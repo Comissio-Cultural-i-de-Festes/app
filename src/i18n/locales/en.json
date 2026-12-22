@@ -842,11 +842,9 @@
       "confirm": "Who gets in",
       "confirmHint": "Tick this and signing up becomes asking: nobody has a place until the board confirms it, one by one. Ticked by default for a country house.",
       "confirmOn": "The board decides who gets in",
-      "confirmOff": "Signing up gives you a place straight away",
       "cars": "Getting there",
       "carsHint": "Tick this and the shared-cars block appears on the event. Ticked by default for a country house; untick it if people can walk.",
       "carsOn": "Shared cars",
-      "carsOff": "No shared cars",
       "coverFailed": "The cover image wouldn't upload; the event was saved without it. Try again whenever you like.",
       "endsBeforeStarts": "The end is before the start.",
       "endsRequired": "The end time is missing. It's where the report hours come from.",
@@ -885,7 +883,23 @@
           "title": "Review the gymkhana",
           "sub": "The photos waiting for an answer."
         }
-      }
+      },
+      "placesBad": "It must be 1 or more. Leave it empty if there’s no limit.",
+      "priceBad": "The price can’t be negative.",
+      "pointsBad": "Points can’t be negative.",
+      "missing": "Still needed: {{what}}.",
+      "missingName": "the name",
+      "missingStart": "the start time",
+      "missingEnd": "the end time",
+      "pastSure": "The start date is in the past.",
+      "pastCta": "Publish anyway",
+      "leaveSure": "There are unsaved changes.",
+      "leaveCta": "Leave without saving",
+      "keepEditing": "Keep editing",
+      "copySure": "Copying it will replace what you’ve typed.",
+      "copyCta": "Replace it",
+      "saveFirst": "Save your changes before publishing or unpublishing.",
+      "revealed": "It’s already been revealed."
     },
     "config": {
       "saved": "Saved.",

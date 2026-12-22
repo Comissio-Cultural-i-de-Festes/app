@@ -842,11 +842,9 @@
       "confirm": "Qui hi entra",
       "confirmHint": "Marca-ho i apuntar-s'hi serà demanar plaça: ningú en tindrà cap fins que la junta ho confirmi, una per una. Es marca sol a les cases rurals.",
       "confirmOn": "La junta confirma qui hi entra",
-      "confirmOff": "Qui s'apunta té plaça de seguida",
       "cars": "Com s’hi va",
       "carsHint": "Marca-ho i sortirà el bloc de cotxes compartits al detall. Es marca sol a les cases rurals; desmarca'l si s'hi arriba a peu.",
       "carsOn": "Hi ha cotxes compartits",
-      "carsOff": "Sense cotxes compartits",
       "coverFailed": "La portada no s'ha pogut pujar; l'esdeveniment s'ha desat sense. Torna-hi quan vulguis.",
       "endsBeforeStarts": "El final és abans de l'inici.",
       "endsRequired": "Falta l'hora de final. És d'on surten les hores de la memòria.",
@@ -885,7 +883,23 @@
           "title": "Valida la gimcana",
           "sub": "Les fotos que esperen resposta."
         }
-      }
+      },
+      "placesBad": "Ha de ser 1 o més. Deixa-ho buit si no hi ha límit.",
+      "priceBad": "El preu no pot ser negatiu.",
+      "pointsBad": "Els punts no poden ser negatius.",
+      "missing": "Falta: {{what}}.",
+      "missingName": "el nom",
+      "missingStart": "l'hora d'inici",
+      "missingEnd": "l'hora de final",
+      "pastSure": "La data d'inici ja ha passat.",
+      "pastCta": "Publica-ho igualment",
+      "leaveSure": "Hi ha canvis sense desar.",
+      "leaveCta": "Surt sense desar",
+      "keepEditing": "Segueix editant",
+      "copySure": "Copiar-lo substituirà el que has escrit.",
+      "copyCta": "Substitueix-ho",
+      "saveFirst": "Desa els canvis abans de publicar o despublicar.",
+      "revealed": "Ja s’ha destapat."
     },
     "config": {
       "saved": "Desat.",

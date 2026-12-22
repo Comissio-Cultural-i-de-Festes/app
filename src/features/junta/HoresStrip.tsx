@@ -87,7 +87,7 @@ export function HoresStrip({
 
   return (
     <div className={BOX}>
-      <h3 className="eyebrow text-fg">{t('junta.hores.stripTitle')}</h3>
+      <h2 className="eyebrow text-fg">{t('junta.hores.stripTitle')}</h2>
       <p className="mt-[7px] text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
         {t('junta.hores.why')}
       </p>

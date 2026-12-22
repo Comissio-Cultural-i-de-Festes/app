@@ -39,11 +39,11 @@ function Dret({ text }: { readonly text: string }) {
   return (
     <span
       aria-hidden="true"
-      className="display block [writing-mode:vertical-rl]"
+      className="display mx-auto block w-fit [writing-mode:vertical-rl]"
       style={{ height: LLARG, fontSize: Math.max(12, Math.floor(mida)), lineHeight: 0.92 }}
     >
       {linies.map((l, i) => (
-        <span key={i} className="block whitespace-nowrap">
+        <span key={i} className="block text-ellipsis whitespace-nowrap [overflow-y:clip]">
           {l.text}
         </span>
       ))}
@@ -52,6 +52,13 @@ function Dret({ text }: { readonly text: string }) {
 }
 
 const ALTS = [204, 192, 210, 198]
+
+/** L'alçada és de la nit i no del lloc: la mateixa a tots els perfils. */
+function alt(id: string): number {
+  let suma = 0
+  for (const c of id) suma += c.charCodeAt(0)
+  return ALTS[suma % ALTS.length] ?? 204
+}
 
 function Tira({
   night,
@@ -72,7 +79,7 @@ function Tira({
       <Link
         to={`/esdeveniment/${night.event_id}`}
         data-tinta={ve ? undefined : tintaDe(night.tipo)}
-        style={{ height: ALTS[index % ALTS.length], animationDelay: `${String(index * 28)}ms` }}
+        style={{ height: alt(night.event_id), animationDelay: `${String(index * 28)}ms` }}
         className={
           'motion-penja flex w-[84px] flex-col justify-between px-5 pt-6 pb-5 no-underline ' +
           (ve
@@ -129,7 +136,7 @@ export function Penja({
         <ul
           aria-busy={nights.isPending}
           // Amb el teclat s'hi arriba per les tires; buit, no hi ha res on arribar.
-          className="flex min-h-[222px] items-start gap-2 overflow-x-auto overflow-y-hidden border-t-[3px] border-fg px-[var(--ds-gutter)] [scrollbar-width:none]"
+          className="relative flex min-h-[222px] items-start gap-2 overflow-x-auto overflow-y-hidden border-t-[3px] border-fg px-[var(--ds-gutter)] [scrollbar-width:none]"
         >
           {ahead.map((e, i) => (
             <Tira key={e.event_id} night={e} index={i} locale={locale} ve />

@@ -64,7 +64,7 @@ export function Plafo({
         <span className="display tabular flex-none text-d-s">{count}</span>
       </div>
       {cards.length === 0 ? null : (
-        <ul className="mt-7 grid grid-cols-3 gap-x-5 gap-y-6">
+        <ul className="mt-7 grid grid-cols-3 gap-x-5 gap-y-10">
           {cards.map((card, i) => {
             const name = t(`badges.${card.key}.title`)
             const art = (

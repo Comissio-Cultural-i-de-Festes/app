@@ -19,6 +19,7 @@ import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { type JoinResult, type Ride, fetchRides, joinRide, leaveRide, rideKeys } from './api'
 import { CarDrawing } from './CarDrawing'
 import { rideReward } from './reward'
+import { deNom } from './deNom'
 
 /**
  * Qui condueix, i qui va amb qui.
@@ -199,13 +200,18 @@ function Card({
   const iAmIn = mySeat !== null && mySeat.estat === 'a_dins'
   const heldForMe = mySeat !== null && mySeat.estat === 'convidat'
   const iDrive = ride.driver_id === meId
+  const driverName = ride.driver?.nombre ?? ''
   const when = ride.hora_sortida === null ? null : new Date(ride.hora_sortida)
 
   return (
     <section className={`mt-8 border-t-[3px] border-fg pt-6 pb-4 ${GUTTER}`}>
       <div className="flex items-baseline justify-between gap-5">
         <h2 className="display text-d-s [text-wrap:balance]">
-          {t('rides.carOf', { who: iDrive ? t('rides.you') : (ride.driver?.nombre ?? '') })}
+          {iDrive
+            ? t('rides.myCar')
+            : t('rides.carOf', {
+                who: locale === 'ca' ? deNom(driverName) : driverName,
+              })}
         </h2>
         <span className="flex-none text-md font-bold">
           {free === 0 ? t('rides.full') : t('rides.seatsLeft', { count: free })}
@@ -214,7 +220,7 @@ function Card({
 
       <CarDrawing ride={ride} meId={meId} from={from} />
 
-      <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-4">
+      <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-4">
         <Fact label={t('rides.from')} value={ride.origen} />
         <Fact
           label={t(`rides.sentit.${ride.sentit}`)}

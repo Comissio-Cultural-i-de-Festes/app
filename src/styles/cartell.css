@@ -619,21 +619,15 @@
     translate: -2px 1px;
   }
 
-  /* L'adhesiu que encara no hi és: el mateix dibuix, només amb la línia. */
+  /* L'adhesiu que encara no hi és: només la silueta. */
   .adhesiu-buit .tall {
-    fill: none;
-    stroke: var(--ds-text-muted);
+    fill: var(--ds-surface-3);
+    stroke: var(--ds-surface-8);
     stroke-width: 2.5;
   }
 
-  .adhesiu-buit path.tinta {
-    fill: none;
-    stroke: var(--ds-text-muted);
-    stroke-width: 2.5;
-  }
-
-  .adhesiu-buit text.tinta {
-    fill: var(--ds-text-muted);
+  .adhesiu-buit .tinta {
+    display: none;
   }
 
   /* La marca, mentre s'espera. */

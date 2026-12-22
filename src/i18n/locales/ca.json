@@ -2215,7 +2215,7 @@
     "lede": "Qui hi vulgui pujar. La gasolina ja us la partireu vosaltres.",
     "offer": "Ofereix el teu cotxe · {{points}}",
     "offerShort": "Ofereixo el meu cotxe",
-    "carOf": "El cotxe de {{who}}",
+    "carOf": "El cotxe {{who}}",
     "capacity": "{{count}} places",
     "drives": "Condueix",
     "you": "Tu",
@@ -2278,7 +2278,8 @@
     "yourSeatSub": "{{who}} t’ha guardat un seient. Puja-hi si hi vas.",
     "takeIt": "Hi pujo",
     "declineIt": "No hi vaig",
-    "invitedOk": "Plaça guardada. Ara li toca decidir."
+    "invitedOk": "Plaça guardada. Ara li toca decidir.",
+    "myCar": "El teu cotxe"
   },
   "scanner": {
     "ok": "És dins",

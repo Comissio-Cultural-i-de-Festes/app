@@ -2278,7 +2278,8 @@
     "yourSeatSub": "{{who}} is holding you a seat. Take it if you're going.",
     "takeIt": "I'm in",
     "declineIt": "Not going",
-    "invitedOk": "Seat held. Now it's their call."
+    "invitedOk": "Seat held. Now it's their call.",
+    "myCar": "Your car"
   },
   "scanner": {
     "ok": "Checked in",

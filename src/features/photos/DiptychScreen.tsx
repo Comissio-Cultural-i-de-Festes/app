@@ -96,7 +96,7 @@ export function DiptychScreen() {
   return (
     <Shell>
       <div className={`pt-7 ${GUTTER}`}>
-        <h1 className="display text-d-md [text-wrap:balance]">{night.titulo}</h1>
+        <h2 className="display text-d-s [text-wrap:balance]">{night.titulo}</h2>
         <p className="mt-4 text-sm text-fg-muted [text-wrap:pretty]">
           {formatDateLong(starts, locale)}
           {howLong === null ? '' : ` · ${t('diptych.youWereThere', { long: howLong })}`}

@@ -498,6 +498,18 @@ function Adhesius({ attended }: { readonly attended: number | undefined }) {
     [client, userId],
   )
 
+  // El lloc que ocuparà, amb el plafó ja pintat: tot el de sota baixava de cop quan
+  // arribaven, i era el salt més gran de l'app.
+  if (badges.isPending) {
+    return (
+      <>
+        <Plafo title={t('badges.mine')} count="" cards={[]} earned={earned}>
+          <div className="h-[262px]" />
+        </Plafo>
+        <div className="h-[356px]" />
+      </>
+    )
+  }
   if (badges.data === undefined) return null
 
   return (

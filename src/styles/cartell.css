@@ -104,6 +104,12 @@
     pointer-events: none;
   }
 
+  /* El número és dibuix i no text: gairebé del color del paper, i el dia ja hi és
+   * escrit a dalt. Per això ve d'un atribut. */
+  .cartell-dia::before {
+    content: attr(data-dia);
+  }
+
   /* Cada línia, a l'amplada justa. `--em` és el que fa la línia (`lletra.ts`). */
   .titol {
     display: block;
@@ -456,6 +462,11 @@
     font-weight: var(--ds-fw-semibold);
     line-height: 1.1;
     text-transform: none;
+  }
+
+  /* Vermell sobre paper no arriba a 4,5 amb lletra petita: aquesta va en tinta. */
+  [data-tinta='paper'] .tira > small {
+    color: var(--text);
   }
 
   [data-gran] .tira {

@@ -818,6 +818,16 @@ function RetryButton({
  */
 function DoorLoading({ scannerTo }: { readonly scannerTo: string | null }) {
   const { t } = useTranslation()
+  // Sense cap porta recordada, el més probable és que no n'hi hagi cap: la silueta fa
+  // la mida d'aquell cas, i no la d'un panell sencer que després s'encongeix.
+  if (scannerTo === null) {
+    return (
+      <section aria-busy="true" className={`border-b border-surface-5 py-7 ${GUTTER}`}>
+        <h2 className="display text-d-sm">{t('junta.home.doorNone')}</h2>
+        <p className="mt-3 min-h-[2lh] text-md text-fg-muted">{t('junta.home.doorLoading')}</p>
+      </section>
+    )
+  }
   return (
     <section
       aria-busy="true"
@@ -835,16 +845,12 @@ function DoorLoading({ scannerTo }: { readonly scannerTo: string | null }) {
         ))}
       </div>
       <div className="mt-8 grid grid-cols-2 gap-5">
-        {scannerTo === null ? (
-          <SkeletonBar w="w-full" h="h-[78px]" />
-        ) : (
-          <Link
-            to={scannerTo}
-            className="flex min-h-[78px] items-center justify-center bg-brand-cta px-6 text-xl font-bold text-on-brand no-underline [text-wrap:balance]"
-          >
-            {t('junta.scan')}
-          </Link>
-        )}
+        <Link
+          to={scannerTo}
+          className="flex min-h-[78px] items-center justify-center bg-brand-cta px-6 text-xl font-bold text-on-brand no-underline [text-wrap:balance]"
+        >
+          {t('junta.scan')}
+        </Link>
         <SkeletonBar w="w-full" h="h-[78px]" />
       </div>
       <p className="mt-6 text-sm text-fg-muted">{t('junta.home.doorLoading')}</p>

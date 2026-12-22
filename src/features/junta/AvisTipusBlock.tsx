@@ -139,7 +139,7 @@ export function AvisTipusBlock() {
   // seccions es llegien com una de sola. Es va veure obrint la pantalla.
   return (
     <section className="mt-9 border-t border-surface-4 pt-9 pb-9">
-      <h3 className="eyebrow text-fg-muted">{t('junta.config.avisos.heading')}</h3>
+      <h2 className="eyebrow text-fg-muted">{t('junta.config.avisos.heading')}</h2>
       <p className="pt-4 text-md text-fg-secondary [text-wrap:pretty]">
         {t('junta.config.avisos.lede')}
       </p>

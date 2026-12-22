@@ -81,7 +81,7 @@ function GrausBlock() {
         const mine = rows.filter((g) => g.escola === escola)
         return (
           <section key={escola} className="pb-9">
-            <h3 className="eyebrow text-fg-muted">{t(`escola.${escola}`)}</h3>
+            <h2 className="eyebrow text-fg-muted">{t(`escola.${escola}`)}</h2>
 
             {mine.length === 0 ? (
               <p className="mt-4 text-md text-fg-muted">{t('junta.config.graus.empty')}</p>

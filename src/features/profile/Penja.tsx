@@ -38,6 +38,7 @@ function Dret({ text }: { readonly text: string }) {
   )
   return (
     <span
+      aria-hidden="true"
       className="display block [writing-mode:vertical-rl]"
       style={{ height: LLARG, fontSize: Math.max(12, Math.floor(mida)), lineHeight: 0.92 }}
     >
@@ -70,7 +71,6 @@ function Tira({
     <li className="flex-none">
       <Link
         to={`/esdeveniment/${night.event_id}`}
-        aria-label={`${titol}, ${formatDateLong(starts, locale)}`}
         data-tinta={ve ? undefined : tintaDe(night.tipo)}
         style={{ height: ALTS[index % ALTS.length], animationDelay: `${String(index * 28)}ms` }}
         className={
@@ -80,8 +80,9 @@ function Tira({
             : 'bg-[var(--paper)] text-[var(--lletra)]')
         }
       >
+        <span className="sr-only">{`${titol}, ${formatDateLong(starts, locale)}`}</span>
         <Dret text={titol} />
-        <span className="display tabular text-d-xs">
+        <span aria-hidden="true" className="display tabular text-d-xs">
           {formatDayNumber(starts, locale)} {formatMonthShort(starts, locale).replace('.', '')}
         </span>
       </Link>

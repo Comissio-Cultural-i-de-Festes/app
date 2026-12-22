@@ -1106,6 +1106,7 @@ function CoverPicker({
         type="file"
         accept="image/jpeg,image/png,image/webp"
         className="sr-only"
+        aria-label={t('junta.form.coverEmpty')}
         onChange={(e) => {
           const picked = e.target.files?.[0]
           if (picked) onPick(picked)

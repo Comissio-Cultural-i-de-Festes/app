@@ -270,6 +270,8 @@
     "fullNoQueue": "Nobody is in the queue yet.",
     "fullWithQueue_one": "{{count}} person is in the queue.",
     "fullWithQueue_other": "{{count}} people are in the queue.",
+    "queueAhead_one": "There is {{count}} person ahead of you.",
+    "queueAhead_other": "There are {{count}} people ahead of you.",
     "transport": "Getting home",
     "ask": {
       "queue": "Join list",

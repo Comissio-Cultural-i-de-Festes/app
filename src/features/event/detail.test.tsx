@@ -36,6 +36,20 @@ describe('qui hi va', () => {
     expect(screen.getByText(/event\.full\. event\.fullWithQueue/)).toBeInTheDocument()
   })
 
+  it('la cua, només a qui li cal: ni a qui ja té plaça ni comptant-se a si mateix', () => {
+    const { container, rerender } = render(
+      <Qui {...base} left={0} waiting={3} mine="si" phase="upcoming" />,
+    )
+    expect(container).not.toHaveTextContent('event.fullWithQueue')
+    expect(container).toHaveTextContent('event.full.')
+    rerender(<Qui {...base} left={0} waiting={3} mine="espera" davant={2} phase="upcoming" />)
+    expect(container).toHaveTextContent('event.queueAhead')
+    rerender(<Qui {...base} left={0} waiting={1} mine="espera" davant={0} phase="upcoming" />)
+    expect(container).not.toHaveTextContent(/queue/i)
+    rerender(<Qui {...base} left={0} waiting={null} phase="upcoming" />)
+    expect(container).not.toHaveTextContent(/queue/i)
+  })
+
   it('sense saber quanta gent hi va no inventa cap número', () => {
     const { container } = render(<Qui {...base} going={0} left={null} phase="upcoming" />)
     expect(container).toBeEmptyDOMElement()

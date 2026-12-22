@@ -270,6 +270,8 @@
     "fullNoQueue": "Todavía no hay nadie en la cola.",
     "fullWithQueue_one": "Hay {{count}} persona en la cola.",
     "fullWithQueue_other": "Hay {{count}} personas en la cola.",
+    "queueAhead_one": "Tienes {{count}} persona delante.",
+    "queueAhead_other": "Tienes {{count}} personas delante.",
     "transport": "Cómo se vuelve",
     "ask": {
       "queue": "A la lista",

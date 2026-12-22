@@ -270,6 +270,8 @@
     "fullNoQueue": "Encara no hi ha ningú a la cua.",
     "fullWithQueue_one": "Hi ha {{count}} persona a la cua.",
     "fullWithQueue_other": "Hi ha {{count}} persones a la cua.",
+    "queueAhead_one": "Tens {{count}} persona al davant.",
+    "queueAhead_other": "Tens {{count}} persones al davant.",
     "transport": "Com es torna",
     "ask": {
       "queue": "A la llista",

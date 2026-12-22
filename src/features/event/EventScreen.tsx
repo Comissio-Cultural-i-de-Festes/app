@@ -208,10 +208,13 @@ function Fitxa({ id }: { readonly id: string }) {
         phase={phase}
         faces={faces}
         noms={phase === 'upcoming' ? noms : []}
-        going={phase === 'live' && attended > 0 ? attended : going}
+        // Passada la festa compten els que hi van ser, com a la paret.
+        going={phase === 'over' || (phase === 'live' && attended > 0) ? attended : going}
         left={left}
         total={e.plazas}
-        waiting={waitlist.data?.total ?? 0}
+        waiting={waitlist.data?.total ?? null}
+        mine={mine}
+        davant={waitlist.data?.posicio == null ? null : waitlist.data.posicio - 1}
       />
     ) : null
 
@@ -374,7 +377,9 @@ function Fitxa({ id }: { readonly id: string }) {
                   eyebrow: `${formatDayMonth(starts(e), locale)} · ${t('share.recap')}`,
                   headline: eventTitle(e.titulo),
                   stats: [
-                    { value: String(going), label: t('share.wereThere') },
+                    ...(attended > 0
+                      ? [{ value: String(attended), label: t('share.wereThere') }]
+                      : []),
                     ...(e.puntos > 0
                       ? [{ value: `+${String(e.puntos)}`, label: t('share.pointsFor') }]
                       : []),

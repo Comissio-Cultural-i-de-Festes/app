@@ -6,6 +6,7 @@ import { peopleLine } from '@/features/home/movementLine'
 import type { Face } from '@/features/home/summary'
 import { formatTime } from '@/i18n/format'
 import { INTL_LOCALE, toLocale } from '@/i18n/locales'
+import type { AttendanceState } from '@/lib/model'
 import type { EventRow } from '@/lib/schema'
 import { useBack } from '@/lib/useBack'
 import { Cares } from '@/ui/Avatar/Cares'
@@ -145,6 +146,8 @@ export function Qui({
   left,
   total,
   waiting,
+  mine = null,
+  davant = null,
 }: {
   readonly phase: EventPhase
   readonly faces: readonly Face[]
@@ -154,9 +157,24 @@ export function Qui({
   /** Null quan no hi ha topall, o quan no se sap quanta gent hi va. */
   readonly left: number | null
   readonly total: number | null
-  readonly waiting: number
+  /** Quanta gent hi ha a la cua, o `null` si no se sap. */
+  readonly waiting: number | null
+  /** Qui ja hi té lloc, o ja és a la cua, no s'hi ha d'apuntar. */
+  readonly mine?: AttendanceState | null
+  /** Quanta gent té al davant qui és a la cua. */
+  readonly davant?: number | null
 }) {
   const { t } = useTranslation()
+  const cua =
+    mine === 'espera'
+      ? davant === null || davant < 1
+        ? null
+        : t('event.queueAhead', { count: davant })
+      : mine === 'si' || mine === 'asistio' || mine === 'sollicitat' || waiting === null
+        ? null
+        : waiting > 0
+          ? t('event.fullWithQueue', { count: waiting })
+          : t('event.fullNoQueue')
   const parts =
     phase === 'over'
       ? [going === 0 ? null : t('paret.record', { count: going })]
@@ -171,11 +189,7 @@ export function Qui({
             left === null
               ? null
               : left === 0
-                ? `${t('event.full')}. ${
-                    waiting > 0
-                      ? t('event.fullWithQueue', { count: waiting })
-                      : t('event.fullNoQueue')
-                  }`
+                ? [`${t('event.full')}.`, cua].filter((p) => p !== null).join(' ')
                 : t('event.left', { count: left, total }),
           ]
   const text = parts.filter((p): p is string => p !== null).join(' ')

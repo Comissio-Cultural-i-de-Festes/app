@@ -88,8 +88,7 @@ export function BadgesScreen() {
           </Plafo>
           {missing.length === 0 ? null : (
             <section className={`pt-10 ${GUTTER}`}>
-              <h2 className="display text-d-s">{t('badges.missing')}</h2>
-              <p className="mt-3 mb-5 text-base text-fg-muted">{t('badges.missingSub')}</p>
+              <h2 className="display mb-4 text-d-s">{t('badges.missing')}</h2>
               <Falten
                 cards={missing}
                 earned={earned}
@@ -98,9 +97,6 @@ export function BadgesScreen() {
               />
             </section>
           )}
-          <p className={`pt-9 pb-8 text-base text-fg-muted [text-wrap:pretty] ${GUTTER}`}>
-            {t('badges.footer')}
-          </p>
         </>
       )}
 

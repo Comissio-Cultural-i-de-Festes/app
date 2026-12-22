@@ -130,8 +130,6 @@ export function BadgeSheet({
           </p>
         </div>
       )}
-
-      <p className="mt-6 text-sm-lo text-fg-muted-lo [text-wrap:pretty]">{t('badges.footer')}</p>
     </Sheet>
   )
 }

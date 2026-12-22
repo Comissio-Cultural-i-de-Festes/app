@@ -71,10 +71,10 @@
     "undoFailed": "No se ha podido deshacer. Inténtalo otra vez; si sigue igual, {{nombre}} sigue fichado.",
     "clear": "Desmarca",
     "pointsTitle": "Reparte puntos",
-    "pointsLede": "Marca quién ha ayudado y toca el motivo. Dos toques y fuera.",
+    "pointsLede": "Marca quién ha ayudado y toca el motivo.",
     "whoIsHere": "Quién ha fichado · {{count}}",
     "nobodyHere": "Todavía no ha fichado nadie. Los puntos se dan cuando la gente ya está dentro.",
-    "pointsUndo": "Los puntos entran enseguida. Si te equivocas, se corrigen desde la ficha de la persona, en Socios: no se borra nada, se suma la corrección.",
+    "pointsUndo": "Los puntos se dan enseguida. Si te equivocas, corrígelo desde la ficha de la persona, en Socios.",
     "chosen_zero": "Nadie marcado todavía",
     "chosen_one": "{{count}} persona marcada",
     "chosen_other": "{{count}} personas marcadas",
@@ -83,9 +83,9 @@
     "gaveSome_one": "{{count}} persona ya tiene los puntos. Vuelve a tocar el motivo para quien sigue marcado.",
     "gaveSome_other": "{{count}} personas ya tienen los puntos. Vuelve a tocar el motivo para quien sigue marcado.",
     "tapReason": "Toca un motivo",
-    "rosterRefused": "La lista ha vuelto vacía, que es lo que pasa cuando ya no tienes acceso. Vuelve a entrar; si sigue igual, que te lo mire alguien de la junta.",
+    "rosterRefused": "No tienes acceso a esta lista. Vuelve a entrar y, si sigue igual, avisa a la junta.",
     "rosterOld": "No hemos podido actualizar la lista. Esta es la de antes.",
-    "pointsUnavailable": "No hemos podido leer cuántos puntos vale cada motivo. Sin eso no los podemos dar bien.",
+    "pointsUnavailable": "No se han podido cargar los motivos. Vuelve a probar.",
     "areIn": "están dentro",
     "big": {
       "saved": "Guardado",
@@ -112,7 +112,7 @@
       "title": "Te han invitado",
       "lede": "Alguien del grupo te ha pasado el enlace. Entra con tu cuenta de Google y ya eres de los nuestros. Ninguna contraseña nueva.",
       "cta": "Entra con Google",
-      "reassurance": "De la cuenta solo cogemos el nombre, el correo y la foto. La invitación es lo que da acceso, y la junta puede cortarla si se ha filtrado."
+      "reassurance": "De la cuenta solo cogemos el nombre, el correo y la foto."
     },
     "open": {
       "title": "Pide entrar",
@@ -174,14 +174,14 @@
     "generic": "No ha salido bien. Inténtalo otra vez en un momento.",
     "network": "No hay manera de conectar. Mira la cobertura y vuelve a intentarlo.",
     "offline": "Necesitas conexión para ver esto.",
-    "forbidden": "Esto no lo puedes hacer tú.",
+    "forbidden": "No tienes permiso para hacer esto.",
     "notFound": "Esto ya no está.",
-    "notAnImage": "Esta foto no la sé leer. Prueba con otra, o hazla desde la cámara.",
-    "notSaved": "No se ha podido enviar ni guardar en el móvil, así que no saldrá solo. Vuelve a intentarlo cuando tengas cobertura.",
+    "notAnImage": "No se puede abrir esta foto. Prueba con otra o hazla con la cámara.",
+    "notSaved": "No se ha podido enviar ni guardar. Vuelve a probar cuando tengas cobertura.",
     "provaFoto": "Esta foto no ha llegado bien. Vuelve a elegirla y envíala otra vez.",
     "rateLimited": "Demasiados intentos seguidos. Espera un par de minutos y vuelve.",
-    "behindServer": "Esto todavía no está disponible: la app se ha actualizado antes que los datos. Vuelve a probar dentro de un rato; si sigue igual, avisa a la junta.",
-    "stalled": "La conexión no responde: no llega nada. Vuelve a intentarlo o busca un sitio con más cobertura.",
+    "behindServer": "Esto todavía no está disponible. Vuelve a probar en un rato y, si sigue igual, avisa a la junta.",
+    "stalled": "La conexión no responde. Vuelve a probar, o busca un sitio con más cobertura.",
     "sessionUnreachable": "Sin conexión no podemos abrir tu sesión. Cuando vuelva la red, la app se abrirá sola.",
     "sendPaused": "Sin conexión. Queda en espera y se enviará cuando vuelva la red: no cierres la app.",
     "sendSlow": "La conexión va muy lenta: todavía no ha llegado.",
@@ -215,13 +215,13 @@
       "again": "Vuelve a bajarlo",
       "fromTo": "{{day}}, {{from}} – {{to}}",
       "fromToDays": "{{from}} – {{to}}",
-      "cannotRead": "La app no ve el calendario del teléfono, así que no sabe si llegaste a añadir el evento: abre el archivo descargado para hacerlo. Si cambia la hora, vuelve a bajarlo y ábrelo.",
+      "cannotRead": "Abre el archivo descargado para añadirlo al calendario. Si cambia la hora, vuelve a descargarlo.",
       "failed": "No hemos podido preparar el archivo. Pruébalo otra vez."
     },
     "teaser": {
-      "pushEyebrow": "Para que no te enteres al día siguiente",
+      "pushEyebrow": "Aviso en el móvil",
       "pushTitle": "¿Quieres que el móvil te avise?",
-      "pushBody": "Las plazas buenas se acaban la primera hora. Un aviso, el día de la revelación, y ninguno más: la comi no manda notificaciones de nada más.",
+      "pushBody": "Te enviaremos un solo aviso, el día que se destape.",
       "pushYes": "Sí, avísame",
       "pushNo": "No hace falta",
       "pushWhenSub": "El permiso del sistema sale después de este «Sí».",
@@ -244,12 +244,12 @@
       "lead": "Hay una noche el {{when}}. Todavía no podemos decir qué es, ni dónde, ni cuánto.",
       "notYet": "Todavía no",
       "notify": "Avísame",
-      "notifySub": "No es apuntarse: todavía no hay nada a lo que apuntarse. Es decirnos que te lo mandemos primero.",
-      "notifySubShort": "Todavía no se puede decir qué es. El día que se abra, serás de los primeros en saberlo.",
+      "notifySub": "Te avisamos el día que se destape. Entonces te podrás apuntar.",
+      "notifySubShort": "Te avisamos el día que se destape.",
       "waiting_one": "está pendiente",
       "waiting_other": "están pendientes",
-      "done_one": "Hecho. Lo sabrás antes que nadie.",
-      "done_other": "Hecho. Eres de los {{count}} que lo sabrán primero.",
+      "done_one": "Hecho. Te avisaremos.",
+      "done_other": "Hecho. Ya sois {{count}} esperando el aviso.",
       "doneSub": "Lo tendrás en la pared, destacado, la primera vez que abras la app.",
       "undo": "Mejor no me avises"
     },
@@ -267,9 +267,9 @@
       "ends": "Hasta"
     },
     "full": "Lleno del todo",
-    "fullNoQueue": "Todavía no espera nadie. Apúntate y, si alguien se echa atrás, la plaza es tuya.",
-    "fullWithQueue_one": "Hay {{count}} persona esperando. La gente se echa atrás siempre.",
-    "fullWithQueue_other": "Hay {{count}} esperando. La gente se echa atrás siempre.",
+    "fullNoQueue": "Todavía no hay nadie en la cola.",
+    "fullWithQueue_one": "Hay {{count}} persona en la cola.",
+    "fullWithQueue_other": "Hay {{count}} personas en la cola.",
     "transport": "Cómo se vuelve",
     "ask": {
       "queue": "A la lista",
@@ -283,11 +283,11 @@
       "back": "Vuelve a la pared"
     },
     "said": {
-      "yesSub": "Cámbialo cuando quieras, pero dilo pronto: la junta cuenta contigo.",
-      "maybeSub": "Si al final no puedes, dilo y la plaza pasa a otra persona.",
+      "yesSub": "Si al final no puedes venir, cámbialo aquí.",
+      "maybeSub": "Cuando lo sepas, cámbialo aquí.",
       "requestedSub": "No compres billetes todavía. Cuando esté decidido te lo decimos por el grupo.",
       "refused": "Esta vez no entras.",
-      "refusedSub": "Había más gente que camas. Vuelve a pedirlo si se mueve algo."
+      "refusedSub": "No había sitio para todos. Si se mueve algo, puedes volver a pedirla."
     },
     "shareText": "{{title}} — ¿te vienes? {{link}}",
     "shared": "Copiado",
@@ -325,14 +325,14 @@
     "inQueue_one": "{{count}} foto en la cola",
     "inQueue_other": "{{count}} fotos en la cola",
     "linkSub": "{{done}} de {{total}} pruebas",
-    "rule": "Cualquiera del equipo puede hacer cualquier prueba. Una prueba, una foto: la primera que valga, puntúa.",
+    "rule": "Cualquiera del equipo puede hacer cualquier prueba. Cuenta la primera foto que la junta dé por buena.",
     "boardLink": "El marcador entre equipos",
     "board": "Marcador",
-    "boardLead_one": "Se mueve cuando la junta valida. Ahora mismo hay {{count}} foto en la cola.",
-    "boardLead_other": "Se mueve cuando la junta valida. Ahora mismo hay {{count}} fotos en la cola.",
-    "boardLeadEmpty": "Se mueve cuando la junta valida.",
-    "boardEmpty": "Todavía no hay nada validado. Las primeras fotos ya están en la cola: dentro de nada esto se mueve.",
-    "boardNote": "El marcador es de la noche y ya está: no toca el ranking del curso. Si el equipo que gana se tiene que llevar algo, lo decidís vosotros en la fiesta.",
+    "boardLead_one": "Se actualiza cuando la junta valida una foto. Hay {{count}} en la cola.",
+    "boardLead_other": "Se actualiza cuando la junta valida una foto. Hay {{count}} en la cola.",
+    "boardLeadEmpty": "Se actualiza cuando la junta valida una foto.",
+    "boardEmpty": "Todavía no hay ninguna foto validada.",
+    "boardNote": "Estos puntos son de la gincana y no suman en el ranking del curso.",
     "yours": "el tuyo",
     "state": {
       "validada": "validada",
@@ -390,7 +390,7 @@
     },
     "empty": {
       "title": "Ahora mismo, nada",
-      "body": "No hay nada en el calendario. Sin prisa, ya caerá algo."
+      "body": "Todavía no hay nada en el calendario."
     }
   },
   "inside": {
@@ -400,17 +400,17 @@
     "count_other": "{{count}} dentro {{where}}",
     "countPast_one": "{{count}} entró",
     "countPast_other": "{{count}} entraron",
-    "lede": "Los que han fichado. Cada uno desde su móvil al llegar, o con el escáner si el móvil no llegaba.",
+    "lede": "Los que ya han fichado.",
     "ledePast": "Los que ficharon en la puerta.",
     "ofExpected": "de {{count}} apuntados",
     "nobody": "Todavía no ha fichado nadie",
-    "note": "Las caras son una muestra. El número del medio es la cuenta de verdad.",
+    "note": "Se ven unas cuantas caras. El número es el total.",
     "link": "Quién hay dentro ahora",
     "linkPast": "Quién entró"
   },
   "checkin": {
     "title": "¿Ya estás?",
-    "lede": "Ficha desde aquí mismo. Mira dónde estás y, si estás en el sitio, ya está: no hace falta que nadie te escanee nada.",
+    "lede": "Comprobamos con la ubicación del móvil que estás en el sitio.",
     "here": "Estoy aquí",
     "locating": "Mirando dónde estás…",
     "sending": "Fichando…",
@@ -463,11 +463,11 @@
     "sortida": {
       "eyebrow": "Cómo salgo",
       "title": "Tal como estás ahora",
-      "note": "Esta foto no la ve nadie más. Ni la junta, ni el grupo, ni el ranking: se guarda en tu perfil y el díptico te lo miras tú."
+      "note": "Esta foto solo la ves tú. Se guarda en tu perfil."
     },
     "camera": {
       "denied": "No podemos abrir la cámara. Dale permiso en los ajustes del navegador —Ajustes › {{app}} › Cámara— y vuelve, o déjalo: la foto es opcional y ya has fichado.",
-      "missing": "Este móvil no tiene cámara. Ya has fichado igualmente; la foto es lo que te pierdes.",
+      "missing": "Este aparato no tiene cámara. Ya has fichado igualmente.",
       "failed": "No se ha podido encender la cámara. Vuelve a probarlo, o déjalo: ya has fichado."
     }
   },
@@ -477,10 +477,10 @@
     "exit": "Salida",
     "entryMissing": "Aquel día no se hacían fotos en la puerta",
     "exitMissing": "Aquí va la de salida",
-    "worseOut": "Se sale peor de lo que se entra. Es toda la gracia.",
-    "stillTime": "Aún estás a tiempo: se puede hacer siempre, también dentro de dos semanas. Saldrás con otro jersey y da igual.",
+    "worseOut": "Cómo llegaste y cómo saliste.",
+    "stillTime": "La puedes hacer cuando quieras.",
     "takeExit": "Hazte la de salida",
-    "nobodyElse": "Estas dos fotos no las ve nadie más: ni la junta, ni el grupo. Si lo compartes, lo compartes tú.",
+    "nobodyElse": "Estas dos fotos solo las ves tú.",
     "forgetExit": "Borra la de salida",
     "previous": "Las anteriores",
     "youWereThere": "estuviste {{long}}",
@@ -492,8 +492,8 @@
     "noNights": "Todavía no has fichado en ninguna puerta. Cuando lo hagas, la noche sale aquí.",
     "neither": {
       "title": "De aquella noche no tienes ninguna foto",
-      "body": "Aquel día la junta tenía las fotos de la puerta apagadas, y la de salida no te la hiciste. Estuviste igual.",
-      "nextTime": "La próxima vez, la de salida te la puedes hacer aunque la de la puerta no esté: entonces el díptico sale con la hora de entrada en lugar de la foto."
+      "body": "No se hacían fotos en la puerta y no te hiciste ninguna al salir.",
+      "nextTime": "La de salida te la puedes hacer siempre, aunque no haya de entrada."
     },
     "yourNight": "Tu noche",
     "pending": "(por completar)",
@@ -514,7 +514,6 @@
     "shared": "Compartida",
     "saved": "Guardada en las fotos",
     "failed": "No se ha podido hacer la tarjeta",
-    "nothingAuto": "No se publica nada solo. Decides tú, cada vez.",
     "downloadNote": "Este móvil no comparte imágenes desde el navegador. La tienes en las fotos y la subes tú.",
     "checkin": "Ya estoy dentro",
     "ranking": "Ranking de la comi",
@@ -556,7 +555,7 @@
     },
     "empty": {
       "title": "Todavía no hay ninguna foto de esta noche",
-      "yours": "Tú estuviste. La primera es tuya si quieres.",
+      "yours": "Puedes subir la primera.",
       "theirs": "Las suben los que ficharon. Cuando haya, las verás aquí."
     },
     "viewer": {
@@ -574,7 +573,7 @@
       "no_es_d_aquella_nit": "No es de esta noche",
       "altra": "Otra cosa",
       "send": "Envíalo a la junta",
-      "note": "La junta la ve y la retira si hace falta. Quien la subió no sabrá que lo has pedido tú."
+      "note": "La junta la mirará. Quien la ha subido no sabrá que lo has pedido tú."
     }
   },
   "ideas": {
@@ -589,50 +588,46 @@
     "goToEvent": "Ábrelo",
     "hasDate": "{{who}} · ya tiene día: {{when}}",
     "mine": "Las tuyas",
-    "mineLede": "Esto solo lo ves tú. Nadie más sabe que te la tumbaron.",
+    "mineLede": "Las descartadas solo las ves tú.",
     "minePaid": "puntos, porque salió adelante",
     "juntaSays": "Dice la junta",
     "decidedBy": "{{who}}, {{when}}",
-    "privateNote": "Las descartadas no salen en la lista de nadie más. Ni el título.",
     "withdraw": "Bórrala",
     "withdrawNote": "La puedes borrar mientras nadie la haya votado.",
-    "emptyTitle": "Aquí todavía no hay nada. Dilo tú",
-    "emptyLede": "Si nadie dice nada, no pasa nada: estas semanas entre eventos hacen eso.",
+    "emptyTitle": "Todavía no hay ninguna idea",
+    "emptyLede": "Propón qué podríamos hacer los días que no hay nada.",
     "emptyPick": "Empieza por una de estas, si quieres",
     "emptySeed1": "Un torneo de ping-pong",
     "emptySeed2": "Cinefórum de terror",
     "emptySeed3": "Playa en enero",
-    "emptyPickNote": "Tócala y te la pone en el título. Luego la cambias.",
+    "emptyPickNote": "Te pone el título, y luego lo puedes cambiar.",
     "emptyCta": "Propón la primera",
-    "emptyFoot": "No hace falta que sea buena: ya la votarán. Y si sale adelante, {{points}} para quien la dijo.",
+    "emptyFoot": "Si la junta la saca adelante, {{points}} para quien la propuso.",
     "loading": "Cargando las ideas…",
     "failed": "No se han podido leer las ideas",
-    "failedSub": "No sabemos cuántas hay. No es que no haya ninguna.",
     "failedAnyway": "Propón una igualmente",
-    "failedVotes": "Tus votos",
-    "failedVotesSub": "Tampoco sabemos qué habías votado. No tocamos nada hasta que cargue.",
     "newTitle": "Nueva idea",
     "newHeading": "Qué deberíamos hacer",
-    "newLede": "Dos cosas y ya está. Los detalles ya los hablaremos.",
+    "newLede": "Un título y, si quieres, cómo lo harías.",
     "newName": "Título",
     "newNamePlaceholder": "Torneo de ping-pong en el hall",
     "newBody": "Descripción",
-    "newBodyPlaceholder": "Dónde, cuándo y qué hace falta. Cuatro palabras ya sirven.",
-    "newPublic": "Saldrá con tu nombre y tu cara, y la podrá votar todo el mundo de la comi.",
+    "newBodyPlaceholder": "Dónde, cuándo y qué hace falta",
+    "newPublic": "Saldrá con tu nombre y tu cara.",
     "newPaid": "Si la junta la convierte en evento, {{points}} para ti.",
     "publish": "Publícala",
     "juntaTitle": "Ideas",
-    "juntaLede": "La misma lista que ve todo el mundo, con dos botones más.",
+    "juntaLede": "Acéptalas o descártalas.",
     "juntaOpen": "{{count}} abiertas",
     "accept": "Conviértela en evento",
     "discard": "Descártala",
     "whyNot": "Por qué no",
-    "whyNotPlaceholder": "Lo leerá quien la propuso, y nadie más.",
+    "whyNotPlaceholder": "Por qué no",
     "whyYes": "Por qué sí, si quieres decirlo",
     "pickEvent": "A qué evento",
     "noEvents": "Hace falta un evento ya creado para convertir una idea.",
     "alreadyDecided": "Alguien más ya la ha decidido.",
-    "whyNotNote": "Sin el por qué no se puede descartar: es lo único que la persona recibirá, y es la diferencia entre que vuelva a proponer una o que no vuelva ninguna.",
+    "whyNotNote": "Hay que decir por qué. Lo leerá quien la propuso.",
     "queued_one": "{{count}} idea por enviar",
     "queued_other": "{{count}} ideas por enviar",
     "queuedOffline_one": "{{count}} idea guardada, se enviará cuando haya cobertura",
@@ -643,7 +638,7 @@
   },
   "install": {
     "title": "Ponla en la pantalla",
-    "lede": "Dos toques y la tienes como una app de verdad: se abre al instante, el QR va sin cobertura y no tienes que entrar otra vez cada día.",
+    "lede": "Ábrela desde la pantalla de inicio, con el QR a mano aunque no haya cobertura.",
     "step1": {
       "title": "Toca Compartir",
       "body": "Es el cuadradito con la flecha hacia arriba. Según el iPhone, está en la barra de abajo o en la de arriba, junto a la dirección. Si no lo ves, toca los tres puntitos."
@@ -655,12 +650,12 @@
     },
     "payoff": {
       "title": "Qué ganas",
-      "body": "El QR a la primera, sin buscar nada y aunque no haya cobertura. Pantalla completa, sin la barra del navegador. Y la sesión se queda puesta."
+      "body": "El QR funciona sin cobertura, la app se abre a pantalla completa y no tienes que volver a entrar cada vez."
     },
     "done": "Ya lo he hecho",
-    "later": "Ahora no, ya me apañaré",
+    "later": "Ahora no",
     "laterWarning": "Puedes seguir aquí en el navegador. Cuando la pongas en la pantalla de inicio tendrás que entrar otra vez, porque el iPhone las trata como dos cosas distintas.",
-    "iconPreview": "Así quedará entre tus apps. El icono rojo se ve de lejos cuando lo buscas con prisa.",
+    "iconPreview": "Así quedará entre tus apps.",
     "opened": {
       "title": "Ahora, desde el icono",
       "body": "Ya puedes cerrar Safari. Abre la app desde el icono de la pantalla de inicio y entra desde allí: es donde se queda la sesión.",
@@ -669,13 +664,13 @@
     "card": {
       "eyebrow": "Para tenerla a mano",
       "title": "Ponla en la pantalla de inicio",
-      "body": "Dos toques en Safari y se abre al instante, a pantalla completa y con el QR listo aunque no haya cobertura.",
+      "body": "Dos toques en Safari. Se abre a pantalla completa y el QR funciona sin cobertura.",
       "cta": "Enséñame cómo",
       "later": "Ahora no",
       "again": "Cuando la abras desde el icono, entra una vez más con Google y con la misma cuenta. El iPhone guarda la app y Safari por separado, pero la cuenta es la misma."
     },
     "android": {
-      "lede": "Un toque y la tienes en la pantalla de inicio: a pantalla completa, con el QR a mano y sin pasar por el navegador.",
+      "lede": "Se abre a pantalla completa y el QR funciona sin cobertura.",
       "cta": "Instala la app"
     }
   },
@@ -703,7 +698,7 @@
     "invites": {
       "title": "Invitaciones",
       "whoEnters": "Quién entra",
-      "oneCode": "Un código por grupo y ya está. Si se te filtra, lo matas y haces otro.",
+      "oneCode": "Un código por grupo. Si se filtra, lo anulas y haces otro.",
       "activeCode": "Código activo",
       "expires": "Caduca {{when}}",
       "neverExpires": "No caduca",
@@ -722,7 +717,7 @@
       "nobodyWaiting": "Ya no queda ninguno. Vuelve mañana.",
       "letIn": "Que entre",
       "noSchool": "Sin escuela",
-      "askFirst": "Si no conoces el nombre, pregunta al grupo antes de dejarlo entrar. Vale más tardar un día que tener gente de fuera en el ranking.",
+      "askFirst": "Si no conoces el nombre, pregunta en el grupo antes de aceptar.",
       "reject": "No",
       "letInDone": "{{name}} ya está dentro. Puede entrar con el código.",
       "rejectDone": "{{name}} no entra. No recibirá nada."
@@ -738,20 +733,19 @@
       "saidYes_one": "que ha dicho que sí",
       "saidYes_other": "que han dicho que sí",
       "eachOne": "registrados a {{price}} cada uno",
-      "bizum": "El Bizum va aparte, como siempre. Aquí solo lo marcas para no acabar con un Excel en el móvil.",
-      "free": "Esta actividad es gratis. No hay nada que cobrar.",
+      "bizum": "El Bizum va aparte. Aquí solo se marca quién ha pagado.",
+      "free": "Esta actividad es gratuita.",
       "paid": "Pagado",
       "pending": "Pendiente",
       "nobody": "Todavía no se ha apuntado nadie. Cuando digan que sí saldrán aquí.",
       "notInList": "Este evento ya no sale en la lista de la junta. Elige uno del selector de arriba.",
-      "chaseThem": "A los que no han pagado el viernes por la mañana, avísalos tú por privado. En el grupo no funciona.",
       "whoRuns": "Quién lleva esto",
       "queue_one": "Lista de espera · {{count}}",
       "queue_other": "Lista de espera · {{count}}",
       "queueSub": "En el orden en que se han puesto. Si se libera una plaza, decidís vosotros quién entra.",
       "requests_one": "{{count}} ha pedido plaza",
       "requests_other": "{{count}} han pedido plaza",
-      "requestsSub": "Nadie tiene plaza hasta que le dices que sí. Los que no confirmes se quedan esperando: no es lo mismo que decirles que no.",
+      "requestsSub": "Nadie tiene plaza hasta que la aceptas. Los que no confirmes se quedan esperando.",
       "confirmIn": "Que entre",
       "refuse": "Esta vez no",
       "refuseSure": "Si dices que no, {{nombre}} sale de la lista y no vuelve. Confirmarlo no le envía nada.",
@@ -770,14 +764,14 @@
       },
       "pointsMeetingHint": "Se dan cuando cierres la reunión, no al confirmar: quien dice que estará y no está, no suma puntos.",
       "meetingHasNo": "Una reunión no tiene plazas, ni precio, ni portada, ni coches",
-      "meetingHasNoSub": "Estos campos desaparecen del formulario en vez de quedarse vacíos. Si te has equivocado de tipo, vuelve y los recuperas tal como estaban.",
+      "meetingHasNoSub": "Si te has equivocado de tipo, vuelve y los recuperas.",
       "leaveIt": "Déjalo",
       "newTitle": "Crear evento",
       "editTitle": "Editar",
       "templates": "No empieces de cero",
       "copyIt": "Cópialo",
       "coverEmpty": "Toca para poner la foto de portada",
-      "coverHint": "Horizontal y que se vea gente. Es lo que hace que la gente entre.",
+      "coverHint": "Horizontal y que se vea gente.",
       "name": "Cómo se llama",
       "namePlaceholder": "Cena de bienvenida",
       "what": "Qué tipo de cosa es",
@@ -791,13 +785,12 @@
       "description": "Cuéntalo",
       "descriptionPlaceholder": "Qué habrá, quién toca, qué hay que llevar",
       "transport": "Cómo se vuelve",
-      "transportHint": "Escríbelo siempre. Es la pregunta que más sale en el grupo.",
       "transportPlaceholder": "El último tren, el bus nocturno, quién lleva coche",
       "reveal": "Revelación programada",
       "revealSub": "Publícalo tapado: hasta la hora que digas, la gente solo ve el teaser y la cuenta atrás.",
       "revealAt": "Se destapa",
       "teaser": "Qué se ve mientras tanto",
-      "teaserHint": "Lo justo para picar y nada más. Si lo cuentas, ya no hace falta destaparlo.",
+      "teaserHint": "Una pista, sin decir qué es.",
       "teaserPlaceholder": "Apartad el fin de semana del 14",
       "stillHidden": "Todavía tapado",
       "previewTitle": "Algo",
@@ -806,7 +799,7 @@
       "previewHiddenFields": "El sitio, la descripción, la portada y cómo se vuelve: escondidos hasta entonces.",
       "publish": "Publícalo",
       "publishNow": "Se verá enseguida en la pared de todos.",
-      "publishHidden": "Se destapa solo a la hora que has puesto. No tienes que hacer nada más.",
+      "publishHidden": "Se destapará solo a la hora que has puesto.",
       "saveDraft": "Guarda y cierra",
       "saveChanges": "Guarda los cambios",
       "saveChangesNote": "Ya está en la pared de todos: el cambio se ve enseguida.",
@@ -845,7 +838,6 @@
       "revealAfterStarts": "La revelación es después de que empiece: no destaparía nada.",
       "eines": {
         "title": "Herramientas de esta actividad",
-        "lede": "Todas son de este evento. La puerta del panel solo es un atajo.",
         "ledeDraft": "Es un borrador: el escáner, el alta, los puntos y los pagos aparecen cuando lo publiques.",
         "ledeMeeting": "Una reunión no tiene puerta: quién estaba lo dice quien la cierra.",
         "soon": "El escáner y el alta se abren treinta horas antes de que empiece.",
@@ -897,7 +889,7 @@
           "sostre_curs": "Máximo de puntos por curso"
         },
         "heading": "El catálogo de avisos",
-        "lede": "El peso de cada cosa. Los puntos de aquí solo precargan el formulario: una vez el aviso existe, sus puntos son los suyos, y cambiar esta cifra en junio no reescribe lo que valió una noche de octubre.",
+        "lede": "El peso y los puntos de cada cosa. Cambiarlos no toca los avisos que ya existen.",
         "gravetat": "Gravedad sugerida",
         "punts": "Puntos sugeridos",
         "inUse": "En uso",
@@ -915,7 +907,7 @@
       },
       "periods": {
         "title": "Los periodos del ranking",
-        "lede": "Donde acaba un trimestre empieza el siguiente, o sea que entre dos solo hay una fecha. Se guardan todos a la vez: si una está mal, no se guarda ninguna.",
+        "lede": "Un trimestre empieza cuando acaba el anterior. Se guardan todos a la vez.",
         "startsCourse": "Empiezan el curso y el {{label}}",
         "starts": "Empieza el {{label}}",
         "ends": "Acaba el curso",
@@ -924,10 +916,10 @@
       },
       "scale": {
         "title": "El baremo",
-        "lede": "Los motivos son los botones de dar puntos. Los tipos solo rellenan el valor por defecto de un evento nuevo y nunca reescriben los que ya existen.",
+        "lede": "Los motivos son los botones de dar puntos. Los tipos rellenan el valor por defecto de los eventos nuevos.",
         "motius": "Motivos",
         "tipus": "Tipos de evento",
-        "cantAdd": "Ni motivos ni tipos de evento se pueden añadir nuevos desde aquí.",
+        "cantAdd": "Desde aquí no se pueden añadir nuevos.",
         "rowSub": "Cuánto vale cada cosa"
       },
       "graus": {
@@ -953,7 +945,7 @@
       "signOut": "Da de baja",
       "signOutSure": "Dejará de ver los eventos y de salir en el ranking. Los puntos y las asistencias se quedan donde están; esto no borra nada.",
       "bringBack": "Vuelve a activar",
-      "lede": "Quién se ha ido, quién vuelve. Dar de baja no borra nada: la persona deja de entrar en la app y lo que hizo sigue contando en la historia.",
+      "lede": "Dar de baja no borra nada: la persona deja de entrar en la app y sus puntos se conservan.",
       "avisos_one": "{{count}} aviso",
       "avisos_other": "{{count}} avisos",
       "avisosPes": "peso {{total}}"
@@ -971,7 +963,7 @@
       },
       "adjust": {
         "title": "Ajusta los puntos",
-        "lede": "Escribe los puntos que faltan o los que sobran. No se edita nada: queda una línea nueva en el registro, al lado de la de antes.",
+        "lede": "Escribe los puntos que faltan o que sobran. Queda como una línea nueva en el registro.",
         "points": "Puntos",
         "pointsHint": "Con signo. «-20» quita veinte.",
         "pointsPlaceholder": "-20",
@@ -981,7 +973,7 @@
         "notePlaceholder": "Contados dos veces la misma noche",
         "noteBad": "Sin el porqué no se puede guardar.",
         "event": "De qué noche",
-        "eventHint": "Opcional. Sin evento también es una línea válida.",
+        "eventHint": "Opcional.",
         "eventNone": "De ninguna en concreto",
         "save": "Guarda el ajuste",
         "paused": "Sin conexión. El ajuste espera aquí y saldrá cuando vuelva la red: no cierres la pantalla.",
@@ -1160,7 +1152,7 @@
         "step2": "Paso 2 de 2 · confirma",
         "choose": "Elige",
         "chosen": "Elegido",
-        "adminsOnly": "Solo admins. Pasar la propiedad a alguien que no lleva nada sería dársela a quien no sabe que la tiene.",
+        "adminsOnly": "Solo se puede traspasar a un admin.",
         "noAdmins": "Todavía no hay ningún admin. Nombra uno primero, aquí arriba.",
         "willBe": "{{name}} será el owner",
         "consequence": "Tú pasarás a admin. Desde ese momento solo quien la reciba puede devolvértela, y si pierde la cuenta de Google tendrás que pedir ayuda a quien mantiene la app.",
@@ -1171,7 +1163,7 @@
     },
     "audit": {
       "title": "El registro",
-      "lede": "Quién ha hecho qué, y cuándo. Sirve para saber quién nombró a un admin y para responder si alguien pide qué datos suyos tenéis.",
+      "lede": "Quién ha hecho qué, y cuándo.",
       "unknown": "Alguien que ya no está",
       "unknownTarget": "alguien que ya no está",
       "other": "{{actor}} ha hecho algo: {{accio}}",
@@ -1243,7 +1235,7 @@
       "doorNoneSub": "Estos días no hay nada. El escáner sale aquí el día antes, y siempre está en la ficha de cada actividad.",
       "doorLoading": "Cargando la puerta…",
       "doorFailed": "No se ha podido leer la puerta",
-      "doorFailedSub": "No sabemos si hay algo estos días. No es que no lo haya.",
+      "doorFailedSub": "Vuelve a probar.",
       "doorFailedNote": "El escáner guarda lo que fiches y lo sube cuando vuelva la conexión.",
       "openScanner": "Abre el escáner",
       "doorStale": "Datos de hace {{n}} min. No se han podido actualizar.",
@@ -1268,10 +1260,10 @@
       "unpaidSub": "De {{total}} que han dicho que sí",
       "drafts_one": "borrador sin publicar",
       "drafts_other": "borradores sin publicar",
-      "draftsSub": "Trabajo hecho que todavía no sirve de nada",
+      "draftsSub": "Todavía no lo ve nadie",
       "avisos_one": "ha llegado al escalón de aviso",
       "avisos_other": "han llegado al escalón de aviso",
-      "avisosSub": "Peso {{total}} o más este curso. Solo para mirarlo",
+      "avisosSub": "Peso {{total}} o más este curso",
       "estats": {
         "title": "Los avisos de este curso",
         "sub": "Cuánta gente hay en cada escalón. La expulsión es una votación de la junta, no una baja.",
@@ -1294,7 +1286,7 @@
       "anteriorsMore": "Muestra más",
       "anteriorsNone": "Todavía no ha terminado ninguna.",
       "soonFailed": "No se ha podido leer el calendario.",
-      "soonFailedSub": "Puede que haya y no los veamos. No crees nada nuevo hasta que cargue.",
+      "soonFailedSub": "Vuelve a probar antes de crear nada nuevo.",
       "how": "Cómo funciona la comi",
       "howSub": "Los periodos, el baremo, los grados y el registro",
       "periodsStale": "Los trimestres no cubren el día de hoy",
@@ -1306,17 +1298,17 @@
     },
     "dashboard": {
       "title": "El panel",
-      "lead": "Datos desde septiembre. Se actualiza solo; no hay que exportar nada.",
+      "lead": "Datos desde septiembre.",
       "drifting": {
         "title": "Seguimiento",
         "lead": "Venían a menudo y hace dos actividades seguidas que no vienen.",
-        "none": "Nadie descolgado ahora mismo. Mejor.",
+        "none": "Nadie, ahora mismo.",
         "was": "Vino a {{n}} de las {{total}} que le contaban",
         "last": "Última: {{event}} · {{when}}",
         "never": "Sin ninguna actividad todavía",
         "write": "Escríbele",
         "noPhone": "Sin teléfono",
-        "action": "Recordad: repartíos la lista, un mensaje personal cada uno. En el grupo no funciona."
+        "action": "Repartíos la lista y escribidles en privado."
       },
       "attendance": {
         "title": "Asistencia a lo largo del curso",
@@ -1338,7 +1330,7 @@
         "notSources": "No son puntos ganados",
         "cases_one": "{{count}} caso",
         "cases_other": "{{count}} casos",
-        "notSourcesNote": "Restan o se compensan, y por eso quedan fuera del gráfico. Un aviso retirado sale a cero: existió y no ha costado nada."
+        "notSourcesNote": "Restan o se compensan, y por eso no salen en el gráfico."
       },
       "limits": {
         "title": "Límites y datos",
@@ -1357,7 +1349,7 @@
         "lliure": "Se los hacen ellos"
       },
       "menaSub": {
-        "escoles": "Automático, sin configurar nada y sin nadie sin equipo.",
+        "escoles": "Cada uno va con su escuela.",
         "junta": "Ponéis nombre a cada equipo y repartís a la gente tocando nombres.",
         "sorteig": "Un botón reparte a quien fichó aquella noche.",
         "lliure": "Creáis los equipos y cada uno se apunta al que quiere."
@@ -1414,20 +1406,19 @@
       "provaLabel": "Prueba {{n}}",
       "provaPuntsLabel": "Puntos de la prueba {{n}}",
       "addProva": "+ Añade una prueba",
-      "provesNote": "Pruebas que se puedan fotografiar y puntos redondos. Las caras del juego: entre cinco y diez.",
+      "provesNote": "Pruebas que se puedan fotografiar.",
       "publish": "Publícala con la fiesta",
       "publishNote": "Hasta que empiece la fiesta no la ve nadie. Las pruebas se pueden retocar cuando queráis: las fotos ya enviadas no se pierden, salvo las de una prueba que quitéis.",
       "validateTitle": "Validar la gincana",
       "inQueue_one": "{{count}} en la cola",
       "inQueue_other": "{{count}} en la cola",
       "photoGone": "La foto ya no está: las fotos de la gincana se borran treinta días después de cerrarla.",
-      "queueEmpty": "Ninguna foto esperando. Volved dentro de un rato.",
+      "queueEmpty": "Ninguna foto esperando.",
       "yes": "Vale: +{{n}}",
       "no": "No vale",
       "confirmNo": "Confirma el no",
       "whyPlaceholder": "Si no vale, di por qué. Lo leerá quien la ha enviado.",
-      "justDid": "Acabas de decidir «{{prova}}».",
-      "pace": "Vale o no vale y sale la siguiente sola. A dos por minuto, la cola de la noche son cinco minutos entre todos."
+      "justDid": "Acabas de decidir «{{prova}}»."
     },
     "photos": {
       "title": "Fotos denunciadas",
@@ -1497,7 +1488,7 @@
     },
     "checkins": {
       "title": "Quién ha fichado",
-      "lede": "Los puntos se dan solos al fichar. Esto es para quitarlos cuando toca, no para darlos: mira los metros, y el que fichó de lejos se ve solo.",
+      "lede": "Los puntos se dan solos al fichar. Desde aquí se pueden quitar.",
       "nobody": "Todavía no ha fichado nadie.",
       "undo": "Quítalo",
       "undoConfirm": "Quita el fichaje",
@@ -1544,7 +1535,7 @@
       "signedBy": "Visado el {{data}} por {{qui}}",
       "signedSub": "{{gent}} · {{h}} · ya están en el perfil de cada uno",
       "unsign": "Deshaz el visto",
-      "unsignAsk": "Si lo deshaces, las horas vuelven a provisionales en {{gent}}. Los números no cambian; lo que cambia es que vuelven a decir «pendiente».",
+      "unsignAsk": "Si lo deshaces, las horas vuelven a quedar pendientes para {{gent}}.",
       "summaryLede": "Las horas que lleva cada uno este curso. Se cuentan cuando la junta visa una actividad hecha en la universidad.",
       "pendingWork_one": "{{h}} aún por visar, en {{count}} actividad.",
       "pendingWork_other": "{{h}} aún por visar, en {{count}} actividades.",
@@ -1554,7 +1545,7 @@
       "toSign": "{{h}} por visar",
       "summaryEmpty": "Todavía no hay ninguna. Las habrá cuando se vise la primera actividad hecha en la universidad.",
       "noMatch": "Ningún socio con ese nombre.",
-      "summaryNote": "De más horas a menos. Para corregir una, entra en la actividad: aquí no se toca nada.",
+      "summaryNote": "Para corregir una, entra en la actividad.",
       "line_one": "{{h}} en total · {{count}} socio con horas",
       "line_other": "{{h}} en total · {{count}} socios con horas",
       "eventLine": "{{durada}} · {{gent}} · {{total}} en total"
@@ -1783,8 +1774,8 @@
     "closed": "Cerrada",
     "close": "Ciérrala",
     "closeTitle": "Cierra la reunión",
-    "closeLead": "Marca quién estaba de verdad. Los puntos salen al cerrarla, y no antes.",
-    "closeLeadNoPoints": "Marca quién estaba de verdad. Una reunión de junta no reparte puntos.",
+    "closeLead": "Marca quién estaba. Los puntos se dan al cerrarla.",
+    "closeLeadNoPoints": "Marca quién estaba. Las reuniones de junta no dan puntos.",
     "wasThere": "Estaba",
     "saidNoShort": "Había dicho que no podía estar",
     "saidYesShort": "Había dicho que estaría",
@@ -1794,8 +1785,8 @@
     "closeAgain": "Se puede volver a abrir mientras no acabe el trimestre. Cada cambio queda en el registro.",
     "shared": "repartidos al cerrarla",
     "actaLabel": "Acta",
-    "actaPlaceholder": "Cuatro líneas de lo que se ha decidido. Lo leerá quien no estaba.",
-    "actaHint": "Opcional. Si la dejas en blanco, la reunión se cierra igual y el bloque del acta no sale a nadie.",
+    "actaPlaceholder": "Qué se ha decidido",
+    "actaHint": "Opcional.",
     "done": "{{quants}} de {{total}} estaban",
     "juntaOnly": "Las de junta solo las veis vosotros.",
     "title": "Reuniones",
@@ -1860,11 +1851,11 @@
     "school": {
       "label": "Tu escuela",
       "required": "Obligatorio",
-      "lede": "Tus puntos van al saco de tu escuela. Las tres compiten durante todo el curso.",
+      "lede": "Tus puntos suman para tu escuela.",
       "stats": "{{members}} miembros · ahora {{position}}.ª con {{points}} puntos",
       "noStats": "Todavía sin puntos este curso",
       "fora": "Vengo de fuera",
-      "foraHint": "No soy de ninguna de las tres escuelas. Mis puntos cuentan para mí y ya está."
+      "foraHint": "No soy de ninguna de las tres escuelas."
     },
     "degree": {
       "label": "Grado",
@@ -1909,11 +1900,9 @@
     "all": "Míralas todas",
     "count": "{{n}} de {{total}}",
     "new": "Pegatina nueva",
-    "lead": "Se ganan haciendo cosas, no pidiéndolas. Nadie te puede dar ninguna.",
-    "leadEmpty": "Todavía ninguna, y es el punto de partida de todos. Todas viven de ir a cosas: la primera cae el primer día.",
-    "stripEmpty": "Todavía ninguna. La primera cae el primer día que vengas.",
-    "footerGrid": "Las que te faltan dicen cómo se ganan. Ninguna cuenta atrás, ninguna caduca.",
-    "footer": "Una pegatina ganada no se va nunca, ni aunque dejes de cumplir la condición.",
+    "lead": "Se ganan viniendo y participando.",
+    "leadEmpty": "Todavía ninguna. La primera llega el primer día que vengas.",
+    "stripEmpty": "Todavía ninguna. La primera llega el primer día que vengas.",
     "holders": "La tienen {{n}} de {{total}}",
     "soFar": "llevas {{n}}",
     "progress": "Llevas {{n}} de {{target}}",
@@ -1922,89 +1911,78 @@
       "title": "La primera",
       "hint": "El primer fichaje",
       "done": "Tu primer fichaje",
-      "about": "El día que entraste por una puerta y quedó constancia. No se puede tener ninguna otra antes que esta.",
-      "won": "Ya hay una primera vez. Se queda en tu perfil."
+      "about": "La primera vez que fichaste."
     },
     "activitats": {
       "title": "Cinco, diez, veinticinco",
       "hint": "Ven a cinco actividades",
       "done": "Actividades a las que has venido",
-      "about": "Actividades a las que has venido. Una sola pegatina que sube de número: no hay que coleccionar tres.",
-      "won": "Una actividad más de las que cuentan. Se queda en tu perfil."
+      "about": "Actividades a las que has venido. El número sube a 5, 10 y 25."
     },
     "capDeSetmana": {
       "title": "Fin de semana",
       "hint": "La primera casa rural",
       "done": "Tu primera casa rural",
-      "about": "Una casa rural no es una noche, son dos días con la misma gente. Es la única pegatina que pide hacer la maleta.",
-      "won": "Primer fin de semana. Se queda en tu perfil."
+      "about": "Has venido a una casa rural."
     },
     "deTot": {
       "title": "De todo",
       "hint": "Los tres tipos de plan",
       "done": "Fiesta, casa rural y actividad",
-      "about": "Fiesta, casa rural y actividad. La comi hace tres cosas muy distintas y esta dice que has probado las tres.",
-      "won": "Ya has hecho los tres tipos de plan. Se queda en tu perfil."
+      "about": "Has venido a una fiesta, a una casa rural y a una actividad."
     },
     "alVolant": {
       "title": "Al volante",
       "hint": "Lleva a alguien en tu coche",
       "done": "Has llevado gente en tu coche",
-      "about": "Has ofrecido plazas y alguien las ha ocupado. Un coche ofrecido y vacío no cuenta: lo que se reconoce es haber llevado gente.",
-      "won": "Has llevado gente. Se queda en tu perfil."
+      "about": "Has ofrecido el coche y ha subido alguien."
     },
     "aMuntar": {
       "title": "A montar",
       "hint": "Ven a montar una actividad",
       "done": "Has venido a montar",
-      "about": "Has venido antes que nadie a hacer la parte que no se ve. La da la junta con los puntos de montaje.",
-      "won": "Has venido a montar. Se queda en tu perfil."
+      "about": "Has ayudado a montar. La da la junta con los puntos de montaje."
     },
     "copilot": {
       "title": "Copiloto",
       "hint": "Súbete al coche de alguien",
       "done": "Has ido en el coche de alguien",
-      "about": "Has ido en el coche de otro. Compartir coche funciona cuando están las dos mitades, y esta es la otra.",
-      "won": "Has compartido coche. Se queda en tu perfil."
+      "about": "Has ido en el coche de otro socio."
     },
     "vaSerIdeaMeva": {
       "title": "Fue idea mía",
       "hint": "Una propuesta tuya que sale adelante",
       "done": "Una propuesta tuya, aceptada",
-      "about": "Propusiste algo y la junta lo aceptó. De todas las pegatinas, es la que deja más rastro.",
-      "won": "Tu idea sale adelante. Se queda en tu perfil."
+      "about": "Propusiste una idea y la junta la aceptó."
     },
     "entradaISortida": {
       "title": "Entrada y salida",
       "hint": "Las dos fotos de una misma noche",
       "done": "Las dos fotos de una noche",
-      "about": "La cara de llegar y la de irse, de la misma fiesta. El díptico es tuyo y no lo ve la junta.",
-      "won": "Tienes el díptico entero. Se queda en tu perfil."
+      "about": "Te hiciste las dos fotos de la misma fiesta, la de llegada y la de salida."
     },
     "deLesPrimeres": {
       "title": "De las primeras",
       "hint": "Ficha entre los cinco primeros una noche",
       "done": "De los cinco primeros en fichar",
-      "about": "De los cinco primeros en fichar, y solo en actividades con diez personas o más. Llegar pronto cuando hay gente.",
-      "won": "Has fichado entre los cinco primeros. Se queda en tu perfil."
+      "about": "Fuiste de los cinco primeros en fichar en una actividad de diez personas o más."
     },
     "earned": "Conseguida",
     "mine": "Tus pegatinas",
     "missing": "Las que todavía no",
-    "missingSub": "Ninguna caduca y ninguna tiene cuenta atrás.",
     "stick": "Pégala en el perfil"
   },
   "profile": {
     "photo": {
       "title": "Tu foto",
-      "body": "Que se te reconozca. Nada más.",
+      "body": "Que se te vea la cara.",
       "change": "Cambia la foto",
       "badge": "Cambia la foto",
-      "where": "Se ve en el ranking, en la lista de quién va a cada fiesta y en la puerta. Que se te reconozca de noche y de lejos.",
+      "where": "Se ve en el ranking, en la lista de quién va y en la puerta.",
       "camera": "Hazte una ahora",
       "gallery": "Elígela de la galería",
       "google": "Vuelve a la de Google",
-      "clear": "Quítala, y deja las rayas"
+      "clear": "Quitar la foto"
     },
     "name": {
       "label": "Cómo te llamas",
@@ -2023,7 +2001,7 @@
       "title": "Esto no se cambia aquí",
       "school": "Escuela, curso y grado",
       "none": "Todavía no lo has dicho",
-      "why": "Los puntos van a tu escuela, y cambiarla a mitad de curso movería el ranking de todos. Si está mal, escribe a la junta."
+      "why": "Los puntos van a tu escuela. Si está mal, escribe a la junta."
     },
     "memberSince": "socio desde {{year}}",
     "youAreJunta": "Eres de la junta",
@@ -2034,7 +2012,7 @@
       "title": "De dónde vienen los puntos",
       "times_one": "{{count}} vez",
       "times_other": "{{count}} veces",
-      "empty": "Todavía ningún punto. Ven a algo y esto se llena solo."
+      "empty": "Todavía no tienes ningún punto."
     },
     "history": {
       "title": "Lo último que has hecho"
@@ -2048,9 +2026,9 @@
     "settings": {
       "title": "Ajustes",
       "photo": "Tu foto y tu nombre",
-      "photoSubGoogle": "Ahora mismo, la de Google",
+      "photoSubGoogle": "La de la cuenta de Google",
       "photoSubOwn": "La que has subido tú",
-      "photoSubNone": "Ahora mismo, las rayas",
+      "photoSubNone": "Sin foto",
       "instagram": "Instagram",
       "instagramNone": "Todavía no lo has puesto",
       "public": "Salgo en el ranking público",
@@ -2090,7 +2068,7 @@
     "note": "Cuentan las actividades a las que podías venir. La lista de espera no la rompe.",
     "broken": {
       "title": "La racha se ha quedado en {{n}}",
-      "body": "Esas {{n}} quedan como tu mejor marca. La próxima actividad empieza otra, igual para todos.",
+      "body": "La próxima actividad empieza una nueva.",
       "ok": "Entendido"
     }
   },
@@ -2116,7 +2094,7 @@
   "member": {
     "gone": {
       "title": "Este socio ya no está",
-      "body": "Un perfil deja de verse cuando alguien deja la comi. Lo que hizo se queda en el registro de la junta."
+      "body": "Ya no está en la comi."
     },
     "isYou": "Eres tú",
     "instagram": "Perfil de Instagram",
@@ -2124,7 +2102,7 @@
     "juntaSheet": "Su registro de puntos",
     "juntaSheetSub": "Libro mayor, ajustes y avisos. Solo lo ve la junta.",
     "standing": {
-      "hidden": "Ha pedido no salir en el ranking, así que sus puntos no se dicen aquí."
+      "hidden": "No sale en el ranking."
     },
     "streak": {
       "best": "Su mejor marca: {{best}}",
@@ -2141,7 +2119,7 @@
   "pending": {
     "eyebrow": "Todavía no estás dentro",
     "title": "La junta te tiene que aceptar",
-    "body": "Entrar con Google nos dice quién eres. Ser de la comi es otra cosa, y lo tiene que decir alguien de la junta.",
+    "body": "Alguien de la junta tiene que revisar tu solicitud.",
     "canLabel": "Ya puedes",
     "can": "Mirar el calendario",
     "cannotLabel": "Todavía no",
@@ -2151,7 +2129,7 @@
     "haveCode": "Tengo un código de invitación",
     "haveCodeHint": "Con el código entras al instante. Sin código, alguien de la junta te tiene que aprobar a mano.",
     "codeTitle": "El código de invitación",
-    "codeBody": "El que la junta reparte en el grupo. Metes uno y ya estás dentro.",
+    "codeBody": "Lo encontrarás en el grupo de WhatsApp.",
     "codeLabel": "El código",
     "codePlaceholder": "Pégalo aquí",
     "codeCta": "Entra con el código",
@@ -2194,8 +2172,8 @@
     "individual": "Individual",
     "mine": "Tú · {{name}}",
     "cutOff": "Se muestran las primeras posiciones.",
-    "nothingYet": "Todavía no hay puntos de nadie. El primer evento los pondrá en marcha.",
-    "schoolsPerCap": "Puntos por persona: ser más no hace ganar.",
+    "nothingYet": "Todavía no hay puntos",
+    "schoolsPerCap": "Media de puntos por socio",
     "all": "Toda la lista: {{count}}"
   },
   "rides": {
@@ -2211,8 +2189,8 @@
     "riding_other": "{{count}} arriba",
     "goUp": "Súbete a un coche",
     "iDrive": "Conduzco yo y ofrezco plazas",
-    "drivingPays": "Traer gente en el coche son {{points}}. Es la única manera de puntuar que no pasa por la barra.",
-    "lede": "Quien quiera subir. La gasolina ya os la repartiréis vosotros.",
+    "drivingPays": "Llevar gente da {{points}}.",
+    "lede": "La gasolina la repartís entre vosotros.",
     "offer": "Ofrece tu coche · {{points}}",
     "offerShort": "Ofrezco mi coche",
     "carOf": "El coche de {{who}}",
@@ -2243,22 +2221,20 @@
     "phoneToDriver": "Si te subes, el conductor verá tu teléfono por si tiene que esperarte. El resto de pasajeros, no.",
     "offerCta": "Ofrece el coche",
     "pointsLater": "Los {{points}} son por la gente que subes, y te los ponemos cuando volváis.",
-    "onlyOne": "De momento hay uno. Ya aparecerán más, pero este ya va seguro.",
-    "beFirst": "Empieza tú y elige asiento. Los otros coches salen cuando hay gente: siempre pasa igual.",
     "emptyTitle": "Todavía no hay ningún coche",
-    "emptyLede": "Si tienes coche, dilo ahora: la gente se apunta al viaje antes que a la casa.",
-    "emptyFoot": "Traer gente son {{points}} y no hace falta que bebas nada para hacerlos.",
+    "emptyLede": "Si tienes coche, ofrece plazas.",
+    "emptyFoot": "Llevar gente da {{points}}.",
     "loading": "Cargando los coches…",
     "failed": "No se han podido leer los coches",
-    "failedSub": "No sabemos si hay alguno ni si tienes plaza. No te quedes en casa por esto.",
+    "failedSub": "Vuelve a probar, o pregunta en el grupo.",
     "failedGroup": "Escribe al grupo",
-    "failedKeep": "Si ya te habías subido, sigues: esto no lo pierde nadie.",
+    "failedKeep": "Si ya tenías plaza, la conservas.",
     "driverPhones": "Estos teléfonos solo los ves tú, y solo de quien ha subido a tu coche. Ellos no ven el tuyo, ni los teléfonos entre ellos.",
     "call": "Llama",
     "nudge": "Avísales a todos",
     "nudgeText": "Soy {{who}} y llevo el coche a {{event}}: {{when}} desde {{from}}.",
     "withdraw": "Retiro el coche",
-    "withdrawSure": "Si lo retiras, los {{count}} se quedan sin plaza. Avísales tú por el grupo: hazlo pronto, no el viernes.",
+    "withdrawSure": "Si lo retiras, los {{count}} se quedan sin plaza. Avísales por el grupo.",
     "boarded_one": "{{count}} ha subido",
     "boarded_other": "{{count}} han subido",
     "nobodyYet": "Todavía no hay nadie",
@@ -2341,8 +2317,8 @@
       "reunioSub": "Los puntos, al cerrarla"
     },
     "dit": {
-      "potser": "Queda como quizá, y solo lo ve la junta. Cuando lo sepas, arranca la otra.",
-      "no": "Ningún problema, otra vez será. Solo lo ve la junta.",
+      "potser": "Queda como quizá. Solo lo ve la junta.",
+      "no": "De acuerdo. Solo lo ve la junta.",
       "cua": "Estás en la cola. Si alguien se echa atrás, la junta te avisa.",
       "demanada": "Pedida. Cuando esté decidido te lo decimos por el grupo.",
       "reunio": "Apuntado: estarás."
@@ -2352,7 +2328,7 @@
     "title": "Estás dentro",
     "with_one": "Vas con {{count}} persona más. Tu cara ya sale en la lista.",
     "with_other": "Vas con {{count}} más. Tu cara ya sale en la lista.",
-    "first": "Abres tú la lista. Tu cara ya sale.",
+    "first": "Eres la primera persona que se apunta.",
     "calendar": "Al calendario",
     "tell": "Avisa a alguien",
     "back": "Volver al cartel",
@@ -2380,7 +2356,7 @@
     "schools": "Las escuelas, este curso",
     "yours": "{{school}}, la tuya",
     "in": "Ya estás",
-    "inSub": "Fichaje hecho. Los puntos ya son tuyos.",
+    "inSub": "Fichado. Ya tienes los puntos.",
     "already_one": "{{count}} ya está",
     "already_other": "{{count}} ya están"
   }

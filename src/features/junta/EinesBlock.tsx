@@ -55,13 +55,15 @@ export function EinesBlock({ event }: { readonly event: EventRow }) {
   const lede = reunio
     ? t('junta.form.eines.ledeMeeting')
     : event.published
-      ? t('junta.form.eines.lede')
+      ? null
       : t('junta.form.eines.ledeDraft')
 
   return (
     <div className="mb-9">
       <h3 className="eyebrow text-fg">{t('junta.form.eines.title')}</h3>
-      <p className="mt-[7px] text-sm-lo text-fg-muted-lo [text-wrap:pretty]">{lede}</p>
+      {lede === null ? null : (
+        <p className="mt-[7px] text-sm-lo text-fg-muted-lo [text-wrap:pretty]">{lede}</p>
+      )}
       <div className="mt-6 border-t border-surface-4">
         {eines.map((eina) => (
           <NavRow

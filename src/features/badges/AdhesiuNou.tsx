@@ -86,7 +86,7 @@ export function AdhesiuNou({
           className="text-brand-icon"
         />
         <p className="mt-5 text-xl leading-[1.35] [text-wrap:pretty]">
-          {t(`badges.${card.key}.won`)}
+          {t(`badges.${card.key}.done`)}
         </p>
         <Button className="mt-8" onClick={stick}>
           {t('badges.stick')}

@@ -525,17 +525,6 @@ function PaidList({
         </ul>
       )}
 
-      {/* Qui no ha pagat no existeix quan no hi ha res a pagar, i perseguir-lo
-          tampoc. La línia se'n va sencera en comptes de quedar-se dient una
-          feina que ningú no ha de fer. */}
-      {head.free ? null : (
-        <p
-          className={`pt-7 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty] ${GUTTER}`}
-        >
-          {t('junta.payments.chaseThem')}
-        </p>
-      )}
-
       {toggle.isError ? (
         <p role="alert" className={`pt-4 text-md font-bold text-error ${GUTTER}`}>
           {t(errorKey(toggle.error))}

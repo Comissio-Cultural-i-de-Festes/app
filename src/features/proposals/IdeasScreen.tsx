@@ -20,7 +20,7 @@ import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { type Proposal, fetchMyVotes, fetchProposals, proposalKeys, vote, withdraw } from './api'
 import { useIdeaQueue } from './useIdeaQueue'
-import { ButtonLink } from '@/ui/Button/Button'
+import { Button, ButtonLink } from '@/ui/Button/Button'
 
 /**
  * Idees, que hi són per omplir les setmanes en què no hi ha res.
@@ -410,10 +410,6 @@ function Mine({
           </div>
         ))}
       </div>
-
-      <p className={`pt-8 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty] ${GUTTER}`}>
-        {t('ideas.privateNote')}
-      </p>
     </section>
   )
 }
@@ -483,32 +479,23 @@ function Failed({
   const { t } = useTranslation()
 
   return (
-    <section className={`pt-6 pb-8 ${GUTTER}`}>
-      <p role="alert" className="display text-d-s [text-wrap:balance]">
-        {t('ideas.failed')}
-      </p>
-      <p className="mt-5 text-md text-fg-secondary [text-wrap:pretty]">{t('ideas.failedSub')}</p>
-      <p className="mt-3 text-sm text-fg-muted [text-wrap:pretty]">{t(messageKey)}</p>
-
-      <div className="mt-8 flex flex-wrap gap-5">
-        <button
-          type="button"
-          onClick={onRetry}
-          className="min-h-[50px] flex-1 border-0 bg-fg px-6 text-lg font-bold text-app"
-        >
-          {t('actions.retry')}
-        </button>
-        <ButtonLink variant="secondary" size="sm" className="flex-1" to="/idees/nova">
-          {t('ideas.failedAnyway')}
-        </ButtonLink>
-      </div>
-
-      <div className="mt-10 border-t border-surface-4 pt-8">
-        <p className="eyebrow text-fg">{t('ideas.failedVotes')}</p>
-        <p className="display mt-3 text-d-sm leading-none text-fg-muted">—</p>
-        <p className="mt-3 text-sm text-fg-muted [text-wrap:pretty]">{t('ideas.failedVotesSub')}</p>
-      </div>
-    </section>
+    <Nota
+      alerta
+      className="mx-[var(--ds-gutter)] mt-6"
+      titol={t('ideas.failed')}
+      accio={
+        <div className="flex flex-col gap-4">
+          <Button variant="secondary" onClick={onRetry}>
+            {t('actions.retry')}
+          </Button>
+          <ButtonLink variant="secondary" to="/idees/nova">
+            {t('ideas.failedAnyway')}
+          </ButtonLink>
+        </div>
+      }
+    >
+      {t(messageKey)}
+    </Nota>
   )
 }
 

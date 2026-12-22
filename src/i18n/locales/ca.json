@@ -71,10 +71,10 @@
     "undoFailed": "No s'ha pogut desfer. Torna-ho a provar; si segueix igual, {{nombre}} continua fitxat.",
     "clear": "Neteja",
     "pointsTitle": "Dona punts",
-    "pointsLede": "Marca qui ha ajudat i toca el motiu. Dos tocs i fora.",
+    "pointsLede": "Marca qui ha ajudat i toca el motiu.",
     "whoIsHere": "Qui hi ha fitxat · {{count}}",
     "nobodyHere": "Encara no ha fitxat ningú. Els punts es donen quan la gent ja és dins.",
-    "pointsUndo": "Els punts entren de seguida. Si t'equivoques, es corregeixen des del full de la persona, a Socis: no s'esborra res, s'hi suma la correcció.",
+    "pointsUndo": "Els punts es donen de seguida. Si t'equivoques, corregeix-ho des de la fitxa de la persona, a Socis.",
     "chosen_zero": "Ningú marcat encara",
     "chosen_one": "{{count}} persona marcada",
     "chosen_other": "{{count}} persones marcades",
@@ -83,9 +83,9 @@
     "gaveSome_one": "{{count}} persona ja té els punts. Torna a tocar el motiu per a qui continua marcat.",
     "gaveSome_other": "{{count}} persones ja tenen els punts. Torna a tocar el motiu per a qui continua marcat.",
     "tapReason": "Toca un motiu",
-    "rosterRefused": "La llista ha tornat buida, que és el que passa quan ja no hi tens accés. Torna a entrar; si segueix igual, que t'ho miri algú de la junta.",
+    "rosterRefused": "No tens accés a aquesta llista. Torna a entrar i, si segueix igual, avisa la junta.",
     "rosterOld": "No hem pogut posar la llista al dia. Aquesta és la d'abans.",
-    "pointsUnavailable": "No hem pogut llegir quants punts val cada motiu. Sense això no els podem donar bé.",
+    "pointsUnavailable": "No s'han pogut carregar els motius. Torna-ho a provar.",
     "areIn": "són dins",
     "big": {
       "saved": "Desat",
@@ -112,7 +112,7 @@
       "title": "T'han convidat",
       "lede": "Algú del grup t'ha passat l'enllaç. Entra amb el teu compte de Google i ja ets dels nostres. Cap contrasenya nova.",
       "cta": "Entra amb Google",
-      "reassurance": "Del compte només agafem el nom, el correu i la foto. La invitació és el que dona accés, i la junta la pot tallar si s'ha filtrat."
+      "reassurance": "Del compte només agafem el nom, el correu i la foto."
     },
     "open": {
       "title": "Demana entrar",
@@ -174,14 +174,14 @@
     "generic": "No ha sortit bé. Torna-ho a provar d'aquí un moment.",
     "network": "No hi ha manera de connectar. Mira la cobertura i torna-ho a provar.",
     "offline": "Necessites connexió per veure això.",
-    "forbidden": "Això no ho pots fer tu.",
+    "forbidden": "No tens permís per fer això.",
     "notFound": "Això ja no hi és.",
-    "notAnImage": "Aquesta foto no la sé llegir. Prova amb una altra, o fes-la des de la càmera.",
-    "notSaved": "No s'ha pogut enviar ni desar al telèfon, o sigui que no sortirà sol. Torna-ho a provar quan tinguis cobertura.",
+    "notAnImage": "No es pot obrir aquesta foto. Prova amb una altra, o fes-la amb la càmera.",
+    "notSaved": "No s'ha pogut enviar ni desar. Torna-ho a provar quan tinguis cobertura.",
     "provaFoto": "Aquesta foto no ha arribat bé. Torna-la a triar i envia-la de nou.",
     "rateLimited": "Massa intents seguits. Espera un parell de minuts i torna-hi.",
-    "behindServer": "Això encara no està disponible: l'app s'ha actualitzat abans que les dades. Torna-ho a provar d'aquí una estona; si segueix igual, avisa la junta.",
-    "stalled": "La connexió no respon: no arriba res. Torna-ho a provar, o busca un lloc amb més cobertura.",
+    "behindServer": "Això encara no està disponible. Torna-ho a provar d'aquí una estona i, si segueix igual, avisa la junta.",
+    "stalled": "La connexió no respon. Torna-ho a provar, o busca un lloc amb més cobertura.",
     "sessionUnreachable": "Sense connexió no podem obrir la teva sessió. Quan torni la xarxa, l'app s'obrirà sola.",
     "sendPaused": "Sense connexió. Queda en espera i s'enviarà quan torni la xarxa: no tanquis l'app.",
     "sendSlow": "La connexió va molt lenta: encara no ha arribat.",
@@ -215,13 +215,13 @@
       "again": "Torna'l a baixar",
       "fromTo": "{{day}}, {{from}} – {{to}}",
       "fromToDays": "{{from}} – {{to}}",
-      "cannotRead": "L'app no veu el calendari del telèfon, així que no sap si has arribat a afegir-hi l'esdeveniment: obre el fitxer descarregat per fer-ho. Si canvia l'hora, torna'l a baixar i obre'l.",
+      "cannotRead": "Obre el fitxer descarregat per afegir-lo al calendari. Si canvia l'hora, torna'l a baixar.",
       "failed": "No hem pogut preparar el fitxer. Prova-ho un altre cop."
     },
     "teaser": {
-      "pushEyebrow": "Perquè no te n'assabentis l'endemà",
+      "pushEyebrow": "Avís al mòbil",
       "pushTitle": "Vols que el mòbil t'avisi?",
-      "pushBody": "Les places bones s'acaben la primera hora. Un avís, el dia de la revelació, i cap més: la comi no fa notificacions de res més.",
+      "pushBody": "T'enviarem un sol avís, el dia que es destapi.",
       "pushYes": "Sí, avisa'm",
       "pushNo": "No cal",
       "pushWhenSub": "El permís del sistema surt després d'aquest «Sí».",
@@ -244,12 +244,12 @@
       "lead": "Hi ha una nit el {{when}}. Encara no podem dir què és, ni on, ni quant.",
       "notYet": "Encara no",
       "notify": "Avisa'm",
-      "notifySub": "No és apuntar-se: encara no hi ha res a què apuntar-se. És dir-nos que t'ho enviem abans que a ningú.",
-      "notifySubShort": "Encara no es pot dir què és. El dia que s'obri, seràs dels primers a saber-ho.",
+      "notifySub": "T'avisem el dia que es destapi. Llavors t'hi podràs apuntar.",
+      "notifySubShort": "T'avisem el dia que es destapi.",
       "waiting_one": "hi està pendent",
       "waiting_other": "hi estan pendents",
-      "done_one": "Fet. Ho sabràs abans que ningú.",
-      "done_other": "Fet. Ets dels {{count}} que ho sabran primer.",
+      "done_one": "Fet. T'avisarem.",
+      "done_other": "Fet. Ja sou {{count}} esperant l'avís.",
       "doneSub": "Ho tindràs a la paret, destacat, la primera vegada que obris l'app.",
       "undo": "Millor no m'avisis"
     },
@@ -267,9 +267,9 @@
       "ends": "Fins"
     },
     "full": "Ple del tot",
-    "fullNoQueue": "Encara no hi ha ningú esperant. Apunta-t'hi i, si algú es fa enrere, la plaça és teva.",
-    "fullWithQueue_one": "Hi ha {{count}} persona esperant. La gent es fa enrere sempre.",
-    "fullWithQueue_other": "Hi ha {{count}} esperant. La gent es fa enrere sempre.",
+    "fullNoQueue": "Encara no hi ha ningú a la cua.",
+    "fullWithQueue_one": "Hi ha {{count}} persona a la cua.",
+    "fullWithQueue_other": "Hi ha {{count}} persones a la cua.",
     "transport": "Com es torna",
     "ask": {
       "queue": "A la llista",
@@ -283,11 +283,11 @@
       "back": "Torna a la paret"
     },
     "said": {
-      "yesSub": "Canvia-ho quan vulguis, però digues-ho aviat: la junta compta amb tu.",
-      "maybeSub": "Si al final no pots, digues-ho i la plaça passa a algú altre.",
+      "yesSub": "Si al final no pots venir, canvia-ho aquí.",
+      "maybeSub": "Quan ho sàpigues, canvia-ho aquí.",
       "requestedSub": "No compris bitllets encara. Quan estigui decidit t’ho diem pel grup.",
       "refused": "Aquest cop no hi entres.",
-      "refusedSub": "Hi havia més gent que llits. Torna-ho a demanar si es mou res."
+      "refusedSub": "No hi havia lloc per a tothom. Si es mou res, la pots tornar a demanar."
     },
     "shareText": "{{title}} — hi vens? {{link}}",
     "shared": "Copiat",
@@ -325,14 +325,14 @@
     "inQueue_one": "{{count}} foto a la cua",
     "inQueue_other": "{{count}} fotos a la cua",
     "linkSub": "{{done}} de {{total}} proves",
-    "rule": "Qualsevol de l’equip pot fer qualsevol prova. Una prova, una foto: la primera que valgui, puntua.",
+    "rule": "Qualsevol de l’equip pot fer qualsevol prova. Compta la primera foto que la junta doni per bona.",
     "boardLink": "El marcador entre equips",
     "board": "Marcador",
-    "boardLead_one": "Es mou quan la junta valida. Ara mateix hi ha {{count}} foto a la cua.",
-    "boardLead_other": "Es mou quan la junta valida. Ara mateix hi ha {{count}} fotos a la cua.",
-    "boardLeadEmpty": "Es mou quan la junta valida.",
-    "boardEmpty": "Encara no hi ha res validat. Les primeres fotos ja són a la cua: d’aquí a res això es mou.",
-    "boardNote": "El marcador és de la nit i prou: no toca el rànquing del curs. Si l’equip que guanya s’ha d’endur alguna cosa, ho decidiu vosaltres a la festa.",
+    "boardLead_one": "S'actualitza quan la junta valida una foto. N'hi ha {{count}} a la cua.",
+    "boardLead_other": "S'actualitza quan la junta valida una foto. N'hi ha {{count}} a la cua.",
+    "boardLeadEmpty": "S'actualitza quan la junta valida una foto.",
+    "boardEmpty": "Encara no hi ha cap foto validada.",
+    "boardNote": "Aquests punts són de la gimcana i no sumen al rànquing del curs.",
     "yours": "el teu",
     "state": {
       "validada": "validada",
@@ -390,7 +390,7 @@
     },
     "empty": {
       "title": "Ara mateix, res",
-      "body": "No hi ha res al calendari. Sense pressa, ja caurà alguna cosa."
+      "body": "Encara no hi ha res al calendari."
     }
   },
   "inside": {
@@ -400,17 +400,17 @@
     "count_other": "{{count}} dins {{where}}",
     "countPast_one": "{{count}} hi va entrar",
     "countPast_other": "{{count}} hi van entrar",
-    "lede": "Els que han fitxat. Cadascú des del seu mòbil en arribar, o amb l'escàner si el mòbil no hi arribava.",
+    "lede": "Els que ja han fitxat.",
     "ledePast": "Els que van fitxar a la porta.",
     "ofExpected": "de {{count}} apuntats",
     "nobody": "Encara no ha fitxat ningú",
-    "note": "Les cares són una mostra. El número del mig és el compte de debò.",
+    "note": "Se'n veuen unes quantes cares. El número és el total.",
     "link": "Qui hi ha ara dins",
     "linkPast": "Qui hi va entrar"
   },
   "checkin": {
     "title": "Ja hi ets?",
-    "lede": "Fitxa des d'aquí mateix. Mira on ets i, si ets al lloc, ja està: no cal que ningú t'escanegi res.",
+    "lede": "Comprovem amb la ubicació del mòbil que ets al lloc.",
     "here": "Soc aquí",
     "locating": "Mirant on ets…",
     "sending": "Fitxant…",
@@ -463,11 +463,11 @@
     "sortida": {
       "eyebrow": "Com en surto",
       "title": "Tal com estàs ara",
-      "note": "Aquesta foto no la veu ningú més. Ni la junta, ni el grup, ni el rànquing: es guarda al teu perfil i el díptic te'l mires tu."
+      "note": "Aquesta foto només la veus tu. Es guarda al teu perfil."
     },
     "camera": {
       "denied": "No podem obrir la càmera. Dona-hi permís als ajustos del navegador —Ajustos › {{app}} › Càmera— i torna-hi, o deixa-ho estar: la foto és opcional i ja has fitxat.",
-      "missing": "Aquest aparell no té càmera. Ja has fitxat igualment; la foto és el que et perds.",
+      "missing": "Aquest aparell no té càmera. Ja has fitxat igualment.",
       "failed": "No s'ha pogut engegar la càmera. Torna-ho a provar, o deixa-ho: ja has fitxat."
     }
   },
@@ -477,10 +477,10 @@
     "exit": "Sortida",
     "entryMissing": "Aquell dia no es feien fotos a la porta",
     "exitMissing": "Aquí hi va la de sortida",
-    "worseOut": "Se surt pitjor del que s'entra. És tota la gràcia.",
-    "stillTime": "Encara hi ets a temps: es pot fer sempre, també d'aquí a dues setmanes. Sortiràs amb un altre jersei i tant se val.",
+    "worseOut": "Com vas arribar i com en vas sortir.",
+    "stillTime": "La pots fer quan vulguis.",
     "takeExit": "Fes-te la de sortida",
-    "nobodyElse": "Aquestes dues fotos no les veu ningú més: ni la junta, ni el grup. Si el comparteixes, el comparteixes tu.",
+    "nobodyElse": "Aquestes dues fotos només les veus tu.",
     "forgetExit": "Esborra la de sortida",
     "previous": "Les anteriors",
     "youWereThere": "hi vas ser {{long}}",
@@ -492,8 +492,8 @@
     "noNights": "Encara no has fitxat a cap porta. Quan hi vagis, la nit surt aquí.",
     "neither": {
       "title": "D'aquella nit no en tens cap foto",
-      "body": "Aquell dia la junta tenia les fotos de la porta apagades, i la de sortida no te la vas fer. Hi vas ser igual.",
-      "nextTime": "A la pròxima, la de sortida te la pots fer encara que la de la porta no hi sigui: llavors el díptic surt amb l'hora d'entrada en lloc de la foto."
+      "body": "No es feien fotos a la porta i no te'n vas fer cap en sortir.",
+      "nextTime": "La de sortida te la pots fer sempre, encara que no n'hi hagi d'entrada."
     },
     "yourNight": "La teva nit",
     "pending": "(per completar)",
@@ -514,7 +514,6 @@
     "shared": "Compartida",
     "saved": "Desada a les fotos",
     "failed": "No s'ha pogut fer la targeta",
-    "nothingAuto": "No es publica res sol. Decideixes tu, cada vegada.",
     "downloadNote": "Aquest mòbil no comparteix imatges des del navegador. La tens a les fotos i la puges tu.",
     "checkin": "Ja soc dins",
     "ranking": "Rànquing de la comi",
@@ -556,7 +555,7 @@
     },
     "empty": {
       "title": "Encara no hi ha cap foto d’aquesta nit",
-      "yours": "Tu hi eres. La primera és teva si vols.",
+      "yours": "Pots pujar la primera.",
       "theirs": "Les pugen els que hi van fitxar. Quan n’hi hagi, les veuràs aquí."
     },
     "viewer": {
@@ -574,7 +573,7 @@
       "no_es_d_aquella_nit": "No és d’aquesta nit",
       "altra": "Una altra cosa",
       "send": "Envia-ho a la junta",
-      "note": "La junta la veu i la despenja si cal. Qui l’ha pujada no sabrà que ho has demanat tu."
+      "note": "La junta la mirarà. Qui l’ha pujada no sabrà que ho has demanat tu."
     }
   },
   "ideas": {
@@ -589,50 +588,46 @@
     "goToEvent": "Vés-hi",
     "hasDate": "{{who}} · ja té dia: {{when}}",
     "mine": "Les teves",
-    "mineLede": "Això només ho veus tu. Ningú més sap que te la van tombar.",
+    "mineLede": "Les descartades només les veus tu.",
     "minePaid": "punts, perquè va tirar endavant",
     "juntaSays": "Diu la junta",
     "decidedBy": "{{who}}, {{when}}",
-    "privateNote": "Les descartades no surten a la llista de ningú més. Ni el títol.",
     "withdraw": "Esborra-la",
     "withdrawNote": "La pots esborrar mentre ningú l'hagi votada.",
-    "emptyTitle": "Aquí encara no hi ha res. Digues-ho tu",
-    "emptyLede": "Si ningú diu res, no passa res: aquestes setmanes entre esdeveniments fan això.",
+    "emptyTitle": "Encara no hi ha cap idea",
+    "emptyLede": "Proposa què podríem fer els dies que no hi ha res.",
     "emptyPick": "Comença per una d’aquestes, si vols",
     "emptySeed1": "Un torneig de ping-pong",
     "emptySeed2": "Cinefòrum de terror",
     "emptySeed3": "Platja al gener",
-    "emptyPickNote": "Toca-la i ja te la posa al títol. Després la canvies.",
+    "emptyPickNote": "Et posa el títol, i després el pots canviar.",
     "emptyCta": "Proposa la primera",
-    "emptyFoot": "No cal que sigui bona: ja la votaran. I si tira endavant, {{points}} per a qui la va dir.",
+    "emptyFoot": "Si la junta la tira endavant, {{points}} per a qui l'ha proposat.",
     "loading": "Carregant les idees…",
     "failed": "No s’han pogut llegir les idees",
-    "failedSub": "No sabem quantes n’hi ha. No és que no n’hi hagi cap.",
     "failedAnyway": "Proposa’n una igualment",
-    "failedVotes": "Els teus vots",
-    "failedVotesSub": "Tampoc sabem què havies votat. No toquem res fins que carregui.",
     "newTitle": "Nova idea",
     "newHeading": "Què hauríem de fer",
-    "newLede": "Dues coses i ja està. Els detalls ja els parlarem.",
+    "newLede": "Un títol i, si vols, com ho faries.",
     "newName": "Títol",
     "newNamePlaceholder": "Torneig de ping-pong al hall",
     "newBody": "Descripció",
-    "newBodyPlaceholder": "On, quan i què cal. Quatre paraules ja fan el fet.",
-    "newPublic": "Sortirà amb el teu nom i la teva cara, i la podrà votar tothom de la comi.",
+    "newBodyPlaceholder": "On, quan i què cal",
+    "newPublic": "Sortirà amb el teu nom i la teva cara.",
     "newPaid": "Si la junta la converteix en esdeveniment, {{points}} per a tu.",
     "publish": "Publica-la",
     "juntaTitle": "Idees",
-    "juntaLede": "La mateixa llista que veu tothom, amb dos botons més.",
+    "juntaLede": "Accepta-les o descarta-les.",
     "juntaOpen": "{{count}} obertes",
     "accept": "Fes-ne un esdeveniment",
     "discard": "Descarta-la",
     "whyNot": "Per què no",
-    "whyNotPlaceholder": "Ho llegirà qui la va proposar, i ningú més.",
+    "whyNotPlaceholder": "Per què no",
     "whyYes": "Per què sí, si vols dir-ho",
     "pickEvent": "A quin esdeveniment",
     "noEvents": "Cal un esdeveniment ja creat per convertir-hi una idea.",
     "alreadyDecided": "Algú altre ja l’ha decidit.",
-    "whyNotNote": "Sense el per què no es pot descartar: és l'única cosa que la persona rebrà, i és la diferència entre que en torni a proposar una o que no n'hi torni cap.",
+    "whyNotNote": "Cal dir per què. Ho llegirà qui la va proposar.",
     "queued_one": "{{count}} idea per enviar",
     "queued_other": "{{count}} idees per enviar",
     "queuedOffline_one": "{{count}} idea desada, s'enviarà quan hi hagi cobertura",
@@ -643,7 +638,7 @@
   },
   "install": {
     "title": "Posa-la a la pantalla",
-    "lede": "Dos tocs i la tens com una app de veritat: s'obre a l'instant, el QR va sense cobertura i no has de tornar a entrar cada vegada.",
+    "lede": "Obre-la des de la pantalla d'inici, amb el QR a mà encara que no hi hagi cobertura.",
     "step1": {
       "title": "Toca Comparteix",
       "body": "És el quadradet amb la fletxa cap amunt. Segons l'iPhone, és a la barra de baix o a la de dalt, al costat de l'adreça. Si no el veus, toca els tres puntets."
@@ -655,12 +650,12 @@
     },
     "payoff": {
       "title": "Què guanyes",
-      "body": "El QR a la primera, sense buscar res i encara que no hi hagi cobertura. Pantalla completa, sense la barra del navegador. I la sessió es queda posada."
+      "body": "El QR funciona sense cobertura, l'app s'obre a pantalla completa i no has de tornar a entrar cada vegada."
     },
     "done": "Ja ho tinc fet",
-    "later": "Ara no, ja m'espavilaré",
+    "later": "Ara no",
     "laterWarning": "Pots seguir aquí al navegador. Quan la posis a la pantalla d'inici hauràs de tornar a entrar un cop, perquè l'iPhone les tracta com dues coses diferents.",
-    "iconPreview": "Així quedarà entre les teves apps. La icona vermella es veu de lluny quan la busques amb pressa.",
+    "iconPreview": "Així quedarà entre les teves apps.",
     "opened": {
       "title": "Ara, des de la icona",
       "body": "Ja pots tancar el Safari. Obre l'app des de la icona de la pantalla d'inici i entra-hi des d'allà: és on es queda la sessió.",
@@ -669,13 +664,13 @@
     "card": {
       "eyebrow": "Per tenir-la a mà",
       "title": "Posa-la a la pantalla d'inici",
-      "body": "Dos tocs al Safari i s'obre a l'instant, a pantalla completa i amb el QR a punt encara que no hi hagi cobertura.",
+      "body": "Dos tocs al Safari. S'obre a pantalla completa i el QR funciona sense cobertura.",
       "cta": "Mostra'm com",
       "later": "Ara no",
       "again": "Quan l'obris des de la icona, entra un cop més amb Google i amb el mateix compte. L'iPhone guarda l'app i el Safari per separat, però el compte és el mateix."
     },
     "android": {
-      "lede": "Un toc i la tens a la pantalla d'inici: a pantalla completa, amb el QR a mà i sense passar pel navegador.",
+      "lede": "S'obre a pantalla completa i el QR funciona sense cobertura.",
       "cta": "Instal·la l'app"
     }
   },
@@ -703,7 +698,7 @@
     "invites": {
       "title": "Invitacions",
       "whoEnters": "Qui entra",
-      "oneCode": "Un codi per grup i prou. Si se't filtra, el mates i en fas un altre.",
+      "oneCode": "Un codi per grup. Si es filtra, l'anul·les i en fas un altre.",
       "activeCode": "Codi actiu",
       "expires": "Caduca {{when}}",
       "neverExpires": "No caduca",
@@ -722,7 +717,7 @@
       "nobodyWaiting": "Ja no en queda cap. Torna-hi demà.",
       "letIn": "Que entri",
       "noSchool": "Sense escola",
-      "askFirst": "Si no coneixes el nom, pregunta al grup abans de deixar-lo entrar. Val més trigar un dia que tenir gent de fora al rànquing.",
+      "askFirst": "Si no coneixes el nom, pregunta al grup abans d'acceptar.",
       "reject": "No",
       "letInDone": "{{name}} ja és dins. Pot entrar amb el codi.",
       "rejectDone": "{{name}} no entra. No rebrà res."
@@ -738,20 +733,19 @@
       "saidYes_one": "que ha dit que sí",
       "saidYes_other": "que han dit que sí",
       "eachOne": "registrats a {{price}} cadascun",
-      "bizum": "El Bizum va a part, com sempre. Aquí només ho marques per no acabar amb un Excel al mòbil.",
-      "free": "Aquesta activitat és de franc. No hi ha res a cobrar.",
+      "bizum": "El Bizum va a part. Aquí només es marca qui ha pagat.",
+      "free": "Aquesta activitat és gratuïta.",
       "paid": "Pagat",
       "pending": "Pendent",
       "nobody": "Encara no s'hi ha apuntat ningú. Quan diguin que sí sortiran aquí.",
       "notInList": "Aquest esdeveniment ja no surt a la llista de la junta. Tria'n un del selector de dalt.",
-      "chaseThem": "Els que no han pagat el divendres al matí, avisa'ls tu al privat. Al grup no funciona.",
       "whoRuns": "Qui manega això",
       "queue_one": "Llista d'espera · {{count}}",
       "queue_other": "Llista d'espera · {{count}}",
       "queueSub": "En l'ordre en què s'hi han posat. Si s'allibera una plaça, decidiu vosaltres qui hi entra.",
       "requests_one": "{{count}} ha demanat plaça",
       "requests_other": "{{count}} han demanat plaça",
-      "requestsSub": "Ningú en té cap fins que li dius que sí. Els que no confirmis es queden esperant, no els dius que no.",
+      "requestsSub": "Ningú té plaça fins que l'acceptes. Els que no confirmis es queden esperant.",
       "confirmIn": "Que entri",
       "refuse": "Aquest cop no",
       "refuseSure": "Si dius que no, {{nombre}} surt de la llista i no hi torna. Confirmar-ho no li envia res.",
@@ -770,14 +764,14 @@
       },
       "pointsMeetingHint": "Es donen quan tanquis la reunió, no en confirmar: qui diu que hi serà i no hi és, no en fa.",
       "meetingHasNo": "Una reunió no té places, ni preu, ni portada, ni cotxes",
-      "meetingHasNoSub": "Aquests camps desapareixen del formulari en comptes de quedar-se buits. Si t'has equivocat de tipus, torna-hi i els recuperes tal com estaven.",
+      "meetingHasNoSub": "Si t'has equivocat de tipus, torna-hi i els recuperes.",
       "leaveIt": "Deixa-ho",
       "newTitle": "Crear esdeveniment",
       "editTitle": "Editar",
       "templates": "No comencis de zero",
       "copyIt": "Copia'l",
       "coverEmpty": "Toca per posar la foto de portada",
-      "coverHint": "Horitzontal i que s'hi vegi gent. És el que fa que la gent hi entri.",
+      "coverHint": "Horitzontal i que s'hi vegi gent.",
       "name": "Com es diu",
       "namePlaceholder": "Sopar de benvinguda",
       "what": "Quina mena de cosa és",
@@ -791,13 +785,12 @@
       "description": "Explica-ho",
       "descriptionPlaceholder": "Què hi haurà, qui hi toca, què cal portar",
       "transport": "Com es torna",
-      "transportHint": "Escriu-ho sempre. És la pregunta que més surt al grup.",
       "transportPlaceholder": "L'últim tren, el bus nocturn, qui fa cotxe",
       "reveal": "Revelació programada",
       "revealSub": "Publica-ho tapat: fins a l'hora que diguis, la gent només veu el teaser i el compte enrere.",
       "revealAt": "Es destapa",
       "teaser": "Què es veu mentrestant",
-      "teaserHint": "Prou per encuriosir i res més. Si ho expliques, ja no cal destapar-ho.",
+      "teaserHint": "Una pista, sense dir què és.",
       "teaserPlaceholder": "Aparteu el cap de setmana del 14",
       "stillHidden": "Encara tapat",
       "previewTitle": "Alguna cosa",
@@ -806,7 +799,7 @@
       "previewHiddenFields": "El lloc, la descripció, la portada i com es torna: amagats fins llavors.",
       "publish": "Publica-ho",
       "publishNow": "Es veurà de seguida a la paret de tothom.",
-      "publishHidden": "Es destapa sol a l'hora que has posat. No has de fer res més.",
+      "publishHidden": "Es destaparà sol a l'hora que has posat.",
       "saveDraft": "Guarda i plega",
       "saveChanges": "Desa els canvis",
       "saveChangesNote": "Ja és a la paret de tothom: el canvi es veu de seguida.",
@@ -845,7 +838,6 @@
       "revealAfterStarts": "El reveal és després que comenci: no destaparia res.",
       "eines": {
         "title": "Eines d'aquesta activitat",
-        "lede": "Totes són d'aquest esdeveniment. La porta del rebedor només n'és una drecera.",
         "ledeDraft": "És un esborrany: l'escàner, l'alta, els punts i els pagaments hi surten quan el publiquis.",
         "ledeMeeting": "Una reunió no té porta: qui hi era ho diu qui la tanca.",
         "soon": "L'escàner i l'alta s'obren trenta hores abans que comenci.",
@@ -897,7 +889,7 @@
           "sostre_curs": "Màxim de punts per curs"
         },
         "heading": "El catàleg d'avisos",
-        "lede": "El pes de cada cosa. Els punts d'aquí només precarreguen el formulari: un cop l'avís existeix, els seus punts són els seus, i canviar aquesta xifra al juny no reescriu què va valer una nit d'octubre.",
+        "lede": "El pes i els punts de cada cosa. Canviar-los no toca els avisos que ja existeixen.",
         "gravetat": "Gravetat suggerida",
         "punts": "Punts suggerits",
         "inUse": "En ús",
@@ -915,7 +907,7 @@
       },
       "periods": {
         "title": "Els períodes del rànquing",
-        "lede": "El que acaba un trimestre comença el següent, o sigui que entre dos només hi ha una data. Es desen tots alhora: si una està malament, no se'n desa cap.",
+        "lede": "Un trimestre comença quan acaba l'anterior. Es desen tots alhora.",
         "startsCourse": "Comencen el curs i el {{label}}",
         "starts": "Comença el {{label}}",
         "ends": "Acaba el curs",
@@ -924,10 +916,10 @@
       },
       "scale": {
         "title": "El barem",
-        "lede": "Els motius són els botons de donar punts. Els tipus només omplen el valor per defecte d'un esdeveniment nou i mai no reescriuen els que ja existeixen.",
+        "lede": "Els motius són els botons de donar punts. Els tipus omplen el valor per defecte dels esdeveniments nous.",
         "motius": "Motius",
         "tipus": "Tipus d'esdeveniment",
-        "cantAdd": "Ni motius ni tipus d'esdeveniment se'n poden afegir de nous des d'aquí.",
+        "cantAdd": "Des d'aquí no se'n poden afegir de nous.",
         "rowSub": "Què val cada cosa"
       },
       "graus": {
@@ -953,7 +945,7 @@
       "signOut": "Dona de baixa",
       "signOutSure": "Deixarà de veure els esdeveniments i de sortir al rànquing. Els punts i les assistències es queden on són; això no esborra res.",
       "bringBack": "Torna a activar",
-      "lede": "Qui ha marxat, qui torna. Donar de baixa no esborra res: la persona deixa d'entrar a l'app i el que va fer segueix comptant a la història.",
+      "lede": "Donar de baixa no esborra res: la persona deixa d'entrar a l'app i els seus punts es conserven.",
       "avisos_one": "{{count}} avís",
       "avisos_other": "{{count}} avisos",
       "avisosPes": "pes {{total}}"
@@ -971,7 +963,7 @@
       },
       "adjust": {
         "title": "Ajusta els punts",
-        "lede": "Escriu-hi els punts que falten o els que sobren. No s'edita res: queda una línia nova al registre, al costat de la d'abans.",
+        "lede": "Escriu els punts que falten o que sobren. Queda com una línia nova al registre.",
         "points": "Punts",
         "pointsHint": "Amb signe. «-20» en treu vint.",
         "pointsPlaceholder": "-20",
@@ -981,7 +973,7 @@
         "notePlaceholder": "Comptats dos cops el mateix vespre",
         "noteBad": "Sense el per què no es pot desar.",
         "event": "De quina nit",
-        "eventHint": "Opcional. Sense esdeveniment també és una línia vàlida.",
+        "eventHint": "Opcional.",
         "eventNone": "De cap en concret",
         "save": "Desa l'ajust",
         "paused": "Sense connexió. L'ajust espera aquí i sortirà quan torni la xarxa: no tanquis la pantalla.",
@@ -1160,7 +1152,7 @@
         "step2": "Pas 2 de 2 · confirma",
         "choose": "Tria",
         "chosen": "Triat",
-        "adminsOnly": "Només admins. Passar la propietat a algú que no porta res seria donar-la a qui no sap que la té.",
+        "adminsOnly": "Només es pot traspassar a un admin.",
         "noAdmins": "Encara no hi ha cap admin. Nomena'n un primer, aquí sobre.",
         "willBe": "{{name}} serà l'owner",
         "consequence": "Tu passaràs a admin. Des d'aquest moment només qui la rebi pot tornar-te-la, i si perd el compte del Google hauràs de demanar ajuda a qui manté l'app.",
@@ -1171,7 +1163,7 @@
     },
     "audit": {
       "title": "El registre",
-      "lede": "Qui ha fet què, i quan. Serveix per saber qui va nomenar un admin i per respondre si algú demana quines dades seves teniu.",
+      "lede": "Qui ha fet què, i quan.",
       "unknown": "Algú que ja no hi és",
       "unknownTarget": "algú que ja no hi és",
       "other": "{{actor}} ha fet una cosa: {{accio}}",
@@ -1243,7 +1235,7 @@
       "doorNoneSub": "Aquests dies no hi ha res. L'escàner surt aquí el dia abans, i sempre és a la fitxa de cada activitat.",
       "doorLoading": "Carregant la porta…",
       "doorFailed": "No s'ha pogut llegir la porta",
-      "doorFailedSub": "No sabem si hi ha res aquests dies. No és que no n'hi hagi.",
+      "doorFailedSub": "Torna-ho a provar.",
       "doorFailedNote": "L'escàner desa el que fitxis i ho puja quan torni la connexió.",
       "openScanner": "Obrir l'escàner",
       "doorStale": "Dades de fa {{n}} min. No s'han pogut actualitzar.",
@@ -1268,10 +1260,10 @@
       "unpaidSub": "De {{total}} que han dit que sí",
       "drafts_one": "esborrany sense publicar",
       "drafts_other": "esborranys sense publicar",
-      "draftsSub": "Feina feta que encara no serveix de res",
+      "draftsSub": "Encara no el veu ningú",
       "avisos_one": "ha arribat a l'escaló d'avís",
       "avisos_other": "han arribat a l'escaló d'avís",
-      "avisosSub": "Pes {{total}} o més aquest curs. Només per mirar-s'ho",
+      "avisosSub": "Pes {{total}} o més aquest curs",
       "estats": {
         "title": "Els avisos d'aquest curs",
         "sub": "Quanta gent hi ha a cada escaló. L'expulsió és una votació de la junta, no una baixa.",
@@ -1294,7 +1286,7 @@
       "anteriorsMore": "Mostrar-ne més",
       "anteriorsNone": "Encara no se n'ha acabat cap.",
       "soonFailed": "No s'ha pogut llegir el calendari.",
-      "soonFailedSub": "Pot ser que n'hi hagi i no els veiem. No creïs res nou fins que carregui.",
+      "soonFailedSub": "Torna-ho a provar abans de crear res nou.",
       "how": "Com funciona la comi",
       "howSub": "Els períodes, el barem, els graus i el registre",
       "periodsStale": "Els trimestres no cobreixen el dia d'avui",
@@ -1306,17 +1298,17 @@
     },
     "dashboard": {
       "title": "El tauler",
-      "lead": "Dades des del setembre. S’actualitza sol; no cal exportar res.",
+      "lead": "Dades des del setembre.",
       "drifting": {
         "title": "Seguiment",
         "lead": "Venien sovint i fa dues activitats seguides que no venen.",
-        "none": "Ningú despenjat ara mateix. Millor.",
+        "none": "Ningú, ara mateix.",
         "was": "Va venir a {{n}} de les {{total}} que li comptaven",
         "last": "Última: {{event}} · {{when}}",
         "never": "Sense cap activitat encara",
         "write": "Escriu-li",
         "noPhone": "Sense telèfon",
-        "action": "Recordeu: repartiu-vos la llista, un missatge personal cadascú. Al grup no funciona."
+        "action": "Repartiu-vos la llista i escriviu-los en privat."
       },
       "attendance": {
         "title": "Assistència al llarg del curs",
@@ -1338,7 +1330,7 @@
         "notSources": "No són punts guanyats",
         "cases_one": "{{count}} cas",
         "cases_other": "{{count}} casos",
-        "notSourcesNote": "Resten o es compensen, i per això queden fora del gràfic. Un avís retirat surt a zero: hi va ser i no ha costat res."
+        "notSourcesNote": "Resten o es compensen, i per això no surten al gràfic."
       },
       "limits": {
         "title": "Límits i dades",
@@ -1357,7 +1349,7 @@
         "lliure": "Se’ls fan ells"
       },
       "menaSub": {
-        "escoles": "Automàtic, sense configurar res i sense ningú sense equip.",
+        "escoles": "Cadascú va amb la seva escola.",
         "junta": "Poseu nom a cada equip i repartiu-hi la gent tocant noms.",
         "sorteig": "Un botó reparteix qui ha fitxat aquella nit.",
         "lliure": "Creeu els equips i cadascú s’apunta al que vol."
@@ -1414,20 +1406,19 @@
       "provaLabel": "Prova {{n}}",
       "provaPuntsLabel": "Punts de la prova {{n}}",
       "addProva": "+ Afegeix una prova",
-      "provesNote": "Proves que es puguin fotografiar i punts rodons. Les cares del joc: entre cinc i deu.",
+      "provesNote": "Proves que es puguin fotografiar.",
       "publish": "Publica-la amb la festa",
       "publishNote": "Fins que comenci la festa ningú la veu. Les proves es poden retocar quan vulgueu: les fotos ja enviades no es perden, menys les d’una prova que traieu.",
       "validateTitle": "Validar la gimcana",
       "inQueue_one": "{{count}} a la cua",
       "inQueue_other": "{{count}} a la cua",
       "photoGone": "La foto ja no hi és: les fotos de la gimcana s’esborren trenta dies després de tancar-la.",
-      "queueEmpty": "Cap foto esperant. Torneu-hi d’aquí a una estona.",
+      "queueEmpty": "Cap foto esperant.",
       "yes": "Val: +{{n}}",
       "no": "No val",
       "confirmNo": "Confirma el no",
       "whyPlaceholder": "Si no val, digues per què. Ho llegirà qui l’ha enviada.",
-      "justDid": "Acabes de decidir «{{prova}}».",
-      "pace": "Val o no val i surt la següent sola. A dues per minut, la cua de la nit són cinc minuts entre tots."
+      "justDid": "Acabes de decidir «{{prova}}»."
     },
     "photos": {
       "title": "Fotos denunciades",
@@ -1497,7 +1488,7 @@
     },
     "checkins": {
       "title": "Qui ha fitxat",
-      "lede": "Els punts es donen sols en fitxar. Això és per treure'ls quan cal, no per donar-los: mira els metres, i el que va fitxar de lluny es veu sol.",
+      "lede": "Els punts es donen sols en fitxar. Des d'aquí es poden treure.",
       "nobody": "Encara no ha fitxat ningú.",
       "undo": "Treu-ho",
       "undoConfirm": "Treu el fitxatge",
@@ -1544,7 +1535,7 @@
       "signedBy": "Visat el {{data}} per {{qui}}",
       "signedSub": "{{gent}} · {{h}} · ja són al perfil de cadascú",
       "unsign": "Desfés el vist",
-      "unsignAsk": "Si el desfàs, les hores tornen a provisionals a {{gent}}. Els números no canvien; el que canvia és que tornen a dir «pendent».",
+      "unsignAsk": "Si el desfàs, les hores tornen a quedar pendents a {{gent}}.",
       "summaryLede": "Les hores que porta cadascú aquest curs. Es compten quan la junta visa una activitat que s'ha fet a la universitat.",
       "pendingWork_one": "{{h}} encara per visar, en {{count}} activitat.",
       "pendingWork_other": "{{h}} encara per visar, en {{count}} activitats.",
@@ -1554,7 +1545,7 @@
       "toSign": "{{h}} per visar",
       "summaryEmpty": "Encara no n'hi ha cap. N'hi haurà quan es visi la primera activitat feta a la universitat.",
       "noMatch": "Cap soci amb aquest nom.",
-      "summaryNote": "De més hores a menys. Per corregir-ne una, entra a l'activitat: aquí no s'hi toca res.",
+      "summaryNote": "Per corregir-ne una, entra a l'activitat.",
       "line_one": "{{h}} en total · {{count}} soci amb hores",
       "line_other": "{{h}} en total · {{count}} socis amb hores",
       "eventLine": "{{durada}} · {{gent}} · {{total}} en total"
@@ -1783,8 +1774,8 @@
     "closed": "Tancada",
     "close": "Tanca-la",
     "closeTitle": "Tanca la reunió",
-    "closeLead": "Marca qui hi era de debò. Els punts surten en tancar-la, i no abans.",
-    "closeLeadNoPoints": "Marca qui hi era de debò. Una reunió de junta no reparteix punts.",
+    "closeLead": "Marca qui hi era. Els punts es donen en tancar-la.",
+    "closeLeadNoPoints": "Marca qui hi era. Les reunions de junta no donen punts.",
     "wasThere": "Hi era",
     "saidNoShort": "Havia dit que no hi podia ser",
     "saidYesShort": "Havia dit que hi seria",
@@ -1794,8 +1785,8 @@
     "closeAgain": "Es pot tornar a obrir mentre no acabi el trimestre. Cada canvi queda al registre.",
     "shared": "repartits en tancar-la",
     "actaLabel": "Acta",
-    "actaPlaceholder": "Quatre línies de què s'ha decidit. Ho llegirà qui no hi era.",
-    "actaHint": "Opcional. Si la deixes en blanc, la reunió es tanca igual i el bloc de l'acta no surt a ningú.",
+    "actaPlaceholder": "Què s'ha decidit",
+    "actaHint": "Opcional.",
     "done": "{{quants}} de {{total}} hi eren",
     "juntaOnly": "Les de junta només les veieu vosaltres.",
     "title": "Reunions",
@@ -1860,11 +1851,11 @@
     "school": {
       "label": "La teva escola",
       "required": "Obligatori",
-      "lede": "Els teus punts van a parar al sac de la teva escola. Les tres competeixen tot el curs.",
+      "lede": "Els teus punts sumen per a la teva escola.",
       "stats": "{{members}} membres · ara {{position}}a amb {{points}} punts",
       "noStats": "Encara sense punts aquest curs",
       "fora": "Vinc de fora",
-      "foraHint": "No soc de cap de les tres escoles. Els meus punts compten per a mi i prou."
+      "foraHint": "No soc de cap de les tres escoles."
     },
     "degree": {
       "label": "Grau",
@@ -1909,11 +1900,9 @@
     "all": "Mira’ls tots",
     "count": "{{n}} de {{total}}",
     "new": "Adhesiu nou",
-    "lead": "Es guanyen fent coses, no demanant-los. Ningú te’n pot donar cap.",
-    "leadEmpty": "Encara cap, i és el punt de partida de tothom. Tots viuen d’anar a coses: el primer cau el primer dia.",
-    "stripEmpty": "Encara cap. El primer cau el primer dia que vinguis.",
-    "footerGrid": "Les que et falten diuen com es guanyen. Cap compta enrere, cap caduca.",
-    "footer": "Un adhesiu guanyat no marxa mai, ni que deixis de complir la condició.",
+    "lead": "Es guanyen venint i participant.",
+    "leadEmpty": "Encara cap. El primer arriba el primer dia que vinguis.",
+    "stripEmpty": "Encara cap. El primer arriba el primer dia que vinguis.",
     "holders": "El tenen {{n}} de {{total}}",
     "soFar": "en portes {{n}}",
     "progress": "En portes {{n}} de {{target}}",
@@ -1922,89 +1911,78 @@
       "title": "La primera",
       "hint": "El primer fitxatge",
       "done": "El teu primer fitxatge",
-      "about": "El dia que vas entrar per una porta i va quedar constància. No se’n pot tenir cap altre abans que aquest.",
-      "won": "Ja hi ha una primera vegada. Es queda al teu perfil."
+      "about": "El primer cop que vas fitxar."
     },
     "activitats": {
       "title": "Cinc, deu, vint-i-cinc",
       "hint": "Vine a cinc activitats",
       "done": "Activitats a les quals has vingut",
-      "about": "Activitats a les quals has vingut. Un sol adhesiu que puja de número: no cal col·leccionar-ne tres.",
-      "won": "Una activitat més de les que compten. Es queda al teu perfil."
+      "about": "Activitats a què has vingut. El número puja a 5, 10 i 25."
     },
     "capDeSetmana": {
       "title": "Cap de setmana",
       "hint": "La primera casa rural",
       "done": "La teva primera casa rural",
-      "about": "Una casa rural no és una nit, són dos dies amb la mateixa gent. És l’únic adhesiu que demana fer les maletes.",
-      "won": "Primer cap de setmana. Es queda al teu perfil."
+      "about": "Has vingut a una casa rural."
     },
     "deTot": {
       "title": "De tot",
       "hint": "Els tres tipus de pla",
       "done": "Festa, casa rural i activitat",
-      "about": "Festa, casa rural i activitat. La comi fa tres coses molt diferents i aquesta diu que has provat les tres.",
-      "won": "Ja has fet els tres tipus de pla. Es queda al teu perfil."
+      "about": "Has vingut a una festa, a una casa rural i a una activitat."
     },
     "alVolant": {
       "title": "Al volant",
       "hint": "Porta algú al teu cotxe",
       "done": "Has portat gent al teu cotxe",
-      "about": "Has ofert places i algú les ha ocupades. Un cotxe ofert i buit no compta: el que es reconeix és haver portat gent.",
-      "won": "Has portat gent. Es queda al teu perfil."
+      "about": "Has ofert el cotxe i hi ha pujat algú."
     },
     "aMuntar": {
       "title": "A muntar",
       "hint": "Vine a muntar una activitat",
       "done": "Has vingut a muntar",
-      "about": "Has vingut abans que ningú a fer la part que no es veu. La dona la junta amb els punts de muntatge.",
-      "won": "Has vingut a muntar. Es queda al teu perfil."
+      "about": "Has ajudat a muntar. El dona la junta amb els punts de muntatge."
     },
     "copilot": {
       "title": "Copilot",
       "hint": "Puja al cotxe d’algú",
       "done": "Has anat al cotxe d’algú",
-      "about": "Has anat al cotxe d’un altre. Compartir cotxe funciona quan hi ha les dues meitats, i aquesta és l’altra.",
-      "won": "Has compartit cotxe. Es queda al teu perfil."
+      "about": "Has anat en el cotxe d’un altre soci."
     },
     "vaSerIdeaMeva": {
       "title": "Va ser idea meva",
       "hint": "Una proposta teva que tira endavant",
       "done": "Una proposta teva, acceptada",
-      "about": "Vas proposar una cosa i la junta la va acceptar. De tots els adhesius, és el que deixa més rastre.",
-      "won": "La teva idea tira endavant. Es queda al teu perfil."
+      "about": "Vas proposar una idea i la junta la va acceptar."
     },
     "entradaISortida": {
       "title": "Entrada i sortida",
       "hint": "Les dues fotos d’una mateixa nit",
       "done": "Les dues fotos d’una nit",
-      "about": "La cara d’arribar i la de marxar, de la mateixa festa. El díptic és teu i no el veu la junta.",
-      "won": "Tens el díptic sencer. Es queda al teu perfil."
+      "about": "Et vas fer les dues fotos de la mateixa festa, la d’arribada i la de sortida."
     },
     "deLesPrimeres": {
       "title": "De les primeres",
       "hint": "Fitxa dels cinc primers una nit",
       "done": "Dels cinc primers a fitxar",
-      "about": "Dels cinc primers a fitxar, i només en activitats amb deu persones o més. Arribar aviat quan hi ha gent.",
-      "won": "Has fitxat dels cinc primers. Es queda al teu perfil."
+      "about": "Vas ser dels cinc primers a fitxar en una activitat de deu persones o més."
     },
     "earned": "Guanyat",
     "mine": "Els teus adhesius",
     "missing": "Els que encara no",
-    "missingSub": "Cap caduca i cap té compte enrere.",
     "stick": "Enganxa’l al perfil"
   },
   "profile": {
     "photo": {
       "title": "La teva foto",
-      "body": "Que se't reconegui. Res més.",
+      "body": "Que se't vegi la cara.",
       "change": "Canvia la foto",
       "badge": "Canvia la foto",
-      "where": "Es veu al rànquing, a la llista de qui va a cada festa i a la porta. Que se't reconegui de nit i de lluny.",
+      "where": "Es veu al rànquing, a la llista de qui hi va i a la porta.",
       "camera": "Fes-te-la ara",
       "gallery": "Tria-la de la galeria",
       "google": "Torna a la del Google",
-      "clear": "Treu-la, i deixa les ratlles"
+      "clear": "Treu la foto"
     },
     "name": {
       "label": "Com et dius",
@@ -2023,7 +2001,7 @@
       "title": "Això no es canvia aquí",
       "school": "Escola, curs i grau",
       "none": "Encara no ho has dit",
-      "why": "Els punts van a la teva escola, i canviar-la a mig curs mouria el rànquing de tothom. Si està malament, escriu a la junta."
+      "why": "Els punts van a la teva escola. Si està malament, escriu a la junta."
     },
     "memberSince": "soci des del {{year}}",
     "youAreJunta": "Ets de la junta",
@@ -2034,7 +2012,7 @@
       "title": "D'on venen els punts",
       "times_one": "{{count}} vegada",
       "times_other": "{{count}} vegades",
-      "empty": "Encara cap punt. Vine a alguna cosa i això s’omple sol."
+      "empty": "Encara no tens cap punt."
     },
     "history": {
       "title": "L'últim que has fet"
@@ -2048,9 +2026,9 @@
     "settings": {
       "title": "Ajustos",
       "photo": "La teva foto i el teu nom",
-      "photoSubGoogle": "Ara mateix, la del Google",
+      "photoSubGoogle": "La del compte de Google",
       "photoSubOwn": "La que has pujat tu",
-      "photoSubNone": "Ara mateix, les ratlles",
+      "photoSubNone": "Sense foto",
       "instagram": "Instagram",
       "instagramNone": "Encara no l'has posat",
       "public": "Surto al rànquing públic",
@@ -2090,7 +2068,7 @@
     "note": "Compten les activitats a les quals podies venir. La llista d’espera no la trenca.",
     "broken": {
       "title": "La ratxa s’ha quedat a {{n}}",
-      "body": "Aquestes {{n}} queden com la teva millor marca. La pròxima activitat en comença una altra, per a tothom igual.",
+      "body": "La pròxima activitat en comença una de nova.",
       "ok": "Entesos"
     }
   },
@@ -2116,7 +2094,7 @@
   "member": {
     "gone": {
       "title": "Aquest soci ja no hi és",
-      "body": "Un perfil deixa de veure's quan algú deixa la comi. El que va fer es queda al registre de la junta."
+      "body": "Ja no és de la comi."
     },
     "isYou": "Ets tu",
     "instagram": "Perfil d'Instagram",
@@ -2124,7 +2102,7 @@
     "juntaSheet": "El seu registre de punts",
     "juntaSheetSub": "Llibre major, ajustos i avisos. Només ho veu la junta.",
     "standing": {
-      "hidden": "Ha demanat no sortir al rànquing, així que els seus punts no es diuen aquí."
+      "hidden": "No surt al rànquing."
     },
     "streak": {
       "best": "La seva millor marca: {{best}}",
@@ -2141,7 +2119,7 @@
   "pending": {
     "eyebrow": "Encara no ets dins",
     "title": "La junta t'ha d'acceptar",
-    "body": "Entrar amb el Google ens diu qui ets. Ser de la comi és una altra cosa, i algú de la junta ho ha de dir.",
+    "body": "Algú de la junta ha de revisar la teva sol·licitud.",
     "canLabel": "Ja pots",
     "can": "Mirar el calendari",
     "cannotLabel": "Encara no",
@@ -2151,7 +2129,7 @@
     "haveCode": "Tinc un codi d'invitació",
     "haveCodeHint": "Amb el codi entres a l'instant. Sense codi, algú de la junta t'ha d'aprovar a mà.",
     "codeTitle": "El codi d'invitació",
-    "codeBody": "El que la junta reparteix al grup. En entra un i ja ets dins.",
+    "codeBody": "El trobaràs al grup de WhatsApp.",
     "codeLabel": "El codi",
     "codePlaceholder": "Enganxa'l aquí",
     "codeCta": "Entra amb el codi",
@@ -2194,8 +2172,8 @@
     "individual": "Individual",
     "mine": "Tu · {{name}}",
     "cutOff": "Es mostren les primeres posicions.",
-    "nothingYet": "Encara no hi ha punts de ningú. El primer esdeveniment els posarà en marxa.",
-    "schoolsPerCap": "Punts per persona: ser més no fa guanyar.",
+    "nothingYet": "Encara no hi ha punts",
+    "schoolsPerCap": "Mitjana de punts per soci",
     "all": "Tota la llista: {{count}}"
   },
   "rides": {
@@ -2211,8 +2189,8 @@
     "riding_other": "{{count}} amunt",
     "goUp": "Puja a un cotxe",
     "iDrive": "Condueixo jo i ofereixo places",
-    "drivingPays": "Portar gent al cotxe són {{points}}. És l'única manera de puntuar que no passa per la barra.",
-    "lede": "Qui hi vulgui pujar. La gasolina ja us la partireu vosaltres.",
+    "drivingPays": "Portar gent dona {{points}}.",
+    "lede": "La gasolina la repartiu entre vosaltres.",
     "offer": "Ofereix el teu cotxe · {{points}}",
     "offerShort": "Ofereixo el meu cotxe",
     "carOf": "El cotxe {{who}}",
@@ -2243,22 +2221,20 @@
     "phoneToDriver": "Si hi puges, el conductor veurà el teu telèfon per si s'ha d'esperar. La resta de passatgers, no.",
     "offerCta": "Ofereix el cotxe",
     "pointsLater": "Els {{points}} són per la gent que puges, i te'ls posem quan torneu.",
-    "onlyOne": "De moment n'hi ha un. Ja n'apareixeran més, però aquest ja hi va segur.",
-    "beFirst": "Comença tu i tria seient. Els altres cotxes surten quan hi ha gent: sempre passa igual.",
     "emptyTitle": "Encara no hi ha cap cotxe",
-    "emptyLede": "Si tens cotxe, digues-ho ara: la gent s'apunta al viatge abans que a la casa.",
-    "emptyFoot": "Portar gent són {{points}} i no cal que beguis res per fer-los.",
+    "emptyLede": "Si tens cotxe, ofereix places.",
+    "emptyFoot": "Portar gent dona {{points}}.",
     "loading": "Carregant els cotxes…",
     "failed": "No s'han pogut llegir els cotxes",
-    "failedSub": "No sabem si n’hi ha cap ni si hi tens plaça. No et quedis a casa per això.",
+    "failedSub": "Torna-ho a provar, o pregunta-ho al grup.",
     "failedGroup": "Escriu al grup",
-    "failedKeep": "Si ja hi havies pujat, hi segueixes: això no ho perd ningú.",
+    "failedKeep": "Si ja tenies plaça, la conserves.",
     "driverPhones": "Aquests telèfons només els veus tu, i només dels que han pujat al teu cotxe. Ells no veuen el teu, ni els telèfons entre ells.",
     "call": "Trucar",
     "nudge": "Avisa'ls a tots",
     "nudgeText": "Soc {{who}} i porto el cotxe a {{event}}: {{when}} des de {{from}}.",
     "withdraw": "Retiro el cotxe",
-    "withdrawSure": "Si el retires, els {{count}} es queden sense plaça. Avisa’ls tu pel grup: fes-ho aviat, no divendres.",
+    "withdrawSure": "Si el retires, els {{count}} es queden sense plaça. Avisa’ls pel grup.",
     "boarded_one": "{{count}} ha pujat",
     "boarded_other": "{{count}} han pujat",
     "nobodyYet": "Encara no hi ha ningú",
@@ -2341,8 +2317,8 @@
       "reunioSub": "Els punts, quan es tanqui"
     },
     "dit": {
-      "potser": "Queda com a potser, i només ho veu la junta. Quan ho sàpigues, arrenca l’altra.",
-      "no": "Cap problema, una altra vegada. Només ho veu la junta.",
+      "potser": "Queda com a potser. Només ho veu la junta.",
+      "no": "D'acord. Només ho veu la junta.",
       "cua": "Ets a la cua. Si algú es fa enrere, la junta t’avisa.",
       "demanada": "Demanada. Quan estigui decidit t’ho diem pel grup.",
       "reunio": "Apuntat: hi seràs."
@@ -2352,7 +2328,7 @@
     "title": "Ets dins",
     "with_one": "Hi vas amb {{count}} persona més. La teva cara ja surt a la llista.",
     "with_other": "Hi vas amb {{count}} més. La teva cara ja surt a la llista.",
-    "first": "Obres tu la llista. La teva cara ja hi surt.",
+    "first": "Ets la primera persona que s'hi apunta.",
     "calendar": "Al calendari",
     "tell": "Avisa algú",
     "back": "Torna al cartell",
@@ -2380,7 +2356,7 @@
     "schools": "Les escoles, aquest curs",
     "yours": "{{school}}, la teva",
     "in": "Ja hi ets",
-    "inSub": "Fitxat. Els punts ja són teus.",
+    "inSub": "Fitxat. Ja tens els punts.",
     "already_one": "{{count}} ja hi és",
     "already_other": "{{count}} ja hi són"
   }

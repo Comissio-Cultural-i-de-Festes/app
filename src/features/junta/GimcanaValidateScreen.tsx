@@ -227,10 +227,6 @@ export function GimcanaValidateScreen() {
             </button>
           </p>
         )}
-
-        <p className="mt-7 text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
-          {t('junta.gimcana.pace')}
-        </p>
       </div>
     </main>
   )

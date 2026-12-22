@@ -641,7 +641,7 @@ function EventForm() {
             />
           </Field>
 
-          <Field label={t('junta.form.transport')} hint={t('junta.form.transportHint')}>
+          <Field label={t('junta.form.transport')}>
             <textarea
               value={form.transport_info}
               onChange={(e) => {

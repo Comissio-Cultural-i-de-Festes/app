@@ -130,12 +130,6 @@ export function RidesScreen() {
         <Empty points={points} eventId={id} />
       ) : (
         <>
-          {rows.length === 1 ? (
-            <p className={`pt-9 text-md text-fg-secondary [text-wrap:pretty] ${GUTTER}`}>
-              {t('rides.onlyOne')}
-            </p>
-          ) : null}
-
           {rows.map((ride) => (
             <Card
               key={ride.id}
@@ -153,14 +147,6 @@ export function RidesScreen() {
               }}
             />
           ))}
-
-          {rows.length === 1 && rows[0]?.seats.length === 0 ? (
-            <p
-              className={`pt-6 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty] ${GUTTER}`}
-            >
-              {t('rides.beFirst')}
-            </p>
-          ) : null}
         </>
       )}
     </main>
@@ -338,39 +324,27 @@ function Empty({ points, eventId }: { readonly points: string; readonly eventId:
 function Failed({ error, onRetry }: { readonly error: unknown; readonly onRetry: () => void }) {
   const { t } = useTranslation()
   return (
-    <section className={`pt-9 ${GUTTER}`}>
-      <p role="alert" className="display text-d-s [text-wrap:balance]">
-        {t('rides.failed')}
-      </p>
-      <p className="mt-5 text-md text-fg-secondary [text-wrap:pretty]">{t('rides.failedSub')}</p>
-      <p className="mt-3 text-sm text-fg-muted [text-wrap:pretty]">{t(errorKey(error))}</p>
-
-      <div className="mt-8 flex flex-wrap gap-5">
-        <button
-          type="button"
-          onClick={onRetry}
-          className="min-h-[50px] flex-1 border-0 bg-fg px-6 text-lg font-bold text-app"
-        >
-          {t('actions.retry')}
-        </button>
-        {env.whatsappUrl === null ? null : (
-          <ButtonLink
-            variant="secondary"
-            size="sm"
-            className="flex-1"
-            href={env.whatsappUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {t('rides.failedGroup')}
-          </ButtonLink>
-        )}
-      </div>
-
-      <p className="mt-6 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
-        {t('rides.failedKeep')}
-      </p>
-    </section>
+    <Nota
+      alerta
+      className="mx-[var(--ds-gutter)] mt-9"
+      titol={t('rides.failed')}
+      accio={
+        <div className="flex flex-col gap-4">
+          <Button variant="secondary" onClick={onRetry}>
+            {t('actions.retry')}
+          </Button>
+          {env.whatsappUrl === null ? null : (
+            <ButtonLink variant="secondary" href={env.whatsappUrl} target="_blank" rel="noreferrer">
+              {t('rides.failedGroup')}
+            </ButtonLink>
+          )}
+        </div>
+      }
+    >
+      <p>{t('rides.failedSub')}</p>
+      <p className="mt-3">{t(errorKey(error))}</p>
+      <p className="mt-3">{t('rides.failedKeep')}</p>
+    </Nota>
   )
 }
 

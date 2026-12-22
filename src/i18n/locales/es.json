@@ -753,6 +753,8 @@
       "queueSub": "En el orden en que se han puesto. Si se libera una plaza, decidís vosotros quién entra.",
       "requests_one": "{{count}} ha pedido plaza",
       "requests_other": "{{count}} han pedido plaza",
+      "requestsTitle": "Solicitudes de plaza",
+      "queueTitle": "Lista de espera",
       "requestsSub": "Nadie tiene plaza hasta que la aceptas. Los que no confirmes se quedan esperando.",
       "confirmIn": "Que entre",
       "refuse": "Esta vez no",

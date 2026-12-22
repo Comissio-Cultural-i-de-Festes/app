@@ -10,6 +10,8 @@ import { Notice } from '@/ui/Notice/Notice'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { JuntaHeader } from './JuntaHeader'
+import { LecturaFallida } from './LecturaFallida'
+import { noLlegida } from './noLlegida'
 import {
   type InviteRow,
   activeInvite,
@@ -124,7 +126,9 @@ export function InvitesScreen() {
             {t('junta.invites.oneCode')}
           </p>
 
-          {invites.isPending ? (
+          {noLlegida(invites) ? (
+            <LecturaFallida query={invites} className="mt-8" />
+          ) : invites.isPending ? (
             <CodeSkeleton />
           ) : live === null ? (
             <div className="mt-8 border-[1.5px] border-dashed border-[var(--ds-border-input)] bg-surface-1 px-9 py-8">
@@ -167,7 +171,7 @@ export function InvitesScreen() {
               de funcionar per a cent persones que no se n'assabenten fins que
               algú es queixa. Sense codi viu no hi ha res a perdre i queda d'un
               toc, com abans. */}
-          {confirming ? (
+          {invites.data === undefined ? null : confirming ? (
             <div className="mt-9">
               <p className="text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
                 {t('junta.invites.killSure')}
@@ -254,7 +258,9 @@ export function InvitesScreen() {
             </p>
           )}
 
-          {pending.isPending ? (
+          {noLlegida(pending) ? (
+            <LecturaFallida query={pending} className="py-8" />
+          ) : pending.isPending ? (
             <PendingSkeleton />
           ) : (pending.data?.length ?? 0) === 0 ? (
             <p className="py-8 text-md text-fg-muted [text-wrap:pretty]">

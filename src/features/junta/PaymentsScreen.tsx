@@ -21,6 +21,8 @@ import { NavRow } from '@/ui/Row/Row'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { JuntaHeader } from './JuntaHeader'
+import { LecturaFallida } from './LecturaFallida'
+import { noLlegida } from './noLlegida'
 import { fetchJuntaEvents, juntaEventKeys, juntaHorizonIso } from './eventsApi'
 import { paidHeader } from './payments'
 import {
@@ -112,12 +114,12 @@ export function PaymentsScreen() {
 
       <div className="lg:grid lg:grid-cols-[1fr_340px] lg:items-start lg:gap-15 lg:px-14 lg:pb-16">
         <div>
-          {events.isPending || (outside && single.isPending) ? (
+          {noLlegida(events) ? (
+            <LecturaFallida query={events} />
+          ) : events.isPending || (outside && single.isPending && !noLlegida(single)) ? (
             <PaidSkeleton head />
           ) : events.isError || (outside && single.isError) ? (
-            <p role="alert" className={`pt-10 text-md font-bold text-error ${GUTTER}`}>
-              {t(errorKey(events.error ?? single.error))}
-            </p>
+            <LecturaFallida query={events.isError ? events : single} />
           ) : event === null ? (
             // DUES BUIDORS DIFERENTS. «Encara no hi ha res al calendari» amb el
             // selector de set esdeveniments dibuixat just a sobre era la frase
@@ -135,8 +137,8 @@ export function PaymentsScreen() {
                 rows={[...(attendees.data ?? [])].sort((a, b) =>
                   byName(a.profiles?.nombre ?? '', b.profiles?.nombre ?? ''),
                 )}
-                loading={attendees.isPending}
-                error={attendees.error}
+                loading={attendees.isPending && !noLlegida(attendees)}
+                failed={noLlegida(attendees) || attendees.isError ? attendees : null}
               />
               <Requests eventId={event.id} />
               <Queue eventId={event.id} />
@@ -187,6 +189,14 @@ function Requests({ eventId }: { readonly eventId: string }) {
   // Res en absolut en un esdeveniment normal: un encapçalament que no vol dir
   // res en nou de cada deu esdeveniments és un que la gent deixa de llegir.
   const rows = requests.data ?? []
+  if (noLlegida(requests)) {
+    return (
+      <section className={`pt-14 ${GUTTER}`}>
+        <h2 className="display text-d-s">{t('junta.payments.requestsTitle')}</h2>
+        <LecturaFallida query={requests} className="mt-4" />
+      </section>
+    )
+  }
   if (requests.isPending || rows.length === 0) return null
 
   return (
@@ -310,6 +320,14 @@ function Queue({ eventId }: { readonly eventId: string }) {
   // Res en absolut quan no hi ha ningú esperant: un encapçalament de «llista
   // d'espera» buit a cada esdeveniment seria una secció que no vol dir res el
   // 90% de les vegades.
+  if (noLlegida(queue)) {
+    return (
+      <section className={`pt-14 ${GUTTER}`}>
+        <h2 className="display text-d-s">{t('junta.payments.queueTitle')}</h2>
+        <LecturaFallida query={queue} className="mt-4" />
+      </section>
+    )
+  }
   if (queue.isPending || (queue.data?.length ?? 0) === 0) return null
 
   return (
@@ -426,12 +444,12 @@ function PaidList({
   event,
   rows,
   loading,
-  error,
+  failed,
 }: {
   readonly event: EventRow
   readonly rows: readonly AttendeeRow[]
   readonly loading: boolean
-  readonly error: Error | null
+  readonly failed: { readonly error: unknown; readonly refetch: () => unknown } | null
 }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
@@ -474,7 +492,7 @@ function PaidList({
           <Skeleton>
             <CountSkeleton money={each !== null} />
           </Skeleton>
-        ) : error !== null ? null : (
+        ) : failed !== null ? null : (
           <div className="mt-7 flex items-end gap-7">
             <div>
               <p className="display text-d-xl tabular-nums">{head.n}</p>
@@ -500,10 +518,8 @@ function PaidList({
 
       {loading ? (
         <PaidSkeleton />
-      ) : error !== null ? (
-        <p role="alert" className={`pt-10 text-md font-bold text-error ${GUTTER}`}>
-          {t(errorKey(error))}
-        </p>
+      ) : failed !== null ? (
+        <LecturaFallida query={failed} />
       ) : rows.length === 0 ? (
         <p className={`pt-10 text-md text-fg-muted [text-wrap:pretty] ${GUTTER}`}>
           {t('junta.payments.nobody')}

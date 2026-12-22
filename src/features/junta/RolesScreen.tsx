@@ -12,6 +12,8 @@ import { Avatar } from '@/ui/Avatar/Avatar'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { JuntaHeader } from './JuntaHeader'
+import { LecturaFallida } from './LecturaFallida'
+import { noLlegida } from './noLlegida'
 import { memberKeys } from './membersApi'
 import {
   type RoleChange,
@@ -108,12 +110,10 @@ export function RolesScreen() {
         </p>
       </div>
 
-      {admins.isPending ? (
+      {noLlegida(admins) ? (
+        <LecturaFallida query={admins} />
+      ) : admins.isPending ? (
         <RolesSkeleton />
-      ) : admins.isError ? (
-        <p role="alert" className={`pt-8 text-md font-bold text-error ${GUTTER}`}>
-          {t(errorKey(admins.error))}
-        </p>
       ) : (
         <ul className="mt-10">
           {rows.map((row) => {
@@ -247,7 +247,9 @@ export function RolesScreen() {
       ) : null}
 
       <div className={`pt-8 ${GUTTER}`}>
-        {picking ? (
+        {admins.data === undefined ? null : picking && noLlegida(members) ? (
+          <LecturaFallida query={members} className="" />
+        ) : picking ? (
           <MemberPicker
             rows={members.data ?? []}
             loading={members.isPending}
@@ -265,11 +267,17 @@ export function RolesScreen() {
         )}
       </div>
 
-      <RecentChanges rows={changes.data ?? []} pending={changes.isPending} locale={locale} />
+      {noLlegida(changes) ? (
+        <LecturaFallida query={changes} />
+      ) : (
+        <RecentChanges rows={changes.data ?? []} pending={changes.isPending} locale={locale} />
+      )}
 
       {/* Només l'owner. La base ho refusaria igualment, i un bloc que sempre
           falla és pitjor que cap. */}
-      {owner ? <TransferBlock admins={rows.filter((r) => r.role === 'admin')} /> : null}
+      {owner && admins.data !== undefined ? (
+        <TransferBlock admins={rows.filter((r) => r.role === 'admin')} />
+      ) : null}
     </main>
   )
 }

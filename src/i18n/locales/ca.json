@@ -753,6 +753,8 @@
       "queueSub": "En l'ordre en què s'hi han posat. Si s'allibera una plaça, decidiu vosaltres qui hi entra.",
       "requests_one": "{{count}} ha demanat plaça",
       "requests_other": "{{count}} han demanat plaça",
+      "requestsTitle": "Sol·licituds de plaça",
+      "queueTitle": "Llista d'espera",
       "requestsSub": "Ningú té plaça fins que l'acceptes. Els que no confirmis es queden esperant.",
       "confirmIn": "Que entri",
       "refuse": "Aquest cop no",

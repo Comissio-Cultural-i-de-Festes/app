@@ -753,6 +753,8 @@
       "queueSub": "In the order they joined. If a place frees up, you decide who takes it.",
       "requests_one": "{{count}} has asked for a place",
       "requests_other": "{{count}} have asked for a place",
+      "requestsTitle": "Requests for a place",
+      "queueTitle": "Waiting list",
       "requestsSub": "Nobody has a place until you accept them. Anyone you don't confirm keeps waiting.",
       "confirmIn": "Let them in",
       "refuse": "Not this time",

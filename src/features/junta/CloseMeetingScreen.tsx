@@ -14,6 +14,8 @@ import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { useBack } from '@/lib/useBack'
 
 import { JuntaHeader } from './JuntaHeader'
+import { LecturaFallida } from './LecturaFallida'
+import { noLlegida } from './noLlegida'
 import { INPUT } from './formBits'
 import { juntaHomeKeys } from './homeApi'
 import { meetingListKeys } from './meetingsApi'
@@ -102,10 +104,30 @@ export function CloseMeetingScreen() {
     },
   })
 
-  if (event.isPending || roster.isPending) return <CloseSkeleton />
+  if (noLlegida(event) || noLlegida(roster)) {
+    return (
+      <main className="min-h-dvh bg-app lg:mx-auto lg:max-w-[960px]">
+        <JuntaHeader
+          viaHistory
+          to="/junta"
+          label={t('junta.back')}
+          title={t('meeting.closeTitle')}
+          senseTornar
+        />
+        <LecturaFallida
+          query={{
+            error: event.error ?? roster.error,
+            refetch: () => Promise.all([event.refetch(), roster.refetch()]),
+          }}
+        />
+      </main>
+    )
+  }
+
+  if (event.data === undefined || roster.data === undefined) return <CloseSkeleton />
 
   const e = event.data
-  if (e === null || e === undefined) {
+  if (e === null) {
     return (
       <main className="min-h-dvh bg-app lg:mx-auto lg:max-w-[960px]">
         <JuntaHeader
@@ -122,7 +144,7 @@ export function CloseMeetingScreen() {
     )
   }
 
-  const rows = roster.data ?? []
+  const rows = roster.data
   // Qui havia dit que hi seria, o qui ja consta que hi era si això és una
   // segona passada.
   const suggested = new Set(

@@ -69,7 +69,8 @@ export interface Home {
 
 const NOTHING: readonly EventRow[] = []
 
-export function useHome(): Home {
+/** `revelat` és el pla que puja a dalt, que pot no ser entre els que porta la paret. */
+export function useHome(revelat?: string): Home {
   const userId = useUserId()
   const horizon = horizonIso()
 
@@ -91,6 +92,7 @@ export function useHome(): Home {
   const view = useAvailability([upcoming, previous])
 
   const eventIds = [...(upcoming.data ?? NOTHING), ...(previous.data ?? NOTHING)].map((e) => e.id)
+  if (revelat !== undefined && !eventIds.includes(revelat)) eventIds.push(revelat)
   const desde = dayStartIso(new Date())
   const summaries = useQuery({
     queryKey: homeKeys.summaries(eventIds, desde),

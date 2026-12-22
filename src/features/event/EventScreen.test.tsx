@@ -413,3 +413,21 @@ it('si la revelació arriba amb la resposta a l’aire, el resguard és del pla 
   expect(resguard).not.toHaveTextContent('Festa Bravo')
   REVELATS.splice(0, REVELATS.length, EVENT)
 })
+
+it('mentre no arriba el resum del pla de dalt, ni places ni respostes', async () => {
+  const altre = { ...EVENT, id: 'event-bravo', titulo: 'Festa Bravo' }
+  revealedRpc.mockImplementation(
+    (name: string) =>
+      Promise.resolve({
+        data: name === 'my_revealed_interests' ? [altre.id] : null,
+        error: null,
+      }) as never,
+  )
+  REVELATS.splice(0, REVELATS.length, altre)
+  renderScreen({ home: true })
+  // La paret falsa només té el resum de l'altre pla.
+  await screen.findByRole('heading', { level: 2, name: /Festa Bravo/ })
+  expect(screen.queryByRole('button', { name: /actions\.yes/ })).not.toBeInTheDocument()
+  expect(screen.queryByText(/home\.places\.left/)).not.toBeInTheDocument()
+  REVELATS.splice(0, REVELATS.length, EVENT)
+})

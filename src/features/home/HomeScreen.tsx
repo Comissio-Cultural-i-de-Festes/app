@@ -24,6 +24,7 @@ import { PendingNote } from '@/features/session/PendingNote'
 import { type Access, accessOf } from '@/features/session/access'
 import { formatDateTime, formatDayNumber, formatOrdinal } from '@/i18n/format'
 import { INTL_LOCALE, type Locale, toLocale } from '@/i18n/locales'
+import { useStalled } from '@/lib/useAvailability'
 import { useOnline } from '@/lib/useOnline'
 import { Avatar } from '@/ui/Avatar/Avatar'
 import { Cares } from '@/ui/Avatar/Cares'
@@ -40,7 +41,7 @@ import { type EventRow, placesLeft } from './api'
 import { type AnswersState, homeCta } from './answer'
 import { movementLine } from './movementLine'
 import { Escoles } from './Escoles'
-import { type EventSummary, summaryOf } from './summary'
+import { type EventSummary, hiEs, summaryOf } from './summary'
 import { type Home, useHome } from './useHome'
 
 /**
@@ -83,7 +84,11 @@ function useAcabatDeCanviar(id: string | null): boolean {
 export function HomeScreen() {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
-  const home = useHome()
+  // El que havies demanat que t'avisessin i ja es pot dir passa davant del que
+  // tocava: és la resposta a una cosa que vas demanar tu. El que hi havia baixa a
+  // la paret, i torna al seu lloc quan hagis contestat i tornis.
+  const revealed = useRevealed()
+  const home = useHome(revealed?.id)
   const [now] = useState(Date.now)
 
   // Ja aprovat? Un perfil pendent pot llegir el calendari (això és el que la
@@ -98,10 +103,6 @@ export function HomeScreen() {
       : 'known'
   const { closed } = access
 
-  // El que havies demanat que t'avisessin i ja es pot dir passa davant del que
-  // tocava: és la resposta a una cosa que vas demanar tu. El que hi havia baixa a
-  // la paret, i torna al seu lloc quan hagis contestat i tornis.
-  const revealed = useRevealed()
   // Menys si n'hi ha un en marxa: aquest és per a ara, i l'altre pot esperar.
   const ara =
     home.hero !== null && eventPhase(home.hero.starts_at, home.hero.ends_at, now) === 'live'
@@ -113,6 +114,17 @@ export function HomeScreen() {
   const hero = events.find((e) => e.id === tocat) ?? (ara ? home.hero : (revealed ?? home.hero))
   const rest = events.filter((e) => e.id !== hero?.id)
   const canviant = useAcabatDeCanviar(hero?.id ?? null)
+  // Sense el resum d'aquest pla no se sap ni quantes places queden ni què vas dir: no
+  // és un zero, és que encara no ha arribat.
+  const falta = hero !== null && answers === 'known' && !hiEs(home.summaries, hero.id)
+  const encallat = useStalled(falta)
+  const respostes: AnswersState = falta
+    ? encallat
+      ? 'unavailable'
+      : 'waiting'
+    : canviant && answers === 'known'
+      ? 'waiting'
+      : answers
 
   // Una sola ronda de signatura per a totes les portades de la pantalla, en lloc
   // d'una per imatge. Els buckets són privats, així que una ruta guardada no
@@ -167,7 +179,7 @@ export function HomeScreen() {
           foto={cover(hero)}
           summary={summaryOf(home.summaries, hero.id)}
           access={access}
-          answers={canviant && answers === 'known' ? 'waiting' : answers}
+          answers={respostes}
           onRetry={home.retryAnswers}
           onToca={() => {
             setTocat(hero.id)
@@ -545,7 +557,7 @@ function Mur({
             <ul key={i}>
               {columna.map((event) => {
                 const { mine, going } = summaryOf(summaries, event.id)
-                const left = closed ? null : placesLeft(event, going)
+                const left = closed || !hiEs(summaries, event.id) ? null : placesLeft(event, going)
                 const foto = cover(event)
                 return (
                   <li key={event.id}>

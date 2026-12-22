@@ -64,6 +64,11 @@ export function summaryOf(summaries: readonly EventSummary[], eventId: string): 
   return summaries.find((s) => s.event_id === eventId) ?? emptySummary(eventId)
 }
 
+/** Si el d'aquest esdeveniment ja ha arribat. */
+export function hiEs(summaries: readonly EventSummary[], eventId: string): boolean {
+  return summaries.some((s) => s.event_id === eventId)
+}
+
 /** Hi compta: ha dit que sí o ja ha passat per la porta. */
 export function isGoing(estado: AttendanceState | null): boolean {
   return estado === 'si' || estado === 'asistio'

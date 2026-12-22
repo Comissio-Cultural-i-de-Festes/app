@@ -991,3 +991,104 @@ begin
     jsonb_build_object('de', v_actor, 'a', p_user_id)
   );
 end $$;
+
+-- ── crear un esdeveniment un sol cop ────────────────────────────────────────
+-- Si la resposta es perd, l'app torna a enviar la mateixa petició i ha de trobar
+-- l'esdeveniment que ja hi ha. En una taula a part: `events` la llegeix tothom.
+create table if not exists private.event_peticions (
+  client_request_id uuid primary key,
+  event_id uuid not null references public.events (id) on delete cascade,
+  actor_id uuid not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists event_peticions_event_id_idx on private.event_peticions (event_id);
+
+revoke all on private.event_peticions from public, anon, authenticated;
+
+create or replace function public.admin_create_event(
+  p_client_request_id uuid,
+  p_titulo text,
+  p_tipo text,
+  p_starts_at timestamptz,
+  p_plazas int default null,
+  p_precio_cents int default 0,
+  p_puntos int default null,
+  p_teaser text default null,
+  p_reveal_at timestamptz default null,
+  p_published boolean default false,
+  p_descripcion text default null,
+  p_ubicacion text default null,
+  p_ends_at timestamptz default null,
+  p_cover_url text default null,
+  p_transport_info text default null,
+  p_cal_confirmacio boolean default false,
+  p_te_cotxes boolean default false,
+  p_abast text default 'comi'
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_actor uuid := (select auth.uid());
+  v_id    uuid;
+  v_de    uuid;
+begin
+  if not private.is_admin() then
+    raise exception 'nomes junta' using errcode = '42501';
+  end if;
+  if p_client_request_id is null then
+    raise exception 'cal un identificador de peticio' using errcode = '22023';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtext('create_event:' || p_client_request_id::text));
+
+  select p.event_id, p.actor_id into v_id, v_de
+    from private.event_peticions p
+   where p.client_request_id = p_client_request_id;
+
+  if v_de <> v_actor then
+    raise exception 'aquest identificador ja s''ha fet servir' using errcode = '22023';
+  end if;
+
+  -- Amb `v_id` és una edició: qui reintenta pot haver tocat el formulari.
+  v_id := public.admin_save_event(
+    p_titulo => p_titulo,
+    p_tipo => p_tipo,
+    p_starts_at => p_starts_at,
+    p_id => v_id,
+    p_plazas => p_plazas,
+    p_precio_cents => p_precio_cents,
+    p_puntos => p_puntos,
+    p_teaser => p_teaser,
+    p_reveal_at => p_reveal_at,
+    p_published => p_published,
+    p_descripcion => p_descripcion,
+    p_ubicacion => p_ubicacion,
+    p_ends_at => p_ends_at,
+    p_cover_url => p_cover_url,
+    p_transport_info => p_transport_info,
+    p_cal_confirmacio => p_cal_confirmacio,
+    p_te_cotxes => p_te_cotxes,
+    p_abast => p_abast
+  );
+
+  insert into private.event_peticions (client_request_id, event_id, actor_id)
+  values (p_client_request_id, v_id, v_actor)
+  on conflict (client_request_id) do nothing;
+
+  return v_id;
+end $$;
+
+revoke all on function public.admin_create_event(
+  uuid, text, text, timestamptz, int, int, int, text, timestamptz, boolean, text, text, timestamptz, text, text, boolean, boolean, text
+) from public, anon;
+grant execute on function public.admin_create_event(
+  uuid, text, text, timestamptz, int, int, int, text, timestamptz, boolean, text, text, timestamptz, text, text, boolean, boolean, text
+) to authenticated, service_role;
+comment on function public.admin_create_event(
+  uuid, text, text, timestamptz, int, int, int, text, timestamptz, boolean, text, text, timestamptz, text, text, boolean, boolean, text
+) is
+  'Com admin_save_event per a un de nou, però repetir la mateixa petició no en crea dos.';

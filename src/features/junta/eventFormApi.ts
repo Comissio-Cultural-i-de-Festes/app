@@ -70,12 +70,15 @@ export async function saveGeo(eventId: string, geo: Geo | null): Promise<void> {
   if (error) throw new DbError(error)
 }
 
-export async function saveEvent(draft: EventDraft): Promise<string> {
-  const { data, error } = await supabase.rpc('admin_save_event', {
+/**
+ * `requestId` és el mateix en tots els intents d'un de nou: si la resposta es perd,
+ * tornar-hi troba el que ja s'ha creat.
+ */
+export async function saveEvent(draft: EventDraft, requestId: string): Promise<string> {
+  const args = {
     p_titulo: draft.titulo,
     p_tipo: draft.tipo,
     p_starts_at: draft.starts_at,
-    ...(draft.id === null ? {} : { p_id: draft.id }),
     ...(draft.plazas === null ? {} : { p_plazas: draft.plazas }),
     p_precio_cents: draft.precio_cents,
     ...(draft.puntos === null ? {} : { p_puntos: draft.puntos }),
@@ -90,7 +93,11 @@ export async function saveEvent(draft: EventDraft): Promise<string> {
     ...(draft.cover_url === null ? {} : { p_cover_url: draft.cover_url }),
     ...(draft.transport_info === null ? {} : { p_transport_info: draft.transport_info }),
     p_abast: draft.abast,
-  })
+  }
+  const { data, error } =
+    draft.id === null
+      ? await supabase.rpc('admin_create_event', { ...args, p_client_request_id: requestId })
+      : await supabase.rpc('admin_save_event', { ...args, p_id: draft.id })
 
   if (error) throw new DbError(error)
   return data

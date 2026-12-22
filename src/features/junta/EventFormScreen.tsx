@@ -137,6 +137,7 @@ function EventForm() {
   const [copying, setCopying] = useState<EventRow | null>(null)
   const [pastAsk, setPastAsk] = useState(false)
   const [now] = useState(() => Date.now())
+  const [requestId] = useState(() => crypto.randomUUID())
 
   const covers = useCovers([form.cover_url])
   const coverPreview = cover?.url ?? covers.data?.get(form.cover_url ?? '') ?? null
@@ -147,7 +148,7 @@ function EventForm() {
       // L'id es queda al formulari així que la fila existeix: si després falla
       // la portada o el mapa, el segon intent l'actualitza.
       const desa = async (draft: EventDraft) => {
-        const saved = await saveEvent(draft)
+        const saved = await saveEvent(draft, requestId)
         setEdits((prev) => ({ ...(prev ?? form), id: saved }))
         return saved
       }

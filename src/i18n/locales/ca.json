@@ -1460,6 +1460,7 @@
         "newEvent": "Desa l'esdeveniment primer, i després podràs demanar les dades de viatger.",
         "sure_one": "Si les deixes de demanar, s'esborraran les dades d'una persona que ja les havia posat. No es poden recuperar.",
         "sure_other": "Si les deixes de demanar, s'esborraran les dades de {{count}} persones que ja les havien posat. No es poden recuperar.",
+        "sureUnknown": "Si les deixes de demanar, s'esborraran les dades que la gent ja hi hagi posat. No es poden recuperar.",
         "sureCta": "Deixa de demanar-les",
         "turnedOn": "Fet: ara es demanen.",
         "turnedOff": "Fet: ja no es demanen.",

@@ -1460,6 +1460,7 @@
         "newEvent": "Guarda primero el evento, y después podrás pedir los datos de viajero.",
         "sure_one": "Si dejas de pedirlos, se borrarán los datos de una persona que ya los había puesto. No se pueden recuperar.",
         "sure_other": "Si dejas de pedirlos, se borrarán los datos de {{count}} personas que ya los habían puesto. No se pueden recuperar.",
+        "sureUnknown": "Si dejas de pedirlos, se borrarán los datos que la gente ya haya puesto. No se pueden recuperar.",
         "sureCta": "Deja de pedirlos",
         "turnedOn": "Hecho: ahora se piden.",
         "turnedOff": "Hecho: ya no se piden.",

@@ -1460,6 +1460,7 @@
         "newEvent": "Save the event first, then you can ask for traveller details.",
         "sure_one": "If you stop asking, the details one person has already added will be deleted. They can't be recovered.",
         "sure_other": "If you stop asking, the details {{count}} people have already added will be deleted. They can't be recovered.",
+        "sureUnknown": "If you stop asking for them, any details people have already entered will be deleted. They can’t be recovered.",
         "sureCta": "Stop asking",
         "turnedOn": "Done: they're asked for now.",
         "turnedOff": "Done: they're no longer asked for.",

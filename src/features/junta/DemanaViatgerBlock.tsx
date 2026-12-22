@@ -83,6 +83,8 @@ export function DemanaViatgerBlock({
   const on = demana.data === true
   const llista = apuntats.data ?? []
   const posades = llista.filter((a) => a.te_dades).length
+  // Sense la llista no se sap què s'esborraria.
+  const perSaber = !apuntats.isSuccess
 
   return (
     <Field label={t('junta.viatgers.flag.label')} hint={t('junta.viatgers.flag.hint')}>
@@ -93,7 +95,7 @@ export function DemanaViatgerBlock({
         onClick={() => {
           setFet(null)
           if (!on) canvia.mutate(true)
-          else if (posades > 0) setSegur(true)
+          else if (perSaber || posades > 0) setSegur(true)
           else canvia.mutate(false)
         }}
         className={
@@ -137,7 +139,9 @@ export function DemanaViatgerBlock({
           }}
         >
           <p className="text-md font-bold [text-wrap:pretty]">
-            {t('junta.viatgers.flag.sure', { count: posades })}
+            {perSaber
+              ? t('junta.viatgers.flag.sureUnknown')
+              : t('junta.viatgers.flag.sure', { count: posades })}
           </p>
         </Confirm>
       ) : null}

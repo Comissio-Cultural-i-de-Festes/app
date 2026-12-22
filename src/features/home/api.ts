@@ -52,8 +52,11 @@ export const homeKeys = {
     ['home', 'summaries', ...eventIds, desde] as const,
 }
 
-/** L'heroi més la llista de «què més ve», en una sola petició. */
-export async function fetchUpcoming(horizon: string, limit = 6): Promise<EventRow[]> {
+/**
+ * L'heroi i tot el que hi ha penjat, en una sola petició. El límit només és un sostre: un
+ * pla que en quedés fora no sortiria enlloc.
+ */
+export async function fetchUpcoming(horizon: string, limit = 20): Promise<EventRow[]> {
   return unwrapAs<EventRow[]>(
     supabase
       .from('events_public')

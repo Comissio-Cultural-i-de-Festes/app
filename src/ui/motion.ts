@@ -91,11 +91,6 @@ export function after(animation: Animation | null, done: () => void): void {
   animation.addEventListener('cancel', once)
 }
 
-/** On és ara mateix, per començar el següent moviment des d'allà i no des del repòs. */
-export function placeOf(node: Element): string {
-  return getComputedStyle(node).transform
-}
-
 /**
  * La pantalla nova puja al seu lloc. L'opacitat comença per sobre de zero perquè
  * el primer fotograma no sigui mai en blanc: en un mòbil lent, una pantalla que

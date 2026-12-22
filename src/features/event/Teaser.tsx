@@ -21,16 +21,6 @@ import { Button } from '@/ui/Button/Button'
  * sense interval. «Avisa'm» no és apuntar-se i el text ho ha de dir.
  */
 
-/** El xip de la cantonada, a la pantalla de l'esdeveniment. */
-export function HiddenChip() {
-  const { t } = useTranslation()
-  return (
-    <p className="eyebrow-sm rounded-xs border border-[var(--ds-unknown)] px-4 py-3 text-unknown">
-      {t('event.teaser.chip')}
-    </p>
-  )
-}
-
 /** El compte enrere gran de la pantalla de l'esdeveniment: tres blocs. */
 export function BigCountdown({ revealAt }: { readonly revealAt: string }) {
   const { t } = useTranslation()

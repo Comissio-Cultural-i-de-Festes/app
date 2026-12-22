@@ -80,9 +80,6 @@ export const formatDayRange = (from: Date, to: Date, l: Locale): string =>
 
 export const formatMonthShort = (d: Date, l: Locale): string => dtf(l, { month: 'short' }).format(d)
 
-/** Sense any: l'activitat ja identifica la nit. */
-export const formatMonthLong = (d: Date, l: Locale): string => dtf(l, { month: 'long' }).format(d)
-
 export const formatDayNumber = (d: Date, l: Locale): string => dtf(l, { day: 'numeric' }).format(d)
 
 export const formatWeekdayLong = (d: Date, l: Locale): string =>

@@ -34,8 +34,6 @@ export type EventRow = Definite<
   | 'minuts_memoria'
 >
 
-export type AttendanceTable = Database['public']['Tables']['attendances']['Row']
-export type ProfileRow = Database['public']['Tables']['profiles']['Row']
 export type PeriodRow = Database['public']['Tables']['ranking_periods']['Row']
 
 export type RankingReturn = Database['public']['Functions']['ranking_period']['Returns'][number]

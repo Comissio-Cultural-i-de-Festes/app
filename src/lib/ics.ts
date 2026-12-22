@@ -1,4 +1,5 @@
 import { brand } from '@/config/brand'
+import { safeFilename } from '@/lib/share'
 
 /**
  * Un esdeveniment cap al calendari del telèfon.
@@ -155,12 +156,5 @@ export function buildIcs(
 
 /** Un nom que algú veurà a la carpeta de descàrregues. */
 export function icsFilename(titol: string): string {
-  const slug = titol
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 60)
-  return `${slug === '' ? 'esdeveniment' : slug}.ics`
+  return safeFilename([titol], 'esdeveniment', 'ics')
 }

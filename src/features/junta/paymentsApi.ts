@@ -1,5 +1,5 @@
 import { DbError, unwrapAs } from '@/lib/db'
-import type { Escola, MemberRole } from '@/lib/model'
+import type { Escola } from '@/lib/model'
 import { supabase } from '@/lib/supabase'
 
 /** El pagament es fa fora de l'app; aquí només es marca. */
@@ -18,20 +18,10 @@ export interface AttendeeRow {
   } | null
 }
 
-export interface AdminRow {
-  readonly id: string
-  readonly nombre: string
-  readonly avatar_url: string | null
-  readonly escola: Escola | null
-  readonly role: MemberRole
-}
-
 export const paymentKeys = {
   attendees: (eventId: string) => ['junta', 'payments', eventId] as const,
   queue: (eventId: string) => ['junta', 'queue', eventId] as const,
   requests: (eventId: string) => ['junta', 'requests', eventId] as const,
-  admins: () => ['junta', 'admins'] as const,
-  members: () => ['junta', 'members'] as const,
 }
 
 /**
@@ -89,37 +79,6 @@ export async function setPaid(attendanceId: string, pagado: boolean): Promise<vo
   const { error } = await supabase.rpc('admin_set_paid', {
     p_attendance_id: attendanceId,
     p_pagado: pagado,
-  })
-  if (error) throw new DbError(error)
-}
-
-export async function fetchAdmins(): Promise<AdminRow[]> {
-  return unwrapAs<AdminRow[]>(
-    supabase
-      .from('profiles')
-      .select('id, nombre, avatar_url, escola, role')
-      .in('role', ['admin', 'owner'])
-      .eq('estat', 'actiu')
-      .order('nombre'),
-  )
-}
-
-/** Socis actius que encara no dirigeixen res. */
-export async function fetchMembers(): Promise<AdminRow[]> {
-  return unwrapAs<AdminRow[]>(
-    supabase
-      .from('profiles')
-      .select('id, nombre, avatar_url, escola, role')
-      .eq('role', 'member')
-      .eq('estat', 'actiu')
-      .order('nombre'),
-  )
-}
-
-export async function setRole(userId: string, role: MemberRole): Promise<void> {
-  const { error } = await supabase.rpc('admin_set_member_role', {
-    p_user_id: userId,
-    p_role: role,
   })
   if (error) throw new DbError(error)
 }

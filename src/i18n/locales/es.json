@@ -627,7 +627,7 @@
     "juntaTitle": "Ideas",
     "juntaLede": "Acéptalas o descártalas.",
     "juntaOpen": "{{count}} abiertas",
-    "accept": "Conviértela en evento",
+    "accept": "Aceptarla",
     "discard": "Descártala",
     "whyNot": "Por qué no",
     "whyNotPlaceholder": "Por qué no",
@@ -694,7 +694,7 @@
     "noEvents": "Todavía no hay nada en el calendario. Crea el primero.",
     "draft": "borrador",
     "youAreAdmin": "Eres admin: puedes crear eventos, fichar gente, dar puntos y nombrar otros admins.",
-    "youAreOwner": "Eres owner: además de lo que hace un admin, puedes quitar admins y traspasar el rol owner.",
+    "youAreOwner": "Eres propietario: además de lo que hace un admin, puedes quitar admins y traspasar la propiedad.",
     "extern": {
       "title": "Viene de fuera",
       "isExtern": "Marcado como externo: no tiene escuela y no cuenta para ninguna.",
@@ -801,8 +801,8 @@
       "descriptionPlaceholder": "Qué habrá, quién toca, qué hay que llevar",
       "transport": "Cómo se vuelve",
       "transportPlaceholder": "El último tren, el bus nocturno, quién lleva coche",
-      "reveal": "Revelación programada",
-      "revealSub": "Publícalo tapado: hasta la hora que digas, la gente solo ve el teaser y la cuenta atrás.",
+      "reveal": "Plan tapado",
+      "revealSub": "Publícalo tapado: hasta la hora que digas, la gente solo ve la pista y la cuenta atrás.",
       "revealAt": "Se destapa",
       "teaser": "Qué se ve mientras tanto",
       "teaserHint": "Una pista, sin decir qué es.",
@@ -834,8 +834,8 @@
       "deleteAsk": "¿Seguro? Desaparece para siempre, con quien se haya apuntado. No se puede deshacer.",
       "deleteConfirm": "Bórralo",
       "deleteHasPoints": "Este ya tiene puntos dados y no se puede borrar: los puntos se quedarían sin saber de dónde vienen. Despublícalo y desaparece de la pared de todos.",
-      "previewBeforeReveal": "Antes de revelar",
-      "previewAfterReveal": "Tras revelar",
+      "previewBeforeReveal": "Antes de destapar",
+      "previewAfterReveal": "Una vez destapado",
       "previewDetail": "Ficha",
       "preview": "Vista previa",
       "previewBack": "Vuelve a editar",
@@ -848,7 +848,7 @@
       "coverFailed": "La portada no se ha podido subir; el evento se ha guardado sin ella. Vuelve a probarlo cuando quieras.",
       "endsBeforeStarts": "El final es antes del inicio.",
       "endsRequired": "Falta la hora de final. Es de donde salen las horas de la memoria.",
-      "revealAfterStarts": "La revelación es después de que empiece: no destaparía nada.",
+      "revealAfterStarts": "Se tiene que destapar antes de que empiece.",
       "eines": {
         "title": "Herramientas de esta actividad",
         "ledeDraft": "Es un borrador: el escáner, el alta, los puntos y los pagos aparecen cuando lo publiques.",
@@ -1133,11 +1133,11 @@
     },
     "role": {
       "admin": "Junta",
-      "owner": "Owner"
+      "owner": "Propietario"
     },
     "roles": {
       "title": "Quién la lleva",
-      "what": "Un admin crea eventos, escanea en la puerta, aprueba socios y puede nombrar otros admins. El owner, además, puede quitar admins y traspasar la propiedad.",
+      "what": "Un admin crea eventos, escanea en la puerta, aprueba socios y puede nombrar otros admins. El propietario, además, puede quitar admins y traspasar la propiedad.",
       "audited": "Todo lo que hagas aquí queda en el registro con tu nombre.",
       "you": "Tú",
       "change": "Cambia",
@@ -1160,7 +1160,7 @@
       "role": {
         "member": "Socio",
         "admin": "Admin",
-        "owner": "Owner"
+        "owner": "Propietario"
       },
       "means": {
         "member": "Pierde el panel de junta. Los puntos, las asistencias y las fotos se quedan.",
@@ -1170,12 +1170,12 @@
       "log": {
         "named": "{{actor}} ha hecho admin a {{target}}",
         "demoted": "{{actor}} le ha quitado el admin a {{target}}",
-        "promotedOwner": "{{actor}} ha hecho owner a {{target}}",
+        "promotedOwner": "{{actor}} ha hecho propietario a {{target}}",
         "transfer": "{{actor}} ha traspasado la propiedad a {{target}}"
       },
       "transfer": {
         "title": "Traspasa la propiedad",
-        "why": "En junio, cuando la junta cambia. Tiene que haber siempre exactamente un owner, así que cuando la des dejarás de tenerla.",
+        "why": "En junio, cuando la junta cambia. Siempre hay exactamente un propietario: cuando pases la propiedad, dejarás de tenerla.",
         "start": "Traspásala a otra persona",
         "step1": "Paso 1 de 2 · a quién",
         "step2": "Paso 2 de 2 · confirma",
@@ -1183,10 +1183,10 @@
         "chosen": "Elegido",
         "adminsOnly": "Solo se puede traspasar a un admin.",
         "noAdmins": "Todavía no hay ningún admin. Nombra uno primero, aquí arriba.",
-        "willBe": "{{name}} será el owner",
+        "willBe": "La propiedad será de {{name}}",
         "consequence": "Tú pasarás a admin. Desde ese momento solo quien la reciba puede devolvértela, y si pierde la cuenta de Google tendrás que pedir ayuda a quien mantiene la app.",
         "agreed": "Lo he hablado con {{name}} y lo sabe",
-        "confirm": "Haz owner a {{name}}"
+        "confirm": "Pasa la propiedad a {{name}}"
       },
       "rowSub": "Sube, baja y traspasa la propiedad"
     },
@@ -1226,7 +1226,7 @@
         "set_hores": "{{actor}} ha cambiado las horas de una actividad",
         "visa_hores": "{{actor}} ha visado las horas de una actividad",
         "hores_persona": "{{actor}} ha cambiado las horas de alguien en una actividad",
-        "reveal_push": "Se ha enviado la notificación de una revelación",
+        "reveal_push": "Se ha enviado el aviso de un plan destapado",
         "avis": "{{actor}} ha propuesto un aviso a {{target}}",
         "avis_pendent": "{{actor}} ha registrado un aviso pendiente para alguien sin cuenta",
         "retira_avis": "{{actor}} ha retirado un aviso a {{target}}",
@@ -1821,11 +1821,11 @@
     "edit": "Edita la reunión",
     "closeAgain": "Después se puede corregir quién estuvo. Los puntos ya dados no se quitan.",
     "closeAgainNoPoints": "Después se puede corregir quién estuvo.",
-    "shared": "repartidos al cerrarla",
+    "shared": "en total",
     "actaLabel": "Acta",
     "actaPlaceholder": "Qué se ha decidido",
     "actaHint": "Opcional.",
-    "done": "{{quants}} de {{total}} estaban",
+    "done": "de {{total}} estuvieron",
     "juntaOnly": "Las de junta solo las veis vosotros.",
     "title": "Reuniones",
     "callNew": "Convoca una reunión",

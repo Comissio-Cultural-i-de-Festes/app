@@ -627,7 +627,7 @@
     "juntaTitle": "Idees",
     "juntaLede": "Accepta-les o descarta-les.",
     "juntaOpen": "{{count}} obertes",
-    "accept": "Fes-ne un esdeveniment",
+    "accept": "Accepta-la",
     "discard": "Descarta-la",
     "whyNot": "Per què no",
     "whyNotPlaceholder": "Per què no",
@@ -694,7 +694,7 @@
     "noEvents": "Encara no hi ha res al calendari. Crea el primer.",
     "draft": "esborrany",
     "youAreAdmin": "Ets admin: pots crear esdeveniments, fitxar gent, donar punts i nomenar altres admins.",
-    "youAreOwner": "Ets owner: a més del que fa un admin, pots treure admins i traspassar el rol owner.",
+    "youAreOwner": "Ets propietari: a més del que fa un admin, pots treure admins i traspassar la propietat.",
     "extern": {
       "title": "Ve de fora",
       "isExtern": "Marcat com a extern: no té escola i no compta per a cap.",
@@ -801,8 +801,8 @@
       "descriptionPlaceholder": "Què hi haurà, qui hi toca, què cal portar",
       "transport": "Com es torna",
       "transportPlaceholder": "L'últim tren, el bus nocturn, qui fa cotxe",
-      "reveal": "Revelació programada",
-      "revealSub": "Publica-ho tapat: fins a l'hora que diguis, la gent només veu el teaser i el compte enrere.",
+      "reveal": "Plan tapat",
+      "revealSub": "Publica-ho tapat: fins a l'hora que diguis, la gent només veu la pista i el compte enrere.",
       "revealAt": "Es destapa",
       "teaser": "Què es veu mentrestant",
       "teaserHint": "Una pista, sense dir què és.",
@@ -834,8 +834,8 @@
       "deleteAsk": "Segur? Desapareix per sempre, amb qui s'hi hagi apuntat. No es pot desfer.",
       "deleteConfirm": "Esborra-ho",
       "deleteHasPoints": "Aquest ja té punts donats i no es pot esborrar: els punts es quedarien sense saber d’on venen. Despublica’l i desapareix de la paret de tothom.",
-      "previewBeforeReveal": "Abans de revelar",
-      "previewAfterReveal": "Un cop revelat",
+      "previewBeforeReveal": "Abans de destapar",
+      "previewAfterReveal": "Un cop destapat",
       "previewDetail": "Fitxa",
       "preview": "Vista prèvia",
       "previewBack": "Torna a editar",
@@ -848,7 +848,7 @@
       "coverFailed": "La portada no s'ha pogut pujar; l'esdeveniment s'ha desat sense. Torna-hi quan vulguis.",
       "endsBeforeStarts": "El final és abans de l'inici.",
       "endsRequired": "Falta l'hora de final. És d'on surten les hores de la memòria.",
-      "revealAfterStarts": "El reveal és després que comenci: no destaparia res.",
+      "revealAfterStarts": "S'ha de destapar abans que comenci.",
       "eines": {
         "title": "Eines d'aquesta activitat",
         "ledeDraft": "És un esborrany: l'escàner, l'alta, els punts i els pagaments hi surten quan el publiquis.",
@@ -1133,11 +1133,11 @@
     },
     "role": {
       "admin": "Junta",
-      "owner": "Owner"
+      "owner": "Propietari"
     },
     "roles": {
       "title": "Qui la porta",
-      "what": "Un admin crea esdeveniments, escaneja a la porta, aprova socis i pot nomenar altres admins. L'owner, a més, pot treure admins i traspassar la propietat.",
+      "what": "Un admin crea esdeveniments, escaneja a la porta, aprova socis i pot nomenar altres admins. El propietari, a més, pot treure admins i traspassar la propietat.",
       "audited": "Tot el que facis aquí queda al registre amb el teu nom.",
       "you": "Tu",
       "change": "Canvia",
@@ -1160,7 +1160,7 @@
       "role": {
         "member": "Soci",
         "admin": "Admin",
-        "owner": "Owner"
+        "owner": "Propietari"
       },
       "means": {
         "member": "Perd el panell de junta. Els punts, les assistències i les fotos es queden.",
@@ -1170,12 +1170,12 @@
       "log": {
         "named": "{{actor}} ha fet {{target}} admin",
         "demoted": "{{actor}} li ha tret l'admin a {{target}}",
-        "promotedOwner": "{{actor}} ha fet {{target}} owner",
+        "promotedOwner": "{{actor}} ha fet {{target}} propietari",
         "transfer": "{{actor}} ha traspassat la propietat a {{target}}"
       },
       "transfer": {
         "title": "Traspassa la propietat",
-        "why": "Al juny, quan la junta canvia. Hi ha d'haver sempre exactament un owner, així que quan la donis deixaràs de tenir-la.",
+        "why": "Al juny, quan la junta canvia. Sempre hi ha exactament un propietari: quan passis la propietat, deixaràs de tenir-la.",
         "start": "Traspassa-la a algú altre",
         "step1": "Pas 1 de 2 · a qui",
         "step2": "Pas 2 de 2 · confirma",
@@ -1183,10 +1183,10 @@
         "chosen": "Triat",
         "adminsOnly": "Només es pot traspassar a un admin.",
         "noAdmins": "Encara no hi ha cap admin. Nomena'n un primer, aquí sobre.",
-        "willBe": "{{name}} serà l'owner",
+        "willBe": "La propietat serà de {{name}}",
         "consequence": "Tu passaràs a admin. Des d'aquest moment només qui la rebi pot tornar-te-la, i si perd el compte del Google hauràs de demanar ajuda a qui manté l'app.",
         "agreed": "Ho he parlat amb {{name}} i ho sap",
-        "confirm": "Fes {{name}} owner"
+        "confirm": "Passa la propietat a {{name}}"
       },
       "rowSub": "Puja, baixa i traspassa la propietat"
     },
@@ -1226,7 +1226,7 @@
         "set_hores": "{{actor}} ha canviat les hores d'una activitat",
         "visa_hores": "{{actor}} ha visat les hores d'una activitat",
         "hores_persona": "{{actor}} ha canviat les hores d'algú en una activitat",
-        "reveal_push": "S'ha enviat la notificació d'una revelació",
+        "reveal_push": "S'ha enviat l'avís d'un plan destapat",
         "avis": "{{actor}} ha proposat un avís a {{target}}",
         "avis_pendent": "{{actor}} ha registrat un avís pendent per a algú sense compte",
         "retira_avis": "{{actor}} ha retirat un avís a {{target}}",
@@ -1821,11 +1821,11 @@
     "edit": "Edita la reunió",
     "closeAgain": "Després es pot corregir qui hi era. Els punts ja donats no es treuen.",
     "closeAgainNoPoints": "Després es pot corregir qui hi era.",
-    "shared": "repartits en tancar-la",
+    "shared": "en total",
     "actaLabel": "Acta",
     "actaPlaceholder": "Què s'ha decidit",
     "actaHint": "Opcional.",
-    "done": "{{quants}} de {{total}} hi eren",
+    "done": "de {{total}} hi eren",
     "juntaOnly": "Les de junta només les veieu vosaltres.",
     "title": "Reunions",
     "callNew": "Convoca una reunió",

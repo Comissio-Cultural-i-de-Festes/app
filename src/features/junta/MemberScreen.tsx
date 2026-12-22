@@ -13,6 +13,7 @@ import { ROW, RowBody } from '@/ui/Row/Row'
 
 import { AdjustPointsBlock } from './AdjustPointsBlock'
 import { AvisosBlock } from './AvisosBlock'
+import { EstatSociBlock } from './EstatSociBlock'
 import { ExternBlock } from './ExternBlock'
 import { JuntaHeader } from './JuntaHeader'
 import { MemberLedgerBlock } from './MemberLedgerBlock'
@@ -89,13 +90,8 @@ export function MemberScreen() {
         })
 
   return (
-    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+32px)]">
-      <JuntaHeader
-        viaHistory
-        to="/junta/socis"
-        label={t('junta.members.title')}
-        className="lg:hidden"
-      />
+    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+32px)] lg:mx-auto lg:max-w-[960px]">
+      <JuntaHeader viaHistory to="/junta/socis" label={t('junta.members.title')} senseTornar />
 
       <div className={`pt-8 ${GUTTER}`}>
         {soci.isPending ? (
@@ -152,6 +148,9 @@ export function MemberScreen() {
             <AdjustPointsBlock userId={userId} nombre={dades.nombre} />
             <AvisosBlock userId={userId} nombre={dades.nombre} />
             <ExternBlock userId={userId} extern={dades.extern} />
+            {dades.estat === 'actiu' || dades.estat === 'baixa' ? (
+              <EstatSociBlock userId={userId} nombre={dades.nombre} estat={dades.estat} />
+            ) : null}
           </>
         )}
       </div>

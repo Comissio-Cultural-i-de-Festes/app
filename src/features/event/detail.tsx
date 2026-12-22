@@ -41,7 +41,7 @@ export function Torna() {
         to="/"
         onClick={onClick}
         aria-label={t('actions.back')}
-        className="absolute top-[var(--ds-safe-top-min)] left-[10px] grid size-[48px] place-items-center bg-[var(--torna,var(--lletra))] text-3xl font-bold text-[var(--torna-lletra,var(--paper))] no-underline"
+        className="absolute top-[var(--ds-safe-top-min)] left-[var(--ds-gutter)] grid size-[48px] place-items-center bg-[var(--torna,var(--lletra))] text-3xl font-bold text-[var(--torna-lletra,var(--paper))] no-underline"
       >
         <span aria-hidden="true">←</span>
       </Link>

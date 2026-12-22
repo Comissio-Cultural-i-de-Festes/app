@@ -688,8 +688,6 @@
     "needsSignalBody": "Aún no está en el móvil, y sin red no se puede descargar. La puerta sí funciona sin red.",
     "needsSignalBack": "Vuelve a la zona junta",
     "newEvent": "Crea un evento",
-    "invitesSub": "El código del grupo y quién quiere entrar",
-    "paymentsSub": "Quién ha pagado, quién pide plaza y la lista de espera",
     "noEvents": "Todavía no hay nada en el calendario. Crea el primero.",
     "draft": "borrador",
     "youAreAdmin": "Eres admin: puedes crear eventos, fichar gente, dar puntos y nombrar otros admins.",
@@ -958,8 +956,7 @@
       "lede": "Quién se ha ido, quién vuelve. Dar de baja no borra nada: la persona deja de entrar en la app y lo que hizo sigue contando en la historia.",
       "avisos_one": "{{count}} aviso",
       "avisos_other": "{{count}} avisos",
-      "avisosPes": "peso {{total}}",
-      "toolSub": "Quién hay, y dar de baja a quien se ha ido"
+      "avisosPes": "peso {{total}}"
     },
     "soci": {
       "backLabel": "Su ficha",
@@ -1119,7 +1116,6 @@
     },
     "roles": {
       "title": "Quién la lleva",
-      "rowSub": "Sube, baja y traspasa la propiedad",
       "what": "Un admin crea eventos, escanea en la puerta, aprueba socios y puede nombrar otros admins. El owner, además, puede quitar admins y traspasar la propiedad.",
       "audited": "Todo lo que hagas aquí queda en el registro con tu nombre.",
       "you": "Tú",
@@ -1170,7 +1166,8 @@
         "consequence": "Tú pasarás a admin. Desde ese momento solo quien la reciba puede devolvértela, y si pierde la cuenta de Google tendrás que pedir ayuda a quien mantiene la app.",
         "agreed": "Lo he hablado con {{name}} y lo sabe",
         "confirm": "Haz owner a {{name}}"
-      }
+      },
+      "rowSub": "Sube, baja y traspasa la propiedad"
     },
     "audit": {
       "title": "El registro",
@@ -1278,7 +1275,8 @@
       "estats": {
         "title": "Los avisos de este curso",
         "sub": "Cuánta gente hay en cada escalón. La expulsión es una votación de la junta, no una baja.",
-        "aria": "Los escalones de avisos de este curso. Abre la lista de socios"
+        "aria": "Los escalones de avisos de este curso. Abre la lista de socios",
+        "cap": "Nadie ha llegado a ningún escalón."
       },
       "pendentsFeina_one": "aviso pendiente pide una decisión",
       "pendentsFeina_other": "avisos pendientes piden una decisión",
@@ -1299,7 +1297,6 @@
       "soonFailedSub": "Puede que haya y no los veamos. No crees nada nuevo hasta que cargue.",
       "how": "Cómo funciona la comi",
       "howSub": "Los periodos, el baremo, los grados y el registro",
-      "proposalsSub": "Las que ha propuesto la gente, pendientes de decidir",
       "periodsStale": "Los trimestres no cubren el día de hoy",
       "periodsOk": "Cuándo empieza y acaba cada trimestre",
       "hores_one": "actividad por visar",
@@ -1309,7 +1306,6 @@
     },
     "dashboard": {
       "title": "El panel",
-      "rowSub": "Quién se está descolgando y qué hacemos",
       "lead": "Datos desde septiembre. Se actualiza solo; no hay que exportar nada.",
       "drifting": {
         "title": "Seguimiento",
@@ -1435,7 +1431,6 @@
     },
     "photos": {
       "title": "Fotos denunciadas",
-      "rowSub": "Las que alguien ha pedido que miréis",
       "empty": "Ninguna. Nadie ha pedido que miréis nada.",
       "by": "{{event}} · subida por {{name}}",
       "times_one": "{{count}} persona lo ha pedido",
@@ -1536,9 +1531,6 @@
       "people_one": "{{count}} persona",
       "people_other": "{{count}} personas",
       "lede": "Las horas salen de la hora de entrada y la de salida. Corrige solo a quien no cuadre y vísalo cuando esté bien.",
-      "duration": "Duración",
-      "persons": "Personas",
-      "inTotal": "En total",
       "nobody": "Todavía no consta nadie.",
       "change": "Cambia",
       "backToCalc": "Vuelve al cálculo",
@@ -1554,8 +1546,6 @@
       "unsign": "Deshaz el visto",
       "unsignAsk": "Si lo deshaces, las horas vuelven a provisionales en {{gent}}. Los números no cambian; lo que cambia es que vuelven a decir «pendiente».",
       "summaryLede": "Las horas que lleva cada uno este curso. Se cuentan cuando la junta visa una actividad hecha en la universidad.",
-      "totalCourse": "en total este curso",
-      "withHours": "socios con horas",
       "pendingWork_one": "{{h}} aún por visar, en {{count}} actividad.",
       "pendingWork_other": "{{h}} aún por visar, en {{count}} actividades.",
       "search": "Busca por nombre",
@@ -1565,7 +1555,9 @@
       "summaryEmpty": "Todavía no hay ninguna. Las habrá cuando se vise la primera actividad hecha en la universidad.",
       "noMatch": "Ningún socio con ese nombre.",
       "summaryNote": "De más horas a menos. Para corregir una, entra en la actividad: aquí no se toca nada.",
-      "rowSub": "Cuántas ha hecho cada uno este curso"
+      "line_one": "{{h}} en total · {{count}} socio con horas",
+      "line_other": "{{h}} en total · {{count}} socios con horas",
+      "eventLine": "{{durada}} · {{gent}} · {{total}} en total"
     }
   },
   "viatger": {
@@ -2036,8 +2028,7 @@
     "memberSince": "socio desde {{year}}",
     "youAreJunta": "Eres de la junta",
     "stats": {
-      "points": "puntos",
-      "position": "de {{total}}"
+      "points": "puntos"
     },
     "breakdown": {
       "title": "De dónde vienen los puntos",

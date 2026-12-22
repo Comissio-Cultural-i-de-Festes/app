@@ -45,17 +45,21 @@ export function PhotoReportsScreen() {
   const rows = reports.data ?? []
 
   return (
-    <main className="min-h-dvh bg-app pb-10">
-      <JuntaHeader viaHistory to="/junta" label={t('junta.back')} className="lg:hidden" />
-
-      <div className={`pt-2 ${GUTTER}`}>
-        <div className="flex items-baseline justify-between gap-5">
-          <h1 className="display text-d-md">{t('junta.photos.title')}</h1>
+    <main className="min-h-dvh bg-app pb-10 lg:mx-auto lg:max-w-[960px]">
+      <JuntaHeader
+        viaHistory
+        to="/junta"
+        label={t('junta.back')}
+        title={t('junta.photos.title')}
+        aside={
           <span className="tabular text-sm-lo font-bold text-warning">
             {rows.length > 0 ? String(rows.length) : ''}
           </span>
-        </div>
+        }
+        senseTornar
+      />
 
+      <div className={`pt-2 ${GUTTER}`}>
         {reports.isPending ? (
           <ReportsSkeleton />
         ) : reports.isError ? (

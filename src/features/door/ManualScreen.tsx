@@ -169,7 +169,7 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
   }
 
   return (
-    <main className="flex min-h-dvh flex-col bg-[var(--ds-bg-door)]">
+    <main className="flex min-h-dvh flex-col bg-[var(--ds-bg-door)] lg:mx-auto lg:max-w-[960px]">
       <header className="px-[var(--ds-gutter)] pt-[max(calc(var(--ds-safe-top)+8px),12px)] pb-2">
         <div className="flex flex-wrap items-center gap-x-6">
           <Link

@@ -36,14 +36,14 @@ export function GimcanaTeamsScreen() {
       to={`/junta/esdeveniment/${id}/gimcana`}
       label={t('gimcana.title')}
       title={t('junta.gimcana.teamsTitle')}
-      className="lg:hidden"
+      senseTornar
     />
   )
 
   const gimcana = row.data ?? null
 
   return (
-    <main className="min-h-dvh bg-app pb-10">
+    <main className="min-h-dvh bg-app pb-10 lg:mx-auto lg:max-w-[960px]">
       {gimcana !== null && gimcana.mena_equips !== 'escoles' ? (
         <GimcanaTeamsBlock gimcanaId={gimcana.id} eventId={id} header={header} />
       ) : (

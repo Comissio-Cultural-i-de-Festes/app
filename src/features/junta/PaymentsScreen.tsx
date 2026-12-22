@@ -100,16 +100,13 @@ export function PaymentsScreen() {
       <JuntaHeader
         viaHistory
         to="/junta"
-        className="lg:hidden"
         label={t('junta.back')}
-        aside={<Picker list={list} chosen={chosen} className="max-w-[220px] text-right" />}
+        title={t('junta.payments.title')}
+        senseTornar
       />
 
-      {/* El portàtil no té enllaç de tornada on penjar-lo, així que el selector té la
-          seva pròpia fila. Sense ell, la pantalla de taula només podria liquidar
-          el primer esdeveniment del calendari. */}
-      <div className="hidden items-center gap-6 border-b border-surface-5 px-14 py-6 lg:flex">
-        <Picker list={list} chosen={chosen} />
+      <div className={`pt-3 lg:px-14 ${GUTTER}`}>
+        <Picker list={list} chosen={chosen} className="w-full" />
       </div>
 
       <div className="lg:grid lg:grid-cols-[1fr_340px] lg:items-start lg:gap-15 lg:px-14 lg:pb-16">
@@ -405,7 +402,7 @@ function Picker({
         onChange={(e) => {
           void navigate(`/junta/pagaments/${e.target.value}`, { replace: true })
         }}
-        className={`eyebrow min-h-[44px] min-w-0 truncate bg-transparent text-fg-muted ${className}`}
+        className={`eyebrow min-h-[44px] min-w-0 truncate bg-transparent text-fg ${className}`}
       >
         {known ? null : (
           <option value="" disabled>
@@ -468,7 +465,7 @@ function PaidList({
         <p className="mb-4 text-md font-semibold text-fg-secondary [overflow-wrap:anywhere]">
           {formatDateTime(new Date(event.starts_at), locale)} · {eventTitle(event.titulo)}
         </p>
-        <h1 className="display text-d-md">{t(head.titleKey)}</h1>
+        <h2 className="display text-d-s">{t(head.titleKey)}</h2>
 
         {loading ? (
           <Skeleton>

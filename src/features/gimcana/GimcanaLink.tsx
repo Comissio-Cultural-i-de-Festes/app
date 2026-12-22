@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { fetchGimcana, gimcanaKeys } from './api'
+import { Chevron } from '@/ui/Chevron/Chevron'
 
 /**
  * La porta de la gimcana, al detall de l'activitat.
@@ -37,9 +38,7 @@ export function GimcanaLink({ eventId }: { readonly eventId: string }) {
             {a_la_cua > 0 ? ` · ${t('gimcana.inQueue', { count: a_la_cua })}` : ''}
           </span>
         </span>
-        <span aria-hidden="true" className="flex-none text-2xl text-fg-muted-lo">
-          ›
-        </span>
+        <Chevron />
       </Link>
     </section>
   )

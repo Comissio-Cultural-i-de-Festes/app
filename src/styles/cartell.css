@@ -274,8 +274,13 @@
   .tapat {
     position: relative;
     container-type: inline-size;
-    min-height: 150cqw;
     background: var(--paper);
+  }
+
+  /* Els grans es queden amb la seva alçada: sense contenidor, `cqw` és l'amplada
+   * de la finestra. */
+  .tapat:not(.cartell-gran, .cartell-fitxa) {
+    min-height: 150cqw;
   }
 
   .mur .tapat {

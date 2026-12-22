@@ -14,6 +14,7 @@ import { useSignedUrls } from '@/lib/useSignedUrls'
 
 import { type Night, fetchNights, pathsOf, photoKeys, removeExitPhoto, shapeOf } from './api'
 import { ButtonLink } from '@/ui/Button/Button'
+import { Chevron } from '@/ui/Chevron/Chevron'
 
 /**
  * Les teves nits, dues fotografies cada vegada.
@@ -214,9 +215,7 @@ export function DiptychScreen() {
                       {summary(other, locale, t)}
                     </span>
                   </span>
-                  <span aria-hidden="true" className="flex-none text-lg text-fg-muted">
-                    ›
-                  </span>
+                  <Chevron />
                 </Link>
               </li>
             ))}

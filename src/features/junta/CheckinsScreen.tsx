@@ -74,13 +74,13 @@ export function CheckinsScreen() {
   const list = rows.data ?? []
 
   return (
-    <main className="min-h-dvh bg-app">
+    <main className="min-h-dvh bg-app lg:mx-auto lg:max-w-[960px]">
       <JuntaHeader
         viaHistory
         to={`/junta/esdeveniment/${eventId}`}
         label={event.data?.titulo ?? t('actions.back')}
         title={t('junta.checkins.title')}
-        className="lg:hidden"
+        senseTornar
       />
 
       <p className={`pt-7 text-sm text-fg-secondary [text-wrap:pretty] ${GUTTER}`}>

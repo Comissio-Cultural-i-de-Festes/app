@@ -107,13 +107,13 @@ export function CloseMeetingScreen() {
   const e = event.data
   if (e === null || e === undefined) {
     return (
-      <main className="min-h-dvh bg-app">
+      <main className="min-h-dvh bg-app lg:mx-auto lg:max-w-[960px]">
         <JuntaHeader
           viaHistory
           to="/junta"
           label={t('junta.back')}
           title={t('meeting.closeTitle')}
-          className="lg:hidden"
+          senseTornar
         />
         <p role="alert" className={`pt-8 text-md font-bold text-error ${GUTTER}`}>
           {t('errors.notFound')}
@@ -139,13 +139,13 @@ export function CloseMeetingScreen() {
   }
 
   return (
-    <main className="min-h-dvh bg-app pb-14">
+    <main className="min-h-dvh bg-app pb-14 lg:mx-auto lg:max-w-[960px]">
       <JuntaHeader
         viaHistory
         to="/junta"
         label={t('junta.back')}
         title={t('meeting.closeTitle')}
-        className="lg:hidden"
+        senseTornar
       />
 
       <div className={`pt-8 ${GUTTER}`}>

@@ -53,13 +53,13 @@ export function IdeasReviewScreen() {
   const rows = (list.data ?? []).filter((p) => p.estat === 'oberta')
 
   return (
-    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+32px)]">
+    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+32px)] lg:mx-auto lg:max-w-[960px]">
       <JuntaHeader
         viaHistory
         to="/junta"
         label={t('junta.back')}
         title={t('ideas.juntaTitle')}
-        className="lg:hidden"
+        senseTornar
       />
 
       <div className={`pt-8 ${GUTTER}`}>

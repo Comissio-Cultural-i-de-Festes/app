@@ -46,7 +46,7 @@ export function PersonHead({
 }) {
   const cara = <Retrat src={src} className="h-[140px] w-[118px]" />
   return (
-    <header className={className}>
+    <header className={`max-w-[430px] ${className}`}>
       <div className="grid grid-cols-[minmax(0,1fr)_118px] items-end gap-7">
         <Titol as="h1" text={nombre} alt={0.62} linies={3} className="text-brand-icon" />
         {edit === undefined ? (

@@ -83,33 +83,16 @@ export function MemberStandingBlock({ userId }: { readonly userId: string }) {
   }
 
   return (
-    <section className="mt-8 grid grid-cols-2 border-y border-surface-7">
-      {/* Les dues etiquetes són les del teu propi perfil, i literalment les
-          mateixes claus: «punts» i «de 94» no diuen res de qui les mira, i dues
-          còpies del mateix mot en tres idiomes és com es divergeix. */}
-      <Stat value={String(row.punts)} label={t('profile.stats.points')} />
-      <Stat
-        value={formatOrdinal(row.posicio, locale)}
-        label={t('profile.stats.position', { total: ranking.data.length })}
-        divided
-      />
-    </section>
-  )
-}
-
-function Stat({
-  value,
-  label,
-  divided = false,
-}: {
-  readonly value: string
-  readonly label: string
-  readonly divided?: boolean
-}) {
-  return (
-    <div className={`px-10 py-8 ${divided ? 'border-l border-surface-7' : ''}`}>
-      <p className="tabular display text-d-md">{value}</p>
-      <p className="mt-[3px] text-2xs font-bold tracking-[0.06em] text-fg-dim uppercase">{label}</p>
-    </div>
+    <p className="mt-8 px-[var(--ds-gutter)] text-lg [text-wrap:pretty]">
+      <span className="display tabular text-d-md">{row.punts}</span>{' '}
+      <span className="font-semibold">
+        {t('profile.stats.points')}
+        {' · '}
+        {t('home.rank.you', {
+          position: formatOrdinal(row.posicio, locale),
+          total: ranking.data.length,
+        })}
+      </span>
+    </p>
   )
 }

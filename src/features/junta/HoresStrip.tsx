@@ -11,6 +11,7 @@ import type { EventType } from '@/lib/model'
 import { INPUT } from './formBits'
 import { fetchHoresEsdeveniment, horesKeys, setEventHores } from './horesApi'
 import { type CampsHores, campsDesDeMinuts, minutsDesDeCamps } from './horesForm'
+import { Chevron } from '@/ui/Chevron/Chevron'
 
 /**
  * Les hores de l'activitat, dins del formulari.
@@ -210,9 +211,7 @@ export function HoresStrip({
             </span>
           )}
         </span>
-        <span aria-hidden="true" className="flex-none text-lg text-fg-muted">
-          ›
-        </span>
+        <Chevron />
       </Link>
     </div>
   )

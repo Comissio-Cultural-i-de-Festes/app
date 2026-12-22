@@ -23,6 +23,7 @@ import { NavRow } from '@/ui/Row/Row'
 import { JuntaHeader } from './JuntaHeader'
 import { useBack } from '@/lib/useBack'
 import { Button } from '@/ui/Button/Button'
+import { INPUT_BOX } from './formBits'
 
 /**
  * Muntar la gimcana, des de dins de l'activitat.
@@ -39,13 +40,6 @@ import { Button } from '@/ui/Button/Button'
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
-// L'amplada va a part perquè els camps estrets no la poden treure: amb
-// `w-full` a la base, el `w-[80px]` dels punts no s'aplicava mai —`.w-full`
-// va després al full d'estils i guanya sigui quin sigui l'ordre del
-// `className`— i a 390 px els punts ocupaven tota la fila i el títol de la
-// prova quedava reduït a un quadradet buit.
-const INPUT_BOX =
-  'border border-[var(--ds-border-input)] bg-transparent px-7 py-6 text-md text-fg placeholder:text-fg-faint'
 
 const MENES = ['escoles', 'junta', 'sorteig', 'lliure'] as const
 type Mena = (typeof MENES)[number]
@@ -156,17 +150,17 @@ export function GimcanaFormScreen() {
     .reduce((sum, team) => sum + team.quants, 0)
 
   return (
-    <main className="min-h-dvh bg-app pb-10">
+    <main className="min-h-dvh bg-app pb-10 lg:mx-auto lg:max-w-[960px]">
       <JuntaHeader
         viaHistory
         to={`/junta/esdeveniment/${id}`}
         label={t('junta.gimcana.leave')}
-        className="lg:hidden"
+        title={t('gimcana.title')}
+        senseTornar
       />
 
-      <div className={GUTTER}>
-        <h1 className="display text-d-md">{t('gimcana.title')}</h1>
-        <p className="mt-5 text-sm text-fg-muted [text-wrap:pretty]">
+      <div className={`pt-6 ${GUTTER}`}>
+        <p className="text-sm text-fg-muted [text-wrap:pretty]">
           {t('junta.gimcana.lead', { event: event.data?.titulo ?? '' })}
         </p>
 
@@ -185,7 +179,7 @@ export function GimcanaFormScreen() {
                 'min-h-[44px] px-7 py-6 text-left ' +
                 (chosen === m
                   ? 'bg-brand-cta text-on-brand'
-                  : 'border border-surface-5 text-fg-secondary')
+                  : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg-secondary')
               }
             >
               <span className="block text-base font-bold">{t(`junta.gimcana.mena.${m}`)}</span>

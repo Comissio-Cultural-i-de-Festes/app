@@ -92,13 +92,13 @@ export function RolesScreen() {
   const rows = admins.data ?? []
 
   return (
-    <main className="min-h-dvh bg-app pb-14">
+    <main className="min-h-dvh bg-app pb-14 lg:mx-auto lg:max-w-[960px]">
       <JuntaHeader
         viaHistory
         to="/junta"
         label={t('junta.back')}
         title={t('junta.roles.title')}
-        className="lg:hidden"
+        senseTornar
       />
 
       <div className={`pt-8 ${GUTTER}`}>

@@ -186,8 +186,8 @@
     "sendPaused": "No connection. It's waiting here and will go out when the network is back: don't close the app.",
     "sendSlow": "The connection is very slow: it hasn't arrived yet.",
     "sendOffline": "No connection, so it didn't go out. Try again when you have signal.",
-    "avisSostre": "With what has already been taken from this person this year and what is proposed and still waiting for confirmation, this warning would go over the cap. Turn down a proposal, raise “Most points per year” in The points table, or make it with no points.",
-    "avisForaDelCurs": "Today falls outside every academic year, and with no year there's no cap to count. Open the year under “The ranking periods”, or log the warning with no points.",
+    "avisSostre": "With what has already been taken from this person this year and what is proposed and still waiting for confirmation, this warning would go over the cap. Turn down a proposal, raise \u201cMost points per year\u201d in The points table, or make it with no points.",
+    "avisForaDelCurs": "Today falls outside every academic year, and with no year there's no cap to count. Open the year under \u201cThe ranking periods\u201d, or log the warning with no points.",
     "avisPropi": "Nobody can give, withdraw or edit a warning of their own. Someone else on the board has to do it.",
     "avisValidacioPropia": "You proposed this warning: someone else on the board has to confirm it.",
     "avisJaResolt": "Someone else on the board has already confirmed or turned it down. Reload the screen to see it.",
@@ -224,7 +224,7 @@
       "pushBody": "The good places go in the first hour. One notification, on the day of the reveal, and no others: the comi doesn't send notifications about anything else.",
       "pushYes": "Yes, tell me",
       "pushNo": "No need",
-      "pushWhenSub": "The system prompt comes after this “Yes”.",
+      "pushWhenSub": "The system prompt comes after this \u201cYes\u201d.",
       "pushFail": {
         "unsupported": "This browser doesn't do notifications. On iPhone the app has to be added to the home screen. You'll still find it on the wall the day it opens.",
         "unconfigured": "Phone notifications aren't plugged in yet. You'll find it on the wall the day it opens.",
@@ -649,8 +649,8 @@
       "body": "It's the little square with the arrow pointing up. Depending on the iPhone it's in the bottom bar or the top one, next to the address. If you can't see it, tap the three dots."
     },
     "step2": {
-      "title": "Look for “Add to Home Screen”",
-      "body": "Scroll the list; on some iPhones it's under “More”. Then tap Add.",
+      "title": "Look for \u201cAdd to Home Screen\u201d",
+      "body": "Scroll the list; on some iPhones it's under \u201cMore\u201d. Then tap Add.",
       "sheetTarget": "Add to Home Screen"
     },
     "payoff": {
@@ -688,8 +688,6 @@
     "needsSignalBody": "It isn't on your phone yet, and it can't be downloaded without signal. The door works offline.",
     "needsSignalBack": "Back to the board area",
     "newEvent": "Create an event",
-    "invitesSub": "The group code and who wants in",
-    "paymentsSub": "Who has paid, who has asked for a place and the waiting list",
     "noEvents": "Nothing on the calendar yet. Create the first one.",
     "draft": "draft",
     "youAreAdmin": "You're an admin: you can create events, check people in, give points and name other admins.",
@@ -958,8 +956,7 @@
       "lede": "Who has left, who is back. Marking somebody as left deletes nothing: they stop getting into the app and what they did still counts in the history.",
       "avisos_one": "{{count}} warning",
       "avisos_other": "{{count}} warnings",
-      "avisosPes": "weight {{total}}",
-      "toolSub": "Who is here, and removing who has left"
+      "avisosPes": "weight {{total}}"
     },
     "soci": {
       "backLabel": "Their record",
@@ -1024,7 +1021,7 @@
         "title": "Propose a warning",
         "lede": "It is written down and never deleted. It does not count until someone else on the board confirms it. It may take points or not: you can warn somebody without touching the ranking.",
         "tipus": "What happened",
-        "tipusHint": "The catalogue lives in “The points table”.",
+        "tipusHint": "The catalogue lives in \u201cThe points table\u201d.",
         "tipusNone": "Pick one",
         "gravetat": "Severity",
         "gravetatHint": "The type suggests: {{gravetat}}. The board chooses, and that's what it will weigh.",
@@ -1046,7 +1043,7 @@
         "sureTitle": "Before proposing it",
         "surePoints": "Once it is confirmed, {{nombre}} will lose {{punts}} points and drop in the ranking.",
         "sureNoPoints": "No points will be taken: {{nombre}} won't move in the ranking.",
-        "sureEscalo": "If it is confirmed, {{nombre}} reaches the “{{estat}}” step: {{queFer}}.",
+        "sureEscalo": "If it is confirmed, {{nombre}} reaches the \u201c{{estat}}\u201d step: {{queFer}}.",
         "sureSeen": "It will not count until someone else on the board confirms it. Then {{nombre}} will see it on their profile with the reason you wrote and get a notification on their phone. The warning is never deleted.",
         "sureCta": "Yes, propose it",
         "paused": "No connection. It will be proposed on its own once it is back.",
@@ -1119,7 +1116,6 @@
     },
     "roles": {
       "title": "Who runs this",
-      "rowSub": "Promote, demote and hand over ownership",
       "what": "An admin creates events, scans at the door, approves members and can name other admins. The owner can also remove admins and hand over ownership.",
       "audited": "Everything you do here goes into the log with your name on it.",
       "you": "You",
@@ -1148,7 +1144,7 @@
       "means": {
         "member": "They lose the board panel. The points, the attendances and the photos stay.",
         "admin": "Creates events, scans, approves members and names admins.",
-        "owner": "There can only be one. It's given from “Hand over ownership”."
+        "owner": "There can only be one. It's given from \u201cHand over ownership\u201d."
       },
       "log": {
         "named": "{{actor}} made {{target}} an admin",
@@ -1170,7 +1166,8 @@
         "consequence": "You'll become an admin. From then on only whoever receives it can give it back, and if they lose their Google account you'll have to ask whoever maintains the app for help.",
         "agreed": "I have talked to {{name}} and they know",
         "confirm": "Make {{name}} the owner"
-      }
+      },
+      "rowSub": "Promote, demote and hand over ownership"
     },
     "audit": {
       "title": "The log",
@@ -1278,7 +1275,8 @@
       "estats": {
         "title": "Warnings this year",
         "sub": "How many people are on each step. Expulsion is a board vote, not the same as leaving.",
-        "aria": "Warning steps this year. Opens the member list"
+        "aria": "Warning steps this year. Opens the member list",
+        "cap": "Nobody has reached any step."
       },
       "pendentsFeina_one": "pending warning needs a decision",
       "pendentsFeina_other": "pending warnings need a decision",
@@ -1299,7 +1297,6 @@
       "soonFailedSub": "There may be events we can't see. Don't create anything new until it loads.",
       "how": "How the comi works",
       "howSub": "The periods, the points table, the degrees and the log",
-      "proposalsSub": "What people have proposed, waiting for a decision",
       "periodsStale": "The terms don't cover today",
       "periodsOk": "When each term starts and ends",
       "hores_one": "activity to sign off",
@@ -1309,7 +1306,6 @@
     },
     "dashboard": {
       "title": "The dashboard",
-      "rowSub": "Who is drifting away, and what to do about it",
       "lead": "Data since September. It updates itself; nothing to export.",
       "drifting": {
         "title": "Follow-up",
@@ -1346,8 +1342,8 @@
       },
       "limits": {
         "title": "Limits and data",
-        "years": "“Who had been coming for years” can't be said yet: the data starts in September. The dashboard reads the rhythm within the year.",
-        "write": "“Message them” opens WhatsApp with the number the board already sees. Nothing is sent automatically."
+        "years": "\u201cWho had been coming for years\u201d can't be said yet: the data starts in September. The dashboard reads the rhythm within the year.",
+        "write": "\u201cMessage them\u201d opens WhatsApp with the number the board already sees. Nothing is sent automatically."
       }
     },
     "gimcana": {
@@ -1369,14 +1365,14 @@
       "shuffleTitle": "Split at random",
       "shuffle": "Shuffle",
       "shuffleNote": "Splits up whoever checked in. Anybody who arrives later lands in the smallest team when they open it.",
-      "alreadyPlayed": "Photos have already been sent, and shuffling would move them to another team. Move people by hand in “Who’s in each team”.",
+      "alreadyPlayed": "Photos have already been sent, and shuffling would move them to another team. Move people by hand in \u201cWho’s in each team\u201d.",
       "namesTitle": "The teams",
       "addTeam": "+ Add a team",
       "saveTeams": "Save the teams",
       "removeTeam": "Remove team {{n}}",
       "teamHasPhotos": "One of the teams you’re removing has already sent photos and can’t be removed. Rename it if you need to.",
-      "willOrphan_one": "When you save, {{count}} person will be left without a team: you can put them back in “Who’s in each team”.",
-      "willOrphan_other": "When you save, {{count}} people will be left without a team: you can put them back in “Who’s in each team”.",
+      "willOrphan_one": "When you save, {{count}} person will be left without a team: you can put them back in \u201cWho’s in each team\u201d.",
+      "willOrphan_other": "When you save, {{count}} people will be left without a team: you can put them back in \u201cWho’s in each team\u201d.",
       "teamsSaved": "Saved. Nobody changed team.",
       "teamsSavedOrphaned_one": "Saved. {{count}} person is now without a team.",
       "teamsSavedOrphaned_other": "Saved. {{count}} people are now without a team.",
@@ -1430,12 +1426,11 @@
       "no": "Doesn't count",
       "confirmNo": "Confirm the no",
       "whyPlaceholder": "If it doesn't count, say why. Whoever sent it will read this.",
-      "justDid": "You have just decided on “{{prova}}”.",
+      "justDid": "You have just decided on \u201c{{prova}}\u201d.",
       "pace": "Counts or doesn't, and the next one comes up by itself. At two a minute, a night’s queue is five minutes between you."
     },
     "photos": {
       "title": "Reported photos",
-      "rowSub": "The ones somebody asked you to look at",
       "empty": "None. Nobody has asked you to look at anything.",
       "by": "{{event}} · added by {{name}}",
       "times_one": "{{count}} person asked",
@@ -1448,7 +1443,7 @@
       "hint": "Type it and pick it from the list: that way people read it and can also check in. With no point on the map, only the scanner is left.",
       "placeholder": "Sala Alfa, Carrer Inventat 12…",
       "searching": "Searching…",
-      "noPoint": "No point yet. Pick a result, press “I'm here”, or paste the coordinates.",
+      "noPoint": "No point yet. Pick a result, press \u201cI'm here\u201d, or paste the coordinates.",
       "mapLabel": "Map showing the event’s point",
       "here": "I'm here",
       "locating": "Finding you…",
@@ -1536,9 +1531,6 @@
       "people_one": "{{count}} person",
       "people_other": "{{count}} people",
       "lede": "The hours come from the entry and exit times. Only fix whoever doesn't add up, and sign it off once it does.",
-      "duration": "Length",
-      "persons": "People",
-      "inTotal": "In total",
       "nobody": "Nobody is down for this yet.",
       "change": "Change",
       "backToCalc": "Back to the calculation",
@@ -1552,10 +1544,8 @@
       "signedBy": "Signed off on {{data}} by {{qui}}",
       "signedSub": "{{gent}} · {{h}} · already on everybody's profile",
       "unsign": "Undo the sign-off",
-      "unsignAsk": "Undoing it turns the hours provisional again for {{gent}}. The numbers don't change; what changes is that they say “pending” again.",
+      "unsignAsk": "Undoing it turns the hours provisional again for {{gent}}. The numbers don't change; what changes is that they say \u201cpending\u201d again.",
       "summaryLede": "How many hours each member has this year. They count once the board signs off an activity held at the university.",
-      "totalCourse": "in total this year",
-      "withHours": "members with hours",
       "pendingWork_one": "{{h}} still to sign off, across {{count}} activity.",
       "pendingWork_other": "{{h}} still to sign off, across {{count}} activities.",
       "search": "Search by name",
@@ -1565,7 +1555,9 @@
       "summaryEmpty": "None yet. There will be once the first activity held at the university is signed off.",
       "noMatch": "No member by that name.",
       "summaryNote": "Most hours first. To fix one, open the activity: nothing is edited here.",
-      "rowSub": "How many each member has this year"
+      "line_one": "{{h}} in total · {{count}} member with hours",
+      "line_other": "{{h}} in total · {{count}} members with hours",
+      "eventLine": "{{durada}} · {{gent}} · {{total}} in total"
     }
   },
   "viatger": {
@@ -2036,8 +2028,7 @@
     "memberSince": "member since {{year}}",
     "youAreJunta": "You're on the board",
     "stats": {
-      "points": "points",
-      "position": "of {{total}}"
+      "points": "points"
     },
     "breakdown": {
       "title": "Where the points came from",

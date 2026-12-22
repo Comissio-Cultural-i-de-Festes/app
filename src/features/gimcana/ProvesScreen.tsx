@@ -22,6 +22,7 @@ import {
 } from './api'
 import { teamName } from './teamName'
 import { useProvesQueue } from './useProvesQueue'
+import { Chevron } from '@/ui/Chevron/Chevron'
 
 /**
  * Les proves d'una nit.
@@ -205,9 +206,7 @@ export function ProvesScreen() {
                           : t('gimcana.worth', { n: p.punts })}
                       </p>
                     </div>
-                    <span aria-hidden="true" className="flex-none text-2xl text-fg-muted-lo">
-                      ›
-                    </span>
+                    <Chevron />
                   </Link>
                 )}
               </li>
@@ -228,9 +227,7 @@ export function ProvesScreen() {
                     .join(' · ')}
                 </span>
               </span>
-              <span aria-hidden="true" className="flex-none text-2xl text-fg-muted-lo">
-                ›
-              </span>
+              <Chevron />
             </Link>
             <p className="mt-6 text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
               {t('gimcana.rule')}

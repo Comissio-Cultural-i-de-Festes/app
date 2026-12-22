@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-import { ESTAT_AVIS_PRESENTATION, toneVar } from '@/design/states'
-
 import { ESTATS, clauEstat } from './estatAvisos'
 import { useEstatsAvisos } from './useEstatsAvisos'
+import { Chevron } from '@/ui/Chevron/Chevron'
+import { ROW } from '@/ui/Row/Row'
 
 /**
  * Quanta gent hi ha a cada escaló d'avisos, al rebedor de `/junta`.
@@ -20,49 +20,37 @@ import { useEstatsAvisos } from './useEstatsAvisos'
  *
  * MENTRE NO HO SAP, NO HO DIU. Els quatre números surten junts o no surt cap:
  * «0 a risc» mentre encara arriben les dades és una afirmació falsa.
- *
- * El color de cada número és el del seu xip, del mateix mapa de
- * `design/states.ts`, i el de l'expulsió hi va ple com allà quan n'hi ha algun:
- * és el que fa que es llegeixi com el més greu sense dependre del to. Un zero
- * ple cridaria l'atenció cap a una cosa que no ha passat.
- *
- * DOS PER DOS I NO QUATRE EN FILA. A 390px, quatre columnes deixaven 88px per
- * a «Expulsió a votació», que es partia en tres línies i tocava la vora. Es va
- * veure obrint la pantalla.
+
  */
 export function AvisosEstatsBlock() {
   const { t } = useTranslation()
   const { perEstat, llest } = useEstatsAvisos()
+  if (!llest) return null
+
+  const amb = ESTATS.filter((estat) => perEstat[estat] > 0)
+  if (amb.length === 0) {
+    return (
+      <p className="mt-4 px-[var(--ds-gutter)] text-md text-fg-muted">
+        {t('junta.home.estats.cap')}
+      </p>
+    )
+  }
 
   return (
     <Link
       to="/junta/socis"
       aria-label={t('junta.home.estats.aria')}
-      className="mx-[var(--ds-gutter)] mt-6 grid grid-cols-2 gap-[1px] bg-surface-4 no-underline"
+      className={`${ROW} mx-[var(--ds-gutter)] mt-3 no-underline`}
     >
-      {ESTATS.map((estat) => {
-        const { tone, filled } = ESTAT_AVIS_PRESENTATION[estat]
-        const color = toneVar(tone)
-        return (
-          <span key={estat} className="flex min-h-[78px] items-center gap-5 bg-app px-6 py-5">
-            <span
-              className="display tabular min-w-[44px] flex-none px-2 text-center text-d-sm leading-none"
-              style={
-                !llest
-                  ? undefined
-                  : filled && perEstat[estat] > 0
-                    ? { backgroundColor: color, color: 'var(--ds-on-state)' }
-                    : { color }
-              }
-            >
-              {llest ? perEstat[estat] : '—'}
-            </span>
-            <span className="eyebrow min-w-0 text-[var(--ds-text-muted-lo)] [text-wrap:balance]">
-              {t(clauEstat(estat))}
-            </span>
+      <span className="flex min-w-0 flex-1 flex-wrap gap-x-6 gap-y-2">
+        {amb.map((estat) => (
+          <span key={estat} className="text-base font-semibold text-fg">
+            <span className="tabular display text-d-xs">{perEstat[estat]}</span>{' '}
+            {t(clauEstat(estat))}
           </span>
-        )
-      })}
+        ))}
+      </span>
+      <Chevron />
     </Link>
   )
 }

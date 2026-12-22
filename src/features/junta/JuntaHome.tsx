@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { type ReactNode, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 
@@ -40,6 +40,7 @@ import { recordaPortes } from './portesRecordades'
 import { PortesRecordadesBlock } from './PortesRecordadesBlock'
 import { useEstatsAvisos } from './useEstatsAvisos'
 import { useNormativa } from './useNormativa'
+import { Chevron } from '@/ui/Chevron/Chevron'
 
 /**
  * La porta principal de la junta.
@@ -175,7 +176,7 @@ export function JuntaHome() {
         to="/perfil"
         label={t('nav.profile')}
         title={t('junta.title')}
-        className="lg:hidden"
+        senseTornar
       />
 
       <EscanejosPendents />
@@ -356,7 +357,7 @@ export function JuntaHome() {
         <div className="mt-6">
           {(tot ? events.data : events.data.slice(0, SOON)).map((e) => (
             <Link key={e.id} to={`/junta/esdeveniment/${e.id}`} className={ROW}>
-              <span className="w-[42px] flex-none text-center">
+              <span className="w-[50px] flex-none text-left">
                 <span className="eyebrow block text-[var(--ds-text-muted-lo)]">
                   {formatMonthShort(new Date(e.starts_at), locale).replace('.', '')}
                 </span>
@@ -399,31 +400,21 @@ export function JuntaHome() {
       <Heading title={t('meeting.title')} sub={t('meeting.juntaOnly')} />
       <Meetings />
 
-      {/* ── Les eines ──
-          Rajoles i no files: són nou llocs on anar, no una llista per llegir. El que
-          demana alguna cosa ja surt a dalt, a «Hi ha feina», i aquí no es repeteix. */}
+      {/* ── Les eines ── */}
       <Heading title={t('junta.home.now')} />
-      <ul className={`mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4 ${GUTTER}`}>
-        <Tool to="/junta/socis" title={t('junta.members.title')} sub={t('junta.members.toolSub')} />
+      <ul className={`mt-4 grid grid-cols-2 gap-x-6 lg:grid-cols-4 ${GUTTER}`}>
+        <Tool to="/junta/socis" title={t('junta.members.title')} />
         <Tool
           to="/junta/invitacions"
           title={t('junta.invites.title')}
-          sub={t('junta.invitesSub')}
+          pendent={home.data?.pendents}
         />
-        <Tool
-          to="/junta/pagaments"
-          title={t('junta.payments.title')}
-          sub={t('junta.paymentsSub')}
-        />
-        <Tool to="/junta/hores" title={t('junta.hores.title')} sub={t('junta.hores.rowSub')} />
-        <Tool to="/junta/idees" title={t('ideas.juntaTitle')} sub={t('junta.home.proposalsSub')} />
-        <Tool to="/junta/fotos" title={t('junta.photos.title')} sub={t('junta.photos.rowSub')} />
-        <Tool
-          to="/junta/tauler"
-          title={t('junta.dashboard.title')}
-          sub={t('junta.dashboard.rowSub')}
-        />
-        <Tool to="/junta/rols" title={t('junta.roles.title')} sub={t('junta.roles.rowSub')} />
+        <Tool to="/junta/pagaments" title={t('junta.payments.title')} />
+        <Tool to="/junta/hores" title={t('junta.hores.title')} pendent={perVisar} />
+        <Tool to="/junta/idees" title={t('ideas.juntaTitle')} />
+        <Tool to="/junta/fotos" title={t('junta.photos.title')} />
+        <Tool to="/junta/tauler" title={t('junta.dashboard.title')} />
+        <Tool to="/junta/rols" title={t('junta.roles.title')} />
       </ul>
 
       {/* Els avisos i les anteriors, a demanda: tots es llegeixen de la xarxa, i el
@@ -881,24 +872,26 @@ function CalendarSkeleton() {
 
 // ── les peces de què estan fetes les seccions ───────────────────────────────
 
-/** Un lloc de la zona junta: on porta, i què s'hi fa. */
+/** Un lloc de la zona junta, amb el que hi ha pendent si n'hi ha. */
 function Tool({
   to,
   title,
-  sub,
+  pendent,
 }: {
   readonly to: string
   readonly title: string
-  readonly sub: string
+  readonly pendent?: number | undefined
 }) {
   return (
     <li className="flex">
       <Link
         to={to}
-        className="flex min-h-[92px] w-full flex-col bg-surface-3 px-6 py-6 text-fg no-underline"
+        className="flex min-h-[52px] w-full items-start justify-between gap-3 border-t border-surface-4 pt-4 pb-3 text-fg no-underline"
       >
-        <span className="display text-d-xs [text-wrap:balance]">{title}</span>
-        <span className="mt-3 text-sm leading-[1.35] text-fg-muted [text-wrap:pretty]">{sub}</span>
+        <span className="display min-w-0 text-d-xs [text-wrap:balance]">{title}</span>
+        {pendent === undefined || pendent === 0 ? null : (
+          <span className="tabular flex-none text-md font-bold text-warning">{pendent}</span>
+        )}
       </Link>
     </li>
   )
@@ -918,7 +911,7 @@ function Count({
 }) {
   return (
     <Link to={to} className={`${ROW} min-h-[64px]`}>
-      <span className="display tabular min-w-[46px] flex-none text-d-md">{n}</span>
+      <span className="display tabular w-[50px] flex-none text-d-md">{n}</span>
       <span className="min-w-0 flex-1">
         <span className="block text-lg font-bold text-fg [text-wrap:pretty]">{title}</span>
         <span className="mt-[3px] block text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
@@ -961,14 +954,6 @@ function Row({
       )}
       <Chevron />
     </Link>
-  )
-}
-
-function Chevron(): ReactNode {
-  return (
-    <span aria-hidden="true" className="flex-none text-2xl text-[var(--ds-text-muted-lo)]">
-      ›
-    </span>
   )
 }
 
@@ -1027,7 +1012,7 @@ function Meetings() {
                 to={closed ? `/esdeveniment/${m.id}` : `/junta/reunio/${m.id}/tanca`}
                 className={ROW}
               >
-                <span className="w-[42px] flex-none text-center">
+                <span className="w-[50px] flex-none text-left">
                   <span className="eyebrow block text-[var(--ds-text-muted-lo)]">
                     {formatMonthShort(starts, locale).replace('.', '')}
                   </span>

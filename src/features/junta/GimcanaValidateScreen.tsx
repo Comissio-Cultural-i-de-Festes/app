@@ -94,7 +94,7 @@ export function GimcanaValidateScreen() {
   })
 
   return (
-    <main className="min-h-dvh bg-app pb-10">
+    <main className="min-h-dvh bg-app pb-10 lg:mx-auto lg:max-w-[960px]">
       <JuntaHeader
         viaHistory
         to="/junta"
@@ -107,7 +107,7 @@ export function GimcanaValidateScreen() {
             </span>
           ) : null
         }
-        className="lg:hidden"
+        senseTornar
       />
 
       <div className={`pt-7 ${GUTTER}`}>

@@ -269,13 +269,13 @@ const GUTTER = 'px-[var(--ds-gutter)]'
 export function GrausScreen() {
   const { t } = useTranslation()
   return (
-    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+32px)]">
+    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+32px)] lg:mx-auto lg:max-w-[960px]">
       <JuntaHeader
         viaHistory
         to="/junta"
         label={t('junta.back')}
         title={t('junta.config.graus.title')}
-        className="lg:hidden"
+        senseTornar
       />
       <div className={`pt-8 ${GUTTER}`}>
         <GrausBlock />

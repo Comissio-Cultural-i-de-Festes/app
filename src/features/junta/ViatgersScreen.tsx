@@ -103,7 +103,7 @@ export function ViatgersScreen() {
   const e = event.data
 
   return (
-    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+32px)]">
+    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+32px)] lg:mx-auto lg:max-w-[960px]">
       <JuntaHeader
         to={`/junta/esdeveniment/${id}`}
         label={titol}

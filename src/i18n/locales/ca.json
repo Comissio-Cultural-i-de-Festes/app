@@ -688,8 +688,6 @@
     "needsSignalBody": "Encara no és al mòbil, i sense xarxa no es pot baixar. La porta sí que funciona sense xarxa.",
     "needsSignalBack": "Torna a la zona junta",
     "newEvent": "Crear esdeveniment",
-    "invitesSub": "El codi del grup i qui vol entrar",
-    "paymentsSub": "Qui ha pagat, qui demana plaça i la llista d'espera",
     "noEvents": "Encara no hi ha res al calendari. Crea el primer.",
     "draft": "esborrany",
     "youAreAdmin": "Ets admin: pots crear esdeveniments, fitxar gent, donar punts i nomenar altres admins.",
@@ -958,8 +956,7 @@
       "lede": "Qui ha marxat, qui torna. Donar de baixa no esborra res: la persona deixa d'entrar a l'app i el que va fer segueix comptant a la història.",
       "avisos_one": "{{count}} avís",
       "avisos_other": "{{count}} avisos",
-      "avisosPes": "pes {{total}}",
-      "toolSub": "Qui hi ha, i donar de baixa qui ha marxat"
+      "avisosPes": "pes {{total}}"
     },
     "soci": {
       "backLabel": "La seva fitxa",
@@ -1119,7 +1116,6 @@
     },
     "roles": {
       "title": "Qui la porta",
-      "rowSub": "Puja, baixa i traspassa la propietat",
       "what": "Un admin crea esdeveniments, escaneja a la porta, aprova socis i pot nomenar altres admins. L'owner, a més, pot treure admins i traspassar la propietat.",
       "audited": "Tot el que facis aquí queda al registre amb el teu nom.",
       "you": "Tu",
@@ -1170,7 +1166,8 @@
         "consequence": "Tu passaràs a admin. Des d'aquest moment només qui la rebi pot tornar-te-la, i si perd el compte del Google hauràs de demanar ajuda a qui manté l'app.",
         "agreed": "Ho he parlat amb {{name}} i ho sap",
         "confirm": "Fes {{name}} owner"
-      }
+      },
+      "rowSub": "Puja, baixa i traspassa la propietat"
     },
     "audit": {
       "title": "El registre",
@@ -1278,7 +1275,8 @@
       "estats": {
         "title": "Els avisos d'aquest curs",
         "sub": "Quanta gent hi ha a cada escaló. L'expulsió és una votació de la junta, no una baixa.",
-        "aria": "Els escalons d'avisos d'aquest curs. Obre la llista de socis"
+        "aria": "Els escalons d'avisos d'aquest curs. Obre la llista de socis",
+        "cap": "Ningú no ha arribat a cap escaló."
       },
       "pendentsFeina_one": "avís pendent demana una decisió",
       "pendentsFeina_other": "avisos pendents demanen una decisió",
@@ -1299,7 +1297,6 @@
       "soonFailedSub": "Pot ser que n'hi hagi i no els veiem. No creïs res nou fins que carregui.",
       "how": "Com funciona la comi",
       "howSub": "Els períodes, el barem, els graus i el registre",
-      "proposalsSub": "Les que ha proposat la gent, per decidir",
       "periodsStale": "Els trimestres no cobreixen el dia d'avui",
       "periodsOk": "Quan comença i acaba cada trimestre",
       "hores_one": "activitat per visar",
@@ -1309,7 +1306,6 @@
     },
     "dashboard": {
       "title": "El tauler",
-      "rowSub": "Qui s’està despenjant i què hi fem",
       "lead": "Dades des del setembre. S’actualitza sol; no cal exportar res.",
       "drifting": {
         "title": "Seguiment",
@@ -1435,7 +1431,6 @@
     },
     "photos": {
       "title": "Fotos denunciades",
-      "rowSub": "Les que algú ha demanat que mireu",
       "empty": "Cap. Ningú ha demanat que mireu res.",
       "by": "{{event}} · pujada per {{name}}",
       "times_one": "{{count}} persona ho ha demanat",
@@ -1536,9 +1531,6 @@
       "people_one": "{{count}} persona",
       "people_other": "{{count}} persones",
       "lede": "Les hores surten de l'hora d'entrada i la de sortida. Corregeix només qui no quadri i visa-ho quan estigui bé.",
-      "duration": "Durada",
-      "persons": "Persones",
-      "inTotal": "En total",
       "nobody": "Encara no hi consta ningú.",
       "change": "Canvia",
       "backToCalc": "Torna al càlcul",
@@ -1554,8 +1546,6 @@
       "unsign": "Desfés el vist",
       "unsignAsk": "Si el desfàs, les hores tornen a provisionals a {{gent}}. Els números no canvien; el que canvia és que tornen a dir «pendent».",
       "summaryLede": "Les hores que porta cadascú aquest curs. Es compten quan la junta visa una activitat que s'ha fet a la universitat.",
-      "totalCourse": "en total aquest curs",
-      "withHours": "socis amb hores",
       "pendingWork_one": "{{h}} encara per visar, en {{count}} activitat.",
       "pendingWork_other": "{{h}} encara per visar, en {{count}} activitats.",
       "search": "Busca per nom",
@@ -1565,7 +1555,9 @@
       "summaryEmpty": "Encara no n'hi ha cap. N'hi haurà quan es visi la primera activitat feta a la universitat.",
       "noMatch": "Cap soci amb aquest nom.",
       "summaryNote": "De més hores a menys. Per corregir-ne una, entra a l'activitat: aquí no s'hi toca res.",
-      "rowSub": "Quantes n'ha fet cadascú aquest curs"
+      "line_one": "{{h}} en total · {{count}} soci amb hores",
+      "line_other": "{{h}} en total · {{count}} socis amb hores",
+      "eventLine": "{{durada}} · {{gent}} · {{total}} en total"
     }
   },
   "viatger": {
@@ -2036,8 +2028,7 @@
     "memberSince": "soci des del {{year}}",
     "youAreJunta": "Ets de la junta",
     "stats": {
-      "points": "punts",
-      "position": "de {{total}}"
+      "points": "punts"
     },
     "breakdown": {
       "title": "D'on venen els punts",

@@ -9,7 +9,6 @@ import {
   formatDayMonth,
   formatHores,
   formatTime,
-  horesParts,
 } from '@/i18n/format'
 import { endsOnOtherDay } from '@/features/event/interval'
 import { type Locale, toLocale } from '@/i18n/locales'
@@ -103,13 +102,13 @@ export function HoresEventScreen() {
   const acabada = dades === undefined ? false : ara >= Date.parse(dades.ends_at ?? dades.starts_at)
 
   return (
-    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+32px)]">
+    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+32px)] lg:mx-auto lg:max-w-[960px]">
       <JuntaHeader
         viaHistory
         to={`/junta/esdeveniment/${eventId}`}
         label={dades?.titol ?? t('actions.back')}
         title={t('junta.hores.title')}
-        className="lg:hidden"
+        senseTornar
       />
 
       <p className={`pt-7 text-sm text-fg-secondary [text-wrap:pretty] ${GUTTER}`}>
@@ -141,11 +140,13 @@ export function HoresEventScreen() {
                   : ` → ${acabament(dades.starts_at, dades.ends_at, locale)}`}
               </p>
             </div>
-            <div className="mt-7 grid grid-cols-3 border-t border-surface-4">
-              <Xifra minuts={dades.minuts} label={t('junta.hores.duration')} />
-              <Compte n={dades.persones} label={t('junta.hores.persons')} />
-              <Xifra minuts={dades.minuts_totals} label={t('junta.hores.inTotal')} />
-            </div>
+            <p className={`tabular pt-3 pb-8 text-lg font-semibold [text-wrap:pretty] ${GUTTER}`}>
+              {t('junta.hores.eventLine', {
+                durada: formatHores(dades.minuts, locale),
+                gent: t('junta.hores.people', { count: dades.persones }),
+                total: formatHores(dades.minuts_totals, locale),
+              })}
+            </p>
           </section>
 
           {dades.gent.length === 0 ? (
@@ -410,40 +411,12 @@ function Marques({ persona }: { readonly persona: HoresPersona }) {
   )
 }
 
-function Xifra({ minuts, label }: { readonly minuts: number; readonly label: string }) {
-  const { i18n } = useTranslation()
-  const { xifra, unitat } = horesParts(minuts, toLocale(i18n.resolvedLanguage))
-  return (
-    <div className="border-l border-surface-4 px-7 py-6 first:border-l-0">
-      <p className="display tabular">
-        <span className="text-d-s">{xifra}</span>
-        <span className="ml-3 text-d-xs">{unitat}</span>
-      </p>
-      <p className="eyebrow mt-3 text-fg-muted-lo">{label}</p>
-    </div>
-  )
-}
-
-function Compte({ n, label }: { readonly n: number; readonly label: string }) {
-  return (
-    <div className="border-l border-surface-4 px-7 py-6 first:border-l-0">
-      <p className="display tabular text-d-s">{String(n)}</p>
-      <p className="eyebrow mt-3 text-fg-muted-lo">{label}</p>
-    </div>
-  )
-}
-
-/** La capçalera amb els tres números, i quatre files. */
+/** La capçalera i quatre files. */
 function HoresEventSkeleton() {
   return (
     <Skeleton className="pt-8">
-      <div className="grid grid-cols-3 border-y border-surface-7 bg-surface-1">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="px-7 py-6">
-            <SkeletonBar w="w-[54px]" h="h-[26px]" />
-            <SkeletonBar w="w-[42px]" h="h-[9px]" className="mt-3" />
-          </div>
-        ))}
+      <div className={`border-y border-surface-7 bg-surface-1 py-8 ${GUTTER}`}>
+        <SkeletonBar w="w-[70%]" h="h-[22px]" />
       </div>
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className={`flex items-center gap-5 border-b border-surface-4 py-6 ${GUTTER}`}>

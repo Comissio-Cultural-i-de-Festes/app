@@ -998,15 +998,6 @@ function PublishedStrip({
         }}
         className={`flex min-h-[76px] w-full items-center gap-7 px-[var(--ds-gutter)] py-8 text-left ${tone}`}
       >
-        <span
-          aria-hidden="true"
-          className={
-            'flex size-[44px] flex-none items-center justify-center rounded-full text-xl font-extrabold ' +
-            (published ? 'bg-success text-[var(--ds-on-state)]' : 'bg-surface-7 text-fg-muted')
-          }
-        >
-          {published ? '◉' : '◌'}
-        </span>
         <span className="min-w-0 flex-1">
           <span className="display block text-d-xs leading-none">
             {published ? t('junta.form.live') : t('junta.form.draft')}
@@ -1028,7 +1019,7 @@ function PublishedStrip({
         >
           <span
             className={
-              'size-[22px] rounded-full bg-fg transition-transform ' +
+              'size-[22px] rounded-full bg-on-brand transition-transform ' +
               (published ? 'translate-x-[20px]' : '')
             }
           />

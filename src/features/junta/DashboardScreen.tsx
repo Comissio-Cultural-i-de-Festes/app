@@ -61,13 +61,18 @@ export function DashboardScreen() {
 
   return (
     <main className="min-h-dvh bg-app pb-14">
-      <JuntaHeader viaHistory to="/junta" label={t('junta.back')} className="lg:hidden" />
+      <JuntaHeader
+        viaHistory
+        to="/junta"
+        label={t('junta.back')}
+        title={t('junta.dashboard.title')}
+        senseTornar
+      />
 
       <div className={`pt-8 ${GUTTER}`}>
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h1 className="display text-d-md">{t('junta.dashboard.title')}</h1>
-            <p className="mt-4 text-md-lo text-fg-muted [text-wrap:pretty]">
+            <p className="text-md-lo text-fg-muted [text-wrap:pretty]">
               {t('junta.dashboard.lead')}
             </p>
           </div>

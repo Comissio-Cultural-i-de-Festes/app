@@ -6,6 +6,7 @@ import { CalendarIcon } from '@/features/event/icons'
 import type { CalendarEvent } from '@/lib/ics'
 
 import { useMyEvents } from './useMyEvents'
+import { Chevron } from '@/ui/Chevron/Chevron'
 
 /**
  * «Les meves al calendari»: tot el que has dit que sí, d'una tirada.
@@ -65,9 +66,7 @@ export function MyCalendarRow({ className = '' }: { readonly className?: string 
             {t('profile.settings.calendarSub', { count: events.length })}
           </span>
         </span>
-        <span aria-hidden="true" className="flex-none text-2xl text-brand-accent">
-          ›
-        </span>
+        <Chevron />
       </button>
 
       {failed ? (

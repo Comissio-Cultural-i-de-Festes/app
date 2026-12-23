@@ -8,11 +8,7 @@ import type { Gent } from '@/ui/Guarnit/Guarnit'
 import type { PlaDeFitxa } from './CartellFitxa'
 import { titleIsHidden } from './title'
 
-/**
- * El cartell que hi ha a l'aire, si n'hi ha cap. Qui el pinta i com vola és a
- * `CapaDeVol`; això és el que en saben els altres: la paret, que l'enlaira, i la
- * pantalla, que mentre vola no fa la seva entrada.
- */
+/** El cartell que hi ha volant, si n'hi ha. El pinta `CapaDeVol`. */
 
 export interface Vol {
   readonly event: PlaDeFitxa

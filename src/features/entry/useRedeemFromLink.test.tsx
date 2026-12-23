@@ -7,12 +7,8 @@ import { pendingInvite } from './pendingInvite'
 import { useRedeemFromLink } from './useRedeemFromLink'
 
 /**
- * El bescanvi del codi que ha arribat per l'enllaç.
- *
- * Tres coses que només es veuen amb mala cobertura, que és el supòsit de tota
- * l'app: el bescanvi que no arriba s'ha de tornar a provar sol; el codi no
- * s'ha de perdre quan el primer cop navega i treu el `?codi=` de l'adreça; i
- * només un bescanvi que el servidor ha acceptat refresca les dades.
+ * El bescanvi amb mala cobertura: es torna a provar sol, el codi no es perd en navegar i només un
+ * sí del servidor refresca les dades.
  */
 
 interface Reply {
@@ -114,8 +110,7 @@ describe('redeeming the code from the link', () => {
   })
 
   it('keeps trying by itself for minutes, without waiting for an online event', async () => {
-    // Una wifi que diu que hi és i no porta res no dispara mai `online`, i a
-    // la porta de l'estrena la cua de gent dura més de vint segons.
+    // Una wifi que no porta res no dispara `online`.
     vi.useFakeTimers({ shouldAdvanceTime: true })
     for (let i = 0; i < 5; i++) redeem.mockResolvedValueOnce(OFFLINE)
     redeem.mockResolvedValueOnce({ data: { ok: true }, error: null })

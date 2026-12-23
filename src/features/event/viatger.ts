@@ -2,18 +2,8 @@ import { endOfEvent } from '@/lib/eventEnd'
 import type { AttendanceState } from '@/lib/model'
 
 /**
- * Les dades del registre de viatgers, abans d'arribar a la base.
- *
- * LES MATEIXES REGLES QUE ELS CHECK DE LA MIGRACIÓ 90, escrites aquí perquè la
- * persona sàpiga quin camp no val abans d'enviar-lo, i no després amb un error
- * genèric. La base és qui mana: si aquestes dues còpies es desfessin, el pitjor
- * que passa és un «no ha sortit bé» on hauria d'haver sortit la frase del camp.
- *
- * NORMALITZAR NO ÉS VALIDAR. El número de document arriba amb espais, guions i
- * en minúscula —«1234-5678 z»—, i això no és un error de qui l'escriu: és com
- * el porta escrit a la cartera. Es treu tot el que sobra i es valida el que
- * queda. El que no es fa és corregir: una lletra de control que no quadra és un
- * dígit mal copiat, i qui sap quin és és la persona, no l'app.
+ * Les mateixes regles que els CHECK de la migració 90, per dir quin camp falla abans d'enviar. Es
+ * treuen els separadors, però no es corregeix res.
  */
 
 /** Set dies després del final de l'estada. La migració 90 en diu el mateix. */
@@ -83,14 +73,8 @@ export const BUIT: EsborranyViatger = {
 }
 
 /**
- * Els blancs dels extrems, tots: els que `trim()` ja treu i l'espai d'amplada
- * zero, que no hi entra. És la mateixa llista que `private.nota_neta` (la 77),
- * i si en quedés un, la base refusaria el camp per brut.
- *
- * Al mig, una tirada de blancs es queda en un espai: «Carrer  Major» amb dos és
- * un dit que ha tocat l'espai dos cops, no una adreça diferent. I els caràcters
- * de control se'n van: la base no en vol cap, i al full de càlcul un salt de
- * línia dins d'una cel·la és una fila que es parteix en dues.
+ * Els mateixos blancs que `private.nota_neta` (migració 77): si en quedés un, la base refusaria el
+ * camp.
  */
 export function netejaText(text: string): string {
   return text
@@ -104,11 +88,7 @@ export function normalitzaDocument(text: string): string {
   return text.toUpperCase().replace(/[\s.\-/]/g, '')
 }
 
-/**
- * Només dígits, amb el `+` del davant si n'hi havia: «+34 955-00 00 01» →
- * «+34955000001». El prefix escrit amb `00` també passa a `+`: «0034…» al full
- * de càlcul de la junta és un número, i l'Excel se'n menja els dos zeros.
- */
+/** Només dígits i el `+`. El `00` passa a `+`, perquè l'Excel es menja els zeros. */
 export function normalitzaTelefon(text: string): string {
   const net = text.trim()
   const digits = net.replace(/\D/g, '')
@@ -122,12 +102,7 @@ function lletraBona(numero: string): boolean {
   return LLETRES[Number(numero.slice(0, -1)) % 23] === numero.slice(-1)
 }
 
-/**
- * Si el número és plausible per al tipus: la lletra de control del DNI i del
- * NIE, i un passaport o un document d'identitat de la UE alfanumèrics (cada
- * país numera els seus com vol, i només el DNI té una lletra que es pugui
- * comprovar). Espera el número ja normalitzat.
- */
+/** Al DNI i al NIE es comprova la lletra de control. Espera el número normalitzat. */
 export function numeroDocumentValid(tipus: TipusDocument, numero: string): boolean {
   if (tipus === 'dni') return /^[0-9]{8}[A-Z]$/.test(numero) && lletraBona(numero)
   if (tipus === 'nie') {
@@ -137,7 +112,7 @@ export function numeroDocumentValid(tipus: TipusDocument, numero: string): boole
   return /^[A-Z0-9]{3,20}$/.test(numero)
 }
 
-/** El passaport i el document d'identitat de la UE no en porten; el DNI i el NIE sí, i és el que el registre demana. */
+/** Només el DNI i el NIE porten número de suport. */
 export function portaSuport(tipus: TipusDocument | ''): boolean {
   return tipus === 'dni' || tipus === 'nie'
 }
@@ -151,14 +126,7 @@ export type Lectura =
   | { readonly ok: true; readonly fila: FilaViatger }
   | { readonly ok: false; readonly problemes: ReadonlySet<CampViatger> }
 
-/**
- * El formulari, llegit: o una fila que la base acceptarà, o la llista de
- * camps que no valen.
- *
- * `avui` és el dia d'avui en `YYYY-MM-DD` i ve de fora perquè la comparació no
- * depengui del rellotge del moment de la prova. Les dates d'un
- * `<input type="date">` es comparen bé com a text: tenen format fix.
- */
+/** Torna la fila que la base acceptarà o els camps que fallen. `avui` és `YYYY-MM-DD`. */
 export function llegeixViatger(e: EsborranyViatger, avui: string): Lectura {
   const problemes = new Set<CampViatger>()
 

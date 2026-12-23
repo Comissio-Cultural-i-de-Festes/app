@@ -8,36 +8,9 @@ import { discardInvite, pendingInvite, rememberInvite } from './pendingInvite'
 import { readInviteCode } from './useInvite'
 
 /**
- * Bescanvia la invitació un sol cop, tan bon punt hi ha sessió. El codi viatja a
- * l'adreça de retorn, i així funciona encara que l'enllaç s'obri en un altre
- * aparell.
- *
- * Fora d'`App` perquè ara té prou cos per a voler-hi un test, i les tres coses
- * que el fan llarg són de cobertura dolenta, que és el supòsit de l'estrena:
- *
- * - El codi es guarda abans de la petició (`pendingInvite`). El primer cop
- *   navega i s'endú l'adreça amb el `?codi=`.
- * - Només dues respostes són definitives: una de la funció —`ok` sigui quin
- *   sigui— i el 42501 de la invitació gastada entremig. Tota la resta es torna
- *   a provar: un 502 o un 504 del proxy, un 429, `PGRST001` amb el pool ple, un
- *   `57014`. Amb molta gent alhora a la porta, això és el cas normal, i oblidar
- *   el codi per un d'aquests deixava la persona pendent per res.
- * - Es torna a provar amb esperes que creixen durant uns minuts, quan torna la
- *   xarxa (`online`) i quan la pantalla torna a ser visible —el mòbil es
- *   desbloqueja—. Una wifi que diu que hi és i no porta res no dispara mai
- *   `online`.
- * - Cada intent té un temps límit. Un que no tornava mai deixava el següent
- *   esperant per sempre.
- *
- * `invalidateAccess` sense `await`: esborrar el codi no ha de dependre que
- * acabin els refetch, que amb la xarxa en pausa no acaben. A més de les dades,
- * torna a signar les portades que van tornar `null` abans d'entrar.
- *
- * Només un `ok: true` refresca les dades: el perfil es demana alhora que el
- * bescanvi i sol arribar abans, encara dient `pendent`, i ho seguia dient fins
- * al pròxim refresc, amb el botó d'apuntar-se apagat just la primera vegada
- * que algú el volia prémer. Tot el que la RLS deixa veure i no només el
- * perfil, pel mateix motiu que `InviteCodeSheet`.
+ * Bescanvia la invitació en haver-hi sessió. Només són definitius la resposta de la funció i el
+ * 42501; la resta es reintenta amb esperes. `invalidateAccess` va sense `await`: sense xarxa no
+ * acaba.
  */
 
 /** Les esperes entre intents: uns set minuts en total. */
@@ -104,9 +77,7 @@ export function useRedeemFromLink(userId: string | null): void {
     void attempt()
 
     return () => {
-      // Desmuntar no és rendir-se: el codi es queda guardat i el muntatge
-      // següent ho torna a provar. `redeem_invite` és idempotent per a qui ja
-      // és actiu, o sigui que un intent de més no costa res.
+      // `redeem_invite` és idempotent per a qui ja és actiu: el muntatge següent pot reintentar-ho.
       settled = true
       clearTimeout(timer)
       window.removeEventListener('online', again)

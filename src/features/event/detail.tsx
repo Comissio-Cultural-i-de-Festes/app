@@ -67,7 +67,7 @@ export function Fact({
 }: {
   readonly label: string
   readonly value: string
-  /** Una frase i no una dada: a la lletra del text, que en majúscules no es llegeix. */
+  /** Una frase es pinta amb la lletra del text, sense majúscules. */
   readonly frase?: boolean
   /** En violeta, com tot el tapat, perquè no sembli una dada. */
   readonly unknown?: boolean
@@ -90,12 +90,7 @@ export function Fact({
   )
 }
 
-/**
- * On, quant i fins quan, que és el que es pregunta al grup.
- *
- * El dia i l'hora no hi són perquè el cartell ja els porta. La fila de quan només
- * surt quan una sola línia no ho diu: una casa rural va d'un dia a un altre.
- */
+/** On, quant i fins quan. El dia i l'hora ja són al cartell. */
 export function FetsDe({
   event,
 }: {

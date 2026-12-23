@@ -5,19 +5,7 @@ import { useOnline } from '@/lib/useOnline'
 
 import { eventKeys, fetchWaitlist } from './api'
 
-/**
- * Qui té dret a la plaça ho diu `waitlist_my_turn`, i aquí no es dedueix mai del
- * recompte. Els casos, que són els de `Resposta.cua.test.tsx`:
- *
- * | Qui mira                | La tira gran                                        |
- * | ----------------------- | --------------------------------------------------- |
- * | A la cua i em toca      | «Agafa la plaça», i es pot tocar                    |
- * | A la cua i no em toca   | Arrencada, amb el lloc, encara que quedin places    |
- * | Nou i hi ha cua         | «Fes cua», si els que esperen ja omplen el que queda |
- * | Nou i no n'hi ha        | «Hi vaig»                                           |
- * | Me l'han presa          | A la cua i cap resguard, amb el que torna la crida  |
- * | Sense xarxa             | A la cua, com si no em toqués; nou, «Si queda plaça» |
- */
+/** El torn el diu `waitlist_my_turn`, mai el recompte. Els casos són a `Resposta.cua.test.tsx`. */
 export interface Cua {
   /** `null` si no se sap ara mateix. */
   readonly esperant: number | null

@@ -162,33 +162,20 @@ export function EntryScreen() {
             diu. */}
         {invite.status === 'invalid' && <Notice className="mb-7">{t('entry.invite.stale')}</Notice>}
 
-        {/* El mateix bloc amb codi o sense, perquè un buit semblaria que no ha
-            carregat. */}
-        {/* A qui pot ser que ja sigui soci no se li diu que ve sense codi. */}
-        {known ? null : (
+        {invited ? (
           <dl className="flex flex-wrap items-end justify-between gap-x-6">
             <div className="min-w-0">
-              <dt className="text-md font-semibold text-fg-muted">
-                {t(invited ? 'entry.invite.label' : 'entry.open.noCodeLabel')}
-              </dt>
-              <dd
-                className={`display mt-1 text-d-lg [overflow-wrap:anywhere] ${invited ? '' : 'text-fg-muted'}`}
-              >
-                {invited ? code : t('entry.open.noCodeValue')}
-              </dd>
+              <dt className="text-md font-semibold text-fg-muted">{t('entry.invite.label')}</dt>
+              <dd className="display mt-1 text-d-lg [overflow-wrap:anywhere]">{code}</dd>
             </div>
-            {invited && expiry === null ? null : (
-              <dd
-                className={`flex-none pb-1 text-right text-md font-bold ${invited ? 'text-warning' : 'text-fg-muted'}`}
-              >
-                {invited ? expiry : t('entry.open.noCodeAside')}
-              </dd>
+            {expiry === null ? null : (
+              <dd className="flex-none pb-1 text-right text-md font-bold text-warning">{expiry}</dd>
             )}
           </dl>
-        )}
+        ) : null}
 
         {!inApp && (
-          <div className={known ? '' : 'mt-6'}>
+          <div className={invited ? 'mt-6' : ''}>
             <GoogleButton onClick={() => void google()} disabled={busy}>
               {busy ? t('entry.sending') : invited ? t('entry.invited.cta') : t('entry.open.cta')}
             </GoogleButton>

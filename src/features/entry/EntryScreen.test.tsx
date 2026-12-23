@@ -131,18 +131,18 @@ describe('sense sessió i sense codi', () => {
     localStorage.setItem('comi.had.session', '1')
     render(<EntryScreen />)
     expect(screen.getByRole('heading', { name: 'entry.app.againTitle' })).toBeTruthy()
-    expect(screen.queryByText('entry.open.noCodeValue')).toBeNull()
+    expect(screen.queryByText('entry.invite.label')).toBeNull()
   })
 
   it('amb l’enllaç d’un pla diu que cal entrar per veure’l', () => {
     window.history.replaceState({}, '', '/esdeveniment/abc')
     render(<EntryScreen />)
     expect(screen.getByRole('heading', { name: 'entry.app.planTitle' })).toBeTruthy()
-    expect(screen.queryByText('entry.open.noCodeValue')).toBeNull()
+    expect(screen.queryByText('entry.invite.label')).toBeNull()
   })
 
-  it('la primera vegada diu que no hi ha codi', () => {
-    render(<EntryScreen />)
-    expect(screen.getByText('entry.open.noCodeValue')).toBeTruthy()
+  it('la primera vegada no pinta cap resguard buit', () => {
+    const { container } = render(<EntryScreen />)
+    expect(container.querySelector('dl')).toBeNull()
   })
 })

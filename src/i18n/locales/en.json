@@ -127,10 +127,7 @@
       "title": "Ask to join",
       "lede": "Sign in with Google and the board will approve you, usually the same day.",
       "cta": "Sign in with Google",
-      "reassurance": "We take your name, email and photo from the account. Until you're approved you can see the events but not sign up.",
-      "noCodeLabel": "No invitation",
-      "noCodeValue": "No code",
-      "noCodeAside": "The board approves it"
+      "reassurance": "We take your name, email and photo from the account. Until you're approved you can see the events but not sign up."
     },
     "app": {
       "title": "Sign in",

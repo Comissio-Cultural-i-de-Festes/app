@@ -17,6 +17,10 @@ const fetchTemplates = vi.fn()
 const fetchEvent = vi.fn()
 const setPublished = vi.fn<() => Promise<void>>()
 const fetchSignedUp = vi.fn<() => Promise<number>>()
+const fetchCheckedIn = vi.fn<() => Promise<number>>()
+const fetchGeo = vi.fn<() => Promise<Geo | null>>()
+const navigate = vi.fn()
+let query = ''
 let params: { id?: string } = {}
 
 vi.mock('react-i18next', () => ({
@@ -24,8 +28,8 @@ vi.mock('react-i18next', () => ({
 }))
 vi.mock('react-router', () => ({
   useParams: () => params,
-  useSearchParams: () => [new URLSearchParams()],
-  useNavigate: () => vi.fn(),
+  useSearchParams: () => [new URLSearchParams(query)],
+  useNavigate: () => navigate,
   useLocation: () => ({ pathname: '/', search: '', key: 'default' }),
   Link: ({ to, children }: { readonly to: string; readonly children: ReactNode }) => (
     <a href={to}>{children}</a>
@@ -55,7 +59,8 @@ vi.mock('./eventFormApi', async (importOriginal) => ({
   fetchTemplates: () => fetchTemplates() as unknown,
   fetchPointValues: () => Promise.resolve([]),
   dropOldCovers: () => undefined,
-  fetchGeo: () => Promise.resolve(null),
+  fetchGeo: () => fetchGeo(),
+  fetchCheckedIn: () => fetchCheckedIn(),
   fetchMemberCount: () => Promise.resolve(3),
   setPublished,
   fetchSignedUp: () => fetchSignedUp(),
@@ -94,6 +99,10 @@ beforeEach(() => {
   fetchTemplates.mockReset().mockResolvedValue([])
   setPublished.mockReset().mockResolvedValue(undefined)
   fetchSignedUp.mockReset().mockResolvedValue(0)
+  fetchCheckedIn.mockReset().mockResolvedValue(0)
+  fetchGeo.mockReset().mockResolvedValue(null)
+  navigate.mockReset()
+  query = ''
   params = {}
   URL.createObjectURL = () => 'blob:portada'
   URL.revokeObjectURL = () => undefined
@@ -168,6 +177,11 @@ describe('tornar a publicar després d’un desat a mitges', () => {
     toca('junta.form.copyCta')
     escriu('junta.form.starts', '2030-01-10T21:00')
     escriu('junta.form.ends', '2030-01-11T02:00')
+    // El punt triat abans se'n va amb el lloc que s'ha substituït.
+    toca('punt')
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'junta.form.publish' })).toBeEnabled(),
+    )
     await publica(2)
 
     expect(saveEvent.mock.calls.map(([d]) => d.id)).toEqual([null, 'nou-1'])
@@ -394,5 +408,63 @@ describe('en tornar es diu què ha passat', () => {
         to: '/junta/esdeveniment/nou-1',
       }),
     )
+  })
+})
+
+describe('repetir un pla que ja ha passat', () => {
+  async function obreVell() {
+    params = { id: 'e1' }
+    fetchEvent.mockResolvedValue(fila({ published: true }))
+    obreEditor()
+    await screen.findByRole('switch', { name: /junta.form.live/ })
+  }
+
+  it('té l’enllaç per repetir-lo', async () => {
+    await obreVell()
+
+    expect(screen.getByRole('link', { name: 'junta.form.repeat' })).toHaveAttribute(
+      'href',
+      '/junta/esdeveniment/nou?copia=e1',
+    )
+  })
+
+  it('moure’l al futur amb gent fitxada es pregunta, i s’hi pot repetir', async () => {
+    fetchCheckedIn.mockResolvedValue(24)
+    await obreVell()
+    escriu('junta.form.starts', '2031-02-10T21:00')
+    escriu('junta.form.ends', '2031-02-10T23:00')
+    toca('junta.form.saveChanges')
+
+    expect(await screen.findByText('junta.form.moveAsk')).toBeInTheDocument()
+    expect(saveEvent).not.toHaveBeenCalled()
+    toca('junta.form.repeat')
+    expect(navigate).toHaveBeenCalledWith('/junta/esdeveniment/nou?copia=e1')
+  })
+
+  it('la còpia surt omplerta amb tot menys les dates, i amb el punt del mapa', async () => {
+    query = 'copia=e1'
+    fetchEvent.mockResolvedValue(fila({ ubicacion: 'Sala Alfa', plazas: 40, precio_cents: 500 }))
+    fetchGeo.mockResolvedValue({ lat: 41.5, lng: 2.4, radi_m: 90 })
+    obreEditor()
+
+    const valor = (label: string) =>
+      screen.getByLabelText<HTMLInputElement>(label, { selector: 'input' }).value
+    await screen.findByDisplayValue('Sopar')
+    expect(valor('junta.form.places')).toBe('40')
+    expect(valor('junta.form.price')).toBe('5')
+    expect(valor('junta.form.starts')).toBe('')
+    expect(valor('junta.form.ends')).toBe('')
+
+    escriu('junta.form.starts', '2031-01-10T21:00')
+    escriu('junta.form.ends', '2031-01-10T23:00')
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'junta.form.publish' })).toBeEnabled(),
+    )
+    toca('junta.form.publish')
+
+    await waitFor(() =>
+      expect(saveGeo).toHaveBeenCalledWith('nou-1', { lat: 41.5, lng: 2.4, radi_m: 90 }),
+    )
+    expect(saveEvent.mock.calls[0]?.[0]).toMatchObject({ id: null, plazas: 40 })
   })
 })

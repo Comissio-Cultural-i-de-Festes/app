@@ -921,7 +921,13 @@
       "saidPublished": "Published: {{titol}}",
       "saidSaved": "Saved: {{titol}}",
       "saidCancelled": "Cancelled: {{titol}}",
-      "saidDeleted": "Deleted: {{titol}}"
+      "saidDeleted": "Deleted: {{titol}}",
+      "repeat": "Do it again",
+      "moveCta": "Move it anyway",
+      "moveAsk_one": "{{count}} person already checked in. Changing the date moves this party. To make a new one, do it again.",
+      "moveAsk_other": "{{count}} people already checked in. Changing the date moves this party. To make a new one, do it again.",
+      "moveUnknown": "Changing the date moves this party and everything in it. To make a new one, do it again.",
+      "copyGeoFailed": "Couldn't copy the map point. Pick the place again."
     },
     "config": {
       "saved": "Saved.",

@@ -18,6 +18,7 @@ import { useNow } from '@/lib/useNow'
 import { JuntaHeader } from './JuntaHeader'
 import { LecturaFallida } from './LecturaFallida'
 import { noLlegida } from './noLlegida'
+import { CercaNom } from './CercaNom'
 import { diuEnTornar } from './dit'
 import { INPUT } from './formBits'
 import { juntaHomeKeys } from './homeApi'
@@ -203,24 +204,11 @@ export function CloseMeetingScreen() {
       </div>
 
       <SortirSenseDesar
-        dirty={
-          (picked !== null && !mateixos(picked, suggested)) || written !== (e.acta ?? '')
-        }
+        dirty={(picked !== null && !mateixos(picked, suggested)) || written !== (e.acta ?? '')}
       />
 
       <div className={`pt-6 ${GUTTER}`}>
-        <input
-          type="search"
-          enterKeyHint="search"
-          value={query}
-          onChange={(ev) => setQuery(ev.target.value)}
-          aria-label={t('junta.members.search')}
-          placeholder={t('junta.members.search')}
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          className={INPUT}
-        />
+        <CercaNom value={query} onChange={setQuery} />
       </div>
 
       {rows.length > 0 && shown.length === 0 ? (

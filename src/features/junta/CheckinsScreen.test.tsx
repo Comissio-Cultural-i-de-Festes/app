@@ -114,3 +114,11 @@ describe('CheckinsScreen, treient un fitxatge', () => {
     expect(undoCheckin).toHaveBeenCalledWith(EVENT, BRAVO)
   })
 })
+
+it('es pot buscar qui ha fitxat pel cognom', async () => {
+  munta()
+  fireEvent.change(await screen.findByRole('searchbox'), { target: { value: 'delta' } })
+
+  expect(screen.queryByText('Alfa Bravo')).toBeNull()
+  expect(screen.getByText('Charlie Delta')).toBeInTheDocument()
+})

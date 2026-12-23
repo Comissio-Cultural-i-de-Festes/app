@@ -20,7 +20,7 @@ import { Confirm } from '@/ui/Confirm/Confirm'
 import { Notice } from '@/ui/Notice/Notice'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
-import { INPUT } from './formBits'
+import { CercaNom } from './CercaNom'
 import { JuntaHeader } from './JuntaHeader'
 import { LecturaFallida } from './LecturaFallida'
 import { noLlegida } from './noLlegida'
@@ -544,7 +544,7 @@ function PaidList({
                 ))}
               </div>
             )}
-            <Cerca value={query} onChange={setQuery} />
+            <CercaNom value={query} onChange={setQuery} />
           </div>
 
           {shown.length === 0 ? (
@@ -577,30 +577,6 @@ function PaidList({
   )
 }
 
-function Cerca({
-  value,
-  onChange,
-}: {
-  readonly value: string
-  readonly onChange: (value: string) => void
-}) {
-  const { t } = useTranslation()
-  return (
-    <input
-      type="search"
-      enterKeyHint="search"
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      aria-label={t('junta.members.search')}
-      placeholder={t('junta.members.search')}
-      autoComplete="off"
-      autoCapitalize="off"
-      spellCheck={false}
-      className={INPUT}
-    />
-  )
-}
-
 /** Qui ha dit que hi serà. Només es llegeix: es marca en tancar la reunió. */
 function QuiHiSera({ event }: { readonly event: EventRow }) {
   const { t, i18n } = useTranslation()
@@ -629,7 +605,7 @@ function QuiHiSera({ event }: { readonly event: EventRow }) {
         <p className="mt-1 text-sm font-bold text-fg-muted">
           {t('junta.payments.saidYes', { count: venen.length })}
         </p>
-        {venen.length === 0 ? null : <Cerca value={query} onChange={setQuery} />}
+        {venen.length === 0 ? null : <CercaNom value={query} onChange={setQuery} />}
       </section>
 
       {venen.length === 0 ? null : shown.length === 0 ? (

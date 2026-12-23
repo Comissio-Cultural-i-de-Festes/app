@@ -4,18 +4,8 @@ import { Link, useLocation } from 'react-router'
 import { type MemberFrom, memberPath } from './route'
 
 /**
- * La porta al perfil d'un altre soci.
- *
- * Un component i no cinc `<Link to={...}>` repartits: a més del camí, que viu a
- * `route.ts`, cada enllaç ha de deixar dit d'on ve perquè la capçalera de
- * l'altra banda pugui dibuixar la fletxa de tornar amb el nom del lloc. Fer-ho
- * a mà cinc vegades vol dir que la sisena se n'oblida i aquella fletxa porta a
- * un lloc on aquella persona no havia estat.
- *
- * `label` és com es diu el lloc d'on es marxa, ja traduït: el component no
- * crida `t()` a posta, perquè cada pantalla en diu una cosa diferent —el títol
- * de la festa a «qui hi ha dins», «Rànquing» al rànquing— i endevinar-ho des
- * d'aquí seria fer el mateix `if` cinc vegades en un sol lloc.
+ * Enllaç al perfil d'un soci, deixant dit d'on ve per a la fletxa de tornar. `label` arriba ja
+ * traduït.
  */
 export function MemberLink({
   userId,

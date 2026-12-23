@@ -2,13 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { memberSubtitle } from './subtitle'
 
-/**
- * El cas que va motivar el fitxer és el tercer: un grau buit.
- *
- * `profiles.grau` és text lliure que s'escriu a l'alta, i un camp de text que
- * es desa sense tocar-lo torna `''` i no null. Un `filter(x => x !== null)`
- * el deixa passar, i la línia surt amb un separador flotant.
- */
+/** Un camp de text no tocat es desa com a `''`, i no ha de deixar un separador solt. */
 describe('la línia de sota el nom', () => {
   it('uneix els quatre trossos amb el separador de l’app', () => {
     expect(

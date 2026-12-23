@@ -1,43 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 /**
- * La consulta de les nits d'un altre soci, i sobretot què en llença.
- *
- * PER QUÈ AQUÍ I NO A `nights.test.ts`. El filtre que importa no és una funció
- * pura: és una línia dins de `fetchMemberNights`, i una prova sobre un
- * ajudant exportat passaria verda el dia que algú deixés de cridar-lo. El que
- * es prova aquí és la funció que la pantalla crida de debò, amb PostgREST
- * substituït per un doble que torna el que la base torna a algú de la junta.
- *
- * QUÈ FIXA, I PER QUÈ NO ES POT FIXAR DES DE LA BASE. `att_select_admin` i
- * `events_select_admin` publiquen tota fila a qui compleix `private.is_admin()`,
- * i han de continuar fent-ho: `/junta/reunions` en viu. O sigui que «la reunió
- * de junta no surt al perfil públic» no és cap propietat de l'esquema i cap
- * prova de pgTAP la pot demostrar —la base SÍ que serveix aquella fila, i ha de
- * fer-ho. La regla és de la pantalla, viu al client, i per tant la seva prova
- * també.
- *
- * LES TRES ASSERCIONS SÓN TRES PARELLES, com demana el capçal de la 370: de
- * cada cosa que s'espera fora se'n comprova també una que s'espera dins, perquè
- * el dia que la consulta deixés de tornar res aquest fitxer seguiria verd dient
- * que la junta està tapada.
- *
- * LA TERCERA ÉS LA QUE COSTA DE VEURE. `abast` ha de ser al `select`: sense
- * demanar-la, PostgREST no la torna, `r.events.abast` és `undefined`,
- * `undefined !== 'junta'` és cert i el filtre deixa passar absolutament tot
- * sense fallar enlloc. És un no-op silenciós, i el que el detecta és mirar la
- * cadena que se li ha demanat a la base.
- *
- * Gent i reunions inventades, com a tot el repositori.
+ * La base serveix a la junta les seves reunions i qui les tapa al perfil públic és
+ * `fetchMemberNights`: per això es prova al client.
+ * `abast` ha de ser al `select`, o el filtre no treu res.
  */
 
 let selectDemanat = ''
 let files: unknown[] = []
 
 vi.mock('@/lib/supabase', () => {
-  // El constructor de consultes de supabase-js encadena i al final és un
-  // thenable, no una promesa: `await` sobre ell dispara la petició. El doble
-  // ha de tenir la mateixa forma o `unwrapAs` no en treu res.
+  // El doble ha de ser un thenable, com el constructor de supabase-js.
   const builder = {
     select(columnes: string) {
       selectDemanat = columnes
@@ -104,8 +77,7 @@ describe('les nits del perfil públic, mirades per algú de la junta', () => {
   })
 
   it('continua traient la fila que la política ja ha buidat a un soci ras', async () => {
-    // Per a qui no és de la junta, `events` arriba a null i no hi ha res a
-    // ensenyar. Aquest cas ja hi era i s'ha de quedar.
+    // Per a qui no és de la junta, `events` arriba a null.
     files = [{ event_id: JUNTA, events: null }, fila(COMI, 'comi', 'Oberta')]
 
     expect((await fetchMemberNights('qui-sigui')).map((n) => n.event_id)).toEqual([COMI])

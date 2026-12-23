@@ -42,7 +42,7 @@ describe('quan és de franc', () => {
     const cap = paidHeader(0, rows)
     expect(cap.titleKey).toBe('junta.payments.whoComes')
     expect(cap.subKey).toBe('junta.payments.saidYes')
-    expect(cap.noticeKey).toBe('junta.payments.free')
+    expect(cap.noticeKey).toBeNull()
   })
 
   it('i qui ja constava com a pagat no canvia el recompte', () => {

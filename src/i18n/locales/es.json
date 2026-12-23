@@ -753,12 +753,10 @@
       "saidYes_other": "que han dicho que sí",
       "eachOne": "registrados a {{price}} cada uno",
       "bizum": "El Bizum va aparte.",
-      "free": "Esta actividad es gratuita.",
       "paid": "Pagado",
       "pending": "Pendiente",
       "nobody": "Todavía no se ha apuntado nadie.",
       "notInList": "Este evento ya no sale en la lista. Elige otro.",
-      "whoRuns": "Quién lleva esto",
       "queue_one": "Lista de espera · {{count}}",
       "queue_other": "Lista de espera · {{count}}",
       "queueSub": "Por orden de llegada. Si se libera una plaza, la puede coger el primero.",
@@ -774,7 +772,10 @@
       "gone": "Esta persona ya no lo pide.",
       "seats": "{{going}} de {{total}} plazas",
       "fullSure": "Ya está lleno: {{going}} de {{total}} plazas. Si entra, se supera el límite.",
-      "seatsUnknown": "No se ha podido leer cuántas plazas quedan."
+      "seatsUnknown": "No se ha podido leer cuántas plazas quedan.",
+      "filterAll": "Todos",
+      "filterMissing": "Faltan {{n}}",
+      "allPaid": "Ha pagado todo el mundo."
     },
     "form": {
       "who": "Para quién",
@@ -1209,7 +1210,6 @@
         "agreed": "Lo he hablado con {{name}} y lo sabe",
         "confirm": "Pasa la propiedad a {{name}}"
       },
-      "rowSub": "Sube, baja y traspasa la propiedad",
       "promoteSure": "{{name}} podrá crear planes, dar puntos y ver los teléfonos de todo el mundo. Solo el propietario lo puede deshacer."
     },
     "audit": {

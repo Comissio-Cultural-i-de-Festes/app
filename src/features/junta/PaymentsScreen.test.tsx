@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EventRow } from '@/lib/schema'
 
 import type * as EventApiType from '@/features/event/api'
+import type * as MeetingApiType from '@/features/event/meetingApi'
 import { formatDateTime } from '@/i18n/format'
 
 import type * as EventsApiType from './eventsApi'
@@ -83,6 +84,7 @@ const attendees = vi.fn<(id: string) => Promise<AttendeeRow[]>>()
 let single: (id: string) => Promise<EventRow | null> = () => Promise.resolve(null)
 const navigate = vi.fn()
 const setPaid = vi.fn()
+const fetchRoster = vi.fn()
 
 vi.mock('react-i18next', () => ({
   // Les claus, sense traduir: el que es prova és quina frase es tria.
@@ -100,6 +102,11 @@ vi.mock('@/features/event/api', async (importOriginal) => {
   const real = await importOriginal<typeof EventApiType>()
   return { ...real, fetchEvent: (id: string) => single(id) }
 })
+
+vi.mock('@/features/event/meetingApi', async (importOriginal) => ({
+  ...(await importOriginal<typeof MeetingApiType>()),
+  fetchRoster: (id: string) => fetchRoster(id) as unknown,
+}))
 
 vi.mock('./eventsApi', async (importOriginal) => {
   const real = await importOriginal<typeof EventsApiType>()
@@ -333,5 +340,68 @@ describe('la identificació del registre seleccionat', () => {
     const date = formatDateTime(new Date(BASE.starts_at), 'ca')
     expect(await screen.findByText(`${date} · ? ? ?`, { selector: 'p' })).toBeVisible()
     expect(screen.queryByText('Festa Alfa', { exact: false })).toBeNull()
+  })
+})
+
+const person = (id: string, nombre: string, pagado: boolean): AttendeeRow => ({
+  id,
+  user_id: id,
+  pagado,
+  estado: 'si',
+  profiles: { nombre, avatar_url: null, escola: null, curs: null, extern: false },
+})
+
+describe('qui ha pagat', () => {
+  beforeEach(() => {
+    events = () => Promise.resolve([{ ...BASE, precio_cents: 300 }])
+    attendees.mockResolvedValue([person('a', 'Àlex Puig', true), person('b', 'Berta Roca', false)])
+  })
+
+  it('es pot buscar pel nom sense accents i quedar-se amb qui falta', async () => {
+    munta()
+    await screen.findByText('Àlex Puig')
+
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'alex' } })
+    expect(screen.queryByText('Berta Roca')).toBeNull()
+
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '' } })
+    fireEvent.click(screen.getByRole('button', { name: 'junta.payments.filterMissing' }))
+    expect(screen.getByText('Berta Roca')).toBeInTheDocument()
+    expect(screen.queryByText('Àlex Puig')).toBeNull()
+  })
+
+  it('si no es pot desar, l’error surt a la fila que s’ha tocat', async () => {
+    setPaid.mockRejectedValue(new Error('500'))
+    munta()
+
+    fireEvent.click(await screen.findByRole('button', { name: /Berta Roca/ }))
+
+    const error = await screen.findByRole('alert')
+    expect(error.closest('li')).toHaveTextContent('Berta Roca')
+  })
+})
+
+describe('sense diners', () => {
+  it('una activitat gratuïta només diu qui ve', async () => {
+    attendees.mockResolvedValue([person('a', 'Àlex Puig', false)])
+    munta()
+
+    await screen.findByText('Àlex Puig')
+    expect(screen.getByRole('heading', { name: 'junta.payments.whoComes' })).toBeInTheDocument()
+    expect(screen.queryByText(/junta.payments.(bizum|pending|filter|title)/)).toBeNull()
+  })
+
+  it('d’una reunió surt qui ha dit que hi serà, i ningú més', async () => {
+    params = { eventId: FORA }
+    single = (id) => Promise.resolve({ ...BASE, id, tipo: 'reunio' })
+    fetchRoster.mockResolvedValue([
+      { user_id: 'a', nombre: 'Àlex Puig', avatar_url: null, estado: 'si' },
+      { user_id: 'b', nombre: 'Berta Roca', avatar_url: null, estado: 'no' },
+    ])
+    munta()
+
+    await screen.findByText('Àlex Puig')
+    expect(screen.queryByText('Berta Roca')).toBeNull()
+    expect(attendees).not.toHaveBeenCalled()
   })
 })

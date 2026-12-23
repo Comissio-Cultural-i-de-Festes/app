@@ -5,16 +5,8 @@ import { ESTAT_AVIS_PRESENTATION, toneVar } from '@/design/states'
 import { type EstatAvis, clauEstat } from './estatAvisos'
 
 /**
- * El xip d'un escaló d'avisos: verd, ambre, taronja o violeta ple.
- *
- * EL COLOR SURT DEL MAPA DE `design/states.ts` I NO D'UNA CLASSE ESCRITA AQUÍ.
- * Allà és on `states.test.ts` mira que cap to no s'acosti al de la marca, que
- * els quatre estiguin separats i que només l'últim sigui ple; una classe
- * `text-error` escrita a mà en aquest fitxer passaria per sobre de les tres
- * regles sense que cap prova ho veiés.
- *
- * EL NOM VA SEMPRE ESCRIT. El color és reforç, com a la porta: «Risc» i
- * «Expulsió a votació» s'han de poder llegir en blanc i negre.
+ * El color surt de `design/states.ts`, que `states.test.ts` vigila: no posis classes de color aquí.
+ * El nom va sempre escrit, perquè s'entengui sense color.
  */
 export function EstatXip({ estat }: { readonly estat: EstatAvis }) {
   const { t } = useTranslation()

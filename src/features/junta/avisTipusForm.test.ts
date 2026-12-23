@@ -2,15 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { clauDelNom, enter, llegeixTipus, tipusValid } from './avisTipusForm'
 
-/**
- * Les tres regles del catàleg, ara en un sol lloc.
- *
- * Abans vivien dues vegades dins d'`AvisTipusBlock` —una per a la fila que
- * s'edita i una per a la que s'afegeix— i no tenien cap prova. El cas que les
- * fa falta és el del signe menys: el camp és `type="text"` perquè al teclat de
- * l'iPhone el `-` no hi surt, i per tant el que hi arriba és una cadena que pot
- * ser qualsevol cosa.
- */
+/** Les regles del catàleg. Els punts arriben com a text, pel signe menys a l'iPhone. */
 
 describe('llegir un tipus del catàleg', () => {
   it('accepta la fila normal', () => {
@@ -54,10 +46,7 @@ describe('llegir un tipus del catàleg', () => {
   })
 
   it('però un camp buit al costat d’un altre d’escrit sí que és un problema', () => {
-    // EL CAS QUE `Number('')` FA PASSAR PER BO. `Number('')` és 0, o sigui que
-    // un camp de punts buit valdria «zero punts» sense que ningú ho hagi
-    // escrit, i el camp de gravetat buit valdria una gravetat 0 que la CHECK
-    // refusa des de l'altra banda amb un 22023 intraduïble.
+    // `Number('')` és 0: un camp buit no pot passar per zero.
     expect(llegeixTipus({ gravetat: '', punts: '-10' })).toBe('gravetat')
     expect(llegeixTipus({ gravetat: '2', punts: '' })).toBe('punts')
   })

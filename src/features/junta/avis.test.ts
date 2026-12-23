@@ -2,14 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { avisValid, llegeixAvis, llegeixMesura, notaValida } from './avis'
 
-/**
- * El que `avisa()` refusaria, refusat abans d'apretar.
- *
- * La diferència que val la pena escriure és amb `adjust.ts`: allà zero NO és un
- * ajust —una fila de zero punts al llibre major és soroll amb data— i aquí zero
- * SÍ que és un avís, perquè es pot avisar sense tocar el rànquing. Les dues
- * regles semblen la mateixa i diuen el contrari.
- */
+/** El que `avisa()` refusaria. Aquí zero punts sí que val, al contrari que en un ajust. */
 
 describe('llegir un avís', () => {
   it('accepta el cas normal', () => {

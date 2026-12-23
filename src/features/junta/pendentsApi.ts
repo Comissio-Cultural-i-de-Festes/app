@@ -2,16 +2,8 @@ import { DbError, unwrapAs } from '@/lib/db'
 import { rpc, supabase } from '@/lib/supabase'
 
 /**
- * Els avisos pendents: per a gent que encara no té compte (migracions 87 i 88).
- *
- * NOMÉS LA JUNTA HI ARRIBA, per RLS, i cap escriptura és directa: les tres
- * accions són RPC `security definer` que miren `is_admin()` i auditen. Aquest
- * fitxer no té ni un `.insert()` ni un `.update()`.
- *
- * DUES LECTURES I NO UNA. Els que esperen són pocs i es baixen tots, perquè són
- * feina; els resolts s'acumulen curs rere curs —la purga només se'n du els que
- * esperen— i es demanen només quan la junta els vol veure, fitats. Una sola
- * lectura sense fitar es tallaria en silenci a les mil files de `max_rows`.
+ * Avisos per a gent sense compte (migracions 87 i 88). S'escriu només per RPC. Els resolts es
+ * demanen a part i fitats, per no topar amb `max_rows`.
  */
 
 export interface PendentRow {
@@ -72,12 +64,7 @@ export async function fetchPendentsResolts(): Promise<PendentRow[]> {
   )
 }
 
-/**
- * Registrar-ne un.
- *
- * PEL `rpc()` GENÈRIC, com `avisa`: el generador escriu com a obligatoris els
- * paràmetres que tenen valor per defecte i admeten null.
- */
+/** `rpc()` sense tipar, com `avisa`. */
 export async function creaPendent(p: {
   readonly nom: string
   readonly telefon: string
@@ -107,10 +94,7 @@ export async function retiraPendent(id: string, nota: string): Promise<void> {
   if (error) throw new DbError(error)
 }
 
-/**
- * Enllaçar-ne un a mà. Els refusos del nucli —el sostre, la persona— pugen amb
- * el seu HINT i la pantalla els tradueix.
- */
+/** Els refusos pugen amb el seu HINT. */
 export async function enllacaPendent(id: string, userId: string): Promise<string> {
   const { data, error } = await supabase.rpc('enllaca_avis_pendent', {
     p_id: id,

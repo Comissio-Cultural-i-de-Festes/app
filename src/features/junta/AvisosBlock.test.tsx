@@ -6,25 +6,9 @@ import { AvisosBlock } from './AvisosBlock'
 import type * as AvisosApi from './avisosApi'
 
 /**
- * Retirar un avís sense cobertura ha de dir alguna cosa.
- *
- * EL QUE PASSA SENSE LA LÍNIA. React Query atura una mutació quan
- * `navigator.onLine` és fals: no crida `mutationFn`, no falla, no fa res, i
- * `isPending` es queda a cert per sempre. `Confirm` desactiva els dos botons
- * amb `busy`, o sigui que qui prem «Retira l'avís» sota terra es queda amb el
- * panell obert, els dos botons morts i cap frase enlloc. No es perd res —quan
- * torni la xarxa surt sola— però l'únic remei que se li acut a ningú davant
- * d'un botó que no contesta és tornar-hi, i tornar-hi aquí vol dir retirar dues
- * vegades. `AvisForm`, just a sota en la mateixa pantalla, ja ho deia; aquest
- * bloc no.
- *
- * PER QUÈ LA COBERTURA ES TALLA DESPRÉS DE CARREGAR. Les consultes també
- * s'aturen sense xarxa, i amb el navegador fora de línia des del principi el
- * bloc no passaria mai de la silueta i no hi hauria cap botó per prémer. Talla
- * la xarxa qui la talla de debò: algú que ja tenia la fitxa oberta i entra a un
- * soterrani.
- *
- * Gent i fets inventats, com a tot el repo.
+ * Retirar un avís sense xarxa ha de dir alguna cosa: React Query deixa la mutació en pausa amb els
+ * botons desactivats. La xarxa es talla després de carregar, o el bloc no passaria de la silueta.
+ * Gent i fets inventats.
  */
 
 vi.mock('react-i18next', () => ({

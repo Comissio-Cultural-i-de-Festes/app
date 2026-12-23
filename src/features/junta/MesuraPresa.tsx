@@ -10,26 +10,8 @@ import { avisosKeys, editaMesuraPresa } from './avisosApi'
 import { INPUT } from './formBits'
 
 /**
- * La mesura presa d'un avís, a la seva fila de la fitxa: llegir-la i editar-la.
- *
- * AL SEU FITXER perquè porta la seva mutació, com `Retirada` porta la seva al
- * costat. Entra a la fila en una línia i la fila no ha de saber res de com es
- * desa.
- *
- * ES POT EDITAR TAMBÉ EN UN AVÍS RETIRAT: retirar vol dir que deixa de comptar,
- * no que la reunió no es fes. La migració 86 ho escriu i `edita_mesura_presa()`
- * ho deixa fer.
- *
- * EN BLANC L'ESBORRA, i per això el botó no s'apaga amb el camp buit: és la
- * manera de treure una mesura escrita a l'avís equivocat. El que sí que
- * l'apaga és passar-se del límit, que és l'única cosa que la base refusaria.
- *
- * NO NECESSITA `networkMode: 'always'`: no escriu a cap cua. Sense xarxa es
- * queda en pausa i ho diu, com la retirada.
- *
- * `editable` APAGA EL BOTÓ, no el text: qui rep l'avís no pot editar-ne la
- * mesura (migració 93), però si és de la junta i mira la seva fitxa la llegeix
- * igual que al seu perfil.
+ * La mesura presa d'un avís. També s'edita en un de retirat (migració 86), i en blanc s'esborra.
+ * Qui rep l'avís no la pot editar (migració 93).
  */
 export function MesuraPresa({
   avisId,

@@ -25,7 +25,7 @@ import { ButtonLink } from '@/ui/Button/Button'
 
 /** Pensat per a pantalla gran: qui es despenja i què s'hi fa. El zero també es diu. */
 
-const GUTTER = 'px-[var(--ds-gutter)] lg:px-14'
+const GUTTER = 'px-[var(--ds-gutter)]'
 const CARD = 'border-t-[3px] border-fg pt-6 pb-4'
 const ACTION = 'mt-6 text-sm font-bold text-brand-label [text-wrap:pretty]'
 
@@ -46,7 +46,7 @@ export function DashboardScreen() {
   })
 
   return (
-    <main className="min-h-dvh bg-app pb-14">
+    <main className="min-h-dvh bg-app pb-14 lg:mx-auto lg:max-w-[960px]">
       <JuntaHeader
         viaHistory
         to="/junta"

@@ -108,21 +108,16 @@ export function InvitesScreen() {
   }
 
   return (
-    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+24px)]">
+    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+24px)] lg:mx-auto lg:max-w-[960px]">
       <JuntaHeader
         viaHistory
         to="/junta"
-        className="lg:hidden"
         label={t('junta.back')}
         title={t('junta.invites.title')}
+        senseTornar
       />
 
-      {/* A l'ordinador no hi ha capçalera mòbil: cal un títol propi. */}
-      <div className="hidden items-center border-b border-surface-5 px-14 py-7 lg:flex">
-        <h1 className="display text-d-md">{t('junta.invites.title')}</h1>
-      </div>
-
-      <div className="lg:grid lg:grid-cols-[404px_1fr] lg:items-start lg:gap-15 lg:px-14 lg:pb-16">
+      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:pb-16">
         <section className={`pt-8 ${GUTTER}`}>
           <h2 className="eyebrow text-fg">{t('junta.invites.whoEnters')}</h2>
           {noLlegida(invites) ? (

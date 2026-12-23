@@ -89,8 +89,8 @@ export function DemanaViatgerBlock({
         className={
           'mt-4 flex min-h-[56px] w-full items-center gap-5 px-6 py-4 text-left disabled:opacity-45 ' +
           (on
-            ? 'border-[1.5px] border-brand-cta bg-[var(--ds-bg-live)]'
-            : 'border-[1.5px] border-surface-7 bg-surface-1')
+            ? 'border-[1.5px] border-brand-cta bg-surface-1'
+            : 'border-[1.5px] border-[var(--ds-border-input)] bg-surface-1')
         }
       >
         <span
@@ -99,7 +99,7 @@ export function DemanaViatgerBlock({
             'grid size-[24px] flex-none place-items-center border-[1.5px] text-sm font-bold ' +
             (on
               ? 'border-brand-cta bg-brand-cta text-on-brand'
-              : 'border-surface-7 text-transparent')
+              : 'border-[var(--ds-border-input)] text-transparent')
           }
         >
           ✓

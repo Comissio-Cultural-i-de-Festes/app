@@ -83,8 +83,8 @@ export function HoresStrip({
         className={
           'mt-6 flex min-h-[56px] w-full items-center gap-5 px-6 py-4 text-left ' +
           (aLaUni
-            ? 'border-[1.5px] border-brand-cta bg-[var(--ds-bg-live)]'
-            : 'border-[1.5px] border-surface-7 bg-surface-1')
+            ? 'border-[1.5px] border-brand-cta bg-surface-1'
+            : 'border-[1.5px] border-[var(--ds-border-input)] bg-surface-1')
         }
       >
         <span
@@ -93,7 +93,7 @@ export function HoresStrip({
             'grid size-[24px] flex-none place-items-center border-[1.5px] text-sm font-bold ' +
             (aLaUni
               ? 'border-brand-cta bg-brand-cta text-on-brand'
-              : 'border-surface-7 text-transparent')
+              : 'border-[var(--ds-border-input)] text-transparent')
           }
         >
           ✓
@@ -124,9 +124,11 @@ export function HoresStrip({
               }}
             />
           </div>
-          <p className="mt-4 text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
-            {aLaUni ? t('junta.hores.hoursHint') : t('junta.hores.offHint')}
-          </p>
+          {aLaUni ? (
+            <p className="mt-4 text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
+              {t('junta.hores.hoursHint')}
+            </p>
+          ) : null}
         </>
       ) : (
         <p className="mt-6 text-sm font-semibold text-warning [text-wrap:pretty]">
@@ -145,7 +147,7 @@ export function HoresStrip({
             'mt-7 flex min-h-[50px] w-full items-center justify-center px-6 py-4 text-md font-bold [text-wrap:balance] ' +
             (teFinal && minuts !== null && !desa.isPending
               ? 'bg-brand-cta text-on-brand'
-              : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg-muted')
+              : 'border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 text-fg-muted')
           }
         >
           {desa.isPending ? t('state.updating') : t('junta.hores.save')}

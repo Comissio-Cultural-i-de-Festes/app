@@ -388,7 +388,7 @@ function EventForm() {
         <button
           type="button"
           onClick={() => void loading.refetch()}
-          className="min-h-[44px] px-4 text-md font-bold text-brand-label"
+          className="min-h-[44px] px-4 text-lg font-bold text-fg underline underline-offset-2"
         >
           {t('actions.retry')}
         </button>
@@ -408,7 +408,7 @@ function EventForm() {
       onClick={() => {
         setPreviewing(true)
       }}
-      className="min-h-[44px] flex-none px-2 text-md font-bold text-brand-label"
+      className="min-h-[44px] flex-none px-2 text-lg font-bold text-fg underline underline-offset-2"
     >
       {t('junta.form.preview')}
     </button>
@@ -497,7 +497,7 @@ function EventForm() {
                       if (dirty) setCopying(e)
                       else copyFrom(e)
                     }}
-                    className="flex min-h-[64px] w-full flex-wrap items-center gap-x-4 gap-y-2 border-[1.5px] border-surface-7 bg-surface-1 px-8 py-6 text-left"
+                    className="flex min-h-[64px] w-full flex-wrap items-center gap-x-4 gap-y-2 border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 px-8 py-6 text-left"
                   >
                     <span className="min-w-0 flex-[1_1_12rem] [overflow-wrap:anywhere]">
                       <span className="block text-base font-bold">{eventTitle(e.titulo)}</span>
@@ -508,7 +508,7 @@ function EventForm() {
                         {formatDateTime(new Date(e.starts_at), locale)}
                       </time>
                     </span>
-                    <span className="text-md font-bold text-brand-label">
+                    <span className="text-md font-bold text-fg underline underline-offset-2">
                       {t('junta.form.copyIt')}
                     </span>
                   </button>
@@ -589,7 +589,7 @@ function EventForm() {
                     'flex min-h-[48px] flex-1 items-center justify-center px-2 text-md font-bold [text-wrap:balance] ' +
                     (form.tipo === type
                       ? 'bg-brand-cta text-on-brand'
-                      : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg-secondary')
+                      : 'border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 text-fg-secondary')
                   }
                 >
                   {t(`eventType.${type}`)}
@@ -615,23 +615,27 @@ function EventForm() {
                       }}
                       className={
                         'flex min-h-[56px] w-full items-start gap-6 border-[1.5px] px-7 py-6 text-left ' +
-                        (on ? 'border-brand-cta bg-brand-tint' : 'border-surface-7 bg-surface-1')
+                        (on
+                          ? 'border-brand-cta bg-brand-cta text-on-brand'
+                          : 'border-[var(--ds-border-input)] bg-surface-1 text-fg')
                       }
                     >
                       <span
                         aria-hidden="true"
                         className={
                           'mt-[1px] grid size-[22px] flex-none place-items-center rounded-full border-[1.5px] ' +
-                          (on ? 'border-brand-cta bg-brand-cta' : 'border-surface-7')
+                          (on ? 'border-on-brand' : 'border-[var(--ds-border-input)]')
                         }
                       >
                         {on ? <span className="block size-2 rounded-full bg-on-brand" /> : null}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block font-body text-base font-bold text-fg">
+                        <span className="block font-body text-base font-bold">
                           {t(`junta.form.abast.${scope}`)}
                         </span>
-                        <span className="mt-[3px] block font-body text-sm-lo leading-[1.35] text-fg-muted-lo [text-wrap:pretty]">
+                        <span
+                          className={`mt-[3px] block font-body text-sm-lo leading-[1.35] [text-wrap:pretty] ${on ? '' : 'text-fg-muted-lo'}`}
+                        >
                           {t(`junta.form.abastSub.${scope}`)}
                         </span>
                       </span>
@@ -748,9 +752,6 @@ function EventForm() {
           {isMeeting ? (
             <Notice as="div" className="mt-2 mb-9">
               <p className="text-md font-bold [text-wrap:pretty]">{t('junta.form.meetingHasNo')}</p>
-              <p className="mt-3 text-sm-lo leading-[1.4] text-fg-muted-lo [text-wrap:pretty]">
-                {t('junta.form.meetingHasNoSub')}
-              </p>
             </Notice>
           ) : null}
 
@@ -828,8 +829,8 @@ function EventForm() {
                       className={
                         'mt-4 flex min-h-[56px] w-full items-center gap-5 px-6 py-4 text-left ' +
                         (form.cal_confirmacio
-                          ? 'border-[1.5px] border-brand-cta bg-[var(--ds-bg-live)]'
-                          : 'border-[1.5px] border-surface-7 bg-surface-1')
+                          ? 'border-[1.5px] border-brand-cta bg-surface-1'
+                          : 'border-[1.5px] border-[var(--ds-border-input)] bg-surface-1')
                       }
                     >
                       <span
@@ -838,7 +839,7 @@ function EventForm() {
                           'grid size-[24px] flex-none place-items-center border-[1.5px] text-sm font-bold ' +
                           (form.cal_confirmacio
                             ? 'border-brand-cta bg-brand-cta text-on-brand'
-                            : 'border-surface-7 text-transparent')
+                            : 'border-[var(--ds-border-input)] text-transparent')
                         }
                       >
                         ✓
@@ -851,7 +852,7 @@ function EventForm() {
                 )}
 
                 {isMeeting ? null : (
-                  <Field label={t('junta.form.cars')} hint={t('junta.form.carsHint')}>
+                  <Field label={t('junta.form.cars')}>
                     <button
                       type="button"
                       aria-pressed={form.te_cotxes}
@@ -861,8 +862,8 @@ function EventForm() {
                       className={
                         'mt-4 flex min-h-[56px] w-full items-center gap-5 px-6 py-4 text-left ' +
                         (form.te_cotxes
-                          ? 'border-[1.5px] border-brand-cta bg-[var(--ds-bg-live)]'
-                          : 'border-[1.5px] border-surface-7 bg-surface-1')
+                          ? 'border-[1.5px] border-brand-cta bg-surface-1'
+                          : 'border-[1.5px] border-[var(--ds-border-input)] bg-surface-1')
                       }
                     >
                       <span
@@ -871,7 +872,7 @@ function EventForm() {
                           'grid size-[24px] flex-none place-items-center border-[1.5px] text-sm font-bold ' +
                           (form.te_cotxes
                             ? 'border-brand-cta bg-brand-cta text-on-brand'
-                            : 'border-surface-7 text-transparent')
+                            : 'border-[var(--ds-border-input)] text-transparent')
                         }
                       >
                         ✓
@@ -1011,7 +1012,7 @@ function EventForm() {
                 onClick={() => {
                   void submit(false)
                 }}
-                className="mt-8 min-h-[48px] w-full cursor-pointer border-0 bg-transparent text-center text-md font-bold text-fg-muted disabled:opacity-70"
+                className="mt-8 min-h-[48px] w-full cursor-pointer border-0 bg-transparent text-center text-lg font-bold text-fg underline underline-offset-2 disabled:opacity-70"
               >
                 {t('junta.form.saveDraft')}
               </button>
@@ -1349,13 +1350,15 @@ function PublishedStrip({
           aria-hidden="true"
           className={
             'flex h-[28px] w-[48px] flex-none items-center rounded-full p-[3px] ' +
-            (published ? 'bg-success' : 'bg-surface-6')
+            (published
+              ? 'bg-success'
+              : 'border-[1.5px] border-[var(--ds-border-input)] bg-surface-2')
           }
         >
           <span
             className={
-              'size-[22px] rounded-full bg-on-brand transition-transform ' +
-              (published ? 'translate-x-[20px]' : '')
+              'size-[22px] rounded-full transition-transform ' +
+              (published ? 'translate-x-[20px] bg-app' : 'bg-[var(--ds-border-input)]')
             }
           />
         </span>
@@ -1466,9 +1469,6 @@ function CoverPicker({
           <img src={shown} alt="" className="size-full object-cover" />
         )}
       </label>
-      <p className="mt-4 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
-        {t('junta.form.coverHint')}
-      </p>
     </div>
   )
 }
@@ -1516,13 +1516,13 @@ function RevealBlock({
           aria-hidden="true"
           className={
             'flex h-[28px] w-[48px] flex-none items-center rounded-full p-[3px] ' +
-            (on ? 'bg-brand' : 'bg-surface-6')
+            (on ? 'bg-brand-cta' : 'border-[1.5px] border-[var(--ds-border-input)] bg-surface-2')
           }
         >
           <span
             className={
-              'size-[22px] rounded-full bg-on-brand transition-transform ' +
-              (on ? 'translate-x-[20px]' : '')
+              'size-[22px] rounded-full transition-transform ' +
+              (on ? 'translate-x-[20px] bg-on-brand' : 'bg-[var(--ds-border-input)]')
             }
           />
         </span>
@@ -1557,7 +1557,7 @@ function RevealBlock({
             </p>
           )}
 
-          <Field label={t('junta.form.teaser')} hint={t('junta.form.teaserHint')}>
+          <Field label={t('junta.form.teaser')}>
             <input
               value={form.teaser}
               onChange={(e) => {

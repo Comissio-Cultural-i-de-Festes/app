@@ -108,7 +108,7 @@ export function GeoPicker({
           />
 
           {visible.length === 0 ? null : (
-            <ul className="absolute inset-x-0 top-full z-20 max-h-[260px] overflow-y-auto border-[1.5px] border-t-0 border-surface-7 bg-surface-1">
+            <ul className="absolute inset-x-0 top-full z-20 max-h-[260px] overflow-y-auto border-[1.5px] border-t-0 border-[var(--ds-border-input)] bg-surface-1">
               {visible.map((place) => (
                 <li key={`${place.label}${String(place.lat)}${String(place.lng)}`}>
                   <button

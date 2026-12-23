@@ -255,7 +255,9 @@ function ModeButton({
       onClick={onClick}
       className={
         'min-h-[44px] min-w-0 flex-1 border px-4 py-2 text-sm font-bold [overflow-wrap:anywhere] [text-wrap:balance] ' +
-        (selected ? 'border-fg-dim bg-surface-2 text-fg' : 'border-border-strong text-fg-muted')
+        (selected
+          ? 'border-brand-cta bg-brand-cta text-on-brand'
+          : 'border-[var(--ds-border-input)] text-fg-muted')
       }
     >
       {children}

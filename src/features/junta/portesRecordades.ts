@@ -3,26 +3,9 @@ import type { DoorNow } from './homeApi'
 import { PORTA_TRIADA_KEY } from './portes'
 
 /**
- * Les portes de l'últim cop que hi va haver xarxa, desades en aquest mòbil.
- *
- * EL CAS. La junta arriba a la casa rural, obre l'app en fred i no hi ha
- * cobertura. React Query no desa res entre obertures, o sigui que el rebedor no
- * sap a quina porta és i l'escàner —que és l'única eina que funciona sense
- * xarxa, perquè cada lectura va a la cua `SCANS` abans de sortir— només s'obria
- * escrivint-ne l'adreça. Amb això, cada cop que `junta_home()` contesta es
- * desen les portes, i sense xarxa el rebedor ofereix l'escàner de les que
- * encara són dins de la finestra.
- *
- * NOMÉS EL QUE CAL PER OBRIR L'ESCÀNER: id, títol i hores. Cap número —qui ha
- * dit que sí, qui no ha pagat—, perquè un número desat ahir es llegeix com
- * d'ara i a la porta seria mentida. Les hores sí, perquè la finestra es torna a
- * mirar en llegir-les: una festa d'ahir no ha de sortir avui.
- *
- * PER PERSONA. Dues persones de la junta poden compartir mòbil, i el que es
- * desa és de qui havia entrat; la clau porta l'id.
- *
- * NO ÉS UN PERMÍS. Qui no és de la junta i en té una de desada —un mòbil
- * heretat— veu una càmera, i el servidor refusa cada lectura que envia.
+ * Les portes de l'últim cop amb xarxa, per obrir l'escàner sense cobertura (les lectures van a la
+ * cua `SCANS`). Es desen per persona i sense recomptes, que envellirien. No donen permís: el
+ * servidor refusa les lectures de qui no és de la junta.
  */
 
 export interface PortaRecordada {
@@ -78,14 +61,7 @@ export function portesRecordades(userId: string, now: number = Date.now()): Reco
   return portes.length === 0 ? null : { desat: parsed.desat, portes }
 }
 
-/**
- * Esborra les portes desades de tothom en aquest mòbil, i la tria de porta.
- *
- * En tancar la sessió. De TOTHOM i no només de qui marxa: és l'únic moment en
- * què es pot fer sense saber qui és, i el que es perd ho torna a desar la
- * propera resposta amb xarxa. El que no es pot fer és deixar al mòbil, després
- * de tancar sessió, la llista de les activitats de la junta.
- */
+/** En tancar la sessió esborra les portes i la tria de tothom en aquest mòbil. */
 export function oblidaLesPortes(): void {
   try {
     const claus: string[] = []
@@ -102,16 +78,10 @@ export function oblidaLesPortes(): void {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-/**
- * Una data que `Date` sap pintar. `Number.isFinite` no n'hi ha prou:
- * `1e300` ho és, i `new Date(1e300)` és una data invàlida que fa petar
- * `formatTime` a la pantalla d'error, on no hi ha cap altra sortida.
- */
+/** `Number.isFinite` no n'hi ha prou: `new Date(1e300)` és invàlida i fa petar `formatTime`. */
 const dataValida = (ms: number) => Number.isFinite(ms) && !Number.isNaN(new Date(ms).getTime())
 
-// El que hi ha a `localStorage` ho pot haver escrit una altra versió de l'app,
-// o qualsevol cosa amb accés al mòbil, i res del que s'hi trobi no ha de petar
-// la pantalla d'error: és la que es veu quan no hi ha res més.
+// El que hi ha a `localStorage` pot venir d'una altra versió.
 function esRecordades(x: unknown): x is Recordades {
   if (typeof x !== 'object' || x === null) return false
   const r = x as { desat?: unknown; portes?: unknown }

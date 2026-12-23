@@ -6,26 +6,9 @@ import type { DoorNow, JuntaHomeData } from './homeApi'
 import { portaTriada, portesDe } from './portes'
 
 /**
- * Què pinta la porta del rebedor, i de quan són les dades.
- *
- * LES DADES VAN ABANS QUE L'ERROR. React Query es queda les dades d'abans
- * quan una recàrrega falla, i la pantalla mirava `isError` primer: en tornar a
- * l'app amb la xarxa saturada —que és exactament quan s'obre, a la porta— la
- * recàrrega en segon pla fallava i la porta que ja hi era desapareixia darrere
- * d'un «no s'ha pogut llegir», amb el botó de l'escàner a dins. Una porta de
- * fa deu minuts és la mateixa porta: l'esdeveniment no ha canviat, només els
- * números. Per això es pinta igual, amb una línia que diu de quan és.
- *
- * Sense dades sí que és un error, i llavors el camí a l'escàner es busca a la
- * llista d'esdeveniments, que és una altra consulta i pot haver arribat. Si
- * tampoc no hi és, no es pinta cap botó: abans n'hi havia un que portava a
- * aquesta mateixa pantalla, i un botó que no fa res a una porta amb cua és
- * pitjor que cap.
- *
- * DES DE LA 89 POT HAVER-HI MÉS D'UNA PORTA, i la que es pinta és la que la
- * junta ha triat en aquest mòbil (`portes.ts`). Sense dades, el camí a
- * l'escàner fa la mateixa tria sobre la llista: qui fa porta a la casa rural
- * no ha de trobar l'escàner de la festa de la ciutat el dia que la xarxa falla.
+ * Què pinta la porta del rebedor. Les dades d'abans van davant de l'error. Sense dades, l'escàner
+ * surt de la llista d'esdeveniments; si tampoc hi és, no es pinta cap botó. Amb més d'una porta
+ * (migració 89), mana la triada en aquest mòbil (`portes.ts`).
  */
 
 export interface HomeQuery {
@@ -37,12 +20,7 @@ export interface HomeQuery {
 
 export type DoorEvent = Pick<EventRow, 'id' | 'starts_at' | 'ends_at' | 'published'>
 
-/**
- * De quan són les dades que es veuen, quan no són d'ara.
- *
- * `failed`: la recàrrega ha fallat o espera la xarxa, i no arribarà sola.
- * Si no, n'hi ha una en marxa que encara pot arribar.
- */
+/** De quan són les dades velles. `failed`: la recàrrega no arribarà sola. */
 export interface Stale {
   readonly since: number
   readonly failed: boolean
@@ -72,9 +50,7 @@ export function doorView(
     // Sense xarxa la primera consulta es queda en pausa, no falla, i la
     // pantalla de càrrega duraria fins que tornés la cobertura.
     if (home.isError || home.fetchStatus === 'paused') return { kind: 'failed', scannerEventId }
-    // Mentre carrega també: en fred i amb la xarxa saturada, la primera
-    // consulta pot trigar minuts, i si la llista ja sap l'esdeveniment no hi
-    // ha cap motiu per fer esperar l'escàner.
+    // També mentre carrega: si la llista ja sap l'esdeveniment, no cal fer esperar l'escàner.
     return { kind: 'loading', scannerEventId }
   }
 
@@ -85,16 +61,8 @@ export function doorView(
 }
 
 /**
- * Si el que es veu és vell, i per què.
- *
- * «Paused» compta com a fallada: volia recarregar i no ha pogut, i el que es
- * veu és tan vell com si hagués fallat.
- *
- * «Fetching» compta si les dades passen del minut de `staleTime`. Una
- * recàrrega penjada no falla mai —no hi ha cap temps màxim per a aquesta
- * consulta—, i mirant només els errors la porta ensenyava números de fa
- * quaranta minuts sense dir res. Amb dades de menys d'un minut, una recàrrega
- * en marxa és la normal i no se'n diu res.
+ * Si el que es veu és vell. En pausa compta com a fallada. En marxa només compta passat el minut de
+ * `staleTime`, perquè aquesta consulta no té temps màxim i es pot quedar penjada.
  */
 function staleness(home: HomeQuery, now: number): Stale | null {
   if (home.isError || home.fetchStatus === 'paused') {
@@ -106,12 +74,7 @@ function staleness(home: HomeQuery, now: number): Stale | null {
   return null
 }
 
-/**
- * L'esdeveniment que el rebedor posaria a la porta, tret de la llista.
- *
- * La mateixa regla i la mateixa tria, perquè sense la porta això és l'única
- * pista. La llista ja arriba ordenada i sense reunions.
- */
+/** La mateixa tria de porta, feta sobre la llista, que ja ve ordenada i sense reunions. */
 function doorEventId(
   events: readonly DoorEvent[] | undefined,
   now: number,

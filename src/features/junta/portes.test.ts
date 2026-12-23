@@ -3,13 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { DoorNow, JuntaHomeData } from './homeApi'
 import { portaTriada, portesDe } from './portes'
 
-/**
- * Quina porta pinta el rebedor quan n'hi ha més d'una (migració 89).
- *
- * El cas de l'issue #28: la casa rural en marxa i una festa a la ciutat la
- * mateixa nit. La junta tria a quina fa porta, i amb una sola el rebedor es
- * comporta com abans: ni selector ni res a triar.
- */
+/** Issue #28: quina porta pinta el rebedor quan n'hi ha més d'una (migració 89). */
 
 const porta = (id: string, startsAt: string): DoorNow => ({
   id,

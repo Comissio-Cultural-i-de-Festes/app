@@ -3,16 +3,8 @@ import { DbError, unwrapAs } from '@/lib/db'
 import { rpc, supabase } from '@/lib/supabase'
 
 /**
- * Les hores, vistes des de la junta.
- *
- * Només entrada i sortida de dades: tot el que decideix quantes hores ha fet
- * algú viu a `private.minuts_persona`, dins de la base, i aquí no se'n calcula
- * res. El que el client sap fer és demanar-ho i tornar-ho a demanar.
- *
- * Tres escriptures i no una amb tres banderes, perquè són tres decisions
- * diferents —quant val l'activitat, si està visada, i l'excepció d'una
- * persona—, es prenen des de llocs diferents i deixen tres línies diferents al
- * registre.
+ * Les hores, des de la junta. El càlcul és a `private.minuts_persona`. Tres escriptures separades
+ * perquè cadascuna deixa la seva línia al registre.
  */
 
 /** Una persona dins de la pantalla d'hores d'una activitat. */
@@ -98,12 +90,7 @@ export async function fetchHoresPendents(): Promise<HoresPendents> {
   return data as unknown as HoresPendents
 }
 
-/**
- * Quant val l'activitat i si es fa a la uni.
- *
- * Les dues juntes perquè la tira del formulari les desa d'un sol cop: són un
- * sol fet sobre l'activitat. Desar-les treu el visat, que és cosa de la RPC.
- */
+/** Les dues es desen juntes. La RPC treu el visat. */
 export async function setEventHores(
   eventId: string,
   minuts: number,
@@ -125,22 +112,13 @@ export async function visaHores(eventId: string, visat: boolean): Promise<void> 
   if (error) throw new DbError(error)
 }
 
-/**
- * L'excepció d'una persona. Amb `null` torna al que digui el càlcul.
- *
- * La RPC la refusa mentre l'activitat està visada: per tocar una hora signada
- * cal desfer el vist primer. La pantalla ja amaga el botó, i això és la segona
- * tanca.
- */
+/** Excepció d'una persona; `null` torna al càlcul. La RPC la refusa amb l'activitat visada. */
 export async function setHoresPersona(
   eventId: string,
   userId: string,
   minuts: number | null,
 ): Promise<void> {
-  // Per `rpc()` i no per `supabase.rpc()`: el generador escriu `p_minuts` com a
-  // `number` perquè no sap llegir la nul·labilitat d'un paràmetre, i aquí el NULL
-  // és la manera de treure l'excepció. El cast viu al lloc que el repo té per a
-  // això i no escampat per aquí.
+  // `rpc()` perquè el tipus generat de `p_minuts` no admet NULL.
   const { error } = await rpc<null>('admin_set_hores_persona', {
     p_event_id: eventId,
     p_user_id: userId,

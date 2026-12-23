@@ -1,20 +1,13 @@
 import { DbError } from '@/lib/db'
 import { supabase } from '@/lib/supabase'
 
-/**
- * Una sola crida per al rebedor. `de_pagament` no es declara a posta: amb `no_pagats`
- * n'hi ha prou.
- */
+/** Una sola crida per al rebedor. De `de_pagament` n'hi ha prou amb `no_pagats`. */
 
 export interface DoorNow {
   readonly id: string
   readonly titulo: string
   readonly starts_at: string
-  /**
-   * Quan s'acaba, des de la migració 89, perquè una casa rural pugui dir «de
-   * divendres a diumenge». Opcional perquè contra una base d'abans no arriba, i
-   * `null` quan l'esdeveniment no en té.
-   */
+  /** Migració 89. Opcional perquè una base anterior no l'envia. */
   readonly ends_at?: string | null
   readonly ubicacion: string | null
   readonly plazas: number | null
@@ -22,16 +15,10 @@ export interface DoorNow {
   readonly fitxats: number
   /** Esperant una plaça i esperant una decisió, sumades. */
   readonly esperen: number
-  /**
-   * Qui ve i encara no ha passat pel Bizum, i zero quan no hi ha res a cobrar.
-   * La condició del preu viu a la funció, no aquí.
-   */
+  /** Qui ve i no ha pagat. Zero si no hi ha res a cobrar. */
   readonly no_pagats: number
   /**
-   * Fotos de la gimcana esperant que algú digui si valen, i `null` quan
-   * l'esdeveniment no en té cap. Zero i cap no són el mateix: amb zero el camí
-   * cap a la cua ha de sortir igual, perquè durant una festa s'omple i es
-   * buida cada pocs minuts i és quan està buida que algú hi va a mirar.
+   * Fotos de gimcana per validar. `null`: no hi ha gimcana. Amb zero, l'accés a la cua surt igual.
    */
   readonly gimcana_cua: number | null
 }
@@ -39,10 +26,7 @@ export interface DoorNow {
 export interface JuntaHomeData {
   /** La primera de `portes`: la que el rebedor ensenyava abans de la 89. */
   readonly porta: DoorNow | null
-  /**
-   * Tots els esdeveniments de la finestra, en ordre d'inici (migració 89). Es
-   * llegeix sempre per `portesDe`, que sap què fer quan no arriba.
-   */
+  /** Els esdeveniments de la finestra (migració 89). Llegeix-los sempre amb `portesDe`. */
   readonly portes?: readonly DoorNow[]
   readonly pendents: number
   readonly esborranys: number

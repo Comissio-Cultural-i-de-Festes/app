@@ -145,11 +145,9 @@ export function GimcanaFormScreen() {
     },
   })
 
-  // Cada fila porta l'`id` del seu equip: és el que fa que treure'n un del mig
-  // no passi la gent d'un equip a un altre. Un equip sense nom surt buit, amb
-  // «Equip N» de placeholder, i no amb el número escrit: desar-lo l'hauria
-  // convertit en un nom de debò, que ja no seguiria el número si l'ordre canvia.
-  // Sense cap equip encara, surten dos camps per començar.
+  // L'`id` evita que treure un equip del mig passi la gent a un altre. Un equip sense nom surt
+  // buit,
+  // amb el placeholder «Equip N», perquè no es desi el número com a nom.
   const desats = (teams.data ?? []).map((team) => ({ id: team.id, nom: team.nom ?? '' }))
   const names: readonly TeamDraft[] =
     teamNames ?? (chosen === 'junta' && desats.length === 0 ? [{ nom: '' }, { nom: '' }] : desats)

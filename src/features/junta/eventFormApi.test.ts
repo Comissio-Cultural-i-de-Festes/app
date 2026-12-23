@@ -18,14 +18,7 @@ vi.mock('@/lib/supabase', () => {
 
 const { fetchTemplates, fromLocalInput, movedEnd, toLocalInput } = await import('./eventFormApi')
 
-/**
- * Les dues funcions entre un `datetime-local` i un `timestamptz`.
- *
- * L'input no té cap concepte de zona horària: mostra i retorna text d'hora de
- * rellotge. Si això surt malament, un comitè a Mataró veu cada hora d'inici
- * dues hores desplaçada tot l'estiu, la «corregeix», i la correcció és la que
- * s'envia.
- */
+/** `datetime-local` no té zona horària: mal convertit, a Mataró sortiria dues hores desplaçat. */
 
 const TZ = 'Europe/Madrid'
 

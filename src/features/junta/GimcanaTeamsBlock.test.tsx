@@ -7,15 +7,7 @@ import type * as GimcanaApi from '@/features/gimcana/api'
 
 import { GimcanaTeamsBlock } from './GimcanaTeamsBlock'
 
-/**
- * Repartir equips tocant noms.
- *
- * Es vigila el que la junta veu i el que surt cap al servidor: un toc posa,
- * mou o treu; l'últim canvi es desfà; i si el servidor diu que no, la fila
- * torna on era en comptes de quedar-se mentint.
- *
- * Gent i equips inventats.
- */
+/** Repartir equips tocant noms. Gent i equips inventats. */
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({

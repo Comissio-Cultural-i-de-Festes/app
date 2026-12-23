@@ -43,7 +43,7 @@ import { type EventRow, placesLeft } from './api'
 import { type AnswersState, homeCta } from './answer'
 import { movementLine } from './movementLine'
 import { Escoles } from './Escoles'
-import { type EventSummary, hiEs, summaryOf } from './summary'
+import { type EventSummary, gentDe, hiEs, summaryOf } from './summary'
 import { type Home, useHome } from './useHome'
 
 /**
@@ -385,6 +385,7 @@ function Gran({
           alt={0.86}
           prioritat
           className="cartell-gran"
+          gent={closed || answers !== 'known' ? null : gentDe(summary, event.plazas)}
         >
           {event.ubicacion === null && price === null ? null : (
             <p className="cartell-peu">

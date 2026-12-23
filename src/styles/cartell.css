@@ -262,6 +262,97 @@
     bottom: 3cqw;
   }
 
+  /* ─── el que hi penja la gent ─── */
+  .guarnit {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 0;
+    min-height: 0;
+    pointer-events: none;
+  }
+
+  .guarnit > svg {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+  }
+
+  .cartell:has(> .guarnit) .cartell-dins {
+    padding-bottom: 2.5cqw;
+  }
+
+  /* El peu va a sobre: la franja s'acaba on comença. */
+  .cartell:has(> .cartell-peu) > .guarnit {
+    margin-bottom: 13cqw;
+  }
+
+  [data-tinta='paper'] .guarnit > .cartell-foto {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+
+  [data-tinta='paper']:has(.guarnit > .cartell-foto) > .guarnit {
+    margin-bottom: 0;
+  }
+
+  .cartell:has(.guarnit [data-numero]) > .cartell-dia {
+    display: none;
+  }
+
+  .cartell:has(.teva) > .segell-meu {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  @media (forced-colors: active) {
+    .guarnit > svg,
+    .guarnit-sala {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nova .teva {
+      animation: comi-penja-una var(--ds-dur-expr) var(--ds-ease-stamp) both;
+    }
+
+    /* Quatre anades i vingudes en obrir, i prou. */
+    .viu .cordill .peca {
+      animation: comi-gronxa 1.6s ease-in-out calc(var(--i) * -0.37s) 4 alternate;
+    }
+
+    .fum path {
+      animation: comi-fum 2.6s ease-in-out 4 alternate;
+    }
+  }
+
+  @keyframes comi-penja-una {
+    from {
+      transform: translateY(-46px) rotate(-18deg);
+      opacity: 0;
+    }
+  }
+
+  @keyframes comi-gronxa {
+    from {
+      transform: rotate(-7deg);
+    }
+
+    to {
+      transform: rotate(7deg);
+    }
+  }
+
+  @keyframes comi-fum {
+    to {
+      transform: translate(9px, -6px);
+    }
+  }
+
   /* ─── la paret ───────────────────────────────────────────────────────── */
   .mur {
     display: grid;

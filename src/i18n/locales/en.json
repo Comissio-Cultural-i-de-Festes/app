@@ -1599,6 +1599,10 @@
       "line_other": "{{h}} in total · {{count}} members with hours",
       "eventLine": "{{durada}} · {{gent}} · {{total}} in total"
     },
+    "dit": {
+      "reunioTancada_one": "Meeting closed: {{count}} person",
+      "reunioTancada_other": "Meeting closed: {{count}} people"
+    },
     "avisos": {
       "title": "Warnings"
     }

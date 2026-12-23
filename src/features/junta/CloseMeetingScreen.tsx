@@ -9,6 +9,7 @@ import { eventTitle } from '@/features/event/title'
 import { formatDateTime } from '@/i18n/format'
 import { toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
+import { matchesName } from '@/lib/nom'
 import { Avatar } from '@/ui/Avatar/Avatar'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { useBack } from '@/lib/useBack'
@@ -17,6 +18,7 @@ import { useNow } from '@/lib/useNow'
 import { JuntaHeader } from './JuntaHeader'
 import { LecturaFallida } from './LecturaFallida'
 import { noLlegida } from './noLlegida'
+import { diuEnTornar } from './dit'
 import { INPUT } from './formBits'
 import { juntaHomeKeys } from './homeApi'
 import { meetingListKeys } from './meetingsApi'
@@ -75,16 +77,18 @@ export function CloseMeetingScreen() {
   const [picked, setPicked] = useState<ReadonlySet<string> | null>(null)
   // L'acta arrenca amb la desada; si no, tornar a tancar l'esborraria.
   const [acta, setActa] = useState<string | null>(null)
+  const [query, setQuery] = useState('')
   const now = useNow()
   const written = acta ?? event.data?.acta ?? ''
 
   const close = useMutation({
     mutationFn: (ids: readonly string[]) => closeMeeting(id, ids, written),
-    onSuccess: async () => {
+    onSuccess: async (_data, ids) => {
       await client.invalidateQueries({ queryKey: meetingKeys.roster(id) })
       await client.invalidateQueries({ queryKey: eventKeys.one(id) })
       await client.invalidateQueries({ queryKey: meetingListKeys.list() })
       await client.invalidateQueries({ queryKey: juntaHomeKeys.home() })
+      diuEnTornar({ text: t('junta.dit.reunioTancada', { count: ids.length }) })
       back()
     },
   })
@@ -164,6 +168,11 @@ export function CloseMeetingScreen() {
       .map((r) => r.user_id),
   )
   const chosen = picked ?? suggested
+  // Primer qui havia dit que sí; marcar algú no el mou de lloc.
+  const deia = (r: RosterRow) => Number(r.estado === 'si' || r.estado === 'asistio')
+  const shown = rows
+    .filter((r) => matchesName(r.nombre, query.trim()))
+    .sort((a, b) => deia(b) - deia(a))
   const punts = e.puntos
 
   const toggle = (userId: string) => {
@@ -199,8 +208,27 @@ export function CloseMeetingScreen() {
         }
       />
 
-      <ul className="mt-10">
-        {rows.map((row) => (
+      <div className={`pt-6 ${GUTTER}`}>
+        <input
+          type="search"
+          enterKeyHint="search"
+          value={query}
+          onChange={(ev) => setQuery(ev.target.value)}
+          aria-label={t('junta.members.search')}
+          placeholder={t('junta.members.search')}
+          autoComplete="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          className={INPUT}
+        />
+      </div>
+
+      {rows.length > 0 && shown.length === 0 ? (
+        <p className={`pt-8 text-md text-fg-muted ${GUTTER}`}>{t('junta.members.noMatch')}</p>
+      ) : null}
+
+      <ul className="mt-6">
+        {shown.map((row) => (
           <Row
             key={row.user_id}
             row={row}

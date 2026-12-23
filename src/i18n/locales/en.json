@@ -909,7 +909,7 @@
       "tell_other": "{{count}} people have signed up and the app won't tell them. Tell the group.",
       "tellUnknown": "The app won't tell whoever signed up. Tell the group.",
       "msgMoved": "{{titol}} has a new date: {{data}}.",
-      "msgCancelled": "{{titol}} on {{data}} is cancelled.",
+      "msgCancelled": "{{titol}} ({{data}}) is cancelled.",
       "copyMessage": "Copy the message",
       "copied": "Copied",
       "copyFailed": "Couldn't copy it. Press and hold the text.",

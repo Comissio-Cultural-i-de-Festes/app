@@ -909,7 +909,7 @@
       "tell_other": "Hay {{count}} personas apuntadas y la app no las avisa. Dilo en el grupo.",
       "tellUnknown": "La app no avisa a quien se ha apuntado. Dilo en el grupo.",
       "msgMoved": "{{titol}} cambia de fecha: ahora es {{data}}.",
-      "msgCancelled": "Se anula {{titol}}, del {{data}}.",
+      "msgCancelled": "Se anula {{titol}} ({{data}}).",
       "copyMessage": "Copia el mensaje",
       "copied": "Copiado",
       "copyFailed": "No se ha podido copiar. Mantén pulsado el texto.",

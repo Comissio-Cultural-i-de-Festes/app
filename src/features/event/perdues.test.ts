@@ -11,9 +11,10 @@ it('només avisa del que no es pot recuperar', () => {
   expect(perdues('si', 'potser', 0, true)).toEqual(['placa', 'dades'])
 })
 
-it('qui és a la cua no hi perd cap plaça, però sí les dades', () => {
-  expect(perdues('espera', 'no', 0, false)).toEqual([])
-  expect(perdues('espera', 'no', 0, true)).toEqual(['dades'])
+it('qui deixa la cua perd el torn, i les dades si n’hi ha', () => {
+  expect(perdues('espera', 'no', 0, false)).toEqual(['cua'])
+  expect(perdues('espera', 'potser', 0, true)).toEqual(['cua', 'dades'])
+  expect(perdues('espera', 'si', 0, true)).toEqual([])
   expect(perdues('sollicitat', 'potser', 4, true)).toEqual(['dades'])
 })
 

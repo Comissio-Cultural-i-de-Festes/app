@@ -2394,7 +2394,8 @@
       "aprovada": "La junta ja t'havia acceptat. Si canvies la resposta, ho hauràs de tornar a demanar.",
       "dades": "S'esborraran les dades de viatger que hi has posat.",
       "potserDades": "Si hi havies posat les dades de viatger, s'esborraran.",
-      "cta": "Canvia la resposta"
+      "cta": "Canvia la resposta",
+      "cua": "Si canvies la resposta, perds el torn a la cua."
     },
     "dit": {
       "reunioNo": "D'acord. Ho veurà qui hi està convocat.",

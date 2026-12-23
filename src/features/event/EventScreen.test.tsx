@@ -53,7 +53,9 @@ vi.mock('@/features/session/useMyProfile', () => ({
   isJunta: () => false,
 }))
 vi.mock('@/features/gimcana/GimcanaLink', () => ({ GimcanaLink: () => null }))
-vi.mock('./ViatgerBlock', () => ({ ViatgerBlock: () => null }))
+vi.mock('./ViatgerBlock', () => ({
+  ViatgerBlock: ({ lloc }: { readonly lloc?: string }) => <p>{`viatger-${lloc ?? 'tot'}`}</p>,
+}))
 vi.mock('@/features/checkin/CheckinBlock', () => ({
   CheckinBlock: ({ onDone }: { readonly onDone: () => void }) => (
     <button id="soc-aqui" type="button" onClick={onDone}>
@@ -474,4 +476,16 @@ it('tocar un pla acabat de revelar el contesta, encara que la llista el dugui ta
   expect(screen.getByRole('heading', { level: 2, name: /Festa Bravo/ })).toBeInTheDocument()
   RESTA.length = 0
   REVELATS.splice(0, REVELATS.length, EVENT)
+})
+
+it('les dades de viatger que falten van just sota els fets, i la resta on era', async () => {
+  renderScreen()
+  const dalt = await screen.findByText('viatger-dalt')
+  const baix = screen.getByText('viatger-baix')
+  const descripcio = screen.getByText('Descripció de prova')
+  expect(screen.getByText('Sala Inventada').compareDocumentPosition(dalt)).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING,
+  )
+  expect(dalt.compareDocumentPosition(descripcio)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  expect(descripcio.compareDocumentPosition(baix)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
 })

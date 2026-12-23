@@ -24,7 +24,14 @@ import { fetchDemanaViatger, fetchMevaMarca, viatgerKeys } from './viatgerApi'
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 
-export function ViatgerBlock({ eventId }: { readonly eventId: string }) {
+export function ViatgerBlock({
+  eventId,
+  lloc,
+}: {
+  readonly eventId: string
+  /** `dalt` només pinta si les dades falten; `baix`, tot el que no és això. */
+  readonly lloc?: 'dalt' | 'baix' | undefined
+}) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   const navigate = useNavigate()
@@ -63,6 +70,9 @@ export function ViatgerBlock({ eventId }: { readonly eventId: string }) {
   if (esborren.getTime() <= now) return null
   const dia = formatDateLong(esborren, locale)
 
+  const falten = apuntat && meves.data === null
+  if (lloc === 'dalt' ? !falten : lloc === 'baix' && falten) return null
+
   if (!apuntat) {
     return (
       <section className={`pt-9 ${GUTTER}`}>
@@ -74,8 +84,11 @@ export function ViatgerBlock({ eventId }: { readonly eventId: string }) {
   }
 
   return (
-    <section className={`pt-12 ${GUTTER}`}>
-      <h2 className="eyebrow text-fg">{t('viatger.block.eyebrow')}</h2>
+    // A dalt va dins del cartell, que ja posa els marges.
+    <section className={lloc === 'dalt' ? '' : `pt-12 ${GUTTER}`}>
+      <h2 className={lloc === 'dalt' ? 'eyebrow text-current' : 'eyebrow text-fg'}>
+        {t('viatger.block.eyebrow')}
+      </h2>
 
       {meves.isPending ? (
         <SkeletonBar w="w-full" h="h-[96px]" className="mt-6" />

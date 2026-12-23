@@ -90,8 +90,9 @@ export function TabBar({
           const inner =
             id === 'qr' ? (
               <span
+                // Baixa fins a la vora: a l'iPhone, sota hi ha l'espai de la barra d'inici.
                 className={
-                  'grid h-[64px] w-full place-items-center ' +
+                  'mb-[calc(var(--ds-safe-bottom)*-1)] grid h-[calc(64px+var(--ds-safe-bottom))] w-full place-items-center pb-[var(--ds-safe-bottom)] ' +
                   (isCurrent ? 'bg-brand-cta text-on-brand' : 'bg-fg text-inverse')
                 }
               >

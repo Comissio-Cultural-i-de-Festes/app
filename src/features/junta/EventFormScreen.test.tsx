@@ -468,3 +468,13 @@ describe('repetir un pla que ja ha passat', () => {
     expect(saveEvent.mock.calls[0]?.[0]).toMatchObject({ id: null, plazas: 40 })
   })
 })
+
+describe('els punts per defecte', () => {
+  it('en canviar de tipus no s’arrosseguen els de l’altre', async () => {
+    munta()
+    escriu('junta.form.points', '30')
+    toca('eventType.casa_rural')
+
+    expect(screen.getByLabelText('junta.form.points', { selector: 'input' })).toHaveValue(null)
+  })
+})

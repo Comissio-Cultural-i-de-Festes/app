@@ -97,9 +97,10 @@ function EventForm() {
     queryFn: () => fetchEvent(copia ?? ''),
     enabled: copia !== null,
   })
+  const meetings = search.get('tipus') === 'reunio'
   const templates = useQuery({
-    queryKey: eventFormKeys.templates(),
-    queryFn: fetchTemplates,
+    queryKey: eventFormKeys.templates(meetings),
+    queryFn: () => fetchTemplates(meetings),
     enabled: !editing,
   })
   const points = useQuery({
@@ -435,7 +436,7 @@ function EventForm() {
           <section className={`pt-8 lg:col-start-1 lg:row-start-1 ${GUTTER}`}>
             <h2 className="eyebrow text-fg">{t('junta.form.templates')}</h2>
             <ul className="mt-4 flex flex-col gap-4">
-              {templates.data?.slice(0, 3).map((e) => (
+              {templates.data?.map((e) => (
                 <li key={e.id}>
                   <button
                     type="button"
@@ -520,6 +521,8 @@ function EventForm() {
                     setForm({
                       ...form,
                       tipo: type,
+                      // Els punts escrits eren els de l'altre tipus: buit val el del nou.
+                      puntos: type === form.tipo ? form.puntos : '',
                       // Un valor per defecte, no una norma. Una casa rural quasi sempre
                       // cal decidir-la, així que escollir-la marca la casella;
                       // escollir una altra cosa la deixa estar, perquè una festa

@@ -8,13 +8,8 @@ import en from './locales/en.json'
 import es from './locales/es.json'
 
 /**
- * Les cadenes de l'escriptori arriben, es posen al costat de la resta, i una
- * fallada no es guarda.
- *
- * El darrer cas usa els trossos reals, tallats pel connector real de la
- * compilació: el que porta el paquet més el que això descarrega ha de ser el
- * fitxer complet, en els tres idiomes, o alguna pantalla mostrarà una clau
- * en brut.
+ * El darrer cas usa els trossos reals del build: el paquet més la descàrrega ha de donar el fitxer
+ * complet en els tres idiomes.
  */
 
 const whole = { ca, es, en } as const
@@ -57,9 +52,7 @@ describe('the junta strings', () => {
   })
 
   it('keep a failure, so that a screen that renders again does not ask again', async () => {
-    // Amb una promesa nova a cada intent, React tornava a pintar la pantalla
-    // quan fallava, la pantalla en demanava una altra, i sense xarxa no
-    // s'acabava mai: no arribava a dir que calia xarxa.
+    // Amb una promesa nova a cada intent, sense xarxa React repintava sense parar.
     const i18n = await instance('ca', {})
     const missing = new TypeError('Failed to fetch dynamically imported module')
     const fetch = vi.fn<() => Promise<ResourceKey>>().mockRejectedValue(missing)
@@ -144,7 +137,6 @@ describe('the junta strings', () => {
 
     await juntaStrings(i18n, l)
 
-    // Quelcom s'havia deixat enrere de debò, i de debò va tornar.
     expect(JSON.stringify(whole[l]).length - before.length).toBeGreaterThan(10_000)
     expect(i18n.getResourceBundle(l, 'translation')).toEqual(whole[l])
   })

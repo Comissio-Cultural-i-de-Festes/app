@@ -8,12 +8,8 @@ import en from './locales/en.json'
 import es from './locales/es.json'
 
 /**
- * Un idioma al paquet, els altres dos a petició.
- *
- * Què acaba en quin tros és una propietat de la compilació i s'hi mesura;
- * el que aquí es fixa és la part que es pot trencar en silenci al codi: que
- * i18next de debò va a buscar un idioma que no li han donat, i que canviar-hi
- * espera que arribi en lloc de pintar claus o l'idioma de reserva.
+ * Un idioma al paquet i els altres dos a petició: i18next els ha d'anar a buscar i esperar abans de
+ * canviar.
  */
 
 // Es llegeix abans de cap prova: després n'hi ha que carreguen altres idiomes

@@ -339,7 +339,6 @@
     "board": "Marcador",
     "boardLead_one": "{{count}} foto por validar",
     "boardLead_other": "{{count}} fotos por validar",
-    "boardLeadEmpty": "Se actualiza cuando la junta valida una foto.",
     "boardEmpty": "Todavía no hay ninguna foto validada.",
     "boardNote": "No suman en el ranking del curso.",
     "yours": "el tuyo",

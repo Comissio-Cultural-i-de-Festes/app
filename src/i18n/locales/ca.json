@@ -339,7 +339,6 @@
     "board": "Marcador",
     "boardLead_one": "{{count}} foto per validar",
     "boardLead_other": "{{count}} fotos per validar",
-    "boardLeadEmpty": "S'actualitza quan la junta valida una foto.",
     "boardEmpty": "Encara no hi ha cap foto validada.",
     "boardNote": "No sumen al rànquing del curs.",
     "yours": "el teu",

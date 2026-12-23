@@ -44,19 +44,19 @@ export function ScoreboardScreen() {
         title={t('gimcana.board')}
       />
 
-      <div className={`pt-6 ${GUTTER}`}>
-        <p className="text-md text-fg-muted [text-wrap:pretty]">
-          {open === null
-            ? t('gimcana.closed')
-            : open.a_la_cua > 0
-              ? t('gimcana.boardLead', { count: open.a_la_cua })
-              : t('gimcana.boardLeadEmpty')}
+      {open !== null && open.a_la_cua > 0 ? (
+        <p className={`pt-6 text-md text-fg-muted [text-wrap:pretty] ${GUTTER}`}>
+          {t('gimcana.boardLead', { count: open.a_la_cua })}
         </p>
-      </div>
+      ) : null}
 
       {board.isError ? (
         <p role="alert" className={`py-8 text-md font-bold text-error ${GUTTER}`}>
           {t(errorKey(board.error))}
+        </p>
+      ) : open === null ? (
+        <p className={`pt-6 pb-10 text-md text-fg-muted [text-wrap:pretty] ${GUTTER}`}>
+          {t('gimcana.closed')}
         </p>
       ) : !anyPoints ? (
         <div className="px-[var(--ds-gutter)] pt-8">
@@ -96,9 +96,11 @@ export function ScoreboardScreen() {
         </ul>
       )}
 
-      <p className={`pt-7 pb-10 text-sm-lo text-fg-muted-lo ${GUTTER} [text-wrap:pretty]`}>
-        {t('gimcana.boardNote')}
-      </p>
+      {anyPoints ? (
+        <p className={`pt-7 pb-10 text-sm-lo text-fg-muted-lo ${GUTTER} [text-wrap:pretty]`}>
+          {t('gimcana.boardNote')}
+        </p>
+      ) : null}
     </main>
   )
 }

@@ -2315,7 +2315,10 @@
     "ends": "La actividad termina",
     "timeEarly": "Esta hora es antes de que empiece. ¿Seguro?",
     "returnNote": "Esta es la hora de ida. Pon la de vuelta en las notas.",
-    "returnNoteEnd": "Esta es la hora de ida. La actividad termina {{when}}; si vuelves a otra hora, ponlo en las notas."
+    "returnNoteEnd": "Esta es la hora de ida. La actividad termina {{when}}; si vuelves a otra hora, ponlo en las notas.",
+    "notGoing": "Todavía no has dicho que vas",
+    "notGoingLink": "Abre el plan",
+    "outAt": "Ida {{when}}"
   },
   "scanner": {
     "ok": "Está dentro",

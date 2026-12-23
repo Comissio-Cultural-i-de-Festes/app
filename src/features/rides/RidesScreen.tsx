@@ -1,12 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 
 import { env } from '@/config/env'
 import { doorKeys } from '@/features/door/api'
 import { eventKeys, fetchEvent } from '@/features/event/api'
 import { eventPhase } from '@/features/event/phase'
+import { titleIsHidden } from '@/features/event/title'
+import { esApuntat } from '@/features/event/viatger'
+import { fetchSummaries, homeKeys } from '@/features/home/api'
+import { dayStartIso, summaryOf } from '@/features/home/summary'
 import { fetchPointValues } from '@/features/junta/eventFormApi'
 import { JuntaHeader } from '@/features/junta/JuntaHeader'
 import { useUserId } from '@/features/session/useUserId'
@@ -47,6 +51,22 @@ export function RidesScreen() {
     enabled: id !== '',
   })
   const values = useQuery({ queryKey: doorKeys.pointValues(), queryFn: fetchPointValues })
+
+  const desde = dayStartIso(new Date(now))
+  const summaries = useQuery({
+    queryKey: homeKeys.summaries([id], desde),
+    queryFn: () => fetchSummaries([id], desde),
+    enabled: id !== '',
+  })
+  const mine = summaryOf(summaries.data ?? [], id).mine
+  // Es pot pujar a un cotxe sense anar al pla: només es recorda que no és el mateix.
+  const senseDir =
+    summaries.isSuccess &&
+    !esApuntat(mine) &&
+    mine !== 'rebutjat' &&
+    event.data != null &&
+    !titleIsHidden(event.data.titulo) &&
+    eventPhase(event.data.starts_at, event.data.ends_at, now) !== 'over'
 
   const reward = rideReward(values.data)
   const points = reward === null ? '' : t('units.points', { count: reward })
@@ -93,6 +113,18 @@ export function RidesScreen() {
               }`
             : t('rides.lede')}
         </p>
+
+        {senseDir ? (
+          <div className="mt-5 text-md font-bold [text-wrap:pretty]">
+            <p>{t('rides.notGoing')}</p>
+            <Link
+              to={`/esdeveniment/${id}`}
+              className="inline-flex min-h-[44px] items-center text-fg underline decoration-2 underline-offset-4"
+            >
+              {t('rides.notGoingLink')}
+            </Link>
+          </div>
+        ) : null}
 
         {/* Mai no espera la llista: algú que ha vingut aquí per oferir un cotxe no s'ha
             de retardar per un recompte. */}
@@ -254,7 +286,16 @@ function Card({
 
       <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-4">
         <Fact label={t('rides.from')} value={ride.origen} />
-        <Fact label={t(`rides.sentit.${ride.sentit}`)} value={when === null ? '—' : moment(when)} />
+        <Fact
+          label={t(`rides.sentit.${ride.sentit}`)}
+          value={
+            when === null
+              ? '—'
+              : ride.sentit === 'anada_tornada'
+                ? t('rides.outAt', { when: moment(when) })
+                : moment(when)
+          }
+        />
         {/* El cotxe només desa l'hora de sortida: de la tornada se sap quan
             s'acaba l'activitat. */}
         {ride.sentit === 'anada_tornada' && endsAt !== null ? (

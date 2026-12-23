@@ -592,7 +592,8 @@
       "note": "La junta la mirará. Quien la ha subido no sabrá que lo has pedido tú."
     },
     "deleteSure": "No se podrá recuperar.",
-    "left": "Fotos por subir"
+    "left": "Fotos por subir",
+    "uploaded": "Subidas"
   },
   "ideas": {
     "title": "Ideas",

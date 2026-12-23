@@ -92,3 +92,23 @@ it('reintentar marca les files que han fallat i no en torna a pujar cap de feta'
   await vi.waitFor(() => expect(screen.getAllByText('✓')).toHaveLength(4))
   expect(upload).toHaveBeenCalledTimes(6)
 })
+
+it('amb totes pujades ho diu i no demana deixar la pantalla oberta', async () => {
+  resum.rows = [{ event_id: 'e1', mine: 'asistio' }]
+  upload.mockResolvedValue()
+  const { container } = render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={['/esdeveniment/e1/fotos']}>
+        <Routes>
+          <Route path="/esdeveniment/:id/fotos" element={<GalleryScreen />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+  await screen.findByRole('button', { name: 'gallery.upload' })
+  fireEvent.change(container.querySelector('input[type="file"]')!, {
+    target: { files: [new File(['x'], '1.jpg')] },
+  })
+  expect(await screen.findByRole('heading', { name: 'gallery.uploaded' })).toBeInTheDocument()
+  expect(screen.queryByText('gallery.uploadNote')).not.toBeInTheDocument()
+})

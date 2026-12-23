@@ -46,7 +46,7 @@ export function EinesBlock({ event }: { readonly event: EventRow }) {
 
   return (
     <div className="mb-9">
-      <h3 className="eyebrow text-fg">{t('junta.form.eines.title')}</h3>
+      <h2 className="eyebrow text-fg">{t('junta.form.eines.title')}</h2>
       {lede === null ? null : (
         <p className="mt-[7px] text-sm-lo text-fg-muted-lo [text-wrap:pretty]">{lede}</p>
       )}

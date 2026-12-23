@@ -210,7 +210,9 @@ export function OnboardingScreen() {
                   aria-hidden="true"
                   className={
                     'grid size-[26px] flex-none place-items-center rounded-full text-md font-extrabold ' +
-                    (on ? 'bg-on-brand text-brand' : 'border-[1.5px] border-[var(--ds-surface-9)]')
+                    (on
+                      ? 'bg-on-brand text-brand-cta'
+                      : 'border-[1.5px] border-[var(--ds-border-input)]')
                   }
                 >
                   {on ? '✓' : ''}
@@ -253,7 +255,9 @@ export function OnboardingScreen() {
               aria-hidden="true"
               className={
                 'grid size-[26px] flex-none place-items-center rounded-full text-md font-extrabold ' +
-                (fora ? 'bg-on-brand text-brand' : 'border-[1.5px] border-[var(--ds-surface-9)]')
+                (fora
+                  ? 'bg-on-brand text-brand-cta'
+                  : 'border-[1.5px] border-[var(--ds-border-input)]')
               }
             >
               {fora ? '✓' : ''}

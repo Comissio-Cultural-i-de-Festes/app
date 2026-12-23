@@ -397,8 +397,7 @@
       "comeback": "Your best streak is {{best}}."
     },
     "empty": {
-      "title": "Nothing yet",
-      "body": "There's nothing on the calendar yet."
+      "title": "Nothing yet"
     },
     "junta": "Board"
   },
@@ -462,12 +461,10 @@
   },
   "doorPhoto": {
     "entrada": {
-      "eyebrow": "On the way in",
       "title": "Your arrival photo",
       "note": "Only you and the board see it. They use it to check who came in."
     },
     "sortida": {
-      "eyebrow": "On the way out",
       "title": "Your leaving photo",
       "note": "Only you see it."
     },
@@ -483,8 +480,6 @@
     "exit": "Out",
     "entryMissing": "No door photo",
     "exitMissing": "The way out goes here",
-    "worseOut": "How you arrived and how you left.",
-    "stillTime": "You can take the one on the way out whenever you like.",
     "takeExit": "Take the one on the way out",
     "nobodyElse": "Only you can see these two photos.",
     "forgetExit": "Delete the one on the way out",
@@ -497,15 +492,13 @@
     "noPhotos": "no photos",
     "noNights": "You haven't checked in at a party yet.",
     "neither": {
-      "title": "No photos from that night",
-      "body": "You didn't take one, on the way in or on the way out."
+      "title": "No photos from that night"
     },
     "yourNight": "Your night",
     "pending": "missing",
     "seeIt": "See both photos"
   },
   "exitCard": {
-    "eyebrow": "Last night",
     "title": "Take your leaving photo",
     "body": "You already have the arrival one from {{titol}}. Only you see the leaving one.",
     "bodyWithTime": "You checked in at {{titol}} at {{hora}}. Only you see the leaving photo."
@@ -604,12 +597,10 @@
     "withdraw": "Delete it",
     "withdrawNote": "You can delete it while nobody has voted for it.",
     "emptyTitle": "No ideas yet",
-    "emptyLede": "Suggest something for the days when nothing is on.",
     "emptyPick": "Or start with one of these",
     "emptySeed1": "A ping-pong tournament",
     "emptySeed2": "Horror film night",
     "emptySeed3": "The beach in January",
-    "emptyPickNote": "It fills in the title, and you can change it afterwards.",
     "emptyCta": "Propose the first one",
     "emptyFoot": "If the board goes ahead with it, {{points}} for whoever suggested it.",
     "loading": "Loading the ideas…",
@@ -655,21 +646,15 @@
       "body": "If it isn't there, look under “More”. Then tap Add.",
       "sheetTarget": "Add to Home Screen"
     },
-    "payoff": {
-      "title": "What you get",
-      "body": "Your QR works without signal, the app opens full screen and you stay signed in."
-    },
     "done": "I've done it",
     "later": "Not now",
     "laterWarning": "You can stay in the browser. When you add it to your home screen, you'll have to sign in once more.",
-    "iconPreview": "This is how it will look among your apps.",
     "opened": {
       "title": "Now open it from the icon",
       "body": "Close Safari, open the app from its icon and sign in.",
       "stay": "I'd rather stay in the browser"
     },
     "card": {
-      "eyebrow": "Keep it handy",
       "title": "Put it on your home screen",
       "body": "It opens full screen and your QR works without signal.",
       "cta": "Show me how",
@@ -1894,8 +1879,7 @@
       "lede": "Your points count for your school.",
       "stats": "{{members}} members · currently {{position}} with {{points}} points",
       "noStats": "No points yet this year",
-      "fora": "I'm from outside",
-      "foraHint": "I'm not from any of the three schools."
+      "fora": "I'm from outside"
     },
     "degree": {
       "label": "Degree",
@@ -2094,7 +2078,6 @@
         "failed": "Couldn't turn them on"
       }
     },
-    "footer": "Made between lectures.",
     "signOutPending": {
       "warn_one": "You have {{count}} thing still to send. Leaving now loses it.",
       "warn_other": "You have {{count}} things still to send. Leaving now loses them.",
@@ -2103,7 +2086,6 @@
     },
     "penja": {
       "penja": "Where you've been",
-      "next": "The next one hangs here, once you've been.",
       "none": "You haven't been to anything yet."
     }
   },
@@ -2112,8 +2094,7 @@
     "label_one": "event in a row",
     "label_other": "events in a row",
     "none": {
-      "label": "no streak going",
-      "sub": "It starts at the first one you come to."
+      "label": "no streak going"
     },
     "going": "Going. Your best: {{best}}",
     "bestOnly": "Your best: {{best}}",
@@ -2137,7 +2118,6 @@
     "pending": "{{h}} still to confirm",
     "empty": "None yet. Events held at the university count.",
     "note": "Events held at the university count, once the board confirms them.",
-    "signed": "The board signs the hours off once the activity is over.",
     "nota": {
       "reunio": "meeting",
       "sense_sortida": "no exit",
@@ -2146,8 +2126,7 @@
   },
   "member": {
     "gone": {
-      "title": "This member is no longer here",
-      "body": "They're no longer in the association."
+      "title": "This member is no longer here"
     },
     "isYou": "This is you",
     "instagram": "Instagram profile",
@@ -2170,9 +2149,7 @@
     }
   },
   "pending": {
-    "eyebrow": "You aren't in yet",
     "title": "The board has to let you in",
-    "body": "Someone on the board has to review your request.",
     "canLabel": "You can already",
     "can": "See the calendar",
     "cannotLabel": "Not yet",
@@ -2201,7 +2178,6 @@
     "pocketBack": "Hide the QR",
     "notYet": {
       "heading": "My QR",
-      "lead": "Your QR code is not available yet.",
       "title": "You haven't got one yet",
       "pending": "Once the board accepts you, your QR will be here.",
       "left": "This account is no longer active. If you think that's a mistake, talk to the board."
@@ -2293,7 +2269,6 @@
     "gone": "That car is no longer there.",
     "hold": "Hold a seat",
     "holdFor": "For whom",
-    "holdNote": "You hold the seat and they take it whenever they like.",
     "held": "Held",
     "inviteSearch": "Search by name",
     "inviteNobody": "Nobody left to invite.",

@@ -397,8 +397,7 @@
       "comeback": "La teva millor ratxa és de {{best}}."
     },
     "empty": {
-      "title": "Encara no hi ha res",
-      "body": "Encara no hi ha res al calendari."
+      "title": "Encara no hi ha res"
     },
     "junta": "Junta"
   },
@@ -462,12 +461,10 @@
   },
   "doorPhoto": {
     "entrada": {
-      "eyebrow": "Com hi arribo",
       "title": "La foto d'arribada",
       "note": "Només la veieu tu i la junta, que la fa servir per quadrar qui va entrar."
     },
     "sortida": {
-      "eyebrow": "Com en surto",
       "title": "La foto de sortida",
       "note": "Només la veus tu."
     },
@@ -483,8 +480,6 @@
     "exit": "Sortida",
     "entryMissing": "No tens foto d'entrada",
     "exitMissing": "Aquí hi va la de sortida",
-    "worseOut": "Com vas arribar i com en vas sortir.",
-    "stillTime": "La de sortida la pots fer quan vulguis.",
     "takeExit": "Fes-te la de sortida",
     "nobodyElse": "Aquestes dues fotos només les veus tu.",
     "forgetExit": "Esborra la de sortida",
@@ -497,15 +492,13 @@
     "noPhotos": "cap foto",
     "noNights": "Encara no has fitxat a cap festa.",
     "neither": {
-      "title": "D'aquella nit no en tens cap foto",
-      "body": "No te'n vas fer cap, ni en entrar ni en sortir."
+      "title": "D'aquella nit no en tens cap foto"
     },
     "yourNight": "La teva nit",
     "pending": "falta",
     "seeIt": "Mira les dues fotos"
   },
   "exitCard": {
-    "eyebrow": "Ahir a la nit",
     "title": "Fes-te la foto de sortida",
     "body": "Ja tens la d'arribada de {{titol}}. La de sortida només la veus tu.",
     "bodyWithTime": "Vas fitxar a {{titol}} a les {{hora}}. La foto de sortida només la veus tu."
@@ -604,12 +597,10 @@
     "withdraw": "Esborra-la",
     "withdrawNote": "La pots esborrar mentre ningú l'hagi votada.",
     "emptyTitle": "Encara no hi ha cap idea",
-    "emptyLede": "Proposa què podríem fer els dies que no hi ha res.",
     "emptyPick": "O comença per una d'aquestes",
     "emptySeed1": "Un torneig de ping-pong",
     "emptySeed2": "Cinefòrum de terror",
     "emptySeed3": "Platja al gener",
-    "emptyPickNote": "Et posa el títol, i després el pots canviar.",
     "emptyCta": "Proposa la primera",
     "emptyFoot": "Si la junta la tira endavant, {{points}} per a qui l'ha proposat.",
     "loading": "Carregant les idees…",
@@ -655,21 +646,15 @@
       "body": "Si no surt, mira dins de «Més». Després toca Afegeix.",
       "sheetTarget": "Afegeix a la pantalla d'inici"
     },
-    "payoff": {
-      "title": "Què guanyes",
-      "body": "El QR funciona sense cobertura, l'app s'obre a pantalla completa i no has de tornar a entrar cada vegada."
-    },
     "done": "Ja ho tinc fet",
     "later": "Ara no",
     "laterWarning": "Pots seguir al navegador. Quan la posis a la pantalla d'inici, hauràs de tornar a entrar un cop.",
-    "iconPreview": "Així quedarà entre les teves apps.",
     "opened": {
       "title": "Ara, des de la icona",
       "body": "Tanca el Safari, obre l'app des de la icona i entra-hi.",
       "stay": "Prefereixo seguir al navegador"
     },
     "card": {
-      "eyebrow": "Per tenir-la a mà",
       "title": "Posa-la a la pantalla d'inici",
       "body": "S'obre a pantalla completa i el QR funciona sense cobertura.",
       "cta": "Mostra'm com",
@@ -1894,8 +1879,7 @@
       "lede": "Els teus punts sumen per a la teva escola.",
       "stats": "{{members}} membres · ara {{position}}a amb {{points}} punts",
       "noStats": "Encara sense punts aquest curs",
-      "fora": "Vinc de fora",
-      "foraHint": "No soc de cap de les tres escoles."
+      "fora": "Vinc de fora"
     },
     "degree": {
       "label": "Grau",
@@ -2094,7 +2078,6 @@
         "failed": "No s'han pogut activar"
       }
     },
-    "footer": "Fet entre classe i classe.",
     "signOutPending": {
       "warn_one": "Tens {{count}} cosa pendent d'enviar. Si surts ara es perdrà.",
       "warn_other": "Tens {{count}} coses pendents d'enviar. Si surts ara es perdran.",
@@ -2103,7 +2086,6 @@
     },
     "penja": {
       "penja": "On has estat",
-      "next": "Aquí s'hi penja la pròxima, quan hagis vingut.",
       "none": "Encara no has vingut a res."
     }
   },
@@ -2112,8 +2094,7 @@
     "label_one": "activitat seguida",
     "label_other": "activitats seguides",
     "none": {
-      "label": "cap ratxa en marxa",
-      "sub": "Comença a la primera que vinguis."
+      "label": "cap ratxa en marxa"
     },
     "going": "En marxa. La teva millor marca: {{best}}",
     "bestOnly": "La teva millor marca: {{best}}",
@@ -2137,7 +2118,6 @@
     "pending": "{{h}} encara per confirmar",
     "empty": "Encara no en tens cap. Compten les activitats fetes a la universitat.",
     "note": "Compten les activitats fetes a la universitat, quan la junta les confirma.",
-    "signed": "Les hores les visa la junta quan l'activitat s'acaba.",
     "nota": {
       "reunio": "reunió",
       "sense_sortida": "sense sortida",
@@ -2146,8 +2126,7 @@
   },
   "member": {
     "gone": {
-      "title": "Aquest soci ja no hi és",
-      "body": "Ja no és de la comi."
+      "title": "Aquest soci ja no hi és"
     },
     "isYou": "Ets tu",
     "instagram": "Perfil d'Instagram",
@@ -2170,9 +2149,7 @@
     }
   },
   "pending": {
-    "eyebrow": "Encara no ets dins",
     "title": "La junta t'ha d'acceptar",
-    "body": "Algú de la junta ha de revisar la teva sol·licitud.",
     "canLabel": "Ja pots",
     "can": "Mirar el calendari",
     "cannotLabel": "Encara no",
@@ -2201,7 +2178,6 @@
     "pocketBack": "Amaga el QR",
     "notYet": {
       "heading": "El meu QR",
-      "lead": "El QR encara no està disponible.",
       "title": "Encara no en tens",
       "pending": "Quan la junta t'accepti, aquí tindràs el teu QR.",
       "left": "Aquest compte ja no és actiu. Si creus que és un error, parla amb la junta."
@@ -2293,7 +2269,6 @@
     "gone": "Aquest cotxe ja no hi és.",
     "hold": "Guarda una plaça",
     "holdFor": "Per a qui",
-    "holdNote": "Li guardes el seient i hi puja quan vulgui.",
     "held": "Guardada",
     "inviteSearch": "Busca pel nom",
     "inviteNobody": "No queda ningú per convidar.",

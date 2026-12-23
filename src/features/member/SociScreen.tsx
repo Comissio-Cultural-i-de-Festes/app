@@ -91,7 +91,6 @@ export function SociScreen() {
         {header}
         <div className={`pt-8 ${GUTTER}`}>
           <h1 className="display text-d-s [text-wrap:balance]">{t('member.gone.title')}</h1>
-          <p className="mt-5 text-md text-fg-muted [text-wrap:pretty]">{t('member.gone.body')}</p>
         </div>
       </main>
     )

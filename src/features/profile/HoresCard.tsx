@@ -93,9 +93,7 @@ export function HoresCard() {
             </ul>
           )}
 
-          {/* Amb la llista buida, la frase de sobre ja diu què compta: repetir-ho
-              aquí seria dir dues vegades la mateixa cosa en quatre línies. */}
-          <p className={NOTE}>{quantes === 0 ? t('hores.signed') : t('hores.note')}</p>
+          {quantes === 0 ? null : <p className={NOTE}>{t('hores.note')}</p>}
         </>
       )}
     </section>

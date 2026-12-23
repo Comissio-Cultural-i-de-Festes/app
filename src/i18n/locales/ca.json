@@ -1449,9 +1449,7 @@
       "provaLabel": "Prova {{n}}",
       "provaPuntsLabel": "Punts de la prova {{n}}",
       "addProva": "+ Afegeix una prova",
-      "provesNote": "Proves que es puguin fotografiar.",
-      "publish": "Publica-la amb la festa",
-      "publishNote": "Ningú la veu fins que comença la festa. Si treus una prova, se'n perden les fotos.",
+      "publishNote": "Ningú la veu fins que comença la festa.",
       "validateTitle": "Valida la gimcana",
       "inQueue_one": "{{count}} a la cua",
       "inQueue_other": "{{count}} a la cua",
@@ -1463,7 +1461,11 @@
       "confirmNo": "Confirma el no",
       "whyPlaceholder": "Si no val, digues per què. Ho llegirà qui l'ha enviada.",
       "justDid": "Acabes de decidir «{{prova}}».",
-      "photoFailed": "La foto no s'ha pogut carregar."
+      "photoFailed": "La foto no s'ha pogut carregar.",
+      "save": "Desa la gimcana",
+      "needsProva": "Escriu com a mínim una prova.",
+      "provaEmpty": "Falta el text de la prova {{n}}.",
+      "nowName": "Gimcana desada. Ara posa nom als equips."
     },
     "photos": {
       "title": "Fotos denunciades",
@@ -1597,7 +1599,8 @@
     },
     "dit": {
       "reunioTancada_one": "Reunió tancada: {{count}} persona",
-      "reunioTancada_other": "Reunió tancada: {{count}} persones"
+      "reunioTancada_other": "Reunió tancada: {{count}} persones",
+      "gimcanaDesada": "Gimcana desada"
     },
     "avisos": {
       "title": "Avisos"

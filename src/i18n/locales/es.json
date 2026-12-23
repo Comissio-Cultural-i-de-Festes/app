@@ -1449,9 +1449,7 @@
       "provaLabel": "Prueba {{n}}",
       "provaPuntsLabel": "Puntos de la prueba {{n}}",
       "addProva": "+ Añade una prueba",
-      "provesNote": "Pruebas que se puedan fotografiar.",
-      "publish": "Publícala con la fiesta",
-      "publishNote": "Nadie la ve hasta que empieza la fiesta. Si quitas una prueba, se pierden sus fotos.",
+      "publishNote": "Nadie la ve hasta que empieza la fiesta.",
       "validateTitle": "Valida la gincana",
       "inQueue_one": "{{count}} en la cola",
       "inQueue_other": "{{count}} en la cola",
@@ -1463,7 +1461,11 @@
       "confirmNo": "Confirma el no",
       "whyPlaceholder": "Si no vale, di por qué. Lo leerá quien la ha enviado.",
       "justDid": "Acabas de decidir «{{prova}}».",
-      "photoFailed": "No se ha podido cargar la foto."
+      "photoFailed": "No se ha podido cargar la foto.",
+      "save": "Guardar la yincana",
+      "needsProva": "Escribe al menos una prueba.",
+      "provaEmpty": "Falta el texto de la prueba {{n}}.",
+      "nowName": "Yincana guardada. Ahora pon nombre a los equipos."
     },
     "photos": {
       "title": "Fotos denunciadas",
@@ -1597,7 +1599,8 @@
     },
     "dit": {
       "reunioTancada_one": "Reunión cerrada: {{count}} persona",
-      "reunioTancada_other": "Reunión cerrada: {{count}} personas"
+      "reunioTancada_other": "Reunión cerrada: {{count}} personas",
+      "gimcanaDesada": "Yincana guardada"
     },
     "avisos": {
       "title": "Avisos"

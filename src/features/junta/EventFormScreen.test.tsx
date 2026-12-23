@@ -287,3 +287,15 @@ describe('un esborrany amb la data passada', () => {
     await waitFor(() => expect(setPublished).toHaveBeenCalled())
   })
 })
+
+describe('una reunió només de la junta', () => {
+  it('no diu enlloc que la veurà tothom, i no ofereix el que no té', async () => {
+    munta()
+    toca('eventType.reunio')
+
+    expect(screen.getByText('junta.form.onlyJunta')).toBeInTheDocument()
+    expect(screen.queryByText('junta.form.publishNow')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('junta.form.transport')).not.toBeInTheDocument()
+    expect(screen.queryByRole('switch', { name: /junta.form.reveal/ })).not.toBeInTheDocument()
+  })
+})

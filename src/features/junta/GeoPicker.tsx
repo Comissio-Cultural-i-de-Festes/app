@@ -112,7 +112,7 @@ export function GeoPicker({
 
   return (
     <section className="pb-9">
-      <Field label={t('junta.form.where')} hint={t('junta.geo.hint')}>
+      <Field label={t('junta.form.where')} {...(withPoint ? { hint: t('junta.geo.hint') } : {})}>
         <div className="relative">
           <input
             type="text"

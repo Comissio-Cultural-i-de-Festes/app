@@ -827,7 +827,6 @@
       "publishHidden": "It will be revealed at the time you set.",
       "saveDraft": "Save draft",
       "saveChanges": "Save the changes",
-      "saveChangesNote": "It's already on everyone's wall: the change shows straight away.",
       "live": "Published",
       "liveSub_one": "{{count}} person can see it.",
       "liveSub_other": "{{count}} people can see it.",
@@ -908,7 +907,9 @@
       "copySure": "Copying it will replace what you've typed.",
       "copyCta": "Replace it",
       "saveFirst": "Save your changes before publishing or unpublishing.",
-      "revealed": "It's already been revealed."
+      "revealed": "It's already been revealed.",
+      "onlyJunta": "Only the junta will see it.",
+      "onlyJuntaLive": "Only the junta sees it."
     },
     "config": {
       "saved": "Saved.",

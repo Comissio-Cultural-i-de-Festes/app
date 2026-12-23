@@ -191,9 +191,10 @@ function EventForm() {
   // En una reunió aquests camps no surten; l'estat es conserva per si es torna a
   // canviar el tipus.
   const isMeeting = form.tipo === 'reunio'
+  const juntaOnly = isMeeting && form.abast === 'junta'
 
   const revealBad =
-    form.reveal_at !== '' && form.starts_at !== '' && form.reveal_at >= form.starts_at
+    !isMeeting && form.reveal_at !== '' && form.starts_at !== '' && form.reveal_at >= form.starts_at
 
   // Des de la migració 67, sense hora de final no hi ha durada, i sense durada
   // no hi ha memòria: la RPC la refusa, i val més que el botó ho digui aquí que
@@ -329,6 +330,7 @@ function EventForm() {
           eventId={existing.data.id}
           published={existing.data.published}
           startsAt={existing.data.starts_at}
+          juntaOnly={existing.data.tipo === 'reunio' && existing.data.abast === 'junta'}
           dirty={dirty}
         />
       ) : null}
@@ -699,29 +701,33 @@ function EventForm() {
             />
           </Field>
 
-          <Field label={t('junta.form.transport')}>
-            <textarea
-              value={form.transport_info}
-              onChange={(e) => {
-                setForm({ ...form, transport_info: e.target.value })
-              }}
-              rows={3}
-              placeholder={t('junta.form.transportPlaceholder')}
-              className={`${INPUT} resize-y`}
-              aria-label={t('junta.form.transport')}
-              maxLength={500}
-            />
-          </Field>
+          {isMeeting ? null : (
+            <Field label={t('junta.form.transport')}>
+              <textarea
+                value={form.transport_info}
+                onChange={(e) => {
+                  setForm({ ...form, transport_info: e.target.value })
+                }}
+                rows={3}
+                placeholder={t('junta.form.transportPlaceholder')}
+                className={`${INPUT} resize-y`}
+                aria-label={t('junta.form.transport')}
+                maxLength={500}
+              />
+            </Field>
+          )}
         </section>
 
         <div className="lg:col-start-2 lg:row-start-2">
-          <RevealBlock
-            form={form}
-            locale={locale}
-            onChange={(next) => {
-              setForm(next)
-            }}
-          />
+          {isMeeting ? null : (
+            <RevealBlock
+              form={form}
+              locale={locale}
+              onChange={(next) => {
+                setForm(next)
+              }}
+            />
+          )}
 
           <section className={`pt-12 ${GUTTER}`}>
             {pastAsk ? (
@@ -757,12 +763,15 @@ function EventForm() {
               </p>
             )}
             <p className="mt-4 text-center text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
-              {form.reveal_at !== '' &&
-              Date.parse(fromLocalInput(form.reveal_at, APP_TIME_ZONE) ?? '') > now
-                ? t('junta.form.publishHidden')
-                : live
-                  ? t('junta.form.saveChangesNote')
-                  : t('junta.form.publishNow')}
+              {juntaOnly
+                ? t('junta.form.onlyJunta')
+                : !isMeeting &&
+                    form.reveal_at !== '' &&
+                    Date.parse(fromLocalInput(form.reveal_at, APP_TIME_ZONE) ?? '') > now
+                  ? t('junta.form.publishHidden')
+                  : live
+                    ? null
+                    : t('junta.form.publishNow')}
             </p>
 
             {live ? null : (
@@ -901,13 +910,13 @@ function draftFrom(form: FormState, published: boolean, coverPath: string | null
     plazas: !meeting && Number.isFinite(places) && places > 0 ? places : null,
     precio_cents: !meeting && Number.isFinite(price) && price > 0 ? Math.round(price * 100) : 0,
     puntos: Number.isFinite(pts) && pts >= 0 ? pts : null,
-    teaser: blankToNull(form.teaser),
-    reveal_at: fromLocalInput(form.reveal_at, APP_TIME_ZONE),
+    teaser: meeting ? null : blankToNull(form.teaser),
+    reveal_at: meeting ? null : fromLocalInput(form.reveal_at, APP_TIME_ZONE),
     published,
     descripcion: blankToNull(form.descripcion),
     ubicacion: blankToNull(form.ubicacion),
     cover_url: coverPath,
-    transport_info: blankToNull(form.transport_info),
+    transport_info: meeting ? null : blankToNull(form.transport_info),
   }
 }
 
@@ -1023,11 +1032,13 @@ function PublishedStrip({
   eventId,
   published,
   startsAt,
+  juntaOnly,
   dirty,
 }: {
   readonly eventId: string
   readonly published: boolean
   readonly startsAt: string
+  readonly juntaOnly: boolean
   /** Amb canvis sense desar, publicaria la versió vella. */
   readonly dirty: boolean
 }) {
@@ -1077,9 +1088,11 @@ function PublishedStrip({
           </span>
           <span className="mt-[5px] block text-sm font-semibold [text-wrap:pretty]">
             {published
-              ? members.data === undefined
-                ? t('junta.form.liveSubPlain')
-                : t('junta.form.liveSub', { count: members.data })
+              ? juntaOnly
+                ? t('junta.form.onlyJuntaLive')
+                : members.data === undefined
+                  ? t('junta.form.liveSubPlain')
+                  : t('junta.form.liveSub', { count: members.data })
               : t('junta.form.draftSub')}
           </span>
         </span>

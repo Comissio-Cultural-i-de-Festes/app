@@ -2315,7 +2315,10 @@
     "ends": "The event ends",
     "timeEarly": "This is before it starts. Are you sure?",
     "returnNote": "This is the time you set off. Put the return time in the notes.",
-    "returnNoteEnd": "This is the time you set off. The event ends {{when}}; if you head back at another time, say so in the notes."
+    "returnNoteEnd": "This is the time you set off. The event ends {{when}}; if you head back at another time, say so in the notes.",
+    "notGoing": "You haven’t said you’re going yet",
+    "notGoingLink": "Open the plan",
+    "outAt": "There: {{when}}"
   },
   "scanner": {
     "ok": "Checked in",

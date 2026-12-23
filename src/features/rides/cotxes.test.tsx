@@ -16,6 +16,11 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { resolvedLanguage: 'ca' } }),
 }))
 vi.mock('@/lib/supabase', () => ({ supabase: {} }))
+const resposta = vi.hoisted((): { mine: string | null } => ({ mine: 'si' }))
+vi.mock('@/features/home/api', () => ({
+  homeKeys: { summaries: (ids: string[], desde: string) => ['resum', ...ids, desde] },
+  fetchSummaries: () => Promise.resolve([{ event_id: 'e', mine: resposta.mine }]),
+}))
 vi.mock('@/features/junta/JuntaHeader', () => ({ JuntaHeader: () => null }))
 vi.mock('@/features/event/api', () => ({
   eventKeys: { one: (id: string) => ['event', id] },
@@ -30,10 +35,10 @@ const car = (id: string) => ({
   id,
   event_id: 'e',
   driver_id: id,
-  sentit: 'anada',
+  sentit: id === 'dos' ? 'anada_tornada' : 'anada',
   origen: 'Mataró',
   places: 3,
-  hora_sortida: null,
+  hora_sortida: id === 'dos' ? '2030-05-10T16:00:00Z' : null,
   notes: null,
   driver: { nombre: id, avatar_url: null },
   seats: [],
@@ -88,4 +93,22 @@ it('avisar els del cotxe obre WhatsApp amb el missatge i deixa triar a qui', asy
   pinta('e/un', <MyRideScreen />)
   const enllac = await screen.findByRole('link', { name: 'rides.nudge' })
   expect(enllac).toHaveAttribute('href', 'https://wa.me/?text=rides.nudgeText')
+})
+
+it('a qui no ha dit que hi va se li recorda, i pot pujar igualment', async () => {
+  resposta.mine = null
+  pinta('e', <RidesScreen />)
+  expect(await screen.findByText('rides.notGoing')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'rides.notGoingLink' })).toHaveAttribute(
+    'href',
+    '/esdeveniment/e',
+  )
+  expect((await screen.findAllByRole('button', { name: 'rides.join' }))[0]).toBeEnabled()
+  resposta.mine = 'si'
+})
+
+it('qui ja ho ha dit no veu cap avís, i l’hora d’anada i tornada diu que és l’anada', async () => {
+  pinta('e', <RidesScreen />)
+  expect(await screen.findByText('rides.outAt')).toBeInTheDocument()
+  expect(screen.queryByText('rides.notGoing')).toBeNull()
 })

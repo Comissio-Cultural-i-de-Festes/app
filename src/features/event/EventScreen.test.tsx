@@ -205,9 +205,8 @@ describe('la resposta a la fitxa', () => {
     const { container } = renderScreen()
     await screen.findByRole('heading', { name: 'paret.covered' })
     expect(screen.getByText('Pista reservada')).toBeInTheDocument()
-    // Quan es destapa es diu un sol cop, al compte enrere.
     expect(screen.getByText('event.teaser.willBeKnown')).toBeInTheDocument()
-    expect(screen.queryByText('paret.uncovers')).not.toBeInTheDocument()
+    expect(screen.getByText('paret.uncovers')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'event.send' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /actions\.yes/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'event.calendar.add' })).not.toBeInTheDocument()

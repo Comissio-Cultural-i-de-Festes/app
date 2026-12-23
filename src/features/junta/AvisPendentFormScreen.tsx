@@ -17,6 +17,7 @@ import { GravetatTria } from './GravetatTria'
 import { JuntaHeader } from './JuntaHeader'
 import { MAX_NOM, type ProblemaPendent, llegeixPendent, pendentValid } from './pendents'
 import { creaPendent, pendentsKeys } from './pendentsApi'
+import { SortirSenseDesar } from './SortirSenseDesar'
 
 /**
  * Nom, telèfon i data de la falta, a més dels camps d'un avís. Els punts neixen buits,
@@ -123,6 +124,14 @@ export function AvisPendentFormScreen() {
         to="/junta"
         label={t('junta.back')}
         title={t('junta.pendents.form.title')}
+      />
+
+      <SortirSenseDesar
+        dirty={
+          puntsTocats ||
+          gravetatTocada ||
+          [nom, telefon, dia, tipus, nota, mesura].some((v) => v !== '')
+        }
       />
 
       <div className={`pt-8 ${GUTTER}`}>

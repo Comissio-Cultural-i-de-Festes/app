@@ -16,6 +16,7 @@ import { avisa, avisosKeys, fetchAvisTipus } from './avisosApi'
 import { clauEstat, clauQueFerEstat, escaloNou } from './estatAvisos'
 import { Field, INPUT } from './formBits'
 import { GravetatTria } from './GravetatTria'
+import { SortirSenseDesar } from './SortirSenseDesar'
 import { fetchAjustEvents, memberPointsKeys } from './memberPointsApi'
 import { useNormativa } from './useNormativa'
 
@@ -123,6 +124,12 @@ export function AvisForm({
 
   return (
     <div className="mt-10 border border-surface-8 bg-surface-2 p-9">
+      {/* Punts i gravetat es precarreguen del tipus: només compten si es toquen. */}
+      <SortirSenseDesar
+        dirty={
+          tipus !== '' || tocat || gravetatTocada || [nota, mesura, eventId].some((v) => v !== '')
+        }
+      />
       <h3 className="eyebrow text-fg">{t('junta.soci.avis.title')}</h3>
       <p className="mt-4 pb-9 text-sm text-fg-secondary [text-wrap:pretty]">
         {t('junta.soci.avis.lede')}

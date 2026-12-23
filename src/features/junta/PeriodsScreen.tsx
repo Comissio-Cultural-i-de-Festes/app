@@ -10,6 +10,7 @@ import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { chainFromPeriods, periodsFromChain, savePeriods } from './configApi'
 import { Field, INPUT } from './formBits'
 import { JuntaHeader } from './JuntaHeader'
+import { SortirSenseDesar } from './SortirSenseDesar'
 import { Button } from '@/ui/Button/Button'
 
 /**
@@ -64,6 +65,9 @@ function PeriodsBlock() {
 
   return (
     <>
+      <SortirSenseDesar
+        dirty={edits !== null && edits.join() !== chainFromPeriods(rows, APP_TIME_ZONE).join()}
+      />
       <p className="pb-8 text-md text-fg-secondary [text-wrap:pretty]">
         {t('junta.config.periods.lede')}
       </p>

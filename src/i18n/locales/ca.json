@@ -1345,7 +1345,8 @@
       "ideas_other": "idees per decidir",
       "ideasSub": "Les propostes obertes",
       "doorOther_one": "{{count}} pendent",
-      "doorOther_other": "{{count}} pendents"
+      "doorOther_other": "{{count}} pendents",
+      "ditLink": "Mira-ho"
     },
     "dashboard": {
       "title": "Estadístiques",

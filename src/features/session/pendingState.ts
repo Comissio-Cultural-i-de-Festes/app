@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { createContext, useState } from 'react'
+import { useLocation } from 'react-router'
 
 import { useMyProfile } from './useMyProfile'
 
@@ -13,6 +14,9 @@ import { useMyProfile } from './useMyProfile'
  * L'estat el llegeixen dos components, perquè `TabLayout` ha de saber si posa
  * `.with-banner`: amb la banda desplegada el coixí no toca, i amb dos
  * `useState` separats el commutador no es veuria a l'altre costat.
+ *
+ * Només la paret recorda com s'ha deixat. A la resta surt plegada, i obrir-la val per a
+ * aquella visita.
  */
 
 const KEY = 'comi.pending.collapsed'
@@ -35,16 +39,27 @@ function writeCollapsed(collapsed: boolean): void {
   }
 }
 
+/** Cert amb la banda desplegada, que ja porta el botó del codi. */
+export const BandaObertaContext = createContext(false)
+
 export function usePendingBanner() {
   const { data: profile } = useMyProfile()
-  const [collapsed, setCollapsed] = useState(readCollapsed)
+  const { pathname, key } = useLocation()
+  const paret = pathname === '/'
+  const [aLaParet, setALaParet] = useState(readCollapsed)
+  const [obertaA, setObertaA] = useState<string | null>(null)
+  const collapsed = paret ? aLaParet : obertaA !== key
 
   return {
     /** Si hi ha banda. `'baixa'` no en té: vegeu la nota de dalt. */
     showing: profile?.estat === 'pendent',
     collapsed,
     collapse: (next: boolean) => {
-      setCollapsed(next)
+      if (!paret) {
+        setObertaA(next ? null : key)
+        return
+      }
+      setALaParet(next)
       writeCollapsed(next)
     },
   }

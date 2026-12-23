@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { use, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { InviteCodeSheet } from './InviteCodeSheet'
+import { BandaObertaContext } from './pendingState'
 import { useAccess } from './useMyProfile'
 
 /**
@@ -19,6 +20,7 @@ export function PendingNote({ className = '' }: { readonly className?: string })
   const { t } = useTranslation()
   const { pending } = useAccess()
   const [asking, setAsking] = useState(false)
+  const bandaOberta = use(BandaObertaContext)
 
   if (!pending) return null
 
@@ -28,15 +30,17 @@ export function PendingNote({ className = '' }: { readonly className?: string })
         <p className="text-md-lo leading-[1.4] text-fg-muted [text-wrap:pretty]">
           {t('pending.note')}
         </p>
-        <button
-          type="button"
-          onClick={() => {
-            setAsking(true)
-          }}
-          className="-ml-2 inline-flex min-h-[44px] items-center px-2 text-md-lo font-bold text-brand-label"
-        >
-          {t('pending.haveCode')}
-        </button>
+        {bandaOberta ? null : (
+          <button
+            type="button"
+            onClick={() => {
+              setAsking(true)
+            }}
+            className="-ml-2 inline-flex min-h-[44px] items-center px-2 text-md-lo font-bold text-brand-label"
+          >
+            {t('pending.haveCode')}
+          </button>
+        )}
       </div>
       {asking ? (
         <InviteCodeSheet

@@ -3,14 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { lazyLocales } from './backend'
 
-/**
- * Cada manera en què una llengua pot no arribar acaba amb alguna cosa a la
- * pantalla.
- *
- * Els carregadors són falsos, així que els casos són els que produeix una
- * xarxa real i un test no pot: una petició que mai no contesta, i un tros que
- * un desplegament ha esborrat.
- */
+/** Carregadors falsos: una petició que no contesta i un tros que un desplegament ha esborrat. */
 
 const EN = { state: { loading: 'One sec…' } }
 const MISSING = new TypeError(

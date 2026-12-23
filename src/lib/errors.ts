@@ -7,74 +7,52 @@ import { UnreadableImage } from './storage'
  * mira el missatge.
  */
 const HINTS: Readonly<Record<string, string>> = {
-  // Migració 95: el camí de la foto d'una prova no és el que fa el client, o
-  // la foto no és al bucket. Tornar-ho a provar envia el mateix camí; tornar
-  // a triar la foto la puja de nou.
+  // Migració 95: la foto d'una prova té un camí que no toca o no és al bucket. Cal tornar-la a
+  // triar.
   prova_foto: 'errors.provaFoto',
   avis_sostre: 'errors.avisSostre',
   avis_fora_del_curs: 'errors.avisForaDelCurs',
-  // Migració 93. Els dos primers són 42501, com «nomes junta», i diuen coses
-  // diferents: no et pots tocar un avís teu, i no pots validar el que has
-  // proposat. Després, que algú altre de la junta ja l'ha validat o rebutjat, i
-  // que un proposat es rebutja i no es retira.
+  // Migració 93, sobre avisos.
   avis_propi: 'errors.avisPropi',
   avis_validacio_propia: 'errors.avisValidacioPropia',
   avis_ja_resolt: 'errors.avisJaResolt',
   avis_proposat: 'errors.avisProposat',
-  // Migració 102. Els tres són 42501, i «no tens permís» no diria què passa.
+  // Migració 102.
   punts_propis: 'errors.puntsPropis',
   idea_propia: 'errors.ideaPropia',
   activitat_acabada: 'errors.activitatAcabada',
-  // El disparador de les dades de viatger (migració 90): diu el camp i no el
-  // valor, perquè el valor no acabi als logs de Postgres.
+  // El disparador de viatgers (migració 90) diu el camp i no el valor, perquè no vagi als logs.
   viatger_invalid: 'errors.viatgerInvalid',
 }
 
-/** Cada codi porta a una frase i a una acció diferent. */
 export function errorKey(error: unknown, online = navigator.onLine): string {
-  // Abans que l'offline: triar un fitxer que no es pot llegir no té res a
-  // veure amb la cobertura, i dir-li «mira la xarxa» és enviar algú a
-  // comprovar una cosa que no és.
+  // Abans que l'offline: un fitxer il·legible no té res a veure amb la xarxa.
   if (error instanceof UnreadableImage) return 'errors.notAnImage'
-  // També abans: «necessites connexió» és cert, però calla l'única cosa que
-  // cal saber, que no sortirà sol i que s'ha de tornar a fer.
+  // També abans: cal saber que no s'enviarà sol.
   if (error instanceof NotSaved) return 'errors.notSaved'
 
   if (!online) return 'errors.offline'
 
   if (error instanceof DbError) {
-    // Abans que el codi: un refús que porta el seu nom sap més de si mateix
-    // que la classe a la qual pertany.
+    // El HINT és més precís que el codi.
     const named = HINTS[error.hint]
     if (named !== undefined) return named
-    // 42501 insufficient_privilege: una política ha dit que no. Tornar-ho a provar
-    // mai no ajuda.
+    // 42501: una política ha dit que no.
     if (error.code === '42501') return 'errors.forbidden'
-    // La classe 42 és la resta de privilegis i objectes no definits, el 22 entrada
-    // no vàlida, el 23 una restricció. Un soci no hi pot fer res.
+    // Privilegis, entrada no vàlida o restricció: un soci no hi pot fer res.
     if (/^(?:42|22|23)/.test(error.code)) return 'errors.generic'
-    // P0002 no_data_found: les RPC el llancen per a la cosa que no hi és: «esdeveniment
-    // inexistent», «aquesta persona no està fitxada», «aquest grau no existeix»,
-    // «proposta inexistent». Dotze llocs, i cadascun deia a la persona que la
-    // xarxa estava caiguda.
+    // P0002: les RPC el llancen quan la cosa no existeix.
     if (error.code === 'P0002') return 'errors.notFound'
-    // P0001 (`raise` sense codi) són dos refusos de negoci; la clau és aproximada.
     if (error.code === 'P0001') return 'errors.forbidden'
-    // 55000 object_not_in_prerequisite_state: un sol lloc, i és el generador
-    // d'invitacions que no troba un codi lliure. Aquest sí que es recupera a la
-    // segona, així que «torna a provar d'aquí un moment» és el consell correcte.
+    // 55000: el generador d'invitacions no ha trobat codi lliure; a la segona sol sortir.
     if (error.code === '55000') return 'errors.generic'
-    // Els de PostgREST: cap fila on n'hi calia una, i els seus errors d'anàlisi.
     if (error.code === 'PGRST116') return 'errors.notFound'
-    // Funció o arguments desconeguts: l'app s'ha desplegat sense les migracions.
     if (error.code === 'PGRST202' || error.code === 'PGRST203') return 'errors.behindServer'
     if (error.code.startsWith('PGRST')) return 'errors.generic'
     if (error.code === '429') return 'errors.rateLimited'
-    // Amb codi, el servidor ha contestat: no és la cobertura. Sense codi és que
-    // la petició no hi ha arribat o que ha respost la passarel·la.
+    // Sense codi, la petició no ha arribat o ha contestat la passarel·la.
     if (error.code !== '') return 'errors.generic'
   }
 
-  // Qualsevol altra cosa és una fallada de transport o un servidor que no ha contestat.
   return 'errors.network'
 }

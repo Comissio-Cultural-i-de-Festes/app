@@ -73,20 +73,11 @@ export interface QueuedScan extends Owned {
   readonly held?: Held | undefined
 }
 
-/** Persones que han entrat fiant-se de «desat» i que la junta ha de mirar. */
+/** Escanejos que ja no s'envien i que la junta ha de mirar. */
 export type Held =
-  /**
-   * El servidor ha llançat un error sobre l'escaneig mateix, amb aquest SQLSTATE:
-   * un token que no és un uuid, una petició que porta alhora un QR i un nom.
-   * Tornar-lo a enviar obté la mateixa resposta, i al davant de la cua bloquejaria
-   * cada escaneig que hi ha darrere.
-   */
+  /** El servidor refusa l'escaneig amb aquest SQLSTATE: reintentar-lo bloquejaria la cua. */
   | { readonly kind: 'refused'; readonly code: string }
-  /**
-   * Ha arribat, i la resposta demana que algú actuï: no és soci, no està actiu,
-   * ha entrat sense estar apuntat. L'estat i el nom, quan el servidor n'ha donat
-   * un, són el que la junta necessita per trobar la persona.
-   */
+  /** Ha arribat i cal que algú actuï. L'estat i el nom serveixen per trobar la persona. */
   | {
       readonly kind: 'answered'
       readonly status: string
@@ -118,14 +109,7 @@ export const STALLED_RETRY_MS = 30_000
 
 const reconnected = new Set<() => void>()
 
-/**
- * Es crida quan la cua torna a ser utilitzable després d'haver dit a algú que
- * no ho era.
- *
- * Per a les pantalles que diuen «aquest mòbil no pot tenir cua»: aquesta línia
- * es quedaria a la pantalla fins que alguna altra cosa fes que tornessin a
- * preguntar.
- */
+/** Per a les pantalles que han dit «aquest mòbil no pot tenir cua», perquè tornin a preguntar. */
 export function onReconnect(listener: () => void): () => void {
   reconnected.add(listener)
   return () => {
@@ -144,10 +128,7 @@ function open(): Promise<IDBDatabase | null> {
 
 function connect(version: number | undefined): Promise<IDBDatabase | null> {
   return new Promise<IDBDatabase | null>((resolve) => {
-    // Navegació privada a iOS, un emmagatzematge bloquejat per configuració, o un
-    // navegador que simplement ho refusa. Una porta sense cua encara funciona,
-    // un escaneig cada vegada, i això és un resultat molt millor que una
-    // pantalla que no es carrega.
+    // Navegació privada a iOS o emmagatzematge bloquejat: la porta funciona sense cua.
     if (typeof indexedDB === 'undefined') {
       resolve(null)
       return
@@ -173,8 +154,7 @@ function connect(version: number | undefined): Promise<IDBDatabase | null> {
       upgrade(request.result)
     }
     request.onsuccess = () => {
-      // S'ha dit que no mentre això estava pendent —aquesta crida o qualsevol
-      // altra— i les pantalles que ho diuen han d'assabentar-se que s'ha acabat.
+      // Cal avisar les pantalles que havien dit que no hi havia cua.
       const toldNo = heldBackUntil !== 0
       heldBackUntil = 0
       const db = adopt(request.result)
@@ -207,9 +187,7 @@ function upgrade(db: IDBDatabase): void {
   if (!db.objectStoreNames.contains(IDEAS)) {
     db.createObjectStore(IDEAS, { keyPath: 'id' })
   }
-  // Versió 3: fitxar pel lloc on ets. Una masia als Pirineus amb cent mòbils
-  // sobre una sola cel·la és exactament el cas per al qual existeix aquest
-  // magatzem.
+  // Versió 3: fitxar pel lloc on ets.
   if (!db.objectStoreNames.contains(HERE)) {
     db.createObjectStore(HERE, { keyPath: 'id' })
   }
@@ -259,9 +237,8 @@ function run<T>(
           tx = db.transaction(storeName, mode)
           request = body(tx.objectStore(storeName))
         } catch {
-          // Una connexió que el navegador ha tancat sense avisar. La següent crida reobre;
-          // tancar-la primer és el que evita que aquesta reobertura quedi bloquejada
-          // per la mateixa connexió si resulta que encara és viva.
+          // El navegador ha tancat la connexió sense avisar. Es tanca abans de reobrir perquè no
+          // quedi bloquejada.
           db.close()
           if (connection === db) connection = null
           resolve({ ok: false })
@@ -297,13 +274,7 @@ export interface Queued extends Owned {
   readonly tries: number
 }
 
-/**
- * Si la cua es pot escriure, sense escriure res.
- *
- * Per a una pantalla que vol avisar abans que importi: una porta sense senyal i
- * sense cua no deixa entrar ningú des del mòbil, i la junta ho ha de saber
- * abans que hi hagi la primera persona plantada allà, no després.
- */
+/** Per avisar a la porta, abans que hi hagi cua de gent, que aquest mòbil no pot desar. */
 export async function usable(): Promise<boolean> {
   return (await open()) !== null
 }
@@ -330,13 +301,7 @@ export async function pending(): Promise<QueuedScan[]> {
   return (rows.ok ? rows.value : []).filter(canSendScan).sort((a, b) => a.at - b.at)
 }
 
-/**
- * Quantes files de la sessió d'ara esperen en una cua.
- *
- * Per defecte la de l'escàner, que és qui la va demanar primer. Es llegeixen
- * les files i no el recompte del magatzem, perquè n'hi pot haver d'un altre
- * compte i «2 pendents» que no són teus no els pots arreglar.
- */
+/** Només les files de la sessió d'ara. Per defecte, l'escàner. */
 export async function count(storeName: string = SCANS): Promise<number> {
   return (await waiting(storeName)).length
 }
@@ -354,13 +319,7 @@ export async function retryLater(storeName: string, key: string): Promise<void> 
   await change<Queued>(storeName, key, (row) => ({ ...row, tries: row.tries + 1 }))
 }
 
-/**
- * Aparta una entrada que ja no s'ha d'enviar, o la hi torna.
- *
- * Amb la mateixa precaució que `bumpTries`: si mentrestant algú l'ha treta, no
- * es torna a escriure. `null` treu la marca, i l'entrada torna a sortir amb el
- * buidatge següent.
- */
+/** Aparta una entrada o la hi torna (`null`). Si ja no hi és, no es torna a escriure. */
 export async function setHeld(clientRequestId: string, held: Held | null): Promise<void> {
   await change<QueuedScan>(SCANS, clientRequestId, (row) => ({ ...row, held: held ?? undefined }))
 }
@@ -446,7 +405,7 @@ export async function settleOrphans(de: string | null): Promise<void> {
   })
 }
 
-// ── els mateixos tres verbs, per a qualsevol altre magatzem ──────────────
+// ── els mateixos verbs per a qualsevol magatzem ──
 
 /** Cert només quan ja és al disc. Vegeu `enqueue`. */
 export async function put<T extends Queued>(storeName: string, item: T): Promise<boolean> {

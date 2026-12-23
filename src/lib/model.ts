@@ -1,12 +1,5 @@
 /**
- * Les poques enumeracions que la base de dades fa complir amb restriccions
- * CHECK, reflectides aquí perquè les pantalles les puguin tractar de manera
- * exhaustiva.
- *
- * Són codis, mai etiquetes. `escola` és 'politecnica', i el que llegeix un soci
- * és una clau de traducció: les escoles tenen noms oficials llargs, són
- * diferents en cada idioma, i la universitat en renomenarà una abans que
- * aquesta app es retiri.
+ * Les enumeracions que la base imposa amb CHECK. Són codis; l'etiqueta és una clau de traducció.
  */
 
 export const ESCOLES = ['politecnica', 'empresa', 'salut'] as const

@@ -1,12 +1,6 @@
 /**
- * Quan toca escombrar l'storage, i com s'agrupa el que torna la base.
- *
- * La base diu què sobra (`my_storage_garbage`, migració 91) i l'app ho treu en
- * segon pla, perquè esborrar de Storage només es pot fer per l'API i cadascú
- * només pot treure el que les seves polítiques li deixen. Un cop al dia per
- * mòbil n'hi ha prou: el que es vol és que el bucket no creixi curs rere curs,
- * no que una foto marxi al minut, i a la casa rural cada petició de més és una
- * petició que competeix amb la de qui intenta enviar una prova.
+ * Quan toca escombrar Storage (`my_storage_garbage`, migració 91) i com s'agrupa el resultat. Un
+ * cop al dia n'hi ha prou.
  */
 
 export const SWEEP_EVERY_MS = 24 * 60 * 60 * 1000
@@ -25,8 +19,7 @@ export function sweepMarkKey(userId: string): string {
 export function sweepDue(last: string | null, now: number): boolean {
   if (last === null) return true
   const at = Number(last)
-  // Una marca il·legible o del futur (un rellotge que s'ha mogut) no ha de
-  // deixar el mòbil sense escombrar mai més.
+  // Una marca il·legible o del futur no ha d'aturar l'escombrada per sempre.
   if (!Number.isFinite(at) || at > now) return true
   return now - at >= SWEEP_EVERY_MS
 }

@@ -1,9 +1,6 @@
 /**
- * El client de funcions de Supabase, sense funcions.
- *
- * L'app parla amb la base per RPC i no crida cap Edge Function des del navegador:
- * les que hi ha les dispara la base mateixa. El mateix que `noRealtime.ts`, i amb
- * la mateixa prova al darrere.
+ * Substitut buit del client de funcions: l'app no crida cap Edge Function des del navegador. Vegeu
+ * `noRealtime.ts`.
  */
 export class FunctionsClient {
   constructor() {

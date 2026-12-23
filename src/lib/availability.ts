@@ -1,29 +1,9 @@
 import { errorKey } from './errors'
 
 /**
- * Si una consulta té alguna cosa per ensenyar, i si no, per què.
- *
- * SENSE XARXA, REACT QUERY NO FALLA: PAUSA. Una consulta que encara no té dades
- * i perd la cobertura queda amb `status: 'pending'` i `fetchStatus: 'paused'`
- * fins que torni la xarxa, i les pantalles preguntaven `isPending ? esquelet :
- * isError ? missatge : dades`. `isError` no arriba mai, o sigui que l'esquelet
- * era per sempre i els missatges d'error que hi havia preparats no sortien
- * enlloc. Aquí «en pausa sense dades» és un estat amb nom, que és el que li
- * faltava per poder-se pintar.
- *
- * LA XARXA QUE NO CONTESTA ÉS L'ALTRA MEITAT. Una wifi saturada o un portal
- * captiu diuen que hi ha xarxa i no tornen res, i aleshores la consulta està
- * `fetching` sense data de caducitat: el `fetch` del navegador no en té. No hi
- * ha cap error per atrapar, només un rellotge, i qui el porta és el hook del
- * costat; aquí només arriba ja decidit (`stalled`).
- *
- * L'ERROR VA ABANS QUE LES DADES, com ja feien les pantalles: un refresc que
- * falla amb dades a la cau continua sent un error que s'ha de dir. Una pausa
- * amb dades, en canvi, no ho és —el que hi ha a la cau és el que s'ha de
- * veure sota terra—, i per això la pausa només compta quan falten.
- *
- * Accepta més d'una consulta perquè l'Inici en necessita dues per pintar
- * res, i dir «preparat» quan n'ha arribat una és el mateix forat per l'altra.
+ * Si una consulta té res per ensenyar, i si no, per què. Sense xarxa React Query no falla, pausa; i
+ * amb una xarxa que no contesta es queda `fetching` (`stalled`). Un error va abans que les dades de
+ * la cau; una pausa només compta si no n'hi ha.
  */
 
 export type Availability = 'ready' | 'loading' | 'offline' | 'stalled' | 'failed'
@@ -48,14 +28,10 @@ export function availabilityOf(
   const missing = queries.filter((q) => q.data === undefined)
   if (missing.length === 0) return 'ready'
   if (missing.some((q) => q.fetchStatus === 'paused')) return 'offline'
-  // React Query només s'assabenta que no hi ha xarxa per l'esdeveniment
-  // `offline`, i una app que s'obre ja sense cobertura no el rep mai: per a
-  // ella hi ha xarxa, la petició surt, peta i es reintenta durant segons.
-  // `navigator.onLine === false`, en canvi, no menteix mai en aquest sentit.
+  // Una app oberta ja sense xarxa no rep l'esdeveniment `offline`: es mira `navigator.onLine`.
   if (!online && isWaiting(missing)) return 'offline'
   if (stalled && isWaiting(missing)) return 'stalled'
-  // Inclou la consulta desactivada (`idle` sense dades): no està esperant la
-  // xarxa sinó una altra cosa, i qui la desactiva ja sap què ensenya mentre.
+  // La consulta desactivada (`idle` sense dades) no espera la xarxa.
   return 'loading'
 }
 

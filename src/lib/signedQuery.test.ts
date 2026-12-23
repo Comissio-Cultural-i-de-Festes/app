@@ -11,13 +11,8 @@ import {
 } from './signedQuery'
 
 /**
- * Les URL signades no es tornen a signar quan l'app torna al primer pla.
- *
- * El defecte: cada tornada a l'app invalidava totes les consultes, i cada URL
- * que surt de Storage és nova —el testimoni porta la marca de temps—, o sigui
- * que el navegador tornava a baixar cada portada i cada cara. Aquí es prova la
- * regla que ho evita: la clau ho diu, la invalidació ho respecta, i els temps
- * no deixen mai a la memòria cau una URL que hagi caducat sense que se sàpiga.
+ * Les URL signades no s'han de tornar a signar en tornar a l'app, o es baixaria cada imatge de nou.
+ * Tampoc n'ha de quedar cap de caducada.
  */
 
 const MINUTE = 60_000
@@ -85,8 +80,7 @@ describe('invalidateData', () => {
   })
 
   it('una entrada signada sense URL tampoc es torna a signar a cada tornada', async () => {
-    // Un camí que torna `null` per sempre —l'objecte ja no hi és— no ha de
-    // fer una petició cada cop que el telèfon surt de la butxaca.
+    // Un camí que sempre torna `null` no ha de fer una petició a cada tornada.
     const client = createQueryClient()
     client.setQueryData(signedKey('event-covers', 'c/1.jpg'), null)
 
@@ -101,8 +95,7 @@ describe('invalidateData', () => {
 
 describe('invalidateAccess', () => {
   it('després d’un canvi de permisos, torna a demanar les sense URL i només aquestes', async () => {
-    // El cas real: una persona pendent no pot signar portades; quan bescanvia
-    // un codi, sí. No hi havia cap URL, o sigui que no hi ha res a rebaixar.
+    // Qui era pendent i bescanvia un codi: no hi havia URL per rebaixar.
     const client = createQueryClient()
     client.setQueryData(['events', 'home'], { reveal: false })
     client.setQueryData(signedKey('event-covers', 'c/1.jpg'), null)

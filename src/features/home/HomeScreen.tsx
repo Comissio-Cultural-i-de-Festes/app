@@ -314,6 +314,7 @@ function Gran({
   // Sense accés les assistències no es poden llegir i `going` és zero per
   // força: les places que en sortirien serien totes les de l'esdeveniment.
   const left = closed || answers !== 'known' ? null : placesLeft(event, going)
+  const gent = closed || answers !== 'known' ? null : gentDe(summary, event.plazas)
   const cua = useCua(event.id, !closed && (event.plazas !== null || mine === 'espera'))
   const link = `/esdeveniment/${event.id}`
 
@@ -371,7 +372,7 @@ function Gran({
       <Link
         to={link}
         onClick={(e) => {
-          enlaira(e, { event, foto, mine, left })
+          enlaira(e, { event, foto, mine, left, gent })
         }}
         className="block no-underline"
       >
@@ -385,7 +386,7 @@ function Gran({
           alt={0.86}
           prioritat
           className="cartell-gran"
-          gent={closed || answers !== 'known' ? null : gentDe(summary, event.plazas)}
+          gent={gent}
         >
           {event.ubicacion === null && price === null ? null : (
             <p className="cartell-peu">
@@ -550,15 +551,18 @@ function Mur({
           columna.length === 0 ? null : (
             <ul key={i}>
               {columna.map((event) => {
-                const { mine, going } = summaryOf(summaries, event.id)
-                const left = closed || !hiEs(summaries, event.id) ? null : placesLeft(event, going)
+                const resum = summaryOf(summaries, event.id)
+                const { mine, going } = resum
+                const sap = !closed && hiEs(summaries, event.id)
+                const left = sap ? placesLeft(event, going) : null
+                const gent = sap ? gentDe(resum, event.plazas) : null
                 const foto = cover(event)
                 return (
                   <li key={event.id}>
                     <Link
                       to={`/esdeveniment/${event.id}`}
                       onClick={(e) => {
-                        enlaira(e, { event, foto, mine, left })
+                        enlaira(e, { event, foto, mine, left, gent })
                       }}
                       className="block no-underline"
                     >

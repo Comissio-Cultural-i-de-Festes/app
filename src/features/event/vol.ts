@@ -3,6 +3,8 @@ import { type MouseEvent, useSyncExternalStore } from 'react'
 import type { AttendanceState } from '@/lib/model'
 import { after, motionAllowed, move } from '@/ui/motion'
 
+import type { Gent } from '@/ui/Guarnit/Guarnit'
+
 import type { PlaDeFitxa } from './CartellFitxa'
 import { titleIsHidden } from './title'
 
@@ -17,6 +19,8 @@ export interface Vol {
   readonly foto: string | null
   readonly mine: AttendanceState | null
   readonly left: number | null
+  /** Qui hi va, perquè les decoracions no apareguin de cop en aterrar. */
+  readonly gent: Gent | null
   /** D'on ha sortit, en píxels de pantalla. */
   readonly from: DOMRect
   readonly now: number

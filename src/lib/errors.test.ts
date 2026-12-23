@@ -8,9 +8,7 @@ import { UnreadableImage } from './storage'
 
 /** Els codis són els dels `raise` de les migracions. */
 
-// La classe de debo i no un objecte literal: `PostgrestError` estén `Error`,
-// aixi que cap literal la satisfa, i fabricar-ne un amb un cast provaria que
-// el cast compila i prou.
+// La classe real: `PostgrestError` estén `Error` i un literal no la satisfà.
 const db = (code: string): DbError =>
   new DbError(new PostgrestError({ code, message: 'x', details: '', hint: '' }))
 
@@ -43,9 +41,7 @@ describe('errorKey', () => {
       })
     }
 
-    // Els tres que abans queien a «no hi ha manera de connectar, mira la cobertura»,
-    // que és un consell que ningú no pot aplicar quan la resposta real és que la
-    // cosa ja no hi és.
+    // Refusos de negoci: no han de dir que miris la cobertura.
     it('never tells somebody to check their signal for a business refusal', () => {
       for (const code of ['P0002', 'P0001', '55000']) {
         expect(errorKey(db(code), true), code).not.toBe('errors.network')
@@ -53,7 +49,7 @@ describe('errorKey', () => {
     })
   })
 
-  /** Tots dos són 22023: el HINT ha de guanyar, i sense HINT segueix sent genèric. */
+  /** Tots dos són 22023: el HINT ha de guanyar. */
   describe('the refusals that name themselves', () => {
     it('reads the ceiling and the out-of-course refusal off the hint', () => {
       expect(errorKey(dbHint('22023', 'avis_sostre'), true)).toBe('errors.avisSostre')
@@ -61,9 +57,7 @@ describe('errorKey', () => {
     })
 
     it('reads the three refusals of the second-person rule off the hint (migration 93)', () => {
-      // Tots tres són 42501, com «nomes junta». Sense el HINT, qui premés
-      // «Valida» sobre un avís que ell mateix ha proposat llegiria «Això no ho
-      // pots fer tu» sense saber per què.
+      // Tots tres són 42501: sense el HINT no se sap per què.
       expect(errorKey(dbHint('42501', 'avis_propi'), true)).toBe('errors.avisPropi')
       expect(errorKey(dbHint('42501', 'avis_validacio_propia'), true)).toBe(
         'errors.avisValidacioPropia',
@@ -84,9 +78,6 @@ describe('errorKey', () => {
       }
     })
 
-    // Migració 95: el camí de la foto d'una prova no és el de qui l'envia o no
-    // és al bucket. «Torna-ho a provar» tornaria a enviar el mateix camí; el
-    // que té remei és tornar a triar la foto, que la puja de nou.
     it('reads the refusals of the board decisions off the hint (migration 102)', () => {
       expect(errorKey(dbHint('42501', 'punts_propis'), true)).toBe('errors.puntsPropis')
       expect(errorKey(dbHint('42501', 'idea_propia'), true)).toBe('errors.ideaPropia')
@@ -102,8 +93,7 @@ describe('errorKey', () => {
       expect(errorKey(dbHint('22023', 'una pista qualsevol'), true)).toBe('errors.generic')
     })
 
-    // El HINT que Postgres escriu tot sol —«You might need to add explicit
-    // type casts.»— no ha de canviar cap classificació.
+    // El HINT que Postgres escriu tot sol no ha de canviar res.
     it('ignores a hint Postgres wrote by itself', () => {
       expect(errorKey(dbHint('42501', 'Grant the required privileges'), true)).toBe(
         'errors.forbidden',
@@ -113,8 +103,6 @@ describe('errorKey', () => {
       )
     })
 
-    // I la cobertura continua guanyant: sota terra, cap dels dos no s'arriba a
-    // enviar mai, o sigui que dir-ne el motiu seria inventar-se'l.
     it('still puts offline first', () => {
       expect(errorKey(dbHint('22023', 'avis_sostre'), false)).toBe('errors.offline')
     })

@@ -22,25 +22,8 @@ const COVER_EDGE = 1280
 const COVER_QUALITY = 0.75
 
 /**
- * Encongeix una foto abans que surti del telèfon.
- *
- * Una càmera de mòbil fa fotos de vuit a dotze megues: pujar-ne una per la wifi
- * d'una sala és un minut d'espera, passa del límit de cinc megues del cubell i en
- * una pantalla de 430 píxels no es nota la diferència.
- *
- * I SEMPRE PASSA PEL CANVAS, encara que no calgui encongir-la. Abans hi havia
- * un camí ràpid —si ja cabia i no calia escalar, es tornava el fitxer tal com
- * havia arribat— i aquell camí s'enduia les metadades EXIF amunt: un JPEG de
- * menys de dos megues fet amb el mòbil porta la marca del model i, si la
- * càmera té la ubicació encesa, **les coordenades d'on es va fer**. Els altres
- * tres cubells ja hi passaven sempre (`encodeJpeg` per a la galeria i la
- * gimcana, el canvas de la càmera per a la porta); els avatars i les portades
- * eren els dos que se saltaven la re-codificació, i són precisament els dos on
- * la foto surt del carret i no de la càmera de l'app.
- *
- * Re-codificar el que ja cabia costa unes dècimes de segon al telèfon i una
- * mica de qualitat. Val la pena: és l'única manera que «traiem les metadades»
- * sigui una frase certa i no «gairebé sempre».
+ * Encongeix la foto abans de pujar-la. Passa sempre pel canvas, encara que ja càpiga: és el que
+ * treu l'EXIF i, amb ell, les coordenades.
  */
 /** Un HEIC que el navegador no descodifica: es para abans de pujar. */
 export class UnreadableImage extends Error {
@@ -63,9 +46,8 @@ export async function shrinkImage(file: File): Promise<Blob> {
     const scale = Math.min(1, COVER_EDGE / Math.max(bitmap.width, bitmap.height))
 
     const canvas = document.createElement('canvas')
-    // `Math.max(1, …)`, com a `encodeJpeg`: un retall panoràmic de 5000×1
-    // arrodoneix el costat curt a zero, i un canvas de dimensió zero fa que
-    // `toBlob` torni null.
+    // `Math.max(1, …)`: un panorama molt ample deixaria una dimensió a zero i `toBlob` tornaria
+    // null.
     canvas.width = Math.max(1, Math.round(bitmap.width * scale))
     canvas.height = Math.max(1, Math.round(bitmap.height * scale))
 
@@ -89,20 +71,14 @@ function encodingFor(sourceType: string): string {
   return sourceType === 'image/png' || sourceType === 'image/webp' ? 'image/webp' : 'image/jpeg'
 }
 
-/**
- * Torna a codificar una imatge a JPEG, encongida si cal.
- *
- * Una portada pot sortir en WebP (`encodingFor`). D'aquí sempre en surt un JPEG,
- * que és el tipus amb què es desen les fotos.
- */
+/** Re-codifica a JPEG, encongint si cal. */
 async function encodeJpeg(
   source: Blob,
   maxEdge: number,
   quality: number,
   square = false,
 ): Promise<Blob> {
-  // Un HEIC del carret fora de Safari: que arribi com a `UnreadableImage` i no
-  // com un error anònim que la pantalla confondria amb una xarxa caiguda.
+  // Un HEIC fora de Safari no s'ha de confondre amb una fallada de xarxa.
   let bitmap: ImageBitmap
   try {
     // Explícit: amb un retall quadrat, una orientació EXIF mal llegida talla
@@ -111,8 +87,7 @@ async function encodeJpeg(
   } catch (cause) {
     throw new UnreadableImage(cause)
   }
-  // Retall central quadrat si es demana: el costat curt mana i es perd el
-  // sobrant de l'altre, repartit a banda i banda.
+  // Retall quadrat centrat, si es demana.
   const side = square ? Math.min(bitmap.width, bitmap.height) : null
   const cropW = side ?? bitmap.width
   const cropH = side ?? bitmap.height
@@ -167,15 +142,11 @@ const EXTENSIONS: Readonly<Record<string, string>> = {
 export async function uploadCover(file: File, eventId: string): Promise<string> {
   const body = await shrinkImage(file)
 
-  // El nom segueix el que ha tornat, no el que s'esperava. Com que shrinkImage
-  // sempre torna a codificar, això és un JPEG en tots els camins que van
-  // funcionar, però encara retorna l'original si el canvas mateix ha fallat, i
-  // dir-li .jpg desaria un PNG amb un nom que menteix.
+  // Si el canvas falla es torna l'original: l'extensió ha de seguir el tipus real.
   const type = body.type === '' ? 'image/jpeg' : body.type
   const extension = EXTENSIONS[type] ?? 'jpg'
 
-  // L'id al camí, i una marca de temps perquè canviar una portada mai no hagi de
-  // lluitar amb una còpia en memòria cau de l'anterior amb el mateix nom.
+  // La marca de temps evita que la cau serveixi la portada anterior.
   const path = `${eventId}/${String(Date.now())}.${extension}`
 
   const { error } = await supabase.storage
@@ -322,9 +293,7 @@ async function signBatch(bucket: string, paths: readonly string[]): Promise<Map<
 
   const out = new Map<string, string>()
   for (const row of data) {
-    // Tots dos camps són anul·lables al tipus de resposta: una crida per lots
-    // informa d'un error per objecte retornant nuls per a aquella fila, en lloc
-    // de fallar tota la petició.
+    // En una crida per lots, les files amb error venen amb nuls.
     const path: unknown = row.path
     const url: unknown = row.signedUrl
     if (typeof path === 'string' && path !== '' && typeof url === 'string' && url !== '') {

@@ -5,13 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { STALL_MS, useAvailability, useStalled } from './useAvailability'
 
-/**
- * Sense xarxa, una pantalla diu que no n'hi ha.
- *
- * Amb el client de debò i el `onlineManager` de debò, perquè el defecte era
- * justament el que fa React Query quan perd la xarxa —pausar, no fallar— i un
- * doble que fallés hauria provat el cas que ja funcionava.
- */
+/** Amb el client i l'`onlineManager` reals: sense xarxa React Query pausa, no falla. */
 
 function wrapper(client: QueryClient) {
   return function Wrapper({ children }: { readonly children: ReactNode }) {
@@ -110,7 +104,7 @@ describe('useStalled', () => {
     rerender({ waiting: true, round: 1 })
     expect(result.current).toBe(false)
 
-    // La resposta arriba i després se n'espera una altra: tampoc no hereta.
+    // Una espera nova no hereta l'anterior.
     rerender({ waiting: false, round: 1 })
     rerender({ waiting: true, round: 1 })
     expect(result.current).toBe(false)

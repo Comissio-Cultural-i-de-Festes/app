@@ -1,11 +1,8 @@
 import { supabase } from './supabase'
 
 /**
- * Si el testimoni que s'enviarà és d'aquesta persona.
- *
- * L'amo de la cua el diu `App` quan li arriba l'avís d'un canvi de sessió. Un
- * altre avís, el d'entre pestanyes, es pot perdre, i llavors la fila d'algú
- * sortiria amb el testimoni d'algú altre.
+ * Si el testimoni que s'enviarà és d'aquesta persona: l'avís de canvi de sessió entre pestanyes es
+ * pot perdre.
  */
 export async function isSessionOf(owner: string | undefined): Promise<boolean> {
   const { data } = await supabase.auth.getSession()

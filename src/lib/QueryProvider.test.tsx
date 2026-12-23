@@ -7,13 +7,7 @@ import { APP_REVALIDATE, appRevalidate } from './pwa'
 import { signedKey } from './signedQuery'
 import { STORAGE_REMOVED, storageRemovals } from './storage'
 
-/**
- * Tornar a l'app refresca les dades i no torna a signar cap imatge.
- *
- * És el camí real del defecte: `pwa.ts` emet en tornar al primer pla i en
- * recuperar la xarxa, i aquí es reacciona. Abans s'hi invalidava tot, URL
- * signades incloses, i cada portada i cada cara es tornava a baixar sencera.
- */
+/** Tornar a l'app (`pwa.ts`) refresca les dades i no torna a signar cap imatge. */
 
 vi.mock('virtual:pwa-register', () => ({ registerSW: vi.fn() }))
 

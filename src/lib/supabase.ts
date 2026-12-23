@@ -32,10 +32,7 @@ type Fn = keyof Database['public']['Functions']
 
 export async function rpc<T>(
   fn: Fn,
-  // Els tipus Args generats són per funció i no es poden expressar per a un
-  // wrapper genèric, així que el payload el comprova Postgres i no aquí.
-  // El NOM de la funció sí que es comprova, que és la meitat que sol sortir
-  // mal escrita.
+  // Els tipus Args són per funció: el payload el comprova Postgres, i aquí només el nom.
   args?: Record<string, unknown>,
 ): Promise<{ data: T | null; error: PostgrestError | null }> {
   const res = await supabase.rpc(fn, args as never)

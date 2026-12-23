@@ -1,11 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 /**
- * `keepOnly`: deixa a la carpeta el que la fila fa servir, i res més.
- *
- * El que ha de quedar clavat és que no fa caure mai l'acció de qui l'ha
- * cridat —quan s'hi arriba, la foto ja s'ha canviat— i que avisa de què ha
- * tret, perquè la URL signada d'aquell camí no es quedi a la memòria cau.
+ * `keepOnly` no ha de fer fallar qui el crida i ha d'avisar del que treu, per la cau d'URL
+ * signades.
  */
 
 const { list, remove, rpc, from } = vi.hoisted(() => ({

@@ -1,25 +1,8 @@
 import type { PostgrestError } from '@supabase/supabase-js'
 
 /**
- * Una fallada de PostgREST, com a error llançat.
- *
- * supabase-js retorna `{ data, error }` en lloc de rebutjar, i un `if (error)`
- * oblidat es llegeix com un resultat buit: un rànquing sense ningú, un inici
- * sense esdeveniments. Totes les consultes passen per aquí perquè les pantalles
- * puguin ensenyar la fallada.
- *
- * `code` ÉS `string` PER AL COMPILADOR I POT NO ARRIBAR MAI. El tipus de
- * supabase-js el declara obligatori, però el que hi posa és el que venia al
- * cos de la resposta, i un 500 de la passarel·la —o qualsevol cosa que
- * contesti abans que PostgREST— no en porta cap. Aleshores això valia
- * `undefined` i `errorKey()` petava a `code.startsWith('PGRST')`: la pantalla
- * sencera queia a la pantalla de «alguna cosa s'ha trencat» just quan hauria
- * d'haver ensenyat una frase. Que un error trenqui l'app és exactament el
- * camí que no es prova mai.
- *
- * La cadena buida i no un codi inventat: no coincideix amb cap branca, o sigui
- * que `errorKey()` acaba a `errors.network`, que és el que una resposta sense
- * codi de Postgres vol dir de debò.
+ * Una fallada de PostgREST com a error llançat: supabase-js no rebutja. Un 500 de la passarel·la no
+ * porta `code`, encara que el tipus digui que sí; per això es posa la cadena buida.
  */
 export class DbError extends Error {
   readonly code: string
@@ -35,14 +18,7 @@ export class DbError extends Error {
   }
 }
 
-/**
- * Errors que tornaran a fallar exactament de la mateixa manera.
- *
- * La classe 42 són privilegis i objectes no definits, el 22 és entrada no
- * vàlida, el 23 és una restricció. PGRST1xx és PostgREST que no pot analitzar
- * la petició. Cap d'aquests no es corregeix esperant, i tornar-ho a provar
- * costa a un soci tres segons de rodet abans que aparegui el mateix missatge.
- */
+/** Errors que repetits fallaran igual (classes 42, 22, 23 i PGRST1): no es reintenten. */
 const PERMANENT = /^(?:42|22|23|PGRST1)/
 
 export function isPermanent(error: unknown): boolean {
@@ -69,7 +45,7 @@ export async function unwrapMaybe<T>(query: PromiseLike<Result<T>>): Promise<T |
   return data
 }
 
-/** El cast es fa només aquí; el perquè és a `lib/schema.ts`. */
+/** El perquè del cast és a `lib/schema.ts`. */
 export async function unwrapAs<T>(query: PromiseLike<Result<unknown>>): Promise<T> {
   return (await unwrap(query)) as T
 }

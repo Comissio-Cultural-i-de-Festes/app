@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 
 import { useUserId } from '@/features/session/useUserId'
 import { formatDayMonth } from '@/i18n/format'
@@ -23,28 +22,11 @@ import {
   pendentsKeys,
   retiraPendent,
 } from './pendentsApi'
+import { ButtonLink } from '@/ui/Button/Button'
 
 /**
- * Els avisos pendents, al rebedor de `/junta`: qui espera, per què, i què s'hi
- * pot fer.
- *
- * AQUÍ I NO A UNA PANTALLA PRÒPIA perquè la major part del temps la llista és
- * curta o buida, i el que la junta ha de veure és si n'hi ha algun que demana
- * una decisió —ambigu o bloquejat—. El formulari sí que té pantalla pròpia: són
- * vuit camps.
- *
- * ELS QUE ESPEREN SEMPRE, ELS RESOLTS A DEMANDA. Els resolts són història i
- * creixen cada curs; baixar-los cada cop que s'obre el rebedor seria pagar per
- * una llista que ningú no ha demanat.
- *
- * DUES ACCIONS PER FILA, i cap no esborra: RETIRAR, amb un motiu escrit com
- * `retira_avis`, i ENLLAÇAR A MÀ, per als casos que l'enganxada no decideix
- * sola. El cercador de l'enllaç busca entre els socis actius pel nom; el
- * telèfon no hi surt perquè la junta el té a la fila i el que ha de decidir és
- * QUI és.
- *
- * El telèfon es pinta mentre espera i desapareix quan es resol, que és el que fa
- * la base: n'hi ha prou amb saber a qui es va enllaçar.
+ * Els resolts només a demanda. Cap acció esborra: retirar amb motiu o enllaçar a mà
+ * quan l'enganxada no decideix.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -74,12 +56,9 @@ export function AvisosPendentsBlock() {
   return (
     <div className="mt-6">
       <div className={GUTTER}>
-        <Link
-          to="/junta/pendents/nou"
-          className="flex min-h-[54px] w-full items-center justify-center border-[1.5px] border-dashed border-[var(--ds-border-input)] px-7 py-6 text-lg font-bold text-fg no-underline [text-wrap:balance]"
-        >
+        <ButtonLink variant="secondary" to="/junta/pendents/nou">
           {t('junta.pendents.nou')}
-        </Link>
+        </ButtonLink>
       </div>
 
       {esperen.isError ? (
@@ -241,7 +220,7 @@ function Fila({ row }: { readonly row: PendentRow }) {
             onClick={() => {
               setObert('retira')
             }}
-            className="min-h-[44px] px-4 text-sm font-bold text-warning [text-wrap:balance]"
+            className="min-h-[44px] px-4 text-sm font-bold text-fg underline underline-offset-2 [text-wrap:balance]"
           >
             {t('junta.pendents.retira')}
           </button>

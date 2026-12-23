@@ -8,13 +8,13 @@ import { alCartell, jaHiVamSer } from './finestra'
 import type { EventSummary } from './summary'
 
 /**
- * What the home screen reads.
+ * Què llegeix la pantalla d'inici.
  *
- * One row of `events_public` is a whole event: the always-public half plus the
- * detail columns, which come back NULL until reveal_at because the child row
- * is filtered out by its own policy. There is no branching here on whether
- * something is revealed — `revelat` says so, and the missing fields are simply
- * missing.
+ * Una fila de `events_public` és un esdeveniment sencer: la meitat sempre
+ * pública més les columnes de detall, que tornen NULL fins a reveal_at perquè
+ * la fila filla queda filtrada per la seva pròpia política. Aquí no hi ha cap
+ * bifurcació sobre si quelcom està revelat: `revelat` ho diu, i els camps que
+ * falten simplement hi són absents.
  */
 
 export type { EventRow }
@@ -26,17 +26,8 @@ const EVENT_COLUMNS =
 const HOUR_MS = 3_600_000
 
 /**
- * An event without an end stays "next" for six hours after it starts; one
- * with an end stays until it ends (`finestra.ts`).
- *
- * Otherwise the party you are standing at disappears from the home screen
- * halfway through it and is replaced by whatever comes in October, which is
- * the one moment the app is most likely to be open. Rounded to the hour so the
- * boundary is a stable cache key rather than a new one every render.
- *
- * Les sis hores viuen a `@/lib/eventEnd` i no aquí, que és on van néixer:
- * aquesta és la pregunta «què ve ara» i allà hi ha la inversa, «ja s'ha
- * acabat», que quatre pantalles es feien cadascuna pel seu compte.
+ * L'horitzó s'arrodoneix a l'hora per a una clau de cau estable; el marge és a
+ * `@/lib/eventEnd`.
  */
 export function horizonIso(now: number = Date.now()): string {
   return new Date(Math.floor((now - IN_PROGRESS_MS) / HOUR_MS) * HOUR_MS).toISOString()
@@ -52,8 +43,11 @@ export const homeKeys = {
     ['home', 'summaries', ...eventIds, desde] as const,
 }
 
-/** The hero plus the "què més ve" list, in one request. */
-export async function fetchUpcoming(horizon: string, limit = 6): Promise<EventRow[]> {
+/**
+ * L'heroi i tot el que hi ha penjat, en una sola petició. El límit només és un sostre: un
+ * pla que en quedés fora no sortiria enlloc.
+ */
+export async function fetchUpcoming(horizon: string, limit = 20): Promise<EventRow[]> {
   return unwrapAs<EventRow[]>(
     supabase
       .from('events_public')
@@ -65,13 +59,16 @@ export async function fetchUpcoming(horizon: string, limit = 6): Promise<EventRo
   )
 }
 
-/** The most recent thing that has already happened, for "l'última vegada". */
+/** L'esdeveniment més recent que ja ha passat, per a «l'última vegada». */
 export async function fetchPrevious(horizon: string): Promise<EventRow[]> {
   return unwrapAs<EventRow[]>(
     supabase
       .from('events_public')
       .select(EVENT_COLUMNS)
       .eq('published', true)
+      // L'última vegada que ens vam veure de festa. Una assemblea també és
+      // passada, però ningú no la recorda amb una foto.
+      .neq('tipo', 'reunio')
       .or(jaHiVamSer(horizon))
       .order('starts_at', { ascending: false })
       .limit(1),
@@ -79,14 +76,8 @@ export async function fetchPrevious(horizon: string): Promise<EventRow[]> {
 }
 
 /**
- * El resum de les assistències dels esdeveniments que hi ha a la pantalla.
- *
- * Una fila per esdeveniment i no totes les respostes amb el perfil de
- * cadascú: per pintar un número, tres cares i la meva resposta, l'Inici
- * baixava unes sis-centes files a cada obertura. La funció és `security
- * invoker`, o sigui que compta el que la RLS deixa llegir a qui pregunta: tots
- * els sí i els fitxats, més les meves respostes, siguin quines siguin; a un
- * pendent, només les seves. `desde` és l'inici del meu «avui» (`dayStartIso`).
+ * Una fila per esdeveniment en lloc de centenars. La funció és `security invoker`;
+ * `desde` és l'inici d'«avui».
  */
 export async function fetchSummaries(
   eventIds: readonly string[],
@@ -99,18 +90,15 @@ export async function fetchSummaries(
 }
 
 /**
- * Not `.upsert()`.
- *
- * PostgREST writes every column of the body in the ON CONFLICT branch, and the
- * client may only update `estado` — moving your row onto somebody else's
- * user_id is precisely what the column grants stop. The generic upsert is
- * refused with 42501 before any policy runs. See migration 12.
+ * Sense `.upsert()`: escriu totes les columnes i el client només pot actualitzar
+ * `estado` (migració 12).
  */
 export interface AnswerResult {
-  /** What was actually recorded. Asking for 'si' on a full event lands here as 'espera'. */
+  /** El que es va registrar de veritat. Demanar 'si' en un esdeveniment ple
+   *  acaba aquí com a 'espera'. */
   readonly estado: AttendanceState
   readonly ple: boolean
-  /** Place in the queue, when the answer became one. */
+  /** Lloc a la cua, quan la resposta s'hi ha convertit. */
   readonly posicio: number | null
 }
 
@@ -123,13 +111,14 @@ export async function setAnswer(eventId: string, estado: Answer): Promise<Answer
   return data as unknown as AnswerResult
 }
 
-// ── derived, and tested on its own ──────────────────────────────────────────
+// ── derivat, i provat pel seu compte ──────────────────────────────────────
 
 /**
- * Places still free, or null when the event has no limit.
+ * Places lliures encara, o null quan l'esdeveniment no té límit.
  *
- * Never negative: a walk-in checked in at the door pushes the count past the
- * cap legitimately, and "queden -2 places" is not a thing to show anybody.
+ * Mai no és negatiu: un passavolant fitxat a la porta empeny el recompte per
+ * sobre del límit legítimament, i «queden -2 places» no és una cosa per
+ * mostrar a ningú.
  */
 export function placesLeft(event: EventRow, going: number): number | null {
   if (event.plazas === null) return null

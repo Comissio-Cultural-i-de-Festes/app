@@ -8,9 +8,9 @@ import { discardInvite, pendingInvite, rememberInvite } from './pendingInvite'
 import { readInviteCode } from './useInvite'
 
 /**
- * Redeem the invitation once, as soon as there is a session to redeem it
- * against. The code travelled in the redirect URL so this works even when the
- * link is opened on a different device from the one that asked for it.
+ * Bescanvia la invitació un sol cop, tan bon punt hi ha sessió. El codi viatja a
+ * l'adreça de retorn, i així funciona encara que l'enllaç s'obri en un altre
+ * aparell.
  *
  * Fora d'`App` perquè ara té prou cos per a voler-hi un test, i les tres coses
  * que el fan llarg són de cobertura dolenta, que és el supòsit de l'estrena:
@@ -89,9 +89,7 @@ export function useRedeemFromLink(userId: string | null): void {
       }
 
       settled = true
-      // The code is only rubbed out once it has been answered. Removing it
-      // either way left somebody pending, with the one string that could have
-      // got them in already gone.
+      // El codi només s'esborra quan hi ha resposta.
       discardInvite()
       if ((data as RedeemResult | null)?.ok === true) void invalidateAccess(queryClient)
     }

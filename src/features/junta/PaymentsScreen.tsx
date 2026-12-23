@@ -10,6 +10,7 @@ import { escolaLabel } from '@/features/member/escolaLabel'
 import { memberSubtitle } from '@/features/member/subtitle'
 import { formatDateTime } from '@/i18n/format'
 import { INTL_LOCALE, toLocale } from '@/i18n/locales'
+import { byName } from '@/lib/nom'
 import { errorKey } from '@/lib/errors'
 import type { EventRow } from '@/lib/schema'
 import { Avatar } from '@/ui/Avatar/Avatar'
@@ -20,6 +21,8 @@ import { NavRow } from '@/ui/Row/Row'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { JuntaHeader } from './JuntaHeader'
+import { LecturaFallida } from './LecturaFallida'
+import { noLlegida } from './noLlegida'
 import { fetchJuntaEvents, juntaEventKeys, juntaHorizonIso } from './eventsApi'
 import { paidHeader } from './payments'
 import {
@@ -33,21 +36,9 @@ import {
   paymentKeys,
   setPaid,
 } from './paymentsApi'
+import { Button } from '@/ui/Button/Button'
 
-/**
- * Who has paid, and who runs this.
- *
- * The money moves somewhere else and always has. What this replaces is the
- * spreadsheet on the treasurer's phone, so a row is one tap and the total
- * follows. Green for paid, amber for pending: the brand red never means a
- * problem anywhere in this app, and at four in the morning under a bad light
- * the two have to be different in more than hue, so paid also gets a filled
- * disc and pending an empty ring.
- *
- * Naming admins lives on the same screen because the prototype puts it there,
- * and because both are things you do sitting down after an event rather than
- * standing at a door.
- */
+/** Verd pagat i ambre pendent, amb disc ple o anella per distingir-los sense color. */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 
@@ -61,12 +52,7 @@ export function PaymentsScreen() {
     queryFn: () => fetchJuntaEvents(horizon),
   })
 
-  // UN ESDEVENIMENT DE FORA DE LA LLISTA ES VA A BUSCAR. Des de l'issue #28 s'hi
-  // arriba des de la fitxa de qualsevol esdeveniment, i la llista només arriba
-  // vuit hores enrere: cobrar la festa de la setmana passada a qui va pagar en
-  // mà deia «ja no surt a la llista». Es busca sol i s'afegeix al selector, al
-  // seu lloc del calendari. Si no existeix —esborrat, o un enllaç vell— sí que
-  // queda la frase d'abans.
+  // Si l'esdeveniment és més antic que la llista, es demana a part.
   const fromList = events.data ?? []
   const outside =
     eventId !== undefined && events.isSuccess && !fromList.some((e) => e.id === eventId)
@@ -80,14 +66,14 @@ export function PaymentsScreen() {
       ? [...fromList, single.data].sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))
       : fromList
 
-  // No event in the address bar means the next one, which is what the junta
-  // wants nine times out of ten. Switching is a select rather than a screen of
-  // its own: the second event of the term still has to be reachable.
+  // Sense esdeveniment a la barra d'adreces vol dir el següent, que és el que
+  // vol la junta nou de cada deu vegades. Canviar és un select i no una pantalla
+  // pròpia: el segon esdeveniment del terme encara ha de ser accessible.
   const chosen = eventId ?? list[0]?.id ?? null
   const event = list.find((e) => e.id === chosen) ?? null
 
-  // Keep the roster and its actions tied to a resolved record, including
-  // while a deep link is still being looked up.
+  // Mantenir la plantilla i les seves accions lligades a un registre resolt,
+  // també mentre un enllaç directe encara s'està buscant.
   const attendees = useQuery({
     queryKey: paymentKeys.attendees(event?.id ?? ''),
     queryFn: () => fetchAttendees(event?.id ?? ''),
@@ -99,46 +85,46 @@ export function PaymentsScreen() {
       <JuntaHeader
         viaHistory
         to="/junta"
-        className="lg:hidden"
         label={t('junta.back')}
-        aside={<Picker list={list} chosen={chosen} className="max-w-[220px] text-right" />}
+        title={t('junta.payments.title')}
+        senseTornar
       />
 
-      {/* The laptop has no back link to hang it off, so the picker gets its
-          own row. Without it the desk screen could only ever settle up the
-          first event on the calendar. */}
-      <div className="hidden items-center gap-6 border-b border-surface-5 px-14 py-6 lg:flex">
-        <Picker list={list} chosen={chosen} />
+      <div className={`pt-3 lg:px-14 ${GUTTER}`}>
+        <Picker list={list} chosen={chosen} className="w-full" />
       </div>
 
       <div className="lg:grid lg:grid-cols-[1fr_340px] lg:items-start lg:gap-15 lg:px-14 lg:pb-16">
         <div>
-          {events.isPending || (outside && single.isPending) ? (
+          {noLlegida(events) ? (
+            <LecturaFallida query={events} />
+          ) : events.isPending || (outside && single.isPending && !noLlegida(single)) ? (
             <PaidSkeleton head />
           ) : events.isError || (outside && single.isError) ? (
-            <p role="alert" className={`pt-10 text-md font-bold text-error ${GUTTER}`}>
-              {t(errorKey(events.error ?? single.error))}
-            </p>
+            <LecturaFallida query={events.isError ? events : single} />
           ) : event === null ? (
-            // DUES BUIDORS DIFERENTS. «Encara no hi ha res al calendari» amb el
-            // selector de set esdeveniments dibuixat just a sobre era la frase
-            // que es llegia quan l'id de la URL no era a la llista, i deia una
-            // cosa que la mateixa pantalla desmentia. Qui hi arriba així ve
-            // d'una fila del rebedor, o sigui que el que li falta és per on
-            // continuar, no que se li digui que creï el primer esdeveniment.
+            // Si l’id de la URL no és a la llista, no es diu que no hi ha
+            // esdeveniments.
             <p className={`pt-10 text-md text-fg-muted [text-wrap:pretty] ${GUTTER}`}>
               {t(list.length === 0 ? 'junta.noEvents' : 'junta.payments.notInList')}
             </p>
           ) : (
             <Fragment key={event.id}>
+              {/* A dalt: sota la llista de qui ve quedarien pantalles avall. */}
+              <Requests eventId={event.id} />
+              <Queue
+                eventId={event.id}
+                places={event.plazas}
+                going={attendees.data?.length ?? null}
+              />
               <PaidList
                 event={event}
-                rows={attendees.data ?? []}
-                loading={attendees.isPending}
-                error={attendees.error}
+                rows={[...(attendees.data ?? [])].sort((a, b) =>
+                  byName(a.profiles?.nombre ?? '', b.profiles?.nombre ?? ''),
+                )}
+                loading={attendees.isPending && !noLlegida(attendees)}
+                failed={noLlegida(attendees) || attendees.isError ? attendees : null}
               />
-              <Requests eventId={event.id} />
-              <Queue eventId={event.id} />
             </Fragment>
           )}
         </div>
@@ -148,17 +134,7 @@ export function PaymentsScreen() {
   )
 }
 
-/**
- * The people who have asked for a place, and the two words that answer them.
- *
- * Above the waiting list rather than folded into it, because the two are not
- * the same question. The list is "somebody else had the last place, are you
- * letting this one in"; this is "who is coming at all", and it has a no as
- * well as a yes.
- *
- * Not numbered. The list is first-come-first-served and this is not, and a
- * rank down the left would state a rule nobody agreed to.
- */
+/** Sense numerar: les sol·licituds no van per ordre d'arribada. */
 function Requests({ eventId }: { readonly eventId: string }) {
   const { t } = useTranslation()
   const client = useQueryClient()
@@ -175,8 +151,8 @@ function Requests({ eventId }: { readonly eventId: string }) {
     mutationFn: (v: { readonly userId: string; readonly accepta: boolean }) =>
       decideRequest(eventId, v.userId, v.accepta),
     onSuccess: async (result) => {
-      // `sense_places` and `no_demanat` are answers, not failures, so they get
-      // said out loud instead of arriving as a generic red line.
+      // `sense_places` i `no_demanat` són respostes, no errors, així que es diuen
+      // en veu alta en lloc d'arribar com una línia vermella genèrica.
       setNote(result === 'si' || result === 'rebutjat' ? null : result)
       setRefusing(null)
       await client.invalidateQueries({ queryKey: paymentKeys.requests(eventId) })
@@ -184,16 +160,22 @@ function Requests({ eventId }: { readonly eventId: string }) {
     },
   })
 
-  // Nothing at all on an ordinary event: a heading that means nothing on nine
-  // events out of ten is a heading people stop reading.
+  // Res en absolut en un esdeveniment normal: un encapçalament que no vol dir
+  // res en nou de cada deu esdeveniments és un que la gent deixa de llegir.
   const rows = requests.data ?? []
+  if (noLlegida(requests)) {
+    return (
+      <section className={`pt-14 ${GUTTER}`}>
+        <h2 className="display text-d-s">{t('junta.payments.requestsTitle')}</h2>
+        <LecturaFallida query={requests} className="mt-4" />
+      </section>
+    )
+  }
   if (requests.isPending || rows.length === 0) return null
 
   return (
     <section className={`pt-14 ${GUTTER}`}>
-      <h2 className="display text-d-sm leading-none">
-        {t('junta.payments.requests', { count: rows.length })}
-      </h2>
+      <h2 className="display text-d-s">{t('junta.payments.requests', { count: rows.length })}</h2>
       <p className="mt-4 text-sm text-fg-muted [text-wrap:pretty]">
         {t('junta.payments.requestsSub')}
       </p>
@@ -216,38 +198,32 @@ function Requests({ eventId }: { readonly eventId: string }) {
             </MemberLink>
             {refusing === r.id ? null : (
               <span className="ml-auto flex min-w-0 flex-wrap items-center gap-3">
-                <button
-                  type="button"
+                <Button
+                  size="sm"
                   disabled={decide.isPending}
                   onClick={() => {
                     setNote(null)
                     decide.mutate({ userId: r.user_id, accepta: true })
                   }}
-                  className="min-h-[44px] bg-brand-cta px-5 text-md font-bold text-on-brand disabled:opacity-70"
                 >
                   {t('junta.payments.confirmIn')}
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
                   disabled={decide.isPending}
                   onClick={() => {
                     setNote(null)
                     setRefusing(r.id)
                   }}
-                  className="min-h-[44px] border-[1.5px] border-surface-7 px-5 text-md font-bold text-fg-secondary disabled:opacity-70"
                 >
                   {t('junta.payments.refuse')}
-                </button>
+                </Button>
               </span>
             )}
 
-            {/* DIR QUE NO SÍ QUE PREGUNTA, i dir que sí no. No és simetria mal
-                entesa: acceptar algú es pot desfer traient-lo de la llista, i
-                refusar-lo el treu d'aquesta secció per sempre —no hi ha cap
-                pantalla que torni a posar una petició refusada—. I els dos
-                botons són germans en una fila de 390px.
-                El mateix panell que la baixa d'un soci: s'obre a la fila, sense
-                diàleg i sense atrapar el focus. */}
+            {/* Refusar demana confirmació perquè no es pot desfer des de cap
+                pantalla. */}
             {refusing === r.id ? (
               <Confirm
                 className="w-full"
@@ -285,17 +261,22 @@ function Requests({ eventId }: { readonly eventId: string }) {
   )
 }
 
-/**
- * The waiting list, and letting somebody in off it.
- *
- * The member's side of this is deliberately blind — you see your own position
- * and how many are waiting, never who. This is the other half: the only place
- * the queue exists as a list of names, and the only place anybody can move
- * someone off it, which the junta does by hand on purpose.
- */
-function Queue({ eventId }: { readonly eventId: string }) {
+/** L'únic lloc on la cua té noms; el soci només veu la seva posició. */
+function Queue({
+  eventId,
+  places,
+  going,
+}: {
+  readonly eventId: string
+  readonly places: number | null
+  /** `null` mentre no se sap qui ve. */
+  readonly going: number | null
+}) {
   const { t } = useTranslation()
   const client = useQueryClient()
+  const [asking, setAsking] = useState<string | null>(null)
+  // La base no mira el límit en aquest camí: passar-ne es pregunta aquí.
+  const full = places !== null && (going === null || going >= places)
 
   const queue = useQuery({
     queryKey: paymentKeys.queue(eventId),
@@ -305,23 +286,38 @@ function Queue({ eventId }: { readonly eventId: string }) {
   const letIn = useMutation({
     mutationFn: (attendanceId: string) => letInFromQueue(attendanceId),
     onSuccess: async () => {
+      setAsking(null)
       await client.invalidateQueries({ queryKey: paymentKeys.queue(eventId) })
       await client.invalidateQueries({ queryKey: paymentKeys.attendees(eventId) })
     },
   })
 
-  // Nothing at all when nobody is waiting: an empty "waiting list" heading on
-  // every event would be a section that means nothing 90% of the time.
+  // Res en absolut quan no hi ha ningú esperant: un encapçalament de «llista
+  // d'espera» buit a cada esdeveniment seria una secció que no vol dir res el
+  // 90% de les vegades.
+  if (noLlegida(queue)) {
+    return (
+      <section className={`pt-14 ${GUTTER}`}>
+        <h2 className="display text-d-s">{t('junta.payments.queueTitle')}</h2>
+        <LecturaFallida query={queue} className="mt-4" />
+      </section>
+    )
+  }
   if (queue.isPending || (queue.data?.length ?? 0) === 0) return null
 
   return (
     <section className={`pt-14 ${GUTTER}`}>
-      <h2 className="display text-d-sm leading-none">
+      <h2 className="display text-d-s">
         {t('junta.payments.queue', { count: queue.data?.length ?? 0 })}
       </h2>
       <p className="mt-4 text-sm text-fg-muted [text-wrap:pretty]">
         {t('junta.payments.queueSub')}
       </p>
+      {places === null || going === null ? null : (
+        <p className="mt-3 text-md font-bold">
+          {t('junta.payments.seats', { going, total: places })}
+        </p>
+      )}
 
       <ul className="mt-7">
         {queue.data?.map((r, index) => (
@@ -344,16 +340,38 @@ function Queue({ eventId }: { readonly eventId: string }) {
                 </span>
               </MemberLink>
             </div>
-            <button
-              type="button"
-              disabled={letIn.isPending}
-              onClick={() => {
-                letIn.mutate(r.id)
-              }}
-              className="ml-auto min-h-[44px] bg-brand-cta px-6 text-md font-bold text-on-brand disabled:opacity-70"
-            >
-              {t('junta.invites.letIn')}
-            </button>
+            {asking === r.id ? (
+              <Confirm
+                className="w-full"
+                cta={t('junta.invites.letIn')}
+                cancel={t('actions.cancel')}
+                busy={letIn.isPending}
+                onConfirm={() => {
+                  letIn.mutate(r.id)
+                }}
+                onCancel={() => {
+                  setAsking(null)
+                }}
+              >
+                <p className="text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
+                  {going === null
+                    ? t('junta.payments.seatsUnknown')
+                    : t('junta.payments.fullSure', { going, total: places })}
+                </p>
+              </Confirm>
+            ) : (
+              <Button
+                size="sm"
+                className="ml-auto"
+                disabled={letIn.isPending}
+                onClick={() => {
+                  if (full) setAsking(r.id)
+                  else letIn.mutate(r.id)
+                }}
+              >
+                {t('junta.invites.letIn')}
+              </Button>
+            )}
           </li>
         ))}
       </ul>
@@ -368,19 +386,8 @@ function Queue({ eventId }: { readonly eventId: string }) {
 }
 
 /**
- * Which event is being settled up.
- *
- * A native select on purpose: on a phone it is the system wheel, which beats
- * anything a list of forty events could be made to do with one thumb, and on a
- * laptop it takes the keyboard for free.
- *
- * I QUAN EL TRIAT NO ÉS A LA LLISTA, HI VA UN BUIT I NO EL PRIMER. Un `select`
- * amb un `value` que no és cap de les seves opcions ensenya la primera, o sigui
- * que la pantalla que diu «aquest esdeveniment ja no surt a la llista» tenia a
- * sobre el títol d'un altre esdeveniment pintat com si estigués triat. Les dues
- * coses no poden ser certes alhora, i la que la junta creurà és la de dalt,
- * perquè és la que sembla un estat i no un avís. L'opció buida va deshabilitada
- * perquè és un lloc on el selector es troba, no un lloc on es pot anar.
+ * Un `select` natiu. Si el triat no és a la llista, opció buida en lloc d'ensenyar el
+ * primer.
  */
 function Picker({
   list,
@@ -407,7 +414,7 @@ function Picker({
         onChange={(e) => {
           void navigate(`/junta/pagaments/${e.target.value}`, { replace: true })
         }}
-        className={`eyebrow min-h-[44px] min-w-0 truncate bg-transparent text-fg-muted ${className}`}
+        className={`eyebrow min-h-[44px] min-w-0 truncate bg-transparent text-fg ${className}`}
       >
         {known ? null : (
           <option value="" disabled>
@@ -428,12 +435,12 @@ function PaidList({
   event,
   rows,
   loading,
-  error,
+  failed,
 }: {
   readonly event: EventRow
   readonly rows: readonly AttendeeRow[]
   readonly loading: boolean
-  readonly error: Error | null
+  readonly failed: { readonly error: unknown; readonly refetch: () => unknown } | null
 }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
@@ -443,19 +450,13 @@ function PaidList({
   // Què respon aquesta pantalla, que no és la mateixa pregunta segons si hi ha
   // preu. Viu fora del component perquè és la decisió i no el dibuix.
   const head = paidHeader(priceCents, rows)
-  // A free event has no money to count, so the whole green half disappears
-  // rather than standing there reading "0 €".
+  // Un esdeveniment gratuït no té diners que comptar, així que tota la meitat
+  // verda desapareix en lloc de quedar-se allà dient «0 €».
   const each = formatPrice(priceCents, INTL_LOCALE[locale])
   const total = each === null ? null : formatMoney(head.n * priceCents, INTL_LOCALE[locale])
 
-  // EL NÚMERO GRAN NOMÉS SURT QUAN ESTÀ COMPTAT. `rows` arriba buit mentre la
-  // consulta d'apuntats vola i també quan ha petat, i a la branca de franc
-  // aquell número ÉS la gent: es llegia «QUI VE / 0 / que han dit que sí», un
-  // zero indistingible de la veritat, amb la silueta de la llista a sota i cap
-  // avís. El títol i l'avís sí que es queden: els decideix el preu, que ja ha
-  // tornat amb l'esdeveniment.
-  // Amb error no hi va silueta: la silueta promet que allò arribarà, i no
-  // arribarà. Hi va el buit, i l'avís de sota diu què ha passat.
+  // El número només surt quan s'ha comptat: mentre carrega o amb error, un zero seria
+  // fals.
 
   const toggle = useMutation({
     mutationFn: ({ id, pagado }: { id: string; pagado: boolean }) => setPaid(id, pagado),
@@ -470,13 +471,13 @@ function PaidList({
         <p className="mb-4 text-md font-semibold text-fg-secondary [overflow-wrap:anywhere]">
           {formatDateTime(new Date(event.starts_at), locale)} · {eventTitle(event.titulo)}
         </p>
-        <h1 className="display text-d-md">{t(head.titleKey)}</h1>
+        <h2 className="display text-d-s">{t(head.titleKey)}</h2>
 
         {loading ? (
           <Skeleton>
             <CountSkeleton money={each !== null} />
           </Skeleton>
-        ) : error !== null ? null : (
+        ) : failed !== null ? null : (
           <div className="mt-7 flex items-end gap-7">
             <div>
               <p className="display text-d-xl tabular-nums">{head.n}</p>
@@ -495,17 +496,15 @@ function PaidList({
           </div>
         )}
 
-        <Notice tone="neutral" size="tight" className="mt-8 font-medium">
+        <Notice size="tight" className="mt-8 font-medium">
           {t(head.noticeKey)}
         </Notice>
       </section>
 
       {loading ? (
         <PaidSkeleton />
-      ) : error !== null ? (
-        <p role="alert" className={`pt-10 text-md font-bold text-error ${GUTTER}`}>
-          {t(errorKey(error))}
-        </p>
+      ) : failed !== null ? (
+        <LecturaFallida query={failed} />
       ) : rows.length === 0 ? (
         <p className={`pt-10 text-md text-fg-muted [text-wrap:pretty] ${GUTTER}`}>
           {t('junta.payments.nobody')}
@@ -528,17 +527,6 @@ function PaidList({
             ),
           )}
         </ul>
-      )}
-
-      {/* Qui no ha pagat no existeix quan no hi ha res a pagar, i perseguir-lo
-          tampoc. La línia se'n va sencera en comptes de quedar-se dient una
-          feina que ningú no ha de fer. */}
-      {head.free ? null : (
-        <p
-          className={`pt-7 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty] ${GUTTER}`}
-        >
-          {t('junta.payments.chaseThem')}
-        </p>
       )}
 
       {toggle.isError ? (
@@ -588,17 +576,17 @@ function PaidRow({
             'flex size-[26px] flex-none items-center justify-center rounded-full text-sm font-extrabold ' +
             (row.pagado
               ? 'bg-success text-[var(--ds-bg-app)]'
-              : 'border-[1.5px] border-[var(--ds-border-input)] text-transparent')
+              : 'border-[1.5px] border-[var(--ds-border-input)]')
           }
         >
-          ✓
+          {row.pagado ? '✓' : null}
         </span>
         <Avatar src={row.profiles?.avatar_url ?? null} size={36} />
         <span className="min-w-0 flex-1">
           <PaymentMemberName profile={row.profiles} />
           <span
             className={
-              'mt-[2px] block text-sm-lo font-bold tracking-[0.06em] uppercase ' +
+              'mt-[2px] block text-sm-lo font-bold ' +
               (row.pagado ? 'text-success' : 'text-warning-deep')
             }
           >
@@ -619,25 +607,12 @@ function PaidRow({
 }
 
 /**
- * La mateixa persona quan no hi ha res a cobrar: un nom, i prou.
- *
- * NO ÉS UN BOTÓ. Marcar algú com a pagat en una activitat de franc no vol dir
- * res, i un botó que no vol dir res és pitjor que cap: es toca sense voler i
- * escriu. El que hi havia a la segona línia —PAGAT o PENDENT— el substitueixen
- * l'escola i el curs, que és el que la junta mira quan repassa qui ve.
- *
- * `attendances.pagado` no es toca: si l'activitat passa a tenir preu, el que
- * s'hagués marcat abans hi continua sent i aquestes files tornen a ser botons.
+ * No és un botó: en una activitat de franc no hi ha res a marcar. `pagado` no es toca.
  */
 function GuestRow({ row }: { readonly row: AttendeeRow }) {
   const { t } = useTranslation()
 
-  // LA CARA PORTA AL PERFIL, com al rànquing, a «qui hi ha dins», als cotxes i a
-  // les idees. Aquesta fila era l'excepció i no per cap motiu: és l'única del
-  // repositori que pinta un soci sencer —cara, nom, escola i curs— i el deixava
-  // com a text mort. La fila de qui ha pagat no pot fer-ho, perquè aquella fila
-  // JA és un botó —marcar el pagament— i un enllaç a dins d'un botó el navegador
-  // el treu de dins; aquesta no fa res, i per això pot ser una porta.
+  // Aquesta fila enllaça al perfil; la de pagament no, perquè ja és un botó.
   return (
     <li>
       <MemberLink
@@ -682,15 +657,7 @@ function PaymentMemberName({ profile }: { readonly profile: AttendeeRow['profile
   )
 }
 
-/**
- * El número gran mentre encara s'està comptant.
- *
- * La mateixa silueta que porta `PaidSkeleton head` a dins, treta fora perquè
- * aquí es fa servir sola: el títol i l'avís ja se saben —els decideix el preu—
- * i l'únic que falta és el recompte. La meitat dels diners hi surt o no segons
- * si n'hi ha, perquè una barra verda a una activitat de franc prometria un
- * import que no arribarà mai.
- */
+/** La barra verda només surt si hi ha preu. */
 function CountSkeleton({ money }: { readonly money: boolean }) {
   return (
     <div className="mt-7 flex items-end gap-7">
@@ -708,14 +675,7 @@ function CountSkeleton({ money }: { readonly money: boolean }) {
   )
 }
 
-/**
- * Els qui han pagat, i —amb `head`— també la capçalera que hi va a sobre.
- *
- * Són dos estats de càrrega diferents amb la mateixa silueta a sota: el de
- * fora espera l'esdeveniment i encara no sap ni el títol; el de dins ja el té
- * i només li falten els assistents. Un sol component amb un interruptor, i no
- * dos que es poden separar.
- */
+/** Amb `head` inclou la capçalera, per a quan encara no se sap ni el títol. */
 function PaidSkeleton({ head = false }: { readonly head?: boolean }) {
   return (
     <Skeleton>
@@ -751,24 +711,14 @@ function PaidSkeleton({ head = false }: { readonly head?: boolean }) {
 
 /** Qui la porta: cara amb anella, nom, escola, i el xip del càrrec. */
 
-/**
- * Qui la porta, en una línia.
- *
- * Aquí hi havia el bloc sencer: la llista d'admins, el cercador de socis i
- * l'únic botó de tota l'app que sabia nomenar algú. Els rols i els diners no
- * tenen res a veure —hi eren junts perquè les dues coses les fa la junta i
- * cabien a la mateixa pantalla— i el resultat era que per nomenar un admin
- * calia passar per la llista de qui ha pagat.
- *
- * Es queda l'enllaç, i no res, perquè és on la gent ho ha après a buscar.
- */
+/** Només l'enllaç: els rols tenen pantalla pròpia. */
 function WhoRuns() {
   const { t } = useTranslation()
 
   return (
     <section className="mt-14 border-t border-surface-5 pt-9 lg:mt-0 lg:border-t-0">
       <div className={GUTTER}>
-        <h2 className="display text-d-sm leading-none">{t('junta.payments.whoRuns')}</h2>
+        <h2 className="display text-d-s">{t('junta.payments.whoRuns')}</h2>
         <NavRow
           to="/junta/rols"
           title={t('junta.roles.title')}

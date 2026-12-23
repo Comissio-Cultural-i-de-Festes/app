@@ -75,8 +75,8 @@ describe('whether "this week" means anything', () => {
   })
 
   it('does not for one that has ended', () => {
-    // Telling somebody how far they moved last week inside a term that
-    // finished in June is not a smaller truth, it is a wrong one.
+    // Dir a algú quant ha pujat la setmana passada dins d'un trimestre que va
+    // acabar al juny no és una veritat més petita, és una de falsa.
     const p = period({ starts_at: '2026-01-01T00:00:00Z', ends_at: '2026-06-01T00:00:00Z' })
     expect(periodIsCurrent(p, NOW)).toBe(false)
   })
@@ -104,8 +104,8 @@ describe('a week ago', () => {
 
 describe('how far people moved', () => {
   it('is positive for going up the table', () => {
-    // Position 9 last week, position 4 now: five places up, so the number the
-    // arrow points at has to be positive.
+    // Posició 9 la setmana passada, posició 4 ara: cinc llocs amunt, així que el
+    // número que assenyala la fletxa ha de ser positiu.
     const deltas = positionDeltas([row('a', 4)], [row('a', 9)])
     expect(deltas.get('a')).toBe(5)
   })
@@ -115,9 +115,9 @@ describe('how far people moved', () => {
   })
 
   it('says nothing about somebody who was not here last week', () => {
-    // A new member has not moved, they have arrived. Treating a missing
-    // previous position as zero would show every newcomer a green arrow the
-    // size of the whole table.
+    // Un soci nou no ha pujat, ha arribat. Tractar una posició anterior que no hi
+    // és com a zero mostraria a cada nouvingut una fletxa verda de la mida de
+    // tota la taula.
     const deltas = positionDeltas([row('a', 4), row('new', 30)], [row('a', 9)])
     expect(deltas.has('new')).toBe(false)
   })

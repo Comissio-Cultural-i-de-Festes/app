@@ -12,11 +12,14 @@ const OTHER = '00000000-0000-4000-8000-000000000002'
 const TOKEN = 'fd6b16d0-1030-4b84-a8d9-3db4b9fa6205'
 const OLD_TOKEN = '97c9b9fb-8900-4476-9446-4ae963a1dad6'
 
+const PROFILE = { data: { estat: 'actiu', nombre: 'Zelaf Luxim' }, isLoading: false }
+let profile: { data: typeof PROFILE.data | undefined; isLoading: boolean } = PROFILE
+
 const rpc = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/supabase', () => ({ rpc }))
 vi.mock('@/features/session/InviteCodeSheet', () => ({ InviteCodeSheet: () => null }))
 vi.mock('@/features/session/useMyProfile', () => ({
-  useMyProfile: () => ({ data: { estat: 'actiu', nombre: 'Zelaf Luxim' } }),
+  useMyProfile: () => profile,
 }))
 vi.mock('@/features/session/useUserId', () => ({ useUserId: () => ME }))
 vi.mock('react-i18next', () => ({
@@ -34,6 +37,7 @@ function openQr(client = new QueryClient()) {
 
 beforeEach(() => {
   localStorage.clear()
+  profile = PROFILE
   onlineManager.setOnline(true)
   rpc.mockReset().mockResolvedValue({ data: TOKEN, error: null })
 })
@@ -41,6 +45,19 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks()
   onlineManager.setOnline(true)
+})
+
+it('mentre el nom no arriba se li guarda el lloc, i sense xarxa no', () => {
+  localStorage.setItem(`comi.qr.${ME}`, TOKEN)
+  const before = () => screen.getByRole('img', { name: 'qr.codeLabel' }).parentElement
+  profile = { data: undefined, isLoading: true }
+  const loading = openQr()
+  expect(before()?.previousElementSibling).toHaveAttribute('aria-hidden', 'true')
+  loading.unmount()
+
+  profile = { data: undefined, isLoading: false }
+  openQr()
+  expect(before()?.previousElementSibling?.tagName).toBe('H1')
 })
 
 describe('la còpia del passi', () => {

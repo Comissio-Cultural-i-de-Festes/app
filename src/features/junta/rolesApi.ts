@@ -3,20 +3,8 @@ import type { Escola, MemberRole } from '@/lib/model'
 import { supabase } from '@/lib/supabase'
 
 /**
- * Qui la porta.
- *
- * `setRole`, `fetchAdmins` i `fetchMembers` vivien a `paymentsApi.ts`, perquè
- * els rols eren un bloc dins de Pagaments. Els rols i els diners no tenen res
- * a veure —hi eren junts perquè les dues coses les fa la junta i cabien a la
- * mateixa pantalla— i ara que els rols en tenen una de pròpia, les consultes
- * també.
- *
- * DUES CLAUS I NO UNA. `paymentKeys.members()` era `['junta','members']` i
- * `memberKeys.list()` és `['junta','socis']`; totes dues tenen files de
- * `profiles` amb el rol a dins, i un canvi de rol només invalidava la primera.
- * O sigui que canviar un rol des de Pagaments deixava el rètol de rol de
- * `/junta/socis` dient el d'abans fins que algú recarregava. Aquí s'invaliden
- * les dues, i per això `memberKeys` s'importa des d'aquest fitxer.
+ * Qui la porta. Un canvi de rol invalida també `memberKeys`: `/junta/socis` té el rol a
+ * les mateixes files de `profiles`.
  */
 
 export interface RoleRow {
@@ -121,9 +109,7 @@ export async function fetchRoleChanges(): Promise<RoleChange[]> {
   const rows = await unwrapAs<AuditRoleRow[]>(
     supabase
       .from('audit_log')
-      .select(
-        'id, accio, target_id, detall, created_at, profiles!audit_log_actor_id_fkey(nombre)',
-      )
+      .select('id, accio, target_id, detall, created_at, profiles!audit_log_actor_id_fkey(nombre)')
       .in('accio', ['set_role', 'transfer_owner'])
       .order('created_at', { ascending: false })
       .limit(4),

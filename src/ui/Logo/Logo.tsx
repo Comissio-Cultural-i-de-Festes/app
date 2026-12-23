@@ -1,9 +1,10 @@
+import type { CSSProperties } from 'react'
+
 import { brand } from '@/config/brand'
 
 /**
- * In Wordmark, size is the desired painted width (minimum 48 px for COMI)
- * or the fallback text size (capped at 26 px). Keep the original framing and complete the
- * clear space outside the image, including when a neighbouring label wraps.
+ * El logotip és una màscara tenyida amb el color del fons. La mida mínima és 48 px; no
+ * retallar el marc.
  */
 export interface LogoProps {
   readonly size: number
@@ -13,13 +14,18 @@ export interface LogoProps {
 export function Wordmark({
   size,
   fallbackSize = Math.min(size, 26),
+  onBrand = false,
   className = '',
-}: LogoProps & { readonly fallbackSize?: number }) {
+}: LogoProps & {
+  readonly fallbackSize?: number
+  /** Sobre un camp del color de la marca, on el logotip és crema en tots dos temes. */
+  readonly onBrand?: boolean
+}) {
   const logo = brand.logo
   if (!logo)
     return (
       <span
-        className={`font-display text-fg [overflow-wrap:anywhere] ${className}`}
+        className={`font-display ${onBrand ? 'text-on-brand' : 'text-fg'} [overflow-wrap:anywhere] ${className}`}
         style={{ fontSize: fallbackSize }}
       >
         {brand.shortName}
@@ -27,19 +33,26 @@ export function Wordmark({
     )
   const ink = Math.max(size, 48)
   const width = (ink * logo.width) / logo.ink
+  const cut: CSSProperties & Record<'--mark', string> = {
+    '--mark': `url("${logo.src}")`,
+    width,
+    height: (width * logo.height) / logo.width,
+    margin: Math.ceil(ink * 0.06),
+  }
   return (
-    <img
-      src={logo.src}
-      alt={brand.shortName}
-      width={logo.width}
-      height={logo.height}
-      className={`block max-w-none flex-none ${className}`}
-      style={{ width, height: 'auto', margin: Math.ceil(ink * 0.06) }}
+    <span
+      role="img"
+      aria-label={brand.shortName}
+      className={
+        'block flex-none [mask:var(--mark)_center/contain_no-repeat] forced-color-adjust-none ' +
+        `${onBrand ? 'bg-on-brand' : 'bg-mark'} ${className}`
+      }
+      style={cut}
     />
   )
 }
 
-/** Home-screen simulations already have a separate OS label. */
+/** Les simulacions de la pantalla d'inici ja tenen una etiqueta del sistema a part. */
 export function LogoMark({ size, className = '' }: LogoProps) {
   return (
     <span

@@ -1,12 +1,14 @@
 import { JuntaHeader } from 'app-comi'
 
 /**
- * Junta screens have no tab bar — they are somewhere you go into and come back
- * out of — so each one draws its own way out. Every cell is phone width
- * because the header is gutter-padded and spans a whole screen.
+ * Les pantalles de la junta no tenen barra de pestanyes (hi entres i en surts),
+ * així que cadascuna dibuixa la seva manera de sortir. Cada cel·la és d'amplada de
+ * mòbil perquè la capçalera té padding i ocupa tota la pantalla.
  */
 
-/** Back link and title, which is the shape nearly every junta screen uses. */
+/**
+ * Enllaç de tornada i títol: la forma de gairebé totes les pantalles de la junta.
+ */
 export function WithATitle() {
   return (
     <div className="w-[390px]">
@@ -15,7 +17,10 @@ export function WithATitle() {
   )
 }
 
-/** Just the way out, for a screen whose title is drawn by its own content. */
+/**
+ * Només la sortida, per a una pantalla el títol de la qual el dibuixa el seu
+ * propi contingut.
+ */
 export function LinkOnly() {
   return (
     <div className="w-[390px]">
@@ -24,7 +29,10 @@ export function LinkOnly() {
   )
 }
 
-/** `aside` takes the right of the link row — usually the screen's one action. */
+/**
+ * `aside` ocupa la dreta de la fila d'enllaços: normalment l'única acció de la
+ * pantalla.
+ */
 export function WithAnAction() {
   return (
     <div className="w-[390px]">
@@ -40,7 +48,7 @@ export function WithAnAction() {
   )
 }
 
-/** A long title wraps and the header grows; nothing is clipped. */
+/** Un títol llarg fa salt de línia i la capçalera creix; res no es retalla. */
 export function ALongTitle() {
   return (
     <div className="w-[390px]">

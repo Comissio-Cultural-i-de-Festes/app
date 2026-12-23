@@ -7,17 +7,8 @@ import { type Night, fetchNights, photoKeys } from './api'
 import { shouldOfferExitPhoto, wasDismissed } from './exitCard'
 
 /**
- * Si la targeta de «fes-te la de sortida» té res a dir, i sobre quina nit.
- *
- * Surt del component perquè l'Inici ho ha de saber SENSE renderitzar-la: per
- * damunt del hero només hi cap un avís, i triar-lo vol dir preguntar a cada
- * candidat si en té cap. La targeta segueix cridant aquest mateix hook, i com
- * que comparteixen clau, react-query no fa cap consulta de més.
- *
- * El «ara no» va per consulta i no per estat local. Viu a `localStorage`, on
- * cap component es pot subscriure, i abans un `useState` dins la targeta feia
- * que qui mirés des de fora no se n'assabentés mai. És el mateix idioma que
- * els fitxatges refusats.
+ * Fora del component perquè l'Inici ho sàpiga sense pintar la targeta. El «ara no» va
+ * per consulta perquè `localStorage` no es pot subscriure.
  */
 
 export interface ExitOffer {
@@ -48,7 +39,7 @@ export function useExitOffer(event: EventRow | null): ExitOffer | null {
   return { event, night }
 }
 
-/** When the party was over, which is not when it started. */
+/** Quan la festa ja havia acabat, que no és quan va començar. */
 function endOf(event: EventRow): Date {
   return new Date(endOfEvent(event.starts_at, event.ends_at))
 }

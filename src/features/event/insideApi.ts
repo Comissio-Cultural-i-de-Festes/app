@@ -2,13 +2,8 @@ import { unwrapAs } from '@/lib/db'
 import { supabase } from '@/lib/supabase'
 
 /**
- * Who the scanner has let in.
- *
- * No migration behind this and none needed: `att_select_public_si` already
- * publishes the rows with `estado in ('si', 'asistio')` to any active member,
- * and every column of `attendances` is in the read grant. So "who is inside"
- * is a question the schema could already answer — it had just never been
- * asked.
+ * `att_select_public_si` ja publica aquestes files als socis actius: no cal cap
+ * migració.
  */
 
 export interface Inside {

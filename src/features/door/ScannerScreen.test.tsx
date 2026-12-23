@@ -5,17 +5,21 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { SCAN_PRESENTATION, type CheckInStatus } from '@/design/states'
 
+import { NotSaved } from '@/lib/queue'
+
 import type { CheckInResult, ScanRequest } from './api'
 import type * as DoorApi from './api'
 import { ScanGlyph } from './icons'
 import { ScannerScreen } from './ScannerScreen'
 import type { CameraError } from './useCamera'
 
-/** The decoder hands off a value while the scanner keeps the last verdict in view. */
+/** El decodificador passa un valor mentre l'escàner manté a la vista
+ *  l'últim veredicte. */
 const EVENT = '00000000-0000-4000-8000-0000000000e1'
 const TITLE = 'Trobada de prova amb un nom molt llarg que acaba a la Porta Inventada'
 const TOKEN = 'QR sintètic de prova'
 const scan = vi.hoisted(() => vi.fn<(request: ScanRequest) => Promise<CheckInResult>>())
+const undo = vi.hoisted(() => vi.fn<(target: unknown) => Promise<void>>())
 const eventData = vi.hoisted(() => ({ available: true }))
 const retry = vi.fn()
 let capture: ((value: string) => void) | undefined
@@ -37,7 +41,7 @@ vi.mock('@/features/event/api', () => ({
 
 vi.mock('./api', async (importOriginal) => {
   const actual = await importOriginal<typeof DoorApi>()
-  return { ...actual, fetchRoster: () => Promise.resolve([]), scan }
+  return { ...actual, fetchRoster: () => Promise.resolve([]), scan, undo }
 })
 
 vi.mock('./useCamera', () => ({
@@ -72,6 +76,7 @@ beforeEach(() => {
   capture = undefined
   cameraError = null
   scan.mockReset()
+  undo.mockReset().mockResolvedValue(undefined)
   retry.mockReset()
 })
 
@@ -85,8 +90,8 @@ describe('veredictes de l’escàner', () => {
 
       act(() => capture?.(TOKEN))
 
-      const verdict = await screen.findByRole('status')
-      expect(verdict).toHaveTextContent(messageKey)
+      await screen.findByText(messageKey)
+      const verdict = screen.getByRole('status')
       const expected = render(<ScanGlyph icon={icon} />)
       expect(verdict.querySelector('svg')?.innerHTML).toBe(
         expected.container.querySelector('svg')?.innerHTML,
@@ -115,11 +120,83 @@ describe('veredictes de l’escàner', () => {
     now.mockRestore()
   })
 
+  it('amb el mòbil aguantat al davant, el «fitxat» no es torna «ja fet servir»', async () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(5_000)
+    scan.mockResolvedValue({ status: 'ok' })
+    await openScanner()
+
+    for (let at = 5_000; at < 15_000; at += 200) {
+      now.mockReturnValue(at)
+      act(() => capture?.(TOKEN))
+    }
+    await screen.findByText('scanner.ok')
+    expect(scan).toHaveBeenCalledTimes(1)
+    now.mockRestore()
+  })
+
+  it('una lectura que no s’ha pogut desar es torna a provar amb el mòbil al davant', async () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(5_000)
+    scan.mockRejectedValue(new NotSaved(null))
+    await openScanner()
+
+    act(() => capture?.(TOKEN))
+    await screen.findByText('scanner.notSaved')
+    for (let at = 5_200; at <= 7_400; at += 200) {
+      now.mockReturnValue(at)
+      act(() => capture?.(TOKEN))
+    }
+    expect(scan).toHaveBeenCalledTimes(2)
+    now.mockRestore()
+  })
+
+  it('un «no» que ha arribat tard no s’esborra en llegir el QR següent, i marxa sol', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    let arriba: (result: CheckInResult) => void = () => undefined
+    scan
+      .mockReturnValueOnce(new Promise((resolve) => (arriba = resolve)))
+      .mockResolvedValue({ status: 'ok' })
+    await openScanner()
+
+    act(() => capture?.('QR A'))
+    act(() => capture?.('QR B'))
+    await act(async () => {
+      arriba({ status: 'not_a_member' })
+      await Promise.resolve()
+    })
+    await screen.findByText('door.displacedUnknown')
+
+    act(() => capture?.('QR C'))
+    expect(screen.getByText('door.displacedUnknown')).toBeInTheDocument()
+    await screen.findByText('scanner.ok')
+
+    act(() => {
+      vi.advanceTimersByTime(30_000)
+    })
+    expect(screen.queryByText('door.displacedUnknown')).not.toBeInTheDocument()
+    vi.useRealTimers()
+  })
+
+  it('«Desfés» treu la persona que diu la targeta', async () => {
+    const USER = '00000000-0000-4000-8000-0000000000a1'
+    scan.mockResolvedValue({ status: 'ok', nombre: 'Persona Inventada', user_id: USER })
+    await openScanner()
+    expect(screen.queryByRole('button', { name: 'actions.undo' })).toBeNull()
+
+    act(() => capture?.(TOKEN))
+    await screen.findByText('scanner.ok')
+    fireEvent.click(screen.getByRole('button', { name: 'actions.undo' }))
+
+    expect(undo).toHaveBeenCalledExactlyOnceWith({ kind: 'row', eventId: EVENT, userId: USER })
+    expect(await screen.findByText('door.undone')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'actions.undo' })).toBeDisabled()
+  })
+
   it('ofereix reintent i alta manual quan el permís de càmera està denegat', async () => {
     cameraError = 'denied'
     await openScanner()
 
     expect(screen.getByRole('alert')).toHaveTextContent('door.camera.denied')
+    expect(screen.queryByText('door.aim')).toBeNull()
     expect(screen.getByRole('link', { name: 'door.manual' })).toHaveAttribute(
       'href',
       `/junta/alta/${EVENT}`,

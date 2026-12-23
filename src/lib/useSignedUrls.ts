@@ -106,25 +106,36 @@ export function useSignedUrls(
   // noves, `nextExpiry` canvia i se'n arma un altre.
   useEffect(() => {
     if (nextExpiry === null) return
+    const renew = () => {
+      const oldest = Date.now() - TTL_MS
+      const mine = new Set(stored)
+      void client.invalidateQueries(
+        {
+          queryKey: signedKey(bucket),
+          predicate: (query) =>
+            typeof query.queryKey[2] === 'string' &&
+            mine.has(query.queryKey[2]) &&
+            query.state.dataUpdatedAt <= oldest,
+        },
+        { cancelRefetch: false },
+      )
+    }
+    // Amagada no es renova: ningú mira les fotos i cada URL nova les torna a baixar.
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return
+      document.removeEventListener('visibilitychange', onVisible)
+      renew()
+    }
     const timer = setTimeout(
       () => {
-        const oldest = Date.now() - TTL_MS
-        const mine = new Set(stored)
-        void client.invalidateQueries(
-          {
-            queryKey: signedKey(bucket),
-            predicate: (query) =>
-              typeof query.queryKey[2] === 'string' &&
-              mine.has(query.queryKey[2]) &&
-              query.state.dataUpdatedAt <= oldest,
-          },
-          { cancelRefetch: false },
-        )
+        if (document.visibilityState === 'visible') renew()
+        else document.addEventListener('visibilitychange', onVisible)
       },
       Math.max(0, nextExpiry - Date.now()),
     )
     return () => {
       clearTimeout(timer)
+      document.removeEventListener('visibilitychange', onVisible)
     }
   }, [client, bucket, stored, nextExpiry])
 

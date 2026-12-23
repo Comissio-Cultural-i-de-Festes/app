@@ -4,15 +4,7 @@ import { createClient, type PostgrestError } from '@supabase/supabase-js'
 
 import type { Database } from '../../src/lib/database.types'
 
-/**
- * The second test layer: the same policies, but reached the way the app
- * reaches them — through Kong and PostgREST, with a real GoTrue token.
- *
- * pgTAP cannot see any of this. A view that forgot `security_invoker` returns
- * exactly the rows these tests expect while also returning them for tables the
- * caller cannot read; conversely a PostgREST embedding leak has no SQL-level
- * signature at all. Neither layer is redundant.
- */
+/** A través de Kong i PostgREST amb un token real: cobreix el que pgTAP no veu. */
 
 interface StackEnv {
   apiUrl: string
@@ -21,8 +13,9 @@ interface StackEnv {
 }
 
 function fromSupabaseStatus(): StackEnv {
-  // Local stack keys only. The hosted service_role key never appears in this
-  // repo, in .env.example, or in CI — it bypasses every policy in supabase/.
+  // Només claus de l'stack local. La clau service_role del servei allotjat mai no
+  // apareix en aquest repo, ni a .env.example, ni al CI — salta totes les
+  // polítiques de supabase/.
   const out = execFileSync('npx', ['supabase', 'status', '-o', 'env'], {
     encoding: 'utf8',
     shell: process.platform === 'win32',
@@ -57,8 +50,8 @@ export const serviceClient = () =>
 export type Client = ReturnType<typeof anonClient>
 
 /**
- * PostgREST hands back `any` for an RPC payload. Narrowing it here keeps the
- * cast in one reviewable place instead of scattered through the assertions.
+ * PostgREST retorna `any` per a una càrrega d'RPC. Tipar-la aquí manté el cast
+ * en un sol lloc revisable, en lloc d'estar escampat per totes les asserciones.
  */
 export async function rpc<T>(
   client: Client,
@@ -69,9 +62,9 @@ export async function rpc<T>(
   return { data: res.data as T | null, error: res.error }
 }
 
-// GoTrue rate-limits sign-ins. A suite that signs in per test starts failing
-// partway through, and the failures move around between runs, which is the
-// worst kind of flake to chase.
+// GoTrue limita la freqüència dels inicis de sessió. Una suite que inicia
+// sessió a cada test comença a fallar a mig camí, i les fallades es mouen d'una
+// execució a una altra, que és el pitjor tipus d'inestabilitat per perseguir.
 const sessions = new Map<string, Client>()
 
 export async function as(handle: string): Promise<Client> {
@@ -91,7 +84,10 @@ export async function as(handle: string): Promise<Client> {
   return client
 }
 
-/** Fixture ids, written out so an assertion cannot pass because a lookup broke. */
+/**
+ * Ids de les dades de prova, escrits a mà perquè una asserció no pugui passar
+ * perquè una cerca s'ha trencat.
+ */
 export const F = {
   alfa: '00000000-0000-4000-8000-000000000001',
   bravo: '00000000-0000-4000-8000-000000000002',
@@ -103,7 +99,7 @@ export const F = {
   pendent: '00000000-0000-4000-8000-0000000000b1',
   baixa: '00000000-0000-4000-8000-0000000000b2', // ja no és soci
   e1: '00000000-0000-4000-8000-0000000000e1', // published, revealed, free, unlimited
-  e2: '00000000-0000-4000-8000-0000000000e2', // published, not yet revealed
+  e2: '00000000-0000-4000-8000-0000000000e2', // publicat, encara no destapat
   e3: '00000000-0000-4000-8000-0000000000e3', // unpublished
   e4: '00000000-0000-4000-8000-0000000000e4', // published, revealed, places + price
 } as const

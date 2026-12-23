@@ -9,27 +9,11 @@ import { Avatar } from '@/ui/Avatar/Avatar'
 
 import { memberKeys } from './membersApi'
 import { type RoleRow, roleKeys, transferOwner } from './rolesApi'
+import { Button } from '@/ui/Button/Button'
 
 /**
- * Traspassar la propietat, en dos passos i amb una casella.
- *
- * AL JUNY, QUAN LA JUNTA CANVIA, i una sola vegada. Per això no és un selector
- * de rol com els altres: hi ha d'haver sempre exactament un owner, i donar-la
- * vol dir deixar de tenir-la. Una sola RPC (migració 43) perquè pujar l'altre i
- * baixar-te en dos passos deixaria l'associació amb dos owners o amb cap.
- *
- * LA CASELLA NO ÉS BUROCRÀCIA. És l'única manera que el pas 2 sigui una
- * decisió i no una segona pantalla que es passa amb el dit. El que hi ha
- * escrit al costat és el que de debò no es pot desfer: des d'aquest moment
- * només ella pot tornar-la, i si perd el compte de Google caldrà entrar a la
- * base de dades.
- *
- * NOMÉS ADMINS A LA LLISTA. Passar la propietat a algú que no porta res seria
- * donar-la a qui no sap que la té, i la base ho refusa igualment.
- *
- * DESPRÉS DEL TRASPÀS AQUEST BLOC DESAPAREIX SOL: qui el mira ja no és owner, i
- * `RolesScreen` només el dibuixa per a qui ho és. Per això la invalidació
- * inclou el propi perfil i no només les llistes.
+ * Traspàs en dos passos i amb casella perquè no es pot desfer. Una sola RPC (migració
+ * 43) per no quedar amb zero o dos owners.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -59,19 +43,13 @@ export function TransferBlock({ admins }: { readonly admins: readonly RoleRow[] 
   if (!open) {
     return (
       <section className={`mt-12 border-t border-surface-5 pt-9 ${GUTTER}`}>
-        <h2 className="display text-d-xs leading-[1.05] [text-wrap:balance]">
-          {t('junta.roles.transfer.title')}
-        </h2>
+        <h2 className="eyebrow text-fg [text-wrap:balance]">{t('junta.roles.transfer.title')}</h2>
         <p className="mt-5 text-sm leading-[1.4] text-fg-muted [text-wrap:pretty]">
           {t('junta.roles.transfer.why')}
         </p>
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="mt-8 flex min-h-[48px] w-full items-center justify-center border-[1.5px] border-warning px-7 py-6 font-body text-base font-bold text-warning [text-wrap:balance]"
-        >
+        <Button variant="secondary" className="mt-8" onClick={() => setOpen(true)}>
           {t('junta.roles.transfer.start')}
-        </button>
+        </Button>
       </section>
     )
   }
@@ -81,8 +59,7 @@ export function TransferBlock({ admins }: { readonly admins: readonly RoleRow[] 
       <p className="eyebrow-sm text-fg-muted">{t('junta.roles.transfer.step1')}</p>
 
       {admins.length === 0 ? (
-        // Sense cap admin no hi ha res a triar, i el motiu no és evident: cal
-        // nomenar-ne un primer, amb el botó que hi ha just a sobre.
+        // Sense cap admin cal nomenar-ne un primer, amb el botó de sobre.
         <p className="mt-6 text-md text-fg-muted [text-wrap:pretty]">
           {t('junta.roles.transfer.noAdmins')}
         </p>
@@ -102,7 +79,7 @@ export function TransferBlock({ admins }: { readonly admins: readonly RoleRow[] 
                   (chosen?.id === row.id ? 'bg-brand-tint-soft' : '')
                 }
               >
-                <Avatar src={row.avatar_url} size={32} />
+                <Avatar src={row.avatar_url} size={36} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-base font-semibold">{row.nombre}</span>
                   <span className="mt-[2px] block text-sm-lo text-fg-muted-lo">
@@ -129,7 +106,7 @@ export function TransferBlock({ admins }: { readonly admins: readonly RoleRow[] 
         <div className="mt-12 border-t border-surface-5 pt-9">
           <p className="eyebrow-sm text-warning-deep">{t('junta.roles.transfer.step2')}</p>
 
-          <div className="mt-6 border-l-[3px] border-warning bg-surface-1 px-9 py-8">
+          <div className="mt-6 bg-surface-3 px-9 py-8">
             <p className="display text-d-xs leading-[1.05] [text-wrap:balance]">
               {t('junta.roles.transfer.willBe', { name: chosen.nombre })}
             </p>
@@ -159,16 +136,16 @@ export function TransferBlock({ admins }: { readonly admins: readonly RoleRow[] 
             </button>
           </div>
 
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            className="mt-8"
             disabled={!agreed || transfer.isPending}
             onClick={() => transfer.mutate(chosen.id)}
-            className="mt-8 flex min-h-[56px] w-full items-center justify-center border-[1.5px] border-warning px-7 py-8 font-body text-lg font-bold text-warning disabled:opacity-45 [text-wrap:balance]"
           >
             {transfer.isPending
               ? t('state.saving')
               : t('junta.roles.transfer.confirm', { name: chosen.nombre })}
-          </button>
+          </Button>
 
           {transfer.isError ? (
             <p role="alert" className="mt-5 text-md font-bold text-error [text-wrap:pretty]">

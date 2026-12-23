@@ -5,26 +5,14 @@ import { describe, expect, it } from 'vitest'
 
 import ca from '../src/i18n/locales/ca.json' with { type: 'json' }
 
-/**
- * Every key the code asks for exists.
- *
- * i18next does not throw for a missing key — it renders the key itself. So
- * `t('home.places.open')` on a screen nobody has opened in Catalan puts the
- * literal string HOME.PLACES.OPEN in forty-pixel display type on the home
- * screen, and the only way to find out is to look at that screen in that
- * state. Deleting a key during a rewrite and leaving one call site behind is
- * an easy mistake and an ugly one.
- *
- * The parity test next door checks that the three locales agree with each
- * other. This one checks that they agree with the code.
- */
+/** i18next no falla per una clau que no hi és: la pinta. */
 
 const SOURCES = globSync('src/**/*.{ts,tsx}').filter((f) => !f.includes('.test.'))
 
-/** t('a.b.c') and t("a.b.c"), with or without a second argument. */
+/** t('a.b.c') i t("a.b.c"), amb o sense segon argument. */
 const STATIC_KEY = /\bt\(\s*['"]([a-zA-Z0-9_.]+)['"]/g
 
-/** t(`a.b.${…}`) — only the fixed prefix can be checked. */
+/** t(`a.b.${…}`) — només es pot comprovar el prefix fix. */
 const DYNAMIC_PREFIX = /\bt\(\s*`([a-zA-Z0-9_.]*)\$\{/g
 
 type Tree = Record<string, unknown>
@@ -36,21 +24,13 @@ function lookup(key: string): unknown {
   }, ca)
 }
 
-/** i18next stores a pluralised key as `key_one` and `key_other`. */
+/** i18next guarda una clau en plural com `key_one` i `key_other`. */
 function resolves(key: string): boolean {
   if (typeof lookup(key) === 'string') return true
   return typeof lookup(`${key}_other`) === 'string'
 }
 
-/**
- * Comments are not call sites.
- *
- * Doc comments in this codebase show how to use things, and an example like
- * `t('home.welcome', { association })` is illustrative rather than real. A
- * check that reads its own documentation as evidence is the same mistake in
- * the opposite direction: here it produces a false alarm, and the fix for a
- * false alarm is usually to weaken the check.
- */
+/** Els comentaris no compten com a crides. */
 function stripComments(source: string): string {
   return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
 }
@@ -69,8 +49,9 @@ function collect(pattern: RegExp): { key: string; file: string }[] {
 
 describe('the translation keys the code uses', () => {
   it('finds call sites at all, so an empty pass means nothing', () => {
-    // Without this the whole file passes vacuously the day the regex stops
-    // matching, which is the failure mode of every scanning test ever written.
+    // Sense això, tot el fitxer passaria trivialment el dia que la regex deixi de
+    // coincidir, que és el mode de fallada de tots els tests d'escaneig que mai
+    // s'han escrit.
     expect(collect(STATIC_KEY).length).toBeGreaterThan(40)
   })
 

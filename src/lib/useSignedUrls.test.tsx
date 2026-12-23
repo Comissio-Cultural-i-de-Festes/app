@@ -283,6 +283,25 @@ describe('useSignedUrls', () => {
     expect(result.current.data.size).toBe(2)
   })
 
+  it('amagada no es torna a signar fins que algú la mira', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'Date'] })
+    sign.mockImplementation(ok)
+    const state = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+    const { wrapper } = setup()
+    renderHook(() => useSignedUrls('event-photos', ['e/1.thumb.jpg']), { wrapper })
+    await act(() => vi.advanceTimersByTimeAsync(0))
+    expect(sign).toHaveBeenCalledTimes(1)
+
+    await act(() => vi.advanceTimersByTimeAsync(3 * 60 * 60_000))
+    expect(sign).toHaveBeenCalledTimes(1)
+
+    state.mockReturnValue('visible')
+    document.dispatchEvent(new Event('visibilitychange'))
+    await act(() => vi.advanceTimersByTimeAsync(0))
+    expect(sign).toHaveBeenCalledTimes(2)
+    state.mockRestore()
+  })
+
   it('i en desmuntar no queda cap temporitzador viu', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'Date'] })
     sign.mockImplementation(ok)

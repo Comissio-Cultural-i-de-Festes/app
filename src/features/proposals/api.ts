@@ -1,19 +1,12 @@
+import { withDeadline } from '@/features/door/api'
 import { DbError, isPermanent, unwrapAs } from '@/lib/db'
-import { IDEAS, NotSaved, type Queued, drop, put, waiting } from '@/lib/queue'
+import { IDEAS, NotSaved, type Queued, drop, isMine, put, retryLater, waiting } from '@/lib/queue'
+import { isSessionOf } from '@/lib/queueSession'
 import { supabase } from '@/lib/supabase'
 
 /**
- * Ideas, between events.
- *
- * The whole list comes back in one query. No definer function is needed and
- * that is not an accident: `proposals.vots` is maintained by a trigger and is
- * in the read grant, while the individual votes are not — so the list can be
- * ordered by a tally nobody can inflate and nobody can read row by row.
- *
- * What a member sees is decided by `prop_select_member`, not here: open and
- * accepted ideas are everybody's, and a turned-down one reaches its author and
- * nobody else. Filtering client-side as well would be a second copy of that
- * rule, drifting.
+ * `proposals.vots` el manté un disparador i els vots individuals no es llegeixen. La
+ * visibilitat la decideix `prop_select_member`.
  */
 
 export interface Proposal {
@@ -53,19 +46,19 @@ export async function fetchProposals(): Promise<Proposal[]> {
     supabase
       .from('proposals')
       .select(COLUMNS)
-      // Most-voted first, and oldest first inside a tie: whoever said it
-      // earlier waited longer.
+      // La més votada primer, i la més antiga primer en un empat: qui ho va dir
+      // abans ha esperat més.
       .order('vots', { ascending: false })
       .order('created_at', { ascending: true }),
   )
 }
 
 /**
- * Which ones I have backed.
+ * Quines he avalat.
  *
- * A separate query rather than an embed, because `pv_select_self` publishes
- * only my own rows — an embed would come back empty for everybody else's and
- * read as "nobody voted".
+ * Una consulta a part en lloc d'un embed, perquè `pv_select_self` només
+ * publica les meves files — un embed tornaria buit per a les dels altres i es
+ * llegiria com «ningú no ha votat».
  */
 export async function fetchMyVotes(): Promise<Set<string>> {
   const rows = await unwrapAs<{ proposal_id: string }[]>(
@@ -75,8 +68,8 @@ export async function fetchMyVotes(): Promise<Set<string>> {
 }
 
 export async function vote(proposalId: string, userId: string, on: boolean): Promise<void> {
-  // The tally on `proposals.vots` is a trigger's job. Nothing here touches it,
-  // and nothing could: it is not in the update grant.
+  // El recompte de `proposals.vots` és feina d'un disparador. Aquí no es toca, i
+  // no es podria: no és dins del grant d'actualització.
   const { error } = on
     ? await supabase.from('proposal_votes').insert({ proposal_id: proposalId, user_id: userId })
     : await supabase.from('proposal_votes').delete().eq('proposal_id', proposalId)
@@ -84,14 +77,8 @@ export async function vote(proposalId: string, userId: string, on: boolean): Pro
 }
 
 /**
- * An idea on its way, whether or not there is any signal.
- *
- * Written down before it is sent and rubbed out when it lands, the same order
- * as a scan at the door and for the same reason: a request that hangs for
- * thirty seconds would otherwise be lost between the two.
- *
- * The id is generated here and sent, so a resend is the same idea rather than
- * a second one. That is what migration 30 opened the insert grant for.
+ * S'apunta abans d'enviar. L'id es genera aquí perquè reenviar no dupliqui (migració
+ * 30).
  */
 export interface QueuedIdea extends Queued {
   readonly id: string
@@ -101,14 +88,19 @@ export interface QueuedIdea extends Queued {
 }
 
 async function send(idea: QueuedIdea): Promise<void> {
-  const { error } = await supabase.from('proposals').insert({
-    id: idea.id,
-    user_id: idea.userId,
-    titol: idea.titol,
-    descripcio: idea.descripcio,
-  })
-  // 23505 is the primary key already being there: a previous attempt landed
-  // and only the answer was lost. Nothing to do, and not a failure.
+  const { error } = await withDeadline((signal) =>
+    supabase
+      .from('proposals')
+      .insert({
+        id: idea.id,
+        user_id: idea.userId,
+        titol: idea.titol,
+        descripcio: idea.descripcio,
+      })
+      .abortSignal(signal),
+  )
+  // 23505 vol dir que la clau primària ja hi és: un intent anterior va arribar i
+  // només es va perdre la resposta. Res a fer, i no és un error.
   if (error !== null && error.code !== '23505') throw new DbError(error)
 }
 
@@ -127,46 +119,62 @@ export async function propose(titol: string, descripcio: string, userId: string)
     await send(idea)
     if (saved) await drop(IDEAS, idea.id)
   } catch (cause) {
-    // A refusal is said as a refusal, saved or not: "could not be saved"
-    // would send somebody looking for signal over a title the CHECK rejects.
-    if (!saved && isPermanent(cause)) throw cause
-    // Not written down and not sent: the screen must keep the text and say
-    // so, rather than send the member off to a list it will never reach.
+    // Un rebuig es diu com a rebuig, estigui desat o no: «no s'ha pogut desar»
+    // portaria algú a buscar senyal per un títol que el CHECK rebutja. I fora de la
+    // cua: el text es queda a la pantalla, i tornar a publicar-lo en faria dues.
+    if (isPermanent(cause)) {
+      if (saved) await drop(IDEAS, idea.id)
+      throw cause
+    }
+    // No apuntada i no enviada: la pantalla ha de conservar el text i dir-ho,
+    // en lloc d'enviar el soci a una llista on mai no arribarà.
     if (!saved) throw new NotSaved(cause)
-    // Left in the queue on purpose: the idea is written down either way.
-    await put(IDEAS, { ...idea, tries: idea.tries + 1 })
+    // Es deixa a la cua a propòsit: la idea queda apuntada de totes maneres.
+    await retryLater(IDEAS, idea.id)
     throw cause
   }
 }
 
-/** How many ideas are still waiting to be sent. */
+/** Quantes idees encara esperen per ser enviades. */
 export async function queuedIdeas(): Promise<number> {
   return (await waiting<QueuedIdea>(IDEAS)).length
 }
 
-/** Sends whatever is waiting. Stops at the first failure rather than hammering. */
-export async function flushIdeas(): Promise<number> {
+/** Les classes 22 i 23 no aturen la cua. Un sol buidatge alhora. */
+export function flushIdeas(): Promise<number> {
+  flushing ??= drain().finally(() => {
+    flushing = null
+  })
+  return flushing
+}
+
+let flushing: Promise<number> | null = null
+
+async function drain(): Promise<number> {
   let sent = 0
   for (const idea of await waiting<QueuedIdea>(IDEAS)) {
+    if (!isMine(idea) || !(await withDeadline(() => isSessionOf(idea.owner)).catch(() => false)))
+      break
     try {
       await send(idea)
       await drop(IDEAS, idea.id)
       sent += 1
-    } catch {
-      await put(IDEAS, { ...idea, tries: idea.tries + 1 })
+    } catch (cause) {
+      await retryLater(IDEAS, idea.id)
+      if (cause instanceof DbError && /^2[23]/.test(cause.code)) continue
       break
     }
   }
   return sent
 }
 
-/** Only while nobody has backed it: taking it away would take their vote too. */
+/** Només mentre ningú no l'ha avalat: treure-la també trauria el seu vot. */
 export async function withdraw(proposalId: string): Promise<void> {
   const { error } = await supabase.from('proposals').delete().eq('id', proposalId)
   if (error) throw new DbError(error)
 }
 
-/** What deciding came back as. `ja_decidida` is an answer, not a fault. */
+/** Què va respondre la decisió. `ja_decidida` és una resposta, no una fallada. */
 export type Decision = 'acceptada' | 'descartada' | 'ja_decidida'
 
 export async function decide(

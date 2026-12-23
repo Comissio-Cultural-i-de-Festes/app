@@ -1,6 +1,6 @@
 import { TextField } from 'app-comi'
 
-/** Empty, showing the placeholder in the faint weight. */
+/** Buit, mostrant el marcador amb el pes fi. */
 export function Empty() {
   return (
     <div className="w-[358px]">
@@ -9,7 +9,7 @@ export function Empty() {
   )
 }
 
-/** Filled: the value is the display-weight line under the uppercase label. */
+/** Ple: el valor és la línia de pes display sota l'etiqueta en majúscules. */
 export function Filled() {
   return (
     <div className="w-[358px]">
@@ -23,7 +23,7 @@ export function Filled() {
   )
 }
 
-/** The six-digit code from the email, spaced out. */
+/** El codi de sis dígits del correu, amb espais. */
 export function CodeFromTheEmail() {
   return (
     <div className="w-[358px]">
@@ -38,7 +38,7 @@ export function CodeFromTheEmail() {
   )
 }
 
-/** A form of them, which is how the ride offer screen reads. */
+/** Una forma d'aquests, que és com es llegeix la pantalla d'oferta de viatge. */
 export function AForm() {
   return (
     <div className="flex w-[358px] flex-col gap-4">

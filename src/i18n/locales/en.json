@@ -15,7 +15,6 @@
     "back": "Back",
     "save": "Save",
     "share": "Share",
-    "signIn": "Sign in",
     "signOut": "Sign out"
   },
   "crash": {
@@ -37,22 +36,23 @@
     "queuedOffline_one": "{{count}} waiting, no signal",
     "queuedOffline_other": "{{count}} waiting, no signal",
     "aim": "Point at the QR. Nothing to tap.",
-    "manual": "Check somebody in by name",
+    "manual": "Add by name",
     "buzzes": "Buzzes on every QR",
     "unknownPerson": "This QR",
     "displaced": "Before that, {{nombre}}: {{verdict}}",
     "displacedUnknown": "The scan before: {{verdict}}",
     "noQueue": "This phone can't keep a queue. Reload the app",
     "noQueueOffline": "No signal and no queue: nothing is being saved. Reload the app",
-    "held_one": "{{count}} queued scan needs a look:",
-    "held_other": "{{count}} queued scans need a look:",
+    "held_one": "{{count}} scan to check",
+    "held_other": "{{count}} scans to check",
     "heldQr": "A QR code",
     "heldAt": "at {{hora}}",
     "heldRefused": "couldn't be accepted: not checked in",
     "heldRetry": "Send again",
     "heldDrop": "Dismiss",
-    "heldMore": "and {{n}} more",
-    "heldLess": "Show fewer",
+    "heldDropAll": "Dismiss them all",
+    "heldConfirm_one": "{{count}} scan will be dismissed, with no trace left.",
+    "heldConfirm_other": "{{count}} scans will be dismissed, with no trace left.",
     "notPaid": "hasn't paid",
     "camera": {
       "denied": "We can't get at the camera. Allow it in your browser settings — Settings › {{app}} › Camera — and come back, or check people in by name.",
@@ -61,30 +61,43 @@
     },
     "backToScanner": "Scanner",
     "manualTitle": "Check in by name",
-    "searchName": "Type and they appear. Three letters is enough.",
+    "searchName": "Type the name",
     "nobodyExpected": "Nobody has signed up or checked in yet.",
     "noMatch": "No name like that. Try the surname. If they aren't there, have them ask to join and approve them tomorrow.",
+    "lettingIn": "Checking in…",
+    "noMatchHere": "No name like that among those checked in.",
     "letIn": "Check them in",
     "alreadyIn": "Already in",
     "undoing": "Undoing…",
     "undone": "Undone. {{nombre}} is no longer checked in.",
     "undoneQueued": "Out of the queue. This check-in hadn't been sent yet.",
+    "checking": "Checking…",
+    "undoFailedLate": "That couldn't be undone: {{nombre}} is still checked in.",
+    "undoMaybeSent": "It may have reached the server. Look under check-in by name.",
     "undoFailed": "That couldn't be undone. Try again; if it stays like this, {{nombre}} is still checked in.",
-    "lastIn": "Last checked in",
     "clear": "Clear",
     "pointsTitle": "Give points",
-    "pointsLede": "Tick whoever helped and tap the reason. Two taps and done.",
+    "pointsLede": "Mark who helped and tap the reason.",
     "whoIsHere": "Checked in · {{count}}",
     "nobodyHere": "Nobody has checked in yet. Points go to people who are already in.",
-    "pointsUndo": "Points land straight away. If you get one wrong, correct it from the person's page under Members: nothing is deleted, the correction is added.",
+    "pointsUndo": "Points are given straight away. If you make a mistake, fix it from the person's page, in Members.",
     "chosen_zero": "Nobody ticked yet",
     "chosen_one": "{{count}} person ticked",
     "chosen_other": "{{count}} people ticked",
     "gave_one": "Done: {{count}} person, +{{points}}",
     "gave_other": "Done: {{count}} people, +{{points}} each",
+    "gaveSome_one": "{{count}} person already has the points. Tap the reason again for whoever is still ticked.",
+    "gaveSome_other": "{{count}} people already have the points. Tap the reason again for whoever is still ticked.",
     "tapReason": "Tap a reason",
-    "rosterRefused": "The list came back empty, which is what happens when you no longer have access. Sign in again, and if it stays like this ask somebody on the board.",
-    "pointsUnavailable": "We couldn't read what each reason is worth. Without that the points would be wrong."
+    "rosterRefused": "You don't have access to this list. Sign in again and, if it stays the same, tell the board.",
+    "rosterOld": "We couldn't refresh the list. This is the earlier one.",
+    "pointsUnavailable": "The reasons couldn't be loaded. Try again.",
+    "areIn": "are in",
+    "big": {
+      "unchecked": "Not checked",
+      "notSaved": "Not saved",
+      "notOurs": "Not ours"
+    }
   },
   "entry": {
     "inApp": {
@@ -98,14 +111,15 @@
       "copy": "Copy link",
       "copied": "Link copied",
       "copyFailed": "Couldn't copy. Press and hold the link below, copy it and paste it into your browser.",
-      "linkLabel": "Sign-in link"
+      "linkLabel": "Sign-in link",
+      "ledeBack": "Open the link in your phone’s browser and sign in with Google."
     },
     "sending": "One sec…",
     "invited": {
       "title": "You're invited",
-      "lede": "Somebody in the group sent you the link. Sign in with your Google account and you're one of us. No new password.",
+      "lede": "Somebody in the group sent you the link. Sign in with your Google account.",
       "cta": "Sign in with Google",
-      "reassurance": "From the account we take only your name, your email and your photo. The invitation is what grants access, and the board can cut it off if it leaks."
+      "reassurance": "We only take your name, email and photo from the account."
     },
     "open": {
       "title": "Ask to join",
@@ -120,7 +134,9 @@
       "title": "Sign in",
       "lede": "Sign in with your Google account. If you've already been accepted, that's all; if not, you'll see how it works once you're in.",
       "reassurance": "We only take your name, email and photo from the account. If you haven't been accepted yet, the board will let you in by hand, usually the same day.",
-      "hasCodeHint": "Type it into the notice at the top once you're in."
+      "hasCodeHint": "Type it into the notice at the top once you're in.",
+      "againTitle": "Sign in again",
+      "planTitle": "Sign in to see the plan"
     },
     "invite": {
       "label": "Invitation",
@@ -144,7 +160,7 @@
       "lede": "We sent it to {{email}}. If it isn't there, check spam.",
       "link": "Tap the link in the email and you're in.",
       "orCode": "Or, if you prefer, type the six-digit code in that same email.",
-      "linkOpensSafari": "The link opens Safari, and from there you wouldn't end up in here. Type the code and it works first time.",
+      "linkOpensSafari": "The link in the email opens in Safari and wouldn't sign you in here. Type the code instead.",
       "codeLabel": "Code from the email",
       "verify": "Go",
       "verifying": "Checking…",
@@ -167,14 +183,14 @@
     "generic": "That didn't go through. Try again in a moment.",
     "network": "Can't get through. Check your signal and try again.",
     "offline": "You need to be online for this.",
-    "forbidden": "That one isn't yours to do.",
+    "forbidden": "You don't have permission to do this.",
     "notFound": "That's not there any more.",
-    "notAnImage": "I can't read that photo. Try another one, or take it with the camera.",
-    "notSaved": "It couldn't be sent or saved on this phone, so it won't go by itself. Try again when you have signal.",
+    "notAnImage": "This photo can't be opened. Try another one, or take it with the camera.",
+    "notSaved": "It couldn't be sent or saved. Try again when you have signal.",
     "provaFoto": "That photo didn't come through properly. Pick it again and send it once more.",
     "rateLimited": "Too many tries in a row. Give it a couple of minutes.",
-    "behindServer": "This isn't available yet: the app was updated before the data. Try again in a little while; if it stays the same, tell the board.",
-    "stalled": "The connection isn't answering: nothing is getting through. Try again, or find somewhere with better signal.",
+    "behindServer": "This isn't available yet. Try again in a while and, if it stays the same, tell the board.",
+    "stalled": "The connection isn't responding. Try again, or find a spot with better signal.",
     "sessionUnreachable": "Without a connection we can't open your session. When the network is back, the app will open by itself.",
     "sendPaused": "No connection. It's waiting here and will go out when the network is back: don't close the app.",
     "sendSlow": "The connection is very slow: it hasn't arrived yet.",
@@ -192,19 +208,9 @@
     "empresa": "Business and Social Sciences",
     "salut": "Health Sciences"
   },
-  "escolaOf": {
-    "politecnica": "the Polytechnic",
-    "empresa": "Business",
-    "salut": "Health Sciences"
-  },
   "escolaShort": {
     "politecnica": "Polytechnic",
     "empresa": "Business & Social Sci.",
-    "salut": "Health Sciences"
-  },
-  "escolaSubject": {
-    "politecnica": "The Polytechnic",
-    "empresa": "Business",
     "salut": "Health Sciences"
   },
   "extern": "From outside",
@@ -213,32 +219,27 @@
       "now": "It can be said now"
     },
     "calendar": {
-      "offerTitle": "Want it in your phone's calendar?",
-      "offerBody": "With the time, the place and a link back here. It's a file you open once: if we change the time, you'll need to download it again.",
-      "addShort": "Add it",
       "add": "Add it to the calendar",
-      "noThanks": "No thanks",
       "isThere": "File downloaded",
       "again": "Download it again",
       "fromTo": "{{day}}, {{from}} – {{to}}",
       "fromToDays": "{{from}} – {{to}}",
-      "cannotRead": "The app can't see your phone's calendar, so it doesn't know whether you added the event: open the downloaded file to do it. If the time changes, download it again and open it.",
+      "cannotRead": "Open the downloaded file to add it to your calendar. If the time changes, download it again.",
       "failed": "We couldn't prepare the file. Try again."
     },
     "teaser": {
-      "pushEyebrow": "So you don't find out the next day",
+      "pushEyebrow": "Phone notification",
       "pushTitle": "Want your phone to tell you?",
-      "pushBody": "The good places go in the first hour. One notification, on the day of the reveal, and no others: the comi doesn't send notifications about anything else.",
+      "pushBody": "We'll send you one notification, the day it's revealed.",
       "pushYes": "Yes, tell me",
       "pushNo": "No need",
       "pushWhenSub": "The system prompt comes after this “Yes”.",
       "pushFail": {
-        "unsupported": "This browser doesn't do notifications. On iPhone the app has to be added to the home screen. You'll still find it on Home the day it opens.",
-        "unconfigured": "Phone notifications aren't plugged in yet. You'll find it on Home the day it opens.",
-        "denied": "You said no to notifications, and this page can't ask again. You'll still find it on Home the day it opens.",
-        "failed": "We couldn't turn the phone notification on. You'll still find it on Home the day it opens."
+        "unsupported": "This browser doesn't do notifications. On iPhone the app has to be added to the home screen. You'll still find it on the wall the day it opens.",
+        "unconfigured": "Phone notifications aren't switched on yet. You'll see it on the wall the day it's revealed.",
+        "denied": "You said no to notifications, and this page can't ask again. You'll still find it on the wall the day it opens.",
+        "failed": "We couldn't turn the phone notification on. You'll still find it on the wall the day it opens."
       },
-      "chip": "Still hidden",
       "willBeKnown": "Known in",
       "days": "days",
       "hours": "hours",
@@ -251,88 +252,64 @@
       "lead": "There's a night on {{when}}. We can't say what it is yet, or where, or how much.",
       "notYet": "Not yet",
       "notify": "Tell me",
-      "notifySub": "This isn't signing up: there's nothing to sign up to yet. It's telling us to send it to you first.",
-      "notifySubShort": "We can't say what it is yet. The day it opens, you'll be among the first to know.",
+      "notifySub": "We'll let you know the day it's revealed. You can sign up then.",
+      "notifySubShort": "We'll let you know the day it's revealed.",
       "waiting_one": "is waiting",
       "waiting_other": "are waiting",
-      "done_one": "Done. You'll know before anybody else.",
-      "done_other": "Done. You're one of the {{count}} who will know first.",
-      "doneSub": "It'll be at the top of Home the first time you open the app.",
+      "done_one": "Done. We'll let you know.",
+      "done_other": "Done. {{count}} of you are waiting to hear.",
+      "doneSub": "It'll be at the top of the wall the first time you open the app.",
       "undo": "Actually, don't tell me",
-      "willKnowIn": "Known in {{count}} days",
-      "willKnowInOne": "Known tomorrow"
+      "unknown": "We couldn’t check whether you already asked to be notified."
     },
     "past": "Already happened",
     "live": "Right now",
     "whoComes_one": "{{count}} person going",
     "whoComes_other": "{{count}} going",
-    "whoCame_one": "{{count}} person came",
-    "whoCame_other": "{{count}} came",
-    "onlyYeses": "Only the yeses appear here.",
-    "movement_one": "{{count}} signed up today",
-    "movement_other": "{{count}} signed up today",
     "facts": {
       "when": "When",
       "where": "Where",
       "price": "Price",
       "free": "Free",
       "until": "{{from}} until {{to}}",
-      "untilDay": "{{from}} until {{to}}"
+      "untilDay": "{{from}} until {{to}}",
+      "ends": "Until"
     },
     "full": "Completely full",
-    "fullNoQueue": "Nobody is waiting yet. Join the list and you're first if somebody drops out.",
-    "fullWithQueue_one": "{{count}} person is waiting. People always drop out.",
-    "fullWithQueue_other": "{{count}} are waiting. People always drop out.",
-    "wereThere": "were there",
-    "areThere": "are there",
-    "pointsForComing": "points for coming",
+    "fullNoQueue": "Nobody is in the queue yet.",
+    "fullWithQueue_one": "{{count}} person is in the queue.",
+    "fullWithQueue_other": "{{count}} people are in the queue.",
+    "queueAhead_one": "There is {{count}} person ahead of you.",
+    "queueAhead_other": "There are {{count}} people ahead of you.",
     "transport": "Getting home",
     "ask": {
-      "yourAnswer": "Your response",
-      "title": "Coming? Say so now, even if it's a maybe",
-      "full": "No places left. You can join the waiting list",
       "queue": "Join list",
-      "yesWarning": "If you say yes, your face goes on the attendee list and everybody sees it.",
-      "yesPublic": "Your face is on the attendee list.",
-      "privateAnswer": "Maybes and can't-makes go to the board only.",
-      "queuePrivate": "Being on the list doesn't show anywhere. Only the board sees it.",
-      "queueWarning": "Joining the list doesn't show anywhere. If a place frees up, the board will tell you.",
-      "confirmTitle": "Want to come? The board hands out the places",
-      "request": "Ask for a place",
-      "requestWarning": "Asking isn't having. The board decides, and we tell you in the group.",
-      "requestedPrivate": "Nobody can see that you asked. Only the board.",
       "paused": "No connection. Your answer is waiting here and will go out when the network is back: don't close the app.",
       "offline": "No connection, so your answer didn't go out. Try again when you have signal.",
       "slow": "The connection is very slow: your answer hasn't arrived yet."
     },
-    "queue": {
-      "onList": "You're on the waiting list. If somebody drops out, the board will tell you.",
-      "position": "You're {{position}} on the waiting list. If somebody drops out, the board will tell you."
-    },
     "gone": {
       "title": "Nothing here",
       "body": "This event is gone, or you can't see it yet. Go back and see what is on.",
-      "back": "Back to Home"
+      "back": "Back to the wall"
     },
     "said": {
-      "yes": "You're in: {{when}}, {{where}}.",
-      "yesNoPlace": "You're in: {{when}}.",
-      "yesSub": "Change it whenever you like, but say so early: the board is counting on you.",
-      "maybe": "You said maybe. We're holding your place.",
-      "maybeSub": "If it turns out you can’t, say so and the place goes to someone else.",
-      "no": "You said no. Another time.",
-      "noSub": "If you change your mind, come back while there are places left.",
-      "nothing": "You haven't said anything yet.",
-      "nothingSub": "Three taps and you're done. Maybe counts too.",
-      "requested": "You've asked. The board still has to confirm it.",
+      "yesSub": "If you can't make it after all, change it here.",
+      "maybeSub": "A maybe doesn't hold a place. When you know, change it here.",
       "requestedSub": "Don't buy tickets yet. We'll tell you in the group once it's decided.",
       "refused": "Not this time.",
-      "refusedSub": "There were more people than beds. Ask again if anything changes."
+      "refusedSub": "There wasn't room for everyone. If something changes, you can ask again."
     },
-    "lastOne": "of {{total}}. Hurry.",
-    "lastOneSub": "This won't last half an hour.",
-    "shareText": "{{title}} — coming? {{link}}",
-    "shared": "Copied"
+    "shareText": "{{title}}: are you coming? {{link}}",
+    "shared": "Copied",
+    "left_one": "{{count}} place left of {{total}}.",
+    "left_other": "{{count}} places left of {{total}}.",
+    "send": "Send the poster to somebody",
+    "earned_one": "{{count}} point for whoever was there.",
+    "earned_other": "{{count}} points for whoever was there.",
+    "whoNames_one": "{{people}} is going",
+    "whoNames_other": "{{people}} are going",
+    "copyFailed": "Couldn’t copy. The link is:"
   },
   "eventType": {
     "fiesta": "Party",
@@ -360,14 +337,14 @@
     "inQueue_one": "{{count}} photo in the queue",
     "inQueue_other": "{{count}} photos in the queue",
     "linkSub": "{{done}} of {{total}} challenges",
-    "rule": "Anybody on the team can do any challenge. One challenge, one photo: the first one that counts, scores.",
+    "rule": "Anyone on the team can do any challenge. The first photo the board approves is the one that counts.",
     "boardLink": "The scoreboard",
     "board": "Scoreboard",
-    "boardLead_one": "It moves when the board approves. Right now there's {{count}} photo in the queue.",
-    "boardLead_other": "It moves when the board approves. Right now there are {{count}} photos in the queue.",
-    "boardLeadEmpty": "It moves when the board approves.",
-    "boardEmpty": "Nothing approved yet. The first photos are already in the queue: this will move shortly.",
-    "boardNote": "The scoreboard is for tonight only: it doesn't touch the year's ranking. If the winning team gets something, you decide that at the party.",
+    "boardLead_one": "It updates when the board approves a photo. There is {{count}} in the queue.",
+    "boardLead_other": "It updates when the board approves a photo. There are {{count}} in the queue.",
+    "boardLeadEmpty": "It updates when the board approves a photo.",
+    "boardEmpty": "No photos approved yet.",
+    "boardNote": "These points are for the scavenger hunt and don't count towards the year's ranking.",
     "yours": "yours",
     "state": {
       "validada": "approved",
@@ -403,24 +380,11 @@
     }
   },
   "home": {
-    "greeting": {
-      "morning": "Morning, {{name}}",
-      "afternoon": "Afternoon, {{name}}",
-      "evening": "Evening, {{name}}"
-    },
     "places": {
       "left_one": "{{count}} left",
-      "left_other": "{{count}} left",
-      "full": "Full",
-      "of": "out of {{total}}",
-      "total": "{{total}} places"
+      "left_other": "{{count}} left"
     },
-    "going_one": "{{count}} going",
-    "going_other": "{{count}} going",
     "cta": {
-      "join": "Count me in",
-      "confirm": "You said maybe · confirm",
-      "going": "You're going · change it",
       "unknown": "We can't tell if you're going."
     },
     "movement": {
@@ -433,25 +397,12 @@
     },
     "rank": {
       "you": "You're {{position}} of {{total}}",
-      "pointsWord": "points",
-      "school": "{{school}} is {{position}}",
-      "behind_one": "{{count}} point behind {{school}}",
-      "behind_other": "{{count}} points behind {{school}}",
       "link": "See the ranking",
       "comeback": "Your best streak is {{best}}. The first one you come to starts another."
     },
-    "recap": {
-      "title": "Last time",
-      "were_one": "{{count}} was there and we still laugh about it",
-      "were_other": "{{count}} of us were there and we still laugh about it",
-      "points": "points, if you were there"
-    },
-    "upcoming": {
-      "title": "What else is coming"
-    },
     "empty": {
       "title": "Nothing right now",
-      "body": "There's nothing on the calendar. Relax, something will turn up."
+      "body": "There's nothing on the calendar yet."
     }
   },
   "inside": {
@@ -461,17 +412,17 @@
     "count_other": "{{count}} inside {{where}}",
     "countPast_one": "{{count}} got in",
     "countPast_other": "{{count}} got in",
-    "lede": "The ones who checked in. Each from their own phone on arrival, or with the scanner when the phone couldn't.",
+    "lede": "Everyone who has checked in.",
     "ledePast": "The ones who checked in at the door.",
     "ofExpected": "of {{count}} signed up",
     "nobody": "Nobody has checked in yet",
-    "note": "The faces are a sample. The number in the middle is the real count.",
+    "note": "You see a few of the faces. The number is the total.",
     "link": "Who is inside now",
     "linkPast": "Who got in"
   },
   "checkin": {
     "title": "Are you there?",
-    "lede": "Check in from right here. It looks at where you are, and if you're at the place, that's it: nobody has to scan anything.",
+    "lede": "We check you're there using your phone's location.",
     "here": "I'm here",
     "locating": "Finding you…",
     "sending": "Checking in…",
@@ -483,7 +434,7 @@
     "closed": "Check-in isn't open yet, or it's over.",
     "noPlace": "This event has no place on the map yet. Tell the board and they'll set it in a moment.",
     "gone": "This event isn't there any more.",
-    "queued": "No signal. We wrote it down with the time and the place you're at now, and it'll go on its own when the network comes back.",
+    "queued": "It didn't reach the server. We noted the time and place, and it'll go on its own.",
     "pending_one": "{{count}} to send",
     "pending_other": "{{count}} to send",
     "pendingOffline_one": "{{count}} pending",
@@ -499,6 +450,7 @@
     "failed": {
       "lluny": "The check-in from {{dia}} couldn't be validated: you were {{metres}} m from the place. No points were added.",
       "tancat": "The check-in from {{dia}} couldn't be validated: it arrived outside the window. No points were added.",
+      "refusat": "Your check-in from {{dia}} couldn’t be validated: your account isn’t allowed to. No points were added.",
       "noHiEs": "The check-in from {{dia}} couldn't be validated: you weren't on the list. No points were added.",
       "senseLloc": "The check-in from {{dia}} couldn't be validated: the event had no place set. No points were added.",
       "ok": "Got it"
@@ -524,11 +476,11 @@
     "sortida": {
       "eyebrow": "On the way out",
       "title": "However you are right now",
-      "note": "Nobody else sees this photo. Not the board, not the group, not the ranking: it goes in your profile and the diptych is yours to look at."
+      "note": "Only you can see this photo. It's kept on your profile."
     },
     "camera": {
       "denied": "We can't open the camera. Give it permission in your browser settings — Settings › {{app}} › Camera — and come back, or leave it: the photo is optional and you're already checked in.",
-      "missing": "This device has no camera. You're checked in all the same; the photo is what you miss.",
+      "missing": "This device has no camera. You're checked in anyway.",
       "failed": "The camera wouldn't start. Try again, or leave it: you're already checked in."
     }
   },
@@ -536,12 +488,12 @@
     "title": "Your nights",
     "entry": "In",
     "exit": "Out",
-    "entryMissing": "No door photos that night",
+    "entryMissing": "No door photo",
     "exitMissing": "The way out goes here",
-    "worseOut": "You come out worse than you went in. That's the whole point.",
-    "stillTime": "Still time: you can take it whenever, two weeks from now included. Different jumper, same idea.",
+    "worseOut": "How you arrived and how you left.",
+    "stillTime": "You can take the one on the way out whenever you like.",
     "takeExit": "Take the one on the way out",
-    "nobodyElse": "Nobody else sees these two photos: not the board, not the group. If you share it, you share it.",
+    "nobodyElse": "Only you can see these two photos.",
     "forgetExit": "Delete the one on the way out",
     "previous": "Earlier ones",
     "youWereThere": "you were there {{long}}",
@@ -553,20 +505,17 @@
     "noNights": "You haven't checked in at a door yet. When you do, the night shows up here.",
     "neither": {
       "title": "No photos from that night",
-      "body": "The board had the door camera off that day, and you never took the one on the way out. You were there all the same.",
-      "nextTime": "Next time you can take the way-out one even without the door one: the diptych then shows your arrival time instead of the picture."
+      "body": "You didn't take one, on the way in or on the way out."
     },
     "yourNight": "Your night",
     "pending": "(to be filled in)",
-    "staysHere": "There's no deadline: you can take it whenever you like.",
     "seeIt": "See the diptych"
   },
   "exitCard": {
     "eyebrow": "Last night",
     "title": "The way out is missing",
     "body": "You took the arrival one at {{titol}}. The way-out one is yours to take now, and the diptych is yours alone.",
-    "bodyWithTime": "You checked in at {{titol}} at {{hora}}. The way-out one is yours to take, and the diptych is yours alone.",
-    "closesTonight": "Closes tonight"
+    "bodyWithTime": "You checked in at {{titol}} at {{hora}}. The way-out one is yours to take, and the diptych is yours alone."
   },
   "share": {
     "card": "Share it",
@@ -575,7 +524,6 @@
     "shared": "Shared",
     "saved": "Saved to your photos",
     "failed": "The card couldn't be made",
-    "nothingAuto": "Nothing gets posted on its own. You decide, every time.",
     "downloadNote": "This phone can't share images from the browser. It's in your photos and you post it.",
     "checkin": "I'm in",
     "ranking": "Comi ranking",
@@ -603,7 +551,6 @@
     "openEmpty": "Open the gallery",
     "upload": "Add yours",
     "whoCanUpload": "Anybody who checked in that night can add photos.",
-    "thumbsNote": "Tap a photo to see it full size.",
     "thumbLabel": "Photo {{n}} of {{total}}",
     "uploading": "Uploading",
     "uploadCount": "{{n}} of {{total}}",
@@ -613,11 +560,12 @@
       "esperant": "waiting",
       "pujant": "uploading…",
       "feta": "uploaded",
-      "fallada": "didn't upload"
+      "fallada": "didn't upload",
+      "noFoto": "not a photo"
     },
     "empty": {
       "title": "No photos from this night yet",
-      "yours": "You were there. The first one is yours if you want it.",
+      "yours": "You can add the first one.",
       "theirs": "They come from whoever checked in. When there are some, you'll see them here."
     },
     "viewer": {
@@ -625,7 +573,8 @@
       "prev": "Previous photo",
       "next": "Next photo",
       "position": "{{n}} of {{total}}",
-      "by": "Added by {{name}} · {{when}}"
+      "by": "Added by {{name}} · {{when}}",
+      "alt": "Photo posted by {{name}}"
     },
     "report": {
       "action": "Report it",
@@ -635,14 +584,15 @@
       "no_es_d_aquella_nit": "It isn't from this night",
       "altra": "Something else",
       "send": "Send it to the board",
-      "note": "The board sees it and takes it down if needed. Whoever added it won't know you asked."
-    }
+      "note": "The board will look at it. Whoever uploaded it won't know it was you."
+    },
+    "deleteSure": "The photo is deleted for good and can’t be recovered.",
+    "left": "Photos left to upload"
   },
   "ideas": {
     "title": "Ideas",
-    "lede": "What to do on the days when nothing is on. The board looks at whichever has most votes.",
+    "lede": "What we do on the days with nothing on. Vote for as many as you like, once each. The board looks at the one with the most votes.",
     "propose": "Propose",
-    "count": "{{open}} open · one vote each",
     "winning": "Winning",
     "vote": "Back it",
     "voted": "Backed",
@@ -651,58 +601,55 @@
     "goToEvent": "Go",
     "hasDate": "{{who}} · it has a date now: {{when}}",
     "mine": "Yours",
-    "mineLede": "Only you see this. Nobody else knows yours was turned down.",
+    "mineLede": "Only you and the board can see the rejected ones.",
     "minePaid": "points, because it went ahead",
     "juntaSays": "The board says",
     "decidedBy": "{{who}}, {{when}}",
-    "privateNote": "A turned-down idea is on nobody else's list. Not even the title.",
     "withdraw": "Delete it",
     "withdrawNote": "You can delete it while nobody has backed it.",
-    "emptyTitle": "Nothing here yet. Go on, say it",
-    "emptyLede": "If nobody says anything, nothing happens: that's what the weeks between events do.",
+    "emptyTitle": "No ideas yet",
+    "emptyLede": "Suggest something for the days when nothing is on.",
     "emptyPick": "Start with one of these, if you like",
     "emptySeed1": "A ping-pong tournament",
     "emptySeed2": "Horror film night",
     "emptySeed3": "The beach in January",
-    "emptyPickNote": "Tap one and it goes in the title. You can change it after.",
+    "emptyPickNote": "It fills in the title, and you can change it afterwards.",
     "emptyCta": "Propose the first one",
-    "emptyFoot": "It doesn't have to be good: people will vote. And if it goes ahead, {{points}} for whoever said it.",
+    "emptyFoot": "If the board goes ahead with it, {{points}} for whoever suggested it.",
     "loading": "Loading the ideas…",
     "failed": "The ideas couldn't be read",
-    "failedSub": "We don't know how many there are. That isn't the same as none.",
     "failedAnyway": "Propose one anyway",
-    "failedVotes": "Your votes",
-    "failedVotesSub": "We don't know what you had backed either. Nothing is touched until it loads.",
     "newTitle": "New idea",
-    "newHeading": "What should we do",
-    "newLede": "Two things and that's it. We can talk about the details later.",
     "newName": "Title",
     "newNamePlaceholder": "Ping-pong tournament in the hall",
     "newBody": "Description",
-    "newBodyPlaceholder": "Where, when and what is needed. Four words will do.",
-    "newPublic": "It goes up with your name and your face, and everybody in the comi can vote for it.",
+    "newBodyPlaceholder": "Where, when and what's needed",
+    "newPublic": "It goes up with your name and face.",
     "newPaid": "If the board turns it into an event, {{points}} for you.",
     "publish": "Publish it",
     "juntaTitle": "Ideas",
-    "juntaLede": "The same list everybody sees, with two more buttons.",
+    "juntaLede": "Accept them or turn them down.",
     "juntaOpen": "{{count}} open",
-    "accept": "Make it an event",
+    "accept": "Accept it",
     "discard": "Turn it down",
     "whyNot": "Why not",
-    "whyNotPlaceholder": "Whoever proposed it will read this, and nobody else.",
+    "whyNotPlaceholder": "Why not",
     "whyYes": "Why yes (optional)",
     "pickEvent": "Which event",
     "noEvents": "An event has to exist already before an idea can become one.",
     "alreadyDecided": "Somebody else has already decided it.",
-    "whyNotNote": "It can't be turned down without a reason: that sentence is the whole of what the person receives, and it's the difference between them proposing another one and never proposing again.",
+    "whyNotNote": "You need to say why. Whoever suggested it will read it.",
     "queued_one": "{{count}} idea to send",
     "queued_other": "{{count}} ideas to send",
     "queuedOffline_one": "{{count}} idea saved, it goes up when there's signal",
-    "queuedOffline_other": "{{count}} ideas saved, they go up when there's signal"
+    "queuedOffline_other": "{{count}} ideas saved, they go up when there's signal",
+    "votes_one": "{{count}} vote",
+    "votes_other": "{{count}} votes",
+    "byYou": "Yours"
   },
   "install": {
     "title": "Put it on your screen",
-    "lede": "Two taps and it behaves like a real app: it opens instantly, the QR works with no signal, and you don't sign in again every time.",
+    "lede": "Open it from your home screen, with your QR to hand even without signal.",
     "step1": {
       "title": "Tap Share",
       "body": "It's the little square with the arrow pointing up. Depending on the iPhone it's in the bottom bar or the top one, next to the address. If you can't see it, tap the three dots."
@@ -714,12 +661,12 @@
     },
     "payoff": {
       "title": "What you get",
-      "body": "Your QR first try, without hunting for it and even with no signal. Full screen, no browser bar. And the session stays put."
+      "body": "Your QR works without signal, the app opens full screen and you stay signed in."
     },
     "done": "I've done it",
-    "later": "Not now, I'll manage",
+    "later": "Not now",
     "laterWarning": "You can carry on here in the browser. Once you add it to your home screen you'll sign in one more time, because the iPhone treats them as two separate things.",
-    "iconPreview": "This is how it will sit among your apps. The red icon is easy to spot when you're in a hurry.",
+    "iconPreview": "This is how it will look among your apps.",
     "opened": {
       "title": "Now open it from the icon",
       "body": "You can close Safari now. Open the app from its icon on your home screen and sign in there: that's where your session stays.",
@@ -728,13 +675,13 @@
     "card": {
       "eyebrow": "Keep it handy",
       "title": "Put it on your home screen",
-      "body": "Two taps in Safari and it opens instantly, full screen, with your QR ready even without signal.",
+      "body": "Two taps in Safari. It opens full screen and your QR works without signal.",
       "cta": "Show me how",
       "later": "Not now",
       "again": "When you open it from the icon, sign in once more with Google using the same account. The iPhone keeps the app and Safari apart, but the account is the same one."
     },
     "android": {
-      "lede": "One tap and it's on your home screen: full screen, the QR to hand, and no browser in the way.",
+      "lede": "It opens full screen and your QR works without signal.",
       "cta": "Install the app"
     }
   },
@@ -747,13 +694,10 @@
     "needsSignalBody": "It isn't on your phone yet, and it can't be downloaded without signal. The door works offline.",
     "needsSignalBack": "Back to the board area",
     "newEvent": "Create an event",
-    "newEventSub": "Or copy an earlier one and change the date",
-    "invitesSub": "The group code and who wants in",
-    "paymentsSub": "Who has paid, who has asked for a place and the waiting list",
     "noEvents": "Nothing on the calendar yet. Create the first one.",
     "draft": "draft",
     "youAreAdmin": "You're an admin: you can create events, check people in, give points and name other admins.",
-    "youAreOwner": "You're the owner: on top of what an admin does, you can remove admins and hand over the owner role.",
+    "youAreOwner": "You're the owner: on top of what an admin does, you can remove admins and hand over ownership.",
     "extern": {
       "title": "From outside",
       "isExtern": "Marked as from outside: no school, and counts for none.",
@@ -765,7 +709,7 @@
     "invites": {
       "title": "Invitations",
       "whoEnters": "Who gets in",
-      "oneCode": "One code per group, that's all. If it leaks, kill it and make another.",
+      "oneCode": "One code per group. If it leaks, cancel it and make another.",
       "activeCode": "Active code",
       "expires": "Expires {{when}}",
       "neverExpires": "Never expires",
@@ -774,8 +718,8 @@
       "willPaste": "This gets pasted",
       "copy": "Copy it for WhatsApp",
       "copied": "Copied · paste it anywhere",
-      "shareText": "Join the comi: {{link}} — the code is {{code}}. Sign in with Google and you're done.",
-      "killAndRemake": "Kill this code and make another",
+      "shareText": "Join the comi: {{link}} The code is {{code}}. You sign in with your Google account.",
+      "killAndRemake": "Cancel this code and make another",
       "makeFirst": "Make the first code",
       "killExplains": "Anybody already in stays in. It only stops working for new people.",
       "killSure": "The code pasted in the group stops working immediately. Whoever is already in stays in.",
@@ -784,10 +728,12 @@
       "nobodyWaiting": "None left. Come back tomorrow.",
       "letIn": "Let them in",
       "noSchool": "No school",
-      "askFirst": "If you don't know the name, ask the group before letting them in. Better to take a day than to have strangers in the ranking.",
+      "askFirst": "If you don't know the name, ask in the group before accepting.",
       "reject": "No",
       "letInDone": "{{name}} is in. They can join with the code.",
-      "rejectDone": "{{name}} doesn't get in. They aren't told anything."
+      "rejectDone": "{{name}} doesn't get in. They aren't told anything.",
+      "rejectSure": "If you say no, {{name}} won’t get in. You can undo it in Members, under “Left”.",
+      "rejectCta": "Don’t let in"
     },
     "payments": {
       "title": "Payments and board",
@@ -800,25 +746,29 @@
       "saidYes_one": "who said yes",
       "saidYes_other": "who said yes",
       "eachOne": "logged at {{price}} each",
-      "bizum": "The money still moves the way it always has. This is only so nobody ends up keeping a spreadsheet on their phone.",
-      "free": "This one is free. There's nothing to collect.",
+      "bizum": "Bizum is separate. Here you only mark who has paid.",
+      "free": "This event is free.",
       "paid": "Paid",
       "pending": "Pending",
       "nobody": "Nobody has signed up yet. They appear here once they say yes.",
       "notInList": "This event is no longer on the board's list. Pick one from the selector above.",
-      "chaseThem": "Anyone still unpaid on Friday morning, message them yourself. The group chat doesn't work.",
       "whoRuns": "Who runs this",
       "queue_one": "Waiting list · {{count}}",
       "queue_other": "Waiting list · {{count}}",
       "queueSub": "In the order they joined. If a place frees up, you decide who takes it.",
       "requests_one": "{{count}} has asked for a place",
       "requests_other": "{{count}} have asked for a place",
-      "requestsSub": "Nobody has one until you say yes. Anybody you don't confirm stays waiting — that isn't the same as being told no.",
+      "requestsTitle": "Requests for a place",
+      "queueTitle": "Waiting list",
+      "requestsSub": "Nobody has a place until you accept them. Anyone you don't confirm keeps waiting.",
       "confirmIn": "Let them in",
       "refuse": "Not this time",
       "refuseSure": "Saying no takes {{nombre}} off the list for good. Confirming doesn't send them anything.",
       "noRoomLeft": "No places left. Raise the cap on the event form if you want to fit one more.",
-      "gone": "That person is no longer asking."
+      "gone": "That person is no longer asking.",
+      "seats": "{{going}} of {{total}} places",
+      "fullSure": "It’s already full: {{going}} of {{total}} places. Letting them in goes over the limit.",
+      "seatsUnknown": "We don’t know how many places are left. It may already be full."
     },
     "form": {
       "who": "Who has to come",
@@ -827,19 +777,19 @@
         "comi": "The whole comi"
       },
       "abastSub": {
-        "junta": "It appears on nobody's Home. Members can't see it even with the link, and it gives nobody points or streak.",
-        "comi": "It appears on everybody's Home, under the parties, and everyone can say whether they will be there."
+        "junta": "It appears on nobody's wall. Members can't see it even with the link, and it gives nobody points or streak.",
+        "comi": "It appears on everybody's wall, under the parties, and everyone can say whether they will be there."
       },
-      "pointsMeetingHint": "They're given when you close the meeting, not when people confirm: whoever says they'll be there and isn't, earns none.",
+      "pointsMeetingHint": "They're given when you close the meeting, to whoever was there.",
       "meetingHasNo": "A meeting has no places, no price, no cover and no cars",
-      "meetingHasNoSub": "Those fields disappear from the form rather than sitting there empty. If you picked the wrong kind, go back and they come back exactly as they were.",
+      "meetingHasNoSub": "If you change the type back, the fields come back.",
       "leaveIt": "Leave it",
       "newTitle": "Create an event",
       "editTitle": "Edit",
       "templates": "Don't start from scratch",
       "copyIt": "Copy it",
       "coverEmpty": "Tap to add the cover photo",
-      "coverHint": "Landscape, with people in it. That's what makes people tap through.",
+      "coverHint": "Landscape, with people in it.",
       "name": "What it is called",
       "namePlaceholder": "Welcome dinner",
       "what": "What kind of thing it is",
@@ -853,13 +803,12 @@
       "description": "Tell them",
       "descriptionPlaceholder": "What there will be, who is playing, what to bring",
       "transport": "Getting home",
-      "transportHint": "Always write this. It's the question the group asks most.",
       "transportPlaceholder": "The last train, the night bus, who is driving",
-      "reveal": "Scheduled reveal",
-      "revealSub": "Publish it covered: until the time you set, people see the teaser and the countdown.",
+      "reveal": "Hidden plan",
+      "revealSub": "Publish it covered: until the time you set, people only see the hint and the countdown.",
       "revealAt": "Opens at",
       "teaser": "What they see meanwhile",
-      "teaserHint": "Enough to intrigue and no more. Explain it and there's nothing left to reveal.",
+      "teaserHint": "A clue, without saying what it is.",
       "teaserPlaceholder": "Keep the weekend of the 14th free",
       "stillHidden": "Still covered",
       "previewTitle": "Something",
@@ -867,18 +816,18 @@
       "previewNoDate": "Set a time and it opens by itself",
       "previewHiddenFields": "The place, the description, the cover and getting home: hidden until then.",
       "publish": "Publish",
-      "publishNow": "It appears on everyone's Home straight away.",
-      "publishHidden": "It opens by itself at the time you set. Nothing else to do.",
+      "publishNow": "It appears on everyone's wall straight away.",
+      "publishHidden": "It will be revealed at the time you set.",
       "saveDraft": "Save and close",
       "saveChanges": "Save the changes",
-      "saveChangesNote": "It's already on everyone's Home: the change shows straight away.",
+      "saveChangesNote": "It's already on everyone's wall: the change shows straight away.",
       "live": "Published",
       "liveSub_one": "{{count}} person can see it right now.",
       "liveSub_other": "{{count}} people can see it right now.",
       "liveSubPlain": "The whole comi can see it right now.",
       "draft": "Draft",
       "draftSub": "Nobody but you can see it.",
-      "unpublishAsk": "Unpublish it and it disappears from everyone’s Home. Anyone already signed up stays signed up.",
+      "unpublishAsk": "Unpublish it and it disappears from everyone’s wall. Anyone already signed up stays signed up.",
       "unpublish": "Unpublish it",
       "countdown": "Opens in",
       "leftDaysHours": "{{days}}d {{hours}}h",
@@ -887,27 +836,24 @@
       "delete": "Delete this event",
       "deleteAsk": "Sure? It goes for good, along with everyone who signed up. This can't be undone.",
       "deleteConfirm": "Delete it",
-      "deleteHasPoints": "This one has points on it and can't be deleted: the points would be left with nothing to say where they came from. Unpublish it and it disappears from everyone’s Home.",
-      "previewBeforeReveal": "Before reveal",
-      "previewAfterReveal": "After reveal",
+      "deleteHasPoints": "This one has points on it and can't be deleted: the points would be left with nothing to say where they came from. Unpublish it and it disappears from everyone’s wall.",
+      "previewBeforeReveal": "Before it’s revealed",
+      "previewAfterReveal": "Once it’s revealed",
       "previewDetail": "Event details",
       "preview": "Preview",
       "previewBack": "Back to editing",
       "confirm": "Who gets in",
       "confirmHint": "Tick this and signing up becomes asking: nobody has a place until the board confirms it, one by one. Ticked by default for a country house.",
       "confirmOn": "The board decides who gets in",
-      "confirmOff": "Signing up gives you a place straight away",
       "cars": "Getting there",
       "carsHint": "Tick this and the shared-cars block appears on the event. Ticked by default for a country house; untick it if people can walk.",
       "carsOn": "Shared cars",
-      "carsOff": "No shared cars",
       "coverFailed": "The cover image wouldn't upload; the event was saved without it. Try again whenever you like.",
       "endsBeforeStarts": "The end is before the start.",
       "endsRequired": "The end time is missing. It's where the report hours come from.",
-      "revealAfterStarts": "The reveal is after it starts: it would uncover nothing.",
+      "revealAfterStarts": "It has to be revealed before it starts.",
       "eines": {
         "title": "Tools for this event",
-        "lede": "They all belong to this event. The door on the junta home is just a shortcut.",
         "ledeDraft": "This is a draft: the scanner, check-in by name, points and payments appear once you publish it.",
         "ledeMeeting": "A meeting has no door: whoever closes it says who was there.",
         "soon": "The scanner and check-in by name open thirty hours before it starts.",
@@ -940,7 +886,23 @@
           "title": "Review the gymkhana",
           "sub": "The photos waiting for an answer."
         }
-      }
+      },
+      "placesBad": "It must be 1 or more. Leave it empty if there’s no limit.",
+      "priceBad": "The price can’t be negative.",
+      "pointsBad": "Points can’t be negative.",
+      "missing": "Still needed: {{what}}.",
+      "missingName": "the name",
+      "missingStart": "the start time",
+      "missingEnd": "the end time",
+      "pastSure": "The start date is in the past.",
+      "pastCta": "Publish anyway",
+      "leaveSure": "There are unsaved changes.",
+      "leaveCta": "Leave without saving",
+      "keepEditing": "Keep editing",
+      "copySure": "Copying it will replace what you’ve typed.",
+      "copyCta": "Replace it",
+      "saveFirst": "Save your changes before publishing or unpublishing.",
+      "revealed": "It’s already been revealed."
     },
     "config": {
       "saved": "Saved.",
@@ -948,7 +910,7 @@
         "nums": "The points cap",
         "pesos": "What each severity weighs",
         "escalons": "The steps",
-        "escalonsLede": "Each person adds up the weight of their standing warnings this year. On reaching a step, their record is marked; the app never expels or blocks anyone. A step set to 0 is off.",
+        "escalonsLede": "Each person adds up the weight of their standing warnings this year. On reaching a step, their record is marked. A step set to 0 is off.",
         "num": {
           "pes_lleu": "Weight of a minor one",
           "pes_greu": "Weight of a serious one",
@@ -959,7 +921,7 @@
           "sostre_curs": "Most points per year"
         },
         "heading": "The warning catalogue",
-        "lede": "What each thing weighs. The points here only pre-fill the form: once a warning exists its points are its own, and changing this figure in June doesn't rewrite what a night in October was worth.",
+        "lede": "The weight and points of each one. Changing them doesn't affect existing warnings.",
         "gravetat": "Suggested severity",
         "punts": "Suggested points",
         "inUse": "In use",
@@ -977,7 +939,7 @@
       },
       "periods": {
         "title": "The ranking periods",
-        "lede": "Where one term ends the next begins, so there's only one date between any two. They save together: if one is wrong, none of them is saved.",
+        "lede": "A term starts when the previous one ends. They're all saved together.",
         "startsCourse": "The year and the {{label}} begin",
         "starts": "The {{label}} begins",
         "ends": "The year ends",
@@ -986,10 +948,10 @@
       },
       "scale": {
         "title": "The points table",
-        "lede": "Reasons are the buttons on the points screen. Types only pre-fill a new event and never rewrite one that already exists.",
+        "lede": "Reasons are the buttons for giving points. Types fill in the default value for new events.",
         "motius": "Reasons",
         "tipus": "Event types",
-        "cantAdd": "Neither reasons nor event types can be added from here.",
+        "cantAdd": "You can't add new ones from here.",
         "rowSub": "What each thing is worth"
       },
       "graus": {
@@ -1015,9 +977,7 @@
       "signOut": "Mark as left",
       "signOutSure": "They stop seeing events and drop out of the ranking. Points and attendance stay exactly where they are; this deletes nothing.",
       "bringBack": "Bring them back",
-      "lede": "Who has left, who is back. Marking somebody as left deletes nothing: they stop getting into the app and what they did still counts in the history.",
-      "rowSub": "{{count}} people. Record who has left",
-      "rowSubPlain": "Record who has left",
+      "lede": "Removing somebody doesn't delete anything: they can no longer use the app and their points are kept.",
       "avisos_one": "{{count}} warning",
       "avisos_other": "{{count}} warnings",
       "avisosPes": "weight {{total}}"
@@ -1035,7 +995,7 @@
       },
       "adjust": {
         "title": "Adjust the points",
-        "lede": "Write in the points that are missing, or the ones that aren't owed. Nothing is edited: a new line joins the record next to the old one.",
+        "lede": "Enter the points that are missing or extra. It's added as a new line in the log.",
         "points": "Points",
         "pointsHint": "With a sign. \u201c-20\u201d takes twenty away.",
         "pointsPlaceholder": "-20",
@@ -1045,7 +1005,7 @@
         "notePlaceholder": "Counted twice the same evening",
         "noteBad": "Without the why it can't be saved.",
         "event": "Which night",
-        "eventHint": "Optional. No event at all is a valid line too.",
+        "eventHint": "Optional.",
         "eventNone": "None in particular",
         "save": "Save the adjustment",
         "paused": "No connection. The adjustment waits here and will go when the network is back: keep this screen open.",
@@ -1180,7 +1140,6 @@
     },
     "roles": {
       "title": "Who runs this",
-      "rowSub": "Promote, demote and hand over ownership",
       "what": "An admin creates events, scans at the door, approves members and can name other admins. The owner can also remove admins and hand over ownership.",
       "audited": "Everything you do here goes into the log with your name on it.",
       "you": "You",
@@ -1193,7 +1152,7 @@
       "searchMember": "Find a member",
       "noMembers": "No member to name.",
       "demoteTitle": "{{name}} becomes an ordinary member",
-      "demoteBody": "They lose the board panel, the scanner and the payments. It doesn't mean leaving: they stay in the association, with their points and their QR. It can be undone from here with another tap.",
+      "demoteBody": "They lose the board panel, the scanner and the payments. They keep their points and their QR. You can undo it from here.",
       "demote": "Take the admin away",
       "now": "{{name}} · {{role}}",
       "recent": "The last changes",
@@ -1225,17 +1184,18 @@
         "step2": "Step 2 of 2 · confirm",
         "choose": "Choose",
         "chosen": "Chosen",
-        "adminsOnly": "Admins only. Handing ownership to somebody who runs nothing is handing it to somebody who doesn't know they have it.",
+        "adminsOnly": "It can only be handed to an admin.",
         "noAdmins": "There's no admin yet. Name one first, just above.",
         "willBe": "{{name}} will be the owner",
         "consequence": "You'll become an admin. From then on only whoever receives it can give it back, and if they lose their Google account you'll have to ask whoever maintains the app for help.",
         "agreed": "I have talked to {{name}} and they know",
         "confirm": "Make {{name}} the owner"
-      }
+      },
+      "rowSub": "Promote, demote and hand over ownership"
     },
     "audit": {
       "title": "The log",
-      "lede": "Who did what, and when. It answers who appointed an admin, and what the association holds about somebody who asks.",
+      "lede": "Who did what, and when.",
       "unknown": "Somebody no longer here",
       "unknownTarget": "somebody who is no longer here",
       "other": "{{actor}} did something: {{accio}}",
@@ -1269,7 +1229,7 @@
         "set_hores": "{{actor}} changed an activity's hours",
         "visa_hores": "{{actor}} signed off an activity's hours",
         "hores_persona": "{{actor}} changed somebody's hours at an activity",
-        "reveal_push": "The reveal notification went out",
+        "reveal_push": "The “it’s revealed” notification went out",
         "avis": "{{actor}} proposed a warning against {{target}}",
         "avis_pendent": "{{actor}} logged a pending warning for someone without an account",
         "retira_avis": "{{actor}} withdrew a warning against {{target}}",
@@ -1283,6 +1243,14 @@
       "rowSub": "Who did what"
     },
     "home": {
+      "scans": {
+        "queued_one": "{{count}} scan to send. It goes on its own.",
+        "queued_other": "{{count}} scans to send. They go on their own.",
+        "offline_one": "{{count}} scan saved with no signal. It goes when it’s back.",
+        "offline_other": "{{count}} scans saved with no signal. They go when it’s back.",
+        "held_one": "{{count}} scan to check",
+        "held_other": "{{count}} scans to check"
+      },
       "doorNow": "At the door right now",
       "doorPick": "{{n}} events at the door · pick yours",
       "recordades": {
@@ -1292,16 +1260,14 @@
       "doorYes": "said yes",
       "doorIn": "checked in",
       "doorFree": "places left",
-      "doorHint": "If somebody isn't on the list, you can find them by name from the scanner.",
       "doorGimcana": "Review the scavenger hunt",
       "doorGimcanaQueue_one": "Review the scavenger hunt · {{count}} photo",
       "doorGimcanaQueue_other": "Review the scavenger hunt · {{count}} photos",
       "doorNone": "At the door",
-      "doorNoneSub": "Nothing on for now. The scanner turns up here the day before, and every event has its own on its page.",
-      "doorAnyway": "See the events",
+      "doorNoneSub": "Nothing on these days. The scanner opens thirty hours before each activity.",
       "doorLoading": "Loading the door…",
       "doorFailed": "The door couldn't be read",
-      "doorFailedSub": "We don't know whether anything is on. That isn't the same as nothing being on.",
+      "doorFailedSub": "Try again.",
       "doorFailedNote": "The scanner saves what you check in and uploads it when the connection is back.",
       "openScanner": "Open the scanner",
       "doorStale": "Figures from {{n}} min ago. They couldn't be refreshed.",
@@ -1314,6 +1280,7 @@
       "workNone": "Nothing to do",
       "workNoneSub": "Nobody is waiting to be approved and there are no drafts.",
       "workFailed": "We couldn't count what is left to do",
+      "arxiuFailed": "We couldn't load the warnings or the past activities.",
       "pending_one": "is waiting to be let in",
       "pending_other": "are waiting to be let in",
       "pendingSub": "While they wait they can't sign up for anything",
@@ -1325,14 +1292,15 @@
       "unpaidSub": "Out of {{total}} who said yes",
       "drafts_one": "draft not published",
       "drafts_other": "drafts not published",
-      "draftsSub": "Work done that isn't doing anything yet",
+      "draftsSub": "Nobody can see it yet",
       "avisos_one": "has reached the warning step",
       "avisos_other": "have reached the warning step",
-      "avisosSub": "Weight {{total}} or more this year. Worth a look, nothing else",
+      "avisosSub": "Weight {{total}} or more this year",
       "estats": {
         "title": "Warnings this year",
-        "sub": "How many people are on each step. Expulsion is a board vote, not the same as leaving.",
-        "aria": "Warning steps this year. Opens the member list"
+        "sub": "How many people are on each step. The board votes on expulsion.",
+        "aria": "Warning steps this year. Opens the member list",
+        "cap": "Nobody has reached any step."
       },
       "pendentsFeina_one": "pending warning needs a decision",
       "pendentsFeina_other": "pending warnings need a decision",
@@ -1340,7 +1308,7 @@
       "perValidar_one": "warning waiting for someone else to confirm it",
       "perValidar_other": "warnings waiting for someone else to confirm them",
       "perValidarSub": "Proposed by another board member: the second person is missing",
-      "now": "What is happening now",
+      "now": "Tools",
       "soon": "Coming up",
       "soonCount": "{{count}} on the calendar",
       "soonEmpty": "Nothing on the calendar yet.",
@@ -1350,27 +1318,37 @@
       "anteriorsMore": "Show more",
       "anteriorsNone": "None has finished yet.",
       "soonFailed": "The calendar couldn't be read.",
-      "soonFailedSub": "There may be events we can't see. Don't create anything new until it loads.",
+      "soonFailedSub": "Try again before creating anything new.",
       "how": "How the comi works",
       "howSub": "The periods, the points table, the degrees and the log",
-      "proposalsSub": "What people have proposed, waiting for a decision",
       "periodsStale": "The terms don't cover today",
-      "periodsOk": "When each term starts and ends"
+      "periodsOk": "When each term starts and ends",
+      "hores_one": "activity to sign off",
+      "hores_other": "activities to sign off",
+      "horesSub": "Until somebody signs them off, the hours are provisional",
+      "soonAll": "The whole calendar: {{count}}",
+      "photos_one": "reported photo",
+      "photos_other": "reported photos",
+      "photosSub": "Decide whether to take them down",
+      "ideas_one": "idea to decide on",
+      "ideas_other": "ideas to decide on",
+      "ideasSub": "The open suggestions",
+      "doorOther_one": "{{count}} pending",
+      "doorOther_other": "{{count}} pending"
     },
     "dashboard": {
       "title": "The dashboard",
-      "rowSub": "Who is drifting away, and what to do about it",
-      "lead": "Data since September. It updates itself; nothing to export.",
+      "lead": "Data since September.",
       "drifting": {
         "title": "Follow-up",
         "lead": "They came often and have missed the last two events in a row.",
-        "none": "Nobody drifting right now. Good.",
+        "none": "Nobody right now.",
         "was": "Came to {{n}} of the {{total}} that counted for them",
         "last": "Last: {{event}} · {{when}}",
         "never": "No events yet",
         "write": "Message them",
         "noPhone": "No phone number",
-        "action": "Remember: split the list between you, one personal message each. The group chat doesn't work."
+        "action": "Split the list between you. “Message them” opens WhatsApp and you send the message."
       },
       "attendance": {
         "title": "Attendance through the year",
@@ -1392,12 +1370,7 @@
         "notSources": "Not points anyone earned",
         "cases_one": "{{count}} case",
         "cases_other": "{{count}} cases",
-        "notSourcesNote": "They take points away or cancel out, so they stay off the chart. A withdrawn warning shows as zero: it happened and it cost nothing."
-      },
-      "limits": {
-        "title": "Limits and data",
-        "years": "“Who had been coming for years” can't be said yet: the data starts in September. The dashboard reads the rhythm within the year.",
-        "write": "“Message them” opens WhatsApp with the number the board already sees. Nothing is sent automatically."
+        "notSourcesNote": "They subtract or cancel out, so they aren't in the chart."
       }
     },
     "gimcana": {
@@ -1411,7 +1384,7 @@
         "lliure": "People pick their own"
       },
       "menaSub": {
-        "escoles": "Automatic, nothing to configure and nobody left without a team.",
+        "escoles": "Everyone plays for their school.",
         "junta": "You name each team and put people in them by tapping names.",
         "sorteig": "One button splits up whoever checked in that night.",
         "lliure": "You create the teams and everybody joins the one they want."
@@ -1432,6 +1405,7 @@
       "teamsSavedOrphaned_other": "Saved. {{count}} people are now without a team.",
       "shuffleConfirm_one": "{{count}} person is already in a team. Shuffling splits up everyone who checked in again and undoes what you did by hand.",
       "shuffleConfirm_other": "{{count}} people are already in teams. Shuffling splits up everyone who checked in again and undoes what you did by hand.",
+      "shuffleConfirmUnknown": "Couldn’t check whether anyone is in a team yet. Shuffling splits up everyone who checked in again and undoes what you did by hand.",
       "shuffleAnyway": "Shuffle anyway",
       "teamsTitle": "Who’s in each team",
       "teamsRowLead": "Split people up, and fix anyone in the wrong team",
@@ -1468,25 +1442,25 @@
       "provaLabel": "Challenge {{n}}",
       "provaPuntsLabel": "Points for challenge {{n}}",
       "addProva": "+ Add a challenge",
-      "provesNote": "Challenges that can be photographed, and round numbers. The face of the game: between five and ten.",
+      "provesNote": "Challenges you can photograph.",
       "publish": "Publish it with the party",
       "publishNote": "Nobody sees it until the party starts. You can change the challenges whenever you like: photos already sent are kept, except those of a challenge you remove.",
       "validateTitle": "Review the scavenger hunt",
       "inQueue_one": "{{count}} in the queue",
       "inQueue_other": "{{count}} in the queue",
+      "skip": "Go to the next one",
       "photoGone": "The photo is gone: gymkhana photos are deleted thirty days after it closes.",
-      "queueEmpty": "No photos waiting. Come back in a while.",
+      "queueEmpty": "No photos waiting.",
       "yes": "It counts: +{{n}}",
       "no": "Doesn't count",
       "confirmNo": "Confirm the no",
       "whyPlaceholder": "If it doesn't count, say why. Whoever sent it will read this.",
       "justDid": "You have just decided on “{{prova}}”.",
-      "pace": "Counts or doesn't, and the next one comes up by itself. At two a minute, a night’s queue is five minutes between you."
+      "photoFailed": "The photo couldn’t load."
     },
     "photos": {
       "title": "Reported photos",
-      "rowSub": "The ones somebody asked you to look at",
-      "empty": "None. Nobody has asked you to look at anything.",
+      "empty": "No photos have been reported.",
       "by": "{{event}} · added by {{name}}",
       "times_one": "{{count}} person asked",
       "times_other": "{{count}} people asked",
@@ -1521,6 +1495,7 @@
         "newEvent": "Save the event first, then you can ask for traveller details.",
         "sure_one": "If you stop asking, the details one person has already added will be deleted. They can't be recovered.",
         "sure_other": "If you stop asking, the details {{count}} people have already added will be deleted. They can't be recovered.",
+        "sureUnknown": "If you stop asking for them, any details people have already entered will be deleted. They can’t be recovered.",
         "sureCta": "Stop asking",
         "turnedOn": "Done: they're asked for now.",
         "turnedOff": "Done: they're no longer asked for.",
@@ -1552,7 +1527,7 @@
     },
     "checkins": {
       "title": "Who checked in",
-      "lede": "Points are granted on check-in. This is for taking them back when needed, not for granting them: look at the metres, and whoever checked in from far away stands out.",
+      "lede": "Points are given automatically at check-in. You can take them back here.",
       "nobody": "Nobody has checked in yet.",
       "undo": "Take it back",
       "undoConfirm": "Remove check-in",
@@ -1569,7 +1544,7 @@
     "hores": {
       "title": "Hours",
       "stripTitle": "Hours at the university",
-      "why": "Only hours spent at the university count towards the end-of-year report. Anything elsewhere doesn't.",
+      "why": "Only hours spent at the university count towards the end-of-year report.",
       "atUniOn": "Happens at the university",
       "atUniOff": "Doesn't happen at the university",
       "hours": "Hours",
@@ -1586,9 +1561,6 @@
       "people_one": "{{count}} person",
       "people_other": "{{count}} people",
       "lede": "The hours come from the entry and exit times. Only fix whoever doesn't add up, and sign it off once it does.",
-      "duration": "Length",
-      "persons": "People",
-      "inTotal": "In total",
       "nobody": "Nobody is down for this yet.",
       "change": "Change",
       "backToCalc": "Back to the calculation",
@@ -1602,10 +1574,8 @@
       "signedBy": "Signed off on {{data}} by {{qui}}",
       "signedSub": "{{gent}} · {{h}} · already on everybody's profile",
       "unsign": "Undo the sign-off",
-      "unsignAsk": "Undoing it turns the hours provisional again for {{gent}}. The numbers don't change; what changes is that they say “pending” again.",
+      "unsignAsk": "If you undo it, the hours go back to pending for {{gent}}.",
       "summaryLede": "How many hours each member has this year. They count once the board signs off an activity held at the university.",
-      "totalCourse": "in total this year",
-      "withHours": "members with hours",
       "pendingWork_one": "{{h}} still to sign off, across {{count}} activity.",
       "pendingWork_other": "{{h}} still to sign off, across {{count}} activities.",
       "search": "Search by name",
@@ -1614,10 +1584,10 @@
       "toSign": "{{h}} to sign off",
       "summaryEmpty": "None yet. There will be once the first activity held at the university is signed off.",
       "noMatch": "No member by that name.",
-      "summaryNote": "Most hours first. To fix one, open the activity: nothing is edited here.",
-      "rowSub": "How many each member has this year",
-      "rowWork_one": "{{count}} activity to sign off",
-      "rowWork_other": "{{count}} activities to sign off"
+      "summaryNote": "To fix one, open the event.",
+      "line_one": "{{h}} in total · {{count}} member with hours",
+      "line_other": "{{h}} in total · {{count}} members with hours",
+      "eventLine": "{{durada}} · {{gent}} · {{total}} in total"
     }
   },
   "viatger": {
@@ -1704,7 +1674,10 @@
     "notAsked": "This event doesn't ask for traveller details.",
     "notGoing": "Traveller details are only asked of people who are going. Say you're going first.",
     "closed": "This stay is over, and the details can no longer be added or changed.",
-    "backToEvent": "Back to the event"
+    "backToEvent": "Back to the event",
+    "leaveSure": "What you typed hasn’t been saved.",
+    "leaveCta": "Leave without saving",
+    "leaveStay": "Stay here"
   },
   "language": {
     "label": "Language",
@@ -1721,7 +1694,7 @@
     "termsSub": "The rules, kept short.",
     "acceptNote": "By carrying on you accept how we handle your data.",
     "privacyBody": {
-      "lead": "This app holds your name, your face and where you go on a Friday. It is worth knowing what is in there and who sees it, so here it is without the padding.",
+      "lead": "This app holds your name, your face and which parties you go to. Here is what is stored and who sees it.",
       "who": {
         "title": "Who answers for this",
         "p1": "The data here is the responsibility of {{entity}}, tax number {{taxId}}, at {{address}}. Not of whoever built the app.",
@@ -1730,7 +1703,7 @@
       "identity": {
         "title": "Who you are",
         "p1": "You sign in with your Google account, and from there we take your name, your email and your profile picture. You then add your school, degree, year and phone number. Name and picture you can change whenever you like.",
-        "p2": "Your name, picture, school, degree and year are visible to every active member. That is on purpose — this is an association, not a mailing list — but you are better off knowing than finding out."
+        "p2": "Your name, picture, school, degree and year are visible to every active member."
       },
       "contact": {
         "title": "Your email and phone",
@@ -1763,14 +1736,14 @@
       },
       "keep": {
         "title": "How long we keep it",
-        "p1": "As things stand, plainly: apart from the log and traveller details, nothing deletes itself. Not the profile, not the phone number, not the photographs, not the history. If you leave you stop appearing everywhere, but the data stays until somebody removes it by hand.",
-        "p2": "It is something we want to fix before this grows, and in the meantime we will not quote you a deadline we do not meet."
+        "p1": "Apart from the log and traveller details, nothing deletes itself: not the profile, the phone number, the photographs or the history. If you leave you stop appearing everywhere, but the data stays until somebody removes it by hand.",
+        "p2": "We want to fix this, but there is no date yet."
       },
       "others": {
         "title": "Who else touches it",
         "p1": "The database and the photographs live on Supabase, on servers in Ireland. The page is served by Cloudflare. Google is the front door when you sign in, and since your profile picture comes from their server, Google knows when you open the app.",
         "p2": "If you turn on notifications, the message travels encrypted through your browser's push service — Google, Apple, Mozilla or Microsoft, depending on the phone — which sees that something reached you but not what it said.",
-        "p3": "There is no analytics, no advertising, and no other third-party script of any kind. We sell nothing to anybody because there is nothing to sell."
+        "p3": "There is no analytics and no advertising, and we do not sell data. When the board creates an event, it looks the place up with Komoot and OpenStreetMap."
       },
       "minors": {
         "title": "If you are not 18 yet",
@@ -1779,7 +1752,7 @@
       },
       "rights": {
         "title": "What you can ask for",
-        "p1": "You can see and change your profile in the app, take yourself off the ranking, delete your leaving photo and leave the association. That works on its own and takes effect at once.",
+        "p1": "You can see and change your profile in the app, take yourself off the ranking and delete your leaving photo. It takes effect at once. To leave the association, tell the board.",
         "p2": "For anything else — a copy of everything we hold about you, a correction, or deletion — write to {{contact}}. There is no button for it yet: a person does it by hand, which is why it can take a few days."
       },
       "changes": {
@@ -1788,10 +1761,10 @@
       }
     },
     "termsBody": {
-      "lead": "Not much, and no small print. This is a student association's app, run by four people between lectures, and the rules are the ones you were already expecting.",
+      "lead": "This is a student association's app, run by four people between lectures.",
       "what": {
         "title": "What this is",
-        "p1": "An app for seeing what is on, signing up, getting through the door and keeping an eye on the ranking. It is not a service we have sold to anybody and we charge nothing for it."
+        "p1": "An app for seeing what is on, signing up, getting through the door and following the ranking. We charge nothing for it."
       },
       "who": {
         "title": "Who can join",
@@ -1800,12 +1773,12 @@
       "you": {
         "title": "What we expect of you",
         "p1": "Your QR code is yours: hand it to somebody and they come in under your name and you keep the points. Do not do it.",
-        "p2": "In the gallery, do not post photographs of people who would rather not be in them. It is the usual rule at a party, written down.",
-        "p3": "And what you write in ideas and comments is read by everyone in the comi, with your name next to it."
+        "p2": "In the gallery, do not post photographs of people who would rather not be in them.",
+        "p3": "What you write in ideas is read by everyone in the comi, with your name next to it."
       },
       "points": {
         "title": "Points",
-        "p1": "You earn them by turning up and helping: checking in at the door, driving people, setting up, proposing an idea that ends up happening. The board or the door awards them, and the points table is public in the board area.",
+        "p1": "You earn them by turning up and helping: checking in at the door, driving people, setting up, proposing an idea that ends up happening. The board or the door awards them.",
         "p2": "If somebody gets it wrong, it gets corrected. Points are not bought and do not move from one person to another, and the ranking runs by academic year: when a new one starts, it goes back to zero."
       },
       "junta": {
@@ -1816,14 +1789,14 @@
         "title": "If a photograph should not be there",
         "p1": "Every gallery photograph has a button to ask for it to be looked at. You can say that you are in it and would rather not be, or that there is something else wrong with it.",
         "p2": "The board looks and decides. If they take it down it disappears for everybody at once, and it can be undone if it was a mistake. Whoever posted it sees that it is gone; whoever asked does not appear anywhere.",
-        "p3": "No deadline is promised. There are four of them, and the honest commitment is that they look when they see it, not that they look within twenty-four hours."
+        "p3": "There is no deadline. There are four of them and they look when they see it."
       },
       "stop": {
         "title": "If you leave",
-        "p1": "Tell the board and they will mark you as having left. You stop appearing on the lists and in the ranking. What already happened — the points from a party, the photographs of a night — stays, because it belongs to everybody who was there and not only to you."
+        "p1": "Tell the board and they will mark you as having left. You stop appearing on the lists and in the ranking. The points from a party and the photographs of a night stay, because they also belong to the others who were there."
       },
       "noguarantee": {
-        "title": "This is not a product",
+        "title": "It can fail",
         "p1": "The app can fall over on the night of a party, a notification can fail to arrive, and one day it can stop existing. We cannot promise you it will always work. If something goes wrong there is the door, a notebook and somebody writing names down, the way there always was."
       }
     }
@@ -1834,13 +1807,6 @@
     "canYou": "Can you be there?",
     "yes": "I'll be there",
     "no": "I can't be there",
-    "saidYes": "You said you'll be there.",
-    "saidYesSub": "The +{{punts}} points arrive when the meeting is closed and you're on the list.",
-    "saidYesNoPoints": "You said you'll be there.",
-    "saidNo": "You said you can't be there.",
-    "saidNoSub": "If you change your mind, come back and say so: there are few of you and it matters whether it happens.",
-    "nothing": "You haven't said anything yet.",
-    "nothingSub": "Tap one of the two buttons so the board knows whether you will be there.",
     "willBe": "{{quants}} of {{total}} will be there",
     "were": "{{quants}} of {{total}} were there",
     "points": "+{{punts}} if you're there",
@@ -1850,20 +1816,24 @@
     "closed": "Closed",
     "close": "Close it",
     "closeTitle": "Close the meeting",
-    "closeLead": "Mark who was actually there. The points come out when you close it, and not before.",
-    "closeLeadNoPoints": "Mark who was actually there. A board meeting awards no points.",
+    "closeLead": "Mark who was there. Points are given when you close it.",
+    "closeLeadNoPoints": "Mark who was there. Board meetings don't give points.",
     "wasThere": "Was there",
     "saidNoShort": "Had said they couldn't be there",
     "saidYesShort": "Had said they would be there",
     "noAnswer": "Said nothing",
     "closeCta": "Close it and give the points",
     "closeCtaNoPoints": "Close it",
-    "closeAgain": "It can be reopened until the term ends. Every change goes into the log.",
-    "shared": "handed out on closing",
+    "fix": "Correct who was there",
+    "notYet": "It hasn’t started yet. You can close it from the start time.",
+    "edit": "Edit the meeting",
+    "closeAgain": "You can correct who was there later. Points already given aren’t taken back.",
+    "closeAgainNoPoints": "You can correct who was there later.",
+    "shared": "in total",
     "actaLabel": "Minutes",
-    "actaPlaceholder": "Four lines on what was decided. Whoever wasn't there will read it.",
-    "actaHint": "Optional. If you leave it blank the meeting still closes and the minutes block appears to nobody.",
-    "done": "{{quants}} of {{total}} were there",
+    "actaPlaceholder": "What was decided",
+    "actaHint": "Optional.",
+    "done": "of {{total}} were there",
     "juntaOnly": "Board meetings are only visible to you.",
     "title": "Meetings",
     "callNew": "Call a meeting",
@@ -1912,7 +1882,7 @@
     }
   },
   "nav": {
-    "home": "Home",
+    "home": "Wall",
     "ranking": "Ranking",
     "qr": "My QR",
     "proposals": "Ideas",
@@ -1921,17 +1891,17 @@
   "onboarding": {
     "titlePending": "Nearly there",
     "title": "You're in",
-    "lede": "Five things and you're in. We already have your name and photo from Google — check they look right.",
-    "ledePending": "Five things and you're all set. We already have your name and photo from Google; the board has to accept you before you can sign up for anything.",
+    "lede": "Check your name and photo, which come from Google, and fill in the rest.",
+    "ledePending": "Check your name and photo, which come from Google. Then the board has to accept you.",
     "nameHint": "If it isn't your real name, change it in your profile: the board has to find you on the list.",
     "school": {
       "label": "Your school",
       "required": "Required",
-      "lede": "Your points go to your school. The three of them compete all year.",
+      "lede": "Your points count for your school.",
       "stats": "{{members}} members · currently {{position}} with {{points}} points",
       "noStats": "No points yet this year",
       "fora": "I'm from outside",
-      "foraHint": "I'm not at any of the three schools. My points count for me and that's it."
+      "foraHint": "I'm not from any of the three schools."
     },
     "degree": {
       "label": "Degree",
@@ -1939,7 +1909,7 @@
       "schoolFirst": "Pick your school first",
       "other": "Not on the list",
       "otherPlaceholder": "Type what it is called",
-      "listFailed": "We couldn't load the list of degrees. Carry on and add it later from your profile."
+      "listFailed": "We couldn’t load the list of degrees. You can carry on without it."
     },
     "year": {
       "label": "Year",
@@ -1953,7 +1923,7 @@
       "label": "Phone",
       "prefix": "+34",
       "placeholder": "600 00 00 00",
-      "why": "Only so we can add you to the WhatsApp group. It doesn't appear on your profile, and only the board sees it.",
+      "why": "So we can add you to the WhatsApp group. It isn’t on your profile: the board sees it and, if you get into their car, the driver.",
       "invalid": "That number doesn't look right. Leave it blank if you would rather not."
     },
     "instagram": {
@@ -1969,113 +1939,101 @@
       "pickSchool": "Pick a school and you're in",
       "fix": "Check the phone or the Instagram"
     },
-    "later": "You can change all of this later in your profile."
+    "later": "You can change your name, photo and Instagram later in your profile. To change anything else, message the board."
   },
   "badges": {
-    "title": "Badges",
-    "all": "All of them ›",
+    "title": "Stickers",
+    "all": "See them all",
     "count": "{{n}} of {{total}}",
-    "new": "New badge",
-    "lead": "You earn them by doing things, not by asking. Nobody can hand you one.",
-    "leadEmpty": "None yet, and that's where everybody starts. They all come from turning up: the first one lands on day one.",
-    "stripEmpty": "None yet. The first one lands the first day you come.",
-    "footerGrid": "The ones you're missing tell you how they are earned. None counts down, none expires.",
-    "footer": "A badge you've earned never goes away, even if you stop meeting the condition.",
+    "new": "New sticker",
+    "lead": "You earn them by turning up and joining in.",
+    "leadEmpty": "None yet. You get the first one the first day you come.",
+    "stripEmpty": "None yet. You get the first one the first day you come.",
     "holders": "{{n}} of {{total}} have it",
     "soFar": "you're on {{n}}",
     "progress": "You're on {{n}} of {{target}}",
-    "earnedAt": "{{event}} · {{month}}",
     "primera": {
       "title": "The first one",
       "hint": "Your first check-in",
       "done": "Your first check-in",
-      "about": "The day you walked through a door and it was recorded. No other badge can come before this one.",
-      "won": "There's a first time now. It stays on your profile."
+      "about": "The first time you checked in."
     },
     "activitats": {
       "title": "Five, ten, twenty-five",
       "hint": "Come to five events",
       "done": "Events you have turned up to",
-      "about": "Events you have turned up to. One badge that levels up: there's no set of three to collect.",
-      "won": "One more event that counts. It stays on your profile."
+      "about": "Events you've been to. The number goes up at 5, 10 and 25."
     },
     "capDeSetmana": {
       "title": "Weekend away",
       "hint": "Your first country house",
       "done": "Your first country house",
-      "about": "A country house isn't a night, it's two days with the same people. The only badge that asks you to pack.",
-      "won": "First weekend away. It stays on your profile."
+      "about": "You've been on a country house weekend."
     },
     "deTot": {
       "title": "A bit of everything",
       "hint": "All three kinds of plan",
       "done": "Party, country house and activity",
-      "about": "Party, country house and activity. The comi does three very different things, and this says you have tried all three.",
-      "won": "You've done all three kinds of plan. It stays on your profile."
+      "about": "You've been to a party, a country house and an activity."
     },
     "alVolant": {
       "title": "Behind the wheel",
       "hint": "Take somebody in your car",
       "done": "You drove people there",
-      "about": "You offered seats and somebody took them. An empty offered car doesn't count: what this recognises is having driven people.",
-      "won": "You drove people there. It stays on your profile."
+      "about": "You offered your car and somebody got in."
     },
     "aMuntar": {
       "title": "Setting up",
       "hint": "Come and help set an event up",
       "done": "You came to set up",
-      "about": "You turned up before anybody else to do the part nobody sees. The board awards it with the set-up points.",
-      "won": "You came to set up. It stays on your profile."
+      "about": "You helped set up. The board gives it with the set-up points."
     },
     "copilot": {
       "title": "Passenger",
       "hint": "Ride in somebody’s car",
       "done": "You rode in somebody’s car",
-      "about": "You rode in somebody else’s car. Car sharing works when both halves show up, and this is the other one.",
-      "won": "You shared a car. It stays on your profile."
+      "about": "You've ridden in another member's car."
     },
     "vaSerIdeaMeva": {
       "title": "That was my idea",
       "hint": "An idea of yours that goes ahead",
       "done": "An idea of yours, taken up",
-      "about": "You suggested something and the board took it up. Of all the badges, this is the one that leaves the most behind.",
-      "won": "Your idea is going ahead. It stays on your profile."
+      "about": "You suggested an idea and the board accepted it."
     },
     "entradaISortida": {
       "title": "In and out",
       "hint": "Both photos from one night",
       "done": "Both photos from one night",
-      "about": "The face arriving and the face leaving, from the same party. The diptych is yours and the board can't see it.",
-      "won": "You have the whole diptych. It stays on your profile."
+      "about": "You took both photos at the same party, arriving and leaving."
     },
     "deLesPrimeres": {
       "title": "Early on",
       "hint": "Check in among the first five one night",
       "done": "Among the first five to check in",
-      "about": "Among the first five to check in, and only at events with ten people or more. Turning up early when it matters.",
-      "won": "You checked in among the first five. It stays on your profile."
+      "about": "You were among the first five to check in at an event of ten people or more."
     },
-    "latest": "Latest badge",
-    "earned": "Badge earned"
+    "earned": "Earned",
+    "mine": "Your stickers",
+    "missing": "The ones not yet",
+    "stick": "Stick it on your profile"
   },
   "profile": {
     "photo": {
       "title": "Your photo",
-      "body": "So people recognise you. That's all.",
+      "body": "Make sure your face shows.",
       "change": "Change the photo",
       "badge": "Change the photo",
-      "where": "It shows in the ranking, in the list of who is going to each party, and at the door. So you're recognised at night and from a distance.",
+      "where": "It shows in the ranking, in the list of who's going and at the door.",
       "camera": "Take one now",
       "gallery": "Pick one from the gallery",
       "google": "Go back to the Google one",
-      "clear": "Take it off, leave the stripes"
+      "clear": "Remove photo"
     },
     "name": {
       "label": "What you are called",
-      "hint": "What people actually call you, not a nickname: the board has to find you on the payments list.",
+      "hint": "Use your real name: the board has to find you on the payments list.",
       "saved": "Saved",
-      "waiting": "No signal. It saves itself when the network is back: no need to press again.",
-      "everywhere": "It'll show everywhere right away."
+      "waiting": "No signal. It saves itself when the network is back: no need to press again."
     },
     "instagram": {
       "label": "Instagram",
@@ -2087,20 +2045,18 @@
       "title": "This isn't changed here",
       "school": "School, year and degree",
       "none": "You haven't said yet",
-      "why": "Points go to your school, and changing it mid-year would move everybody's ranking. If it's wrong, write to the board."
+      "why": "Your points go to your school. If it's wrong, write to the board."
     },
     "memberSince": "member since {{year}}",
     "youAreJunta": "You're on the board",
     "stats": {
-      "points": "points",
-      "position": "of {{total}}",
-      "attended": "turned up"
+      "points": "points"
     },
     "breakdown": {
       "title": "Where the points came from",
       "times_one": "{{count}} time",
       "times_other": "{{count}} times",
-      "empty": "No points yet. Come to something and this fills itself in."
+      "empty": "You don't have any points yet."
     },
     "history": {
       "title": "The last thing you did"
@@ -2114,16 +2070,15 @@
     "settings": {
       "title": "Settings",
       "photo": "Your photo and your name",
-      "photoSubGoogle": "Right now, the Google one",
+      "photoSubGoogle": "The one from your Google account",
       "photoSubOwn": "The one you uploaded",
-      "photoSubNone": "Right now, the stripes",
+      "photoSubNone": "No photo",
       "instagram": "Instagram",
       "instagramNone": "You haven't added it yet",
       "public": "Show me in the public ranking",
       "publicOn": "You appear with your name and face.",
       "publicOff": "You don't appear, but your points still count for your school.",
       "junta": "Board area",
-      "juntaSub": "Scanner, points, invitations",
       "nights": "Your nights",
       "nightsSub": "The in-and-out diptych from every party",
       "calendar": "Mine, into the calendar",
@@ -2136,6 +2091,11 @@
       "warn_other": "You have {{count}} things still to send. Leaving now loses them.",
       "anyway": "Leave anyway",
       "wait": "Wait"
+    },
+    "penja": {
+      "penja": "Where you’ve been",
+      "next": "The next one hangs here, once you’ve been.",
+      "none": "You haven’t been to anything yet. The first one hangs here."
     }
   },
   "streak": {
@@ -2152,10 +2112,9 @@
     "note": "Only events you could have come to count. A waiting list never breaks it.",
     "broken": {
       "title": "The streak stopped at {{n}}",
-      "body": "Those {{n}} stay as your best. The next event starts another one, the same for everybody.",
+      "body": "Your next event starts a new one.",
       "ok": "Got it"
-    },
-    "atStake": "You're on {{n}} in a row. This one counts."
+    }
   },
   "hores": {
     "title": "Your hours",
@@ -2163,7 +2122,7 @@
     "none": "no hours this year",
     "activities_one": "{{count}} activity",
     "activities_other": "{{count}} activities",
-    "window": "{{des}} → {{fins}}",
+    "window": "{{des}} - {{fins}}",
     "today": "today",
     "always": "everything you've done",
     "pending": "{{h}} still to sign off",
@@ -2179,7 +2138,7 @@
   "member": {
     "gone": {
       "title": "This member is no longer here",
-      "body": "A profile stops being visible when somebody leaves the comi. What they did stays in the board's log."
+      "body": "They're no longer in the association."
     },
     "isYou": "This is you",
     "instagram": "Instagram profile",
@@ -2187,11 +2146,9 @@
     "juntaSheet": "Their points record",
     "juntaSheetSub": "Ledger, adjustments and warnings. Only the board sees it.",
     "standing": {
-      "hidden": "They have asked to stay out of the ranking, so their points aren't shown here."
+      "hidden": "Not in the ranking."
     },
     "streak": {
-      "none": "no streak running",
-      "never": "No streak yet.",
       "best": "Their best run: {{best}}",
       "bestNow": "Their best run, right now."
     },
@@ -2200,15 +2157,13 @@
     },
     "nights": {
       "title": "Where they have been",
-      "count_one": "{{count}} activity",
-      "count_other": "{{count}} activities",
       "empty": "Not down for any activity yet."
     }
   },
   "pending": {
     "eyebrow": "You aren't in yet",
     "title": "The board has to let you in",
-    "body": "Signing in with Google tells us who you are. Being part of the comi is another thing, and somebody on the board has to say so.",
+    "body": "Somebody on the board has to review your request.",
     "canLabel": "You can already",
     "can": "See the calendar",
     "cannotLabel": "Not yet",
@@ -2218,7 +2173,7 @@
     "haveCode": "I have an invitation code",
     "haveCodeHint": "With a code you're in at once. Without one, somebody on the board has to approve you by hand.",
     "codeTitle": "The invitation code",
-    "codeBody": "The one the board hands out in the group. Enter one and you're in.",
+    "codeBody": "You'll find it in the WhatsApp group.",
     "codeLabel": "The code",
     "codePlaceholder": "Paste it here",
     "codeCta": "Go in with the code",
@@ -2256,19 +2211,18 @@
     "schools": "Schools",
     "schoolFoot_one": "{{members}} members · {{count}} event",
     "schoolFoot_other": "{{members}} members · {{count}} events",
-    "yours": "yours",
     "thisWeek_one": "+{{count}} this week",
     "thisWeek_other": "+{{count}} this week",
     "individual": "Individual",
-    "listed": "{{count}} on the list",
     "mine": "You · {{name}}",
     "cutOff": "Showing the top positions.",
-    "nothingYet": "Nobody has any points yet. The first event gets it started."
+    "nothingYet": "No points yet",
+    "schoolsPerCap": "Average points per member",
+    "all": "The whole list: {{count}}"
   },
   "rides": {
     "title": "Lifts",
     "blockTitle": "Getting there",
-    "blockSummary": "{{cars}} · {{seats}}",
     "cars_one": "{{count}} car",
     "cars_other": "{{count}} cars",
     "seatsLeft_one": "{{count}} seat left",
@@ -2277,9 +2231,7 @@
     "riding_one": "{{count}} riding",
     "riding_other": "{{count}} riding",
     "goUp": "Get a lift",
-    "iDrive": "I'm driving and have seats",
-    "drivingPays": "Bringing people in your car is worth {{points}}. It's the only way to score that doesn't go through the bar.",
-    "lede": "Whoever wants a lift. You can sort the petrol out between you.",
+    "lede": "You split the petrol between you.",
     "offer": "Offer your car · {{points}}",
     "offerShort": "I can drive",
     "carOf": "{{who}}'s car",
@@ -2287,8 +2239,6 @@
     "drives": "Driving",
     "you": "You",
     "freeSeat": "free",
-    "freeSeats_one": "Room for {{count}} more",
-    "freeSeats_other": "Room for {{count}} more",
     "full": "Full",
     "join": "Take a seat",
     "leave": "Give up this seat",
@@ -2305,27 +2255,25 @@
     "timePast": "That time has already gone. Sure?",
     "howMany": "How many seats",
     "notes": "Anything else",
-    "notesPlaceholder": "If you smoke in the car, if the boot is full, if you're coming back Sunday afternoon… a few words.",
+    "notesPlaceholder": "Boot is full, coming back Sunday afternoon…",
     "phoneNote": "You'll see the number of whoever gets in, in case you have to wait five minutes. They don't see yours.",
     "phoneToDriver": "If you get in, the driver sees your phone in case they have to wait. The other passengers don't.",
     "offerCta": "Offer the car",
     "pointsLater": "The {{points}} are for the people you take, and they go on when you're back.",
-    "onlyOne": "One so far. More will turn up, but this one is definitely going.",
-    "beFirst": "Be first and pick your seat. The other cars appear once there are people: it always goes that way.",
     "emptyTitle": "No cars yet",
-    "emptyLede": "If you have a car, say so now: people sign up for the journey before they sign up for the house.",
-    "emptyFoot": "Bringing people is worth {{points}}, and you don't have to drink anything to earn them.",
+    "emptyLede": "If you have a car, offer seats.",
+    "emptyFoot": "Giving people a lift earns {{points}}.",
     "loading": "Loading the cars…",
     "failed": "The cars couldn't be read",
-    "failedSub": "We don't know whether there are any, or whether you have a seat. Don't stay home over this.",
+    "failedSub": "Try again, or ask in the group.",
     "failedGroup": "Message the group",
-    "failedKeep": "If you already had a seat, you still have it: nobody loses that.",
+    "failedKeep": "If you already had a seat, you keep it.",
     "driverPhones": "Only you see these numbers, and only for the people in your car. They don't see yours, or each other’s.",
     "call": "Call",
     "nudge": "Tell them all",
     "nudgeText": "It's {{who}} — I'm driving to {{event}}: {{when}} from {{from}}.",
     "withdraw": "Take the car back",
-    "withdrawSure": "If you take it back, the {{count}} of them lose their seats. Tell them in the group yourself, and do it early, not on Friday.",
+    "withdrawSure": "If you withdraw it, all {{count}} lose their seat. Tell them in the group.",
     "boarded_one": "{{count}} is in",
     "boarded_other": "{{count}} are in",
     "nobodyYet": "Nobody yet",
@@ -2338,14 +2286,18 @@
     "holdFor": "For whom",
     "holdNote": "You hold the seat and they take it whenever they like.",
     "held": "Held",
-    "invited": "Invited",
     "inviteSearch": "Search by name",
     "inviteNobody": "Nobody left to invite: they're either already in a car, or they are you.",
     "yourSeat": "A seat is being held for you",
     "yourSeatSub": "{{who}} is holding you a seat. Take it if you're going.",
     "takeIt": "I'm in",
     "declineIt": "Not going",
-    "invitedOk": "Seat held. Now it's their call."
+    "invitedOk": "Seat held. Now it's their call.",
+    "myCar": "Your car",
+    "ends": "The event ends",
+    "timeEarly": "This is before it starts. Are you sure?",
+    "returnNote": "This is the time you set off. Put the return time in the notes.",
+    "returnNoteEnd": "This is the time you set off. The event ends {{when}}; if you head back at another time, say so in the notes."
   },
   "scanner": {
     "ok": "Checked in",
@@ -2357,8 +2309,12 @@
     "notAMember": "This QR isn't one of ours",
     "memberInactive": "This account isn't active yet",
     "eventNotOpen": "This event isn't open",
-    "error": "Couldn't connect. Try again",
-    "queued": "Saved. It'll send once there's signal",
+    "error": "No answer. It is saved",
+    "unchecked": "Not checked",
+    "okUnpaid": "Checked in · hasn't paid",
+    "okWaitlist": "Was on the waiting list",
+    "okWaitlistUnpaid": "Waiting list · hasn't paid",
+    "memberLeft": "No longer a member",
     "notSaved": "Couldn't save it or send it",
     "refused": "It couldn't be accepted",
     "action": {
@@ -2366,12 +2322,15 @@
       "okWalkinReview": "Check they pay on the way in, or note it down.",
       "okWalkinReviewFree": "Places are capped. Note it down so the count adds up.",
       "okWalkinReviewUnknown": "Note it down so the board can square it up.",
-      "alreadyCheckedIn": "They already came through. If they insist, look them up under check-in by name.",
+      "alreadyCheckedIn": "They already came through.",
       "notAMember": "Ask their name and find them by hand. Don't wave them through unrecorded.",
       "memberInactive": "Have them ask to join. Approve them tomorrow from the board area.",
       "eventNotOpen": "Check this is the right event and that it's published.",
       "notSaved": "It won't go by itself. Ask their name and check them in by name once the signal is back.",
       "refused": "They're not in. Ask their name and look them up under check-in by name.",
+      "unchecked": "It's saved. Ask their name.",
+      "memberLeft": "Talk to the board about it.",
+      "enteredAt": "Came in at {{hora}}.",
       "error": "Keep scanning. It sends itself when the signal comes back."
     }
   },
@@ -2383,8 +2342,83 @@
   },
   "units": {
     "points_one": "{{count}} point",
-    "points_other": "{{count}} points",
-    "placesLeft_one": "{{count}} place left",
-    "placesLeft_other": "{{count}} places left"
+    "points_other": "{{count}} points"
+  },
+  "tires": {
+    "perduda": "Your answer to “{{titol}}” didn't go through. Give it again from the poster.",
+    "obre": "Open the poster",
+    "nom": "Are you coming?",
+    "cua": "Queue up",
+    "demana": "Ask for a place",
+    "espera": "One moment…",
+    "pista": {
+      "lliure": "A place is free",
+      "si": "People will see you’re going",
+      "cua": "The queue is private",
+      "demana": "The board decides"
+    },
+    "feta": {
+      "reunioNo": "You won't be there",
+      "si": "It’s yours",
+      "siSub": "Can’t make it? Tear another",
+      "cua": "You’re in the queue",
+      "cuaSub": "{{position}} on the list",
+      "demanada": "Asked for",
+      "potser": "Maybe",
+      "no": "Not going",
+      "reunio": "You’ll be there",
+      "reunioSub": "Points once it’s closed"
+    },
+    "perd": {
+      "placa": "It's full: if you give up your place, someone else can take it.",
+      "aprovada": "The board had already accepted you. If you change your answer, you'll have to ask again.",
+      "dades": "The traveller details you filled in will be deleted.",
+      "potserDades": "If you had filled in your traveller details, they will be deleted.",
+      "cta": "Change my answer"
+    },
+    "dit": {
+      "reunioNo": "OK. Everyone called to the meeting will see it.",
+      "potser": "Down as a maybe, which doesn't hold a place. Only the board sees it.",
+      "no": "OK. Only the board sees it.",
+      "cua": "You're in the queue. If a place opens up, you have to take it from here.",
+      "demanada": "Asked for. We’ll tell you in the group once it’s decided.",
+      "reunio": "Noted: you’ll be there."
+    }
+  },
+  "resguard": {
+    "title": "You’re in",
+    "with_one": "You’re going with {{count}} other person. Your face is on the list.",
+    "with_other": "You’re going with {{count}} others. Your face is on the list.",
+    "first": "You're the first to sign up.",
+    "calendar": "Add to calendar",
+    "tell": "Tell somebody",
+    "back": "Back to the poster",
+    "names": "You’re going with {{people}}."
+  },
+  "paret": {
+    "title": "The wall",
+    "more": "What else is up",
+    "until": "until {{hora}}",
+    "untilDay": "until {{dia}}",
+    "segell": {
+      "aqui": "You’re\nhere",
+      "hiVas": "You’re\ngoing",
+      "potser": "Maybe",
+      "cua": "In the\nqueue",
+      "demanada": "Pending",
+      "ple": "Full"
+    },
+    "covered": "We can’t say yet",
+    "uncovers": "Uncovered {{when}}",
+    "clue": "Clue:",
+    "record_one": "{{count}} person was there.",
+    "record_other": "There were {{count}} of us.",
+    "photos": "See the photos",
+    "schools": "The schools, this year",
+    "yours": "{{school}}, yours",
+    "in": "You’re here",
+    "inSub": "Checked in. You've got the points.",
+    "already_one": "{{count}} already here",
+    "already_other": "{{count}} already here"
   }
 }

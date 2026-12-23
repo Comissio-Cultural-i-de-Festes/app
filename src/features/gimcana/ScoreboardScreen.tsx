@@ -4,21 +4,12 @@ import { useParams } from 'react-router'
 
 import { JuntaHeader } from '@/features/junta/JuntaHeader'
 import { errorKey } from '@/lib/errors'
+import { Nota } from '@/ui/Nota/Nota'
 
 import { fetchBoard, fetchGimcana, gimcanaKeys } from './api'
 import { teamName } from './teamName'
 
-/**
- * El marcador.
- *
- * ÉS DE LA NIT I PROU. No toca el rànquing del curs ni escriu a `points_log`, i
- * això es diu a la pantalla perquè algú ho preguntarà. Si un dia ha de comptar,
- * serà una decisió de barem i no una pantalla nova.
- *
- * Es mou quan la junta valida, i per això diu quantes fotos hi ha a la cua: un
- * marcador aturat amb dotze fotos esperant s'entén; un marcador aturat sense
- * cap explicació sembla espatllat.
- */
+/** El marcador és d'aquella nit: no toca el rànquing ni `points_log`. */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 
@@ -46,11 +37,15 @@ export function ScoreboardScreen() {
 
   return (
     <main className="with-tabbar min-h-dvh bg-app">
-      <JuntaHeader viaHistory to={`/esdeveniment/${id}/gimcana`} label={t('gimcana.title')} />
+      <JuntaHeader
+        viaHistory
+        to={`/esdeveniment/${id}/gimcana`}
+        label={t('gimcana.title')}
+        title={t('gimcana.board')}
+      />
 
-      <div className={GUTTER}>
-        <h1 className="display text-d-s">{t('gimcana.board')}</h1>
-        <p className="mt-5 text-sm text-fg-muted [text-wrap:pretty]">
+      <div className={`pt-6 ${GUTTER}`}>
+        <p className="text-md text-fg-muted [text-wrap:pretty]">
           {open === null
             ? t('gimcana.closed')
             : open.a_la_cua > 0
@@ -64,43 +59,38 @@ export function ScoreboardScreen() {
           {t(errorKey(board.error))}
         </p>
       ) : !anyPoints ? (
-        <p className={`py-8 text-md text-fg-muted ${GUTTER} [text-wrap:pretty]`}>
-          {t('gimcana.boardEmpty')}
-        </p>
+        <div className="px-[var(--ds-gutter)] pt-8">
+          <Nota titol={t('gimcana.boardEmpty')} />
+        </div>
       ) : (
         <ul className="mt-7">
           {rows.map((r, i) => (
             <li
               key={r.equip_id}
               className={
-                'flex items-center gap-[13px] border-b border-surface-4 px-[var(--ds-gutter)] py-8 ' +
-                (r.meu ? 'selected--soft' : '')
+                'flex items-center gap-6 border-b border-surface-5 px-[var(--ds-gutter)] py-7 ' +
+                (r.meu ? 'bg-brand-cta text-on-brand' : '')
               }
             >
               <p
                 className={
-                  'tabular display w-[26px] flex-none text-d-sm ' +
-                  (i === 0 ? 'text-brand-accent' : 'text-fg-faint')
+                  'tabular display w-[34px] flex-none text-d-md ' + (r.meu ? '' : 'text-fg-muted')
                 }
               >
                 {String(i + 1)}
               </p>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-[7px]">
-                  <span className="text-xl font-bold tracking-[-0.01em] [text-wrap:pretty]">
-                    {teamName(r, i, t)}
-                  </span>
+                <p className="text-2xl leading-[1.15] font-bold [text-wrap:pretty]">
+                  {teamName(r, i, t)}
                   {r.meu ? (
-                    <span className="flex-none rounded-xs bg-brand-cta px-[7px] py-[3px] text-[10.5px] font-extrabold tracking-[0.1em] whitespace-nowrap text-on-brand uppercase">
-                      {t('gimcana.yours')}
-                    </span>
+                    <span className="text-md font-semibold">{` · ${t('gimcana.yours')}`}</span>
                   ) : null}
-                </div>
-                <p className="mt-[3px] text-sm-lo text-fg-muted-lo">
+                </p>
+                <p className={'mt-1 text-md ' + (r.meu ? '' : 'text-fg-muted')}>
                   {t('gimcana.doneCount', { count: r.proves })}
                 </p>
               </div>
-              <p className="tabular display flex-none text-d-sm">{String(r.punts)}</p>
+              <p className="tabular display flex-none text-d-lg">{String(r.punts)}</p>
             </li>
           ))}
         </ul>

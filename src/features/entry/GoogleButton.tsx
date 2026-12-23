@@ -1,17 +1,6 @@
 import type { ButtonHTMLAttributes } from 'react'
 
-/**
- * The one decision on the screen.
- *
- * White with dark text, which is Google's requirement and not a style choice:
- * their guidelines allow their mark on a white or a dark button and nowhere
- * else, and a four-colour logo on brand red reads as noise anyway. So this is
- * the one button in the app that is not brand-filled, and the one that does
- * not use the display face — it is Google's control, sitting in our screen.
- *
- * Square and min-height like everything else that takes a decision here, so a
- * longer label in Spanish grows it instead of clipping.
- */
+/** Blanc i sense la lletra ni el color de marca: ho exigeixen les guies de Google. */
 
 function GoogleMark() {
   return (
@@ -45,11 +34,11 @@ export function GoogleButton({ children, ...rest }: ButtonHTMLAttributes<HTMLBut
       {...rest}
       className={
         'inline-flex min-h-[60px] w-full items-center justify-center gap-[13px] rounded-cta ' +
-        'border-0 bg-google-bg px-[18px] py-4 text-google-fg ' +
+        'border-0 bg-google-bg px-[18px] shadow-[inset_0_0_0_2px_var(--ds-google-fg)] py-4 text-google-fg ' +
         'text-lg font-bold tracking-[-0.01em] ' +
         'leading-[var(--ds-btn-leading)] text-center [text-wrap:balance] whitespace-normal ' +
         'cursor-pointer [touch-action:manipulation] [-webkit-tap-highlight-color:transparent] ' +
-        'transition-[filter,transform] duration-[var(--ds-dur-base)] ease-[var(--ds-ease)] ' +
+        'transition-[filter,transform] duration-[var(--ds-dur-micro)] ease-[var(--ds-ease)] ' +
         'hover:brightness-95 motion-safe:active:scale-[0.96] ' +
         'disabled:cursor-default disabled:opacity-45 disabled:active:scale-100'
       }

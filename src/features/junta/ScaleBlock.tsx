@@ -14,33 +14,16 @@ import { clauQueFerEstat } from './estatAvisos'
 import { type PointValue, fetchPointValues } from './eventFormApi'
 
 /**
- * What each thing is worth.
- *
- * One number per row and no way to add one. A new `clau` is a change in three
- * places — the row, a CHECK constraint, and an allowlist inside award_points —
- * and a screen can only do the first, so the row on its own would be a button
- * that exists, looks right, and fails when somebody presses it at a door. The
- * prototype already drew that button once.
- *
- * VIU AL SEU FITXER, com l'`AvisTipusBlock` que té al costat. Es demana les
- * seves dades i la seva mutació, o sigui que és un bloc i no un tros de
- * pantalla; mentre va viure dins de `ScaleScreen.tsx`, aquella pantalla era
- * dues-centes línies per muntar dues coses que no es parlen.
+ * No s'hi poden crear files: un `clau` nou necessita també una CHECK i l'allowlist
+ * d'`award_points`.
  */
 
 const LIMIT = 500
 const FILA = 'flex min-h-[60px] items-center gap-5 border-b border-surface-4 py-4'
 
 /**
- * Què vol dir cada número de la normativa, escrit sota el seu nom.
- *
- * UN PES O UN ESCALÓ SENSE LA SEVA CONSEQÜÈNCIA ÉS UN NÚMERO SOLT. «Pes d'una
- * greu: 2» no diu res a qui arriba a la junta al setembre; «avís per escrit» sí.
- * I l'escaló d'expulsió ha de dir, al mateix lloc on es mou, que el que passa en
- * arribar-hi és una votació a la reunió següent i no una baixa.
- *
- * Les claus surten de `clauQueFer` i `clauQueFerEstat`, que les escriuen senceres
- * perquè `tests/i18n-unused` les trobi.
+ * Cada número porta la seva conseqüència a sota. Les claus surten senceres de
+ * `clauQueFer` perquè `i18n-unused` les trobi.
  */
 const AJUDA: Readonly<Record<string, string | null>> = {
   pes_lleu: clauQueFer(1),
@@ -84,24 +67,9 @@ export function ScaleBlock() {
   }
 
   const rows = values.data
-  // ELS TRES ÚLTIMS GRUPS NO SÓN PUNTS: són la normativa dels avisos —què pesa
-  // cada gravetat i a quina suma hi ha cada escaló (migració 84)— i el sostre
-  // de punts que es poden treure a una persona en un curs. Viuen a
-  // `point_values` perquè és la taula que el repositori ja té per a «un número
-  // que la junta mou sense desplegar», amb la seva política, el seu grant i la
-  // seva RPC auditada fets des de la migració 25. Una taula nova per a set
-  // enters hauria estat sis peces més per mantenir.
-  //
-  // PARTITS PER PREFIX DE LA CLAU i no per `ordre`: l'ordre el pot moure la
-  // junta, i un pes que caigués al grup dels escalons per un número canviat
-  // seria una fila que diu una cosa i en fa una altra.
-  //
-  // I CADA GRUP DIU COM ES DIU UNA FILA SEVA, amb el prefix escrit sencer dins
-  // del `t()`. Això abans era un `label` que es concatenava a fora, i llavors
-  // `tests/i18n-unused.test.ts` no hi veia cap prefix —el seu escàner llegeix
-  // la part fixa del literal, i allà no n'hi havia—. Les claus del grup nou li
-  // sortien com a inabastables, que és exactament el que aquell fitxer ha de
-  // detectar; la manera de callar-lo era donar-li la veritat, no una excepció.
+  // Els tres últims grups són la normativa d'avisos i el sostre (migració 84), a
+  // `point_values`. Es parteixen per prefix i no per `ordre`; el prefix va sencer al
+  // `t()` per a `i18n-unused`.
   const nomAvisos = (clau: string) => t(`junta.config.avisos.num.${clau}`, { defaultValue: clau })
 
   const groups: readonly GroupSpec[] = [
@@ -169,12 +137,8 @@ export function ScaleBlock() {
         {t('junta.config.scale.lede')}
       </p>
 
-      {/* LA FRASE DEL «NO SE'N POT AFEGIR» VA AL MIG I NO AL FINAL, i això no és
-          maquetació: parla dels motius i dels tipus d'esdeveniment, on un `clau`
-          nou necessita també una CHECK i una allowlist. Al final de tot queia
-          just sota «Els avisos» i deia el contrari del que passa dues línies més
-          avall, on el catàleg d'avisos SÍ que en deixa afegir. Es va veure
-          obrint la pantalla, no llegint-la. */}
+      {/* La frase va entre grups: a baix de tot semblaria parlar dels avisos, on sí
+          que se'n poden afegir. */}
       {groups.slice(0, 2).map(group)}
 
       <p className="pb-9 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
@@ -192,15 +156,6 @@ export function ScaleBlock() {
   )
 }
 
-/**
- * Un grup i les seves files.
- *
- * ÉS UN COMPONENT I NO UNA FUNCIÓ DINS DEL BLOC. Era un `renderGroups`
- * declarat sota el `return` —legal per l'hoisting i il·legible per a qui llegeix
- * de dalt a baix: el JSX de la pantalla apuntava a una funció que encara no
- * havia aparegut— i es tornava a crear a cada tecla. Amb un component, React
- * pot comparar-lo i el fitxer es llegeix en l'ordre en què passen les coses.
- */
 function Group({
   heading,
   lede,
@@ -230,7 +185,7 @@ function Group({
 
   return (
     <section className="pb-9">
-      <h3 className="eyebrow text-fg-muted">{heading}</h3>
+      <h2 className="eyebrow text-fg">{heading}</h2>
       {lede === undefined ? null : (
         <p className="mt-3 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">{lede}</p>
       )}
@@ -266,26 +221,16 @@ function Group({
                 onChange={(e) => {
                   onType(id, e.target.value)
                 }}
-                className="min-h-[46px] w-[86px] flex-none border-[1.5px] border-surface-7 bg-surface-1 px-4 text-center text-lg font-bold text-fg outline-none focus:border-brand-strong"
+                className="order-1 min-h-[46px] w-[86px] flex-none border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 px-4 text-center text-lg font-bold text-fg outline-none focus:border-brand-strong"
               />
 
               {typed === undefined ? (
-                // Era un `<span>` verd i prou. Es veia igual que el
-                // `role="status"` del catàleg d'avisos que té al costat i no
-                // deia res a ningú que no mirés la pantalla: qui desa un número
-                // amb el teclat no rebia cap resposta.
-                // La ranura reserva l'amplada encara que estigui buida, o la
-                // fila salta cada cop que el «Desat» apareix i marxa, i `min-w-`
-                // perquè un botó creix, no es retalla.
+                // Amb `role="status"` i amplada reservada perquè la fila no salti.
                 <div className="min-w-[76px] flex-none text-right">
                   <DoneLine size="sm" message={saved === id ? t('junta.config.saved') : null} />
                 </div>
               ) : (
-                // EL BOTÓ DINS D'UNA RANURA I NO SOLT. `<Button>` porta
-                // `w-full` —és el que fa que un CTA ocupi la pantalla— i com a
-                // fill directe d'aquesta fila aquell 100% s'emportava l'amplada
-                // sencera i empenyia el nom i la caixeta fora. La ranura es mida
-                // pel contingut, i el 100% del botó és el 100% d'ella.
+                // Dins d'una ranura perquè `<Button>` porta `w-full`.
                 <div className="min-w-[76px] flex-none">
                   <Button
                     disabled={!valid || busy}

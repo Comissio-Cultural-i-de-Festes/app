@@ -1,27 +1,16 @@
 /**
- * Els fitxatges que el servidor va refusar mentre ningú mirava.
- *
- * La cua s'envia sola: en carregar l'app, cada vint segons i quan torna la
- * xarxa. Fins ara, quan el servidor contestava «lluny» o «tancat», la cua
- * l'esborrava i no en quedava rastre —la persona havia premut el botó, havia
- * vist «ho enviarem sol», i mai sabia que no tenia els punts. Ho descobria
- * dies després al rànquing, que és exactament la desconfiança que mata una app
- * de punts.
- *
- * Va a `localStorage` i no a la cua d'IndexedDB perquè ja no és feina
- * pendent: és una cosa dita que s'ha de llegir un cop i prou. La cua és per al
- * que encara ha de sortir.
- *
- * No s'esborra sol amb el temps. Si algú no obre l'app en dues setmanes,
- * l'avís hi segueix sent quan torna, que és precisament quan importa.
+ * Refusos rebuts quan ningú mirava. A `localStorage` i no a la cua perquè ja no s'han
+ * d'enviar, i no caduquen.
  */
 
 const KEY = 'comi.checkin.failed'
 
-/** Els veredictes que no són «fitxat». `fet` i `ja_hi_ets` no arriben aquí. */
-export type FailedState = 'lluny' | 'tancat' | 'sense_lloc' | 'no_hi_es'
+/** Els veredictes que no són «fitxat», i `refusat` quan el compte no té permís. */
+export type FailedState = 'lluny' | 'tancat' | 'sense_lloc' | 'no_hi_es' | 'refusat'
 
 export interface FailedCheckin {
+  /** De qui era. Els d'abans no ho deien: vegeu `adoptOrphans`. */
+  readonly owner?: string | undefined
   /** El `client_request_id` del fitxatge, que ja era únic. */
   readonly id: string
   readonly eventId: string
@@ -52,8 +41,21 @@ function write(rows: readonly FailedCheckin[]): void {
   }
 }
 
-export function failedCheckins(): FailedCheckin[] {
-  return read().sort((a, b) => a.takenAt - b.takenAt)
+export function failedCheckins(userId: string): FailedCheckin[] {
+  return read()
+    .filter((row) => row.owner === userId)
+    .sort((a, b) => a.takenAt - b.takenAt)
+}
+
+/** El mateix que `settleOrphans`, per als refusos. */
+export function settleFailedOrphans(de: string | null): void {
+  const rows = read()
+  if (rows.every((row) => row.owner !== undefined)) return
+  write(
+    rows.flatMap((row) =>
+      row.owner !== undefined ? row : de === null ? [] : { ...row, owner: de },
+    ),
+  )
 }
 
 /** Idempotent per `id`: la cua pot reintentar el mateix fitxatge. */
@@ -66,17 +68,12 @@ export function forgetFailed(id: string): void {
   write(read().filter((row) => row.id !== id))
 }
 
-/**
- * En tancar sessió, com les cues.
- *
- * Diu on eres i quin dia, i el telèfon es comparteix: el motiu pel qual
- * `clearAllQueues()` existeix val igual aquí. Qui entra després no ha de
- * llegir la nit de qui va sortir.
- */
-export function clearFailedCheckins(): void {
-  try {
-    localStorage.removeItem(KEY)
-  } catch {
-    // Res a fer, i tampoc no hi havia res a esborrar.
-  }
+/** Quan ja s'ha fitxat, el refús d'abans no té res a dir. */
+export function forgetFailedAt(eventId: string, userId: string | undefined): void {
+  write(read().filter((row) => row.eventId !== eventId || row.owner !== userId))
+}
+
+/** En tancar sessió s'esborren els del compte que surt: el telèfon es comparteix. */
+export function clearFailedCheckins(userId: string): void {
+  write(read().filter((row) => row.owner !== undefined && row.owner !== userId))
 }

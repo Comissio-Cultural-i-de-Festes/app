@@ -6,6 +6,7 @@ import {
   type QueuedScan,
   NotSaved,
   bumpTries,
+  canSendScan,
   dequeue,
   enqueue,
   pending,
@@ -14,13 +15,8 @@ import {
 import { supabase } from '@/lib/supabase'
 
 /**
- * The door.
- *
- * Everything here goes through `check_in`, which is idempotent on
- * `client_request_id`: the same id sent twice grants points once and reports
- * what it reported the first time. That is what makes an offline queue safe to
- * resend, and it is enforced by a partial unique index rather than by
- * anything in this file.
+ * Tot passa per `check_in`, idempotent sobre `client_request_id` (índex únic parcial):
+ * per això reenviar la cua és segur.
  */
 
 export interface CheckInResult {
@@ -34,6 +30,8 @@ export interface CheckInResult {
   readonly was_registered?: boolean
   readonly points_awarded?: number
   readonly checked_in_at?: string
+  /** Només amb `member_inactive`: per què no està actiu. */
+  readonly estat?: string
 }
 
 export interface RosterRow {
@@ -59,27 +57,13 @@ export interface ScanRequest {
 }
 
 /**
- * How long the door waits for the server before it stops waiting.
- *
- * Eight seconds. On a working connection `check_in` answers in well under
- * one; on one bar shared with a room, a lost packet costs a second, the next
- * one two, the next four, so eight lets a connection that drops two in a row
- * still answer. Much longer and the person in front of the phone gives up and
- * holds the QR out again. Much shorter and a slow answer becomes "queued",
- * which costs the verdict: a QR that has not reached the server has no name
- * and no status, only "saved".
- *
- * Giving up does not lose the scan: it is already in the queue, and the flush
- * resends it with the same id, which `check_in` grants once. What giving up
- * cannot do is recall a request that is already on its way. An abandoned
- * check-in can still land after somebody has pressed "Desfés", and then the
- * person is back in with nothing on screen to say so. Closing that needs
- * `check_in` to recognise an id that was undone, which is a migration, not
- * something this file can promise.
+ * 8 s: aguanta paquets perduts sense fer esperar la cua. L'escaneig ja és desat. Un
+ * fitxatge abandonat pot arribar després d'un «Desfés»; evitar-ho demana una migració.
  */
 export const DOOR_TIMEOUT_MS = 8_000
 
-/** It left, or was about to, and nothing came back in time. Whether it landed is unknown. */
+/** Va sortir, o estava a punt de sortir, i no va tornar res a temps.
+ *  No se sap si ha arribat. */
 export class DoorTimeout extends Error {
   constructor() {
     super('the door did not get an answer in time')
@@ -88,25 +72,17 @@ export class DoorTimeout extends Error {
 }
 
 /**
- * A call that cannot take longer than `DOOR_TIMEOUT_MS`, whatever it is doing.
- *
- * THE ABORT ALONE DID NOT ENFORCE IT. supabase-js asks for the access token
- * before it fetches, and a token with under ninety seconds left waits for a
- * refresh from `/token` with no limit of its own. During that wait there is no
- * request for the signal to cancel: the abort fires, nothing listens, and the
- * call hangs for as long as the refresh does — every hour, and every time an
- * iPhone comes back to the app with an expired token. So the deadline is a
- * race the caller always loses on time, and the abort is kept for the case
- * where the fetch did start, so it does not go on using the one bar there is.
+ * L'abort no atura l'espera del refresc del token que supabase-js fa abans del fetch;
+ * per això el termini és també una cursa.
  */
-async function withDeadline<T>(call: (signal: AbortSignal) => PromiseLike<T>): Promise<T> {
+export async function withDeadline<T>(call: (signal: AbortSignal) => PromiseLike<T>): Promise<T> {
   const controller = new AbortController()
   let timer: ReturnType<typeof setTimeout> | undefined
   const deadline = new Promise<never>((_resolve, reject) => {
     timer = setTimeout(() => {
-      // Rejected before the abort, so the deadline is what settles the race: an
-      // aborted call can come back resolved, with an error that looks like any
-      // other network failure.
+      // Rebutjat abans de l'abort, així que el termini és el que decideix la cursa:
+      // una crida avortada pot tornar resolta, amb un error que sembla qualsevol
+      // altra fallada de xarxa.
       reject(new DoorTimeout())
       controller.abort()
     }, DOOR_TIMEOUT_MS)
@@ -135,49 +111,30 @@ export async function checkIn(request: ScanRequest): Promise<CheckInResult> {
 }
 
 /**
- * Everybody who could walk through this door.
- *
- * A non-admin gets zero rows rather than an error, which is a trap worth
- * naming: an empty list here can mean "nobody is coming" or "you are not
- * allowed to ask", and the screen must not read the second as the first.
+ * A qui no és admin li torna zero files, no un error: una llista buida no vol dir que
+ * no vingui ningú.
  */
 export async function fetchRoster(eventId: string): Promise<RosterRow[]> {
-  return unwrapAs<RosterRow[]>(supabase.rpc('checkin_roster', { p_event_id: eventId }).select('*'))
+  // Columna per columna: la funció torna també el resum del QR de cadascú, que aquí no
+  // serveix de res i és més de la meitat del que es baixa cada trenta segons.
+  return unwrapAs<RosterRow[]>(
+    supabase
+      .rpc('checkin_roster', { p_event_id: eventId })
+      .select('user_id, nombre, escola, curs, estado, pagado, checked_in'),
+  )
 }
 
 /**
- * Whether `check_in` refused the scan itself, rather than whoever sent it.
- *
- * NOT `isPermanent`, WHICH COUNTS 42501, and at `check_in` that code is never
- * about the scan: it is `private.is_admin()` saying no, which is what a phone
- * hears when its session lapsed on a bad connection and the request went out
- * as `anon`, or when somebody's junta role was taken away. Treating it as the
- * scan's fault set aside every valid scan in the queue during a flush with the
- * token refresh lost, and nothing sent them again once the session came back.
- * It is a failure like a dropped connection: the entry stays, and the next
- * flush tries it.
- *
- * What is left is about the request: class 22 — a QR that is not a uuid
- * (22P02), a QR and a name together (22023) — and class 23, a constraint the
- * row cannot satisfy. Sending any of those again gets the same answer.
+ * No és `isPermanent`: aquí 42501 vol dir sessió caducada o rol retirat, i l'escaneig
+ * s'ha de conservar. Només les classes 22 i 23 són culpa de la petició.
  */
 export function refusesTheScan(cause: unknown): cause is DbError {
   return cause instanceof DbError && /^(?:22|23)/.test(cause.code)
 }
 
 /**
- * A scan, whether or not there is any signal.
- *
- * The queue is written first and cleared on success, rather than being a
- * fallback after a failure: a request that times out after thirty seconds
- * would otherwise be lost between the two.
- *
- * A queue that could not be written does not stop the scan. It is sent all
- * the same — `check_in` is idempotent on the id whether or not a copy exists
- * on the phone — and if it lands, the answer is as good as any other. Only if
- * it does not land is the difference worth saying, and then it is `NotSaved`:
- * nothing is going to send it later, so "queued" would be a lie told to
- * somebody who will wave the person through on the strength of it.
+ * La cua s'escriu primer i s'esborra en tenir resposta. Si no es pot escriure s'envia
+ * igual, i si tampoc arriba és `NotSaved`: ningú el reenviarà.
  */
 export async function scan(request: ScanRequest): Promise<CheckInResult> {
   const queued: QueuedScan = {
@@ -188,6 +145,29 @@ export async function scan(request: ScanRequest): Promise<CheckInResult> {
     at: Date.now(),
     tries: 0,
   }
+  const id = request.clientRequestId
+  asking.set(id, null)
+  try {
+    return await scanOnce(request, queued)
+  } catch (cause) {
+    // Un buidatge pot tenir la resposta abans que aquesta crida venci, i llavors la
+    // targeta encara no hi era per sentir-la.
+    const answer = asking.get(id) ?? null
+    if (answer === null) throw cause
+    if ('refused' in answer) throw answer.cause
+    return answer.result
+  } finally {
+    asking.delete(id)
+  }
+}
+
+/** Els que esperen resposta, amb la que els hagi donat un buidatge mentrestant. */
+const asking = new Map<string, Answer | null>()
+
+type Answer =
+  { readonly result: CheckInResult } | { readonly refused: true; readonly cause: DbError }
+
+async function scanOnce(request: ScanRequest, queued: QueuedScan): Promise<CheckInResult> {
   const saved = await enqueue(queued)
 
   try {
@@ -195,32 +175,24 @@ export async function scan(request: ScanRequest): Promise<CheckInResult> {
     if (saved) await dequeue(request.clientRequestId)
     return result
   } catch (cause) {
-    // The server has said no and will say it again. The card says so now, and
-    // a copy left behind would only be sent to hear it a second time — and,
-    // first in line, would hold up every scan behind it.
+    // El servidor ha dit que no i ho tornarà a dir. La targeta ho diu ara, i una
+    // còpia deixada enrere només s'enviaria per sentir-ho una segona vegada i,
+    // al capdavant de la cua, aturaria tots els escaneigs que hi ha darrere.
     if (refusesTheScan(cause)) {
       if (saved) await dequeue(request.clientRequestId)
       throw cause
     }
     if (!saved) throw new NotSaved(cause)
-    // Left in the queue on purpose. The person in front of you goes in either
-    // way; the row catches up when the signal does.
+    // Deixat a la cua a propòsit. La persona que tens davant entra de totes dues
+    // maneres; la fila es posa al dia quan arribi el senyal.
     await bumpTries(queued)
     throw cause
   }
 }
 
 /**
- * What happened when somebody was let in.
- *
- * `queued` is not a failure. The person walked through the door; only the row
- * is late. Telling the junta to "try again" there would be advice that makes
- * things worse, so it is its own outcome with its own words.
- *
- * Every outcome carries the request that produced it. Undoing needs the
- * `clientRequestId`, and the scan that generated it is over by the time
- * anybody reaches for the button — keeping the two apart is how the id used
- * to get thrown away.
+ * `queued` no és una fallada: la persona entra i la fila arriba tard. Cada resultat
+ * porta la seva petició per poder desfer-lo.
  */
 export type DoorOutcome =
   | { readonly kind: 'sent'; readonly request: ScanRequest; readonly result: CheckInResult }
@@ -228,9 +200,9 @@ export type DoorOutcome =
       readonly kind: 'queued'
       readonly request: ScanRequest
       /**
-       * It was sent and never answered, rather than never sent. Drawn the same,
-       * because for the person at the door it is the same; undone differently,
-       * because the row may exist.
+       * Es va enviar i mai no va tenir resposta, en lloc de no enviar-se mai. Es
+       * dibuixa igual, perquè per a la persona de la porta és el mateix; es desfà
+       * diferent, perquè la fila pot existir.
        */
       readonly unanswered?: true
     }
@@ -238,25 +210,19 @@ export type DoorOutcome =
       readonly kind: 'failed'
       readonly request: ScanRequest
       /**
-       * The server answered, and the answer was no for good. Nothing was left
-       * in the queue, so the card must not say it goes on its own.
+       * El servidor ha respost, i la resposta ha estat no per sempre. No va
+       * quedar res a la cua, així que la targeta no ha de dir que s'enviarà sola.
        */
       readonly refused?: true
     }
   /**
-   * Neither on the server nor on the phone. Not `queued`, however much it
-   * looks like it from the door: nothing will ever send it, so somebody has to
-   * do it by hand.
+   * Ni al servidor ni al mòbil. No és `queued`, per molt que hi sembli des de la
+   * porta: ningú no l'enviarà mai, així que algú l'ha d'enviar a mà.
    */
   | { readonly kind: 'unsaved'; readonly request: ScanRequest }
 
 /**
- * Which of the two a thrown scan was. Offline is the queue working.
- *
- * A timeout is the queue working too, and `navigator.onLine` cannot see it: a
- * saturated network is still a network. Calling it "failed" would tell the
- * junta to try again, and trying again is a second request for something the
- * flush is already going to send.
+ * Un termini vençut també compta com a cua encara que `navigator.onLine` digui que sí.
  */
 export function outcomeFromFailure(request: ScanRequest, cause: unknown): DoorOutcome {
   if (cause instanceof NotSaved) return { kind: 'unsaved', request }
@@ -266,35 +232,27 @@ export function outcomeFromFailure(request: ScanRequest, cause: unknown): DoorOu
 }
 
 /**
- * The outcome a queued one becomes once the flush has an answer for it, or the
- * same outcome when it is about some other scan.
+ * El resultat en què es converteix un de la cua quan el buidatge ja té una
+ * resposta per a ell, o el mateix resultat quan és sobre un altre escaneig.
  */
 export function settleOutcome(outcome: DoorOutcome, answer: Settled): DoorOutcome {
-  if (outcome.kind !== 'queued' || outcome.request.clientRequestId !== answer.clientRequestId) {
-    return outcome
-  }
+  // Un tall amb la xarxa aixecada és `failed`, i també és a la cua.
+  const waiting =
+    outcome.kind === 'queued' || (outcome.kind === 'failed' && outcome.refused !== true)
+  if (!waiting || outcome.request.clientRequestId !== answer.clientRequestId) return outcome
   if ('refused' in answer) return { kind: 'failed', request: outcome.request, refused: true }
   return { kind: 'sent', request: outcome.request, result: answer.result }
 }
 
-/**
- * Taking a scan back, which is not one operation.
- *
- * Where the row is decides what has to happen, and getting it wrong is worse
- * than not offering the button: undoing a queued scan against the server would
- * hit a row that does not exist yet, and undoing a landed one by clearing the
- * queue would report success and change nothing.
- */
+/** Desfer depèn d'on és la fila: a la cua, al servidor o potser a tots dos. */
 export type UndoTarget =
-  /** It landed. There is a row, and the audited RPC is the only way to move it. */
+  /** Va arribar. Hi ha una fila, i la RPC auditada és l'única manera de moure-la. */
   | { readonly kind: 'row'; readonly eventId: string; readonly userId: string }
-  /** It never left. Removing the queue entry is the whole of it. */
+  /** Mai no va sortir. Treure l'entrada de la cua és tot. */
   | { readonly kind: 'queued'; readonly clientRequestId: string }
   /**
-   * It was sent and never answered, so it is in the queue AND may be on the
-   * server: `scan()` leaves a failure queued on purpose, and the twenty-second
-   * flush may have got through since. Both, in that order. A timeout is this
-   * case too, even though its card says "queued".
+   * Enviat sense resposta: és a la cua i potser al servidor (el buidatge també el pot
+   * haver enviat). Es treu de tots dos, en aquest ordre.
    */
   | {
       readonly kind: 'unsure'
@@ -303,7 +261,7 @@ export type UndoTarget =
       readonly userId: string
     }
 
-/** The three that admitted somebody, which are the three there is anything to take back. */
+/** Els tres que van deixar entrar algú, que són els tres que hi ha per desfer. */
 const UNDOABLE: ReadonlySet<CheckInStatus> = new Set<CheckInStatus>([
   'ok',
   'ok_walkin',
@@ -311,16 +269,13 @@ const UNDOABLE: ReadonlySet<CheckInStatus> = new Set<CheckInStatus>([
 ])
 
 /**
- * What this outcome would undo, or null when the answer is nothing.
- *
- * `already_checked_in` is the one that looks undoable and must not be: that
- * scan changed nothing, so the button would quietly take back an earlier
- * check-in somebody else made while claiming to undo the tap just made.
+ * `already_checked_in` no es desfà: aquell escaneig no va canviar res i esborraria un
+ * fitxatge anterior.
  */
 export function undoTargetOf(outcome: DoorOutcome): UndoTarget | null {
   const { request } = outcome
 
-  // Nothing was written down, and as far as anybody knows nothing landed.
+  // No s'ha escrit res, i fins on se sap, no ha arribat res.
   if (outcome.kind === 'unsaved') return null
   if (outcome.kind === 'failed' && outcome.refused === true) return null
 
@@ -330,19 +285,10 @@ export function undoTargetOf(outcome: DoorOutcome): UndoTarget | null {
     return { kind: 'row', eventId: request.eventId, userId: user_id }
   }
 
-  // A QR that never reached the server never resolved to anybody either — the
-  // token only becomes a person inside `check_in` — so the queue is all there
-  // is to go on. A name tapped on the manual list is the case that can do more.
-  //
-  // Except a QR that timed out. That one did reach the server, often enough to
-  // have landed — it was seen doing exactly that while this was tested — and
-  // dropping its queue entry would say "it never went" about somebody who is
-  // checked in. No button is the honest answer there: the person is taken back
-  // from the check-ins list once the row shows up.
-  if (outcome.kind === 'queued' && outcome.unanswered === true && request.userId === null) {
-    return null
-  }
+  // Un QR en cua no té nom. Si ha sortit sense resposta pot ser al servidor, i treure'l
+  // de la cua mentiria: no s'ofereix «Desfés».
   const neverLeft = outcome.kind === 'queued' && outcome.unanswered !== true
+  if (!neverLeft && request.userId === null) return null
   if (neverLeft || request.userId === null) {
     return { kind: 'queued', clientRequestId: request.clientRequestId }
   }
@@ -355,29 +301,75 @@ export function undoTargetOf(outcome: DoorOutcome): UndoTarget | null {
   }
 }
 
-export async function undo(target: UndoTarget): Promise<void> {
-  // Out of the queue first. The other order leaves a window where the flush
-  // picks the entry up again after the server has been told to forget it.
-  if (target.kind !== 'row') await dequeue(target.clientRequestId)
-  if (target.kind === 'queued') return
+/**
+ * L'entrada ja no és a la cua, o un reintent l'ha pogut fer arribar, i sense nom
+ * no hi ha a qui treure del servidor.
+ */
+export class MaybeSent extends Error {
+  constructor() {
+    super('the scan may have reached the server')
+    this.name = 'MaybeSent'
+  }
+}
 
-  // Under the same deadline as the check-in: a token refresh that never comes
-  // back would otherwise leave the button on "desfent" for good.
+/**
+ * `undone`: s'ha desfet al servidor un escaneig que es donava per no enviat.
+ * `nothing`: el buidatge ha portat una resposta que no deixava res per desfer.
+ * Sense valor, ha passat el que deia l'objectiu.
+ */
+export type Undone = 'undone' | 'nothing' | undefined
+
+export async function undo(target: UndoTarget): Promise<Undone> {
+  if (target.kind === 'row') {
+    await undoRow(target.eventId, target.userId, false)
+    return
+  }
+  const id = target.clientRequestId
+  // Perquè un buidatge que ja ha llegit la cua no l'enviï després d'això.
+  dropped.add(id)
+  // Un de dubtós es demana al servidor igualment; un que es donava per no
+  // enviat necessita saber com acaba.
+  const wire = target.kind === 'queued' && onTheWire?.id === id ? onTheWire : null
+  const answer = wire === null ? null : await wire.answer
+  // Primer fora de la cua: al revés, el buidatge la podria recollir després d'haver
+  // demanat desfer-la.
+  const row = (await pending()).find((item) => item.clientRequestId === id)
+  await dequeue(id)
+
+  if (target.kind === 'unsure') {
+    await undoRow(target.eventId, target.userId, true)
+    return
+  }
+  if (wire !== null && answer !== null) {
+    if ('refused' in answer) return 'nothing'
+    const { status, user_id } = answer.result
+    if (!UNDOABLE.has(status) || user_id === undefined) return 'nothing'
+    await undoRow(wire.eventId, user_id, false)
+    return 'undone'
+  }
+  if (row === undefined) throw new MaybeSent()
+  // El primer intent és el de `scan()` sense xarxa. A partir del segon, un
+  // buidatge l'ha enviat amb xarxa i pot haver arribat.
+  if (row.tries > 1) {
+    if (row.userId === null) throw new MaybeSent()
+    await undoRow(row.eventId, row.userId, true)
+    return 'undone'
+  }
+  return
+}
+
+async function undoRow(eventId: string, userId: string, mayBeMissing: boolean): Promise<void> {
+  // Sota el mateix termini que el fitxatge: un refresc de token que no torna mai
+  // deixaria el botó en «desfent» per sempre.
   const { error } = await withDeadline((signal) =>
     supabase
-      .rpc('admin_undo_checkin', {
-        p_event_id: target.eventId,
-        p_user_id: target.userId,
-      })
+      .rpc('admin_undo_checkin', { p_event_id: eventId, p_user_id: userId })
       .abortSignal(signal),
   )
   if (error === null) return
-  // P0002 is the RPC saying nobody was checked in. For a scan we were unsure
-  // about that is the answer we hoped for, and the queue entry we just removed
-  // was all there was — AS FAR AS ANYBODY CAN SEE NOW. A request abandoned on
-  // a timeout may still be travelling, and if it lands after this the person
-  // is checked in again. See `DOOR_TIMEOUT_MS`: closing that is a migration.
-  if (target.kind === 'unsure' && error.code === 'P0002') return
+  // P0002: no s'havia fitxat ningú, que és el que s'esperava d'un dubtós. Una petició
+  // vençuda encara pot arribar després (vegeu `DOOR_TIMEOUT_MS`).
+  if (mayBeMissing && error.code === 'P0002') return
   throw new DbError(error)
 }
 
@@ -387,17 +379,8 @@ export interface FlushOutcome {
 }
 
 /**
- * The answers a flush must not swallow.
- *
- * At the door these are on the card for somebody to act on. From a flush
- * there is no card: the scan was "saved" an hour ago and the person is long
- * inside. Rubbing the entry out would leave a stranger, or somebody nobody
- * charged, with no trace on any screen.
- *
- * Not `already_checked_in`. A QR held in front of the lens with no signal is
- * read every two seconds and queued each time; the first lands and the rest
- * all come back "already in". Keeping those would bury the ones above in noise
- * about one person who is, in fact, in.
+ * Respostes que el buidatge ha de guardar perquè algú les miri. `already_checked_in`
+ * no: un QR aguantat davant la càmera en genera moltes.
  */
 const NEEDS_A_LOOK: ReadonlySet<CheckInStatus> = new Set<CheckInStatus>([
   'not_a_member',
@@ -407,24 +390,8 @@ const NEEDS_A_LOOK: ReadonlySet<CheckInStatus> = new Set<CheckInStatus>([
 ])
 
 /**
- * Sends whatever is waiting. Stops at the first failure rather than hammering.
- *
- * EXCEPT A FAILURE THAT WILL NEVER STOP FAILING. A scan `check_in` raises an
- * error about — a token that is not a uuid, read off somebody else's QR with
- * no signal — used to sit at the front and end every run at the same place,
- * so nothing behind it was ever sent again. It is set aside instead, marked
- * with the code it got, and the run carries on. A scan that is not ours but
- * well formed does not raise anything: `check_in` answers `not_a_member`,
- * and that is the other thing set aside, with every answer in `NEEDS_A_LOOK`.
- * Kept rather than dropped, both of them: somebody walked through the door
- * and the junta has to see who (`HeldScans`).
- *
- * ONE AT A TIME. It is called by a twenty-second timer, by the `online` event
- * and by both door screens, and with an eight-second deadline per item two
- * runs overlap easily. Two runs read the same snapshot and send the same
- * entries twice. `check_in` makes that harmless for points, but the second
- * copy is a request that can still be on its way after an undo. A caller who
- * arrives during a run gets that run's answer.
+ * Els que `check_in` refusa o necessiten mirar-se s'aparten en lloc d'aturar la cua. Un
+ * sol buidatge alhora: dos enviarien el mateix i un podria arribar després d'un desfer.
  */
 export function flushQueue(): Promise<FlushOutcome> {
   flushing ??= drain().finally(() => {
@@ -435,13 +402,18 @@ export function flushQueue(): Promise<FlushOutcome> {
 
 let flushing: Promise<FlushOutcome> | null = null
 
+/** L'escaneig que el buidatge té en camí, per a qui el vulgui desfer. */
+let onTheWire: {
+  readonly id: string
+  readonly eventId: string
+  readonly answer: Promise<Settled | null>
+} | null = null
+
+/** Els que s'han desfet: un buidatge amb la llista ja llegida no els envia. */
+const dropped = new Set<string>()
+
 /**
- * What the server finally said about a scan that was left in the queue.
- *
- * `scan()` answers "saved" and the screen draws that; the answer arrives later
- * from a flush that no screen is waiting on. Without this the row kept saying
- * "desat, s'enviarà" until the page was reloaded, long after the queue count
- * had gone to zero.
+ * El que respon el servidor a un escaneig que la pantalla encara mostra com a «desat».
  */
 export type Settled =
   | { readonly clientRequestId: string; readonly result: CheckInResult }
@@ -456,7 +428,11 @@ export function onSettled(listener: (answer: Settled) => void): () => void {
   }
 }
 
-function announce(answer: Settled): void {
+function announce(answer: Settled, cause?: DbError): void {
+  if (asking.has(answer.clientRequestId)) {
+    if ('result' in answer) asking.set(answer.clientRequestId, { result: answer.result })
+    else if (cause !== undefined) asking.set(answer.clientRequestId, { refused: true, cause })
+  }
   for (const listener of settledListeners) listener(answer)
 }
 
@@ -466,6 +442,17 @@ async function drain(): Promise<FlushOutcome> {
   let refused = 0
 
   for (const item of waiting) {
+    if (dropped.has(item.clientRequestId)) continue
+    if (!canSendScan(item)) break
+    let settle: (answer: Settled | null) => void = () => undefined
+    onTheWire = {
+      id: item.clientRequestId,
+      eventId: item.eventId,
+      answer: new Promise((resolve) => {
+        settle = resolve
+      }),
+    }
+    let answer: Settled | null = null
     try {
       const result = await checkIn(item)
       if (NEEDS_A_LOOK.has(result.status)) {
@@ -473,21 +460,27 @@ async function drain(): Promise<FlushOutcome> {
           kind: 'answered',
           status: result.status,
           nombre: result.nombre ?? null,
+          ...(result.estat === undefined ? {} : { estat: result.estat }),
         })
       } else {
         await dequeue(item.clientRequestId)
       }
-      announce({ clientRequestId: item.clientRequestId, result })
+      answer = { clientRequestId: item.clientRequestId, result }
+      announce(answer)
       sent += 1
     } catch (cause) {
       if (refusesTheScan(cause)) {
         await setHeld(item.clientRequestId, { kind: 'refused', code: cause.code })
-        announce({ clientRequestId: item.clientRequestId, refused: true })
+        answer = { clientRequestId: item.clientRequestId, refused: true }
+        announce(answer, cause)
         refused += 1
         continue
       }
       await bumpTries(item)
       break
+    } finally {
+      settle(answer)
+      onTheWire = null
     }
   }
 
@@ -495,29 +488,16 @@ async function drain(): Promise<FlushOutcome> {
 }
 
 /**
- * Whether sending a held scan again could get a different answer.
- *
- * `event_not_open` can: it is about the event, not the scan. Unpublished for
- * ten minutes by mistake, every scan flushed in those ten minutes came back
- * with it, and without a way to send them again they stayed aside for good.
- * `check_in` answers it before writing anything, so the same id goes through
- * once the event is open.
- *
- * The other answers cannot: they landed, and the same id replays the same
- * answer. The refused ones are errors about the request, which should come
- * back the same too; they are let through for the case nobody has thought of
- * yet, at the cost of one request each.
+ * `event_not_open` es pot reenviar: parla de l'esdeveniment, no escriu res i passa quan
+ * s'obre. Les respostes ja registrades tornarien iguals.
  */
 export function resendable(held: Held): boolean {
   return held.kind === 'refused' || held.status === 'event_not_open'
 }
 
 /**
- * The held scans that could get another answer (`resendable`), sent once more.
- *
- * AFTER THE FLUSH THAT IS RUNNING, NOT INSIDE IT. A run already under way
- * read its list before the marks came off, and `flushQueue` hands a caller the
- * run in progress, so the button would have done nothing visible.
+ * Després del buidatge en curs i no a dins: aquell ja havia llegit la llista amb les
+ * marques.
  */
 export async function resendHeld(): Promise<FlushOutcome> {
   for (const item of await pending()) {
@@ -529,7 +509,7 @@ export async function resendHeld(): Promise<FlushOutcome> {
   return flushQueue()
 }
 
-/** Forgets one. The junta has seen the line and dealt with it by hand. */
+/** Descarta'n un. La junta ha vist la línia i ho ha resolt a mà. */
 export async function discardHeld(clientRequestId: string): Promise<void> {
   await dequeue(clientRequestId)
 }
@@ -539,10 +519,11 @@ export async function awardPoints(
   eventId: string,
   motivo: string,
   puntos: number,
+  /** Per a cada persona que ja els té, abans de passar a la següent. */
+  onGiven?: (userId: string) => void,
 ): Promise<void> {
-  // One call each rather than one call with an array: award_points is the
-  // audited unit, and a partial failure that has already credited four people
-  // must leave those four credited.
+  // Una crida per persona: `award_points` és la unitat auditada i un error a mitges no
+  // ha de desfer les fetes.
   for (const userId of userIds) {
     const { error } = await supabase.rpc('award_points', {
       p_user_id: userId,
@@ -551,33 +532,14 @@ export async function awardPoints(
       p_puntos: puntos,
     })
     if (error) throw new DbError(error)
+    onGiven?.(userId)
   }
 }
 
-/**
- * How an outcome is drawn, wherever it is drawn.
- *
- * A queued scan borrows the "in, but look at this later" presentation. It is
- * not a success — nothing has been checked against the database yet — and not
- * a failure either, because the person is through the door. `ok_walkin_review`
- * already means exactly that, so it gets the same tick with a mark beside it
- * and the same double buzz.
- *
- * IT BORROWS THE SIGNAL, NOT THE WORDS. What was borrowed whole also carried
- * `actionKey`, which for `ok_walkin_review` reads "make sure they pay before
- * they come in" — said about somebody the server has never answered for, at a
- * door where the activity may well be free. `messageKey` was already being
- * replaced for the same reason and the line under it was missed.
- *
- * It goes to null rather than to a queued sentence of its own: the action line
- * is what the person holding the phone should do now, and with the scan safe
- * in the queue there is nothing. Inventing one would have repeated the
- * headline, which already says it is saved and will go when the signal does.
- */
+/** Sense resposta no s'ha comprovat res: ni ✓ ni error. */
 export function presentationOf(outcome: DoorOutcome): ScanPresentation {
   if (outcome.kind === 'sent') return SCAN_PRESENTATION[outcome.result.status]
-  // The error's colour and buzz, and words of its own: "could not connect, it
-  // goes on its own" is what a failed scan says, and this one will not.
+  // El color i el senyal de l'error, i paraules pròpies: aquest no s'enviarà sol.
   if (outcome.kind === 'unsaved') {
     return {
       ...SCAN_PRESENTATION.error,
@@ -592,8 +554,10 @@ export function presentationOf(outcome: DoorOutcome): ScanPresentation {
       actionKey: 'scanner.action.refused',
     }
   }
-  if (outcome.kind === 'queued') {
-    return { ...SCAN_PRESENTATION.ok_walkin_review, messageKey: 'scanner.queued', actionKey: null }
+  return {
+    ...SCAN_PRESENTATION.ok_walkin_review,
+    icon: 'alert',
+    messageKey: 'scanner.unchecked',
+    actionKey: 'scanner.action.unchecked',
   }
-  return SCAN_PRESENTATION.error
 }

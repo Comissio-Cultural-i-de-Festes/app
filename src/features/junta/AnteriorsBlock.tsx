@@ -11,23 +11,11 @@ import { NavRow } from '@/ui/Row/Row'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { fetchJuntaAnteriors, juntaEventKeys, juntaHorizonIso } from './eventsApi'
+import { Button } from '@/ui/Button/Button'
 
 /**
- * Les activitats que ja s'han acabat, plegades al rebedor (issue #29).
- *
- * EL QUE FALTAVA ERA EL CAMÍ, NO LA PANTALLA. Des de l'issue #28 cada activitat
- * té les seves eines a la fitxa —punts, pagaments, qui ha fitxat—, però l'única
- * llista que hi portava era «els que venen», i una festa en surt l'endemà. El
- * diumenge a la tarda no es podia arribar a la de dissabte per donar els punts
- * del desmuntatge; el dilluns, a la casa rural per cobrar qui va pagar en mà.
- *
- * PLEGADA I SENSE DEMANAR RES FINS QUE S'OBRE. El rebedor s'obre a la porta,
- * amb la xarxa de la casa rural, i aquesta llista no és el que es busca allà;
- * una consulta més a cada obertura per a una cosa que es fa el dilluns no
- * compensa. Oberta, se'n demanen deu, i deu més cada cop que cal.
- *
- * SENSE REUNIONS, com «els que venen»: tenen el seu bloc al rebedor, que ja
- * ensenya les tancades, i no tenen eines a la fitxa més enllà de qui ha fitxat.
+ * Plegades i sense consultar fins que s'obren, perquè el rebedor s'obre amb mala xarxa.
+ * Sense reunions, que tenen bloc propi.
  */
 
 const PAGE = 10
@@ -83,13 +71,14 @@ export function AnteriorsBlock() {
               <p role="alert" className="text-md font-bold text-error [text-wrap:pretty]">
                 {t(errorKey(anteriors.error))}
               </p>
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
+                className="mt-5"
                 onClick={() => void anteriors.refetch()}
-                className="mt-5 min-h-[46px] border-[1.5px] border-warning px-5 text-md font-bold text-warning"
               >
                 {t('actions.retry')}
-              </button>
+              </Button>
             </div>
           ) : rows.length === 0 ? (
             <p className="mt-6 text-md text-fg-muted [text-wrap:pretty]">
@@ -116,16 +105,16 @@ export function AnteriorsBlock() {
               {/* Si n'han arribat menys de les que es demanaven, no n'hi ha
                   més: el botó seria una promesa buida. */}
               {rows.length < n ? null : (
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  className="mt-6"
                   disabled={anteriors.isFetching}
                   onClick={() => {
                     setN(n + PAGE)
                   }}
-                  className="mt-6 min-h-[46px] w-full border-[1.5px] border-surface-7 px-5 text-md font-bold text-fg-secondary [text-wrap:balance] disabled:opacity-70"
                 >
                   {anteriors.isFetching ? t('state.loading') : t('junta.home.anteriorsMore')}
-                </button>
+                </Button>
               )}
             </>
           )}

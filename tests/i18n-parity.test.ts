@@ -6,9 +6,9 @@ import es from '../src/i18n/locales/es.json'
 import { SCAN_PRESENTATION } from '../src/design/states'
 
 /**
- * Catalan is the source. A key that exists there and is missing elsewhere ends
- * up on screen as a raw key like `errors.qrExpired`, which is the failure mode
- * this file exists to prevent.
+ * El català és la font. Una clau que existeix allà i falta en els altres idiomes
+ * acaba a la pantalla com una clau en brut, com `errors.qrExpired`, que és el
+ * mode de fallada que aquest fitxer existeix per evitar.
  */
 
 interface Tree {
@@ -53,8 +53,8 @@ describe('i18n parity', () => {
   for (const { locale, entries } of targets) {
     it(`${locale}.json defines no key ca.json lacks`, () => {
       const known = new Set(sourceKeys)
-      // A locale may legitimately add a plural category Catalan does not use
-      // (Spanish has `many` for 1e6+), so those are allowed through.
+      // Un idioma pot afegir legítimament una categoria de plural que el català no
+      // fa servir (l'espanyol té `many` per a 1e6+), així que es deixen passar.
       const extra = entries
         .map(([k]) => k)
         .filter((k) => !known.has(k) && !(PLURAL_SUFFIX.test(k) && sourceBases.has(stripPlural(k))))
@@ -78,7 +78,7 @@ describe('i18n parity', () => {
       const broken: string[] = []
       for (const [key, value] of source.entries) {
         const translated = map.get(key)
-        if (translated === undefined) continue // the first test reports this
+        if (translated === undefined) continue // el primer test ho informa
         const want = placeholders(value).join(',')
         const got = placeholders(translated).join(',')
         if (want !== got) broken.push(`${key}: ca has [${want}], ${locale} has [${got}]`)
@@ -89,8 +89,8 @@ describe('i18n parity', () => {
 
   for (const { locale, entries } of all) {
     it(`${locale}.json never hardcodes the association`, () => {
-      // The name comes from configuration so another campus association can
-      // reuse this. Interpolate it: t('…', { association: brand.name }).
+      // El nom ve de la configuració perquè una altra associació el pugui reutilitzar.
+      // Cal interpolar-lo: t('…', { association: brand.name }).
       const forbidden = /comissi[oó] cultural|tecnocampus/i
       const offenders = entries
         .filter(([, v]) => forbidden.test(v))
@@ -102,8 +102,8 @@ describe('i18n parity', () => {
   }
 
   it('has a string for every scanner outcome', () => {
-    // states.ts names an i18n key per check-in result. A missing one would
-    // show a raw key on the scanner, at the door, mid-event.
+    // states.ts assigna una clau i18n a cada resultat de fitxada. Una que faltés
+    // mostraria una clau en brut a l'escàner, a la porta, en ple esdeveniment.
     const missing = Object.values(SCAN_PRESENTATION)
       .map((p) => p.messageKey)
       .filter((key) => !sourceKeys.includes(key))

@@ -22,19 +22,11 @@ import {
   rideKeys,
   withdrawRide,
 } from './api'
+import { Button, ButtonLink } from '@/ui/Button/Button'
 
 /**
- * The driver's own car, with the numbers.
- *
- * This is the only screen in the app that shows somebody else's phone number,
- * and it does it in one direction: a driver sees their passengers, passengers
- * see nobody, and an admin looking at the same car sees nobody either. The rule
- * is `ride_phones`, not this file — an empty list here means the function said
- * no, and there is nothing to filter.
- *
- * Telling everybody at once goes through WhatsApp, which is the association's
- * announcement channel and the only one that reaches everybody today. When push
- * notifications land it is the same button with a different engine behind it.
+ * Només el conductor veu telèfons; la regla és `ride_phones`, i una llista buida vol
+ * dir que ha dit que no.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -157,7 +149,7 @@ export function MyRideScreen() {
                   key={r.user_id}
                   className={`flex min-h-[64px] items-center gap-5 border-t border-surface-4 py-6 ${GUTTER}`}
                 >
-                  <Avatar src={null} size={40} />
+                  <Avatar src={null} size={36} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-base font-bold">{r.nombre}</span>
                     <span className="tabular mt-[2px] block text-sm-lo text-[var(--ds-text-muted-lo)]">
@@ -165,12 +157,14 @@ export function MyRideScreen() {
                     </span>
                   </span>
                   {r.telefon === null ? null : (
-                    <a
+                    <ButtonLink
+                      variant="secondary"
+                      size="sm"
+                      className="flex-none"
                       href={`tel:${r.telefon.replace(/\s/g, '')}`}
-                      className="flex min-h-[44px] flex-none items-center border-[1.5px] border-surface-7 px-5 text-sm font-bold text-fg no-underline"
                     >
                       {t('rides.call')}
-                    </a>
+                    </ButtonLink>
                   )}
                 </li>
               ))}
@@ -182,12 +176,12 @@ export function MyRideScreen() {
               {t('rides.driverPhones')}
             </p>
 
-            {/* Holding a seat, not filling one. The sentence saying so is above
-                the picker rather than under it: it is the whole difference
-                between this and adding somebody to your car. */}
+            {/* Es reserva un seient, no s'omple. La frase que ho diu va per sobre del
+                selector i no per sota: és tota la diferència entre això i afegir
+                algú al teu cotxe. */}
             {mine.seats.length >= mine.places ? null : inviting ? (
-              <div className="mt-8 border-l-[3px] border-brand bg-surface-1 px-6 pt-6 pb-7">
-                <p className="eyebrow text-fg-muted">{t('rides.holdFor')}</p>
+              <div className="mt-8 bg-surface-3 px-6 pt-6 pb-7">
+                <p className="eyebrow text-fg">{t('rides.holdFor')}</p>
                 <p className="mt-3 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
                   {t('rides.holdNote')}
                 </p>
@@ -199,7 +193,7 @@ export function MyRideScreen() {
                   aria-label={t('rides.inviteSearch')}
                   placeholder={t('rides.inviteSearch')}
                   autoComplete="off"
-                  className="mt-5 min-h-[48px] w-full border-[1.5px] border-surface-7 bg-surface-1 px-5 text-md font-semibold text-fg outline-none focus:border-brand-strong placeholder:font-medium placeholder:text-fg-faint"
+                  className="mt-5 min-h-[48px] w-full border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 px-5 text-md font-semibold text-fg outline-none focus:border-brand-strong placeholder:font-medium placeholder:text-fg-faint"
                 />
                 <ul className="mt-4 max-h-[280px] overflow-y-auto">
                   {(candidates.data ?? [])
@@ -215,7 +209,7 @@ export function MyRideScreen() {
                           }}
                           className="flex min-h-[52px] w-full items-center gap-4 border-b border-surface-4 text-left disabled:opacity-60"
                         >
-                          <Avatar src={c.avatar_url} size={30} />
+                          <Avatar src={c.avatar_url} size={36} />
                           <span className="min-w-0 flex-1 truncate text-base font-semibold">
                             {c.nombre}
                           </span>
@@ -239,16 +233,16 @@ export function MyRideScreen() {
                 </button>
               </div>
             ) : (
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                className="mt-8"
                 onClick={() => {
                   setHeld(null)
                   setInviting(true)
                 }}
-                className="mt-8 min-h-[52px] w-full border-[1.5px] border-surface-7 px-6 text-md font-bold text-fg [text-wrap:balance]"
               >
                 {t('rides.hold')}
-              </button>
+              </Button>
             )}
 
             {held === null ? null : (
@@ -266,14 +260,15 @@ export function MyRideScreen() {
             ) : null}
 
             {nudge === null || riders.length === 0 ? null : (
-              <a
+              <ButtonLink
+                variant="secondary"
+                className="mt-8"
                 href={nudge}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-8 flex min-h-[52px] w-full items-center justify-center border-[1.5px] border-surface-7 px-6 text-md font-bold text-fg no-underline [text-wrap:balance]"
               >
                 {t('rides.nudge')}
-              </a>
+              </ButtonLink>
             )}
 
             {remove.isError ? (
@@ -282,25 +277,26 @@ export function MyRideScreen() {
               </p>
             ) : null}
 
-            {/* Taking the car back leaves people without a lift, and nothing
-                tells them automatically — so the number of people it strands
-                is on screen before the button, not after. */}
+            {/* Recuperar el cotxe deixa gent sense transport, i ningú no els avisa
+                automàticament, així que el nombre de persones que quedaran
+                tirades apareix a la pantalla abans del botó, no després. */}
             {confirming ? (
               <div className="mt-8">
                 <p className="text-md font-bold text-[var(--ds-warning)] [text-wrap:pretty]">
                   {t('rides.withdrawSure', { count: riders.length })}
                 </p>
                 <div className="mt-6 flex flex-wrap gap-4">
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="flex-1"
                     disabled={remove.isPending}
                     onClick={() => {
                       remove.mutate()
                     }}
-                    className="min-h-[48px] flex-1 border-[1.5px] border-[var(--ds-warning)] px-5 text-md font-bold text-[var(--ds-warning)] disabled:opacity-60"
                   >
                     {t('rides.withdraw')}
-                  </button>
+                  </Button>
                   <button
                     type="button"
                     onClick={() => {
@@ -330,7 +326,7 @@ export function MyRideScreen() {
   )
 }
 
-/** Which sentence a refused hold gets. `convidat` never reaches here. */
+/** Quina frase rep una reserva rebutjada. `convidat` mai no hi arriba. */
 function holdNoteKey(result: InviteResult): string {
   if (result === 'sense_places') return 'noRoom'
   if (result === 'ja_hi_ets') return 'alreadyIn'

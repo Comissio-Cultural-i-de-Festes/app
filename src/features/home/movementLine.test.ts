@@ -6,12 +6,12 @@ import type { Locale } from '@/i18n/locales'
 import { movementLine } from './movementLine'
 
 /**
- * The pulsing line under the sign-up button.
+ * La línia pulsant sota el botó d'apuntar-se.
  *
- * Against the real translations rather than a stub, because what can go wrong
- * here is the copy and not the code: the first version read "Bravo i Echo i 2
- * més s'han apuntat avui", with the conjunction twice, and no amount of
- * testing a fake `t` would have caught it.
+ * Contra les traduccions reals i no contra un stub, perquè el que pot anar
+ * malament aquí és el text i no el codi: la primera versió deia «Bravo i Echo
+ * i 2 més s'han apuntat avui», amb la conjunció dues vegades, i cap quantitat
+ * de proves amb una `t` falsa no ho hauria detectat.
  */
 
 const NAMES = ['Alfa Bravo', 'Charlie Delta', 'Echo Foxtrot', 'Golf Hotel']

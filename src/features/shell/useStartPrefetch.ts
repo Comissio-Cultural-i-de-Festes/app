@@ -9,26 +9,25 @@ import { readStartHint, startPlan, writeStartHint } from './startHint'
 import { prefetchHome, prefetchJunta } from './startPrefetch'
 
 /**
- * Posa en marxa l'arrencada en paral·lel i recorda per a la propera.
- *
- * Penja de la porta del primer cop perquè és el primer que es munta amb sessió:
- * és l'únic lloc des d'on les consultes surten a la vegada que el perfil. Només
- * mira la ruta en muntar-se; la porta no es desmunta en navegar, i el que es
- * demana després ho fa cada pantalla.
+ * Des d'aquí les consultes surten alhora que el perfil. Torna cert si el mòbil ja sap
+ * que el compte és actiu.
  */
-export function useStartPrefetch(profile: MyProfile | null | undefined): void {
+export function useStartPrefetch(profile: MyProfile | null | undefined): boolean {
   const client = useQueryClient()
   const userId = useUserId()
   const { pathname } = useLocation()
   const [first] = useState(pathname)
+  const [hint] = useState(() => readStartHint(userId))
 
   useEffect(() => {
-    const plan = startPlan(first, readStartHint(userId))
+    const plan = startPlan(first, hint)
     if (plan === 'home') void prefetchHome(client, userId)
     if (plan === 'junta') void prefetchJunta(client)
-  }, [client, userId, first])
+  }, [client, userId, first, hint])
 
   useEffect(() => {
     if (profile) writeStartHint(userId, profile)
   }, [userId, profile])
+
+  return hint?.escola === true && hint.estat === 'actiu'
 }

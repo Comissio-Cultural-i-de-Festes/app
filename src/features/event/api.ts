@@ -2,13 +2,7 @@ import { DbError, unwrapAs } from '@/lib/db'
 import type { EventRow } from '@/lib/schema'
 import { supabase } from '@/lib/supabase'
 
-/**
- * One event, in full.
- *
- * Same columns as the home screen's list, because it is the same view and the
- * same reveal rules: the detail columns are absent rather than blank until
- * reveal_at, and `revelat` is what says which it is.
- */
+/** Les mateixes columnes que l'Inici: les de detall no arriben fins a `reveal_at`. */
 
 const EVENT_COLUMNS =
   'id, titulo, tipo, starts_at, teaser, reveal_at, revelat, plazas, ' +
@@ -34,23 +28,14 @@ export interface WaitlistStatus {
   readonly total: number
 }
 
-/**
- * Where you are in the queue, and how long it is.
- *
- * Two definer functions rather than a read of the table: working out that you
- * are fourth means counting three rows belonging to other people, and a member
- * cannot read those. They come back as numbers and nothing else — no names, no
- * hint of who is ahead.
- */
+/** Funcions definer: un soci no pot llegir les files dels altres a la cua. */
 export async function fetchWaitlist(eventId: string): Promise<WaitlistStatus> {
   const [position, size] = await Promise.all([
     supabase.rpc('waitlist_position', { p_event_id: eventId }),
     supabase.rpc('waitlist_size', { p_event_id: eventId }),
   ])
 
-  // `?? null` and `?? 0` would have turned both failures into facts: no
-  // position means "you are on the list somewhere" and a size of zero means
-  // "nobody is waiting". Neither is something we know.
+  // Sense `?? null` ni `?? 0`: convertirien un error en «no hi ha ningú».
   if (position.error) throw new DbError(position.error)
   if (size.error) throw new DbError(size.error)
 
@@ -60,17 +45,17 @@ export async function fetchWaitlist(eventId: string): Promise<WaitlistStatus> {
   }
 }
 
-/** Cents to something a person reads. Free is free, not "0,00 €". */
+/** Cèntims a alguna cosa que una persona llegeix. Gratuït és gratuït, no «0,00 €». */
 export function formatPrice(cents: number, locale: string): string | null {
   if (cents <= 0) return null
   return formatMoney(cents, locale)
 }
 
 /**
- * The same, for an amount that is a total rather than a price.
+ * El mateix, per a un import que és un total i no un preu.
  *
- * Zero is a real answer here — nobody has paid yet — where on an event it
- * means the thing is free, which is why the two are separate functions.
+ * El zero és una resposta real aquí (encara ningú no ha pagat), mentre que en
+ * un esdeveniment vol dir que és gratuït. Per això són dues funcions separades.
  */
 export function formatMoney(cents: number, locale: string): string {
   return new Intl.NumberFormat(locale, {
@@ -86,37 +71,21 @@ export interface Interest {
   readonly quants: number
 }
 
-/**
- * Qui està pendent de la revelació, en dues xifres i cap nom.
- *
- * Dues funcions definer i no una lectura de `event_interest`: el nombre és
- * públic —és el que fa que la pantalla del teaser funcioni— i qui són no ho és.
- * `authenticated` no té SELECT sobre la taula, i per tant «no hi ha ningú» i
- * «no ho puc saber» no es poden confondre: si la petició falla, falla.
- */
+/** Funcions definer: el nombre és públic i qui són no ho és. */
 export async function fetchInterest(eventId: string): Promise<Interest> {
   const [mine, size] = await Promise.all([
     supabase.rpc('my_event_interest', { p_event_id: eventId }),
     supabase.rpc('event_interest_size', { p_event_id: eventId }),
   ])
 
-  // Ni `?? false` ni `?? 0`: convertirien una petició fallida en un fet —«no
-  // l'has premut» i «no hi ha ningú esperant»— i el botó es dibuixaria com si
-  // no s'hagués premut mai.
+  // Sense `?? false` ni `?? 0`: un error es pintaria com «no l'has premut».
   if (mine.error) throw new DbError(mine.error)
   if (size.error) throw new DbError(size.error)
 
   return { vol: mine.data ?? false, quants: size.data ?? 0 }
 }
 
-/**
- * Prem o desprem el botó.
- *
- * Una RPC i no un insert/delete segons l'estat: el client no ha de saber en
- * quin dels dos està per decidir quina operació fa, i la resposta ja porta el
- * recompte nou —demanar-lo després seria una segona petició que pot arribar
- * abans.
- */
+/** Una RPC que alterna i torna el recompte nou, per no fer dues peticions. */
 export async function setInterest(eventId: string, vol: boolean): Promise<Interest> {
   const { data, error } = await supabase.rpc('set_event_interest', {
     p_event_id: eventId,

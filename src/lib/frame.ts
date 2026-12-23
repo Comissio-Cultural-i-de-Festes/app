@@ -1,24 +1,14 @@
 /**
- * One frame out of a running camera.
- *
- * Both photographs in the app are taken from a `<video>` that is already
- * streaming — the scanner's rear camera, and the front camera on the exit
- * screen. So there is no second `getUserMedia`, no second permission prompt,
- * and no black flash: the picture is a frame that was going to be drawn
- * anyway, copied into a canvas.
- *
- * Smaller than a cover on purpose. `door-photos` has a two-megabyte ceiling
- * against `event-covers`' five, and a face at a door is never looked at bigger
- * than a phone screen, so 1080 on the long edge is already more than anybody
- * sees. A poster is the thing you zoom into; this is not.
+ * El fotograma surt del `<video>` en marxa i es redueix a 1080 px: `door-photos` té un
+ * límit de 2 MB.
  */
 
 const MAX_EDGE = 1080
 const JPEG_QUALITY = 0.8
 
 export async function captureFrame(video: HTMLVideoElement | null): Promise<Blob | null> {
-  // `videoWidth` is 0 until the first frame has arrived. Grabbing before that
-  // yields a canvas of nothing, which would upload as a black rectangle.
+  // `videoWidth` és 0 fins que arriba el primer fotograma. Capturar abans dona un
+  // canvas buit, que es pujaria com un rectangle negre.
   if (video === null || video.videoWidth === 0 || video.videoHeight === 0) return null
 
   const scale = Math.min(1, MAX_EDGE / Math.max(video.videoWidth, video.videoHeight))

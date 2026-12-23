@@ -1,18 +1,18 @@
 import { QrIcon } from 'app-comi'
 
 /**
- * The centre slot is an action, not a tab, so this glyph is the only one that
- * normally sits on brand rather than beside it.
+ * La ranura central és una acció, no una pestanya, així que aquesta icona és
+ * l'única que normalment va sobre la marca i no al costat.
  */
 export function OnTheBrandSquare() {
   return (
-    <span className="grid size-[44px] place-items-center rounded-card bg-brand text-on-brand shadow-brand">
+    <span className="grid size-[44px] place-items-center rounded-lg bg-brand text-on-brand">
       <QrIcon />
     </span>
   )
 }
 
-/** On its own, driven by the parent's colour like every other icon. */
+/** Sola, guiada pel color del pare com qualsevol altra icona. */
 export function States() {
   return (
     <div className="flex items-center gap-9">
@@ -27,14 +27,14 @@ export function States() {
   )
 }
 
-/** In its slot: the square, then the label under it. */
+/** A la seva ranura: el quadrat, i l'etiqueta a sota. */
 export function InATabSlot() {
   return (
     <div className="flex w-[78px] flex-col items-center gap-2">
-      <span className="grid size-[44px] place-items-center rounded-card bg-brand text-on-brand shadow-brand">
+      <span className="grid size-[44px] place-items-center rounded-lg bg-brand text-on-brand">
         <QrIcon />
       </span>
-      <span className="text-3xs leading-none font-medium text-fg-muted-lo">El meu QR</span>
+      <span className="text-xs leading-none font-medium text-fg-muted-lo">El meu QR</span>
     </div>
   )
 }

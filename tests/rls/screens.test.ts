@@ -2,19 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 
 import { type Client, as } from './helpers'
 
-/**
- * The shapes the home and ranking screens actually receive.
- *
- * These are not policy tests. They are here because this is the only layer
- * that goes through PostgREST, and everything asserted below is a fact about
- * PostgREST that no amount of SQL can show: whether an embedded row arrives as
- * an object or an array, whether an RPC's columns are named what the caller
- * thinks, whether a filter on a view is applied before or after the policy.
- *
- * Getting the embed shape wrong is silent. `row.profiles?.nombre` on an array
- * is `undefined`, so the avatars render as placeholders and the "s'han apuntat
- * avui" line simply never appears — with no error anywhere.
- */
+/** La forma que PostgREST torna de debò (embeds, noms de columna), que SQL no veu. */
 
 const EVENT_REVEALED = '00000000-0000-4000-8000-0000000000e1'
 
@@ -26,12 +14,13 @@ beforeAll(async () => {
 
 describe('the home screen queries', () => {
   it('embeds the profile as one object, not a list of one', async () => {
-    // Named foreign key, not a bare `profiles(...)`: attendances points at
-    // profiles twice, so PostgREST refuses to guess and returns PGRST201.
+    // Clau forana amb nom, no un `profiles(...)` a seques: attendances apunta a
+    // profiles dues vegades, així que PostgREST es nega a endevinar i retorna
+    // PGRST201.
     //
-    // One string literal, not a concatenation: supabase-js reads the select
-    // list at the type level, and anything it cannot see as a literal falls
-    // back to an unknown row shape.
+    // Un sol literal de cadena, no una concatenació: supabase-js llegeix la
+    // llista de select a nivell de tipus, i tot el que no pot veure com a
+    // literal cau a una forma de fila desconeguda.
     const { data, error } = await member
       .from('attendances')
       .select(
@@ -48,10 +37,10 @@ describe('the home screen queries', () => {
   })
 
   it('embeds no profile a member is not allowed to read', async () => {
-    // The embed follows a foreign key, and a foreign key is not a licence: the
-    // join is still subject to the policies on profiles. If that ever stops
-    // being true, the ranking's hide_from_ranking filter is bypassable by
-    // asking for attendances instead.
+    // L'embed segueix una clau forana, i una clau forana no és una llicència: el
+    // join continua subjecte a les polítiques de profiles. Si això deixa de ser
+    // cert, el filtre hide_from_ranking del rànquing es podria saltar demanant
+    // attendances en lloc seu.
     const { data, error } = await member
       .from('attendances')
       .select('estado, profiles!attendances_user_id_fkey(nombre)')
@@ -72,8 +61,9 @@ describe('the home screen queries', () => {
     expect(error).toBeNull()
     expect(data?.length).toBeGreaterThan(0)
 
-    // The screen reads `revelat` and expects the detail columns to be absent
-    // rather than blanked by a CASE. Both halves have to hold.
+    // La pantalla llegeix `revelat` i espera que les columnes de detall no hi
+    // siguin, en lloc d'estar buidades per un CASE. Les dues meitats han de
+    // complir-se.
     const hidden = data?.find((e) => e.revelat === false)
     expect(hidden).toBeDefined()
     expect(hidden?.titulo).toBeNull()
@@ -99,8 +89,8 @@ describe('the home screen queries', () => {
 })
 
 describe('answering from the home screen', () => {
-  // A member and an event that no other file in this suite touches, so this
-  // one can write without moving the ground under the others.
+  // Un soci i un esdeveniment que cap altre fitxer d'aquesta suite toca, així que
+  // aquest pot escriure sense moure el terra de la resta.
   const EVENT = '00000000-0000-4000-8000-0000000000e6'
 
   it('saves an answer and then changes it, in one row', async () => {
@@ -122,15 +112,8 @@ describe('answering from the home screen', () => {
   })
 
   it('is why the obvious upsert is not used: PostgREST writes every column', async () => {
-    // This is the bug the screen shipped with for an afternoon. `.upsert()`
-    // generates `on conflict do update set user_id = …, event_id = …, estado =
-    // …` — the whole body — and the client is granted UPDATE on `estado`
-    // alone, because moving your row onto somebody else's user_id is exactly
-    // what the column grants exist to stop. Privileges are checked before
-    // policies, so it fails with 42501 and no policy is ever consulted.
-    //
-    // Pinned here rather than only fixed, because `.upsert()` is what anybody
-    // would reach for next time and nothing else in the build would object.
+    // `.upsert()` escriu totes les columnes i el client només pot actualitzar `estado`:
+    // 42501.
     const hotel = await as('hotel')
     const userId = (await hotel.auth.getUser()).data.user?.id ?? ''
 
@@ -155,8 +138,8 @@ describe('answering from the home screen', () => {
   })
 
   it('refuses to answer on somebody else’s behalf', async () => {
-    // There is no parameter for whose answer it is, which is the point: the
-    // function reads auth.uid() and there is nothing to tamper with.
+    // No hi ha cap paràmetre que digui de qui és la resposta, i això és el punt:
+    // la funció llegeix auth.uid() i no hi ha res que manipular.
     const hotel = await as('hotel')
     const { error } = await hotel.from('attendances').insert({
       user_id: '00000000-0000-4000-8000-000000000001',
@@ -170,11 +153,11 @@ describe('answering from the home screen', () => {
 
 describe('the profile screen queries', () => {
   it("gives an admin their own points and not the association's", async () => {
-    // points_log has two select policies: your own rows, and the whole ledger
-    // for an admin. Leaning on row-level security to scope "my points" works
-    // perfectly for an ordinary member and shows somebody on the junta every
-    // point ever awarded as though it were theirs — which is exactly what the
-    // profile screen did until the filter was added.
+    // points_log té dues polítiques de select: les teves pròpies files, i tot el
+    // llibre per a un admin. Confiar en la seguretat a nivell de fila per acotar
+    // «els meus punts» funciona perfectament per a un soci normal, però mostra a
+    // algú de la junta tots els punts atorgats com si fossin seus — que és
+    // exactament el que feia la pantalla de perfil fins que es va afegir el filtre.
     const junta = await as('junta_alfa')
     const me = (await junta.auth.getUser()).data.user?.id ?? ''
 
@@ -184,7 +167,7 @@ describe('the profile screen queries', () => {
 
     expect(scoped.error).toBeNull()
     expect(scoped.data?.every((r) => r.user_id === me)).toBe(true)
-    // The point of the test: without the filter the same query returns more.
+    // El punt del test: sense el filtre, la mateixa consulta retorna més.
     expect(unscoped.data?.length ?? 0).toBeGreaterThan(scoped.data?.length ?? 0)
   })
 
@@ -198,12 +181,12 @@ describe('the profile screen queries', () => {
   })
 
   it('scopes «les meves al calendari» by hand, because attendances cannot', async () => {
-    // The same shape as the points_log case above and worse, because here the
-    // widening is not admin-only: `att_select_public_si` lets EVERY active
-    // member read everybody's «sí», deliberately, since the list of who is
-    // coming is public. So row-level security cannot scope "mine" at all, and
-    // the calendar row was handing whoever pressed it every event anybody was
-    // going to.
+    // La mateixa forma que el cas de points_log de dalt, i pitjor, perquè aquí
+    // l'ampliació no és només per a admins: `att_select_public_si` deixa que
+    // CADA soci actiu llegeixi els «sí» de tothom, a propòsit, ja que la llista
+    // de qui hi va és pública. Així que la seguretat a nivell de fila no pot
+    // acotar «els meus» de cap manera, i la fila del calendari donava a qui la
+    // premia tots els esdeveniments als quals algú aniria.
     const alfa = await as('alfa')
     const me = (await alfa.auth.getUser()).data.user?.id ?? ''
 
@@ -220,8 +203,8 @@ describe('the profile screen queries', () => {
 
     expect(scoped.error).toBeNull()
     expect(scoped.data?.every((r) => r.user_id === me)).toBe(true)
-    // The point of the test. If this stops being true, either the policy
-    // changed or the fixtures did, and the filter above stopped mattering.
+    // El punt del test. Si això deixa de ser cert, o ha canviat la política o han
+    // canviat les dades de prova, i el filtre de dalt va deixar d'importar.
     expect(unscoped.data?.some((r) => r.user_id !== me)).toBe(true)
   })
 })
@@ -235,8 +218,8 @@ describe('the ranking screen queries', () => {
 
     expect(error).toBeNull()
     expect(data?.map((p) => p.codi)).toContain('curs')
-    // The screen treats the first row as the default, so the order matters as
-    // much as the contents.
+    // La pantalla tracta la primera fila com a predeterminada, així que l'ordre
+    // importa tant com el contingut.
     expect(data?.[0]?.codi).toBe('curs')
   })
 
@@ -260,8 +243,9 @@ describe('the ranking screen queries', () => {
     })
 
     expect(lastWeek.error).toBeNull()
-    // Same people, different totals. Anyone missing here would be a member who
-    // scored nothing this week, which is precisely who the window is for.
+    // Les mateixes persones, totals diferents. Qualsevol que faltés aquí seria un
+    // soci que no va puntuar aquesta setmana, que és precisament per a qui és la
+    // finestra.
     expect(lastWeek.data?.length).toBe(all.data?.length)
     expect(lastWeek.data?.reduce((n, r) => n + r.punts, 0)).toBeLessThan(
       all.data?.reduce((n, r) => n + r.punts, 0) ?? 0,
@@ -284,9 +268,9 @@ describe('the ranking screen queries', () => {
   })
 
   it('refuses the ranking to somebody who is not a member yet', async () => {
-    // A pending profile has a valid session, so this is a live path, not a
-    // hypothetical: the screens have to cope with an empty board rather than
-    // an error, and the board has to be empty rather than full.
+    // Un perfil pendent té una sessió vàlida, així que és un camí viu, no una
+    // hipòtesi: les pantalles han de fer front a un tauler buit en lloc d'un
+    // error, i el tauler ha d'estar buit i no ple.
     const pending = await as('pendent_alfa')
     const { data, error } = await pending.rpc('ranking_period', {})
 
@@ -296,22 +280,12 @@ describe('the ranking screen queries', () => {
 })
 
 /**
- * The hours counter, through Kong.
- *
- * pgTAP already proves the arithmetic and the gates from inside the database.
- * What it cannot see is this: that `my_hores()` comes back as one object and
- * not a row set, that its keys are spelled what the card reads, and that the
- * two new columns on `events` inherit the row filter that was already there
- * rather than opening a door of their own.
- *
- * Nothing here asserts an exact total. The suite writes to the same database
- * and rolls nothing back, so a number that is right on a fresh reset is the
- * kind of assertion that goes red three runs later for no reason anybody can
- * find.
+ * Forma i claus de `my_hores()` a través de Kong. Sense totals exactes: la base és
+ * compartida.
  */
 interface HoresRow {
   readonly event_id: string
-  /** Null when only one of the two marks is there and nobody knows yet. */
+  /** Null quan només una de les dues marques hi és i ningú ho sap encara. */
   readonly minuts: number | null
   readonly verificat: boolean
 }
@@ -329,8 +303,9 @@ describe('the hours counter', () => {
     expect(error).toBeNull()
 
     const hores = data as unknown as Hores
-    // The seed puts two past activities inside the course window, so a zero
-    // here means the window resolved wrong, not that nobody went to anything.
+    // Les dades de prova posen dues activitats passades dins de la finestra del
+    // curs, així que un zero aquí vol dir que la finestra s'ha resolt malament,
+    // no que ningú hagi anat a res.
     expect(hores.minuts).toBeGreaterThan(0)
     expect(hores.quantes).toBeGreaterThan(0)
     expect(hores.files.length).toBe(hores.quantes)
@@ -355,9 +330,10 @@ describe('the hours counter', () => {
   })
 
   it('refuses them to somebody who is not a member yet', async () => {
-    // Unlike the ranking, this one raises rather than returning nothing: an
-    // empty hours card would read as «you have done nothing», which is a
-    // different and worse lie to tell somebody still waiting to be let in.
+    // A diferència del rànquing, aquest llença error en lloc de no retornar res:
+    // una targeta d'hores buida es llegiria com «no has fet res», que és una
+    // mentida diferent i pitjor per dir a algú que encara espera que el deixin
+    // entrar.
     const pending = await as('pendent_alfa')
     const { error } = await pending.rpc('my_hores')
 
@@ -376,10 +352,10 @@ describe('the hours counter', () => {
   })
 
   it('publishes the two new columns without widening which rows come back', async () => {
-    // They are on `events`, which every member holds a table-wide SELECT on,
-    // so they are public by design. The thing worth proving is that they did
-    // not come with a row: an unpublished event and a junta-scoped meeting
-    // still have to be missing.
+    // Són a `events`, sobre el qual cada soci té un SELECT de taula completa, així
+    // que són públiques per disseny. El que val la pena demostrar és que no han
+    // arribat amb una fila: un esdeveniment no publicat i una reunió de l'àmbit
+    // de la junta han de continuar mancant.
     const { data, error } = await member
       .from('events_public')
       .select('id, minuts_memoria, a_la_uni')
@@ -392,10 +368,9 @@ describe('the hours counter', () => {
   })
 
   it('denies a member the UPDATE outright, rather than filtering it away', async () => {
-    // The grant went in migration 19, so this is 42501 and not a 200 with an
-    // empty array. Asserting the code is the difference between a test that
-    // proves something and one that would keep passing with no protection at
-    // all.
+    // El grant es va posar a la migració 19, així que és 42501 i no un 200 amb un
+    // array buit. Afirmar el codi és la diferència entre un test que demostra
+    // alguna cosa i un que seguiria passant sense cap protecció en absolut.
     const { error } = await member
       .from('events')
       .update({ minuts_memoria: 999 })

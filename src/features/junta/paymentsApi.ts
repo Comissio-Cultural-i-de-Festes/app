@@ -1,14 +1,8 @@
 import { DbError, unwrapAs } from '@/lib/db'
-import type { Escola, MemberRole } from '@/lib/model'
+import type { Escola } from '@/lib/model'
 import { supabase } from '@/lib/supabase'
 
-/**
- * Who has paid, and who runs this.
- *
- * The money itself happens somewhere else — Bizum, cash, whatever the treasurer
- * has always done. What the app replaces is the spreadsheet on somebody's
- * phone, so the only write here is a boolean.
- */
+/** El pagament es fa fora de l'app; aquí només es marca. */
 
 export interface AttendeeRow {
   readonly id: string
@@ -24,28 +18,18 @@ export interface AttendeeRow {
   } | null
 }
 
-export interface AdminRow {
-  readonly id: string
-  readonly nombre: string
-  readonly avatar_url: string | null
-  readonly escola: Escola | null
-  readonly role: MemberRole
-}
-
 export const paymentKeys = {
   attendees: (eventId: string) => ['junta', 'payments', eventId] as const,
   queue: (eventId: string) => ['junta', 'queue', eventId] as const,
   requests: (eventId: string) => ['junta', 'requests', eventId] as const,
-  admins: () => ['junta', 'admins'] as const,
-  members: () => ['junta', 'members'] as const,
 }
 
 /**
- * Everybody who said yes, and whether they have paid.
+ * Tothom que ha dit que sí, i si ha pagat.
  *
- * The embed names its foreign key. `attendances` reaches `profiles` twice —
- * once as the member, once as whoever checked them in — and an unqualified
- * `profiles(...)` comes back as PGRST201 rather than as a guess.
+ * L'embed anomena la seva clau forana. `attendances` arriba a `profiles` dues
+ * vegades: una com a soci i una com a qui el va fitxar. Un `profiles(...)`
+ * sense qualificar torna com a PGRST201 en lloc d'una suposició.
  */
 export async function fetchAttendees(eventId: string): Promise<AttendeeRow[]> {
   return unwrapAs<AttendeeRow[]>(
@@ -61,10 +45,10 @@ export async function fetchAttendees(eventId: string): Promise<AttendeeRow[]> {
 }
 
 /**
- * The waiting list, in the order people joined it.
+ * La llista d'espera, per l'ordre en què la gent s'hi va apuntar.
  *
- * Only the junta ever sees who is in the queue and in what order — a member
- * sees their own position and a total, and nothing about anybody else.
+ * Només la junta veu mai qui és a la cua i en quin ordre: un soci veu la seva
+ * pròpia posició i un total, i res sobre ningú més.
  */
 export async function fetchQueue(eventId: string): Promise<AttendeeRow[]> {
   return unwrapAs<AttendeeRow[]>(
@@ -80,13 +64,8 @@ export async function fetchQueue(eventId: string): Promise<AttendeeRow[]> {
 }
 
 /**
- * Letting somebody in off the waiting list.
- *
- * A plain update rather than an RPC, because `att_update_admin` is exactly
- * this: the junta may set an attendance's estado, capacity or no capacity.
- * The queue-jump guard lives in the member's own policy, which is where it
- * belongs — deciding that the thirty-first person gets in is the junta's call
- * to make, not a rule to route around.
+ * `att_update_admin` ja ho permet; la protecció contra saltar la cua és a la política
+ * del soci.
  */
 export async function letInFromQueue(attendanceId: string): Promise<void> {
   const { error } = await supabase
@@ -104,45 +83,7 @@ export async function setPaid(attendanceId: string, pagado: boolean): Promise<vo
   if (error) throw new DbError(error)
 }
 
-export async function fetchAdmins(): Promise<AdminRow[]> {
-  return unwrapAs<AdminRow[]>(
-    supabase
-      .from('profiles')
-      .select('id, nombre, avatar_url, escola, role')
-      .in('role', ['admin', 'owner'])
-      .eq('estat', 'actiu')
-      .order('nombre'),
-  )
-}
-
-/** Active members who are not already running things. */
-export async function fetchMembers(): Promise<AdminRow[]> {
-  return unwrapAs<AdminRow[]>(
-    supabase
-      .from('profiles')
-      .select('id, nombre, avatar_url, escola, role')
-      .eq('role', 'member')
-      .eq('estat', 'actiu')
-      .order('nombre'),
-  )
-}
-
-export async function setRole(userId: string, role: MemberRole): Promise<void> {
-  const { error } = await supabase.rpc('admin_set_member_role', {
-    p_user_id: userId,
-    p_role: role,
-  })
-  if (error) throw new DbError(error)
-}
-
-/**
- * The people who have asked for a place on an event that needs deciding.
- *
- * Deliberately NOT ordered as a queue in the interface that uses this, even
- * though it comes back oldest first. First-come-first-served is the waiting
- * list's rule and it is not this one — the junta picks, and numbering the rows
- * would tell them a rule that does not exist.
- */
+/** Sense numerar: la junta tria, no és per ordre d’arribada. */
 export async function fetchRequests(eventId: string): Promise<AttendeeRow[]> {
   return unwrapAs<AttendeeRow[]>(
     supabase
@@ -156,7 +97,7 @@ export async function fetchRequests(eventId: string): Promise<AttendeeRow[]> {
   )
 }
 
-/** What deciding came back as. `sense_places` is an answer, not a fault. */
+/** Què ha retornat la decisió. `sense_places` és una resposta, no una falta. */
 export type Decision = 'si' | 'rebutjat' | 'sense_places' | 'no_demanat'
 
 export async function decideRequest(

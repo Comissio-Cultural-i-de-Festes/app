@@ -12,7 +12,7 @@ function setReducedMotion(reduce: boolean | null) {
   }))
 }
 
-/** A fake `animate` that records its calls and lets the test finish them. */
+/** Un `animate` fals que registra les crides i deixa que el test els acabi. */
 function animatable() {
   const el = document.createElement('div')
   const listeners: (() => void)[] = []

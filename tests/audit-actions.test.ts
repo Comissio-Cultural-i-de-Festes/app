@@ -7,44 +7,15 @@ import en from '../src/i18n/locales/en.json' with { type: 'json' }
 import es from '../src/i18n/locales/es.json' with { type: 'json' }
 
 /**
- * Every action the database writes to the audit log has a sentence in all
- * three locales.
- *
- * This one is the gap the other two i18n tests cannot see. `i18n-usage` checks
- * the keys the code asks for; `i18n-parity` checks the three locales against
- * each other. But the audit screen builds its key from the DATA —
- * `t(`junta.audit.accio.${row.accio}`)` — so a value the migrations write and
- * the locales do not have fails nowhere: not in the typecheck, not in either
- * i18n test, and not in pgTAP. It shows up as a line in the junta's own log
- * that does not say who did it.
- *
- * That is not hypothetical. Five of the twenty-one values had no label, and
- * the fallback (`junta.audit.other`) did not interpolate the actor, so
- * transferring ownership of the association read «Ha passat una cosa:
- * transfer_owner» with no name attached. Migration 52 noticed one of the five
- * and only wrote it down.
- *
- * The list of values lives in the CHECK on `audit_log.accio`, added by
- * migration 57, so adding an action forces a migration and the migration
- * forces the labels.
+ * La pantalla d'auditoria construeix la clau a partir de les dades, i els altres tests
+ * d'i18n no ho veuen. La llista surt del CHECK de `audit_log.accio`.
  */
 
 const MIGRATIONS = 'supabase/migrations'
 
 const CHECK = /add constraint audit_log_accio_check check \(accio in \(([^)]*)\)/
 
-/**
- * The values inside `check (accio in ( … ))`, from the NEWEST migration that
- * declares the constraint.
- *
- * It used to name migration 57, which was right while 57 was the only one that
- * declared it. Migration 67 restates it with three more actions, and a constant
- * pointing at 57 would have gone on reading the old list — failing not as «an
- * action with no label», which would say what happened, but as three labels for
- * actions nothing writes, in all three locales at once.
- *
- * Sorting by filename is sorting by when it ran: the prefix is a timestamp.
- */
+/** La migració més nova que declara la restricció (el nom porta la data). */
 function actionsFromCheck(): string[] {
   const declared = readdirSync(MIGRATIONS)
     .filter((f) => f.endsWith('.sql'))
@@ -66,14 +37,11 @@ function labels(locale: keyof typeof LOCALES): Record<string, string> {
 describe('the audit log says who did what', () => {
   const actions = actionsFromCheck()
 
-  // Without this, an extraction that silently returned nothing would make
-  // every assertion below vacuously true — the same trap the usage test
-  // guards against next door.
+  // Sense això, una extracció que retornés res en silenci faria que totes les
+  // asserciones de sota fossin trivialment certes — la mateixa trampa que el
+  // test d'ús protegeix just al costat.
   it('finds the action list at all, so an empty pass means nothing', () => {
-    // 24 fins a la migració 68; la 73 hi afegeix `avis`, `retira_avis` i
-    // `set_avis_tipus`, la 90 `consulta_viatgers` i `set_demana_viatger`, i la
-    // 93 `valida_avis` i `rebutja_avis`. Aquest número es toca a mà a posta: és
-    // el que obliga que afegir una acció sigui una decisió i no una passada.
+    // El número es toca a mà perquè afegir una acció sigui una decisió.
     expect(actions.length).toBe(35)
     expect(actions).toContain('transfer_owner')
     expect(new Set(actions).size).toBe(actions.length)
@@ -85,22 +53,15 @@ describe('the audit log says who did what', () => {
       expect(missing).toEqual([])
     })
 
-    // The other direction. A label for an action nothing writes is dead
-    // weight that reads as coverage.
+    // L'altra direcció. Una etiqueta per a una acció que ningú escriu és pes mort
+    // que sembla cobertura.
     it(`${locale}.json has no sentence for an action nothing writes`, () => {
       const extra = Object.keys(labels(locale)).filter((k) => !actions.includes(k))
       expect(extra).toEqual([])
     })
   }
 
-  /**
-   * The fallback has to name the actor too.
-   *
-   * It is what an action gets before somebody writes its label, and the whole
-   * point of the log is that it carries a name. `reveal_push` is the one
-   * action written by the cron with a null actor, so it is the one label that
-   * deliberately has no `{{actor}}`.
-   */
+  /** `reveal_push` l'escriu el cron sense actor: és l'única sense `{{actor}}`. */
   it('names the actor in the fallback, in all three locales', () => {
     for (const locale of ['ca', 'es', 'en'] as const) {
       const fallback = LOCALES[locale].junta.audit.other

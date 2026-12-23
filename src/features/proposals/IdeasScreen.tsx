@@ -6,31 +6,25 @@ import { Link } from 'react-router'
 import { doorKeys } from '@/features/door/api'
 import { fetchPointValues } from '@/features/junta/eventFormApi'
 import { MemberLink } from '@/features/member/MemberLink'
+import { PendingNote } from '@/features/session/PendingNote'
+import { useAccess } from '@/features/session/useMyProfile'
 import { useUserId } from '@/features/session/useUserId'
 import { formatDateLong } from '@/i18n/format'
 import { type Locale, toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
 import { useAvailability } from '@/lib/useAvailability'
 import { Avatar } from '@/ui/Avatar/Avatar'
+import { Titol } from '@/ui/Cartell/Titol'
+import { Nota } from '@/ui/Nota/Nota'
 import { Notice } from '@/ui/Notice/Notice'
 import { SafeTop } from '@/ui/SafeTop/SafeTop'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { type Proposal, fetchMyVotes, fetchProposals, proposalKeys, vote, withdraw } from './api'
 import { useIdeaQueue } from './useIdeaQueue'
+import { Button, ButtonLink } from '@/ui/Button/Button'
 
-/**
- * Ideas, which exist to fill the weeks when nothing is on.
- *
- * The empty state is the one that matters. If events are two or three weeks
- * apart, this screen is the only reason to open the app in between — and a
- * screen that says "nothing here" on the day it ships is a screen nobody ever
- * proposes anything on. So empty invites, with three ideas to start from.
- *
- * "Failed" says something different on purpose. Not knowing how many ideas
- * there are is not the same as there being none, and only one of those two is
- * a reason to distrust the screen.
- */
+/** L'estat buit convida amb tres suggeriments; «ha fallat» es diu diferent. */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 const SEEDS = ['ideas.emptySeed1', 'ideas.emptySeed2', 'ideas.emptySeed3'] as const
@@ -40,6 +34,8 @@ export function IdeasScreen() {
   const locale = toLocale(i18n.resolvedLanguage)
   const userId = useUserId()
   const client = useQueryClient()
+  // Un pendent no llegeix les idees: la llista li arriba buida i proposar li fallaria.
+  const { closed } = useAccess()
 
   const list = useQuery({ queryKey: proposalKeys.list(), queryFn: fetchProposals })
   const view = useAvailability(list)
@@ -66,30 +62,34 @@ export function IdeasScreen() {
 
   const remove = useMutation({ mutationFn: withdraw, onSuccess: refresh })
 
+  const failedId = toggle.isError ? toggle.variables.id : remove.isError ? remove.variables : null
+  const failure = failedId === null ? null : t(errorKey(toggle.error ?? remove.error))
+
   const rows = list.data ?? []
   const open = rows.filter((p) => p.estat === 'oberta')
   const accepted = rows.filter((p) => p.estat === 'acceptada')
   const mine = rows.filter((p) => p.user_id === userId && p.estat !== 'oberta')
-  // The bar is a proportion of the leader, not of the membership: it says
-  // "this one is close" and not "this one has 3% of the comi behind it".
+  // La barra és una proporció del líder, no de la base de socis: diu
+  // «aquest està a prop» i no «aquest té el 3% de la comi darrere».
   const top = Math.max(1, ...open.map((p) => p.vots))
 
   return (
     <main className="with-tabbar min-h-dvh bg-app">
       <SafeTop />
-      <header className={`flex items-start justify-between gap-6 pt-8 pb-6 ${GUTTER}`}>
-        <div className="min-w-0 flex-1">
-          <h1 className="display text-d-s [text-wrap:balance]">{t('ideas.title')}</h1>
-          <p className="mt-4 text-sm text-fg-muted [text-wrap:pretty]">{t('ideas.lede')}</p>
+      <header className={`pt-6 pb-8 ${GUTTER}`}>
+        <div className="flex items-center justify-between gap-6">
+          <h1 className="display text-d-md">{t('ideas.title')}</h1>
+          {/* Mai no espera la llista. Algú que ha obert aquesta pantalla per dir
+              alguna cosa no s'ha de retardar per un recompte. */}
+          {closed ? null : (
+            <ButtonLink size="sm" className="flex-none" to="/idees/nova">
+              {t('ideas.propose')}
+            </ButtonLink>
+          )}
         </div>
-        {/* Never waits for the list. Somebody who opened this screen to say
-            something should not be held up by a count. */}
-        <Link
-          to="/idees/nova"
-          className="flex min-h-[44px] flex-none items-center bg-brand-cta px-6 text-md font-bold text-on-brand no-underline"
-        >
-          {t('ideas.propose')}
-        </Link>
+        <p className="mt-3 max-w-[340px] text-md text-fg-muted [text-wrap:pretty]">
+          {t('ideas.lede')}
+        </p>
       </header>
 
       {queue.queued === 0 ? null : (
@@ -97,17 +97,15 @@ export function IdeasScreen() {
           role="status"
           className={`flex items-center gap-3 pb-6 text-sm font-bold text-[var(--ds-warning-deep)] ${GUTTER}`}
         >
-          <span
-            aria-hidden="true"
-            className="size-[8px] flex-none animate-pulse rounded-full bg-[var(--ds-warning-deep)]"
-          />
           {queue.online
             ? t('ideas.queued', { count: queue.queued })
             : t('ideas.queuedOffline', { count: queue.queued })}
         </p>
       )}
 
-      {view.loading ? (
+      {closed ? (
+        <PendingNote className={`${GUTTER} py-16 text-center`} />
+      ) : view.loading ? (
         <>
           <p className={`pb-6 text-sm-lo font-semibold text-fg-muted ${GUTTER}`}>
             {t('ideas.loading')}
@@ -120,23 +118,24 @@ export function IdeasScreen() {
         <Empty points={points} />
       ) : (
         <>
-          <p className={`pb-4 text-sm-lo font-semibold text-[var(--ds-text-muted-lo)] ${GUTTER}`}>
-            {t('ideas.count', { open: open.length })}
-          </p>
-
           {open.map((p, index) => (
             <OpenRow
               key={p.id}
               proposal={p}
-              first={index === 0}
+              // Al davant de debò: amb vots, i més que la segona. Amb un empat no en
+              // guanya cap, i un cartell per a una que ningú ha votat seria mentida.
+              first={index === 0 && p.vots > (open[1]?.vots ?? 0)}
               top={top}
               mine={p.user_id === userId}
               voted={votes.data?.has(p.id) ?? false}
               busy={toggle.isPending || remove.isPending}
+              error={p.id === failedId ? failure : null}
               onToggle={(on) => {
+                remove.reset()
                 toggle.mutate({ id: p.id, on })
               }}
               onWithdraw={() => {
+                toggle.reset()
                 remove.mutate(p.id)
               }}
             />
@@ -149,20 +148,11 @@ export function IdeasScreen() {
           {mine.length === 0 ? null : <Mine rows={mine} points={points} locale={locale} />}
         </>
       )}
-
-      {toggle.isError || remove.isError ? (
-        <p
-          role="alert"
-          className={`pt-8 text-md font-bold text-error [text-wrap:pretty] ${GUTTER}`}
-        >
-          {t(errorKey(toggle.error ?? remove.error))}
-        </p>
-      ) : null}
     </main>
   )
 }
 
-// ── the open ones ───────────────────────────────────────────────────────────
+// ── les obertes ───────────────────────────────────────────────────────────────
 
 function OpenRow({
   proposal,
@@ -171,6 +161,7 @@ function OpenRow({
   mine,
   voted,
   busy,
+  error,
   onToggle,
   onWithdraw,
 }: {
@@ -180,90 +171,132 @@ function OpenRow({
   readonly mine: boolean
   readonly voted: boolean
   readonly busy: boolean
+  readonly error: string | null
   readonly onToggle: (on: boolean) => void
   readonly onWithdraw: () => void
 }) {
   const { t } = useTranslation()
 
-  return (
-    <div
+  const vota = (
+    <button
+      type="button"
+      disabled={busy}
+      aria-pressed={voted}
+      onClick={() => {
+        onToggle(!voted)
+      }}
       className={
-        'flex items-start gap-6 border-b border-surface-4 px-[var(--ds-gutter)] pt-[15px] pb-[14px] ' +
-        (first ? 'bg-[var(--ds-bg-winning)] shadow-[inset_3px_0_0_var(--ds-brand)]' : '')
+        'flex min-h-[48px] min-w-[104px] flex-none items-center justify-center gap-3 border-0 px-6 ' +
+        'text-lg font-bold disabled:opacity-60 ' +
+        (first
+          ? voted
+            ? 'bg-[var(--ds-fill-quiet)] text-on-brand'
+            : 'bg-on-brand text-brand'
+          : voted
+            ? 'bg-fg text-app'
+            : 'bg-transparent text-fg shadow-[inset_0_0_0_2px_currentColor]')
       }
     >
-      <span
-        className={
-          'display tabular w-[44px] flex-none pt-[2px] text-center ' +
-          'tracking-[-0.05em] ' +
-          (first ? 'text-d-s text-brand-label' : 'text-d-sm text-fg-secondary')
-        }
-      >
-        {proposal.vots}
-      </span>
-
-      <span className="min-w-0 flex-1">
-        {first ? (
-          <span className="eyebrow mb-4 inline-block bg-brand px-4 py-[3px] text-[10.5px] tracking-[0.12em] text-on-brand">
-            {t('ideas.winning')}
-          </span>
-        ) : null}
-        <span className="block text-base font-bold [text-wrap:pretty]">{proposal.titol}</span>
-        {/* Qui l'ha proposada, i ara també qui és. L'enllaç només agafa la
-            cara i el nom: la fila sencera ja té el botó de votar i el títol de
-            la idea, i fer-la tota enllaç voldria dir que prémer «aquesta idea
-            m'agrada» de vegades et porta al perfil d'algú. */}
-        <MemberLink
-          userId={proposal.user_id}
-          label={t('nav.proposals')}
-          className="mt-2 flex items-center gap-3 text-[var(--ds-text-muted-lo)] no-underline"
-        >
-          <Avatar src={proposal.autor?.avatar_url ?? null} size={20} />
-          <span className="min-w-0 truncate text-sm-lo">{proposal.autor?.nombre ?? ''}</span>
-        </MemberLink>
-        {proposal.descripcio === null ? null : (
-          <span className="mt-2 block text-sm-lo text-fg-muted [text-wrap:pretty]">
-            {proposal.descripcio}
-          </span>
-        )}
-        <span
-          aria-hidden="true"
-          style={{ width: `${String(Math.round((proposal.vots / top) * 100))}%` }}
-          className={`mt-6 block h-[3px] ${first ? 'bg-brand' : 'bg-[var(--ds-bar-idea)]'}`}
-        />
-        {/* Only while nobody has backed it. Taking away an idea people voted
-            for takes their vote away too, which is why the policy says so and
-            not just this button. */}
-        {mine && proposal.vots === 0 ? (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onWithdraw}
-            className="mt-5 min-h-[36px] text-sm-lo font-bold text-fg-muted"
-          >
-            {t('ideas.withdraw')}
-          </button>
-        ) : null}
-      </span>
-
+      {voted ? (
+        <svg width="16" height="13" viewBox="0 0 16 13" fill="none" aria-hidden="true">
+          <path d="M1.5 6.5 6 11 14.5 1.5" stroke="currentColor" strokeWidth="3" />
+        </svg>
+      ) : null}
+      {voted ? t('ideas.voted') : t('ideas.vote')}
+    </button>
+  )
+  // Qui l'ha proposada, i ara també qui és. L'enllaç només agafa la cara i el nom:
+  // la fila ja té el botó de votar, i fer-la tota enllaç voldria dir que prémer
+  // «aquesta idea m'agrada» de vegades et porta al perfil d'algú.
+  const autor = (
+    <MemberLink
+      userId={proposal.user_id}
+      label={t('nav.proposals')}
+      className="flex min-h-[44px] max-w-full items-center gap-4 text-inherit no-underline"
+    >
+      <Avatar src={proposal.autor?.avatar_url ?? null} size={26} />
+      <span className="min-w-0 truncate text-md font-semibold">{proposal.autor?.nombre ?? ''}</span>
+    </MemberLink>
+  )
+  // Només mentre ningú no l'ha avalat. Treure una idea que la gent ha votat
+  // també n'elimina el vot, per això la política ho diu i no només aquest botó.
+  const esborra =
+    mine && proposal.vots === 0 ? (
       <button
         type="button"
         disabled={busy}
-        aria-pressed={voted}
-        onClick={() => {
-          onToggle(!voted)
-        }}
-        className={
-          'flex min-h-[44px] min-w-[88px] flex-none items-center justify-center px-5 py-4 ' +
-          'text-[14.5px] font-bold [text-wrap:balance] disabled:opacity-60 ' +
-          (voted
-            ? 'bg-brand text-on-brand'
-            : 'border-[1.5px] border-[var(--ds-border-input)] text-fg-secondary')
-        }
+        onClick={onWithdraw}
+        className="-ml-3 min-h-[44px] border-0 bg-transparent px-3 text-md font-bold text-inherit underline underline-offset-4"
       >
-        {voted ? t('ideas.voted') : t('ideas.vote')}
+        {t('ideas.withdraw')}
       </button>
-    </div>
+    ) : null
+
+  const avis =
+    error === null ? null : (
+      <p
+        role="alert"
+        className={`mt-3 text-md font-bold [text-wrap:pretty] ${first ? '' : 'text-error'}`}
+      >
+        {error}
+      </p>
+    )
+
+  // La que va guanyant ja és un cartell: és el que li passarà si tira endavant.
+  if (first) {
+    return (
+      <article
+        data-tinta="vermell"
+        className="mb-4 bg-[var(--paper)] px-[var(--ds-gutter)] pt-6 pb-6 text-[var(--lletra)]"
+      >
+        <p className="display flex items-baseline justify-between gap-6 border-b-[3px] border-current pb-3 text-d-xs">
+          <span>{t('ideas.winning')}</span>
+          <span className="tabular">{t('ideas.votes', { count: proposal.vots })}</span>
+        </p>
+        <div className="@container mt-5 max-w-[430px]">
+          <Titol as="h2" text={proposal.titol} alt={0.42} linies={3} />
+        </div>
+        {proposal.descripcio === null ? null : (
+          <p className="mt-5 text-lg font-semibold [text-wrap:pretty]">{proposal.descripcio}</p>
+        )}
+        <div className="mt-5 flex items-center justify-between gap-6">
+          <div className="min-w-0">{autor}</div>
+          {vota}
+        </div>
+        {avis}
+        {esborra}
+      </article>
+    )
+  }
+
+  return (
+    <article className="border-b border-surface-5 px-[var(--ds-gutter)] py-6">
+      <div className="flex items-start gap-6">
+        <p className="display tabular w-[42px] flex-none text-d-lg leading-[0.85]">
+          <span aria-hidden="true">{proposal.vots}</span>
+          <span className="sr-only">{t('ideas.votes', { count: proposal.vots })}</span>
+        </p>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-xl leading-[1.2] font-bold [overflow-wrap:anywhere] [text-wrap:pretty]">
+            {proposal.titol}
+          </h2>
+          {proposal.descripcio === null ? null : (
+            <p className="mt-2 text-md text-fg-muted [text-wrap:pretty]">{proposal.descripcio}</p>
+          )}
+        </div>
+      </div>
+      <div className="mt-3 flex items-center justify-between gap-6 pl-[54px]">
+        <div className="min-w-0">{autor}</div>
+        {vota}
+      </div>
+      {avis}
+      {esborra}
+      <span
+        aria-hidden="true"
+        style={{ width: `${String(Math.round((proposal.vots / top) * 100))}%` }}
+        className="mt-5 block h-[6px] bg-fg"
+      />
+    </article>
   )
 }
 
@@ -283,35 +316,40 @@ function AcceptedRow({
       : formatDateLong(new Date(proposal.esdeveniment.starts_at), locale)
 
   return (
-    <div className="flex items-center gap-6 border-b border-surface-4 bg-[var(--ds-bg-live)] px-[var(--ds-gutter)] py-6">
-      <span className="tabular w-[44px] flex-none display text-center text-d-sm text-success">
-        {proposal.vots}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="eyebrow block text-success">{t('ideas.accepted')}</span>
-        <span className="mt-2 block text-base font-bold [text-wrap:pretty]">{proposal.titol}</span>
-        <span className="mt-2 block text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
+    <article className="flex items-start gap-6 border-b border-surface-5 px-[var(--ds-gutter)] py-6">
+      <p className="display tabular w-[42px] flex-none text-d-lg leading-[0.85] text-fg-muted">
+        <span aria-hidden="true">{proposal.vots}</span>
+        <span className="sr-only">{t('ideas.votes', { count: proposal.vots })}</span>
+      </p>
+      <div className="min-w-0 flex-1">
+        <p className="display inline-block bg-fg px-4 py-2 text-d-xs text-app">
+          {t('ideas.accepted')}
+        </p>
+        <h2 className="mt-3 text-xl leading-[1.2] font-bold [overflow-wrap:anywhere] [text-wrap:pretty]">
+          {proposal.titol}
+        </h2>
+        <p className="mt-2 text-md text-fg-muted [text-wrap:pretty]">
           {when === null
             ? (proposal.autor?.nombre ?? '')
             : t('ideas.hasDate', {
-                who: mine ? t('ideas.mine') : (proposal.autor?.nombre ?? ''),
+                who: mine ? t('ideas.byYou') : (proposal.autor?.nombre ?? ''),
                 when,
               })}
-        </span>
-      </span>
-      {proposal.event_id === null ? null : (
-        <Link
-          to={`/esdeveniment/${proposal.event_id}`}
-          className="flex min-h-[44px] flex-none items-center border-[1.5px] border-surface-7 px-5 text-md font-bold text-fg no-underline"
-        >
-          {t('ideas.goToEvent')}
-        </Link>
-      )}
-    </div>
+        </p>
+        {proposal.event_id === null ? null : (
+          <Link
+            to={`/esdeveniment/${proposal.event_id}`}
+            className="mt-2 inline-flex min-h-[44px] items-center text-lg font-bold text-fg underline decoration-2 underline-offset-4"
+          >
+            {t('ideas.goToEvent')}
+          </Link>
+        )}
+      </div>
+    </article>
   )
 }
 
-// ── the ones that are only yours ────────────────────────────────────────────
+// ── les que només són teves ───────────────────────────────────────────────────
 
 function Mine({
   rows,
@@ -327,10 +365,8 @@ function Mine({
   return (
     <section className="pt-12">
       <div className={GUTTER}>
-        <h2 className="eyebrow text-fg-muted">{t('ideas.mine')}</h2>
-        <p className="mt-4 text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
-          {t('ideas.mineLede')}
-        </p>
+        <h2 className="display text-d-s">{t('ideas.mine')}</h2>
+        <p className="mt-3 text-md text-fg-muted [text-wrap:pretty]">{t('ideas.mineLede')}</p>
       </div>
 
       <div className="mt-6">
@@ -339,7 +375,7 @@ function Mine({
             key={p.id}
             className={`flex items-start gap-6 border-t border-surface-4 py-6 ${GUTTER}`}
           >
-            <span className="tabular w-[44px] flex-none display text-center text-d-sm text-fg-muted">
+            <span className="tabular display w-[42px] flex-none text-d-md text-fg-muted">
               {p.vots}
             </span>
             <span className="min-w-0 flex-1">
@@ -348,7 +384,7 @@ function Mine({
                   {t('ideas.discarded')}
                 </span>
               ) : null}
-              <span className="mt-2 block text-base font-bold [text-wrap:pretty]">{p.titol}</span>
+              <span className="mt-2 block text-lg font-bold [text-wrap:pretty]">{p.titol}</span>
 
               {p.estat === 'acceptada' && points !== '' ? (
                 <span className="mt-3 block text-sm-lo text-success">
@@ -357,10 +393,10 @@ function Mine({
                 </span>
               ) : null}
 
-              {/* The reason, and who wrote it. A stamp with no sentence is what
-                  this column exists to replace. */}
+              {/* El motiu, i qui l'ha escrit. Un segell sense frase és exactament el que
+                  aquesta columna existeix per substituir. */}
               {p.nota_junta === null ? null : (
-                <Notice as="span" tone="neutral" size="tight" className="mt-5">
+                <Notice as="span" size="tight" className="mt-5">
                   <span className="eyebrow block text-[var(--ds-text-muted-lo)]">
                     {t('ideas.juntaSays')}
                   </span>
@@ -368,7 +404,7 @@ function Mine({
                     {p.nota_junta}
                   </span>
                   {p.decisor === null || p.decided_at === null ? null : (
-                    <span className="mt-3 block text-[12px] text-[var(--ds-text-muted-lo)]">
+                    <span className="mt-3 block text-sm text-fg-muted">
                       {t('ideas.decidedBy', {
                         who: p.decisor.nombre,
                         when: formatDateLong(new Date(p.decided_at), locale),
@@ -381,32 +417,21 @@ function Mine({
           </div>
         ))}
       </div>
-
-      <p className={`pt-8 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty] ${GUTTER}`}>
-        {t('ideas.privateNote')}
-      </p>
     </section>
   )
 }
 
-// ── the three states ────────────────────────────────────────────────────────
+// ── els tres estats ───────────────────────────────────────────────────────────
 
-/**
- * Empty, and inviting.
- *
- * The three suggestions are not filler: a blank title field on a screen
- * somebody opened out of curiosity is where an idea dies. Tapping one fills
- * the title and the form is still editable.
- */
+/** Els suggeriments omplen el títol, que es pot editar. */
 function Empty({ points }: { readonly points: string }) {
   const { t } = useTranslation()
 
   return (
     <section className={`pt-6 ${GUTTER}`}>
-      <p className="text-lg font-bold [text-wrap:balance]">{t('ideas.emptyTitle')}</p>
-      <p className="mt-5 text-md text-fg-secondary [text-wrap:pretty]">{t('ideas.emptyLede')}</p>
+      <Nota titol={t('ideas.emptyTitle')}>{t('ideas.emptyLede')}</Nota>
 
-      <p className="eyebrow pt-10 text-fg-muted">{t('ideas.emptyPick')}</p>
+      <p className="eyebrow pt-10 text-fg">{t('ideas.emptyPick')}</p>
       <ul className="mt-4">
         {SEEDS.map((key) => (
           <li key={key}>
@@ -423,12 +448,9 @@ function Empty({ points }: { readonly points: string }) {
         {t('ideas.emptyPickNote')}
       </p>
 
-      <Link
-        to="/idees/nova"
-        className="mt-9 flex min-h-[56px] w-full items-center justify-center bg-brand-cta px-8 text-lg font-bold text-on-brand no-underline [text-wrap:balance]"
-      >
+      <ButtonLink className="mt-9" to="/idees/nova">
         {t('ideas.emptyCta')}
-      </Link>
+      </ButtonLink>
       <p className="mt-6 pb-8 text-sm text-fg-muted [text-wrap:pretty]">
         {t('ideas.emptyFoot', { points })}
       </p>
@@ -437,15 +459,8 @@ function Empty({ points }: { readonly points: string }) {
 }
 
 /**
- * Not "no ideas".
- *
- * This screen never says the list is empty when it could not be read, because
- * the two lead somewhere different: one invites and the other warns. Proposing
- * still works, and so does saying so.
- *
- * "Could not be read" includes never having been asked. Offline the query
- * pauses instead of failing, and this used to sit on the skeleton for as long
- * as there was no signal — `useAvailability` counts that as unavailable too.
+ * Sense haver llegit la llista no es diu que és buida; `useAvailability` hi compta la
+ * pausa sense xarxa.
  */
 function Failed({
   messageKey,
@@ -457,35 +472,23 @@ function Failed({
   const { t } = useTranslation()
 
   return (
-    <section className={`pt-6 pb-8 ${GUTTER}`}>
-      <p role="alert" className="eyebrow text-[var(--ds-warning)]">
-        {t('ideas.failed')}
-      </p>
-      <p className="mt-5 text-md text-fg-secondary [text-wrap:pretty]">{t('ideas.failedSub')}</p>
-      <p className="mt-3 text-sm text-fg-muted [text-wrap:pretty]">{t(messageKey)}</p>
-
-      <div className="mt-8 flex flex-wrap gap-5">
-        <button
-          type="button"
-          onClick={onRetry}
-          className="min-h-[50px] flex-1 border-[1.5px] border-[var(--ds-warning)] px-6 text-md font-bold text-[var(--ds-warning)]"
-        >
-          {t('actions.retry')}
-        </button>
-        <Link
-          to="/idees/nova"
-          className="flex min-h-[50px] flex-1 items-center justify-center border-[1.5px] border-surface-7 px-6 text-md font-bold text-fg-secondary no-underline"
-        >
-          {t('ideas.failedAnyway')}
-        </Link>
-      </div>
-
-      <div className="mt-10 border-t border-surface-4 pt-8">
-        <p className="eyebrow text-fg-muted">{t('ideas.failedVotes')}</p>
-        <p className="display mt-3 text-d-sm leading-none text-fg-muted">—</p>
-        <p className="mt-3 text-sm text-fg-muted [text-wrap:pretty]">{t('ideas.failedVotesSub')}</p>
-      </div>
-    </section>
+    <Nota
+      alerta
+      className="mx-[var(--ds-gutter)] mt-6"
+      titol={t('ideas.failed')}
+      accio={
+        <div className="flex flex-col gap-4">
+          <Button variant="secondary" onClick={onRetry}>
+            {t('actions.retry')}
+          </Button>
+          <ButtonLink variant="secondary" to="/idees/nova">
+            {t('ideas.failedAnyway')}
+          </ButtonLink>
+        </div>
+      }
+    >
+      {t(messageKey)}
+    </Nota>
   )
 }
 

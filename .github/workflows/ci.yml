@@ -5,16 +5,7 @@ on:
   push:
     branches: [main]
 
-# NEVER pull_request_target. This repo is public, so anyone can open a pull
-# request from a fork; pull_request_target would run the workflow in the base
-# repo's context with a read/write token and every secret in scope, and the
-# usual next step — checking out the head sha — hands a stranger's postinstall
-# script the lot.
-#
-# `pull_request` checks out the merge ref and runs the PR's own code with a
-# read-only token and no secrets. Untrusted code runs, and there is nothing for
-# it to take. The rule that keeps it that way: no job in this file may
-# reference `secrets.*`.
+# Mai `pull_request_target`: el repo és públic. Cap job no pot fer servir `secrets.*`.
 permissions:
   contents: read
 
@@ -42,32 +33,35 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
 
-      # Includes the i18n parity check: a key that exists in ca.json and is
-      # missing from es.json or en.json fails here rather than showing up as a
-      # raw key on somebody's phone.
+      # Inclou la comprovació de paritat i18n: una clau que existeix a ca.json i
+      # falta a es.json o en.json falla aquí, en lloc d'aparèixer com a clau crua al
+      # telèfon d'algú.
       - run: npm test
 
-      # Placeholder values, not secrets. The anon key is public by design, and
-      # using literals proves a fork's pull request can build with nothing
-      # configured.
+      # Valors de marcador de posició, no secrets. La clau anon és pública per
+      # disseny, i usar literals demostra que una petició de canvis des d'un fork
+      # pot fer build sense cap configuració.
       - run: npm run build
         env:
           VITE_APP_NAME: CI Build
           VITE_APP_SHORT_NAME: CI
           VITE_APP_DESCRIPTION: CI
-          VITE_THEME_COLOR: '#100909'
-          VITE_BACKGROUND_COLOR: '#100909'
+          VITE_THEME_COLOR: '#fff9ef'
+          VITE_BACKGROUND_COLOR: '#fff9ef'
           VITE_DEFAULT_LOCALE: ca
           VITE_TIME_ZONE: Europe/Madrid
           VITE_SUPABASE_URL: https://ci-placeholder.supabase.co
           VITE_SUPABASE_ANON_KEY: ci-placeholder
 
-      # A privileged key must never reach a browser. Checked against the built
-      # bundle rather than the source, because that is what actually ships.
+      # Una clau privilegiada no ha d'arribar mai a un navegador. Es comprova contra
+      # el bundle compilat i no contra el codi font, perquè és el que de veritat es
+      # lliura.
       #
-      # The script looks for key values, not for the words: grepping dist/ for
-      # "service_role" matches supabase-js itself, which carries a key-format
-      # check and mentions the role all through its JSDoc.
+      # El script busca valors de clau, no les paraules: fer grep de dist/ per
+      # "service_role" troba supabase-js mateix, que porta una comprovació de format
+      # de clau i menciona el rol al seu JSDoc. Així que aquesta comprovació fallaria
+      # en cada build net, i una guarda que sempre falla s'esborra en lloc
+      # d'arreglar-se.
       - name: no privileged credential in the bundle
         run: node scripts/no-leaked-keys.mjs
 
@@ -89,37 +83,27 @@ jobs:
 
       - run: npm ci
 
-      # No setup-cli action: the CLI is a devDependency, so `npm ci` above has
-      # already installed the exact version in package-lock.json and `npx`
-      # finds it. There is no second version to keep in step with the first.
-      #
-      # It used to be `supabase/setup-cli@v1` under a comment claiming the
-      # version came from package-lock. It did not — the action installed its
-      # own default, a 1.x CLI that rejects half of supabase/config.toml as
-      # unknown keys, and the job died before Postgres ever started.
-      #
-      # The coupling is tighter than config parsing: supabase/seed/
-      # 00_test_helpers.sql writes auth.users by hand and depends on GoTrue's
-      # internal schema, so CI has to run the CLI a laptop runs.
+      # La CLI ve de `package-lock.json`: `setup-cli` n'instal·lava una altra i els
+      # seeds depenen de la versió.
 
-      # Do not add `auth` to the exclusions. GoTrue is what creates the auth
-      # schema, auth.users and auth.uid() when it starts; without it every test
-      # fails with `schema "auth" does not exist`.
+      # No afegeixis `auth` a les exclusions. GoTrue és el que crea l'esquema auth,
+      # auth.users i auth.uid() quan arrenca; sense ell, cada prova falla amb
+      # `schema "auth" does not exist`.
       - name: start the local stack
         run: npx supabase start -x studio,imgproxy,logflare,vector,supavisor,realtime
 
       - name: lint the schema
         run: npx supabase db lint --level warning
 
-      # The two layers. pgTAP asserts what has no HTTP signature — RLS actually
-      # enabled, views that are security_invoker, definer functions with a
-      # pinned search_path, the partial unique index. Vitest asserts what has
-      # no SQL signature — PostgREST embedding, the filtered count, the status
-      # codes the UI branches on.
+      # Les dues capes. pgTAP afirma el que no té signatura HTTP: RLS realment
+      # activat, vistes que són security_invoker, funcions definer amb search_path
+      # fixat, l'índex únic parcial. Vitest afirma el que no té signatura SQL: el
+      # embedding de PostgREST, el recompte filtrat, els codis d'estat en què la UI
+      # es bifurca.
       #
-      # A `todo` that passes is a reminder nobody reads: the bug it covered is
-      # closed and the file stays green if it opens again. prove reports it in
-      # its summary as "TODO passed:", and that line is the whole signal.
+      # Un `todo` que passa és un recordatori que ningú llegeix: el bug que cobria
+      # està tancat, i el fitxer segueix verd si torna a obrir-se. prove l'informa
+      # al seu resum com a "TODO passed:", i aquesta línia és tot el senyal.
       - name: policy tests (pgTAP)
         run: |
           set -o pipefail
@@ -132,9 +116,9 @@ jobs:
       - name: policy tests (through PostgREST)
         run: npm run test:rls
 
-      # The generated types are only worth having if they are true. A stale
-      # file type-checks a column that no longer exists, which is worse than
-      # having no types at all, and nothing else in the build would notice.
+      # Els tipus generats només valen la pena si són certs. Un fitxer desactualitzat
+      # comprova tipus d'una columna que ja no existeix, cosa pitjor que no tenir
+      # tipus; i res més del build ho notaria.
       - name: generated types match the migrations
         run: npm run db:types:check
 
@@ -151,23 +135,23 @@ jobs:
         with:
           persist-credentials: false
 
-      # The association is small enough that a realistic Catalan name is
-      # identifying even when invented, and this repo is public. Fixtures are
-      # obviously synthetic on purpose; a rule nobody checks decays, so it is
-      # checked.
+      # L'associació és prou petita perquè un nom català realista identifiqui fins i
+      # tot inventat, i aquest repo és públic. Les dades de prova són òbviament
+      # sintètiques a propòsit; una regla que ningú comprova es degrada, així que es
+      # comprova.
       #
-      # `.design-sync` is on the list because it was the blind spot: it holds
-      # 52 tracked files of sample data for the design-system previews, and a
-      # real institutional email address and a real street address lived there
-      # for two terms. The extensions matter as much as the directory — the
-      # email was in a `.tsx`, and `--include='*.ts'` does not match that.
+      # `.design-sync` és a la llista perquè era el punt cec: conté 52 fitxers
+      # versionats de dades d'exemple per a les previsualitzacions del sistema de
+      # disseny, i una adreça de correu institucional real i una adreça postal real
+      # hi van viure durant dos trimestres. Les extensions importen tant com el
+      # directori: el correu era en un `.tsx`, i `--include='*.ts'` no el troba.
       - name: grep the deny list
         run: |
           set -euo pipefail
           PATTERN='tecnocampus|esupt|escset|escst|matar(o|ó)|\+34[ -]?[67][0-9]|carrer |avinguda '
-          # Comment lines are stripped first. Several of these files name the
-          # forbidden terms in order to explain the rule, and a guard that
-          # trips on its own documentation gets deleted rather than fixed.
+          # Primer es treuen les línies de comentari. Diversos d'aquests fitxers
+          # esmenten els termes prohibits per explicar la norma, i una guarda que
+          # salta amb la seva pròpia documentació s'esborra en lloc d'arreglar-se.
           hits=$(grep -RIn --include='*.sql' --include='*.ts' --include='*.tsx' \
                    --include='*.md' -E '.' \
                    supabase/seed supabase/tests tests/rls .design-sync \

@@ -1,0 +1,753 @@
+/* CSS propi perquè tot es mesura en `cqw`. `data-tinta` posa paper, lletra i ombra. */
+
+@layer components {
+  [data-tinta] {
+    --paper: var(--ds-brand-red);
+    --lletra: var(--ds-text-on-brand);
+    --text: var(--ds-text-on-brand);
+    --ombra: oklch(0.48 0.193 27.5);
+    --segell: var(--ds-text-on-brand);
+    --segell-lletra: var(--ds-brand-red);
+  }
+
+  [data-tinta='negre'] {
+    --paper: oklch(0.2 0.012 36);
+    --ombra: oklch(0.27 0.016 40);
+  }
+
+  [data-tinta='paper'] {
+    --paper: oklch(0.934 0.019 80);
+    --lletra: var(--ds-brand-red);
+    --text: oklch(0.2 0.012 36);
+    --ombra: oklch(0.885 0.026 80);
+    --segell: oklch(0.984 0.015 81);
+  }
+
+  /* L'anell vermell de l'app no es veu sobre el vermell ni sobre el negre. Els `negre`
+   * que no pinten el paper, com una fitxa passada, es queden amb el de sempre. */
+  [data-tinta]:not([data-tinta='negre']) :focus-visible,
+  :is(.cartell, .tapat, .resguard, article)[data-tinta='negre'] :focus-visible {
+    outline-color: var(--text);
+  }
+
+  :is(.tires-avis, .avis-global) :focus-visible {
+    outline-color: currentColor;
+  }
+
+  /* El de dalt de la paret va de vora a vora: l'anell de l'enllaç queia fora. */
+  a:focus-visible > :is(.cartell-gran, .cartell-gran.tapat)::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    z-index: 5;
+    border: 3px solid var(--text);
+  }
+
+  .cartell {
+    position: relative;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--paper);
+    color: var(--lletra);
+    text-align: left;
+  }
+
+  .cartell-dins {
+    position: relative;
+    z-index: 2;
+    padding: 5cqw 5cqw 4cqw;
+  }
+
+  .cartell-dades {
+    display: flex;
+    justify-content: space-between;
+    gap: 2cqw;
+    margin-bottom: 3.4cqw;
+    padding-bottom: 2.2cqw;
+    border-bottom: max(0.7cqw, 2px) solid var(--lletra);
+    color: var(--text);
+    font-family: var(--ds-font-display);
+    font-size: max(5.8cqw, 13px);
+    font-weight: var(--ds-fw-bold);
+    font-variant-numeric: tabular-nums;
+    line-height: 0.95;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* La foto, a una tinta. `multiply` sobre vermell només enfosqueix; sobre negre
+   * va al revés, `screen` només aclareix, i l'opacitat és el sostre que deixa la
+   * lletra crema a 4,5:1 fins i tot sobre una foto blanca. */
+  .cartell-foto {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 1;
+    width: 100%;
+    height: 72%;
+    object-fit: cover;
+    object-position: 50% 78%;
+    filter: grayscale(1) contrast(1.2) brightness(1.9);
+    mix-blend-mode: multiply;
+    mask-image: linear-gradient(transparent, #000 34%);
+  }
+
+  [data-tinta='negre'] .cartell-foto {
+    filter: grayscale(1) contrast(1.5) brightness(0.95);
+    mix-blend-mode: screen;
+    opacity: 0.42;
+  }
+
+  .cartell-dia {
+    position: absolute;
+    right: -3cqw;
+    bottom: -17cqw;
+    z-index: 0;
+    color: var(--ombra);
+    font-family: var(--ds-font-display);
+    font-size: 92cqw;
+    font-weight: var(--ds-fw-bold);
+    letter-spacing: -0.04em;
+    line-height: 0.9;
+    pointer-events: none;
+  }
+
+  /* El número és dibuix i no text: gairebé del color del paper, i el dia ja hi és
+   * escrit a dalt. Per això ve d'un atribut. */
+  .cartell-dia::before {
+    content: attr(data-dia);
+  }
+
+  /* Cada línia, a l'amplada justa. `--em` és el que fa la línia (`lletra.ts`). */
+  .titol {
+    display: block;
+    container-type: inline-size;
+    font-family: var(--ds-font-display);
+    font-weight: var(--ds-fw-bold);
+    letter-spacing: -0.005em;
+    text-transform: uppercase;
+  }
+
+  .titol > [style] {
+    display: block;
+    margin-bottom: 0.045em;
+    font-size: min(calc(98.5cqw / var(--em)), 62cqw);
+    line-height: 0.78;
+    overflow-wrap: anywhere;
+  }
+
+  .titol > [data-accent] {
+    line-height: 0.95;
+  }
+
+  /* A la porta el nom es llegeix d'un cop d'ull: per sota de 28 px, parteix. */
+  .titol-porta > [style] {
+    font-size: max(28px, min(calc(98.5cqw / var(--em)), 62cqw));
+    line-height: 0.95;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  /* El que hi ha estampat a sobre: hi vas, potser, ple. */
+  .segell {
+    position: absolute;
+    right: 4cqw;
+    bottom: 5cqw;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: max(23cqw, 58px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--segell);
+    box-shadow: 0 2px 0 rgb(0 0 0 / 0.2);
+    color: var(--segell-lletra);
+    font-family: var(--ds-font-display);
+    /* La línia més llarga hi cap sencera: partir la paraula en canviava el sentit. */
+    font-size: min(max(8cqw, 18px), calc(max(23cqw, 58px) * 0.86 / var(--em, 1)));
+    font-weight: var(--ds-fw-bold);
+    line-height: 0.86;
+    text-align: center;
+    text-transform: uppercase;
+    white-space: pre-line;
+    rotate: -11deg;
+  }
+
+  [data-tinta='paper'] .segell {
+    box-shadow: 0 0 0 max(0.7cqw, 2px) var(--segell-lletra) inset;
+  }
+
+  /* El lloc i el preu, al peu: on els porta un cartell de debò. */
+  .cartell-peu {
+    position: absolute;
+    right: 5cqw;
+    bottom: 4cqw;
+    left: 5cqw;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    gap: 4cqw;
+    color: var(--text);
+    font-family: var(--ds-font-display);
+    font-size: max(5.8cqw, 15px);
+    font-weight: var(--ds-fw-bold);
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+
+  .cartell:has(.cartell-peu) .cartell-dins {
+    padding-bottom: 14cqw;
+  }
+
+  .cartell:has(.cartell-peu) .segell {
+    bottom: 16cqw;
+  }
+
+  /* El de dalt de tot omple el que queda de pantalla: capçalera, tires i barra ja
+   * hi són comptades, o sigui que la pregunta i les tres respostes es veuen
+   * sempre sense moure res. */
+  .cartell-gran {
+    min-height: clamp(
+      232px,
+      calc(
+        100svh - var(--ds-safe-top-min) - 58px - var(--tires) -
+          var(--tabbar-height, var(--ds-tabbar-offset))
+      ),
+      620px
+    );
+  }
+
+  /* El segell cau a sobre del dibuix i no de la lletra: en una pantalla baixa, amb un
+   * títol de dues línies, tapava les últimes. */
+  .cartell-fitxa:has(> .segell) .cartell-dins {
+    padding-bottom: 27cqw;
+  }
+
+  /* El de la fitxa. La fletxa de tornar hi va a sobre, i per això el text comença
+   * més avall; el que resta fins a les tires és per als fets. */
+  .cartell-fitxa {
+    min-height: clamp(244px, calc(100svh - var(--tires) - 204px - var(--ds-safe-bottom)), 600px);
+  }
+
+  .cartell-fitxa .cartell-dins {
+    padding-top: calc(var(--ds-safe-top-min) + 58px);
+  }
+
+  .cartell-fitxa .segell {
+    bottom: 3cqw;
+  }
+
+  /* ─── la paret ───────────────────────────────────────────────────────── */
+  .mur {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-items: start;
+    padding: 0 12px;
+  }
+
+  .mur > ul {
+    display: grid;
+    gap: 12px;
+    container-type: inline-size;
+  }
+
+  .mur .cartell {
+    min-height: 122cqw;
+  }
+
+  .mur .cartell:has(.cartell-foto) {
+    min-height: 156cqw;
+  }
+
+  /* Una reunió és una nota i no un cartell: no demana res de cridar. */
+  .nota {
+    display: block;
+    padding: 14px;
+    background: var(--ds-surface-3);
+    color: var(--ds-text-primary);
+    font-size: var(--ds-fs-base);
+    line-height: 1.35;
+  }
+
+  .nota-celo {
+    position: relative;
+    padding: 26px 18px 20px;
+    background: var(--ds-surface-3);
+    color: var(--ds-text-primary);
+  }
+
+  .nota-celo::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: 18px;
+    width: 86px;
+    height: 18px;
+    background: var(--ds-tape);
+    rotate: -3deg;
+  }
+
+  .tapat {
+    position: relative;
+    container-type: inline-size;
+    background: var(--paper);
+  }
+
+  /* Els grans es queden amb la seva alçada: sense contenidor, `cqw` és l'amplada
+   * de la finestra. */
+  .tapat:not(.cartell-gran, .cartell-fitxa) {
+    min-height: 150cqw;
+  }
+
+  .mur .tapat {
+    min-height: 0;
+    aspect-ratio: 1 / 1.5;
+  }
+
+  /* Sencer a dalt d'una pantalla, el full no pot sortir del paper: el que en
+   * sortís faria més ampla la pàgina. */
+  .tapat.cartell-gran,
+  .tapat.cartell-fitxa {
+    overflow: hidden;
+  }
+
+  .tapat.cartell-gran .full {
+    inset: 20px 14px 26px;
+    padding: 22px 18px;
+    font-size: var(--ds-fs-lg);
+  }
+
+  .tapat.cartell-fitxa .full {
+    inset: calc(var(--ds-safe-top-min) + 64px) 14px 26px;
+    padding: 22px 18px;
+    font-size: var(--ds-fs-lg);
+  }
+
+  .full {
+    position: absolute;
+    inset: -3px -4px 26px -3px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px;
+    background: oklch(0.984 0.015 81);
+    box-shadow:
+      0 1px 0 rgb(0 0 0 / 0.12),
+      0 6px 14px -6px rgb(0 0 0 / 0.4);
+    color: oklch(0.2 0.012 36);
+    font-size: var(--ds-fs-base);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    rotate: -1.6deg;
+    transform-origin: 80% 0;
+  }
+
+  .full::before {
+    content: '';
+    position: absolute;
+    top: -9px;
+    left: 32%;
+    width: 36%;
+    height: 18px;
+    background: var(--ds-tape);
+    rotate: 2deg;
+  }
+
+  .full-titol {
+    margin-bottom: 6px;
+    color: var(--ds-brand-red);
+    font-family: var(--ds-font-display);
+    font-size: clamp(27px, 17cqw, 56px);
+    font-weight: var(--ds-fw-bold);
+    line-height: 0.9;
+    text-transform: uppercase;
+  }
+
+  /* ─── les tires ──────────────────────────────────────────────────────── */
+  .tires-caixa {
+    position: relative;
+    z-index: 6;
+    container-type: inline-size;
+  }
+
+  /* Creix amb la lletra del sistema: fixa, la línia petita queia a sobre de la gran. */
+  :root {
+    --tires: clamp(104px, 5.6rem, 184px);
+  }
+
+  .tires {
+    display: grid;
+    grid-template-columns: 2.1fr 1fr 1fr;
+    gap: 3px;
+    height: var(--tires);
+  }
+
+  .tires[data-tires='1'] {
+    --gran: 100cqw;
+
+    grid-template-columns: 1fr;
+  }
+
+  .tires[data-tires='2'] {
+    --gran: 62cqw;
+
+    grid-template-columns: 1.7fr 1fr;
+  }
+
+  /* A la fitxa, les tires pengen del peu de la pantalla i es queden a la vista
+   * mentre es llegeix. Hi van en lloc de la barra de pestanyes i no a sobre: les
+   * dues juntes es menjarien un terç d'un mòbil petit.
+   *
+   * Es centra amb els marges: el resguard es pinta a dins, i amb un `translate` el
+   * seu `fixed` es mesuraria amb aquesta franja en lloc de la finestra. */
+  .peu-tires {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 41;
+    max-width: var(--ds-shell-max-w);
+    margin-inline: auto;
+    padding-bottom: var(--ds-safe-bottom);
+    background: var(--ds-bg-app);
+  }
+
+  .amb-tires {
+    padding-bottom: calc(var(--tires) + var(--ds-safe-bottom));
+  }
+
+  html:has(.amb-tires) {
+    scroll-padding-bottom: calc(var(--tires) + var(--ds-safe-bottom) + 6px);
+  }
+
+  html:has(.peu-tires) [data-barra] {
+    display: none;
+  }
+
+  .tires-avis {
+    position: absolute;
+    right: 12px;
+    bottom: calc(100% + 8px);
+    left: 12px;
+    z-index: 2;
+  }
+
+  .tires-avis > * {
+    padding: 12px 14px;
+    background: oklch(0.2 0.012 36);
+    color: oklch(0.984 0.015 81);
+    font-size: var(--ds-fs-base);
+    font-weight: var(--ds-fw-semibold);
+    line-height: 1.35;
+  }
+
+  /* El to d'error i el d'avís són per a paper clar, i aquesta caixa és negra a les
+   * dues bandes: es llegeix en crema. */
+  .tires-avis > [role='alert'],
+  .tires-avis > .text-warning {
+    color: oklch(0.984 0.015 81) !important;
+  }
+
+  /* El mateix avís, quan les tires ja no són a la pantalla. */
+  .avis-global {
+    position: fixed;
+    right: 0;
+    bottom: calc(var(--tabbar-height, var(--ds-tabbar-offset)) + 10px);
+    left: 0;
+    z-index: 45;
+    max-width: var(--ds-shell-max-w);
+    margin-inline: auto;
+    padding-inline: 12px;
+    pointer-events: none;
+  }
+
+  html:has(.peu-tires) .avis-global {
+    bottom: calc(var(--tires) + var(--ds-safe-bottom) + 10px);
+  }
+
+  .avis-global-caixa {
+    padding: 12px 14px 4px;
+    background: oklch(0.2 0.012 36);
+    color: oklch(0.984 0.015 81);
+    font-size: var(--ds-fs-base);
+    font-weight: var(--ds-fw-semibold);
+    line-height: 1.35;
+    pointer-events: auto;
+  }
+
+  /* La pregunta porta botons, i els de la casa són per al paper de l'app. */
+  .tires-avis > .tires-pregunta {
+    padding: 16px 16px 14px;
+    border: 3px solid var(--ds-text-primary);
+    background: var(--ds-bg-app);
+    color: var(--ds-text-primary);
+    outline: none;
+  }
+
+  .tira-forat {
+    position: relative;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tira-forat[aria-disabled='true'] {
+    cursor: default;
+  }
+
+  /* El focus es dibuixa a la tira i no al botó: la tira va a sobre i el tapava. */
+  .tira-forat:focus-visible {
+    z-index: 1;
+    outline: none;
+  }
+
+  .tira-forat:focus-visible .tira::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 3px solid var(--lletra);
+  }
+
+  .tira-forat:focus-visible .tira-rastre::after {
+    content: '';
+    position: absolute;
+    inset: 17px 6px 6px;
+    border: 3px solid var(--ds-text-primary);
+  }
+
+  .tira {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: 0 6px 14px 10px;
+    background: var(--paper);
+    clip-path: polygon(0 0, 100% 0, 98% 100%, 1% 96%);
+    color: var(--lletra);
+    font-family: var(--ds-font-display);
+    font-size: clamp(16px, 6.2cqw, 25px);
+    font-weight: var(--ds-fw-bold);
+    line-height: 0.9;
+    text-transform: uppercase;
+    transform-origin: 96% 0;
+    transition: transform var(--ds-dur-func) var(--ds-ease-stamp);
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* La línia de punts per on s'arrenca. */
+  /* De nit la tinta negra quasi és el fons: les tires s'han de veure separades. */
+  :root[data-tema='nit'] [data-tinta='negre'] .tira {
+    background: oklch(0.29 0.016 36);
+  }
+
+  .tira::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    border-top: 2px dashed;
+    opacity: 0.55;
+  }
+
+  .tira > small {
+    position: absolute;
+    top: 14px;
+    left: 17px;
+    font-family: var(--ds-font-body);
+    font-size: var(--ds-fs-sm);
+    font-weight: var(--ds-fw-semibold);
+    line-height: 1.1;
+    text-transform: none;
+  }
+
+  /* Vermell sobre paper no arriba a 4,5 amb lletra petita: aquesta va en tinta. */
+  [data-tinta='paper'] .tira > small {
+    color: var(--text);
+  }
+
+  /* Tan gran com hi càpiga en una línia (`--em`, de `lletra.ts`): amb dues trepitjava la
+   * línia petita, que és on diu qui ho decideix. */
+  [data-gran] .tira {
+    padding-left: 16px;
+    clip-path: polygon(0 0, 100% 0, 99.4% 97%, 60% 100%, 0 98%);
+    font-size: min(clamp(36px, 12.4cqw, 50px), calc((var(--gran, 51cqw) - 30px) / var(--em, 1)));
+    line-height: 0.8;
+  }
+
+  .tira-forat:last-child:not([data-gran]) .tira {
+    clip-path: polygon(0 0, 100% 0, 100% 95%, 2% 99%);
+  }
+
+  /* «Un moment…» és un avís i no la resposta: petit i en una línia. */
+  [data-pendent='lenta'] .tira {
+    font-size: calc((24cqw - 22px) / 3.7);
+  }
+
+  [data-gran][data-pendent='lenta'] .tira {
+    font-size: min(24px, calc((var(--gran, 51cqw) - 30px) / var(--em, 1)));
+    white-space: nowrap;
+  }
+
+  /* Demanada i sense resposta: penja d'una punta. */
+  [data-pendent] .tira {
+    transform: translateY(7px) rotate(4.5deg);
+    transition: transform var(--ds-dur-micro) var(--ds-ease-enter);
+  }
+
+  [data-feta] .tira {
+    visibility: hidden;
+  }
+
+  /* El que queda enganxat al cartell quan ja no hi és, i què vol dir. */
+  .tira-rastre {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 18px 6px 6px 16px;
+    color: var(--ds-text-primary);
+    font-size: var(--ds-fs-lg);
+    font-weight: var(--ds-fw-bold);
+    line-height: 1.2;
+  }
+
+  .tira-rastre > small {
+    color: var(--ds-text-muted);
+    font-size: var(--ds-fs-sm);
+    font-weight: var(--ds-fw-medium);
+  }
+
+  .tira-rastre::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 13px;
+    background: var(--paper);
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 62%,
+      94% 100%,
+      88% 58%,
+      80% 92%,
+      71% 50%,
+      63% 96%,
+      54% 60%,
+      45% 100%,
+      37% 55%,
+      28% 88%,
+      19% 52%,
+      11% 94%,
+      5% 60%,
+      0 86%
+    );
+  }
+
+  .tira-cau {
+    position: fixed;
+    z-index: 45;
+    pointer-events: none;
+  }
+
+  @media (forced-colors: active) {
+    .tira {
+      border: 1px solid;
+    }
+
+    .tira-forat[aria-pressed='true'] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+
+  /* ─── el resguard ────────────────────────────────────────────────────── */
+  .resguard {
+    padding: 42px 16px calc(var(--ds-safe-bottom) + 20px);
+    background: var(--paper);
+    clip-path: polygon(
+      0 14px,
+      4% 3px,
+      9% 16px,
+      15% 5px,
+      22% 15px,
+      28% 2px,
+      35% 13px,
+      41% 4px,
+      48% 17px,
+      54% 6px,
+      61% 14px,
+      67% 1px,
+      74% 12px,
+      81% 5px,
+      87% 16px,
+      94% 4px,
+      100% 13px,
+      100% 100%,
+      0 100%
+    );
+    color: var(--text);
+  }
+
+  .resguard-cara {
+    position: absolute;
+    top: 26px;
+    right: 14px;
+    display: grid;
+    place-items: center;
+    width: 128px;
+    height: 128px;
+    border-radius: 50%;
+    background: oklch(0.984 0.015 81);
+    rotate: 9deg;
+  }
+
+  .resguard-cara img {
+    width: auto;
+    height: 100px;
+    translate: -2px 1px;
+  }
+
+  /* L'adhesiu que encara no hi és: només la silueta. */
+  .adhesiu-buit .tall {
+    fill: var(--ds-surface-3);
+    stroke: var(--ds-surface-8);
+    stroke-width: 2.5;
+  }
+
+  .adhesiu-buit .tinta {
+    display: none;
+  }
+
+  /* La marca, mentre s'espera. */
+  .espera > * {
+    animation: espera var(--ds-dur-func) var(--ds-ease-enter) 300ms both;
+  }
+
+  @keyframes espera {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* Un botó que ara no es pot prémer. Fora de les capes perquè guanyi a les classes de
+ * color de cada pantalla: n'hi havia dos d'estils, i el rosa amb lletra blanca no
+ * arribava a 2,5 de contrast. */
+button:disabled.bg-brand-cta {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--ds-surface-8);
+  color: var(--ds-text-muted);
+  opacity: 1;
+}

@@ -1,17 +1,4 @@
-/*  Element resets and the handful of shared classes.
- *
- *  EVERYTHING HERE IS INSIDE A CASCADE LAYER, and that is load-bearing.
- *
- *  Tailwind emits its utilities inside `@layer utilities`. Unlayered CSS beats
- *  every layer regardless of specificity, so a bare `button { font: inherit }`
- *  in this file silently wins over `font-display` and `text-[24px]` on a
- *  button — the class is in the DOM, the rule is in the stylesheet, and the
- *  element still renders in the body face at the inherited size. It looks like
- *  Tailwind is broken.
- *
- *  Element resets go in `base`, shared classes in `components`. Both sit below
- *  `utilities`, which is the order that makes a utility do what it says.
- */
+/* Tot dins d'una `@layer`: el CSS sense capa guanya les utilitats de Tailwind. */
 
 @layer base {
   *,
@@ -37,21 +24,14 @@
     line-height: var(--ds-leading-base);
     font-synthesis-weight: none;
     -webkit-font-smoothing: antialiased;
-    overscroll-behavior-y: none; /* kills the iOS rubber-band under a fixed bar */
+    overscroll-behavior-y: none; /* treu el rebot de l'iOS sota una barra fixa */
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Mobile-only shell. The brief says design at 390px and only for phones, so
-   * on a laptop this centres a phone-width column instead of stretching a
-   * mobile layout across 1440px.
-   *
-   * No padding at the top or the bottom. The bottom belongs to `.with-tabbar`,
-   * which only the screens under the tab bar opt into. The top belongs to
-   * whatever each screen puts at its top, because there is no one right answer
-   * here: a sticky header has to paint THROUGH the status bar and hold its
-   * content below it, and the scanner's camera has to reach the very top of
-   * the glass. Padding on the root can do neither, and it silently added its
-   * own height to every `min-h-dvh` inside it. */
+  /*
+   * Columna de mòbil centrada. L'espai de dalt i de baix el posa cada pantalla, no
+   * l'arrel.
+   */
   #root {
     position: relative;
     isolation: isolate;
@@ -63,19 +43,19 @@
     padding-right: var(--ds-safe-right);
   }
 
-  /* On anything wider than the shell there is canvas either side, and the two
-   * hairlines are what stop the app looking like a column that forgot to
-   * finish. On a phone the viewport is the shell, so they would be two lines
-   * down the edges of the screen — hence the query. */
+  /* En qualsevol cosa més ampla que la carcassa hi ha llenç a cada costat, i les
+   * dues línies fines són el que evita que l'app sembli una columna que s'ha
+   * oblidat d'acabar. En un mòbil el viewport és la carcassa, així que serien
+   * dues línies per les vores de la pantalla —d'aquí la consulta. */
   @media (min-width: 431px) {
     #root {
       border-inline: 1px solid var(--ds-border-hairline);
     }
   }
 
-  /* The junta's desk screens, and only from the point where two columns fit.
-   * Below it they are the phone layout, which is the right fallback rather
-   * than a squeezed version of a desktop one. */
+  /* Les pantalles d'escriptori de la junta, i només a partir del punt on hi
+   * caben dues columnes. Per sota són el disseny de mòbil, que és l'alternativa
+   * correcta i no una versió d'escriptori encongida. */
   @media (min-width: 1024px) {
     #root[data-wide='true'] {
       max-width: none;
@@ -83,17 +63,27 @@
     }
   }
 
-  /* Keyboard focus, for everything that is not a text field. A tap on a button
-   * or a link never draws it (:focus-visible); on a laptop it is the difference
-   * between the junta area being usable without a mouse and not. Text fields
-   * opt out with `outline-none` and mark focus with a brand-coloured border
-   * instead, because :focus-visible always matches on a field, tapped or not. */
+  /* Focus de teclat. Els camps de text el marquen amb la vora. */
   html:has(.with-tabbar) {
     scroll-padding-bottom: calc(var(--tabbar-height, var(--ds-tabbar-offset)) + 6px);
+  }
+  /* Amb una capçalera enganxada, el que rep el focus no hi ha de quedar a sota. */
+  html:has(.sticky) {
+    scroll-padding-top: calc(var(--ds-safe-top-min) + 68px);
+  }
+  html:has(.sticky h1) {
+    scroll-padding-top: calc(var(--ds-safe-top-min) + 140px);
+  }
+  html:has(.with-banner .sticky) {
+    scroll-padding-top: calc(var(--ds-banner-h) + var(--ds-safe-top-min) + 140px);
   }
   :focus-visible {
     outline: 2px solid var(--ds-brand-strong);
     outline-offset: 2px;
+  }
+  /* El títol rep el focus en canviar de pantalla i no és cap control. */
+  h1[tabindex='-1']:focus {
+    outline: none;
   }
 
   h1,
@@ -118,9 +108,9 @@
     max-width: 100%;
   }
 
-  /* `font: inherit` is a shorthand and resets family, size, weight and leading
-   * all at once. Inside `base` a utility still overrides it; unlayered it
-   * would not. */
+  /* `font: inherit` és una abreujació i reinicia família, mida, pes i
+   * interlineat de cop. Dins de `base` una utilitat encara la sobreescriu; sense
+   * capa no ho faria. */
   button,
   input,
   select,
@@ -140,32 +130,36 @@
 }
 
 @layer components {
-  /* The wash over the camera picture at the door. A gradient, so it cannot be
-   * an arbitrary background-colour utility: it has to be background-image. */
+  /* El degradat sobre la imatge de la càmera a la porta. És un gradient, així que
+   * no pot ser una utilitat de color de fons arbitrari: ha de ser
+   * background-image. */
   .door-scrim {
     background-image: var(--ds-scrim-door);
   }
 
-  /* Every point total and every ranking position. Without this the digits
-   * jitter as the numbers change and a leaderboard looks broken. */
+  /* Cada total de punts i cada posició del rànquing. Sense això els dígits
+   * tremolen quan canvien els números i una classificació sembla trencada. */
   .tabular {
     font-variant-numeric: tabular-nums;
   }
 
+  /* Encapçalament de secció, camp o xip. */
   .eyebrow {
-    font-size: var(--ds-eyebrow-size);
-    font-weight: var(--ds-eyebrow-weight);
-    letter-spacing: var(--ds-eyebrow-tracking);
+    font-family: var(--ds-font-display);
+    font-size: var(--ds-label-size);
+    font-weight: var(--ds-fw-bold);
+    line-height: 1.05;
     text-transform: uppercase;
-    color: var(--ds-text-dim);
+    color: var(--ds-text-primary);
   }
 
   .eyebrow-sm {
-    font-size: var(--ds-eyebrow-size-sm);
-    font-weight: var(--ds-eyebrow-weight);
-    letter-spacing: var(--ds-eyebrow-tracking-sm);
+    font-family: var(--ds-font-display);
+    font-size: var(--ds-label-size-sm);
+    font-weight: var(--ds-fw-bold);
+    line-height: 1.05;
     text-transform: uppercase;
-    color: var(--ds-text-dim);
+    color: var(--ds-text-secondary);
   }
 
   .font-display {
@@ -180,14 +174,9 @@
     line-height: var(--ds-display-leading);
   }
 
-  /* A selected row is a tint plus an inset rail, always together. */
+  /* Una fila seleccionada és un to i una vora interior, sempre les dues coses juntes. */
   .selected {
     background: var(--ds-brand-tint-strong);
-    box-shadow: inset var(--ds-selected-marker) 0 0 var(--ds-brand);
-  }
-
-  .selected--soft {
-    background: var(--ds-brand-tint);
     box-shadow: inset var(--ds-selected-marker) 0 0 var(--ds-brand);
   }
 
@@ -195,43 +184,27 @@
     background-color: var(--ds-bg-avatar);
     background-image: var(--ds-pattern-avatar);
     border-radius: var(--ds-radius-circle);
-    box-shadow: inset 0 0 0 1px oklch(0.42 0.02 30 / 0.6);
+    box-shadow: inset 0 0 0 1px var(--ds-avatar-edge);
   }
 
-  /* Screens that sit under the tab bar reserve room for it. */
+  /* Les pantalles que són sota la barra de pestanyes reserven espai per a ella. */
   .with-tabbar {
     padding-bottom: var(--tabbar-height, var(--ds-tabbar-offset));
   }
 
-  /* I les que van sota la banda de pendent, igual, però per dalt.
-   *
-   * Va al contenidor de l'`Outlet` i no a cada pantalla: `TabLayout` sap si la
-   * banda hi és i les cinc pestanyes no ho han de saber. Fa dues coses, i la
-   * segona és la que costa de veure: reserva el lloc, i puja el punt on
-   * s'enganxa la cromàtica `sticky` de dins. Sense la segona, la capçalera de
-   * l'Inici es continua enganxant al viewport i queda sota la banda en desar,
-   * amb el títol tapat.
-   *
-   * El coixí de dalt va amb terra i no amb el retall cru, i les dues meitats
-   * han de dir el mateix: la banda es paga `--ds-safe-top-min` i això reserva
-   * `--ds-banner-h` a sobre. Amb el cru aquí i el terra allà, en un telèfon
-   * sense retall es reservarien dotze píxels menys dels que la banda ocupa i
-   * el contingut passaria per sota. */
+  /*
+   * `.with-banner` reserva el lloc i baixa el punt `sticky`. Amb `--ds-safe-top-min`,
+   * igual que la banda.
+   */
   .with-banner {
     --ds-sticky-top: calc(var(--ds-banner-h) + var(--ds-safe-top-min));
     padding-top: var(--ds-sticky-top);
   }
 
-  /* The radius slider on the event form.
-   *
-   * A range input cannot be styled with utilities: its track and its thumb are
-   * pseudo-elements with a different name in every engine, and Tailwind has no
-   * variant for them. Written out here rather than left at the browser default,
-   * which on a dark screen is a light-grey bar from another application.
-   *
-   * The thumb is 28px because it is dragged with a thumb, on a phone, and the
-   * 44px target comes from the padding around it rather than from the handle
-   * itself — a 44px circle would hide the track it is meant to point at. */
+  /*
+   * `range` només s'estilitza amb pseudoelements. Maneta de 28 px; l'àrea de toc ve del
+   * marge.
+   */
   .radius-slider {
     appearance: none;
     background: transparent;

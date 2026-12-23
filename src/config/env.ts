@@ -1,11 +1,11 @@
 /**
- * The only module that reads `import.meta.env`. Everything here is inlined
- * into the browser bundle at build time, so nothing secret may live here.
+ * Responsable del tractament, per a la política de privadesa. Si és buit, la pantalla
+ * ho ha de dir.
  */
 
 function read(key: keyof ImportMetaEnv): string | undefined {
-  // ImportMetaEnv from vite/client carries an `any` index signature, so a
-  // dynamic key read has to be narrowed here rather than at every call site.
+  // ImportMetaEnv de vite/client porta una signatura d'índex `any`, així que
+  // una lectura amb clau dinàmica s'ha d'acotar aquí, no a cada crida.
   const value: unknown = import.meta.env[key]
   return typeof value === 'string' && value !== '' ? value : undefined
 }
@@ -31,8 +31,8 @@ export const env = {
   appName: required('VITE_APP_NAME'),
   appShortName: required('VITE_APP_SHORT_NAME'),
   appDescription: optional('VITE_APP_DESCRIPTION', ''),
-  // Shown under the wordmark on the entry screen. Association-specific, so it
-  // is configuration, not a translated string.
+  // Es mostra sota el logotip a la pantalla d'entrada. És específic de
+  // l'associació, així que és configuració i no un text traduït.
   appTagline: optional('VITE_APP_TAGLINE', ''),
   // Qui respon de les dades, per a la política de privadesa. Va aquí i no a
   // les traduccions per la mateixa raó que el nom, i a més perquè el test de
@@ -45,39 +45,30 @@ export const env = {
   // l'associació no té domini propi —per això no hi ha entrada per correu— i
   // per tant això pot ser una adreça personal de la junta o l'enllaç del grup.
   legalContact: optional('VITE_LEGAL_CONTACT', ''),
-  // Where "ask for one in the WhatsApp group" points. A group invite link, so
-  // it changes without a deploy and does not belong in the bundle as a
-  // literal.
+  // On apunta «demana-ne un al grup de WhatsApp». És un enllaç d'invitació,
+  // així que canvia sense desplegar i no ha d'anar al bundle com a literal.
   whatsappUrl: optional('VITE_WHATSAPP_URL', ''),
   defaultLocale: optional('VITE_DEFAULT_LOCALE', 'ca'),
   timeZone: optional('VITE_TIME_ZONE', 'Europe/Madrid'),
   /**
-   * Bring back signing in by email, with the six-digit code.
+   * Torna a permetre entrar per correu, amb el codi de sis dígits.
    *
-   * Off, because without an association domain there is no verified sender and
-   * the built-in SMTP allows two messages an hour — a hundred sign-ups in one
-   * evening is not going to happen through it.
+   * Desactivat, perquè sense un domini de l'associació no hi ha remitent
+   * verificat, i el SMTP integrat permet dos missatges per hora: cent registres
+   * en una tarda no passaran per aquí.
    *
-   * It stays switchable rather than deleted for two reasons. If a domain ever
-   * gets bought this is how it comes back, and more urgently: if the OAuth
-   * round trip turns out not to return to an installed app on iOS, this is the
-   * only way anybody signs in from the home-screen icon. See the iPhone check
-   * in the README.
+   * Es deixa commutable en lloc d'esborrar-lo per dues raons. Si algun dia es
+   * compra un domini, així es recupera; i, més urgent: si el viatge d'OAuth no
+   * torna a una app instal·lada a iOS, aquesta és l'única manera que algú entri
+   * des de la icona de la pantalla d'inici. Vegeu la comprovació d'iPhone al
+   * README.
    */
   authEmailFallback: flag('VITE_AUTH_EMAIL_FALLBACK'),
   supabaseUrl: required('VITE_SUPABASE_URL'),
   supabaseAnonKey: required('VITE_SUPABASE_ANON_KEY'),
   /**
-   * La clau PÚBLICA de VAPID, per subscriure el navegador als avisos.
-   *
-   * Pública de debò: el navegador l'ha d'enviar al servei de push i va al
-   * paquet, com la clau `anon`. La privada, que és la que signa, viu com a
-   * secret de l'Edge Function i no apareix mai per aquí —`npm run check:keys`
-   * escaneja el build i la trobaria.
-   *
-   * `optional` i no `required`: sense clau no hi ha avisos i l'app funciona
-   * igual. La targeta «Ja es pot dir» de l'Inici és el camí i el push l'extra,
-   * o sigui que una instal·lació sense configurar-ho ha d'arrencar i no petar.
+   * Sense domini propi no hi ha remitent i l'SMTP integrat deixa dos correus per hora.
+   * Es conserva per si OAuth no torna a l'app instal·lada a iOS.
    */
   vapidPublicKey: optional('VITE_VAPID_PUBLIC_KEY', ''),
 } as const

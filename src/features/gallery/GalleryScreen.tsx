@@ -10,29 +10,21 @@ import { JuntaHeader } from '@/features/junta/JuntaHeader'
 import { isJunta, useMyProfile } from '@/features/session/useMyProfile'
 import { useUserId } from '@/features/session/useUserId'
 import { errorKey } from '@/lib/errors'
+import { Nota } from '@/ui/Nota/Nota'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { EVENT_PHOTOS } from '@/lib/storage'
 import { useSignedUrls } from '@/lib/useSignedUrls'
 
 import { fetchPhotos, galleryKeys, uploadPhoto } from './api'
 import { Viewer } from './Viewer'
+import { Button } from '@/ui/Button/Button'
 
-/**
- * La graella d'una nit.
- *
- * AQUÍ TOT SÓN MINIATURES. La bona, amb tot el detall, només es baixa quan
- * s'obre una. És la meitat del disseny que fa que recórrer dues-centes fotos
- * siguin cinc megues i no trenta-sis, i és la raó per la qual això va a
- * Supabase sense cap servidor pel mig.
- *
- * PUGEN ELS QUE HI VAN FITXAR. No els que van dir que hi anirien: els que hi
- * eren. El botó no surt a ningú més, i la base ho torna a dir per si el botó
- * s'equivoca.
- */
+/** A la graella només miniatures. Puja qui va fitxar; la base ho comprova. */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 
-type UploadState = 'esperant' | 'pujant' | 'feta' | 'fallada'
+/** `noFoto` no es torna a provar: el fitxer no s'obrirà mai. */
+type UploadState = 'esperant' | 'pujant' | 'feta' | 'fallada' | 'noFoto'
 interface Pending {
   readonly file: File
   readonly state: UploadState
@@ -75,22 +67,21 @@ export function GalleryScreen() {
   })
   const wasThere = summaryOf(mine.data ?? [], id).mine === 'asistio'
 
-  /**
-   * D'una en una i no totes alhora.
-   *
-   * Quinze peticions en paral·lel sobre el wifi d'una sala amb dues-centes
-   * persones és la manera de fer que no n'arribi cap. Les que fallin es queden
-   * a la llista amb el seu «torna-hi» en comptes de desaparèixer.
-   */
-  async function run(files: readonly File[]): Promise<void> {
+  /** D'una en una per la wifi del local; les que fallen es queden amb «torna-hi». */
+  // Cada fitxer va amb el lloc que té a la cua: en reintentar-ne uns quants,
+  // s'ha de marcar la seva fila.
+  async function run(files: readonly (readonly [number, File])[]): Promise<void> {
     setBusy(true)
-    for (const [i, file] of files.entries()) {
-      setQueue((q) => q.map((p, j) => (j === i ? { ...p, state: 'pujant' } : p)))
+    const mark = (i: number, state: UploadState) => {
+      setQueue((q) => q.map((p, j) => (j === i ? { ...p, state } : p)))
+    }
+    for (const [i, file] of files) {
+      mark(i, 'pujant')
       try {
         await uploadPhoto(file, id, userId)
-        setQueue((q) => q.map((p, j) => (j === i ? { ...p, state: 'feta' } : p)))
-      } catch {
-        setQueue((q) => q.map((p, j) => (j === i ? { ...p, state: 'fallada' } : p)))
+        mark(i, 'feta')
+      } catch (cause) {
+        mark(i, errorKey(cause) === 'errors.notAnImage' ? 'noFoto' : 'fallada')
       }
     }
     setBusy(false)
@@ -98,7 +89,7 @@ export function GalleryScreen() {
   }
 
   const done = queue.filter((p) => p.state === 'feta').length
-  const failed = queue.filter((p) => p.state === 'fallada')
+  const failed = queue.flatMap((p, i) => (p.state === 'fallada' ? [[i, p.file] as const] : []))
 
   return (
     <main className="with-tabbar min-h-dvh bg-app">
@@ -106,20 +97,20 @@ export function GalleryScreen() {
         viaHistory
         to={`/esdeveniment/${id}`}
         label={event.data?.titulo ?? t('gallery.backToEvent')}
+        title={t('gallery.title')}
       />
 
-      <div className={`pt-2 ${GUTTER}`}>
-        <div className="flex items-baseline justify-between gap-5">
-          <h1 className="display text-d-s">{t('gallery.title')}</h1>
-          <span className="tabular text-sm-lo font-bold text-fg-muted-lo">
-            {t('gallery.countShort', {
-              n: photos.data?.length ?? 0,
-              people: t('gallery.people', {
-                count: new Set((photos.data ?? []).map((p) => p.user_id)).size,
-              }),
-            })}
-          </span>
-        </div>
+      <div className={`pt-6 ${GUTTER}`}>
+        <p className="tabular text-md font-semibold text-fg-muted">
+          {photos.data === undefined
+            ? '\u00a0'
+            : t('gallery.countShort', {
+                n: photos.data.length,
+                people: t('gallery.people', {
+                  count: new Set(photos.data.map((p) => p.user_id)).size,
+                }),
+              })}
+        </p>
 
         {wasThere ? (
           <>
@@ -134,19 +125,18 @@ export function GalleryScreen() {
                 e.target.value = ''
                 if (files.length === 0) return
                 setQueue(files.map((file) => ({ file, state: 'esperant' as const })))
-                void run(files)
+                void run([...files.entries()])
               }}
             />
-            <button
-              type="button"
+            <Button
+              className="mt-6"
               disabled={busy}
               onClick={() => {
                 picker.current?.click()
               }}
-              className="mt-6 flex min-h-[50px] w-full items-center justify-center bg-brand-cta px-8 py-6 text-base font-bold text-on-brand [text-wrap:balance] disabled:opacity-60"
             >
               {t('gallery.upload')}
-            </button>
+            </Button>
             <p className="mt-4 text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
               {t('gallery.whoCanUpload')}
             </p>
@@ -154,7 +144,7 @@ export function GalleryScreen() {
         ) : null}
 
         {queue.length === 0 ? null : (
-          <Progress queue={queue} done={done} onRetry={() => void run(failed.map((p) => p.file))} />
+          <Progress queue={queue} done={done} busy={busy} onRetry={() => void run(failed)} />
         )}
       </div>
 
@@ -197,9 +187,6 @@ export function GalleryScreen() {
               </button>
             ))}
           </div>
-          <p className={`mt-6 pb-10 text-sm-lo text-fg-muted-lo [text-wrap:pretty] ${GUTTER}`}>
-            {t('gallery.thumbsNote')}
-          </p>
         </>
       )}
 
@@ -217,21 +204,16 @@ export function GalleryScreen() {
   )
 }
 
-/**
- * Pujant.
- *
- * La barra és de fitxers acabats i no de bytes: `upload` de Supabase no diu
- * quant en porta, i dibuixar una barra que avanci sola seria inventar-se una
- * xifra. Amb quinze fotos, quinze passos ja és prou moviment per saber que no
- * s'ha penjat.
- */
+/** La barra compta fitxers: `upload` no diu els bytes enviats. */
 function Progress({
   queue,
   done,
+  busy,
   onRetry,
 }: {
   readonly queue: readonly Pending[]
   readonly done: number
+  readonly busy: boolean
   readonly onRetry: () => void
 }) {
   const { t } = useTranslation()
@@ -240,7 +222,9 @@ function Progress({
   return (
     <section className="mt-7 border border-surface-5 bg-surface-1 px-9 py-8">
       <div className="flex items-baseline justify-between gap-5">
-        <h2 className="display text-d-sm">{t('gallery.uploading')}</h2>
+        <h2 className="display text-d-s">
+          {t(busy || !failed ? 'gallery.uploading' : 'gallery.left')}
+        </h2>
         <span className="tabular text-sm-lo font-bold text-fg-muted-lo">
           {t('gallery.uploadCount', { n: done, total: queue.length })}
         </span>
@@ -269,11 +253,17 @@ function Progress({
         ))}
       </ul>
 
-      {failed ? (
+      {queue.some((p) => p.state === 'noFoto') ? (
+        <p role="alert" className="mt-5 text-md font-bold text-error [text-wrap:pretty]">
+          {t('errors.notAnImage')}
+        </p>
+      ) : null}
+
+      {failed && !busy ? (
         <button
           type="button"
           onClick={onRetry}
-          className="mt-6 min-h-[44px] text-md font-bold text-warning"
+          className="mt-6 min-h-[44px] text-md font-bold text-fg underline underline-offset-2"
         >
           {t('actions.retry')}
         </button>
@@ -290,14 +280,10 @@ function Progress({
 function Empty({ wasThere }: { readonly wasThere: boolean }) {
   const { t } = useTranslation()
   return (
-    <div className={`pt-10 pb-10 ${GUTTER}`}>
-      {/* d-s i no el graó més proper als 22 px que hi havia: la resta
-          d'estats buits de l'app fan d-s, i ser l'excepció es notaria més que
-          els tres píxels. */}
-      <p className="display text-d-s [text-wrap:balance]">{t('gallery.empty.title')}</p>
-      <p className="mt-4 text-sm text-fg-muted [text-wrap:pretty]">
+    <div className="px-[var(--ds-gutter)] pt-9 pb-10">
+      <Nota titol={t('gallery.empty.title')}>
         {wasThere ? t('gallery.empty.yours') : t('gallery.empty.theirs')}
-      </p>
+      </Nota>
     </div>
   )
 }

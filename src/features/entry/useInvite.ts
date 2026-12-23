@@ -3,36 +3,22 @@ import { useEffect, useState } from 'react'
 import { rpc } from '@/lib/supabase'
 
 /**
- * The invitation the person arrived with.
- *
- * The junta pastes a link into the WhatsApp group, so the code travels in the
- * query string. Whoever is in the group has the link; whoever is not, does
- * not. That is the whole gate, and it is a faithful translation of the real
- * membership rule — the email domain would let in all 3,500 students on the
- * campus.
+ * El codi d'invitació ve a la query. Qui té l'enllaç del grup entra; el domini de
+ * correu deixaria entrar tot el campus.
  */
 
 export const INVITE_PARAM = 'codi'
 
 export type InviteState =
   | { status: 'checking' }
-  /** No code in the URL at all. */
+  /** No hi ha cap codi a la URL. */
   | { status: 'none' }
-  /** There was a code and the server would not take it.
-   *
-   *  Which of the four reasons —never existed, revoked, used up, expired— is
-   *  not knowable, and that is deliberate: `invite_preview` answers
-   *  identically to all four so a code cannot be probed for having once been
-   *  real. But *that* it failed is knowable right here, from the URL, and
-   *  saying so leaks nothing the screen does not already leak by showing the
-   *  invited variant when a code is good. Collapsing this into `none` was the
-   *  bug: somebody arriving with last week's WhatsApp link got the "ask for
-   *  access" screen with no hint that the link they used had failed. */
+  /**
+   * No es diu per què falla: `invite_preview` no ho revela per no permetre sondejar
+   * codis.
+   */
   | { status: 'invalid' }
-  /** There was a code and the question never got an answer: no signal, or a
-   *  server that did not reply. Saying "no longer valid" here sent people off
-   *  to ask for a link they did not need. Nothing about the code is known, so
-   *  the door shows it as it came and lets the redemption decide. */
+  /** Hi ha codi però no s'ha pogut comprovar: no s'ha de dir que no val. */
   | { status: 'unverified' }
   | { status: 'valid'; code: string; expiresAt: Date | null }
 
@@ -47,8 +33,8 @@ export function readInviteCode(search = window.location.search): string | null {
 }
 
 export function useInvite(): InviteState {
-  // No code in the URL is knowable at first render, so it is the initial state
-  // rather than something an effect discovers a frame later.
+  // Que no hi ha codi a la URL es coneix al primer render, així que és l'estat
+  // inicial, i no una cosa que un efecte descobreix un frame després.
   const [state, setState] = useState<InviteState>(() =>
     readInviteCode() === null ? { status: 'none' } : { status: 'checking' },
   )

@@ -3,17 +3,8 @@ import type { AttendanceState } from '@/lib/model'
 import { type EventSummary, FACES, type Face, isGoing, summaryOf } from './summary'
 
 /**
- * El resum d'un esdeveniment amb la meva resposta nova, abans que el servidor
- * la confirmi.
- *
- * Fa el que farà el servidor amb el que la pantalla ja sap: el recompte puja o
- * baixa si entro o surto de «hi van», i la meva cara va al lloc que li
- * tocarà, que és el de quan vaig contestar el primer cop —un «potser» de fa
- * una setmana que passa a «sí» no salta al davant—, o el davant si no havia
- * contestat mai. `avatar` és la foto del meu perfil, que l'app ja té: sense,
- * la cara sortia com l'avatar per defecte fins a la recàrrega.
- *
- * Els noms d'«avui» no es toquen: el meu no hi és mai.
+ * Aplica la meva resposta al resum abans que el servidor confirmi, mantenint l'ordre de
+ * cares del servidor.
  */
 export function withMyAnswer(
   summaries: readonly EventSummary[],
@@ -54,12 +45,8 @@ export function withMyAnswer(
 }
 
 /**
- * La meva cara entre les dels altres, en l'ordre del servidor: la més nova
- * primer i, a igual hora, per id.
- *
- * Darrere de l'última només si no hi ha ningú més que no se sap on va: amb
- * més gent que cares, la que ve després de l'última podria ser més nova que
- * jo, i posar-m'hi seria inventar-me l'ordre.
+ * La més nova primer i, a igual hora, per id. Darrere de l'última només si no en queda
+ * cap d'amagada.
  */
 function placeFace(others: readonly Face[], othersGoing: number, mine: Face): Face[] {
   const later = (a: Face, b: Face) => {
@@ -73,12 +60,8 @@ function placeFace(others: readonly Face[], othersGoing: number, mine: Face): Fa
 }
 
 /**
- * Torna un esdeveniment a com era, sense tocar la resta.
- *
- * No es restaura la llista sencera: una altra resposta en vol, d'un altre
- * esdeveniment, ha escrit a la mateixa consulta i una instantània vella la
- * trepitjaria. `previous` és el resum d'abans, o `undefined` si la consulta
- * encara no en tenia.
+ * Restaura només aquest esdeveniment: la consulta la comparteixen altres respostes en
+ * vol.
  */
 export function restoreEvent(
   summaries: readonly EventSummary[],
@@ -98,33 +81,22 @@ export type AnswersState = 'known' | 'waiting' | 'unavailable'
 export type HomeCta = 'waiting' | 'unknown' | 'checkin' | 'going' | 'queued' | 'requested' | 'join'
 
 /**
- * Què posa l'Inici sota el hero segons la meva resposta.
- *
- * Qui és a la llista d'espera o té la sol·licitud pendent ja ha fet el que
- * podia fer: el botó d'apuntar-s'hi tornava a aparèixer i invitava a tornar-ho
- * a demanar, que és exactament el que l'estat optimista havia de evitar. Aquí
- * hi va una línia que diu on és, no un botó.
- *
- * MENTRE LES ASSISTÈNCIES NO HAN ARRIBAT, ESPERA. Sense elles `mine` és `null`
- * per a tothom, i qui ja hi anava veia «M'hi apunto» uns segons i després un
- * altre botó al mateix lloc.
- *
- * I SI NO ARRIBEN, TAMPOC S'APUNTA. `set_attendance` fa un upsert: el «sí» d'una
- * persona que és a la llista d'espera, que té una sol·licitud o que ja ha
- * fitxat li trepitjaria la fila, o fallaria. Sense saber què hi ha, el
- * botó d'apuntar-s'hi és una pregunta que no es pot fer; surt una línia que ho
- * diu i un «torna-ho a provar».
+ * Amb llista d'espera o sol·licitud no hi ha botó. Sense assistències no s'ofereix res,
+ * perquè l'upsert trepitjaria la fila. Amb la festa en marxa, qui no ha contestat pot
+ * fitxar.
  */
 export function homeCta(
   mine: AttendanceState | null,
   canCheckIn: boolean,
   answers: AnswersState,
+  live = false,
 ): HomeCta {
   if (answers === 'waiting') return 'waiting'
   if (answers === 'unavailable') return 'unknown'
   if (mine === 'espera') return 'queued'
   if (mine === 'sollicitat') return 'requested'
   if (canCheckIn && (mine === 'si' || mine === 'potser')) return 'checkin'
+  if (canCheckIn && live && mine === null) return 'checkin'
   if (mine === 'si' || mine === 'asistio') return 'going'
   return 'join'
 }

@@ -1,9 +1,10 @@
 # Building with app-comi
 
-A **phone-only, dark-only** design system for a Catalan student association's
-app. Every screen is designed at **390px** and there is no light theme —
-`color-scheme: dark` is set on `:root` and no `dark:` variant exists. Never
-write one, and never assume a white background.
+A **phone-only** design system for a Catalan student association's
+app. Every screen is designed at **390px**. There are two themes under the same
+token names: a light one by day and a dark one during a party
+(`data-tema="nit"` on the root). No `dark:` variant exists; never write one, and
+never assume which of the two is on.
 
 ## The shell every screen needs
 
@@ -29,7 +30,7 @@ function Screen({ children }) {
   (its copy is Catalan), a router (`JuntaHeader` and `ExitPhotoCard` render
   `<Link>`), and react-query (`ExitPhotoCard` reads a query). Components that
   need them render blank or throw without it. It adds no markup or styling.
-- **`DesignPreviewProviders`** is the same thing plus a padded dark box, and
+- **`DesignPreviewProviders`** is the same thing plus a padded box, and
   exists only for the component-card grid. Do not use it in a screen.
 - `bg-app` on the column, `px-[var(--ds-gutter)]` for side padding, and
   `.with-tabbar` on the scrolling element when a `TabBar` is present — that
@@ -54,22 +55,21 @@ and never invent a colour. These are the complete families:
 
 | Family        | Utilities                 | Names                                                                                                                                                              |
 | ------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Surfaces      | `bg-`, `border-`, `text-` | `canvas` `root` `app` `bar` `card` `surface-1`…`surface-9`                                                                                                         |
-| Edges         | `border-`                 | `border` `border-hair` `border-strong`                                                                                                                             |
-| Text          | `text-`                   | `fg` `fg-secondary` `fg-muted` `fg-dim` `fg-faint` `fg-faint-lo` `fg-muted-lo` `fg-selected` `on-brand` `on-state`                                                 |
+| Surfaces      | `bg-`, `border-`, `text-` | `canvas` `root` `app` `surface-1`…`surface-9`                                                                                                                      |
+| Edges         | `border-`                 | `border` `border-strong`                                                                                                                                           |
+| Text          | `text-`                   | `fg` `fg-secondary` `fg-muted` `fg-dim` `fg-faint` `fg-faint-lo` `fg-muted-lo` `on-brand` `on-state`                                                               |
 | Brand         | `bg-`, `text-`, `border-` | `brand` `brand-cta` `brand-strong` `brand-icon` `brand-accent` `brand-label` `brand-tint` `brand-tint-soft` `brand-banner` `brand-banner-border` `brand-banner-fg` |
 | State         | `bg-`, `text-`            | `success` `error` `warning` `warning-deep` `unknown`                                                                                                               |
 | Google        | `bg-`, `text-`            | `google-bg` `google-fg`                                                                                                                                            |
-| Body sizes    | `text-`                   | `3xs` `2xs` `xs` `sm` `md` `base` `lg` `xl` `2xl` `3xl`                                                                                                            |
+| Body sizes    | `text-`                   | `xs` `sm` `md` `base` `lg` `xl` `2xl` `3xl`                                                                                                                        |
 | Display sizes | `text-`                   | `d-xs` `d-s` `d-sm` `d-md` `d-lg` `d-xl`                                                                                                                           |
 | Faces         | `font-`                   | `display` `body`                                                                                                                                                   |
-| Radii         | `rounded-`                | `hairline` `xs` `sm` `md` `lg` `card` `chip` `round` `cta`                                                                                                         |
-| Shadow        | `shadow-`                 | `brand`                                                                                                                                                            |
+| Radii         | `rounded-`                | `md` `lg` `round` `cta`                                                                                                                                            |
 
 Two rules that are easy to get wrong:
 
 - Use `bg-brand-cta` with `text-on-brand` for cream labels on official red.
-  Keep `text-brand-label` for small links on dark surfaces.
+  Keep `text-brand-label` for small links.
 - **Amber, not red, means danger** (`text-warning`, `text-warning-deep`). Red
   is the association here, so a red "delete" reads as branding.
 
@@ -91,7 +91,7 @@ labels, `[text-wrap:pretty]` on body copy, which is what the components do
 themselves.
 
 CTAs have **no corner radius** (`--ds-radius-cta` is 0). That is the look, not
-an omission. Cards and chips do have radii — use `rounded-card` / `rounded-chip`.
+an omission. Cards and chips do have radii — use `rounded-md` / `rounded-lg`.
 
 ## Where the truth is
 

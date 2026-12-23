@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 
 import { errorKey } from '@/lib/errors'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
@@ -8,17 +7,9 @@ import { EVENT_PHOTOS } from '@/lib/storage'
 import { useSignedUrls } from '@/lib/useSignedUrls'
 
 import { fetchPhotoCount, fetchPhotos, galleryKeys } from './api'
+import { NavRow } from '@/ui/Row/Row'
 
-/**
- * On comença la galeria: tres miniatures al detall d'una activitat passada.
- *
- * No és la graella retallada, és la porta. Tres caselles i «+39» diuen que hi
- * ha alguna cosa a mirar sense baixar-ne quaranta-dues, que és exactament el
- * problema que aquesta funció existeix per no tenir.
- *
- * Amb zero fotos el bloc segueix sortint: qui hi va ser ha de poder pujar la
- * primera, i qui no hi va ser ha de saber que d'aquí a una estona n'hi haurà.
- */
+/** Tres miniatures i el recompte. Amb zero fotos també surt. */
 
 const PEEK = 3
 
@@ -43,16 +34,13 @@ export function GalleryBlock({ eventId }: { readonly eventId: string }) {
 
   const total = count.data?.quantes ?? 0
   const rest = Math.max(0, total - PEEK)
-  // Un fallo de xarxa deixava `total` a zero i es pintava «encara no hi ha cap
-  // foto», que és el contrari del que ha passat: potser n'hi ha quaranta i no
-  // s'han pogut demanar. `GalleryScreen` sí que distingeix els tres estats;
-  // aquest bloc no ho feia.
+  // Un error de xarxa no és «encara no hi ha cap foto».
   const failed = count.isError || photos.isError
 
   return (
     <section className="pt-12 px-[var(--ds-gutter)]">
       <div className="flex items-baseline justify-between gap-5">
-        <h2 className="eyebrow text-fg-muted">{t('gallery.title')}</h2>
+        <h2 className="eyebrow text-fg">{t('gallery.title')}</h2>
         {total === 0 ? null : (
           <span className="tabular text-sm-lo font-bold text-fg-muted-lo">
             {t('gallery.count', {
@@ -91,7 +79,7 @@ export function GalleryBlock({ eventId }: { readonly eventId: string }) {
                 />
               )}
               {i === PEEK - 1 && rest > 0 ? (
-                <span className="absolute inset-0 grid place-items-center bg-[oklch(0.1_0.008_25_/_0.6)] text-base font-extrabold">
+                <span className="absolute inset-0 grid place-items-center bg-[var(--ds-bg-over-photo)] display text-d-md text-on-brand">
                   +{rest}
                 </span>
               ) : null}
@@ -100,15 +88,11 @@ export function GalleryBlock({ eventId }: { readonly eventId: string }) {
         </div>
       )}
 
-      <Link
+      <NavRow
         to={`/esdeveniment/${eventId}/fotos`}
-        className="mt-5 flex min-h-[50px] items-center justify-between border-[1.5px] border-surface-7 px-8 py-5 text-md font-bold text-fg-secondary no-underline"
-      >
-        {total === 0 ? t('gallery.openEmpty') : t('gallery.openAll')}
-        <span aria-hidden="true" className="text-xl text-fg-muted-lo">
-          ›
-        </span>
-      </Link>
+        title={total === 0 ? t('gallery.openEmpty') : t('gallery.openAll')}
+        className="mt-3"
+      />
     </section>
   )
 }

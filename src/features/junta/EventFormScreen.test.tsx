@@ -1,0 +1,276 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import type { ReactNode } from 'react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type * as Storage from '@/lib/storage'
+
+import type * as EventFormApi from './eventFormApi'
+import type { EventDraft, Geo } from './eventFormApi'
+
+// Un desat a mitges no pot fer que el segon intent creï un altre esdeveniment.
+
+const saveEvent = vi.fn<(draft: EventDraft) => Promise<string>>()
+const saveGeo = vi.fn<(id: string, geo: Geo | null) => Promise<void>>()
+const uploadCover = vi.fn<() => Promise<string>>()
+const fetchTemplates = vi.fn()
+const fetchEvent = vi.fn()
+const setPublished = vi.fn<() => Promise<void>>()
+let params: { id?: string } = {}
+
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key, i18n: { resolvedLanguage: 'ca' } }),
+}))
+vi.mock('react-router', () => ({
+  useParams: () => params,
+  useSearchParams: () => [new URLSearchParams()],
+  useNavigate: () => vi.fn(),
+  useLocation: () => ({ pathname: '/', search: '', key: 'default' }),
+  Link: ({ to, children }: { readonly to: string; readonly children: ReactNode }) => (
+    <a href={to}>{children}</a>
+  ),
+}))
+vi.mock('@/lib/storage', async (importOriginal) => ({
+  ...(await importOriginal<typeof Storage>()),
+  uploadCover: () => uploadCover(),
+}))
+vi.mock('@/ui/Cover/useCovers', () => ({ useCovers: () => ({ data: undefined }) }))
+vi.mock('./GeoPicker', () => ({
+  GeoPicker: ({ onChange }: { readonly onChange: (geo: Geo) => void }) => (
+    <button type="button" onClick={() => onChange({ lat: 41.5, lng: 2.4, radi_m: 100 })}>
+      punt
+    </button>
+  ),
+}))
+vi.mock('@/features/event/api', () => ({
+  eventKeys: { one: (id: string) => ['event', id] },
+  fetchEvent: () => fetchEvent() as unknown,
+}))
+vi.mock('./HoresStrip', () => ({ HoresStrip: () => null }))
+vi.mock('./EinesBlock', () => ({ EinesBlock: () => null }))
+vi.mock('./DemanaViatgerBlock', () => ({ DemanaViatgerBlock: () => null }))
+vi.mock('./eventFormApi', async (importOriginal) => ({
+  ...(await importOriginal<typeof EventFormApi>()),
+  fetchTemplates: () => fetchTemplates() as unknown,
+  fetchPointValues: () => Promise.resolve([]),
+  dropOldCovers: () => undefined,
+  fetchGeo: () => Promise.resolve(null),
+  fetchMemberCount: () => Promise.resolve(3),
+  setPublished,
+  saveEvent,
+  saveGeo,
+}))
+
+const { EventFormScreen } = await import('./EventFormScreen')
+
+function munta() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const view = render(
+    <QueryClientProvider client={client}>
+      <EventFormScreen />
+    </QueryClientProvider>,
+  )
+  const omple = (label: string, value: string) =>
+    fireEvent.change(screen.getByLabelText(label, { selector: 'input' }), { target: { value } })
+  omple('junta.form.name', 'Festa Alfa')
+  omple('junta.form.starts', '2030-01-10T21:00')
+  omple('junta.form.ends', '2030-01-11T02:00')
+  return view
+}
+
+async function publica(vegades: number) {
+  fireEvent.click(screen.getByRole('button', { name: 'junta.form.publish' }))
+  await waitFor(() => expect(saveEvent.mock.calls.length).toBeGreaterThanOrEqual(vegades))
+  await screen.findByRole('alert')
+}
+
+beforeEach(() => {
+  saveEvent.mockReset().mockResolvedValue('nou-1')
+  saveGeo.mockReset().mockResolvedValue(undefined)
+  uploadCover.mockReset().mockResolvedValue('nou-1/portada.webp')
+  fetchTemplates.mockReset().mockResolvedValue([])
+  setPublished.mockReset().mockResolvedValue(undefined)
+  params = {}
+  URL.createObjectURL = () => 'blob:portada'
+  URL.revokeObjectURL = () => undefined
+})
+
+describe('tornar a publicar després d’un desat a mitges', () => {
+  it('actualitza quan el que ha fallat és la portada', async () => {
+    uploadCover.mockRejectedValue(new Error('sense xarxa'))
+    const { container } = munta()
+    fireEvent.change(container.querySelector('input[type=file]')!, {
+      target: { files: [new File(['x'], 'p.jpg', { type: 'image/jpeg' })] },
+    })
+
+    await publica(1)
+    await publica(2)
+
+    expect(saveEvent.mock.calls.map(([d]) => d.id)).toEqual([null, 'nou-1'])
+  })
+
+  it('actualitza quan el que ha fallat és el mapa', async () => {
+    saveGeo.mockRejectedValue(new Error('sense xarxa'))
+    munta()
+    fireEvent.click(screen.getByRole('button', { name: 'punt' }))
+
+    await publica(1)
+    await publica(2)
+
+    expect(saveEvent.mock.calls.map(([d]) => d.id)).toEqual([null, 'nou-1'])
+  })
+
+  it('actualitza també després de copiar-ne un d’anterior', async () => {
+    fetchTemplates.mockResolvedValue([
+      {
+        id: 'vell',
+        titulo: 'Sopar',
+        tipo: 'fiesta',
+        starts_at: '2025-01-10T20:00:00Z',
+        ends_at: '2025-01-10T23:00:00Z',
+        reveal_at: null,
+        ubicacion: null,
+        descripcion: null,
+        plazas: null,
+        precio_cents: 0,
+        puntos: 5,
+        teaser: null,
+        transport_info: null,
+        cover_url: null,
+        cal_confirmacio: false,
+        te_cotxes: false,
+        abast: 'comi',
+      },
+    ])
+    saveGeo.mockRejectedValue(new Error('sense xarxa'))
+    munta()
+    fireEvent.click(screen.getByRole('button', { name: 'punt' }))
+    await publica(1)
+
+    fireEvent.click(await screen.findByRole('button', { name: /Sopar/ }))
+    toca('junta.form.copyCta')
+    escriu('junta.form.starts', '2030-01-10T21:00')
+    escriu('junta.form.ends', '2030-01-11T02:00')
+    await publica(2)
+
+    expect(saveEvent.mock.calls.map(([d]) => d.id)).toEqual([null, 'nou-1'])
+  })
+})
+
+const toca = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
+const escriu = (label: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(label, { selector: 'input' }), { target: { value } })
+
+describe('els valors que no poden ser', () => {
+  it.each([
+    ['junta.form.places', '0', 'junta.form.placesBad'],
+    ['junta.form.price', '-5', 'junta.form.priceBad'],
+    ['junta.form.points', '-50', 'junta.form.pointsBad'],
+  ])('%s = %s avisa al camp i no deixa publicar', (label, value, avis) => {
+    munta()
+    escriu(label, value)
+
+    expect(screen.getByLabelText(label, { selector: 'input' })).toBeInvalid()
+    expect(screen.getByLabelText(label, { selector: 'input' })).toHaveAccessibleDescription(avis)
+    expect(screen.getByRole('button', { name: 'junta.form.publish' })).toBeDisabled()
+  })
+
+  it('una data passada es confirma abans de publicar', async () => {
+    munta()
+    escriu('junta.form.starts', '2020-01-10T21:00')
+    escriu('junta.form.ends', '2020-01-11T02:00')
+
+    toca('junta.form.publish')
+    expect(saveEvent).not.toHaveBeenCalled()
+
+    toca('junta.form.pastCta')
+    await waitFor(() => expect(saveEvent).toHaveBeenCalled())
+  })
+
+  it('una reunió que era casa rural no s’emporta places, preu, confirmació ni cotxes', async () => {
+    munta()
+    escriu('junta.form.places', '8')
+    escriu('junta.form.price', '5')
+    toca('eventType.casa_rural')
+    toca('eventType.reunio')
+    toca('junta.form.publish')
+
+    await waitFor(() => expect(saveEvent).toHaveBeenCalled())
+    expect(saveEvent.mock.calls[0]?.[0]).toMatchObject({
+      plazas: null,
+      precio_cents: 0,
+      cal_confirmacio: false,
+      te_cotxes: false,
+    })
+  })
+})
+
+describe('el que s’ha escrit no es perd sense preguntar', () => {
+  it('sortir amb canvis demana confirmació', () => {
+    munta()
+    const surt = screen.getAllByRole('link', { name: /junta.form.leaveIt/ })[0]!
+
+    expect(fireEvent.click(surt)).toBe(false)
+    expect(screen.getByRole('button', { name: 'junta.form.leaveCta' })).toBeInTheDocument()
+  })
+
+  it('el menú de la junta, fora del formulari, també pregunta', () => {
+    render(<a href="/junta/socis">Socis</a>)
+    munta()
+
+    expect(fireEvent.click(screen.getByRole('link', { name: 'Socis' }))).toBe(false)
+    expect(screen.getByRole('button', { name: 'junta.form.leaveCta' })).toBeInTheDocument()
+  })
+})
+
+describe('un esborrany amb la data passada', () => {
+  async function obre() {
+    params = { id: 'e1' }
+    fetchEvent.mockResolvedValue({
+      id: 'e1',
+      titulo: 'Sopar',
+      tipo: 'fiesta',
+      starts_at: '2020-01-10T20:00:00Z',
+      ends_at: '2020-01-10T23:00:00Z',
+      reveal_at: null,
+      published: false,
+      ubicacion: null,
+      descripcion: null,
+      teaser: null,
+      transport_info: null,
+      cover_url: null,
+      plazas: null,
+      precio_cents: 0,
+      puntos: 5,
+      cal_confirmacio: false,
+      te_cotxes: false,
+      abast: 'comi',
+    })
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={client}>
+        <EventFormScreen />
+      </QueryClientProvider>,
+    )
+    await screen.findByRole('switch', { name: /junta.form.draft/ })
+  }
+
+  it('el botó de publicar pregunta', async () => {
+    await obre()
+    toca('junta.form.publish')
+
+    expect(screen.getByRole('button', { name: 'junta.form.pastCta' })).toBeInTheDocument()
+    expect(saveEvent).not.toHaveBeenCalled()
+  })
+
+  it('l’interruptor també', async () => {
+    await obre()
+    fireEvent.click(screen.getByRole('switch', { name: /junta.form.draft/ }))
+
+    expect(screen.getByText('junta.form.pastSure')).toBeInTheDocument()
+    expect(setPublished).not.toHaveBeenCalled()
+
+    toca('junta.form.pastCta')
+    await waitFor(() => expect(setPublished).toHaveBeenCalled())
+  })
+})

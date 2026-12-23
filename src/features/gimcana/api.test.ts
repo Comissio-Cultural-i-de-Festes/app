@@ -4,14 +4,7 @@ import { isPermanent } from '@/lib/db'
 import { errorKey } from '@/lib/errors'
 import type * as Queue from '@/lib/queue'
 
-/**
- * La cua de proves i el compte d'Auth.
- *
- * El que es fixa aquí és que enviar una foto no pregunta mai a /auth/v1/user:
- * aquell endpoint té límit per IP, i darrere la wifi d'una sala amb
- * dues-centes persones cada reintent hi gastaria quota. L'usuari es llegeix de
- * la sessió local, i sense sessió la foto es queda a la cua.
- */
+/** Enviar una foto no crida `/auth/v1/user`, que té límit per IP. */
 
 const getUser = vi.fn()
 const getSession = vi.fn()
@@ -51,9 +44,15 @@ vi.mock('@/lib/queue', async (importOriginal) => ({
     store.delete(id)
     return Promise.resolve(true)
   },
+  retryLater: (_s: string, id: string) => {
+    const row = store.get(id)
+    if (row !== undefined) store.set(id, { ...row, tries: row.tries + 1 })
+    return Promise.resolve()
+  },
   waiting: () => Promise.resolve([...store.values()]),
 }))
 
+const { setQueueOwner } = await import('@/lib/queue')
 const { flushProves, submitProva, NotSaved } = await import('./api')
 
 const PROVA = '00000000-0000-4000-8000-0000000000a1'
@@ -134,13 +133,14 @@ describe('enviar una prova', () => {
 })
 
 describe('buidar la cua', () => {
-  it('sense sessió la cua es manté i suma un intent', async () => {
+  it('sense sessió la cua es manté i no surt res', async () => {
     store.set('r1', { id: 'r1', tries: 0, provaId: PROVA, photo } as never)
     getSession.mockResolvedValue({ data: { session: null }, error: null })
 
     expect(await flushProves()).toBe(0)
 
-    expect(store.get('r1')?.tries).toBe(1)
+    expect(store.get('r1')?.tries).toBe(0)
+    expect(upload).not.toHaveBeenCalled()
     expect(getUser).not.toHaveBeenCalled()
   })
 
@@ -148,6 +148,22 @@ describe('buidar la cua', () => {
   // com a `anon`, que no pot executar `submit_prova`, i la resposta és 42501
   // «permission denied for function». És de qui crida, no de la foto: quan
   // torna la sessió, la mateixa foto entra. Esborrar-la era perdre-la.
+  it('si la sessió canvia de persona a mig fer, la resta es queda', async () => {
+    const row = { tries: 0, provaId: PROVA, photo, owner: USER }
+    store.set('r1', { ...row, id: 'r1' })
+    store.set('r2', { ...row, id: 'r2' })
+    setQueueOwner(USER)
+    getSession.mockResolvedValue({ data: { session: { user: { id: USER } } }, error: null })
+    rpc.mockImplementationOnce(() => {
+      setQueueOwner('una altra persona')
+      return Promise.resolve({ data: { estat: 'enviada' }, error: null })
+    })
+
+    expect(await flushProves()).toBe(1)
+    expect([...store.keys()]).toEqual(['r2'])
+    setQueueOwner(null)
+  })
+
   it('un 42501 de qui crida no esborra la foto: es queda i suma un intent', async () => {
     store.set('r2', { id: 'r2', tries: 0, provaId: PROVA, photo } as never)
     getSession.mockResolvedValue({ data: { session: { user: { id: USER } } }, error: null })

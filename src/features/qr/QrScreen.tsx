@@ -3,23 +3,20 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { InviteCodeSheet } from '@/features/session/InviteCodeSheet'
+import { storedUser } from '@/features/session/storedSession'
 import { useMyProfile } from '@/features/session/useMyProfile'
 import { useUserId } from '@/features/session/useUserId'
 import type { Escola } from '@/lib/model'
 import { useAvailability } from '@/lib/useAvailability'
 import { Button } from '@/ui/Button/Button'
+import { Nota } from '@/ui/Nota/Nota'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { QrCard } from './QrCard'
 import { qrQuery, readCachedToken } from './api'
 
-/**
- * The door pass.
- *
- * Less is the whole design here: a big code, a big name under it, and nothing
- * competing with either. Somebody is holding this up in a queue, at night, to
- * a person who has ninety more to scan. The card itself lives in `QrCard`.
- */
+/** Només per la llargada: no es veu ni es llegeix. */
+const NOM_CORRENT = 'Nom Cognom'
 
 /** La targeta blanca, la mateixa mida, mentre el codi arriba. */
 function QrSkeleton() {
@@ -38,16 +35,11 @@ function QrSkeleton() {
 export function QrScreen() {
   const { t } = useTranslation()
   const userId = useUserId()
-  const { data: profile } = useMyProfile()
+  const { data: profile, isLoading: esperantNom } = useMyProfile()
   const [asking, setAsking] = useState(false)
 
-  // A profile that is not active has no door token and cannot get one — the
-  // door would turn them away anyway. Known BEFORE the request, so the screen
-  // says the true thing instead of asking the server a question whose NULL
-  // answer is indistinguishable from a request that never arrived.
-  //
-  // Only when the profile has actually loaded. Offline it has not, and offline
-  // is exactly when the cached token below has to win.
+  // Un perfil no actiu no té token i es diu abans de demanar-lo. Només amb el perfil
+  // carregat: sense xarxa mana el token desat.
   const inactive = profile !== undefined && profile !== null && profile.estat !== 'actiu'
 
   const token = useQuery({
@@ -56,14 +48,15 @@ export function QrScreen() {
     initialData: () => readCachedToken(userId) ?? undefined,
   })
   const view = useAvailability(token)
-  // The query may already have the server's pass when storage rejects the
-  // write. Compare a read-back for this account, including after a rotation.
+  // La consulta pot tenir ja el passi del servidor quan l'emmagatzematge rebutja
+  // l'escriptura. Compara una lectura per a aquest compte, també després d'una
+  // rotació.
   const saved = token.data !== undefined && readCachedToken(userId) === token.data
 
-  // Keeps the screen from dimming while it is being shown. There is no way to
-  // raise the brightness from a web page — the line below asks the person to
-  // do that — but there is a way to stop the phone deciding, thirty seconds
-  // into a queue, that nobody is looking at it.
+  // Evita que la pantalla s'enfosqueixi mentre es mostra. No hi ha manera de pujar
+  // la brillantor des d'una pàgina web (la línia de sota demana a la persona que
+  // ho faci), però sí de fer que el mòbil no decideixi, trenta segons dins d'una
+  // cua, que ningú no el mira.
   useEffect(() => {
     let lock: WakeLockSentinel | null = null
     let cancelled = false
@@ -74,7 +67,7 @@ export function QrScreen() {
         else lock = sentinel
       },
       () => {
-        /* denied, or the tab is not visible. Nothing depends on it. */
+        /* denegat, o la pestanya no és visible. Res no en depèn. */
       },
     )
 
@@ -95,13 +88,7 @@ export function QrScreen() {
     .filter((part): part is string => part !== null)
     .join(' · ')
 
-  // La banda de dalt diu l'estat; això diu la conseqüència. Són dues meitats
-  // de la mateixa frase i per això la sortida —el codi d'invitació— surt als
-  // dos llocs: qui arriba aquí buscant el QR no ha de tornar amunt a buscar-la.
-  //
-  // El quadre discontinu manté la forma de la pantalla: un buit centrat sense
-  // res es llegeix com una targeta que no ha acabat de carregar, que és
-  // exactament el dubte que aquí no toca.
+  // La sortida (codi d'invitació) es repeteix aquí. El requadre manté la forma.
   if (inactive) {
     const pending = profile?.estat === 'pendent'
 
@@ -111,15 +98,15 @@ export function QrScreen() {
             sent descendent al DOM, i `text-align` s'hereta —amb el centrat a
             dalt, l'etiqueta i el camp del codi sortien centrats. */}
         <div className="w-full text-center">
-          <h1 className="display text-d-s [text-wrap:balance]">{t('qr.notYet.heading')}</h1>
+          <h1 className="display text-d-md [text-wrap:balance]">{t('qr.notYet.heading')}</h1>
           <p className="mt-6 text-md text-fg-muted [text-wrap:pretty]">{t('qr.notYet.lead')}</p>
 
-          <div className="mx-auto mt-[28px] grid aspect-square w-full max-w-[240px] place-items-center border-[1.5px] border-dashed border-[var(--ds-border-input)] bg-surface-1 p-10">
+          <div className="mx-auto mt-10 grid aspect-square w-full max-w-[260px] place-items-center border-[3px] border-dashed border-fg p-8">
             <div>
-              <p className="display text-d-xs leading-[1.05] text-fg-muted [text-wrap:balance]">
+              <p className="display text-d-md text-brand-icon [text-wrap:balance] [:root[data-tema=nit]_&]:text-fg">
                 {t('qr.notYet.title')}
               </p>
-              <p className="mt-5 text-sm leading-[1.4] text-fg-muted-lo [text-wrap:pretty]">
+              <p className="mt-5 text-md leading-[1.4] [text-wrap:pretty]">
                 {pending ? t('qr.notYet.pending') : t('qr.notYet.left')}
               </p>
             </div>
@@ -147,47 +134,40 @@ export function QrScreen() {
   }
 
   return (
-    <main className="with-tabbar flex min-h-dvh flex-col items-center justify-center bg-app px-10 pt-[var(--ds-safe-top-min)]">
+    <main className="with-tabbar flex min-h-dvh flex-col items-center justify-center gap-7 bg-app px-[var(--ds-gutter)] pt-[calc(var(--ds-safe-top-min)+12px)]">
+      <h1 className="sr-only">{t('qr.notYet.heading')}</h1>
       {token.data === undefined ? (
         view.unavailable ? (
-          // Darrere hi ha cua física. Un carreró sense sortida aquí és
-          // l'única pantalla de l'app on quedar-se encallat té gent esperant,
-          // així que diu les dues sortides que hi ha: tornar-ho a provar, i
-          // que l'alta manual existeix precisament per això.
-          //
-          // `view` i no `isError`: sense xarxa la consulta es posa en pausa en
-          // lloc de fallar, i qui obria el QR per primer cop sota terra veia
-          // la targeta grisa per sempre.
-          <div className="flex flex-col items-center">
-            <p role="alert" className="text-center text-fg-muted [text-wrap:pretty]">
-              {t('qr.unavailable')}
-            </p>
-            <button
-              type="button"
-              onClick={view.retry}
-              className="mt-6 inline-flex min-h-[44px] items-center px-2 text-md font-bold text-brand-label"
-            >
-              {t('actions.retry')}
-            </button>
-            <p className="mt-2 max-w-[300px] text-center text-md text-fg-muted [text-wrap:pretty]">
-              {t('qr.fallback')}
-            </p>
-          </div>
+          // `view` i no `isError`: sense xarxa la consulta es pausa i la targeta
+          // quedava grisa per sempre.
+          <Nota
+            alerta
+            titol={t('qr.unavailable')}
+            accio={
+              <Button variant="secondary" onClick={view.retry}>
+                {t('actions.retry')}
+              </Button>
+            }
+          >
+            {t('qr.fallback')}
+          </Nota>
         ) : (
           <QrSkeleton />
         )
       ) : (
-        <QrCard token={token.data} name={profile?.nombre ?? ''} subtitle={subtitle}>
-          <p className="mt-[14px] max-w-[300px] text-center text-md text-fg-muted [text-wrap:pretty]">
-            {t('qr.howTo')}
-          </p>
+        <QrCard
+          token={token.data}
+          name={profile?.nombre ?? ''}
+          subtitle={subtitle}
+          reserva={esperantNom ? (storedUser()?.name ?? NOM_CORRENT) : undefined}
+        >
+          <p className="max-w-[330px] text-center text-md [text-wrap:pretty]">{t('qr.howTo')}</p>
           {saved ? (
-            <p className="mt-4 flex max-w-[300px] items-center gap-[9px] rounded-md bg-surface-2 px-[14px] py-[9px] text-sm font-semibold text-fg-secondary [text-wrap:pretty]">
-              <span aria-hidden="true" className="size-2 flex-none rounded-full bg-success" />
+            <p className="-mt-4 max-w-[330px] text-center text-sm text-fg-muted [text-wrap:pretty]">
               {t('qr.offlineOk')}
             </p>
           ) : (
-            <div className="mt-4 max-w-[300px] space-y-3 text-center text-sm text-fg-secondary [text-wrap:pretty]">
+            <div className="-mt-4 max-w-[330px] space-y-3 text-center text-sm text-fg-secondary [text-wrap:pretty]">
               <p>{t('qr.offlineUnavailable')}</p>
               <p>{t('qr.fallback')}</p>
             </div>

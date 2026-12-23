@@ -11,7 +11,7 @@ dev-dist/
 # test output
 coverage/
 
-# env — never commit real values
+# env: mai no facis commit de valors reals
 .env
 .env.*
 !.env.example
@@ -43,12 +43,13 @@ npm-debug.log*
 # local session state
 .remember/
 
-# browser-automation leftovers. fitxa.yml is named because a 62 KB accessibility
-# dump reached the remote once, and landed in the root next to the README.
+# restes d'automatització de navegador. fitxa.yml és esmentat perquè un volcat
+# d'accessibilitat de 62 KB va arribar un cop al remot i va caure a l'arrel, al
+# costat del README.
 .playwright-mcp/
 fitxa.yml
 
-# per-machine tooling, not the project's
+# eina per màquina, no del projecte
 .mcp.json
 
 # design-sync — staged scripts, build output, machine state

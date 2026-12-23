@@ -11,29 +11,11 @@ import type { EventType } from '@/lib/model'
 import { INPUT } from './formBits'
 import { fetchHoresEsdeveniment, horesKeys, setEventHores } from './horesApi'
 import { type CampsHores, campsDesDeMinuts, minutsDesDeCamps } from './horesForm'
+import { Chevron } from '@/ui/Chevron/Chevron'
 
 /**
- * Les hores de l'activitat, dins del formulari.
- *
- * ON CAU: just després de places, preu i punts. Llegit de dalt a baix, el
- * formulari diu quan és, on és i què val —i les hores són l'última d'aquestes
- * quatre. Va després de «quan acaba», que és d'on surt el número. La tira de
- * publicat es queda a dalt perquè és un estat que has de saber ABANS d'editar;
- * això és un camp més.
- *
- * ES DESA SOL, amb el seu botó, i el marc del bloc és el que ho diu. És el gest
- * del barem, que la junta ja coneix: el botó apareix en tocar res. Desar en
- * sortir del camp no serveix, perquè al mòbil el teclat es tanca per mil motius
- * que no són «ja està».
- *
- * PER QUÈ ES PREGUNTA, abans del control i no com a nota al peu: la pregunta
- * «i això per què?» arriba en veure l'interruptor, no després de contestar-lo.
- *
- * UNA CASA RURAL NO TÉ TIRA. La regla del formulari és que els camps
- * desapareixen en comptes de quedar-se buits, i un interruptor que no es pot
- * encendre mai és exactament això. La línia que ho explica sí que hi ha de ser
- * —sense ella sembla que la pantalla s'hagi trencat—, però una línia, no una
- * caixa.
+ * Va darrere de l'hora final, d'on surt el número, i es desa amb el seu botó. Una casa
+ * rural no en té i una línia ho explica.
  */
 
 const BOX = 'mb-9 border border-surface-8 bg-surface-2 p-9'
@@ -86,7 +68,7 @@ export function HoresStrip({
 
   return (
     <div className={BOX}>
-      <h3 className="eyebrow text-fg-muted">{t('junta.hores.stripTitle')}</h3>
+      <h2 className="eyebrow text-fg">{t('junta.hores.stripTitle')}</h2>
       <p className="mt-[7px] text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
         {t('junta.hores.why')}
       </p>
@@ -109,7 +91,9 @@ export function HoresStrip({
           aria-hidden="true"
           className={
             'grid size-[24px] flex-none place-items-center border-[1.5px] text-sm font-bold ' +
-            (aLaUni ? 'border-brand-cta bg-brand-cta text-on-brand' : 'border-surface-7 text-transparent')
+            (aLaUni
+              ? 'border-brand-cta bg-brand-cta text-on-brand'
+              : 'border-surface-7 text-transparent')
           }
         >
           ✓
@@ -192,9 +176,7 @@ export function HoresStrip({
             <span className="mt-[3px] block text-sm-lo [text-wrap:pretty]">
               <span
                 className={
-                  dades.visat_at === null
-                    ? 'font-bold text-warning-deep'
-                    : 'font-bold text-success'
+                  dades.visat_at === null ? 'font-bold text-warning-deep' : 'font-bold text-success'
                 }
               >
                 {dades.visat_at === null
@@ -210,9 +192,7 @@ export function HoresStrip({
             </span>
           )}
         </span>
-        <span aria-hidden="true" className="flex-none text-lg text-fg-muted">
-          ›
-        </span>
+        <Chevron />
       </Link>
     </div>
   )
@@ -229,7 +209,7 @@ function Camp({
 }) {
   return (
     <div>
-      <span className="block eyebrow text-fg-muted">{label}</span>
+      <span className="block eyebrow text-fg">{label}</span>
       <input
         type="number"
         inputMode="numeric"

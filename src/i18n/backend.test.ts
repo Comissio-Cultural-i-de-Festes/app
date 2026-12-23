@@ -4,11 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { lazyLocales } from './backend'
 
 /**
- * Every way a language can fail to arrive ends with something on screen.
+ * Cada manera en què una llengua pot no arribar acaba amb alguna cosa a la
+ * pantalla.
  *
- * The loaders are fakes, so the cases are the ones a real network produces and
- * a test cannot: a request that never answers, and a chunk that a deploy has
- * deleted.
+ * Els carregadors són falsos, així que els casos són els que produeix una
+ * xarxa real i un test no pot: una petició que mai no contesta, i un tros que
+ * un desplegament ha esborrat.
  */
 
 const EN = { state: { loading: 'One sec…' } }
@@ -82,7 +83,8 @@ describe('a language that is not in the bundle', () => {
     expect(first.reload).toHaveBeenCalledOnce()
     expect(first.callback).not.toHaveBeenCalled()
 
-    // The reloaded page still cannot find it: no second reload, the fallback.
+    // La pàgina recarregada encara no el troba: sense segona recàrrega, es mostra
+    // l'alternativa.
     const second = setup(() => Promise.reject(MISSING))
     await vi.advanceTimersByTimeAsync(0)
 

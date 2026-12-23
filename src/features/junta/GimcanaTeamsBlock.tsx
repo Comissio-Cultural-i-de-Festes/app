@@ -20,23 +20,8 @@ import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { countByTeam, tapTarget, visiblePeople, withTeam } from './teamsBoard'
 
 /**
- * Qui va a cada equip: la junta tria un equip a dalt i toca els noms.
- *
- * NO HI HA BOTÓ DE DESAR. Cada toc es desa sol i la fila canvia a l'instant,
- * abans que contesti el servidor; si el servidor diu que no, la fila torna on
- * era i es diu per què. Un botó de desar al final d'una llista de quaranta
- * és el que fa que algú tanqui la pantalla pensant que ja estava.
- *
- * L'ÚLTIM CANVI ES POT DESFER. Amb el mòbil a una mà i la llista que es mou
- * sota el dit, un toc a la fila del costat és el més fàcil del món. La franja
- * de dalt diu què ha passat i el desfà d'un toc, que és el patró de la porta.
- *
- * ELS CANVIS VAN D'UN EN UN (`scope`). Tocar tres noms seguits són tres crides,
- * i sense cua la segona podria arribar abans que la primera; amb una fila
- * tocada dues vegades, l'estat final seria el del toc que ha arribat tard.
- *
- * L'equip de cadascú no es demana a `gimcana_for_event`: en mode sorteig
- * aquella crida posa a un equip qui la fa, i la junta no és qui juga aquí.
+ * Cada toc es desa sol i es pot desfer. Van d'un en un (`scope`) perquè no s'avancin.
+ * No fa servir `gimcana_for_event`, que apuntaria la junta.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -84,10 +69,8 @@ export function GimcanaTeamsBlock({
   const [pending, setPending] = useState<ReadonlySet<string>>(new Set())
   const [last, setLast] = useState<LastChange | null>(null)
   const [refused, setRefused] = useState(false)
-  // Qui s'ha tocat amb el filtre posat. Amb «Sense equip», posar algú en un
-  // equip el trauria de la llista just sota el dit, la fila de sota pujaria, i
-  // el toc següent cauria sobre una altra persona. Es queden a la vista fins
-  // que canvia el filtre o la cerca.
+  // Els tocats es queden visibles fins que canvia el filtre, perquè la llista no es
+  // mogui sota el dit.
   const [kept, setKept] = useState<ReadonlySet<string>>(new Set())
 
   const teamList: readonly TeamRow[] = teams.data ?? []
@@ -109,8 +92,8 @@ export function GimcanaTeamsBlock({
     onMutate: async ({ userId, to }: Move) => {
       await client.cancelQueries({ queryKey: peopleKey })
       const before =
-        client.getQueryData<PersonRow[]>(peopleKey)?.find((p) => p.user_id === userId)
-          ?.equip_id ?? null
+        client.getQueryData<PersonRow[]>(peopleKey)?.find((p) => p.user_id === userId)?.equip_id ??
+        null
       client.setQueryData<PersonRow[]>(peopleKey, (rows) =>
         rows === undefined ? rows : withTeam(rows, userId, to),
       )
@@ -157,7 +140,13 @@ export function GimcanaTeamsBlock({
     const to = tapTarget(person, active)
     setRefused(false)
     setKept((k) => new Set(k).add(person.user_id))
-    setLast({ userId: person.user_id, nombre: person.nombre, from: person.equip_id, to, undone: false })
+    setLast({
+      userId: person.user_id,
+      nombre: person.nombre,
+      from: person.equip_id,
+      to,
+      undone: false,
+    })
     move.mutate({ userId: person.user_id, to })
   }
 
@@ -254,7 +243,7 @@ export function GimcanaTeamsBlock({
                   <button
                     type="button"
                     onClick={undo}
-                    className="-mr-3 flex min-h-[44px] flex-none items-center px-3 text-[13px] font-extrabold tracking-[0.06em] text-success uppercase"
+                    className="-mr-3 flex min-h-[44px] flex-none items-center px-3 text-sm font-bold text-success"
                   >
                     {t('actions.undo')}
                   </button>
@@ -279,7 +268,10 @@ export function GimcanaTeamsBlock({
       {teams.isPending || people.isPending ? (
         <Skeleton className="mt-6">
           {[0, 1, 2, 3, 4].map((n) => (
-            <div key={n} className={`flex items-center gap-5 border-b border-surface-4 py-6 ${GUTTER}`}>
+            <div
+              key={n}
+              className={`flex items-center gap-5 border-b border-surface-4 py-6 ${GUTTER}`}
+            >
               <SkeletonBar w="w-[26px]" h="h-[26px]" className="rounded-full" />
               <SkeletonBar w="w-[36px]" h="h-[36px]" className="rounded-full" />
               <span className="flex-1">
@@ -290,7 +282,10 @@ export function GimcanaTeamsBlock({
           ))}
         </Skeleton>
       ) : teams.isError || people.isError ? (
-        <p role="alert" className={`mt-6 text-md font-bold text-error [text-wrap:pretty] ${GUTTER}`}>
+        <p
+          role="alert"
+          className={`mt-6 text-md font-bold text-error [text-wrap:pretty] ${GUTTER}`}
+        >
           {t(errorKey(teams.error ?? people.error))}
         </p>
       ) : teamList.length === 0 ? (
@@ -312,7 +307,9 @@ export function GimcanaTeamsBlock({
       ) : (
         <>
           <div className={`mt-6 ${GUTTER}`}>
-            <p className="text-sm text-fg-muted [text-wrap:pretty]">{t('junta.gimcana.teamsLead')}</p>
+            <p className="text-sm text-fg-muted [text-wrap:pretty]">
+              {t('junta.gimcana.teamsLead')}
+            </p>
             <input
               value={query}
               onChange={(e) => {
@@ -340,11 +337,8 @@ export function GimcanaTeamsBlock({
                   }}
                   className={
                     'flex min-h-[46px] items-center justify-center px-4 py-3 text-md font-bold [text-wrap:balance] ' +
-                    // Suau i no ple: el vermell ple ja diu a dalt a quin equip
-                    // van els tocs, i dos botons vermells competien per ser «el
-                    // que mana». Aquest és un filtre de la llista i prou.
                     (onlyFree === only
-                      ? 'selected--soft text-fg'
+                      ? 'bg-brand-cta text-on-brand'
                       : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg-secondary')
                   }
                 >
@@ -407,7 +401,9 @@ export function GimcanaTeamsBlock({
                         <span
                           className={
                             'mt-[3px] block text-sm-lo [text-wrap:pretty] ' +
-                            (person.equip_id === null ? 'text-[var(--ds-warning-deep)]' : 'text-fg-muted')
+                            (person.equip_id === null
+                              ? 'text-[var(--ds-warning-deep)]'
+                              : 'text-fg-muted')
                           }
                         >
                           {sub}

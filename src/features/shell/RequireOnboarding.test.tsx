@@ -14,7 +14,8 @@ import { RequireOnboarding } from './RequireOnboarding'
  * pausa sense xarxa.
  */
 
-vi.mock('./useStartPrefetch', () => ({ useStartPrefetch: () => undefined }))
+const known = vi.hoisted(() => ({ current: false }))
+vi.mock('./useStartPrefetch', () => ({ useStartPrefetch: () => known.current }))
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { resolvedLanguage: 'ca' } }),
@@ -61,6 +62,7 @@ function mount(at = '/') {
 
 beforeEach(() => {
   localStorage.clear()
+  known.current = false
   profile.current = { ...base }
 })
 
@@ -68,6 +70,19 @@ describe('RequireOnboarding', () => {
   it('espera mentre el perfil és a l’aire', () => {
     mount()
     expect(screen.getByText('state.loading')).toBeInTheDocument()
+  })
+
+  it('qui ja ha entrat en aquest mòbil no espera el perfil', () => {
+    known.current = true
+    mount()
+    expect(screen.getByText('dins')).toBeInTheDocument()
+  })
+
+  it('i si el perfil arriba sense escola, va al primer cop igualment', () => {
+    known.current = true
+    profile.current = { ...base, data: { escola: null }, status: 'success', fetchStatus: 'idle' }
+    mount()
+    expect(screen.getByText('primer cop')).toBeInTheDocument()
   })
 
   it('sense xarxa deixa passar, com ja feia amb un error', () => {

@@ -4,15 +4,8 @@ import { inflateSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 
 /**
- * The card WhatsApp or Instagram builds from a pasted link.
- *
- * Crawlers run no JavaScript, so what they see is index.html and nothing else,
- * on every URL. That is the property worth guarding: the tags are static and
- * identical for /esdeveniment/<id> and for /, which is why an event that has
- * not been revealed shows nothing of itself in a preview.
- *
- * Nothing about the association is written into the tags; the name and the
- * description come from VITE_* like the rest of the head.
+ * Els rastrejadors no executen JS: les etiquetes són iguals per a totes les rutes i no
+ * filtren un esdeveniment tapat.
  */
 
 const html = readFileSync('index.html', 'utf8')
@@ -23,8 +16,9 @@ function tag(attr: 'property' | 'name', key: string): string | null {
   return match?.[1] ?? null
 }
 
-// The generator writes four-bit indices with no row filters. Decode them to
-// check the artwork and opacity, which the header dimensions cannot prove.
+// El generador escriu índexs de quatre bits sense filtres de fila. Els
+// decodifiquem per comprovar l'obra i l'opacitat, que les dimensions de la
+// capçalera no poden demostrar.
 function pixels(name: string) {
   const png = readFileSync(`public/${name}`)
   const width = png.readUInt32BE(16)

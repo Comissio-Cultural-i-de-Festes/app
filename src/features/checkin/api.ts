@@ -1,17 +1,24 @@
+import { withDeadline } from '@/features/door/api'
 import { DbError, isPermanent } from '@/lib/db'
-import { HERE, NotSaved, type Queued, drop, put, waiting } from '@/lib/queue'
+import {
+  HERE,
+  NotSaved,
+  type Queued,
+  drop,
+  isMine,
+  put,
+  queueOwner,
+  retryLater,
+  waiting,
+} from '@/lib/queue'
+import { isSessionOf } from '@/lib/queueSession'
 import { supabase } from '@/lib/supabase'
 
-import { rememberFailed } from './failed'
+import { forgetFailedAt, rememberFailed } from './failed'
 
 /**
- * Fitxar des d'on ets.
- *
- * El servidor decideix, no aquest fitxer: envia la posició tal com la dóna el
- * navegador i el veredicte torna dient si val. No hi ha cap comparació de
- * distàncies aquí a posta — una regla que viu al client és una regla que es
- * pot reescriure, i les coordenades de l'esdeveniment no surten mai de la base
- * justament per això.
+ * Fitxar des d'on ets. La distància no es calcula aquí perquè les coordenades de
+ * l'esdeveniment no surten de la base.
  */
 
 /** El que pot sortir malament abans d'arribar a preguntar-ho al servidor. */
@@ -37,15 +44,8 @@ export interface Fix {
 }
 
 /**
- * On ets, o per què no se sap.
- *
- * Els tres errors separats i no un de sol: porten a consells diferents.
- * «Denegat» vol dir anar als ajustos, «no disponible» vol dir sortir a fora, i
- * «temps esgotat» vol dir tornar-ho a provar. «No s'ha pogut» no és cap consell.
- *
- * `enableHighAccuracy` encén el GPS de debò en comptes de deduir-ho de les
- * antenes, que és la diferència entre vint metres i cinc-cents — i cinc-cents
- * dins d'un edifici és no saber en quin edifici ets.
+ * Els errors van separats perquè cadascun porta a un consell diferent. Alta precisió:
+ * amb antenes el marge és de centenars de metres.
  */
 export function getFix(timeoutMs = 15_000): Promise<Fix> {
   if (typeof navigator.geolocation === 'undefined') {
@@ -89,11 +89,8 @@ export class PositionFailure extends Error {
 }
 
 /**
- * Un fitxatge esperant cobertura.
- *
- * El moment i la posició queden gravats aquí i s'envien tal com eren, perquè
- * el que val és on eres quan hi eres i no on ets quan torna la xarxa. El
- * servidor no es creu l'hora: la refusa si cau fora de la finestra.
+ * Moment i posició es graven aquí: compta on eres en prémer. El servidor refusa hores
+ * fora de la finestra.
  */
 export interface QueuedCheckin extends Queued {
   readonly id: string
@@ -105,28 +102,38 @@ export interface QueuedCheckin extends Queued {
 }
 
 async function send(item: QueuedCheckin): Promise<Verdict> {
-  const { data, error } = await supabase.rpc('check_in_here', {
-    p_event_id: item.eventId,
-    p_lat: item.lat,
-    p_lng: item.lng,
-    // Els tipus generats diuen `number | undefined` perquè el paràmetre té
-    // valor per defecte. Null i undefined arriben igual a Postgres, però amb
-    // exactOptionalPropertyTypes s'han de dir diferent.
-    ...(item.precisio === null ? {} : { p_precisio_m: item.precisio }),
-    p_client_request_id: item.id,
-    p_taken_at: new Date(item.takenAt).toISOString(),
-  })
+  const { data, error } = await withDeadline((signal) =>
+    supabase
+      .rpc('check_in_here', {
+        p_event_id: item.eventId,
+        p_lat: item.lat,
+        p_lng: item.lng,
+        // Els tipus generats diuen `number | undefined` perquè el paràmetre té
+        // valor per defecte. Null i undefined arriben igual a Postgres, però amb
+        // exactOptionalPropertyTypes s'han de dir diferent.
+        ...(item.precisio === null ? {} : { p_precisio_m: item.precisio }),
+        p_client_request_id: item.id,
+        p_taken_at: new Date(item.takenAt).toISOString(),
+      })
+      .abortSignal(signal),
+  )
   if (error) throw new DbError(error)
   return data as unknown as Verdict
 }
 
+/** El compte no pot fitxar, i reenviar-ho no ho canvia. */
+const isForbidden = (cause: unknown) => cause instanceof DbError && cause.code === '42501'
+
 /**
- * Fitxa, i si no hi arriba, s'ho apunta.
- *
- * La cua s'escriu primer i s'esborra en aterrar, igual que a la porta: una
- * petició que es penja trenta segons en una masia quedaria perduda entre les
- * dues. L'`id` es genera un sol cop i és el que fa que reenviar-ho no pagui
- * dues vegades.
+ * Els que envia el botó. El veredicte es llegeix a la pantalla: si la cua també els
+ * enviés, un «lluny» que ja s'ha vist tornaria com a avís. Només en surten els que
+ * es queden a la cua.
+ */
+const byButton = new Set<string>()
+
+/**
+ * La cua s'escriu primer i s'esborra en aterrar. L'`id` fa que reenviar no pagui dues
+ * vegades.
  */
 export async function checkInHere(eventId: string, fix: Fix): Promise<Verdict> {
   const item: QueuedCheckin = {
@@ -139,13 +146,21 @@ export async function checkInHere(eventId: string, fix: Fix): Promise<Verdict> {
     at: Date.now(),
     tries: 0,
   }
+  byButton.add(item.id)
   const saved = await put(HERE, item)
 
   try {
     const verdict = await send(item)
     if (saved) await drop(HERE, item.id)
+    if (verdict.estat === 'fet' || verdict.estat === 'ja_hi_ets') {
+      forgetFailedAt(eventId, queueOwner())
+    }
     return verdict
   } catch (cause) {
+    if (isForbidden(cause)) {
+      if (saved) await drop(HERE, item.id)
+      throw cause
+    }
     // Un refús del servidor es diu com a tal, desat o no: «no s'ha pogut
     // desar» enviaria algú a buscar cobertura per a una cosa que no la necessita.
     if (!saved && isPermanent(cause)) throw cause
@@ -154,7 +169,8 @@ export async function checkInHere(eventId: string, fix: Fix): Promise<Verdict> {
     if (!saved) throw new NotSaved(cause)
     // Es queda a la cua a posta. Si el veredicte hagués estat «lluny» el
     // servidor ja hauria contestat: arribar aquí vol dir que no hi ha arribat.
-    await put(HERE, { ...item, tries: item.tries + 1 })
+    await retryLater(HERE, item.id)
+    byButton.delete(item.id)
     throw cause
   }
 }
@@ -163,19 +179,28 @@ export async function queuedCheckins(): Promise<QueuedCheckin[]> {
   return waiting<QueuedCheckin>(HERE)
 }
 
-/** Envia el que hi ha esperant. S'atura a la primera que falla. */
-export async function flushCheckins(): Promise<number> {
+/** Les classes 22 i 23 no aturen la cua: tornarien a fallar igual. Un sol buidatge alhora. */
+export function flushCheckins(): Promise<number> {
+  flushing ??= drain().finally(() => {
+    flushing = null
+  })
+  return flushing
+}
+
+let flushing: Promise<number> | null = null
+
+async function drain(): Promise<number> {
   let sent = 0
   for (const item of await queuedCheckins()) {
+    if (byButton.has(item.id)) continue
+    if (!isMine(item) || !(await withDeadline(() => isSessionOf(item.owner)).catch(() => false)))
+      break
     try {
       const verdict = await send(item)
-      // Enviat no vol dir fitxat. El servidor pot contestar «lluny», «tancat»,
-      // «sense lloc» o «no hi és», i aleshores la cua ja no hi té res a fer
-      // però la persona sí que ha de saber-ho: sense això, esborràvem la
-      // prova que havia premut el botó i mai no s'assabentava que no tenia els
-      // punts.
+      // Enviat no vol dir fitxat: el refús del servidor s'ha de dir a qui va prémer.
       if (verdict.estat !== 'fet' && verdict.estat !== 'ja_hi_ets') {
         rememberFailed({
+          owner: item.owner,
           id: item.id,
           eventId: item.eventId,
           estat: verdict.estat,
@@ -185,8 +210,22 @@ export async function flushCheckins(): Promise<number> {
       }
       await drop(HERE, item.id)
       sent += 1
-    } catch {
-      await put(HERE, { ...item, tries: item.tries + 1 })
+    } catch (cause) {
+      if (isForbidden(cause)) {
+        rememberFailed({
+          owner: item.owner,
+          id: item.id,
+          eventId: item.eventId,
+          estat: 'refusat',
+          metres: null,
+          takenAt: item.takenAt,
+        })
+        await drop(HERE, item.id)
+        sent += 1
+        continue
+      }
+      await retryLater(HERE, item.id)
+      if (cause instanceof DbError && /^2[23]/.test(cause.code)) continue
       break
     }
   }

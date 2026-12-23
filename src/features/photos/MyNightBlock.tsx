@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 
 import { formatTime } from '@/i18n/format'
 import { toLocale } from '@/i18n/locales'
@@ -8,18 +7,11 @@ import { DOOR_PHOTOS } from '@/lib/storage'
 import { useSignedUrls } from '@/lib/useSignedUrls'
 
 import { fetchNights, pathsOf, photoKeys } from './api'
+import { ButtonLink } from '@/ui/Button/Button'
+import { NavRow } from '@/ui/Row/Row'
 
 /**
- * "La teva nit", on a past event's own page.
- *
- * The difference between this and the card on the home screen is how long it
- * lasts: the card is a nudge and goes away by the next night, and this stays
- * for ever. Somebody who thinks of it a fortnight later has to be able to find
- * it, and the only place they will look is the event.
- *
- * Renders nothing at all for a night you were not checked in to. Not an empty
- * state — there is nothing to say to somebody who was not there, and saying it
- * anyway on every past event would be noise on every past event.
+ * A diferència de la targeta de l'Inici, es queda per sempre. No surt si no vas fitxar.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -43,11 +35,11 @@ export function MyNightBlock({ eventId }: { readonly eventId: string }) {
 
   return (
     <section className={`pt-12 ${GUTTER}`}>
-      <h2 className="eyebrow text-fg-muted">{t('diptych.yourNight')}</h2>
+      <h2 className="eyebrow text-fg">{t('diptych.yourNight')}</h2>
 
       <div className="mt-7 flex gap-6">
         <Pane
-          src={entry === null ? null : urls.data?.get(entry) ?? null}
+          src={entry === null ? null : (urls.data?.get(entry) ?? null)}
           label={
             inAt === null
               ? t('diptych.entry')
@@ -57,7 +49,7 @@ export function MyNightBlock({ eventId }: { readonly eventId: string }) {
           alt={t('diptych.entry')}
         />
         <Pane
-          src={exit === null ? null : urls.data?.get(exit) ?? null}
+          src={exit === null ? null : (urls.data?.get(exit) ?? null)}
           label={
             outAt === null
               ? `${t('diptych.exit')} · ${t('diptych.pending')}`
@@ -70,21 +62,13 @@ export function MyNightBlock({ eventId }: { readonly eventId: string }) {
 
       {exit === null ? (
         <>
-          <Link
-            to={`/perfil/nits/${eventId}/camera`}
-            className="mt-8 flex min-h-[56px] w-full items-center justify-center bg-brand-cta px-8 py-7 text-lg font-bold text-on-brand no-underline [text-wrap:balance]"
-          >
+          <ButtonLink className="mt-8" to={`/perfil/nits/${eventId}/camera`}>
             {t('diptych.takeExit')}
-          </Link>
-          <p className="mt-5 text-sm text-fg-muted [text-wrap:pretty]">{t('diptych.staysHere')}</p>
+          </ButtonLink>
+          <p className="mt-5 text-sm text-fg-muted [text-wrap:pretty]">{t('diptych.stillTime')}</p>
         </>
       ) : (
-        <Link
-          to={`/perfil/nits/${eventId}`}
-          className="mt-8 flex min-h-[56px] w-full items-center justify-center border border-surface-8 bg-surface-2 px-8 py-7 text-md font-bold text-fg no-underline [text-wrap:balance]"
-        >
-          {t('diptych.seeIt')}
-        </Link>
+        <NavRow to={`/perfil/nits/${eventId}`} title={t('diptych.seeIt')} className="mt-5" />
       )}
     </section>
   )
@@ -110,7 +94,7 @@ function Pane({
       ) : (
         <img src={src} alt={alt} className="h-[150px] w-full bg-surface-3 object-cover" />
       )}
-      <p className="eyebrow mt-4 text-[11px] text-fg-muted">{label}</p>
+      <p className="mt-3 text-md font-semibold text-fg-muted">{label}</p>
     </div>
   )
 }

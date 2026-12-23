@@ -4,20 +4,19 @@ import { Link, Outlet, useLocation } from 'react-router'
 
 import { PendingBanner } from '@/features/session/PendingBanner'
 import { usePendingBanner } from '@/features/session/pendingState'
+import { volant } from '@/features/event/vol'
 import { enterScreen } from '@/ui/motion'
 import { TabBar, type TabId } from '@/ui/TabBar/TabBar'
 
 /**
- * Everything that sits above the tab bar.
+ * El que va sobre la barra de pestanyes.
  *
- * A layout route rather than a wrapper per screen: with a dozen routes the
- * wrapper version means the bar is re-mounted on every navigation, which on a
- * backdrop-blurred fixed element is a visible flicker, and it means twelve
- * places to forget it.
+ * És una ruta que embolcalla i no un component a cada pantalla: així la barra no
+ * es torna a muntar a cada navegació, que en un element fix amb desenfocament
+ * parpelleja.
  *
- * The event screen lives under here too even though it is not a tab. It is
- * reached from the home screen and the bar has to stay put — a screen that
- * loses the navigation is a screen people leave by closing the app.
+ * La fitxa d'un esdeveniment també hi és encara que no sigui cap pestanya: s'hi
+ * arriba des de l'inici i sense la barra la gent sortia tancant l'app.
  *
  * La banda de pendent hi és pel mateix motiu que la barra: és cromàtica de
  * l'aplicació i no d'una pantalla. Aquí es munta un sol cop i les cinc
@@ -40,6 +39,7 @@ import { TabBar, type TabId } from '@/ui/TabBar/TabBar'
  *  - El QR tampoc. És el que s'ensenya a la porta amb la cua darrere, i un
  *    codi que encara s'està movent és un codi que l'escàner no llegeix.
  *  - El que ja hi era quan canvia només la cerca (`?…`) no és una pantalla nova.
+ *  - Un cartell que vola cap a la seva fitxa ja és l'entrada (`event/vol.tsx`).
  *
  * Amb `transform`, el contenidor es converteix en el bloc de referència dels
  * seus fills `fixed` mentre dura l'animació. Per això embolcalla només
@@ -48,10 +48,10 @@ import { TabBar, type TabId } from '@/ui/TabBar/TabBar'
  */
 
 /**
- * A tab with no href renders disabled and announces itself as not ready yet.
- * Entries land here as their screens do — an href pointing at a route that
- * does not exist yet would fall through to the catch-all and bounce the person
- * back home, which reads as a bug rather than as "not built".
+ * Una pestanya sense href es mostra desactivada i s'anuncia com a no preparada.
+ * Les entrades hi arriben a mesura que arriben les seves pantalles: un href que
+ * apunti a una ruta que encara no existeix cauria al comodí i retornaria la
+ * persona a l'inici, cosa que es llegeix com un error i no com «no construït».
  */
 const HREFS: Partial<Record<TabId, string>> = {
   home: '/',
@@ -80,12 +80,13 @@ export function TabLayout() {
     const before = shown.current
     shown.current = pathname
     if (before === null || before === pathname || pathname.startsWith('/qr')) return
+    if (volant()) return
     enterScreen(screen.current)
   }, [pathname])
   useLayoutEffect(() => {
     const node = bar.current
     if (!node || typeof ResizeObserver === 'undefined') return
-    // Measured height already includes the safe inset and border.
+    // L'alçada mesurada ja inclou la zona segura i la vora.
     const root = document.documentElement
     const observer = new ResizeObserver(() => {
       root.style.setProperty('--tabbar-height', node.offsetHeight + 'px')

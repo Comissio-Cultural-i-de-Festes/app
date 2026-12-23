@@ -1,39 +1,27 @@
 import type { InputHTMLAttributes, ReactNode, Ref } from 'react'
 
 /**
- * The bordered block with an uppercase label above its contents, from the
- * invitation screen. Used for both the read-only invitation code and the
- * fields the person types into, which is why the shell is separate from the
- * input.
- *
- * Square, like everything else that takes a decision on these screens.
+ * Un camp: l'etiqueta a sobre i la caixa a sota, com a la resta de formularis.
+ * La carcassa va a part de l'entrada perquè el codi d'invitació només es llegeix.
  */
 
 interface FieldShellProps {
   readonly label: string
   readonly children: ReactNode
-  /** Right-hand side of the label row, e.g. an expiry. */
+  /** Costat dret de la fila de l'etiqueta, per exemple una caducitat. */
   readonly aside?: ReactNode
   readonly htmlFor?: string
   /**
-   * Dashed for a block that stands for something absent — the "no invitation"
-   * panel on the door, which has the shape of the invitation block precisely
-   * so the missing thing is legible as missing.
+   * Discontinu per a un bloc que representa una cosa que no hi és —el panell de
+   * «sense invitació» a la porta, que té la forma del bloc d'invitació precisament
+   * perquè la cosa que falta es llegeixi com a absent.
    */
   readonly variant?: 'solid' | 'dashed'
-  /**
-   * La vora en ambre quan el que hi ha escrit no val. Ambre i no vermell: el
-   * vermell és el color de l'associació i no pot voler dir «malament» enlloc.
-   *
-   * Va a la CAIXA i no només al text de sota perquè és el que ja fan les
-   * pantalles de junta d'aquest mateix lot i el camp del telèfon de l'alta: el
-   * refús es veu on és el problema, i la frase de sota diu per què. Amb el
-   * color només al text, l'ull que torna al formulari no sap quin camp mirar.
-   */
+  /** Ambre i no vermell, a la caixa i no només al text. */
   readonly invalid?: boolean
 }
 
-const LABEL = 'eyebrow-sm text-fg-muted'
+const LABEL = 'eyebrow mb-2 block text-fg'
 
 export function FieldShell({
   label,
@@ -49,20 +37,20 @@ export function FieldShell({
   const edge = variant === 'dashed' ? 'border-dashed border-[var(--ds-border-input)]' : solid
 
   return (
-    <div
-      className={`flex items-center justify-between gap-3 border ${edge} bg-surface-1 px-[18px] py-[15px]`}
-    >
-      <div className="min-w-0 flex-1">
-        {htmlFor ? (
-          <label className={`block ${LABEL}`} htmlFor={htmlFor}>
-            {label}
-          </label>
-        ) : (
-          <div className={LABEL}>{label}</div>
-        )}
-        {children}
+    <div>
+      {htmlFor ? (
+        <label className={LABEL} htmlFor={htmlFor}>
+          {label}
+        </label>
+      ) : (
+        <div className={LABEL}>{label}</div>
+      )}
+      <div
+        className={`flex min-h-[53px] items-center justify-between gap-3 border ${edge} bg-surface-1 px-[14px] py-3`}
+      >
+        <div className="min-w-0 flex-1">{children}</div>
+        {aside}
       </div>
-      {aside}
     </div>
   )
 }
@@ -80,18 +68,8 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'cl
 }
 
 /**
- * `outline-none` a l'`<input>`, i què el substitueix. La regla global de
- * `base.css` dibuixa 2px de marca a `:focus-visible`, i aquesta classe l'apaga:
- * el focus d'un camp de text es marca amb la VORA de la caixa (`FieldShell`,
- * amb `focus-within`) en el color de marca, i el cursor també hi és.
- *
- * Vora i no contorn perquè `:focus-visible` casa també quan un camp de text es
- * toca amb el dit —és així per definició, perquè s'hi espera teclat—, i un
- * contorn de 2px amb separació a tot camp de l'app canviaria com es veu al
- * mòbil cada formulari. La vora ja hi és i només canvia de color. `focus-within` i no
- * `:has(:focus-visible)` perquè és el que entenen tots els iOS que es donen
- * suport. La mateixa vora (`focus:border-brand-strong`) la porten `INPUT` de
- * la junta i els camps inlinats: una sola regla per als camps de text.
+ * S'apaga el contorn global: el focus es marca amb la vora de `FieldShell`, perquè
+ * `:focus-visible` també salta en tocar.
  */
 export function TextField({ id, label, ref, prefix, ...rest }: TextFieldProps) {
   // Es llegeix d'`aria-invalid` i no d'un prop nou: el camp ja l'ha de portar
@@ -105,7 +83,7 @@ export function TextField({ id, label, ref, prefix, ...rest }: TextFieldProps) {
       id={id}
       ref={ref}
       className={
-        'mt-[7px] min-h-[30px] w-full border-0 bg-transparent p-0 text-xl font-semibold ' +
+        'min-h-[27px] w-full border-0 bg-transparent p-0 text-lg font-semibold ' +
         'text-fg caret-[var(--ds-brand-strong)] outline-none ' +
         'placeholder:text-[var(--ds-text-faint)] placeholder:font-normal'
       }
@@ -118,10 +96,7 @@ export function TextField({ id, label, ref, prefix, ...rest }: TextFieldProps) {
         input
       ) : (
         <div className="flex items-baseline gap-[3px]">
-          <span
-            aria-hidden="true"
-            className="mt-[7px] flex-none text-xl font-semibold text-fg-faint"
-          >
+          <span aria-hidden="true" className="flex-none text-lg font-semibold text-fg-faint">
             {prefix}
           </span>
           {input}

@@ -50,8 +50,8 @@ describe('places left', () => {
   })
 
   it('never goes below zero, because a walk-in can push past the cap', () => {
-    // Somebody scanned at the door who was not on the list is a legitimate
-    // thirty-first attendee. "Queden -1 places" is not a thing to show anybody.
+    // Algú que ha escanejat a la porta sense ser a la llista és un trenta-unè
+    // assistent legítim. «Queden -1 places» no és una cosa per mostrar a ningú.
     expect(placesLeft(event({ plazas: 30 }), 31)).toBe(0)
   })
 })
@@ -68,8 +68,8 @@ describe('the horizon', () => {
   })
 
   it('lands on the hour, so it is a stable cache key', () => {
-    // A boundary that moves every millisecond is a new query key on every
-    // render, which is a request per render.
+    // Un límit que canvia cada mil·lisegon és una clau de consulta nova a cada
+    // render, és a dir, una petició per render.
     expect(horizonIso(noon)).toBe(horizonIso(noon + 60_000))
     expect(Date.parse(horizonIso(noon)) % 3_600_000).toBe(0)
   })

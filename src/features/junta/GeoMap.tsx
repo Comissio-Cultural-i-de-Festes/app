@@ -5,42 +5,8 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 /**
- * On ha caigut el punt.
- *
- * Ja no és on es tria —això ho fa el cercador d'adreces— sinó on es comprova.
- * Es pot arrossegar el marcador per ajustar, perquè una adreça et deixa al
- * carrer i la porta és quinze metres més enllà, però ningú ha de trobar un
- * lloc tocant un mapa.
- *
- * LES RAJOLES SÓN LES D'OPENSTREETMAP, DESSATURADES. Abans eren les `voyager`
- * de CARTO, triades perquè eren tranquil·les i no demanaven ni clau ni compte.
- * Això segon va deixar de ser cert: CARTO ara serveix, a qui no té clau, la
- * mateixa rajola amb «API KEY REQUIRED» dibuixat a sobre —resposta 200 i una
- * imatge vàlida, o sigui que res no falla i el mapa surt ratllat de dalt a
- * baix—.
- *
- * L'OPCIÓ DESCARTADA: una clau de CARTO. Mantenia l'estil, però volia un compte
- * a un servei de tercers i una variable més a Cloudflare Pages per a un mapa que
- * només obre la junta quan crea un esdeveniment. Les d'OSM no volen res, i la
- * seva política d'ús admet exactament aquest volum; el que demana és
- * l'atribució amb enllaç i que el navegador enviï el `Referer`, que el
- * `strict-origin-when-cross-origin` de `public/_headers` ja envia.
- *
- * EL PREU ÉS EL COLOR. Les d'OSM són carreteres grogues i boscos verds, que
- * sobre una app negra desentonen amb tot. Es dessaturen al panell de rajoles
- * —no a cada rajola, que Leaflet les crea i les llença a cada moviment— i
- * queden prou tranquil·les per llegir-se com un mapa i no com un anunci.
- *
- * Clar i no fosc, tot i que l'app és negra. Un mapa fosc sobre un panell fosc no
- * es distingeix de res, que és canviar lleig per invisible. Un rectangle clar
- * dins d'una pantalla fosca es llegeix com el que és, un mapa.
- *
- * EL MARCADOR EL DIBUIXEM NOSALTRES. El de Leaflet és un PNG que la llibreria
- * demana per un camí relatiu que cap empaquetador resol: a `dev` funciona
- * perquè Vite serveix `node_modules`, i al build la imatge no hi és i surt
- * trencada. Un `divIcon` no té aquest problema i a més surt del color de marca.
- *
- * Es carrega mandrós i només aquí: cap soci se'l descarrega mai.
+ * El punt es comprova i s'ajusta arrossegant. Rajoles d'OSM dessaturades (CARTO demana
+ * clau) i marcador `divIcon`, perquè el PNG de Leaflet no surt al build.
  */
 
 export interface Point {
@@ -48,20 +14,14 @@ export interface Point {
   readonly lng: number
 }
 
-/**
- * El pin, dibuixat amb HTML.
- *
- * Un cercle amb vora blanca i una ombra a sota, que és el que fa que se situï
- * sobre un punt i no suri. `iconAnchor` al centre i no a la punta: aquest no
- * en té.
- */
+/** Ancorat al centre: el pin és un cercle sense punta. */
 const PIN = L.divIcon({
   className: '',
   iconSize: [22, 22],
   iconAnchor: [11, 11],
   html:
     '<span style="display:block;width:22px;height:22px;border-radius:50%;' +
-    'background:#e23c34;border:3px solid #fff;' +
+    'background:#db0815;border:3px solid #fff;' +
     'box-shadow:0 2px 8px rgba(0,0,0,0.6)"></span>',
 })
 
@@ -86,9 +46,7 @@ export function GeoMap({
     pick.current = onPick
   }, [onPick])
 
-  // El punt de sortida, llegit un sol cop en crear el mapa. En una ref i no a
-  // les dependències: amb `point` allà, cada tria destruïa el mapa i el
-  // tornava a fer, que a més de car es menja el zoom que algú acabava de fer.
+  // Punt inicial en una ref: a les dependències refaria el mapa i es perdria el zoom.
   const first = useRef(point)
 
   useEffect(() => {
@@ -118,15 +76,8 @@ export function GeoMap({
 
     map.current = instance
 
-    // Leaflet mesura el contenidor en crear-se i col·loca les rajoles a partir
-    // d'aquella mida. Si en aquell moment encara és zero —el tros del mapa
-    // arriba mandrós, el formulari s'està component, la font encara no ha
-    // caigut— les rajoles es descarreguen i queden posades fora de la vista:
-    // el mapa surt buit amb els controls a sobre.
-    //
-    // Un observador i no un `setTimeout`: un temps endevinat encerta a la
-    // màquina on el proves i falla a la que va justa, que és exactament com
-    // això va arribar a producció la primera vegada.
+    // Si Leaflet es crea amb el contenidor a zero, el mapa surt buit: cal observar-ne
+    // la mida.
     const watcher = new ResizeObserver(() => {
       instance.invalidateSize()
     })
@@ -168,7 +119,7 @@ export function GeoMap({
     if (ring.current === null) {
       ring.current = L.circle(at, {
         radius,
-        color: '#e23c34',
+        color: '#db0815',
         weight: 2,
         fillOpacity: 0.12,
       }).addTo(instance)
@@ -177,14 +128,8 @@ export function GeoMap({
       ring.current.setRadius(radius)
     }
 
-    // La vista segueix el punt quan el punt se'n va de la vista, i no altrament.
-    //
-    // Les dues coses que mouen el punt volen respostes contràries: una tria del
-    // cercador el pot posar a trenta quilòmetres i el mapa hi ha d'anar,
-    // mentre que arrossegar el marcador el mou uns píxels i recentrar a cada
-    // moviment el faria lliscar sota el dit. Mirar si encara hi cap distingeix
-    // els dos casos sense haver de saber qui l'ha mogut: arrossegant no en pots
-    // sortir, perquè arrossegues dins de la vista.
+    // Només es recentra si el punt surt de la vista, perquè arrossegant el mapa no
+    // llisqui sota el dit.
     if (!instance.getBounds().contains(at)) instance.setView(at, 16)
   }, [point, radius])
 

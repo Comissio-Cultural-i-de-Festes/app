@@ -8,13 +8,17 @@ import en from './locales/en.json'
 import es from './locales/es.json'
 
 /**
- * One language in the bundle, the other two on request.
+ * Un idioma al paquet, els altres dos a petició.
  *
- * What ends up in which chunk is a property of the build and is measured there;
- * what this pins down is the half that can break quietly in the code: that
- * i18next really does go and fetch a language it was not handed, and that
- * switching to it waits for it rather than painting keys or the fallback.
+ * Què acaba en quin tros és una propietat de la compilació i s'hi mesura;
+ * el que aquí es fixa és la part que es pot trencar en silenci al codi: que
+ * i18next de debò va a buscar un idioma que no li han donat, i que canviar-hi
+ * espera que arribi en lloc de pintar claus o l'idioma de reserva.
  */
+
+// Es llegeix abans de cap prova: després n'hi ha que carreguen altres idiomes
+const caAlPrincipi: unknown = i18n.getResourceBundle('ca', 'translation')
+const esAlPrincipi = i18n.hasResourceBundle('es', 'translation')
 
 afterAll(async () => {
   await i18n.changeLanguage('ca')
@@ -22,12 +26,12 @@ afterAll(async () => {
 
 describe('the languages', () => {
   it('starts with Catalan in memory and Spanish not', () => {
-    expect(i18n.getResourceBundle('ca', 'translation')).toEqual(bundled)
-    expect(i18n.hasResourceBundle('es', 'translation')).toBe(false)
+    expect(caAlPrincipi).toEqual(bundled)
+    expect(esAlPrincipi).toBe(false)
   })
 
   it("leaves most of the junta's strings to the junta's screens", () => {
-    // Which ones, and the rest of the story, in `junta.test.ts`.
+    // Quins, i la resta de la història, a `junta.test.ts`.
     const size = (tree: unknown) => JSON.stringify(tree).length
     const bundle = i18n.getResourceBundle('ca', 'translation') as { junta: unknown }
     expect(size(bundle.junta)).toBeLessThan(size(ca.junta) / 2)

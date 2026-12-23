@@ -34,10 +34,10 @@ afterEach(() => {
 
 describe('signing in with Google', () => {
   it('redirects in the same tab, never a popup', async () => {
-    // A popup will not open in a standalone iOS app at all, and supabase-js
-    // does a window.location.assign unless told otherwise. Asking for either
-    // skipBrowserRedirect or a popup would break the one context this whole
-    // design is built around.
+    // Una finestra emergent no s'obre mai en una app iOS instal·lada, i supabase-js
+    // fa un window.location.assign tret que se li digui el contrari. Demanar
+    // skipBrowserRedirect o una finestra emergent trencaria l'únic context per al
+    // qual està pensat tot aquest disseny.
     await signInWithGoogle(null)
 
     const options = signInWithOAuth.mock.calls[0]?.[0] as { options?: Record<string, unknown> }
@@ -45,9 +45,9 @@ describe('signing in with Google', () => {
   })
 
   it('carries the invitation code through the round trip', async () => {
-    // Google says who you are. The code is what admits you, and it has to
-    // survive a trip through two other origins to be redeemable on the way
-    // back — including when the link was opened on a different device.
+    // Google diu qui ets. El codi és el que et deixa entrar, i ha de sobreviure
+    // a un viatge per dos altres orígens per poder-se canviar a la tornada,
+    // també quan l'enllaç s'ha obert en un altre dispositiu.
     await signInWithGoogle('ALFA-7F3K')
 
     const call = signInWithOAuth.mock.calls[0]?.[0] as {
@@ -67,9 +67,9 @@ describe('signing in with Google', () => {
   })
 
   it('redirects back inside the manifest scope, which is what returns to the app', async () => {
-    // The manifest scope is "/", so any URL on our own origin is in scope. An
-    // out-of-scope landing would leave the person in the in-app browser with
-    // the session in the wrong storage.
+    // L'àmbit del manifest és "/", així que qualsevol URL del nostre origen és
+    // dins. Un aterratge fora d'àmbit deixaria la persona al navegador de l'app
+    // amb la sessió al magatzem equivocat.
     await signInWithGoogle(null)
     const call = signInWithOAuth.mock.calls[0]?.[0] as { options: { redirectTo: string } }
     expect(new URL(call.options.redirectTo).pathname).toBe('/')
@@ -114,8 +114,8 @@ describe('spotting a round trip that did not come back', () => {
   })
 
   it('stops flagging long after the fact', async () => {
-    // Somebody who signed in a fortnight ago and is signed out today is not
-    // stranded, they are just signed out.
+    // Qui va entrar fa quinze dies i avui està desconnectat no ha quedat penjat,
+    // només està desconnectat.
     mockStandalone = true
     vi.setSystemTime(NOW)
     await signInWithGoogle(null)
@@ -135,7 +135,7 @@ describe('spotting a round trip that did not come back', () => {
   })
 
   it('does not leave the mark behind when the call itself failed', async () => {
-    // Nothing left the device, so nothing can have been stranded.
+    // Res no ha sortit del dispositiu, així que res no ha pogut quedar penjat.
     mockStandalone = true
     signInWithOAuth.mockResolvedValue({ error: { message: 'provider is not enabled' } })
 

@@ -137,6 +137,7 @@ const DOOR = [
 const ONLINE_ONLY = [
   /\/src\/features\/event\/ViatgerScreen\.tsx$/,
   /\/src\/features\/event\/paisos\.ts$/,
+  /\/src\/features\/event\/useAskBeforeLeaving\.ts$/,
 ]
 
 const normal = (id: string) => id.replaceAll('\\', '/')

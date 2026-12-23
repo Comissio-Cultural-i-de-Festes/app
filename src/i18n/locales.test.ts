@@ -5,8 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DETECTION, LOCALE_STORAGE_KEY, SUPPORTED_LOCALES, fallbackLocales } from './locales'
 
 /**
- * The fallback chain always ends in the language that is in the bundle, so a
- * default that cannot be fetched still leaves words on screen and not keys.
+ * La cadena de reserva acaba sempre en l'idioma que és al paquet, així que un
+ * per defecte que no es pot descarregar encara deixa paraules en pantalla i
+ * no claus.
  */
 describe('fallbackLocales', () => {
   it('is just Catalan when Catalan is the default', () => {
@@ -20,9 +21,9 @@ describe('fallbackLocales', () => {
 })
 
 /**
- * What the detector stores is what the backend can load: `es`, never the
- * browser's `es-ES`. A long tag in `comi.locale` read back as the language
- * asked for, and the chunk that arrived late was then never recognised as it.
+ * Què guarda el detector és el que el backend pot carregar: `es`, mai el
+ * `es-ES` del navegador. Un tag llarg a `comi.locale` es llegia com l'idioma
+ * demanat, i el tros que arribava tard després no es reconeixia com a tal.
  */
 describe('DETECTION', () => {
   const phone = async () => {

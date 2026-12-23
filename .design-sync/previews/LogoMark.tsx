@@ -11,7 +11,7 @@ export function Sizes() {
   )
 }
 
-/** At app-icon size, which is the size it was drawn for. */
+/** A la mida d'icona d'aplicació, que és la mida per a la qual es va dibuixar. */
 export function AppIcon() {
   return <LogoMark size={120} />
 }

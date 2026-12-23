@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { type ReactNode, useContext } from 'react'
+import { type ReactNode, useContext, useState } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -9,15 +9,27 @@ import { portesRecordades } from '@/features/junta/portesRecordades'
 import { UserIdContext } from '@/features/session/context'
 import { formatDateTime, formatTime, formatWeekdayLong } from '@/i18n/format'
 import { toLocale } from '@/i18n/locales'
+import { isPermanent } from '@/lib/db'
 import type { EventRow } from '@/lib/schema'
+import { useStalled } from '@/lib/useAvailability'
 import { useOnline } from '@/lib/useOnline'
+import { useNit } from '@/ui/nit'
 
 export interface DoorIdentity extends Pick<EventRow, 'titulo' | 'starts_at'> {
   readonly savedAt: number | null
   readonly priceCents: number | null
 }
 
-/** Mount operational controls only after the current route has a known identity. */
+/**
+ * Menys que els 10 s de la resta: a la porta hi ha cua i amb les dades desades ja es
+ * pot escanejar.
+ */
+export const DOOR_PATIENCE_MS = 4_000
+
+/**
+ * Un refresc fallit no tanca la porta: l'escàner funciona sense xarxa. La còpia desada
+ * també val si la consulta triga; no si el servidor diu que no.
+ */
 export function DoorSession({
   id,
   backTo,
@@ -28,6 +40,7 @@ export function DoorSession({
   readonly children: (identity: DoorIdentity) => ReactNode
 }) {
   const { t } = useTranslation()
+  useNit()
   const userId = useContext(UserIdContext)
   const online = useOnline()
   const query = useQuery({
@@ -36,14 +49,25 @@ export function DoorSession({
     enabled: id !== '',
   })
   const live = query.data
-  if (live != null && (!online || !query.isError)) {
+  const [opened, setOpened] = useState('')
+  const slow = useStalled(
+    live === undefined && query.fetchStatus === 'fetching',
+    0,
+    DOOR_PATIENCE_MS,
+  )
+  if (live != null) {
     return children({ ...live, priceCents: live.precio_cents, savedAt: null })
   }
 
-  // A remembered door belongs to this account and route, and is only usable offline.
-  const saved = !online && userId !== null ? portesRecordades(userId) : null
+  // La porta desada és d'aquest compte i ruta. Un cop oberta només la tanca una
+  // resposta, perquè la càmera no s'apagui en reintentar.
+  const refused = query.isError && isPermanent(query.error)
+  const unanswered =
+    live === undefined && !refused && (!online || slow || query.isError || opened === id)
+  const saved = unanswered && userId !== null ? portesRecordades(userId) : null
   const door = saved?.portes.find((entry) => entry.id === id)
   if (saved != null && door != null) {
+    if (opened !== id) setOpened(id)
     return children({ ...door, priceCents: null, savedAt: saved.desat })
   }
 
@@ -69,27 +93,13 @@ export function DoorSession({
   )
 }
 
-/** Keep the route identifiable when the title wraps or is hidden. */
-export function DoorEvent({
-  identity,
-  compact = false,
-}: {
-  readonly identity: DoorIdentity
-  readonly compact?: boolean
-}) {
+/** Manté la ruta identificable quan el títol es trenca o s'amaga. */
+export function DoorEvent({ identity }: { readonly identity: DoorIdentity }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   return (
     <p className="min-w-0 text-md font-bold [overflow-wrap:anywhere]">
-      <span
-        className={
-          compact
-            ? 'block [@media(max-height:360px)]:max-h-[12dvh] [@media(max-height:360px)]:overflow-y-auto'
-            : undefined
-        }
-      >
-        {eventTitle(identity.titulo)}
-      </span>
+      <span>{eventTitle(identity.titulo)}</span>
       <time dateTime={identity.starts_at} className="block text-sm font-semibold text-fg-secondary">
         {formatDateTime(new Date(identity.starts_at), locale)}
       </time>

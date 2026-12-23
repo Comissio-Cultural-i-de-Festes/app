@@ -116,8 +116,7 @@ Worth reporting upstream rather than carrying for ever.
 - `TabBar` is `position: fixed`. Its preview wraps it in a `transform`ed div,
   which makes that div the containing block and pins the bar to the card
   instead of the viewport. Same trick for anything else fixed.
-- Every component except `Button`, `HomeIcon`, `LogoMark`, `ProfileIcon`,
-  `ProposalsIcon`, `QrIcon` and `RankingIcon` carries a `cardMode` override in
+- Every component except `Button`, `LogoMark` and `QrIcon` carries a `cardMode` override in
   `config.json` — they render wider than a grid cell at phone width, which is
   simply what a 390px component does. `TabBar` is `single` (fixed positioning
   escapes any grid). Expect new phone-width components to need the same.

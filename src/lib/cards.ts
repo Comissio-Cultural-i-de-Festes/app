@@ -1,29 +1,8 @@
 import { brand } from '@/config/brand'
 
 /**
- * The Stories cards, drawn to a canvas.
- *
- * 1080×1920, which is what Instagram and TikTok want, and no DOM: an off-screen
- * canvas is the only way to produce a file the share sheet can take. Everything
- * here is measured against that fixed frame, so the numbers are the drawings'
- * numbers and not ratios of anything.
- *
- * THE FONT HAS TO BE THERE FIRST. The faces are self-hosted and are not in the
- * service worker's precache — only a runtime CacheFirst rule — so on a first
- * visit they are a network request. A canvas asked for a font it does not have
- * silently uses the fallback and the card comes out in the wrong face, which is
- * the one failure nobody notices until it is on somebody's story. Each
- * draw awaits the same faces and weights used by the app before measuring
- * text. The artwork is decoded first as well.
- *
- * THE COLOURS COME FROM THE TOKENS, resolved through the canvas itself. The
- * brand is configuration — the whole point of `config/brand` — so reading a
- * hardcoded red here would be the one hardcoded thing in the app. But a token
- * is `oklch(...)`, some of it deliberately outside sRGB, and a canvas that
- * cannot parse a colour string does not throw: it keeps whatever `fillStyle`
- * had, and the card comes out in the previous colour. So each one is set
- * against a sentinel and checked, and anything the browser will not take falls
- * back to a value written down here.
+ * 1080×1920 per a Stories. Cal esperar les lletres abans de mesurar, i els colors
+ * surten dels tokens amb un valor de reserva.
  */
 
 export const CARD_W = 1080
@@ -46,26 +25,13 @@ interface Palette {
   readonly dim: string
   readonly rule: string
   readonly panel: string
-  /** The same colours with an alpha, for gradient stops. */
+  /** Els mateixos colors amb un alfa, per als punts de degradat. */
   readonly fade: (colour: string, alpha: number) => string
 }
 
 /**
- * Every colour, taken from the CSS tokens and turned into plain sRGB bytes.
- *
- * Reading `ctx.fillStyle` back is not enough. A browser serialises a colour in
- * whatever syntax it likes — `#rrggbb` here, `color(srgb …)` there, sometimes
- * the `oklch(…)` it was given — and a gradient stop needs an alpha, which means
- * either splicing a string whose shape is unknown or getting the numbers out.
- *
- * So each token is painted into a one-pixel canvas and read back with
- * `getImageData`. That is the browser's own parser and its own gamut mapping,
- * and what comes out is three bytes that every drawing surface understands. It
- * is a dozen one-pixel fills once per card, which is nothing next to the
- * 1080×1920 the rest of this file paints.
- *
- * A colour it cannot parse leaves the pixel at the sentinel, and the value
- * written down here is used instead.
+ * Es pinta un píxel i es llegeix amb `getImageData`, perquè el navegador resolgui
+ * `oklch` i el gamut.
  */
 const SENTINEL = { r: 255, g: 0, b: 255 }
 
@@ -96,14 +62,29 @@ function resolver(): (name: string, fallback: string) => string {
   }
 }
 
-/** `rgb(r g b)` → `rgb(r g b / a)`, which is the only shape this file makes. */
+/** `rgb(r g b)` → `rgb(r g b / a)`, que és l'única forma que fa aquest fitxer. */
 function fade(colour: string, alpha: number): string {
   const match = /^rgb\((\d+) (\d+) (\d+)\)$/.exec(colour)
   if (match === null) return colour
   return `rgb(${match[1] ?? '0'} ${match[2] ?? '0'} ${match[3] ?? '0'} / ${String(alpha)})`
 }
 
+/**
+ * Sempre el tema de nit, perquè la targeta no depengui de l'hora en què es comparteix.
+ */
 function palette(): Palette {
+  const root = document.documentElement
+  const before = root.dataset.tema
+  root.dataset.tema = 'nit'
+  try {
+    return readPalette()
+  } finally {
+    if (before === undefined) delete root.dataset.tema
+    else root.dataset.tema = before
+  }
+}
+
+function readPalette(): Palette {
   const read = resolver()
   return {
     bg: read('--ds-bg-app', 'rgb(35 26 24)'),
@@ -122,9 +103,9 @@ function palette(): Palette {
   }
 }
 
-// ── what a card is ──────────────────────────────────────────────────────────
+// ── què és una targeta ─────────────────────────────────────────────────
 
-/** A photograph already loaded, or nothing — every card has a version without. */
+/** Una fotografia ja carregada, o res: cada targeta té una versió sense. */
 export type CardImage = ImageBitmap | HTMLImageElement | null
 
 export interface CheckinCard {
@@ -136,7 +117,7 @@ export interface CheckinCard {
   readonly headline: string
   /** "Benvinguda 25/26 · Nau 3" */
   readonly what: string
-  /** "28 de 30 ja hi som", or null when the event has no cap. */
+  /** «28 de 30 ja hi som», o null quan l'esdeveniment no té límit. */
   readonly count: string | null
 }
 
@@ -183,17 +164,8 @@ export interface DiptychCard {
 export type Card = CheckinCard | RankingCard | RecapCard | DiptychCard
 
 /**
- * A photograph, loaded so a canvas can be read back afterwards.
- *
- * Fetched to a blob and turned into an `ImageBitmap` rather than assigned to an
- * `<img>`. A signed storage URL is another origin, and drawing a cross-origin
- * image onto a canvas taints it: `toBlob` then throws SecurityError and there
- * is no card at all. A bitmap decoded from a blob this page already holds
- * carries no such flag. `crossOrigin = "anonymous"` would also work and would
- * put the fix a whole request away from the failure.
- *
- * Null on anything going wrong, because every card has a version with no
- * photograph and that is a better outcome than an error.
+ * Es carrega com a blob i `ImageBitmap`: un `<img>` d'un altre origen contaminaria el
+ * canvas. `null` si falla.
  */
 export async function loadCardImage(url: string | null | undefined): Promise<CardImage> {
   if (url === null || url === undefined || url === '') return null
@@ -208,12 +180,7 @@ export async function loadCardImage(url: string | null | undefined): Promise<Car
 
 // ── drawing ─────────────────────────────────────────────────────────────────
 
-/**
- * The card as a PNG.
- *
- * PNG and not JPEG: these are flat colour and big type, which JPEG rings
- * around, and the share sheet does not care about the extra megabyte.
- */
+/** PNG perquè el JPEG embruta el text sobre colors plans. */
 export async function drawCard(card: Card): Promise<Blob> {
   const [mark] = await Promise.all([loadLogo(), loadFonts()])
 
@@ -248,16 +215,16 @@ async function loadFonts(): Promise<void> {
     `700 32px ${DISPLAY}`,
     ...[600, 700, 800].map((weight) => `${String(weight)} 32px ${BODY}`),
   ]
-  // Never rejects: a face that will not load is a card in the fallback, which
-  // is worse than the right face and far better than no card at all.
+  // Mai no rebutja: una cara que no carrega és una targeta amb la lletra de
+  // reserva, que és pitjor que la bona però molt millor que no tenir-ne cap.
   await Promise.all(wanted.map((f) => document.fonts.load(f).catch(() => undefined)))
 }
 
 async function loadLogo(): Promise<HTMLImageElement | null> {
   if (brand.logo === null) return null
   const image = new Image()
-  // The app imports a local vector. Anonymous mode also keeps export possible
-  // if a fork configures a resource that cannot be read back from the canvas.
+  // L'app importa un vector local. El mode anònim també permet exportar si una
+  // bifurcació configura un recurs que no es pot llegir de nou del canvas.
   image.crossOrigin = 'anonymous'
   image.src = brand.logo.src
   try {
@@ -268,9 +235,9 @@ async function loadLogo(): Promise<HTMLImageElement | null> {
   }
 }
 
-// ── the pieces every card shares ────────────────────────────────────────────
+// ── les peces que totes les targetes comparteixen ───────────────────────
 
-/** The photograph, covering a box, cropped from the middle like object-fit. */
+/** La fotografia, cobrint una caixa, retallada des del mig com object-fit. */
 function cover(
   ctx: CanvasRenderingContext2D,
   image: CardImage,
@@ -295,7 +262,7 @@ function cover(
   ctx.restore()
 }
 
-/** A vertical wash, so type stays readable over any photograph. */
+/** Un degradat vertical, perquè el text es llegeixi sobre qualsevol fotografia. */
 function scrim(
   ctx: CanvasRenderingContext2D,
   y: number,
@@ -308,7 +275,7 @@ function scrim(
   ctx.fillRect(0, y, CARD_W, h)
 }
 
-/** Match the UI's visible width; the SVG's own margins count toward clearance. */
+/** Iguala l'amplada visible de la UI; els marges propis del SVG compten. */
 function logo(
   ctx: CanvasRenderingContext2D,
   p: Palette,
@@ -330,10 +297,10 @@ function logo(
   ctx.fillText(brand.shortName, x, y + 60, ink)
 }
 
-/** The mark plus the association's own name, bottom left on every card. */
+/** La marca més el nom de l'associació, a baix a l'esquerra de totes les targetes. */
 function signature(ctx: CanvasRenderingContext2D, p: Palette): void {
-  // Shrunk to fit rather than truncated: the association's own name is the one
-  // string on the card that must not end in an ellipsis.
+  // Encongit per encaixar en lloc de tallar-se: el nom de l'associació és l'única
+  // cadena de la targeta que no pot acabar en punts suspensius.
   const room = CARD_W - 202 - 80
   ctx.textAlign = 'left'
   ctx.fillStyle = p.fg
@@ -344,13 +311,16 @@ function signature(ctx: CanvasRenderingContext2D, p: Palette): void {
   ctx.fillText(brand.tagline, 202, SIGNATURE_Y + 88, room)
 }
 
-/** The 120×12 brand rule the drawings open every card with. */
+/** La barra de marca de 120×12 amb què s'obren tots els dibuixos. */
 function tick(ctx: CanvasRenderingContext2D, p: Palette, y: number): void {
   ctx.fillStyle = p.brand
   ctx.fillRect(80, y, 120, 12)
 }
 
-/** An eyebrow: small, wide-tracked, upper case. Canvas has no letter-spacing. */
+/**
+ * Una etiqueta: petita, de lletra espaiada i en majúscules. El canvas no
+ * té letter-spacing.
+ */
 function tracked(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -361,16 +331,16 @@ function tracked(
 ): void {
   const glyphs = [...text.toUpperCase()]
 
-  // The size comes from the px in the shorthand and not from
-  // `parseFloat(ctx.font)`, which reads the weight: `800 34px …` gives 800, and
-  // every eyebrow came out with 160 pixels between its letters.
+  // La mida surt del px de la forma abreujada i no de `parseFloat(ctx.font)`,
+  // que llegeix el pes: `800 34px …` dona 800, i totes les etiquetes sortien
+  // amb 160 píxels entre lletra i lletra.
   const sizeOf = (font: string) => Number(/(\d+(?:\.\d+)?)px/.exec(font)?.[1] ?? 16)
   const widthAt = (size: number) =>
     glyphs.reduce((sum, g) => sum + ctx.measureText(g).width, 0) + size * em * (glyphs.length - 1)
 
-  // Tracked type is much wider than the string it came from, and a date in
-  // Catalan is longer than a date in the drawing. Shrink until it fits rather
-  // than run off the card.
+  // El text espaiat és molt més ample que la cadena d'origen, i una data en català
+  // és més llarga que una data al dibuix. Encongeix-lo fins que hi càpiga en
+  // lloc de sortir de la targeta.
   let size = sizeOf(ctx.font)
   while (size > 18 && widthAt(size) > maxWidth) {
     size = Math.max(18, Math.round(size * 0.94))
@@ -385,18 +355,7 @@ function tracked(
   }
 }
 
-/**
- * Type that fits, which the drawings never had to worry about.
- *
- * "Benvinguda 25/26" at 172px fits. "Festa Major de Primavera del TecnoCampus"
- * does not, and neither does the association's own full name at 38px — and a
- * canvas does not wrap, clip or complain: it draws straight off the edge, which
- * on a story is a title with its last letters missing.
- *
- * So the size comes down until the longest line fits and there are not too many
- * of them. Steps of 6% rather than a binary search: a dozen `measureText` calls
- * on a string is nothing, and the loop is easier to be sure about.
- */
+/** El canvas no parteix ni talla el text: s'encongeix fins que hi cap. */
 function fitLines(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -420,7 +379,7 @@ function fitLines(
   return { size, lines }
 }
 
-/** One line, shrunk until it fits. For names that have to stay on one line. */
+/** Una línia, encongida fins que hi cap. Per als noms d'una sola línia. */
 function fitOne(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -438,13 +397,7 @@ function fitOne(
   return size
 }
 
-/**
- * Wrapped display type, laid out upwards from a baseline.
- *
- * Upwards because every headline in the drawings is anchored to the bottom of
- * its block: a two-line title has to grow into the space above it rather than
- * push the facts underneath it off the card.
- */
+/** Creix cap amunt perquè els titulars s'ancoren per baix. */
 function wrapUp(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -474,7 +427,7 @@ function wrapUp(
   }
 }
 
-/** A filled pill with type in it, measured to its own text. */
+/** Una píndola plena amb text a dins, mesurada segons el seu propi text. */
 function chip(ctx: CanvasRenderingContext2D, p: Palette, text: string, x: number, y: number): void {
   ctx.font = `800 40px ${BODY}`
   const w = ctx.measureText(text).width + 60
@@ -484,7 +437,7 @@ function chip(ctx: CanvasRenderingContext2D, p: Palette, text: string, x: number
   ctx.fillText(text, x + 30, y + 56)
 }
 
-// ── the four cards ──────────────────────────────────────────────────────────
+// ── les quatre targetes ─────────────────────────────────────────────────
 
 function drawCheckin(ctx: CanvasRenderingContext2D, p: Palette, card: CheckinCard): void {
   cover(ctx, card.photo, 0, 0, CARD_W, CARD_H)
@@ -516,9 +469,8 @@ function drawCheckin(ctx: CanvasRenderingContext2D, p: Palette, card: CheckinCar
   )
   wrapUp(ctx, card.headline.toUpperCase(), 80, CARD_H - 470, CARD_W - 160, head.size * 0.82)
 
-  // fitOne leaves ctx.font at the size it settled on, which is what is wanted
-  // here: the return value is only useful when something has to be measured
-  // against it.
+  // fitOne deixa ctx.font a la mida a què ha arribat, que és el que cal aquí: el
+  // valor de retorn només serveix quan s'ha de mesurar contra ell.
   ctx.fillStyle = p.secondary
   fitOne(ctx, card.what, CARD_W - 160, (size) => `700 ${String(size)}px ${BODY}`, 60, 34)
   ctx.fillText(card.what, 80, CARD_H - 470 + 104, CARD_W - 160)
@@ -545,9 +497,9 @@ function drawRanking(ctx: CanvasRenderingContext2D, p: Palette, card: RankingCar
   ctx.font = `800 36px ${BODY}`
   tracked(ctx, card.eyebrow, 80, 222, 0.2)
 
-  // With no photograph the top 640 pixels are an empty rectangle, so the whole
-  // block moves up into them. The drawings have a version of every card
-  // without a picture, and this is what that means here.
+  // Sense fotografia, els 640 píxels de dalt són un rectangle buit, així que tot
+  // el bloc puja a dins. Els dibuixos tenen una versió de cada targeta sense
+  // imatge, i això és el que vol dir aquí.
   const top = card.photo === null ? 340 : 690
 
   ctx.fillStyle = p.brandNumber
@@ -569,13 +521,14 @@ function drawRanking(ctx: CanvasRenderingContext2D, p: Palette, card: RankingCar
   )
   ctx.fillText(card.deltaSub, 120 + deltaWidth, top + 152)
 
-  // The move itself: struck-through, then an arrow, then where you are now.
+  // El moviment en si: ratllat, després una fletxa, després on ets ara.
   const row = top + 420
   ctx.fillStyle = p.dim
   ctx.font = `700 96px ${DISPLAY}`
   ctx.fillText(card.from, 80, row)
   const fromWidth = ctx.measureText(card.from).width
-  // Through the middle of the numerals, about a third of the size above the baseline.
+  // Travessat pel mig dels números, a un terç de la mida per sobre de la
+  // línia de base.
   ctx.fillRect(80, row - 96 * 0.33, fromWidth, 6)
 
   let x = 80 + fromWidth + 30
@@ -592,17 +545,17 @@ function drawRanking(ctx: CanvasRenderingContext2D, p: Palette, card: RankingCar
   ctx.font = `700 44px ${BODY}`
   ctx.fillText(card.outOf, x, row)
 
-  // Two panels, hairline apart, the right one filled when there is a second
-  // fact worth filling it for.
+  // Dos panells, separats per una línia fina, i el de la dreta omplert quan hi ha
+  // un segon fet que valgui la pena omplir-lo.
   const panelY = CARD_H - 430 - 200
   const both = card.extra !== null && card.extraLabel !== null
   const width = both ? (CARD_W - 160 - 2) / 2 : CARD_W - 160
   ctx.fillStyle = p.rule
   ctx.fillRect(80, panelY, CARD_W - 160, 200)
   panel(ctx, p, 80, panelY, width, 200, card.points, card.pointsLabel, false)
-  // One fact takes the whole strip rather than leaving a blank half. The
-  // drawing has two because it had a second fact; an empty box next to a full
-  // one reads as something that failed to load.
+  // Un sol fet ocupa tota la franja en lloc de deixar una meitat buida. El dibuix
+  // en té dos perquè tenia un segon fet; una caixa buida al costat d'una de plena
+  // sembla que no ha carregat.
   if (both && card.extra !== null && card.extraLabel !== null) {
     panel(ctx, p, 82 + width, panelY, width, 200, card.extra, card.extraLabel, true)
   }
@@ -644,7 +597,8 @@ function drawRecap(ctx: CanvasRenderingContext2D, p: Palette, card: RecapCard): 
     y += head.size * 0.82
   }
 
-  // The stat strip: equal columns, hairline apart, the last one filled.
+  // La franja d'estadístiques: columnes iguals, separades per una línia fina, i
+  // l'última omplerta.
   const stats = card.stats.slice(0, 3)
   if (stats.length > 0) {
     const stripY = CARD_H - 430 - 240
@@ -695,14 +649,14 @@ function drawDiptych(ctx: CanvasRenderingContext2D, p: Palette, card: DiptychCar
   ctx.fillRect(0, half, CARD_W, 8)
   drawHalf(ctx, p, card.exit, half + 8, half, card.exitLabel, card.exitTime, 130)
 
-  // The foot: the mark and the night on the left, how long it lasted on the
-  // right, over a solid band so neither ever lands on a photograph.
+  // El peu: la marca i la nit a l'esquerra, i quant ha durat a la dreta, sobre
+  // una banda sòlida perquè mai no caigui sobre una fotografia.
   const footY = CARD_H - 300
   ctx.fillStyle = p.bgDeep
   ctx.fillRect(0, footY, CARD_W, 300)
 
-  // The badge on the right takes its own room, so the title has less than the
-  // full width to live in.
+  // La insígnia de la dreta ocupa el seu propi espai, així que el títol té menys
+  // que l'amplada total on viure.
   const room = CARD_W - 202 - 80 - (card.badge === null ? 0 : 280)
   ctx.textAlign = 'left'
   ctx.fillStyle = p.fg
@@ -733,9 +687,9 @@ function drawHalf(
 ): void {
   cover(ctx, image, 0, y, CARD_W, h)
   if (image === null) {
-    // No photograph, no pretending: the panel is flat and the time carries the
-    // half on its own. The drawings have this case for the entry half, and it
-    // is the common one — the door camera is off by default.
+    // Sense fotografia, sense fingir: el panell és pla i l'hora sosté la meitat tot
+    // sol. Els dibuixos tenen aquest cas per a la meitat d'entrada, i és el comú:
+    // la càmera de la porta està apagada per defecte.
     ctx.fillStyle = p.bg
     ctx.fillRect(0, y, CARD_W, h)
   } else {
@@ -757,7 +711,7 @@ function drawHalf(
   ctx.fillText(time, 60, y + labelTop + 130)
 }
 
-/** One cell of a stat strip: a display number over a tracked label. */
+/** Una cel·la d'estadístiques: un número gran sobre una etiqueta espaiada. */
 function panel(
   ctx: CanvasRenderingContext2D,
   p: Palette,
@@ -769,9 +723,9 @@ function panel(
   label: string,
   filled: boolean,
 ): void {
-  // A shade under the card, not the card itself: the drawings sit these on
-  // 0.14 against a 0.15 ground, and a panel the same colour as what is
-  // behind it is not a panel, it is loose text.
+  // Una ombra sota la targeta, no la targeta mateixa: els dibuixos les posen a
+  // 0,14 sobre un fons de 0,15, i un panell del mateix color que el que hi ha
+  // darrere no és un panell, és text solt.
   ctx.fillStyle = filled ? p.brand : p.panel
   ctx.fillRect(x, y, w, h)
 

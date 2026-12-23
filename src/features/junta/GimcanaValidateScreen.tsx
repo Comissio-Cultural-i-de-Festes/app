@@ -9,23 +9,18 @@ import { decideProva, fetchQueue, gimcanaKeys, undoProva } from '@/features/gimc
 import { teamName } from '@/features/gimcana/teamName'
 import { useAvailability } from '@/lib/useAvailability'
 import { SendNote } from '@/features/shell/SendNote'
-import { GIMCANA_PHOTOS } from '@/lib/storage'
+import { GIMCANA_PHOTOS, signedUrlQuery } from '@/lib/storage'
+import { errorKey } from '@/lib/errors'
 import { useSignedUrls } from '@/lib/useSignedUrls'
 import { Notice } from '@/ui/Notice/Notice'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { JuntaHeader } from './JuntaHeader'
+import { Button } from '@/ui/Button/Button'
 
 /**
- * Validar la gimcana.
- *
- * ESTÀ FETA PERQUÈ COSTI SEGONS, NO LA NIT. La junta va escollir validar abans
- * de puntuar, i el preu és que algú ha de mirar les fotos mentre la festa
- * passa. Per això n'ensenya UNA, amb dos botons grans, i la següent surt sola:
- * a dues per minut, una cua de dotze són sis minuts entre tots.
- *
- * I per això hi ha «desfés»: anar de pressa vol dir equivocar-se de tant en
- * tant, i sense una manera de tornar enrere la gent va a poc a poc.
+ * D'una foto en una amb dos botons grans, perquè validar durant la festa costi segons.
+ * Amb «desfés».
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -35,10 +30,7 @@ export function GimcanaValidateScreen() {
   const { eventId = '' } = useParams()
   const client = useQueryClient()
   const [motiu, setMotiu] = useState('')
-  // El «no val» en dos temps. El camp del motiu era sota els botons, o sigui
-  // que en l'ordre de lectura ningú l'omplia: el codi mateix deia que era
-  // «opcional al camp i obligatori a l'esperit». Ara el primer toc l'ensenya i
-  // el segon confirma. Pot quedar buit, però s'ha vist.
+  // El primer toc ensenya el camp del motiu i el segon confirma; pot quedar buit.
   const [refusing, setRefusing] = useState(false)
   const why = useRef<HTMLInputElement>(null)
   const [last, setLast] = useState<{ id: string; prova: string } | null>(null)
@@ -49,10 +41,7 @@ export function GimcanaValidateScreen() {
     enabled: eventId !== '',
   })
 
-  // De quin esdeveniment és la cua. Quan només s'hi arribava des de la porta,
-  // la porta ja ho deia; des de l'issue #28 s'hi arriba també des de la fitxa
-  // de cada esdeveniment, i amb dues gimcanes el mateix cap de setmana una cua
-  // sense nom és una cua que pot ser l'altra.
+  // La cua diu de quin esdeveniment és: hi pot haver dues gimcanes.
   const event = useQuery({
     queryKey: eventKeys.one(eventId),
     queryFn: () => fetchEvent(eventId),
@@ -64,12 +53,27 @@ export function GimcanaValidateScreen() {
   const view = useAvailability(queue)
 
   const rows = queue.data ?? []
-  const current = rows[0] ?? null
+  // Les que es deixen per després, per no quedar-se en una foto que no es veu.
+  const [skipped, setSkipped] = useState(0)
+  const current = rows[skipped % Math.max(rows.length, 1)] ?? null
 
   // Una prova de fa més de trenta dies no es demana: la foto ja no hi és o està
   // a punt de marxar, i la pantalla pintaria un requadre buit sense dir per què.
   const gone = (current?.foto_esborrada_at ?? null) !== null
-  const urls = useSignedUrls(GIMCANA_PHOTOS, [gone ? null : (current?.path ?? null)])
+  const path = gone ? null : (current?.path ?? null)
+  const urls = useSignedUrls(GIMCANA_PHOTOS, [path])
+  const url = path === null ? undefined : urls.data.get(path)
+  // La mateixa consulta, per saber si la firma ha fallat i tornar-la a demanar.
+  const signing = useQuery({
+    ...signedUrlQuery(GIMCANA_PHOTOS, path ?? ''),
+    enabled: path !== null,
+  })
+  // Només es decideix amb la foto a la vista.
+  const [shown, setShown] = useState<{ readonly url: string; readonly ok: boolean } | null>(null)
+  const seen = shown?.ok === true && shown.url === url
+  // Una firma `null` és un objecte que no hi és o que no es pot llegir.
+  const broken =
+    url === undefined ? signing.isError || signing.data === null : shown?.url === url && !shown.ok
 
   const decide = useMutation({
     mutationFn: ({ id, val }: { id: string; val: boolean }) =>
@@ -93,7 +97,7 @@ export function GimcanaValidateScreen() {
   })
 
   return (
-    <main className="min-h-dvh bg-app pb-10">
+    <main className="min-h-dvh bg-app pb-10 lg:mx-auto lg:max-w-[960px]">
       <JuntaHeader
         viaHistory
         to="/junta"
@@ -106,12 +110,12 @@ export function GimcanaValidateScreen() {
             </span>
           ) : null
         }
-        className="lg:hidden"
+        senseTornar
       />
 
       <div className={`pt-7 ${GUTTER}`}>
         {event.data == null ? null : (
-          <p className="eyebrow mb-6 text-fg-muted [text-wrap:balance]">
+          <p className="eyebrow mb-6 text-fg [text-wrap:balance]">
             {eventTitle(event.data.titulo)}
           </p>
         )}
@@ -128,15 +132,37 @@ export function GimcanaValidateScreen() {
         ) : (
           <>
             {gone ? (
-              <Notice tone="neutral">{t('junta.gimcana.photoGone')}</Notice>
+              <Notice>{t('junta.gimcana.photoGone')}</Notice>
+            ) : broken ? (
+              <div className="flex h-[250px] w-full flex-col items-center justify-center gap-5 bg-surface-3 px-7 text-center">
+                <p role="alert" className="text-md font-bold [text-wrap:pretty]">
+                  {t('junta.gimcana.photoFailed')}
+                </p>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setShown(null)
+                    void signing.refetch()
+                  }}
+                >
+                  {t('actions.retry')}
+                </Button>
+              </div>
             ) : (
               <div className="h-[250px] w-full bg-surface-3">
-                {urls.data?.get(current.path) === undefined ? null : (
+                {url === undefined ? null : (
                   <img
-                    src={urls.data.get(current.path)}
+                    src={url}
                     alt=""
                     referrerPolicy="no-referrer"
                     className="size-full object-contain"
+                    onLoad={() => {
+                      setShown({ url, ok: true })
+                    }}
+                    onError={() => {
+                      setShown({ url, ok: false })
+                    }}
                   />
                 )}
               </div>
@@ -149,11 +175,7 @@ export function GimcanaValidateScreen() {
               </p>
             </div>
             <p className="mt-2 text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
-              {current.qui} ·{' '}
-              {/* `?? 1` perquè el paquet i la base es despleguen per separat:
-                  contra una base d'abans de la migració 64 la columna no hi és,
-                  i `undefined - 1` és NaN — «Equip NaN», pitjor que l'«Equip 1»
-                  que això venia a arreglar. */}
+              {current.qui} · {/* `?? 1` per a bases d'abans de la migració 64. */}
               {teamName(
                 { nom: current.equip, escola: current.escola },
                 (current.equip_ordre ?? 1) - 1,
@@ -162,19 +184,17 @@ export function GimcanaValidateScreen() {
             </p>
 
             <div className="mt-7 grid grid-cols-2 items-stretch gap-5">
-              <button
-                type="button"
-                disabled={decide.isPending}
+              <Button
+                disabled={decide.isPending || !(gone || seen)}
                 onClick={() => {
                   decide.mutate({ id: current.id, val: true })
                 }}
-                className="flex min-h-[62px] items-center justify-center bg-brand-cta px-6 py-6 text-xl font-bold text-on-brand [text-wrap:balance] disabled:opacity-60"
               >
                 {t('junta.gimcana.yes', { n: current.punts })}
-              </button>
-              <button
-                type="button"
-                disabled={decide.isPending}
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={decide.isPending || !(gone || seen || broken)}
                 onClick={() => {
                   if (refusing) {
                     decide.mutate({ id: current.id, val: false })
@@ -185,17 +205,28 @@ export function GimcanaValidateScreen() {
                     requestAnimationFrame(() => why.current?.focus())
                   }
                 }}
-                className={
-                  'flex min-h-[62px] items-center justify-center border-[1.5px] px-6 py-6 text-xl font-bold [text-wrap:balance] disabled:opacity-60 ' +
-                  (refusing ? 'border-warning text-warning' : 'border-surface-7 text-fg-secondary')
-                }
               >
                 {refusing ? t('junta.gimcana.confirmNo') : t('junta.gimcana.no')}
-              </button>
+              </Button>
             </div>
 
-            {/* El perquè és opcional al camp i obligatori a l'esperit: sense
-                ell, «no val» és una porta tancada sense explicació. */}
+            {broken && rows.length > 1 ? (
+              <Button
+                variant="secondary"
+                size="sm"
+                className="mt-5"
+                disabled={decide.isPending}
+                onClick={() => {
+                  setSkipped(skipped + 1)
+                  setRefusing(false)
+                  setMotiu('')
+                }}
+              >
+                {t('junta.gimcana.skip')}
+              </Button>
+            ) : null}
+
+            {/* El perquè és opcional. */}
             {refusing ? (
               <input
                 ref={why}
@@ -217,6 +248,12 @@ export function GimcanaValidateScreen() {
           </>
         )}
 
+        {undo.isError ? (
+          <p role="alert" className="mt-7 text-md font-bold text-error [text-wrap:pretty]">
+            {t(errorKey(undo.error))}
+          </p>
+        ) : null}
+
         {last === null ? null : (
           <p className="mt-7 text-sm text-fg-muted [text-wrap:pretty]">
             {t('junta.gimcana.justDid', { prova: last.prova })}{' '}
@@ -232,22 +269,12 @@ export function GimcanaValidateScreen() {
             </button>
           </p>
         )}
-
-        <p className="mt-7 text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
-          {t('junta.gimcana.pace')}
-        </p>
       </div>
     </main>
   )
 }
 
-/**
- * Una sola prova, no una llista: la foto de 250 px, la prova amb els punts, qui
- * la va enviar i els dos botons grossos.
- *
- * Aquesta és la pantalla on el salt costava més car: els botons són de 62 px i
- * apareixien sota el dit de qui ja estava esperant per validar.
- */
+/** La silueta té la mida real perquè els botons no apareguin sota el dit. */
 function QueueSkeleton() {
   return (
     <Skeleton className="py-8">

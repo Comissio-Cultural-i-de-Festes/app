@@ -3,16 +3,8 @@ import { type RefObject, useEffect, useState } from 'react'
 import type { CameraError } from '@/features/door/useCamera'
 
 /**
- * The camera, pointed at you.
- *
- * Not `useCamera`: that one exists to run a QR detector on every frame, which
- * is the most expensive thing this app does and exactly what this screen must
- * not do. What is left once the detector goes is short enough to read in one
- * go, and keeping it separate means the door's loop cannot be broken from here.
- *
- * The stream is not handed back either — the frame is read off the `<video>`
- * element by `captureFrame`, so there is nothing for a caller to do with a
- * `MediaStream` except forget to stop it.
+ * No fa servir `useCamera`, que porta el detector de QR. El fotograma es llegeix amb
+ * `captureFrame`.
  */
 export function useSelfie(
   videoRef: RefObject<HTMLVideoElement | null>,
@@ -30,8 +22,8 @@ export function useSelfie(
 
       try {
         stream = await navigator.mediaDevices.getUserMedia({
-          // `ideal` and not `exact`: a laptop has one camera and refusing to
-          // open it because it is not the front one would be absurd.
+          // `ideal` i no `exact`: un portàtil només té una càmera, i negar-se a
+          // obrir-la perquè no és la frontal seria absurd.
           video: { facingMode: { ideal: facing } },
           audio: false,
         })

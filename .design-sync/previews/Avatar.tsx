@@ -1,14 +1,14 @@
 import { Avatar } from 'app-comi'
 
 /**
- * A local data URI rather than a remote photograph: the capture runs offline,
- * and a picture that fails to load would be grading the fallback instead of
- * the image path.
+ * Una URI de dades local en lloc d'una fotografia remota: la captura corre sense
+ * xarxa, i una imatge que no carregués estaria avaluant el fallback en lloc del
+ * camí de la imatge.
  */
 const FACE =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8a26a'/%3E%3Cstop offset='1' stop-color='%238c4a2f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' fill='url(%23g)'/%3E%3Ccircle cx='60' cy='46' r='22' fill='%23f2ded0'/%3E%3Cpath d='M18 120c0-25 19-40 42-40s42 15 42 40z' fill='%23f2ded0'/%3E%3C/svg%3E"
 
-/** A member's picture, at the sizes the app uses it. */
+/** La fotografia d'un membre, a les mides que l'app fa servir. */
 export function Sizes() {
   return (
     <div className="flex items-end gap-6">
@@ -20,7 +20,7 @@ export function Sizes() {
   )
 }
 
-/** No picture, or one that failed to load: the prototype's striped placeholder. */
+/** Sense foto, o amb una que no ha carregat: el marcador ratllat del prototip. */
 export function Placeholder() {
   return (
     <div className="flex items-end gap-6">
@@ -31,7 +31,7 @@ export function Placeholder() {
   )
 }
 
-/** `ring` marks the row that is you — a brand outline, offset by one pixel. */
+/** `ring` marca la fila que ets tu: un contorn de marca, desplaçat un píxel. */
 export function TheRowThatIsYou() {
   return (
     <div className="flex items-end gap-6">
@@ -41,10 +41,10 @@ export function TheRowThatIsYou() {
   )
 }
 
-/** In a ranking row, which is where most of them live. */
+/** En una fila de rànquing, que és on viuen la majoria. */
 export function InARankingRow() {
   return (
-    <div className="w-[330px] divide-y divide-border-hair">
+    <div className="w-[330px] divide-y divide-border">
       {[
         ['1', 'Marta Puig', '412'],
         ['2', 'Jordi Sala', '388'],

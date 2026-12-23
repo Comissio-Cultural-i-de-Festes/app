@@ -7,23 +7,14 @@ import { toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
 import { EVENT_PHOTOS } from '@/lib/storage'
 import { useSignedUrls } from '@/lib/useSignedUrls'
+import { Confirm } from '@/ui/Confirm/Confirm'
 import { useModalFocus } from '@/ui/Modal/useModalFocus'
+import { useNit } from '@/ui/nit'
 
 import { deletePhoto, type GalleryPhoto, galleryKeys } from './api'
 import { ReportSheet } from './ReportSheet'
 
-/**
- * Una foto, a tota pantalla.
- *
- * És l'únic lloc de la galeria on es baixa la foto de debò: la graella són
- * miniatures i prou, i aquesta és la meitat del disseny que fa que dues-centes
- * fotos siguin cinc megues i no trenta-sis. Per això la foto gran també se
- * signa aquí, quan s'obre, i no amb la graella: signar-les totes per endavant
- * no baixava res, però era una firma per foto que ningú no havia de mirar.
- *
- * «Esborra-la» només surt a qui la va pujar i a la junta, i la base ho torna a
- * dir: la política d'esborrat no es fia d'aquest botó.
- */
+/** L'únic lloc on es baixa la foto sencera, i se signa en obrir-la. */
 
 /** El dit no va recte: menys que això és un scroll, no un gest. */
 const SWIPE_PX = 40
@@ -32,8 +23,8 @@ const SWIPE_PX = 40
 // glifa sola sobre una foto clara no es veu.
 const ARROW =
   'absolute top-1/2 grid size-[44px] -translate-y-1/2 place-items-center rounded-full ' +
-  'bg-[oklch(0.15_0.012_25/0.7)] text-2xl text-fg backdrop-blur-[6px] ' +
-  'disabled:text-fg-faint-lo disabled:backdrop-blur-none'
+  'bg-[var(--ds-bg-over-photo)] text-2xl text-fg backdrop-blur-[6px] ' +
+  'aria-disabled:text-fg-faint-lo aria-disabled:backdrop-blur-none'
 
 export function Viewer({
   photos,
@@ -46,11 +37,17 @@ export function Viewer({
   readonly isAdmin: boolean
   readonly onClose: () => void
 }) {
+  useNit()
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   const client = useQueryClient()
   const [at, setAt] = useState(index)
   const [reporting, setReporting] = useState(false)
+  // L'id de la foto que s'està a punt d'esborrar: en passar a una altra, la pregunta se'n va.
+  const [confirming, setConfirming] = useState<string | null>(null)
+  const confirmBox = useRef<HTMLDivElement>(null)
+  const deleteButton = useRef<HTMLButtonElement>(null)
+  const asked = useRef(false)
 
   const photo = photos[at] ?? null
   // La del costat també: signar-la quan ja s'ha lliscat vol dir «Carregant» a
@@ -70,15 +67,12 @@ export function Viewer({
     },
   })
 
-  // Escape, la trampa del tabulador, el scroll bloquejat i el retorn del focus:
-  // el mateix que el Sheet, que fins ara era l'únic que ho tenia.
+  // La mateixa gestió de focus i Escape que el Sheet (`useModalFocus`).
   const panel = useRef<HTMLDivElement>(null)
   useModalFocus(panel, onClose)
 
-  // La pila de `useModalFocus` governa Escape i el tabulador, però les fletxes
-  // se les posa qui les vulgui —i per tant no hi passen. Amb el full de
-  // denúncia obert, ArrowRight canviava la foto de sota mentre el full seguia
-  // apuntant a la que hi havia: es denunciava una i se'n mirava una altra.
+  // `useModalFocus` no gestiona les fletxes: amb el full obert canviaven la foto de
+  // sota.
   useEffect(() => {
     if (reporting) return
     const onKey = (e: KeyboardEvent) => {
@@ -91,13 +85,17 @@ export function Viewer({
     }
   }, [photos.length, reporting])
 
-  // El comptador «3 de 42» promet una navegació que amb fletxes de teclat no
-  // existeix en un mòbil, que és el 100% del públic: mirar les quaranta fotos
-  // de la nit eren vuitanta tocs, tancant i reobrint des de la graella.
-  //
-  // Dues maneres, perquè cap de les dues es descobreix sola: els botons es
-  // veuen i el dit ja ho prova.
+  // El focus va a «Cancel·la» en preguntar, i torna al botó en desdir-se.
+  const sure = confirming !== null && confirming === photo?.id
+  useEffect(() => {
+    if (sure) confirmBox.current?.querySelector<HTMLElement>('button:last-of-type')?.focus()
+    else if (asked.current) deleteButton.current?.focus()
+    asked.current = sure
+  }, [sure])
+
+  // Botons i lliscada, perquè en un mòbil no hi ha fletxes de teclat.
   const go = (delta: number) => {
+    setConfirming(null)
     setAt((i) => Math.min(photos.length - 1, Math.max(0, i + delta)))
   }
 
@@ -137,7 +135,7 @@ export function Viewer({
         >
           ✕
         </button>
-        <span className="tabular text-sm font-bold text-fg-muted">
+        <span aria-live="polite" className="tabular text-sm font-bold text-fg-muted">
           {t('gallery.viewer.position', { n: at + 1, total: photos.length })}
         </span>
         <span className="size-[44px]" />
@@ -156,7 +154,7 @@ export function Viewer({
         ) : (
           <img
             src={url}
-            alt=""
+            alt={t('gallery.viewer.alt', { name: photo.nom })}
             referrerPolicy="no-referrer"
             className="max-h-full max-w-full object-contain"
           />
@@ -164,7 +162,7 @@ export function Viewer({
 
         <button
           type="button"
-          disabled={at === 0}
+          aria-disabled={at === 0}
           onClick={() => {
             go(-1)
           }}
@@ -175,7 +173,7 @@ export function Viewer({
         </button>
         <button
           type="button"
-          disabled={at === photos.length - 1}
+          aria-disabled={at === photos.length - 1}
           onClick={() => {
             go(1)
           }}
@@ -201,24 +199,43 @@ export function Viewer({
             onClick={() => {
               setReporting(true)
             }}
-            className="min-h-[44px] text-md font-bold text-warning disabled:text-fg-muted-lo"
+            className="min-h-[44px] text-md font-bold text-fg underline underline-offset-2 disabled:text-fg-muted-lo"
           >
             {photo.denunciada ? t('gallery.report.already') : t('gallery.report.action')}
           </button>
 
-          {photo.meva || isAdmin ? (
+          {(photo.meva || isAdmin) && !sure ? (
             <button
+              ref={deleteButton}
               type="button"
-              disabled={remove.isPending}
               onClick={() => {
-                remove.mutate()
+                setConfirming(photo.id)
               }}
-              className="min-h-[44px] text-md font-bold text-warning disabled:opacity-60"
+              className="min-h-[44px] text-md font-bold text-fg underline underline-offset-2"
             >
               {t('gallery.delete')}
             </button>
           ) : null}
         </div>
+
+        {sure ? (
+          <div ref={confirmBox}>
+            <Confirm
+              className="mt-5"
+              cta={t('gallery.delete')}
+              cancel={t('actions.cancel')}
+              busy={remove.isPending}
+              onConfirm={() => {
+                remove.mutate()
+              }}
+              onCancel={() => {
+                setConfirming(null)
+              }}
+            >
+              <p className="text-md font-semibold [text-wrap:pretty]">{t('gallery.deleteSure')}</p>
+            </Confirm>
+          </div>
+        ) : null}
 
         {remove.isError ? (
           <p role="alert" className="mt-4 text-md font-bold text-error [text-wrap:pretty]">

@@ -7,22 +7,11 @@ import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import type { Point } from './GeoMap'
 import { Field, INPUT } from './formBits'
 import { MIN_QUERY, type Place, searchPlaces } from './geocode'
+import { Button } from '@/ui/Button/Button'
 
 /**
- * On és, preguntat una sola vegada.
- *
- * Abans hi havia dos camps: el text que llegeix la gent i un punt que es
- * triava tocant un mapa. Eren la mateixa pregunta feta dues vegades, i tocar
- * un mapa per dir una adreça és fer treballar algú perquè el programa no vol.
- *
- * Ara s'escriu l'adreça, surten resultats i se'n tria un. El text queda editable
- * després —la junta escriu «Sala Alfa» encara que el cercador digui el carrer—
- * i el punt es queda on el resultat el va deixar.
- *
- * TRES CAMINS AL MATEIX PARELL DE NÚMEROS, perquè el cercador és d'un tercer i
- * pot no ser-hi: el resultat de la cerca, el botó de «sóc aquí» quan ja hi ets
- * muntant-ho, i enganxar-hi el que has copiat d'on sigui. El mapa no és cap
- * d'ells: només ensenya on ha caigut.
+ * S'escriu l'adreça i se'n tria un resultat; també «Soc aquí» o enganxar coordenades,
+ * per si el cercador (d'un tercer) no hi és.
  */
 
 const GeoMap = lazy(() => import('./GeoMap'))
@@ -35,12 +24,7 @@ export interface Geo {
 
 const DEFAULT_RADIUS = 150
 /**
- * Els extrems de la barra.
- *
- * La base n'accepta fins a dos mil, però amb dos quilòmetres de radi ja no
- * s'està comprovant res, i una barra que arriba tan lluny deixa la franja
- * útil —de cinquanta a tres-cents— en un pessic del costat esquerre que no es
- * pot afinar amb el dit.
+ * La base admet fins a 2.000 m, però així la franja útil (50-300) no es podria afinar.
  */
 const MIN_RADIUS = 20
 const MAX_RADIUS = 1000
@@ -59,18 +43,7 @@ export function GeoPicker({
   readonly onWhere: (text: string) => void
   readonly value: Geo | null
   readonly onChange: (g: Geo | null) => void
-  /**
-   * Si es demana el punt al mapa, o només el text del lloc.
-   *
-   * EL PUNT NOMÉS SERVEIX PER A FITXAR DES DEL LLOC, i des de la migració 50
-   * `check_in_here` refusa qualsevol reunió: a una reunió qui hi era ho diu qui
-   * la tanca. O sigui que oferir-hi un radi seria oferir un control que el
-   * servidor no farà servir mai, i algú de la junta el posaria esperant que la
-   * gent fitxés des de la sala.
-   *
-   * El text del lloc es queda: «Aula 1.3» surt a la pantalla de la reunió i és
-   * el que fa que la gent sàpiga on anar.
-   */
+  /** Sense radi en les reunions: `check_in_here` les refusa (migració 50). */
   readonly withPoint?: boolean
 }) {
   const { t } = useTranslation()
@@ -94,9 +67,7 @@ export function GeoPicker({
       quiet.current = false
       return
     }
-    // Res a fer amb dues lletres. Sense `setResults([])`: escriure estat de
-    // manera síncrona dins d'un efecte encadena renders, i el que hi hagi a
-    // `results` no es dibuixa igualment — ho decideix `visible`, més avall.
+    // Sense `setResults([])` dins l'efecte: `visible` ja amaga la llista.
     if (where.trim().length < MIN_QUERY) return
 
     const controller = new AbortController()
@@ -207,16 +178,17 @@ export function GeoPicker({
           )}
 
           <div className="mt-6 flex flex-wrap items-center gap-5">
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="sm"
+              className="flex-none"
               disabled={locating}
               onClick={() => {
                 void here()
               }}
-              className="min-h-[48px] flex-none border border-surface-8 bg-surface-2 px-7 text-md font-bold text-fg disabled:opacity-60"
             >
               {locating ? t('junta.geo.locating') : t('junta.geo.here')}
-            </button>
+            </Button>
             {value === null ? null : (
               <>
                 <span className="text-sm-lo text-fg-muted tabular-nums">
@@ -228,7 +200,7 @@ export function GeoPicker({
                     onChange(null)
                     setCoords('')
                   }}
-                  className="min-h-[48px] flex-none px-3 text-md font-bold text-[var(--ds-warning)]"
+                  className="min-h-[48px] flex-none px-3 text-md font-bold text-fg underline underline-offset-2"
                 >
                   {t('junta.geo.clear')}
                 </button>
@@ -245,12 +217,9 @@ export function GeoPicker({
             </p>
           ) : null}
 
-          {/* El radi, arrossegant. Un número escrit et fa pensar quants metres és
-          un bar; una barra amb el cercle movent-se al mapa al mateix temps
-          t'ho ensenya. */}
           <div className="mt-8">
             <div className="flex items-baseline justify-between gap-5">
-              <span className="eyebrow text-fg-muted">{t('junta.geo.radius')}</span>
+              <span className="eyebrow text-fg">{t('junta.geo.radius')}</span>
               <span className="display text-lg tabular-nums text-fg">
                 {t('junta.geo.metres', { count: radius })}
               </span>
@@ -297,13 +266,7 @@ export function GeoPicker({
   )
 }
 
-/**
- * «40.1234, 1.5678», que és el que surt de copiar de qualsevol mapa.
- *
- * Es rebutja tot el que no siguin dos números dins de rang, en comptes de
- * quedar-se amb el que s'entengui: mig parell de coordenades és un punt en un
- * altre continent.
- */
+/** Només dos números dins de rang: mig parell seria un altre continent. */
 function parsePair(text: string): { readonly lat: number; readonly lng: number } | null {
   const parts = text.split(/[,\s]+/).filter((p) => p !== '')
   if (parts.length !== 2) return null

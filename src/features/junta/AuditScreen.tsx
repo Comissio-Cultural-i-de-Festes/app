@@ -20,17 +20,8 @@ import { JuntaHeader } from './JuntaHeader'
 import { fetchAllMembers, memberKeys } from './membersApi'
 
 /**
- * What the association has done, in order.
- *
- * Every row gets a sentence, and every row also gets its exact record on
- * demand. Both halves are needed and for different people: the sentence is for
- * the junta working out who published something last September, and the raw
- * detail is for the day somebody asks what is held about them and the honest
- * answer is the actual stored object rather than a paraphrase of it.
- *
- * An action with no sentence yet still renders — with its name and its detail
- * — because a log that silently drops what it does not recognise is a log that
- * cannot be trusted about anything.
+ * Cada fila té una frase i el registre cru. Una acció sense frase es pinta igualment:
+ * un registre no pot amagar entrades.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -51,13 +42,13 @@ export function AuditScreen() {
   )
 
   return (
-    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+32px)]">
+    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+32px)] lg:mx-auto lg:max-w-[960px]">
       <JuntaHeader
         viaHistory
         to="/junta"
         label={t('junta.back')}
         title={t('junta.audit.title')}
-        className="lg:hidden"
+        senseTornar
       />
 
       <p className={`pt-8 pb-2 text-md text-fg-secondary [text-wrap:pretty] ${GUTTER}`}>
@@ -81,11 +72,11 @@ export function AuditScreen() {
 }
 
 /**
- * One page, holding its own query.
+ * Una pàgina, amb la seva pròpia consulta.
  *
- * Kept as separate mounted queries rather than one growing list because that
- * is what makes a page already read stay read: nothing refetches the whole
- * history to show forty more rows.
+ * Es mantenen com a consultes muntades separades en lloc d'una llista que
+ * creix, perquè això és el que fa que una pàgina ja llegida segueixi llegida:
+ * ningú no torna a carregar tot l'historial per mostrar quaranta files més.
  */
 function Page({
   index,
@@ -155,8 +146,8 @@ function Entry({
 }) {
   const { t } = useTranslation()
 
-  // `actor_id` is ON DELETE SET NULL, so an entry outlives the account that
-  // made it. Saying so is better than a blank where a name goes.
+  // `actor_id` és ON DELETE SET NULL, així que una entrada sobreviu al compte que
+  // la va fer. Dir-ho és millor que deixar en blanc el lloc on va el nom.
   const actor = row.profiles?.nombre ?? t('junta.audit.unknown')
   // El destinatari només el fan servir les frases que en tenen un. A la resta
   // la interpolació sobra i i18next l'ignora, que és més barat que decidir
@@ -168,28 +159,8 @@ function Entry({
     defaultValue: t('junta.audit.other', { actor, accio: row.accio }),
   })
 
-  // ELS NOMS D'AQUÍ NO PORTEN AL PERFIL, i és una decisió i no un oblit.
-  //
-  // A tota la resta de l'app una cara porta a `/soci/:id` —el rànquing, «qui hi
-  // ha dins», els cotxes, les idees, els convidats d'una activitat—, i aquesta
-  // és l'excepció. El motiu és que aquí un nom no és una fila: és una paraula
-  // enmig d'una frase traduïda, «{{actor}} ha donat punts a {{target}}», i
-  // convertir-la en enllaç vol dir passar les onze frases dels tres locales a
-  // `<Trans>` amb interpolació de components. Trenta-tres cadenes reescrites, la
-  // prova de paritat a sobre, i cap de les tres llengües podent moure el nom de
-  // lloc dins de la frase sense tocar el marcatge.
-  //
-  // I no compraria gaire: la meitat de les accions no tenen persona a l'altra
-  // banda —esborrar un esdeveniment, decidir una idea, tancar una reunió— i
-  // `actor_id` és `on delete set null`, així que en un registre de dos cursos
-  // una part dels noms són «algú» i no porten enlloc per definició. El que sí
-  // que calia aquí —saber DE QUI parla la fila— ja hi és des que `targetNom`
-  // posa el nom del destinatari a les frases que en tenen un.
-  //
-  // DESCARTAT TAMBÉ: fer de tota la fila un enllaç cap al destinatari. La fila
-  // ja conté un `<details>` amb el registre cru, i un control dins d'un enllaç
-  // no és HTML vàlid; i la frase parla de dues persones, així que una fila que
-  // portés a una de les dues seria una endevinalla.
+  // Aquí els noms no enllacen al perfil: són dins d'una frase traduïda i caldria
+  // `<Trans>` a totes les accions.
 
   return (
     <li className={`border-b border-surface-4 py-6 ${GUTTER}`}>
@@ -203,8 +174,8 @@ function Entry({
           <summary className="min-h-[32px] cursor-pointer text-sm font-bold text-fg-muted">
             {t('junta.audit.detail')}
           </summary>
-          {/* The stored object, not a rendering of it. This is the half that
-              answers "what exactly do you have about me". */}
+          {/* L'objecte emmagatzemat, no una renderització d'ell. Aquesta és la meitat que
+              respon a «què tens exactament sobre mi». */}
           <pre className="mt-3 overflow-x-auto bg-surface-1 p-5 text-[12px] leading-relaxed text-fg-secondary">
             {JSON.stringify(row.detall, null, 2)}
           </pre>
@@ -214,7 +185,6 @@ function Entry({
   )
 }
 
-/** La data en petit i la frase a sota, sis vegades: el registre és això. */
 function AuditSkeleton() {
   return (
     <Skeleton>

@@ -19,29 +19,8 @@ import { MAX_NOM, type ProblemaPendent, llegeixPendent, pendentValid } from './p
 import { creaPendent, pendentsKeys } from './pendentsApi'
 
 /**
- * Un avís per a algú que encara no té compte.
- *
- * ELS MATEIXOS CAMPS QUE UN AVÍS, I TRES MÉS: el nom, per reconèixer la
- * persona; el telèfon, que és per on la trobarà l'enganxada de la migració 88; i
- * el dia de la falta, perquè l'avís compti al curs i al trimestre en què va
- * passar i no al dia que la persona es faci el compte.
- *
- * ELS PUNTS I LA GRAVETAT ES PRECARREGUEN DEL TIPUS, amb la regla d'`AvisForm`:
- * mentre ningú no els hagi tocat, canviar de tipus els torna a posar; un cop
- * tocats, mana el que hi ha escrit. I el camp dels punts neix BUIT i no a zero:
- * un zero que ningú no ha triat seria un avís que no resta sense que ningú ho
- * hagi decidit.
- *
- * LA CONFIRMACIÓ DIU QUÈ PASSARÀ: que la persona encara no té compte, que l'avís
- * s'hi enganxarà sol quan algú es faci soci amb aquell telèfon, i que si ja n'hi
- * ha un, serà ara mateix. És la conseqüència que no es veu.
- *
- * LA DATA ES CONVERTEIX AMB LA ZONA DE L'ASSOCIACIÓ (`APP_TIME_ZONE`, de
- * `src/config`) i no amb la del telèfon: «el 14 d'octubre» és el 14 d'octubre
- * d'aquí, i la base no té cap zona escrita.
- *
- * NO NECESSITA `networkMode: 'always'`: no escriu a cap cua, i sense xarxa es
- * queda en pausa i ho diu, com `AvisForm`.
+ * Nom, telèfon i data de la falta, a més dels camps d'un avís. Els punts neixen buits,
+ * no a zero. La data es converteix amb `APP_TIME_ZONE`.
  */
 
 const BAD = 'border-warning focus:border-warning'
@@ -138,7 +117,7 @@ export function AvisPendentFormScreen() {
   }
 
   return (
-    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+32px)]">
+    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+32px)] lg:mx-auto lg:max-w-[960px]">
       <JuntaHeader
         viaHistory
         to="/junta"

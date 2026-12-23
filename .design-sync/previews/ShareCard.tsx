@@ -1,16 +1,6 @@
 import { ShareCard } from 'app-comi'
 
-/**
- * The button draws nothing until it is pressed — a 1080×1920 canvas and a font
- * load is not something to do on the off chance — so the `card` thunk below is
- * never called in a preview. What the cards show is the button's resting
- * state, which is the whole component until somebody touches it.
- *
- * The label tells the truth about which of the two things the phone can do:
- * on one that cannot share files it says "save it to your roll" from the
- * start rather than promising a share sheet and producing a download. Headless
- * chromium is one of those, so that is the label these cards capture.
- */
+/** No es dibuixa res fins que es prem: a la previsualització només es veu el botó. */
 const card = () =>
   Promise.resolve({
     kind: 'checkin',
@@ -21,7 +11,7 @@ const card = () =>
     count: '28 de 30 ja hi som',
   } as never)
 
-/** Solid: the primary action on the check-in and recap screens. */
+/** Sòlid: l'acció principal a les pantalles de fitxada i de resum. */
 export function Solid() {
   return (
     <div className="w-[358px]">
@@ -31,8 +21,8 @@ export function Solid() {
 }
 
 /**
- * Quiet: the same control where the screen already has a louder button, e.g.
- * under the diptych.
+ * Discret: el mateix control on la pantalla ja té un botó més cridaner, p. ex.
+ * sota el díptic.
  */
 export function Quiet() {
   return (
@@ -42,7 +32,7 @@ export function Quiet() {
   )
 }
 
-/** Both, so the two weights can be compared at the width they are used. */
+/** Els dos, perquè els dos pesos es puguin comparar a l'amplada en què s'usen. */
 export function BothVariants() {
   return (
     <div className="flex w-[358px] flex-col gap-9">

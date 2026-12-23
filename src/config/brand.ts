@@ -1,19 +1,10 @@
 import comi from './Comi-crema.svg?inline'
 import { env } from './env'
 
-/**
- * The association's identity, resolved from configuration.
- *
- * Nothing in this app is hardcoded to one association: the name arrives from
- * the environment and the colours from the BRAND block in styles/tokens.css.
- * A different campus association forks the repo, changes those two things and
- * the icons in public/, and nothing else.
- *
- * The name must never be written into a translation file. Interpolate it:
- *   t('home.welcome', { association: brand.name })
- */
+/** Camí desconegut o enllaç antic: cap a l'Inici. */
 export const brand = {
-  // The original viewBox includes 28 units on either side of the ink.
+  // El nom i els colors surten de l'entorn i de `tokens.css`, perquè una altra
+  // associació pugui fer un fork. El nom no va mai escrit als fitxers d'idioma.
   logo: env.appLogo === 'comi' ? { src: comi, width: 664, height: 510, ink: 608 } : null,
   name: env.appName,
   shortName: env.appShortName,

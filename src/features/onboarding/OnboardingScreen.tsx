@@ -13,80 +13,38 @@ import { errorKey } from '@/lib/errors'
 import { ESCOLES, type Escola } from '@/lib/model'
 import { invalidateData } from '@/lib/signedQuery'
 import { Avatar } from '@/ui/Avatar/Avatar'
+import { Titol } from '@/ui/Cartell/Titol'
 import { Wordmark } from '@/ui/Logo/Logo'
 
 import { fetchDegrees, looksLikePhone, onboardingKeys, saveFirstRun } from './api'
+import { Button } from '@/ui/Button/Button'
 
 /**
- * The five questions asked once, right after the door.
+ * Les cinc preguntes que es fan un sol cop, en entrar.
  *
- * Only the school is required, and it is required because points go to a
- * school: somebody without one is missing from half of what the app is for.
- * The rest is useful and can wait, which is why the last line says so.
+ * Només l'escola és obligatòria, perquè els punts van a una escola. «Vinc de
+ * fora» no és una quarta escola: es desa `extern` amb l'escola buida, compta al
+ * rànquing individual i no té grau ni curs. Les targetes porten els números de
+ * cada escola.
  *
- * «VINC DE FORA» ÉS LA QUARTA RESPOSTA, I NO ÉS UNA QUARTA ESCOLA. A la casa
- * rural i a les activitats obertes hi ve gent que no és de cap de les tres, i
- * amb només tres botons s'inventaven una escola que després sumava al rànquing
- * de debò. Ara ho poden dir: es desa `extern` amb l'escola a null (migració
- * 96), compten al rànquing individual i no a cap escola, i el grau i el curs
- * desapareixen perquè no en tenen. La targeta va separada de les tres i sense
- * números a sota: no és un equip al qual t'apuntes.
- *
- * The school cards carry live numbers — how many members, what position — so
- * the choice reads as joining a side rather than filling in a form.
- *
- * L'INSTAGRAM ES DEMANA AQUÍ encara que la pantalla on es veu sigui una altra.
- * Aquest és el moment en què algú s'està donant d'alta i vol precisament que el
- * trobin, i és de franc: viu a `profiles`, o sigui una clau més al `update` que
- * ja hi havia. Demanar-lo només a `/perfil/editar` voldria dir que la columna
- * neix buida per a tothom qui ja hi és i gairebé buida per als nous.
- *
- * DEPARTURE FROM THE SPEC. L'issue #6 demana dues vegades que el camp nou no
- * toqui la porta: «la porta no es mou: `ready = escola !== null && phoneOk`
- * queda igual», i a la taula del que s'ha de tocar, «el cinquè camp, sense
- * tocar el `ready`». Aquí el `ready` porta un tercer terme, `igOk`, i això és
- * un canvi d'un criteri d'acceptació, no un detall d'implementació: es declara
- * aquí perquè cap altre lloc del repo el declarava.
- *
- * El que es demanava continua complint-se: l'Instagram NO és obligatori. Buit
- * val, `igOk` és cert amb el camp en blanc i `escola !== null` segueix sent
- * l'única cosa que de debò es demana. L'únic estat nou en què el botó s'apaga
- * és el d'un nom d'usuari impossible —una URL enganxada, un espai, trenta-un
- * caràcters—, i s'apaga amb la línia de sota explicant per què.
- *
- * L'opció descartada era deixar el `ready` literalment com deia l'issue. El
- * preu hauria estat que prémer «Entrar» amb `https://instagram.com/algu` al
- * camp envia l'`update` i torna un 23514 de PostgREST: la pantalla dibuixaria
- * el text d'error genèric, ningú no sabria quin dels cinc camps l'ha provocat i
- * l'alta —l'única pantalla que no es pot saltar— quedaria encallada fins que
- * algú endevinés que era l'Instagram. El telèfon ja porta aquesta mateixa
- * comprovació a `phoneOk` pel mateix motiu; això només fa que el cinquè camp es
- * comporti com el quart.
+ * L'Instagram es demana aquí perquè és quan la gent vol que la trobin. És
+ * opcional, però si està mal escrit el botó s'apaga com amb el telèfon: el
+ * servidor el rebutjaria amb un error que no diu quin camp és.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
-// Five, not four. The single degrees here run four years and every double
-// and simultaneous degree runs five, so a fifth-year student had no button to
-// press. Mirrors profiles_curs_check, which is 1 to 5.
+// Cinc i no quatre: les dobles titulacions; és el `profiles_curs_check`.
 const COURSES = [1, 2, 3, 4, 5] as const
 /**
- * Sentinel for the "not on the list" option.
+ * Valor sentinella per a l'opció «no és a la llista».
  *
- * A plain string rather than a control character: a NUL survives React but
- * not every path that reads a value attribute back out of the DOM, and this
- * one has to compare equal after a round trip through the select.
+ * Una cadena simple i no un caràcter de control: un NUL sobreviu a React però
+ * no a tots els camins que llegeixen un atribut value del DOM, i aquest ha de
+ * ser igual després d'un viatge d'anada i tornada pel select.
  */
 const OTHER = '__altre__'
 
-/**
- * Puja el camp a mitja pantalla quan rep el focus.
- *
- * A iOS instal·lat el teclat tapa els últims camps i el botó de desar, i la
- * pantalla no es pot saltar. `scrollIntoView` no serveix —el teclat no canvia
- * l'alçada del viewport de disposició, així que el navegador es creu que el
- * camp ja es veu— i per això és un desplaçament a mà, i només si el camp ha
- * quedat a la meitat de sota.
- */
+/** A iOS instal·lat el teclat tapa els últims camps i `scrollIntoView` no els mou. */
 function keepAboveKeyboard(el: HTMLElement): void {
   const box = el.getBoundingClientRect()
   const half = window.innerHeight / 2
@@ -105,6 +63,7 @@ export function OnboardingScreen() {
   const { closed, pending } = accessOf(profile)
   const grauId = useId()
   const phoneId = useId()
+  const phoneMsgId = useId()
   const igId = useId()
   const igMsgId = useId()
 
@@ -113,8 +72,8 @@ export function OnboardingScreen() {
   const fora = origen === 'fora'
   const escola = origen === 'fora' ? null : origen
   const [grau, setGrau] = useState('')
-  // Set when the person picks "not on the list", so the text box stays open
-  // even after they clear it.
+  // Es posa quan la persona tria «no és a la llista», perquè el quadre de text
+  // es mantingui obert encara que l'esborri.
   const [typing, setTyping] = useState(false)
   const [curs, setCurs] = useState<number | null>(null)
   const [phone, setPhone] = useState('')
@@ -122,14 +81,14 @@ export function OnboardingScreen() {
 
   const degrees = useQuery({
     queryKey: onboardingKeys.degrees(escola),
-    // `enabled` keeps this from running before a school is chosen, which the
-    // types cannot see from here.
+    // `enabled` impedeix que això s'executi abans de triar una escola, cosa que els
+    // tipus no poden veure des d'aquí.
     queryFn: () => fetchDegrees(escola ?? 'politecnica'),
     enabled: escola !== null,
   })
 
-  // Only to put a number under each school. The board is already cached by the
-  // home screen, so on the ordinary path this costs nothing.
+  // Només per posar un número sota cada escola. El tauler ja el té en memòria
+  // la pantalla d'inici, així que en el camí normal això no costa res.
   const bounds = { from: null, to: null }
   const schools = useQuery({
     queryKey: rankingKeys.schools(bounds),
@@ -160,21 +119,24 @@ export function OnboardingScreen() {
   const ready = origen !== null && phoneOk && igOk
 
   return (
-    <main className="min-h-dvh bg-app pt-[var(--ds-safe-top-min)] pb-[calc(var(--ds-safe-bottom)+16px)]">
-      <header className={`flex items-center justify-between gap-3 pt-4 pb-2 ${GUTTER}`}>
-        <Wordmark size={48} fallbackSize={20} />
-      </header>
-
-      <div className={`pt-2 ${GUTTER}`}>
-        <h1 className="font-display text-d-lg leading-none uppercase">
-          {t(pending ? 'onboarding.titlePending' : 'onboarding.title')}
-        </h1>
-        <p className="mt-4 text-lg text-fg-secondary [text-wrap:pretty]">
+    <main className="mx-auto min-h-dvh max-w-[560px] bg-app pt-[var(--ds-safe-top-min)] pb-[calc(var(--ds-safe-bottom)+16px)]">
+      <header className={`pt-4 ${GUTTER}`}>
+        <Wordmark size={56} fallbackSize={20} />
+        <div className="@container mt-6 max-w-[430px]">
+          <Titol
+            as="h1"
+            text={t(pending ? 'onboarding.titlePending' : 'onboarding.title')}
+            alt={0.3}
+            linies={2}
+            className="text-brand-icon"
+          />
+        </div>
+        <p className="mt-6 text-lg text-fg-secondary [text-wrap:pretty]">
           {t(pending ? 'onboarding.ledePending' : 'onboarding.lede')}
         </p>
-      </div>
+      </header>
 
-      {/* What Google already told us, shown rather than asked for again. */}
+      {/* El que Google ja ens ha dit, mostrat en lloc de tornar-ho a demanar. */}
       <section className={`mt-[22px] flex items-center gap-3 ${GUTTER}`}>
         <Avatar src={profile?.avatar_url ?? null} size={46} />
         <div className="min-w-0 flex-1">
@@ -187,8 +149,8 @@ export function OnboardingScreen() {
 
       <section className={`mt-[26px] ${GUTTER}`}>
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="eyebrow text-fg-muted">{t('onboarding.school.label')}</h2>
-          <span className="text-xs-lo font-bold tracking-[0.1em] text-brand-label uppercase">
+          <h2 className="eyebrow text-fg">{t('onboarding.school.label')}</h2>
+          <span className="text-md font-bold text-brand-label">
             {t('onboarding.school.required')}
           </span>
         </div>
@@ -207,20 +169,20 @@ export function OnboardingScreen() {
                 aria-pressed={on}
                 onClick={() => {
                   setOrigen(code)
-                  // The list is per school, so a degree picked under the
-                  // previous one is no longer on offer.
+                  // La llista és per escola, així que un grau triat amb l'anterior ja no
+                  // està disponible.
                   setGrau('')
                   setTyping(false)
                 }}
                 className={
-                  'flex w-full items-center gap-[14px] px-4 py-[15px] text-left ' +
+                  'flex w-full items-center gap-6 px-7 py-[15px] text-left ' +
                   (on
-                    ? 'bg-brand-cta text-on-brand shadow-brand'
-                    : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg')
+                    ? 'bg-brand-cta text-on-brand'
+                    : 'bg-transparent text-fg shadow-[inset_0_0_0_2px_currentColor]')
                 }
               >
                 <span className="min-w-0 flex-1">
-                  <span className="display block text-[19px] leading-[1.02] [text-wrap:balance]">
+                  <span className="display block text-d-sm [text-wrap:balance]">
                     {t(`escola.${code}`)}
                   </span>
                   {/* Els números són els de les escoles, i un pendent no els pot llegir:
@@ -266,10 +228,10 @@ export function OnboardingScreen() {
               setCurs(null)
             }}
             className={
-              'mt-[9px] flex w-full items-center gap-[14px] px-4 py-[13px] text-left ' +
+              'mt-[9px] flex w-full items-center gap-6 px-7 py-[13px] text-left ' +
               (fora
-                ? 'bg-brand-cta text-on-brand shadow-brand'
-                : 'border-[1.5px] border-dashed border-surface-7 bg-surface-1 text-fg')
+                ? 'bg-brand-cta text-on-brand'
+                : 'border-2 border-dashed border-surface-9 bg-transparent text-fg')
             }
           >
             <span className="min-w-0 flex-1">
@@ -301,13 +263,13 @@ export function OnboardingScreen() {
       {fora ? null : (
         <>
           <section className={`mt-[26px] ${GUTTER}`}>
-            <label htmlFor={grauId} className="block eyebrow text-fg-muted">
+            <label htmlFor={grauId} className="block eyebrow text-fg">
               {t('onboarding.degree.label')}
             </label>
 
-            {/* A native select on purpose: on a phone it is the system wheel, and
-            twenty degrees on a wheel beat twenty rows of anything else typed
-            with one thumb. */}
+            {/* Un select natiu a propòsit: en un mòbil és la roda del sistema, i vint graus
+            en una roda guanyen a vint files de qualsevol cosa escrita amb un sol
+            polze. */}
             <select
               id={grauId}
               value={typing ? OTHER : grau}
@@ -318,8 +280,9 @@ export function OnboardingScreen() {
                 setGrau(picked === OTHER ? '' : picked)
               }}
               className={
-                'mt-4 min-h-[50px] w-full border-[1.5px] border-surface-7 bg-surface-1 px-[14px] ' +
-                'py-[13px] text-lg font-semibold text-fg outline-none disabled:text-fg-faint'
+                'mt-4 min-h-[50px] w-full border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 px-[14px] ' +
+                'py-[13px] text-lg font-semibold text-fg outline-none focus:border-brand-strong ' +
+                'disabled:text-fg-faint'
               }
             >
               <option value="">
@@ -337,9 +300,9 @@ export function OnboardingScreen() {
               )}
             </select>
 
-            {/* The list is the university's and this app is not the place to argue
-            with it. An exchange student, a master's, a programme opened last
-            week: all of them type it. */}
+            {/* La llista és de la universitat i aquesta app no és el lloc per discutir-hi.
+            Un estudiant d'intercanvi, un màster, un programa obert la setmana
+            passada: tots ho escriuen. */}
             {typing ? (
               <input
                 value={grau}
@@ -352,8 +315,8 @@ export function OnboardingScreen() {
                 placeholder={t('onboarding.degree.otherPlaceholder')}
                 aria-label={t('onboarding.degree.other')}
                 className={
-                  'mt-4 min-h-[50px] w-full border-[1.5px] border-surface-7 bg-surface-1 px-[14px] ' +
-                  'py-[13px] text-lg font-semibold text-fg outline-none ' +
+                  'mt-4 min-h-[50px] w-full border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 px-[14px] ' +
+                  'py-[13px] text-lg font-semibold text-fg outline-none focus:border-brand-strong ' +
                   'caret-[var(--ds-brand-strong)] placeholder:font-medium placeholder:text-fg-faint'
                 }
               />
@@ -367,7 +330,7 @@ export function OnboardingScreen() {
           </section>
 
           <section className={`mt-9 ${GUTTER}`}>
-            <h2 className="eyebrow text-fg-muted">{t('onboarding.year.label')}</h2>
+            <h2 className="eyebrow text-fg">{t('onboarding.year.label')}</h2>
             <div className="mt-4 flex gap-4" role="group" aria-label={t('onboarding.year.label')}>
               {COURSES.map((n) => {
                 const on = curs === n
@@ -383,7 +346,7 @@ export function OnboardingScreen() {
                       'flex min-h-[50px] flex-1 items-center justify-center text-xl font-bold ' +
                       (on
                         ? 'bg-brand-cta text-on-brand'
-                        : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg-secondary')
+                        : 'border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 text-fg-secondary')
                     }
                   >
                     {t(`onboarding.year.${String(n)}`)}
@@ -396,13 +359,15 @@ export function OnboardingScreen() {
       )}
 
       <section className={`mt-9 ${GUTTER}`}>
-        <label htmlFor={phoneId} className="block eyebrow text-fg-muted">
+        <label htmlFor={phoneId} className="block eyebrow text-fg">
           {t('onboarding.phone.label')}
         </label>
         <div
           className={
             'mt-4 flex min-h-[50px] items-center gap-[10px] border-[1.5px] bg-surface-1 px-[14px] py-[13px] ' +
-            (phoneOk ? 'border-surface-7' : 'border-warning')
+            (phoneOk
+              ? 'border-[var(--ds-border-input)] focus-within:border-brand-strong'
+              : 'border-warning')
           }
         >
           <span aria-hidden="true" className="flex-none text-lg font-semibold text-fg-faint">
@@ -421,6 +386,8 @@ export function OnboardingScreen() {
             inputMode="tel"
             autoComplete="tel-national"
             enterKeyHint="done"
+            aria-invalid={!phoneOk}
+            aria-describedby={phoneMsgId}
             placeholder={t('onboarding.phone.placeholder')}
             className={
               'w-full flex-1 border-0 bg-transparent p-0 text-lg font-semibold tracking-[0.02em] ' +
@@ -429,31 +396,30 @@ export function OnboardingScreen() {
             }
           />
         </div>
-        <p className="mt-4 text-sm-lo font-medium text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
+        <p
+          id={phoneMsgId}
+          aria-live="polite"
+          className={
+            'mt-4 text-sm-lo font-medium [text-wrap:pretty] ' +
+            (phoneOk ? 'text-[var(--ds-text-muted-lo)]' : 'text-warning')
+          }
+        >
           {phoneOk ? t('onboarding.phone.why') : t('onboarding.phone.invalid')}
         </p>
       </section>
 
-      {/* Al costat del telèfon perquè són les dues maneres de trobar algú, i
-          just després perquè aquesta és pública i l'altra no: llegides
-          seguides, les dues línies de sota ho diuen sense haver-ho d'explicar.
-          L'arrova va dibuixada i no escrita, com el `+34`.
-
-          AQUEST CAMP DIU EL SEU REFÚS COM EL DIUEN LES PANTALLES DE JUNTA
-          —vora en ambre, frase en ambre i `aria-describedby`— i el del telèfon
-          de sobre encara no: només se li encén la vora. No és un descuit, és
-          on s'ha posat la ratlla. Portar-hi el telèfon voldria dir tocar-li
-          també l'`aria-invalid` que no té, i és un camp d'una altra decisió;
-          pintar-li només el color el deixaria dient a l'ull una cosa que no diu
-          al lector de pantalla, que és pitjor que el que hi ha ara. */}
+      {/* L'Instagram va just després del telèfon: aquest és públic i l'altre no,
+          i les dues línies de sota ho diuen. */}
       <section className={`mt-9 ${GUTTER}`}>
-        <label htmlFor={igId} className="block eyebrow text-fg-muted">
+        <label htmlFor={igId} className="block eyebrow text-fg">
           {t('onboarding.instagram.label')}
         </label>
         <div
           className={
             'mt-4 flex min-h-[50px] items-center gap-[10px] border-[1.5px] bg-surface-1 px-[14px] py-[13px] ' +
-            (igOk ? 'border-surface-7' : 'border-warning')
+            (igOk
+              ? 'border-[var(--ds-border-input)] focus-within:border-brand-strong'
+              : 'border-warning')
           }
         >
           <span aria-hidden="true" className="flex-none text-lg font-semibold text-fg-faint">
@@ -479,12 +445,7 @@ export function OnboardingScreen() {
             // no hi compta, així que el camp n'admet una més.
             maxLength={INSTAGRAM_MAX + 1}
             aria-invalid={!igOk}
-            // La línia de sota és la descripció del camp en els dos estats —per
-            // què el demanem quan va bé, per què no val quan no—, així que hi
-            // apunta sempre i no només quan falla: `aria-invalid` tot sol diu
-            // «no vàlid» i cap manera de saber per què. `aria-live="polite"` i
-            // no `role="alert"` perquè el que la fa canviar és cada tecla, i un
-            // `alert` interrompria al mig de la paraula.
+            // `aria-live` i no `alert`, perquè canvia a cada tecla.
             aria-describedby={igMsgId}
             placeholder={t('onboarding.instagram.placeholder')}
             className={
@@ -507,44 +468,14 @@ export function OnboardingScreen() {
       </section>
 
       <section className={`mt-[26px] pb-4 ${GUTTER}`}>
-        {/* L'ÚNIC CTA DE L'APP QUE NO ÉS EL `<Button>` DE LA CASA, i queda
-            escrit aquí perquè la propera persona no ho prengui per un descuit.
-            Tots els altres hi han passat: cantell quadrat, `min-height` i el
-            text que creix. Aquest no hi encaixa per una cosa concreta —el seu
-            estat DESACTIVAT diu alguna cosa—. `<Button>` apaga un botó al 45%
-            d'opacitat, que és el gest de «ara no toca»; aquí, apagat vol dir
-            «et falta l'escola» o «revisa el telèfon», amb tres etiquetes i una
-            cara pròpia —contorn en comptes de ple— perquè és l'única pantalla
-            que no es pot saltar i quedar-s'hi encallat és el pitjor que pot
-            passar-hi.
-            DESCARTAT: una quarta variant al `<Button>`. Seria una variant per a
-            un sol lloc, i portaria a sobre una mida que tampoc és cap de les
-            tres —60px, entre `md` i `lg`— i un `text-2xl` que cap altra CTA no
-            fa servir. Tres excepcions dins del component per no tenir-ne una a
-            fora. El que sí que comparteix és el que importa: `min-height` i no
-            `height`, cantell zero i `[text-wrap:balance]`. */}
-        <button
-          type="button"
+        <Button
           disabled={!ready || save.isPending}
           onClick={() => {
             save.mutate()
           }}
-          className={
-            'flex min-h-[60px] w-full items-center justify-center p-4 text-center ' +
-            'text-2xl font-bold [text-wrap:balance] ' +
-            (ready
-              ? 'bg-brand-cta text-on-brand shadow-brand'
-              : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg-muted')
-          }
         >
-          {/* TRES ETIQUETES I NO DUES. Amb «apagat» i «encès» com a únics
-              estats, el botó deia «Tria l'escola i entres» també quan l'escola
-              ja estava triada i el que fallava era el telèfon o l'Instagram:
-              enviava a fer una cosa ja feta, i l'única pista de què passava de
-              debò era la línia de sota d'un camp que pot quedar fora de
-              pantalla. En una pantalla que no es pot saltar, això és un
-              cul-de-sac. Es mira l'escola per separat perquè és l'únic camp
-              obligatori; la resta només pot ser buida —vàlida— o mal escrita. */}
+          {/* Tres etiquetes: amb l'escola triada no pot dir «Tria l'escola» si el
+              que falla és un altre camp. */}
           {save.isPending
             ? t('state.updating')
             : origen === null
@@ -552,7 +483,7 @@ export function OnboardingScreen() {
               : ready
                 ? t(pending ? 'onboarding.cta.readyPending' : 'onboarding.cta.ready')
                 : t('onboarding.cta.fix')}
-        </button>
+        </Button>
 
         {save.isError ? (
           <p role="alert" className="mt-4 text-md font-bold text-error [text-wrap:pretty]">

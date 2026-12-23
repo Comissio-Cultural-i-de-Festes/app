@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -30,10 +30,12 @@ const foto = (id: string) => ({
   denunciada: false,
 })
 
+const upload = vi.hoisted(() => vi.fn<(name: string) => Promise<void>>())
+const resum = vi.hoisted(() => ({ rows: [] as unknown[] }))
 vi.mock('./api', () => ({
   galleryKeys: { all: () => ['gallery'], photos: (id: string) => ['gallery', id] },
   fetchPhotos: () => Promise.resolve([foto('a'), foto('b'), foto('c')]),
-  uploadPhoto: vi.fn(),
+  uploadPhoto: (file: File) => upload(file.name),
 }))
 vi.mock('@/features/event/api', () => ({
   eventKeys: { one: (id: string) => ['event', id] },
@@ -41,7 +43,7 @@ vi.mock('@/features/event/api', () => ({
 }))
 vi.mock('@/features/home/api', () => ({
   homeKeys: { summaries: (ids: string[], desde: string) => ['resum', ...ids, desde] },
-  fetchSummaries: () => Promise.resolve([]),
+  fetchSummaries: () => Promise.resolve(resum.rows),
 }))
 vi.mock('@/features/session/useMyProfile', () => ({
   isJunta: () => false,
@@ -66,4 +68,27 @@ describe('GalleryScreen', () => {
     expect(await screen.findByRole('button', { name: 'Foto 1 de 3' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Foto 3 de 3' })).toBeInTheDocument()
   })
+})
+
+it('reintentar marca les files que han fallat i no en torna a pujar cap de feta', async () => {
+  resum.rows = [{ event_id: 'e1', mine: 'asistio' }]
+  const fallen = new Set(['2.jpg', '4.jpg'])
+  upload.mockImplementation((name) =>
+    fallen.delete(name) ? Promise.reject(new Error('xarxa')) : Promise.resolve(),
+  )
+  const { container } = render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={['/esdeveniment/e1/fotos']}>
+        <Routes>
+          <Route path="/esdeveniment/:id/fotos" element={<GalleryScreen />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+  await screen.findByRole('button', { name: 'gallery.upload' })
+  const files = [1, 2, 3, 4].map((n) => new File(['x'], `${String(n)}.jpg`))
+  fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files } })
+  fireEvent.click(await screen.findByRole('button', { name: 'actions.retry' }))
+  await vi.waitFor(() => expect(screen.getAllByText('✓')).toHaveLength(4))
+  expect(upload).toHaveBeenCalledTimes(6)
 })

@@ -12,6 +12,8 @@ import { Avatar } from '@/ui/Avatar/Avatar'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { JuntaHeader } from './JuntaHeader'
+import { LecturaFallida } from './LecturaFallida'
+import { noLlegida } from './noLlegida'
 import { memberKeys } from './membersApi'
 import {
   type RoleChange,
@@ -23,29 +25,11 @@ import {
   setRole,
 } from './rolesApi'
 import { TransferBlock } from './TransferBlock'
+import { Button } from '@/ui/Button/Button'
 
 /**
- * Qui la porta.
- *
- * ERA UN BLOC DINS DE PAGAMENTS i no és el mateix tema. Hi era perquè les dues
- * coses les fa la junta i cabien a la mateixa pantalla, i el resultat era que
- * l'única manera de nomenar algú passava per la llista de qui ha pagat. Pitjor:
- * aquell bloc només sabia *donar* `admin`. No hi havia cap control per baixar
- * ningú ni cap manera d'arribar a `owner` des de cap pantalla de l'app, o
- * sigui que el traspàs del juny s'havia de fer entrant a la base de dades.
- *
- * LES REGLES AL COSTAT DEL BOTÓ QUE LES TOCA. Cada opció del selector diu què
- * perd i què conserva la persona, perquè «treure-li l'admin» sona a expulsió i
- * no ho és: els punts, les assistències i les fotos es queden.
- *
- * UN ADMIN VEU LA MATEIXA PANTALLA sense «Canvia» a les files dels altres i
- * sense el bloc de traspàs. La base ho refusaria igualment —`admin_set_member_role`
- * no deixa tocar el rol owner a qui no ho és, i `admin_transfer_owner` demana
- * owner— i un botó que sempre falla és pitjor que cap. El que sí que veu és la
- * seva pròpia fila i el botó de nomenar, que sí que pot fer.
- *
- * AMBRE I NO VERMELL a tot el que desfà. El vermell és la comi, i un botó
- * vermell aquí es llegiria com a branding.
+ * Rols en pantalla pròpia. Cada opció diu què es perd. Un admin només pot nomenar; la
+ * base ho comprova igualment.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -75,12 +59,15 @@ export function RolesScreen() {
     enabled: picking,
   })
 
-  // `done` el posa qui prem, amb el nom que tenia la fila en aquell moment:
-  // en baixar algú la fila desapareix de la llista, i llegir-lo després de la
-  // invalidació ja no el trobaria.
+  // El nom ve amb la crida: en baixar algú, la seva fila desapareix de la llista.
   const change = useMutation({
-    mutationFn: ({ id, role }: { id: string; role: MemberRole }) => setRole(id, role),
-    onSuccess: async () => {
+    mutationFn: ({ id, role }: { id: string; role: MemberRole; nombre: string }) =>
+      setRole(id, role),
+    onMutate: () => {
+      setDone(null)
+    },
+    onSuccess: async (_data, { nombre, role }) => {
+      setDone({ nombre, role })
       setOpen(null)
       setConfirming(null)
       setPicking(false)
@@ -91,13 +78,13 @@ export function RolesScreen() {
   const rows = admins.data ?? []
 
   return (
-    <main className="min-h-dvh bg-app pb-14">
+    <main className="min-h-dvh bg-app pb-14 lg:mx-auto lg:max-w-[960px]">
       <JuntaHeader
         viaHistory
         to="/junta"
         label={t('junta.back')}
         title={t('junta.roles.title')}
-        className="lg:hidden"
+        senseTornar
       />
 
       <div className={`pt-8 ${GUTTER}`}>
@@ -107,12 +94,10 @@ export function RolesScreen() {
         </p>
       </div>
 
-      {admins.isPending ? (
+      {noLlegida(admins) ? (
+        <LecturaFallida query={admins} />
+      ) : admins.isPending ? (
         <RolesSkeleton />
-      ) : admins.isError ? (
-        <p role="alert" className={`pt-8 text-md font-bold text-error ${GUTTER}`}>
-          {t(errorKey(admins.error))}
-        </p>
       ) : (
         <ul className="mt-10">
           {rows.map((row) => {
@@ -133,7 +118,7 @@ export function RolesScreen() {
                 }
               >
                 <div className={`flex min-h-[64px] items-center gap-5 py-6 ${GUTTER}`}>
-                  <Avatar src={row.avatar_url} size={40} ring={isMe} />
+                  <Avatar src={row.avatar_url} size={36} ring={isMe} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-lg font-bold">{row.nombre}</span>
                     <span className="mt-[2px] block text-sm-lo text-fg-muted">
@@ -183,8 +168,7 @@ export function RolesScreen() {
                               setConfirming(row)
                               setOpen(null)
                             } else {
-                              change.mutate({ id: row.id, role })
-                              setDone({ nombre: row.nombre, role })
+                              change.mutate({ id: row.id, role, nombre: row.nombre })
                             }
                           }}
                         />
@@ -202,17 +186,17 @@ export function RolesScreen() {
                       {t('junta.roles.demoteBody')}
                     </p>
                     <div className="mt-7 flex gap-4">
-                      <button
-                        type="button"
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className="flex-1"
                         disabled={change.isPending}
                         onClick={() => {
-                          change.mutate({ id: row.id, role: 'member' })
-                          setDone({ nombre: row.nombre, role: 'member' })
+                          change.mutate({ id: row.id, role: 'member', nombre: row.nombre })
                         }}
-                        className="flex min-h-[46px] flex-1 items-center justify-center border-[1.5px] border-warning px-5 font-body text-md font-bold text-warning disabled:opacity-45 [text-wrap:balance]"
                       >
                         {t('junta.roles.demote')}
-                      </button>
+                      </Button>
                       <button
                         type="button"
                         onClick={() => setConfirming(null)}
@@ -245,33 +229,36 @@ export function RolesScreen() {
       ) : null}
 
       <div className={`pt-8 ${GUTTER}`}>
-        {picking ? (
+        {admins.data === undefined ? null : picking && noLlegida(members) ? (
+          <LecturaFallida query={members} className="" />
+        ) : picking ? (
           <MemberPicker
             rows={members.data ?? []}
             loading={members.isPending}
             busy={change.isPending}
             onPick={(row) => {
-              change.mutate({ id: row.id, role: 'admin' })
-              setDone({ nombre: row.nombre, role: 'admin' })
+              change.mutate({ id: row.id, role: 'admin', nombre: row.nombre })
             }}
             onCancel={() => setPicking(false)}
           />
         ) : (
-          <button
-            type="button"
-            onClick={() => setPicking(true)}
-            className="flex min-h-[54px] w-full items-center justify-center border-[1.5px] border-dashed border-[var(--ds-border-input)] px-7 py-6 font-body text-lg font-bold text-fg [text-wrap:balance]"
-          >
+          <Button variant="secondary" onClick={() => setPicking(true)}>
             {t('junta.roles.nameAdmin')}
-          </button>
+          </Button>
         )}
       </div>
 
-      <RecentChanges rows={changes.data ?? []} pending={changes.isPending} locale={locale} />
+      {noLlegida(changes) ? (
+        <LecturaFallida query={changes} />
+      ) : (
+        <RecentChanges rows={changes.data ?? []} pending={changes.isPending} locale={locale} />
+      )}
 
       {/* Només l'owner. La base ho refusaria igualment, i un bloc que sempre
           falla és pitjor que cap. */}
-      {owner ? <TransferBlock admins={rows.filter((r) => r.role === 'admin')} /> : null}
+      {owner && admins.data !== undefined ? (
+        <TransferBlock admins={rows.filter((r) => r.role === 'admin')} />
+      ) : null}
     </main>
   )
 }
@@ -336,14 +323,8 @@ function RoleOption({
 
 function RoleTag({ role }: { readonly role: MemberRole }) {
   const { t } = useTranslation()
-  const brand = role === 'owner'
   return (
-    <span
-      className={
-        'flex-none px-[7px] py-[4px] text-2xs font-extrabold tracking-[0.1em] uppercase ' +
-        (brand ? 'bg-brand-cta text-on-brand' : 'bg-surface-6 text-fg-secondary')
-      }
-    >
+    <span className="flex-none text-sm-lo font-bold text-brand-label">
       {t(`junta.roles.role.${role}`)}
     </span>
   )
@@ -362,7 +343,7 @@ function RecentChanges({
 
   return (
     <section className={`mt-14 border-t border-surface-5 pt-9 ${GUTTER}`}>
-      <h2 className="eyebrow text-fg-muted">{t('junta.roles.recent')}</h2>
+      <h2 className="eyebrow text-fg">{t('junta.roles.recent')}</h2>
 
       {pending ? (
         <Skeleton className="mt-1">
@@ -399,13 +380,7 @@ function RecentChanges({
   )
 }
 
-/**
- * Una línia del registre en paraules.
- *
- * Quatre formes i no una amb interpolacions: «X ha fet Y admin» i «X li ha
- * tret l'admin a Y» no són la mateixa frase amb una paraula canviada en cap
- * dels tres idiomes, i el traspàs encara menys.
- */
+/** Quatre frases senceres perquè no es componen igual en els tres idiomes. */
 function sentence(row: RoleChange, t: Translate) {
   const actor = row.actor ?? t('junta.roles.someone')
   const target = row.target ?? t('junta.roles.someoneElse')
@@ -480,7 +455,7 @@ function MemberPicker({
                 onClick={() => onPick(r)}
                 className="flex min-h-[52px] w-full items-center gap-4 border-b border-surface-4 px-6 py-5 text-left"
               >
-                <Avatar src={r.avatar_url} size={32} />
+                <Avatar src={r.avatar_url} size={36} />
                 <span className="min-w-0 flex-1 truncate text-base font-semibold">{r.nombre}</span>
                 <span className="flex-none text-md font-bold text-brand-label">
                   {t('junta.roles.makeAdmin')}
@@ -502,7 +477,7 @@ function RolesSkeleton() {
           key={i}
           className="flex min-h-[64px] items-center gap-5 border-b border-surface-4 px-[var(--ds-gutter)] py-6"
         >
-          <SkeletonBar w="w-[40px]" h="h-[40px]" className="flex-none rounded-round" />
+          <SkeletonBar w="w-[36px]" h="h-[36px]" className="flex-none rounded-round" />
           <div className="min-w-0 flex-1">
             <SkeletonBar w="w-[48%]" h="h-[16px]" />
             <SkeletonBar w="w-[64%]" h="h-[11px]" className="mt-[2px]" />

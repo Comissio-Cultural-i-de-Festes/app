@@ -18,25 +18,8 @@ import { esApuntat, esborrenEl } from './viatger'
 import { fetchDemanaViatger, fetchMevaMarca, viatgerKeys } from './viatgerApi'
 
 /**
- * El registre de viatgers, a la fitxa de l'esdeveniment.
- *
- * NO BLOQUEJA EL SÍ. Dir que hi vas és un toc i es queda així; el que fa aquest
- * bloc és aparèixer just a sota, en ambre, i dir que falten les dades i per a
- * què. Posar el formulari entremig del «sí» hauria fet que qui té pressa —o qui
- * no porta el DNI a sobre— no s'apuntés, i la plaça és el que compta primer.
- *
- * ABANS DEL SÍ, UNA LÍNIA. Qui encara no s'ha apuntat sap ja què se li
- * demanarà, al costat del botó i no després: és la mateixa regla que la cara a
- * la llista d'assistents.
- *
- * DESPRÉS, FINS QUE S'ESBORREN. Les dades es poden revisar i canviar fins al
- * dia que se'n van soles, i el bloc diu quin dia és. Passat aquell dia ja no hi
- * ha res a dir i el bloc desapareix.
- *
- * Les consultes de l'esdeveniment i del resum de les assistències són les
- * mateixes claus que la pantalla: no surt cap petició de més. Mentre el resum
- * no arriba no se sap si hi vaig, i el bloc calla: la línia d'abans del sí, a
- * qui ja ha dit que sí, li diria que no consta.
+ * El bloc no bloqueja el sí: surt a sota i diu què falta i per què, fins al dia que les
+ * dades s'esborren. Mentre no hi ha resum, calla.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -92,7 +75,7 @@ export function ViatgerBlock({ eventId }: { readonly eventId: string }) {
 
   return (
     <section className={`pt-12 ${GUTTER}`}>
-      <h2 className="eyebrow text-fg-muted">{t('viatger.block.eyebrow')}</h2>
+      <h2 className="eyebrow text-fg">{t('viatger.block.eyebrow')}</h2>
 
       {meves.isPending ? (
         <SkeletonBar w="w-full" h="h-[96px]" className="mt-6" />
@@ -127,7 +110,7 @@ export function ViatgerBlock({ eventId }: { readonly eventId: string }) {
           </Button>
         </Notice>
       ) : (
-        <Notice as="div" tone="ok" className="mt-6">
+        <Notice as="div" className="mt-6">
           <p className="text-base font-bold [text-wrap:pretty]">{t('viatger.block.doneTitle')}</p>
           <p className="mt-3 text-sm text-fg-secondary [text-wrap:pretty]">
             {t('viatger.block.doneBody', { date: dia })}

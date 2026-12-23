@@ -10,15 +10,11 @@ import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { type Grau, configKeys, deleteGrau, fetchAllGraus, saveGrau } from './configApi'
 import { INPUT } from './formBits'
 import { JuntaHeader } from './JuntaHeader'
+import { Button } from '@/ui/Button/Button'
 
 /**
- * The degree list the first-run screen offers.
- *
- * Renaming is the one operation here that is not bookkeeping: `profiles.grau`
- * holds the name as free text, so a fixed typo has to be carried to everybody
- * who already picked it or the list and the people drift apart permanently,
- * with nothing anywhere that would report it. `admin_save_grau` does the
- * carrying; this screen just has to let somebody type.
+ * Canviar el nom s'ha de propagar perquè `profiles.grau` és text lliure; ho fa
+ * `admin_save_grau`.
  */
 
 interface Draft {
@@ -40,8 +36,9 @@ function GrausBlock() {
     setDraft(null)
     setConfirming(null)
     await client.invalidateQueries({ queryKey: configKeys.graus() })
-    // The picker asks per school and caches per school, so invalidating the
-    // list this screen reads would leave the first-run screen on the old one.
+    // El selector demana per escola i guarda en memòria per escola, així que
+    // invalidar la llista que llegeix aquesta pantalla deixaria la de primera
+    // vegada amb l'antiga.
     await client.invalidateQueries({ queryKey: onboardingKeys.allDegrees() })
   }
 
@@ -81,7 +78,7 @@ function GrausBlock() {
         const mine = rows.filter((g) => g.escola === escola)
         return (
           <section key={escola} className="pb-9">
-            <h3 className="eyebrow text-fg-muted">{t(`escola.${escola}`)}</h3>
+            <h2 className="eyebrow text-fg">{t(`escola.${escola}`)}</h2>
 
             {mine.length === 0 ? (
               <p className="mt-4 text-md text-fg-muted">{t('junta.config.graus.empty')}</p>
@@ -108,6 +105,7 @@ function GrausBlock() {
                       className="flex min-h-[60px] items-center gap-4 border-b border-surface-4 py-4"
                     >
                       <button
+                        id={grau.id}
                         type="button"
                         disabled={busy}
                         onClick={() => {
@@ -121,16 +119,16 @@ function GrausBlock() {
 
                       {confirming === grau.id ? (
                         <span className="flex flex-none items-center gap-3">
-                          <button
-                            type="button"
+                          <Button
+                            variant="secondary"
+                            size="sm"
                             disabled={busy}
                             onClick={() => {
                               remove.mutate(grau.id)
                             }}
-                            className="min-h-[44px] border-[1.5px] border-[var(--ds-warning)] px-4 text-sm font-bold text-[var(--ds-warning)] disabled:opacity-60"
                           >
                             {t('actions.confirm')}
-                          </button>
+                          </Button>
                           <button
                             type="button"
                             onClick={() => {
@@ -144,6 +142,7 @@ function GrausBlock() {
                       ) : (
                         <button
                           type="button"
+                          aria-describedby={grau.id}
                           disabled={busy}
                           onClick={() => {
                             setConfirming(grau.id)
@@ -159,8 +158,8 @@ function GrausBlock() {
               </ul>
             )}
 
-            {/* Says what it does before it is pressed, and what it will affect:
-                the confirmation above is about a list, not about a person. */}
+            {/* Diu què fa abans de prémer-lo, i a què afectarà: la confirmació de més
+                amunt és sobre una llista, no sobre una persona. */}
             {confirming !== null && mine.some((g) => g.id === confirming) ? (
               <p className="mt-4 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
                 {t('junta.config.graus.removeSure')}
@@ -182,17 +181,17 @@ function GrausBlock() {
                 />
               </div>
             ) : (
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                className="mt-5"
                 disabled={busy}
                 onClick={() => {
                   setConfirming(null)
                   setDraft({ id: null, escola, nom: '', ordre: String(mine.length + 1) })
                 }}
-                className="mt-5 min-h-[46px] w-full border-[1.5px] border-surface-7 px-6 text-md font-bold text-fg-secondary disabled:opacity-60"
               >
                 {t('junta.config.graus.add')}
-              </button>
+              </Button>
             )}
           </section>
         )
@@ -238,16 +237,11 @@ function DraftForm({
           onChange={(e) => {
             onChange({ ...draft, ordre: e.target.value })
           }}
-          className="min-h-[46px] w-[86px] flex-none border-[1.5px] border-surface-7 bg-surface-1 px-4 text-center text-lg font-bold text-fg outline-none focus:border-brand-strong"
+          className="min-h-[46px] w-[86px] flex-none border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 px-4 text-center text-lg font-bold text-fg outline-none focus:border-brand-strong"
         />
-        <button
-          type="button"
-          disabled={!valid || busy}
-          onClick={onSave}
-          className="min-h-[46px] flex-1 bg-brand-cta px-6 text-md font-bold text-on-brand disabled:opacity-50"
-        >
+        <Button size="sm" className="flex-1" disabled={!valid || busy} onClick={onSave}>
           {busy ? t('state.updating') : t('actions.save')}
-        </button>
+        </Button>
         <button
           type="button"
           onClick={onCancel}
@@ -272,13 +266,13 @@ const GUTTER = 'px-[var(--ds-gutter)]'
 export function GrausScreen() {
   const { t } = useTranslation()
   return (
-    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+32px)]">
+    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+32px)] lg:mx-auto lg:max-w-[960px]">
       <JuntaHeader
         viaHistory
         to="/junta"
         label={t('junta.back')}
         title={t('junta.config.graus.title')}
-        className="lg:hidden"
+        senseTornar
       />
       <div className={`pt-8 ${GUTTER}`}>
         <GrausBlock />

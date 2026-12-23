@@ -8,19 +8,11 @@ import { Sheet, SheetClose } from '@/ui/Sheet/Sheet'
 
 import { type BadgeRow, badgeKeys, fetchHolders } from './api'
 import type { BadgeCard } from './catalogue'
+import { Dibuix } from './Plafo'
 
 /**
- * Una insígnia, de prop.
- *
- * Dues coses que la graella no pot dir. La primera són els nivells: qui en
- * porta disset ha de veure que el cinc va caure a l'octubre, el deu al desembre
- * i quina activitat va fer caure cadascun — tres dates que a la targeta
- * petita no hi caben.
- *
- * La segona és quanta gent la té, i és la que fa que una insígnia sigui una
- * cosa compartida i no un adhesiu privat. Surt d'una funció i no de la taula:
- * `badges` només és llegible per un mateix, igual que `points_log`, i el
- * recompte viatja com viatja el rànquing.
+ * Els nivells amb data i activitat, i quanta gent la té (per RPC: `badges` només deixa
+ * llegir les pròpies).
  */
 
 export function BadgeSheet({
@@ -51,15 +43,12 @@ export function BadgeSheet({
         <SheetClose onClose={onClose} />
       </div>
       <div className="mt-4 flex items-center gap-7">
-        <span
-          aria-hidden="true"
-          className={
-            'grid size-[76px] flex-none place-items-center ' +
-            (earned ? 'bg-on-brand text-brand-strong' : 'border border-surface-5 text-fg-muted')
-          }
-        >
-          <card.Mark size={42} />
-        </span>
+        <Dibuix
+          card={card}
+          earned={new Set(rows.map((row) => row.codi))}
+          buit={!earned}
+          className="w-[112px] flex-none -rotate-6 drop-shadow-[0_1.5px_0_rgb(0_0_0/0.28)]"
+        />
         <div className="min-w-0">
           {earned ? (
             <p className="text-sm font-bold text-fg-secondary">{t('badges.earned')}</p>
@@ -83,9 +72,7 @@ export function BadgeSheet({
           </div>
         )
       ) : (
-        // Els tres nivells d'una sola insígnia. El pendent porta el número que
-        // hi ha ara, que és l'única part que empeny — i empeny dient on ets, no
-        // el que et falta.
+        // El pendent diu quants en portes, no quants en falten.
         <ul className="mt-7">
           {card.levels.map((level, i) => {
             const code = card.codes[i]
@@ -119,11 +106,10 @@ export function BadgeSheet({
                 <span
                   key={src}
                   className={
-                    'box-content rounded-full border-2 border-surface-2 ' +
-                    (i === 0 ? '' : '-ml-[9px]')
+                    'box-content rounded-full border-2 border-app ' + (i === 0 ? '' : '-ml-[9px]')
                   }
                 >
-                  <Avatar src={src} size={28} />
+                  <Avatar src={src} size={26} />
                 </span>
               ))}
             </span>
@@ -133,8 +119,6 @@ export function BadgeSheet({
           </p>
         </div>
       )}
-
-      <p className="mt-6 text-sm-lo text-fg-muted-lo [text-wrap:pretty]">{t('badges.footer')}</p>
     </Sheet>
   )
 }

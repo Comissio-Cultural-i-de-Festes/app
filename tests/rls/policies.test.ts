@@ -3,17 +3,8 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { anonClient, as, F, rpc, serviceClient } from './helpers'
 
 /**
- * A note on what these assert, because it is easy to write a version of this
- * file that passes forever regardless of the policies.
- *
- * An UPDATE filtered out by RLS returns HTTP 200 with an empty array. A
- * revoked privilege returns 42501. `expect(data).toHaveLength(0)` passes in
- * both cases — and keeps passing the day somebody deletes the protection.
- *
- * So: where the answer is "never", the schema enforces it with a grant and the
- * test asserts the error code. Where it depends on the row, it is a policy and
- * the test checks an allowed row and a denied row together, so an over-broad
- * policy fails.
+ * Un UPDATE filtrat per RLS torna 200 buit i un privilegi revocat 42501: cada prova
+ * comprova el que toca, amb un cas permès al costat.
  */
 
 describe('points_log is unreachable from a client', () => {
@@ -51,16 +42,8 @@ describe('points_log is unreachable from a client', () => {
 
 describe('un ajust a mà, pel camí que fa servir la pantalla', () => {
   /**
-   * Les regles de la migració 72 vistes des de fora, que és l'única vista que
-   * compta: `award_points` té el grant per a `authenticated` sencer, o sigui
-   * que qualsevol de la junta la pot cridar des de la consola del navegador
-   * amb els paràmetres que vulgui. El que la pgTAP prova des de dins, això ho
-   * prova a través de Kong i PostgREST amb un token de debò.
-   *
-   * Cada cas que escriu deixa una fila —`points_log` és append-only i aquesta
-   * suite no desfà res—, així que cap asserció compta files: es llegeix la
-   * fila per l'id que torna la RPC, i la nota porta la marca de temps de la
-   * passada perquè dues execucions no es trepitgin.
+   * `award_points` es pot cridar des de la consola. La suite no desfà res: es llegeix
+   * per id, no es compten files.
    */
   const marca = () => `prova rls ${String(Date.now())}`
 
@@ -174,19 +157,8 @@ describe('un ajust a mà, pel camí que fa servir la pantalla', () => {
 
 describe('l’escala de punts i el motiu de cotxe que en va sortir', () => {
   /**
-   * La issue #2 —un sol motiu per haver portat gent— vista des de fora de la
-   * base de dades, que és l’únic lloc des d’on es pot explotar el que tancava.
-   *
-   * `point_values` té grant de taula sencer per a `authenticated` i
-   * `award_points` té grant d’execució per a `authenticated` sencer: qui vulgui
-   * saltar-se la pantalla només ha d’obrir la consola del navegador. Per això
-   * la garantia de la migració 76 —que `conduir` ja no es pot crear— només val
-   * del tot si es comprova per aquí, amb un token de debò i passant per Kong i
-   * PostgREST. La pgTAP ho prova des de dins; això és l’altra meitat.
-   *
-   * Cap cas d’aquest bloc deixa l’escala canviada: els que escriuen hi tornen a
-   * posar el valor que ja hi havia. La suite no desfà res i la base és
-   * compartida.
+   * Migració 76: `conduir` no es pot crear. Els casos que escriuen tornen a deixar el
+   * valor.
    */
 
   it('la porta es baixa tres motius, i cap d’ells és conduir', async () => {
@@ -361,11 +333,7 @@ describe('l’escala de punts i el motiu de cotxe que en va sortir', () => {
   })
 
   it('i el soci veu la fila de desembre amb el motiu vell al seu llibre major', async () => {
-    // El CHECK de `points_log` no s’ha retallat, i per això una fila de
-    // `conduir` d’abans de la 71 continua sent llegible pel seu amo. La posa el
-    // `service_role`, que és l’únic camí que queda per escriure-la ara que ni
-    // la RPC ni cap grant ho permeten — i és exactament el que la fa un bon
-    // substitut de la fila de desembre.
+    // La fila la posa `service_role`, l'únic camí que queda.
     const service = serviceClient()
     const { data: posada, error: posar } = await service
       .from('points_log')
@@ -426,10 +394,10 @@ describe('identity cannot be self-assigned', () => {
   })
 
   it('select(*) on profiles works and carries nothing sensitive', async () => {
-    // This is why the credential and the phone number are in their own tables.
-    // Revoking them at the column level protected them just as well, but it
-    // made `*` fail — and a guarantee that shows up as a permission error on
-    // an ordinary query is a guarantee somebody eventually removes.
+    // Per això la credencial i el número de telèfon són a les seves pròpies taules.
+    // Revocar-los a nivell de columna els protegia igual, però feia fallar `*`,
+    // i una garantia que es manifesta com un error de permisos en una consulta
+    // normal és una garantia que algú acaba traient.
     const member = await as('alfa')
     const { data, error } = await member
       .from('profiles')
@@ -446,18 +414,8 @@ describe('identity cannot be self-assigned', () => {
 })
 
 /**
- * L'Instagram: públic a posta, i només un nom d'usuari.
- *
- * El pgTAP 450 prova el mateix des de dins de la base de dades. Aquí importa
- * perquè aquesta és la capa que veu què torna PostgREST de debò: que el
- * `grant update (instagram)` arriba fins al client, que el `CHECK` surt com un
- * 23514 i no com un 200 amb zero files, i que la columna nova viatja dins del
- * `select` que fa l'app.
- *
- * EL NOM ÉS DIFERENT A CADA EXECUCIÓ. Aquesta suite escriu sobre la base de
- * dades i no desfà res: amb una constant, la segona passada comprovaria el que
- * hi havia deixat la primera i passaria encara que l'escriptura hagués deixat
- * de funcionar.
+ * L'Instagram a través de PostgREST. El nom canvia a cada execució perquè la suite no
+ * desfà res.
  */
 describe('the Instagram handle is public on purpose, and is only a handle', () => {
   const handle = `alfa_${String(Date.now())}`.slice(0, 30)
@@ -548,12 +506,8 @@ describe('the Instagram handle is public on purpose, and is only a handle', () =
   })
 
   it('and a member cannot write somebody else’s', async () => {
-    // EL VALOR D'ABANS, CAPTURAT. Deia `not.toBe('segrestat')`, i això passava
-    // de dues maneres sense provar res: si la lectura de servei fallava,
-    // `theirs` quedava a `undefined` i `undefined` tampoc no és 'segrestat';
-    // i encara que anés bé, descartar UN valor concret no és comprovar que la
-    // fila no s'ha mogut —hi cabria qualsevol altra escriptura—. El pgTAP 450
-    // ja ho fa així amb una taula temporal; aquí faltava.
+    // S'ha de comparar amb el valor d'abans: `not.toBe` passava encara que la lectura
+    // fallés.
     const { data: abans, error: errAbans } = await serviceClient()
       .from('profiles')
       .select('instagram')
@@ -600,9 +554,10 @@ describe('the two things that are not the association’s business', () => {
   })
 
   it('and not even by an admin', async () => {
-    // There is no admin policy on profile_secret, on purpose. The junta never
-    // needs a token — check_in() resolves it inside a definer function — and
-    // one compromised admin account must not yield 300 forgeable credentials.
+    // No hi ha cap política d'admin sobre profile_secret, a propòsit. La junta
+    // mai no necessita un token — check_in() el resol dins d'una funció definer —
+    // i un sol compte d'admin compromès no ha de donar 300 credencials
+    // falsificables.
     const admin = await as('junta_alfa')
     const { data } = await admin.from('profile_secret').select('id')
 
@@ -629,8 +584,8 @@ describe('the two things that are not the association’s business', () => {
   })
 
   it('and a member can set their own', async () => {
-    // Update, not upsert: the row is created by the signup trigger, so it is
-    // always there and INSERT is deliberately not granted.
+    // Update, no upsert: la fila la crea el trigger de registre, així que sempre hi
+    // és, i INSERT no es concedeix a propòsit.
     const member = await as('alfa')
     const { data, error } = await member
       .from('profile_contact')
@@ -641,7 +596,8 @@ describe('the two things that are not the association’s business', () => {
     expect(error).toBeNull()
     expect(data?.[0]?.telefon).toBe('+1 555 0101')
 
-    // Somebody else's is filtered out by the policy, so it matches no rows.
+    // La d'una altra persona queda filtrada per la política, així que no coincideix
+    // amb cap fila.
     const { data: theirs } = await member
       .from('profile_contact')
       .update({ telefon: '+1 555 0199' })
@@ -696,12 +652,8 @@ describe('scheduled content is filtered by the server clock', () => {
     // la que decideix.
     const svc = serviceClient()
 
-    // Una fila de punts sobre cada esdeveniment, o la prova no mira res:
-    // sense cap fila que hi apunti, no trobar el títol és no haver preguntat.
-    // Les posa la prova i no el seed —quin esdeveniment té punts al seed
-    // canvia, i una prova que ho dóna per fet passa en una base bruta i falla
-    // en una neta. Idempotents pel `client_request_id`, que té índex únic
-    // parcial: la segona passada les refusa i tant li fa.
+    // Sense cap fila de punts la prova no miraria res; són idempotents pel
+    // `client_request_id`.
     for (const [eventId, request] of [
       [F.e2, '00000000-0000-4000-8000-0000000044e2'],
       [F.e1, '00000000-0000-4000-8000-0000000044e1'],
@@ -773,8 +725,8 @@ describe('scheduled content is filtered by the server clock', () => {
 
 describe('attendance visibility survives PostgREST, not just SQL', () => {
   it('an embed does not leak the maybes and the nos', async () => {
-    // The shape pgTAP can never see. RLS applies per table inside an embed,
-    // but that is worth proving rather than assuming.
+    // La forma que pgTAP mai no pot veure. RLS s'aplica taula per taula dins d'un
+    // embed, però val la pena demostrar-ho en lloc de suposar-ho.
     const member = await as('alfa')
     const { data, error } = await member
       .from('events')
@@ -792,10 +744,11 @@ describe('attendance visibility survives PostgREST, not just SQL', () => {
   })
 
   it('an exact count is the filtered count, not the real one', async () => {
-    // `select('id')` and not `select('*')`: migration 34 took the table-wide
-    // SELECT off attendances and gave it back column by column, so that no
-    // member can list the storage path of everybody else's face. A star from a
-    // member is now a privilege error rather than a filtered count.
+    // `select('id')` i no `select('*')`: la migració 34 va treure el SELECT de
+    // taula completa d'attendances i el va tornar columna per columna, perquè cap
+    // soci pugui llistar la ruta d'emmagatzematge de la cara de qualsevol altre.
+    // Un asterisc d'un soci és ara un error de privilegi en lloc d'un recompte
+    // filtrat.
     const member = await as('alfa')
     const { count } = await member
       .from('attendances')
@@ -807,9 +760,9 @@ describe('attendance visibility survives PostgREST, not just SQL', () => {
       .select('*', { count: 'exact', head: true })
       .eq('event_id', F.e1)
 
-    // Not an absolute number: the check-in suite runs first and turns a
-    // couple of rows into 'asistio'. What must hold is that the count is
-    // filtered, and that nothing outside the public list is inside it.
+    // No és un número absolut: la suite de fitxades s'executa primer i converteix
+    // un parell de files en 'asistio'. El que ha de passar és que el recompte
+    // està filtrat, i que no hi ha res fora de la llista pública dins d'ell.
     expect(actual).toBeGreaterThan(count ?? 0)
 
     const { data: visible } = await member.from('attendances').select('estado').eq('event_id', F.e1)
@@ -844,10 +797,10 @@ describe('the ranking publishes aggregates without publishing the ledger', () =>
 describe('anon', () => {
   it('reads nothing', async () => {
     const anon = anonClient()
-    // Written out one by one rather than looped over a list of names: the
-    // client is typed, so each name here is checked against the real schema
-    // and a table renamed out from under this test stops compiling instead of
-    // quietly passing because the request 404s.
+    // Escrit un per un en lloc de fer un bucle sobre una llista de noms: el client
+    // està tipat, així que cada nom aquí es comprova contra l'esquema real, i una
+    // taula reanomenada de sota seu fa que aquest test deixi de compilar en lloc
+    // de passar en silenci perquè la petició retorna 404.
     const reads = [
       ['profiles', anon.from('profiles').select('*').limit(1)],
       ['events', anon.from('events').select('*').limit(1)],
@@ -874,13 +827,13 @@ describe('anon', () => {
     const expired = await rpc<Preview>(anon, 'invite_preview', { p_codi: 'ALFA-OLD1' })
     const missing = await rpc<Preview>(anon, 'invite_preview', { p_codi: 'NO-EXISTEIX' })
 
-    // A valid code also carries its expiry, because the invitation screen
-    // shows it. No leak: the caller already holds the code.
+    // Un codi vàlid també porta la seva caducitat, perquè la pantalla d'invitació la
+    // mostra. Sense fuga: qui crida ja té el codi.
     expect(valid.data).toMatchObject({ valid: true })
 
-    // The negative answers carry nothing at all, and they are byte-identical
-    // to each other. That is the property that stops a code being probed for
-    // having once been real, or for having just run out.
+    // Les respostes negatives no porten res en absolut, i són byte a byte idèntiques
+    // entre si. Aquesta és la propietat que impedeix sondejar un codi per veure si
+    // alguna vegada va ser real, o si acaba de caducar.
     expect(revoked.data).toEqual({ valid: false })
     expect(expired.data).toEqual({ valid: false })
     expect(missing.data).toEqual({ valid: false })
@@ -893,8 +846,9 @@ describe('anon', () => {
 })
 
 describe('a door photo can only be signed by whose face it is', () => {
-  // The wall the whole diptych rests on, and the one pgTAP cannot see: signing
-  // a URL is an HTTP call into the storage API, not a SELECT anybody can run.
+  // La paret sobre la qual descansa tot el díptic, i la que pgTAP no pot veure:
+  // signar una URL és una crida HTTP a l'API d'emmagatzematge, no un SELECT que
+  // algú pugui executar.
   const BUCKET = 'door-photos'
   const mine = `sortida/${F.e1}/${F.alfa}/rls.jpg`
   const theirs = `sortida/${F.e1}/${F.bravo}/rls.jpg`
@@ -926,8 +880,8 @@ describe('a door photo can only be signed by whose face it is', () => {
 
   it('and hides the exit half from the junta, which the camera screen promises', async () => {
     // «Aquesta foto no la veu ningú més. Ni la junta, ni el grup, ni el
-    // rànquing» is printed on the screen that takes the picture. A promise
-    // made there has to hold here.
+    // rànquing» s'imprimeix a la pantalla que fa la foto. Una promesa feta allà
+    // ha de complir-se aquí.
     const junta = await as('junta_alfa')
     for (const path of [mine, theirs]) {
       const { error } = await junta.storage.from(BUCKET).createSignedUrl(path, 60)
@@ -948,15 +902,15 @@ describe('a door photo can only be signed by whose face it is', () => {
     const { error } = await junta.storage.from(BUCKET).createSignedUrl(door, 60)
     expect(error).toBeNull()
 
-    // And a member still cannot look at somebody else's door photograph.
+    // I un soci encara no pot mirar la foto de porta d'un altre.
     const member = await as('alfa')
     const denied = await member.storage.from(BUCKET).createSignedUrl(door, 60)
     expect(denied.error).not.toBeNull()
   })
 
   it('lets you upload your own entry photo now that you are the one taking it', async () => {
-    // Migration 36 moved `entrada/` from the junta to the member: the scanner
-    // stopped firing by itself, so the folder belongs to whose face it is.
+    // La migració 36 va moure `entrada/` de la junta al soci: l'escàner ja no
+    // dispara sol, així que la carpeta pertany a qui és la seva cara.
     const member = await as('alfa')
     const body = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xd9])], { type: 'image/jpeg' })
 
@@ -977,12 +931,13 @@ describe('a door photo can only be signed by whose face it is', () => {
   })
 
   it('lets you delete your own exit photo and nobody else do it', async () => {
-    // The one thing pgTAP cannot reach: `storage.protect_delete()` refuses
-    // every direct DELETE, so the policy only ever runs behind the API.
+    // L'única cosa que pgTAP no pot tocar: `storage.protect_delete()` refusa
+    // qualsevol DELETE directe, així que la política només s'executa darrere de
+    // l'API.
     const bravo = await as('bravo')
     const refused = await bravo.storage.from(BUCKET).remove([mine])
-    // The API reports a refused delete as an empty result rather than an
-    // error, so the object still being there is the assertion.
+    // L'API informa d'un esborrat refusat com un resultat buit en lloc d'un error,
+    // així que el que s'ha d'afirmar és que l'objecte encara hi és.
     expect(refused.data?.length ?? 0).toBe(0)
 
     const member = await as('alfa')
@@ -1011,8 +966,8 @@ describe('ratxes i insígnies', () => {
     expect(error).toBeNull()
     expect(typeof data?.actual).toBe('number')
     expect(typeof data?.millor).toBe('number')
-    // The invariant that has to hold for every possible history: you cannot be
-    // on a longer run right now than the longest run you have ever had.
+    // L'invariant que ha de complir qualsevol historial possible: no pots estar en
+    // una ratxa més llarga ara mateix que la ratxa més llarga que has tingut mai.
     expect(data!.actual).toBeLessThanOrEqual(data!.millor)
     expect(data!.hi_has_anat).toBeLessThanOrEqual(data!.compten)
 
@@ -1032,9 +987,10 @@ describe('ratxes i insígnies', () => {
     expect(first.error).toBeNull()
     expect(first.data?.map((b) => b.codi)).toContain('primera')
 
-    // Idempotence is the whole reason this can be called on every screen open.
-    // It also makes this test rerunnable, which matters: this suite writes to
-    // the same database and rolls nothing back.
+    // La idempotència és la raó perquè això es pugui cridar a cada obertura de
+    // pantalla. També fa que aquest test es pugui tornar a executar, cosa que
+    // importa: aquesta suite escriu a la mateixa base de dades i no fa rollback
+    // de res.
     const second = await member.rpc('my_badges')
     expect(second.data?.length).toBe(first.data?.length)
   })
@@ -1053,10 +1009,10 @@ describe('ratxes i insígnies', () => {
   })
 
   it('counts who else has one without opening the table', async () => {
-    // The sheet says «la tenen 23 de 97». `badges` is readable only for
-    // yourself, so if this ever starts returning nothing the count silently
-    // disappears from the screen rather than erroring — hence asserting the
-    // shape and not just the absence of an error.
+    // El full diu «la tenen 23 de 97». `badges` només és llegible per a un mateix,
+    // així que si això comença a retornar res, el recompte desapareix de la
+    // pantalla en silenci en lloc de donar error — d'aquí que s'afirmi la forma
+    // i no només l'absència d'error.
     interface Holders {
       codi: string
       quants: number
@@ -1156,11 +1112,7 @@ describe('galeria', () => {
     expect(denied.error).not.toBeNull()
   })
 
-  // LA PORTA QUE pgTAP NO POT PROVAR. La migració 56 va tapar quatre camins cap
-  // a una reunió d'àmbit junta, i aquest és l'únic que no té signatura a
-  // nivell de SQL: el fitxer es servia igual que abans encara que la fila de
-  // `event_photos` ja no es veiés. Les dues meitats van juntes perquè una tanca
-  // massa ampla ha de fer fallar alguna cosa aquí.
+  // Migració 56: la descàrrega del fitxer només es pot provar aquí.
   it('does not serve a junta meeting gallery to a member, and still serves it to the junta', async () => {
     const REUNIO_JUNTA = '00000000-0000-4000-8000-0000000000e9'
     const svc = serviceClient()
@@ -1196,16 +1148,7 @@ describe('galeria', () => {
   })
 
   it('keeps who reported a photo away from whoever posted it', async () => {
-    // AQUEST TEST NO PROVAVA RES. Afirmava que tota fila que l'alfa veu és
-    // seva, sobre una taula on ningú no havia inserit mai amb èxit: l'únic
-    // intent de tota la suite era el de sota, que ha de fallar. `photo_reports`
-    // quedava buida a cada passada i `[].every(...)` és cert tant si la
-    // política filtra com si no.
-    //
-    // I l'insert tampoc: `photo_id` era `F.e1`, que és l'id d'un ESDEVENIMENT i
-    // no d'una foto, així que l'error que s'afirmava podia ser el de la clau
-    // forana i no el de la política. Ara la foto existeix, i el refús és el que
-    // es vol.
+    // La foto ha d'existir, o el refús podria ser de la clau forana.
     const svc = serviceClient()
     const stamp = `${String(Date.now())}${String(Math.floor(Math.random() * 1000))}`
 
@@ -1267,15 +1210,7 @@ describe('galeria', () => {
 })
 
 describe('an avatar is yours to change and everybody else to look at', () => {
-  // El bucket de la migració 42. Com el dels díptics, això només es pot provar
-  // per l'API: signar una URL és una crida HTTP a storage, i
-  // `storage.protect_delete()` refusa qualsevol DELETE directe, o sigui que la
-  // política d'esborrat no s'executa mai des de pgTAP.
-  //
-  // I la diferència amb `door-photos` és el punt de tot el fitxer: un avatar
-  // el veu tothom qui ja veu el nom de la persona, i una foto de porta no la
-  // veu ni la junta. Les dues meitats van juntes al mateix `describe` perquè
-  // una política massa ampla ha de fer fallar alguna cosa.
+  // Signar i esborrar només passen per l'API d'storage.
   const BUCKET = 'avatars'
   const body = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xd9])], { type: 'image/jpeg' })
 
@@ -1416,13 +1351,7 @@ describe('who is waiting for a reveal is a number, not a list', () => {
 })
 
 describe('a junta-scoped meeting does not exist for a member', () => {
-  // pgTAP ja ho asserta des de dins de la base; això comprova que PostgREST no
-  // obri cap porta que el SQL tanca. És la capa que veu el que el SQL no pot:
-  // una vista que hagués oblidat `security_invoker`, o un embed que arribi a la
-  // taula per un altre camí.
-  // Un identificador que no fa servir ningú més. Aquesta suite escriu a la
-  // mateixa base i no desfà res, o sigui que un que ja sigui d'un fixture de
-  // pgTAP deixa aquell fitxer sense poder tornar a inserir el seu.
+  // L'identificador no el fa servir cap fixture de pgTAP, perquè la suite no desfà res.
   const MEETING = '00000000-0000-4000-8000-00000000fc01'
 
   beforeAll(async () => {
@@ -1523,16 +1452,7 @@ describe('a junta-scoped meeting does not exist for a member', () => {
 })
 
 describe('a push subscription goes in through the RPC and nowhere else', () => {
-  // AQUESTA PROVA NO EXISTIA I PER AIXO EL PUSH VA ARRIBAR TRENCAT A
-  // PRODUCCIO. El client feia un upsert sobre `push_subscription`, i un
-  // `on conflict do update` exigeix SELECT sobre la taula —Postgres l'ha de
-  // llegir per resoldre el conflicte—, un SELECT que es nega a posta perque
-  // les claus d'una subscripcio son la capacitat d'enviar avisos al mobil de
-  // qui la va crear.
-  //
-  // Les proves de dins de la base miraven els grants i deien que hi havia
-  // INSERT i UPDATE, cosa certa i inutil. Aquesta capa es la que ho hauria vist
-  // el primer dia, perque es la que fa la peticio de debo.
+  // El client feia un upsert, que demana SELECT: només es veu fent la petició de debò.
   const ENDPOINT = 'https://fcm.googleapis.com/fcm/send/AUDIT-rls-' + process.pid
 
   it('the member can save their own through the RPC', async () => {
@@ -1583,13 +1503,7 @@ describe('a push subscription goes in through the RPC and nowhere else', () => {
 })
 
 describe('els avisos de la junta, vistos des de fora', () => {
-  // AQUESTA CAPA VEU UNA COSA QUE LA PGTAP NO POT VEURE: que la fitxa d'un
-  // altre no arriba pel cable. Dins de la base, `avisos_select_self_or_admin`
-  // i un `where user_id = ...` donen el mateix resultat i no es distingeixen;
-  // aqui la peticio es fa de debo, amb el token de qui la fa.
-  //
-  // RERUNNABLE, com tota aquesta suite: no fa rollback, o sigui que cada cas
-  // es marca amb el pid i mai no dona per fet que la taula estigui buida.
+  // Amb el token real; no fa rollback, així que cada cas es marca amb el pid.
   const MARCA = `rls-${String(process.pid)}`
 
   it('un soci no pot escriure a avisos de cap de les tres maneres', async () => {

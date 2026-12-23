@@ -3,11 +3,11 @@ import type { Escola } from '@/lib/model'
 import { supabase } from '@/lib/supabase'
 
 /**
- * Invitations, and the people waiting behind them.
+ * Les invitacions, i la gent que espera darrere.
  *
- * The code itself is minted by the database — the client used to have to
- * invent the string and then handle a unique violation it did not expect — and
- * both creating and revoking leave an audit row. See migration 16.
+ * El codi en si el crea la base de dades: abans el client l'havia d'inventar i
+ * després gestionar una violació d'unicitat que no esperava. Tant crear com
+ * revocar deixen una fila d'auditoria. Vegeu la migració 16.
  */
 
 export interface InviteRow {
@@ -58,12 +58,12 @@ export function usesOf(invite: InviteRow): number {
 }
 
 /**
- * The one code that is live right now.
+ * L'únic codi que és viu ara mateix.
  *
- * "One code per group and that is it" is the whole model: a single string to
- * paste, and killing it is one action rather than an audit of which of nine
- * codes leaked. So the newest one that still works is the one the screen
- * shows, and the rest are history.
+ * «Un codi per grup i prou» és tot el model: una sola cadena per enganxar, i
+ * invalidar-la és una acció en lloc d'una auditoria de quin dels nou codis es
+ * va filtrar. Així que el més nou que encara funciona és el que mostra la
+ * pantalla, i la resta és historial.
  */
 export function activeInvite(rows: readonly InviteRow[], now = Date.now()): InviteRow | null {
   return (
@@ -98,13 +98,14 @@ export async function setMemberState(userId: string, estat: 'actiu' | 'baixa'): 
 }
 
 /**
- * The link that gets pasted into the group.
+ * L'enllaç que s'enganxa al grup.
  *
- * A query parameter and not a path, deliberately. The invitation has to
- * survive a round trip through Google's sign-in and back, and `?codi=` is the
- * shape that was tested end to end on a real iPhone from an installed app.
- * The prototype draws a prettier `comi.example/ABC-123`; a prettier link is
- * not worth re-testing the one flow nobody can debug remotely.
+ * Un paràmetre de consulta i no un camí, a propòsit. La invitació ha de
+ * sobreviure a un viatge d'anada i tornada per l'inici de sessió amb Google, i
+ * `?codi=` és la forma que es va provar de punta a punta en un iPhone real des
+ * d'una app instal·lada. El prototip dibuixa un `comi.example/ABC-123` més bonic;
+ * un enllaç més bonic no val la pena tornar a provar el flux que ningú no pot
+ * depurar de forma remota.
  */
 export function inviteLink(code: string, origin = window.location.origin): string {
   return `${origin}/?codi=${encodeURIComponent(code)}`

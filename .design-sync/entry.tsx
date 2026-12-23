@@ -1,18 +1,6 @@
 /**
- * The bundle entry for design-sync (`--entry`), and the only file in this
- * repo written for it. The app never imports it.
- *
- * app-comi is an application, not a published component library: there is no
- * `dist/` of compiled components and no `exports` map, so nothing tells the
- * converter what the design system IS. This file does — one explicit list of
- * everything that becomes a component in the published library. Adding a
- * component to it means adding a line here and an entry in
- * `.design-sync/config.json`'s `componentSrcMap`.
- *
- * It also carries `DesignPreviewProviders`, the wrapper `cfg.provider` puts
- * around every preview card: several of the pieces below read context — i18n
- * for their copy, the router for `<Link>`, react-query for cached data — and
- * render blank or throw without it.
+ * Llista del que design-sync publica; afegir un component és una línia aquí i una a
+ * `config.json`.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
@@ -21,31 +9,32 @@ import { MemoryRouter } from 'react-router'
 
 import i18n from '@/i18n'
 
-/* ── src/ui — the design system proper ─────────────────────────────────── */
+/* ── src/ui — el sistema de disseny pròpiament dit ──────────────────────── */
 export { Avatar } from '@/ui/Avatar/Avatar'
 export { Button, ButtonGroup } from '@/ui/Button/Button'
 export { FieldShell, TextField } from '@/ui/Field/Field'
 export { LogoMark, Wordmark } from '@/ui/Logo/Logo'
 export { TabBar } from '@/ui/TabBar/TabBar'
-export { HomeIcon, ProfileIcon, ProposalsIcon, QrIcon, RankingIcon } from '@/ui/TabBar/icons'
+export { QrIcon } from '@/ui/TabBar/icons'
 
-/* ── src/features — the pieces that draw rather than fetch ─────────────── */
+/* ── src/features — les peces que dibuixen en lloc de carregar dades ────── */
 export { GoogleButton } from '@/features/entry/GoogleButton'
-export { Cover, Fact, Places } from '@/features/event/detail'
+export { Fact } from '@/features/event/detail'
 export { JuntaHeader } from '@/features/junta/JuntaHeader'
 export { ExitPhotoCard } from '@/features/photos/ExitPhotoCard'
 export { CarDrawing } from '@/features/rides/CarDrawing'
 export { ShareCard } from '@/features/share/ShareCard'
 
 /**
- * Previews never fetch: a failed query must fall straight through to the
- * component's empty state instead of retrying for thirty seconds behind a
- * screenshot. A card that genuinely needs data seeds the cache itself.
+ * Les previsualitzacions mai no carreguen dades: una consulta fallida ha de caure
+ * directament a l'estat buit del component, en lloc de reintentar durant trenta
+ * segons darrere d'una captura de pantalla. Una targeta que de debò necessita
+ * dades omple la memòria cau ella mateixa.
  */
 /**
- * Catalan, always. The app's detector reads the browser's language, and a
- * headless chromium says `en-US` — so without this every preview card would
- * be captured in a language the association does not use.
+ * Sempre en català. El detector de l'app llegeix l'idioma del navegador, i un
+ * chromium sense interfície diu `en-US`; sense això, cada targeta de
+ * previsualització es capturaria en una llengua que l'associació no fa servir.
  */
 void i18n.changeLanguage('ca')
 
@@ -56,14 +45,8 @@ const previewQueryClient = new QueryClient({
 })
 
 /**
- * Cached data for one preview cell, from the bundle's own react-query.
- *
- * A preview cannot bring its own `QueryClientProvider`: importing
- * @tanstack/react-query into the card compiles a SECOND copy of the library,
- * whose context the bundled component never reads — the provider would be
- * there and the cache would look empty. Seeding has to happen on this side of
- * the bundle boundary, and per cell, so two cells can show two states of the
- * same query.
+ * La cau s'omple des del bundle: importar react-query a la targeta en crearia una
+ * segona còpia.
  */
 export function PreviewQuery({
   seed,
@@ -83,10 +66,10 @@ export function PreviewQuery({
 }
 
 /**
- * The three contexts this library reads: i18n for its Catalan copy, a router
- * for `<Link>`, react-query for cached data. **This is the wrapper a real
- * screen wants** — it adds no markup and no styling of its own, so it changes
- * nothing about layout.
+ * Els tres contexts que llegeix aquesta llibreria: i18n per al seu text en
+ * català, un router per a `<Link>`, react-query per a les dades en memòria cau.
+ * **Aquest és el wrapper que vol una pantalla real**: no afegeix cap marcatge ni
+ * estil propi, així que no canvia res de la maquetació.
  */
 export function AppComiProviders({ children }: { readonly children: ReactNode }) {
   return (
@@ -98,15 +81,7 @@ export function AppComiProviders({ children }: { readonly children: ReactNode })
   )
 }
 
-/**
- * `AppComiProviders` plus the preview card's own frame — **for the card grid
- * only**, never for a screen.
- *
- * The dark padded surface is not decoration: a card holds one component with
- * nothing around it, and these are drawn for `--ds-bg-app` with no light
- * theme, so an unpainted cell would show colours the app never puts on screen.
- * A screen gets that background from `base.css` instead.
- */
+/** Com `AppComiProviders` amb el fons de l'app, només per a la graella de targetes. */
 export function DesignPreviewProviders({ children }: { readonly children: ReactNode }) {
   return (
     <AppComiProviders>

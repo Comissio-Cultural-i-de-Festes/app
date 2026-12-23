@@ -1,23 +1,18 @@
 import { type RefObject, useEffect, useRef, useState } from 'react'
 
-import { loadDetector } from './decoder'
+import { forgetDecoder, loadDetector } from './decoder'
 
 /**
- * The rear camera, and a QR read out of it.
- *
- * `BarcodeDetector` is native on Android Chrome and absent on every iPhone, so
- * the ponyfill is imported unconditionally: it uses the native implementation
- * when there is one and a wasm decoder when there is not. Importing it lazily
- * keeps a decoder out of the bundle everybody else downloads.
- *
- * The loop runs on requestAnimationFrame rather than a timer. A timer keeps
- * firing while the phone is in a pocket with the screen off, and running the
- * detector is the most expensive thing this app does.
- *
- * The element's ref is passed in rather than handed back, so what this hook
- * returns is state and nothing else. A hook that returns a ref alongside state
- * makes every read of that object a ref read as far as the compiler can tell.
+ * `barcode-detector` fa de ponyfill (iOS no té `BarcodeDetector`). rAF i no un
+ * temporitzador, que seguiria amb la pantalla apagada. La ref ve de fora per al
+ * compilador.
  */
+
+/** Deu lectures per segon: amb una per fotograma, un mòbil mitjà no fa res més. */
+const READ_EVERY_MS = 100
+
+/** Un segon sencer sense poder llegir no és un fotograma dolent: falta el lector. */
+const FAILS_IN_A_ROW = 10
 
 export type CameraError = 'denied' | 'missing' | 'failed'
 
@@ -32,15 +27,13 @@ export function useCamera(
   onCode: (value: string) => void,
 ): Camera {
   const [error, setError] = useState<CameraError | null>(null)
-  // Un «failed» transitori —una altra app tenia la càmera, l'iPhone acabat de
-  // desbloquejar— deixava la porta morta fins que algú sortia de la pantalla i
-  // hi tornava, amb cua al davant. Aquest comptador és l'única dependència que
-  // fa tornar a executar l'efecte; canviar-lo és tornar a demanar la càmera.
+  // Comptador per tornar a demanar la càmera sense sortir de la pantalla després d'un
+  // error passatger.
   const [attempt, setAttempt] = useState(0)
 
-  // The callback changes on every render of the screen above. Kept in a ref so
-  // the camera is not torn down and restarted each time, which on a phone is a
-  // visible black flash and half a second of not scanning.
+  // La funció de callback canvia a cada render de la pantalla de dalt. Es guarda
+  // en una ref perquè la càmera no es desmunti i es torni a engegar cada cop,
+  // que en un telèfon és un flaix negre visible i mig segon sense escanejar.
   const latest = useRef(onCode)
   useEffect(() => {
     latest.current = onCode
@@ -50,6 +43,23 @@ export function useCamera(
     let stream: MediaStream | null = null
     let frame = 0
     let stopped = false
+    let starting = true
+    let denied = false
+
+    // El sistema pot prendre la càmera (una trucada, el mòbil bloquejat) i la
+    // imatge es queda negra. Amagada no es torna a demanar: ho fa el retorn.
+    const restart = () => {
+      if (!stopped && document.visibilityState === 'visible') setAttempt((n) => n + 1)
+    }
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible' || starting || denied) return
+      if (stream === null || stream.getTracks().some((track) => track.readyState === 'ended')) {
+        restart()
+      } else {
+        void videoRef.current?.play().catch(() => undefined)
+      }
+    }
+    document.addEventListener('visibilitychange', onVisible)
 
     async function start() {
       const video = videoRef.current
@@ -68,6 +78,8 @@ export function useCamera(
       } catch (cause) {
         if (stopped) return
         const name = cause instanceof DOMException ? cause.name : ''
+        denied = name === 'NotAllowedError'
+        starting = false
         setError(
           name === 'NotAllowedError' ? 'denied' : name === 'NotFoundError' ? 'missing' : 'failed',
         )
@@ -78,6 +90,7 @@ export function useCamera(
         return
       }
 
+      for (const track of stream.getTracks()) track.addEventListener('ended', restart)
       video.srcObject = stream
       await video.play().catch(() => undefined)
 
@@ -93,20 +106,34 @@ export function useCamera(
         return
       }
 
+      starting = false
       let busy = false
-      const tick = () => {
+      let last = -READ_EVERY_MS
+      let fails = 0
+      const tick = (now: number) => {
         frame = requestAnimationFrame(tick)
-        if (busy || video.readyState < 2) return
+        if (busy || video.readyState < 2 || now - last < READ_EVERY_MS) return
         busy = true
+        last = now
         void detector
           .detect(video)
           .then((codes) => {
+            fails = 0
             const first = codes[0]
             if (!stopped && first !== undefined && first.rawValue !== '') {
               latest.current(first.rawValue)
             }
           })
-          .catch(() => undefined)
+          .catch(() => {
+            fails += 1
+            if (stopped || fails < FAILS_IN_A_ROW) return
+            // Sense xarxa i sense el lector desat, la càmera es veuria bé i no
+            // llegiria res. S'oblida perquè el reintent el torni a baixar.
+            cancelAnimationFrame(frame)
+            for (const track of stream?.getTracks() ?? []) track.stop()
+            forgetDecoder()
+            setError('failed')
+          })
           .finally(() => {
             busy = false
           })
@@ -118,6 +145,7 @@ export function useCamera(
 
     return () => {
       stopped = true
+      document.removeEventListener('visibilitychange', onVisible)
       cancelAnimationFrame(frame)
       if (stream !== null) for (const track of stream.getTracks()) track.stop()
     }

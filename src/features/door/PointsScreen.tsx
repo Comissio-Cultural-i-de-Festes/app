@@ -6,6 +6,7 @@ import { Link, useParams } from 'react-router'
 import { fetchPointValues } from '@/features/junta/eventFormApi'
 import { Avatar } from '@/ui/Avatar/Avatar'
 
+import { byName, matchesName } from '@/lib/nom'
 import { errorKey } from '@/lib/errors'
 import { Button } from '@/ui/Button/Button'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
@@ -14,18 +15,11 @@ import { useBack } from '@/lib/useBack'
 import { awardPoints, doorKeys, fetchRoster } from './api'
 import { DoorEvent, type DoorIdentity, DoorSession } from './DoorEvent'
 import { doorMotives } from './motives'
+import { RosterNotice } from './RosterNotice'
 
 /**
- * Giving points to the people who did the work.
- *
- * Two taps, as the brief asks: mark the four who carried the speakers, then
- * tap the reason. Which reasons exist, what each is worth and in what order
- * they sit all come from `point_values` — see `motives.ts` for why the list is
- * not written here — so the scale can be re-tuned in June without a deploy.
- *
- * The list is who actually turned up — not who said yes — because this is used
- * while stacking chairs at the end, and the people who helped are by
- * definition the ones who were there.
+ * Punts per a qui ha ajudat: es marquen i es tria el motiu. L'escala surt de
+ * `point_values`; la llista, dels que han fitxat.
  */
 
 export function PointsScreen() {
@@ -44,6 +38,9 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
 
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
   const [given, setGiven] = useState<{ people: number; points: number } | null>(null)
+  const [query, setQuery] = useState('')
+  /** Quants l'han rebut ja de la tanda que hi ha en marxa, o de la que s'ha tallat. */
+  const [done, setDone] = useState(0)
 
   const roster = useQuery({
     queryKey: doorKeys.roster(id),
@@ -52,7 +49,10 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
   })
   const values = useQuery({ queryKey: doorKeys.pointValues(), queryFn: fetchPointValues })
 
-  const here = (roster.data ?? []).filter((r) => r.checked_in)
+  const here = (roster.data ?? [])
+    .filter((r) => r.checked_in)
+    .sort((a, b) => byName(a.nombre, b.nombre))
+  const found = here.filter((r) => matchesName(r.nombre, query.trim()))
   const motives = doorMotives(values.data)
 
   const award = useMutation({
@@ -64,12 +64,20 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
       userIds: string[]
       motivo: string
       punts: number
-    }) => awardPoints(userIds, id, motivo, punts),
-    onSuccess: async (_data, variables) => {
-      setGiven({ people: variables.userIds.length, points: variables.punts })
-      setPicked(new Set())
-      await client.invalidateQueries({ queryKey: ['ranking'] })
+    }) => {
+      setGiven(null)
+      setDone(0)
+      // Qui ja els té surt de la tria de seguida: si la tanda es talla, tornar a
+      // tocar el motiu no l'hi torna a sumar.
+      return awardPoints(userIds, id, motivo, punts, (userId) => {
+        setDone((n) => n + 1)
+        setPicked((previous) => new Set([...previous].filter((other) => other !== userId)))
+      })
     },
+    onSuccess: (_data, variables) => {
+      setGiven({ people: variables.userIds.length, points: variables.punts })
+    },
+    onSettled: () => client.invalidateQueries({ queryKey: ['ranking'] }),
   })
 
   function toggle(userId: string) {
@@ -106,28 +114,50 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
           )}
         </div>
         <DoorEvent identity={identity} />
-        <h1 className="display mt-3 text-d-s leading-tight">{t('door.pointsTitle')}</h1>
+        <h1 className="display mt-3 text-d-md leading-tight">{t('door.pointsTitle')}</h1>
         <p className="mt-3 text-sm text-fg-muted [text-wrap:pretty]">{t('door.pointsLede')}</p>
       </header>
 
-      {/* Only the roster scrolls, so focus can reach every row without landing
-          under the reasons. The header and reasons can scroll at large zoom. */}
+      {/* Només la llista fa scroll, perquè el focus pugui arribar a cada fila sense
+          caure sota els motius. La capçalera i els motius poden fer scroll amb
+          zoom gran. */}
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="flex items-center justify-between gap-6 border-b border-surface-5 px-[var(--ds-gutter)] py-5">
-          <p className="eyebrow text-fg-muted">{t('door.whoIsHere', { count: here.length })}</p>
+          <p className="eyebrow text-fg">{t('door.whoIsHere', { count: here.length })}</p>
         </div>
+
+        {here.length === 0 ? null : (
+          <div className="border-b border-surface-5 px-[var(--ds-gutter)] py-4">
+            <input
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value)
+              }}
+              className="min-h-[48px] w-full border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 px-6 text-lg font-semibold text-fg outline-none focus:border-brand-strong placeholder:font-medium placeholder:text-fg-dim"
+              type="search"
+              enterKeyHint="search"
+              aria-label={t('door.searchName')}
+              placeholder={t('door.searchName')}
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+            />
+          </div>
+        )}
+
+        {roster.isError ? (
+          <RosterNotice
+            roster={roster}
+            messageKey={errorKey(roster.error)}
+            onRetry={() => void roster.refetch()}
+          />
+        ) : null}
 
         {roster.isPending ? (
           <RosterSkeleton />
-        ) : roster.isError ? (
-          <p
-            role="alert"
-            className="px-[var(--ds-gutter)] pt-10 text-md font-bold text-error [text-wrap:pretty]"
-          >
-            {t(errorKey(roster.error))}
-          </p>
-        ) : (roster.data?.length ?? 0) === 0 ? (
-          // Same trap as the manual list: zero rows is what a refusal looks like.
+        ) : roster.data === undefined ? null : roster.data.length === 0 ? (
+          // La mateixa trampa que la llista manual: zero files és el que sembla una
+          // negativa.
           <p
             role="alert"
             className="px-[var(--ds-gutter)] pt-10 text-md font-bold text-error [text-wrap:pretty]"
@@ -138,9 +168,13 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
           <p className="px-[var(--ds-gutter)] pt-10 text-md text-fg-muted [text-wrap:pretty]">
             {t('door.nobodyHere')}
           </p>
+        ) : found.length === 0 ? (
+          <p className="px-[var(--ds-gutter)] pt-10 text-md text-fg-muted [text-wrap:pretty]">
+            {t('door.noMatchHere')}
+          </p>
         ) : (
           <ul>
-            {here.map((row) => {
+            {found.map((row) => {
               const on = picked.has(row.user_id)
               return (
                 <li key={row.user_id}>
@@ -168,10 +202,10 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
                     >
                       ✓
                     </span>
-                    <Avatar src={null} size={34} />
+                    <Avatar src={null} size={36} />
                     <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       <span className="block text-base font-semibold">{row.nombre}</span>
-                      <span className="mt-[2px] block text-xs-lo font-semibold tracking-[0.05em] text-[var(--ds-text-muted-lo)] uppercase">
+                      <span className="mt-[2px] block text-xs-lo font-semibold text-[var(--ds-text-muted-lo)]">
                         {[
                           row.escola === null ? null : t(`escolaShort.${row.escola}`),
                           row.curs === null ? null : t(`onboarding.year.${row.curs}`),
@@ -192,9 +226,9 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
         </p>
       </div>
 
-      {/* Sits above the list rather than at the end of it: with twenty-six
-          people checked in, a bar at the bottom of the document is a scroll
-          away from the person you just ticked. */}
+      {/* Va per sobre de la llista i no al final: amb vint-i-sis persones fitxades,
+          una barra al final del document queda a un scroll de la persona que
+          acabes de marcar. */}
       <footer className="max-h-[42dvh] shrink-0 overflow-y-auto border-t border-surface-6 bg-surface-1 px-8 pt-7 pb-[calc(var(--ds-safe-bottom)+10px)]">
         <div className="flex items-baseline justify-between gap-6">
           <p role="status" className="text-lg font-bold">
@@ -206,30 +240,16 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
         </div>
 
         {motives.length === 0 ? (
-          // Sense escala no hi ha botons, i no tres botons apagats amb un punt
-          // a dins: un botó que no es pot prémer i un botó que no hi és diuen
-          // la mateixa cosa, i el primer convida a prémer-lo.
-          //
-          // MENTRE ARRIBA, LA SEVA SILUETA. Aquí hi havia «Un segon…», i la
-          // frase ocupa una línia mentre la graella n'ocupa dues de 56px: la
-          // barra de baix creixia de cop just quan la mà ja hi era a sobre. I
-          // quan la consulta fallava —o quan el barem no té cap motiu— la frase
-          // es quedava per sempre dient que encara arribava alguna cosa; ara la
-          // silueta només surt mentre de debò s'espera, i l'error el diu
-          // l'avís de sota.
+          // Sense escala no hi ha botons: silueta mentre s'espera i, si falla, l'avís
+          // de sota.
           values.isPending ? (
             <MotivesSkeleton />
           ) : null
         ) : (
           <div className="mt-6 grid grid-cols-2 gap-[9px]">
-            {motives.map(({ clau, punts, strong, wide }) => (
-              // El botó de la casa, amb el contingut en dues línies: aquests són
-              // els únics CTA de l'app que porten una xifra a sobre de
-              // l'etiqueta, i el que ha de ser igual que la resta és l'alçada
-              // mínima, el cantell quadrat i que creixin amb el text.
+            {motives.map(({ clau, punts, wide }) => (
               <Button
                 key={clau}
-                variant={strong ? 'primary' : 'secondary'}
                 className={`flex-col gap-1 ${wide ? 'col-span-2' : ''}`}
                 disabled={picked.size === 0 || award.isPending}
                 onClick={() => {
@@ -252,6 +272,11 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
         {award.isError ? (
           <p role="alert" className="mt-4 text-md font-bold text-error">
             {t(errorKey(award.error))}
+            {done === 0 ? null : (
+              <span className="mt-2 block text-fg [text-wrap:pretty]">
+                {t('door.gaveSome', { count: done })}
+              </span>
+            )}
           </p>
         ) : null}
       </footer>
@@ -260,9 +285,7 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
 }
 
 /**
- * Cinc files amb la forma de les de debò: el rodó de marcar, la cara, el nom i
- * l'escola. Les classes són les de la fila de dalt, copiades — una silueta que
- * s'assembla de lluny torna a moure-ho tot quan arriben les dades.
+ * Les classes són les de la fila de debò perquè res no es mogui quan arriben les dades.
  */
 function RosterSkeleton() {
   return (

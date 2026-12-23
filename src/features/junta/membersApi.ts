@@ -2,14 +2,7 @@ import { DbError, unwrapAs } from '@/lib/db'
 import type { Escola, MemberRole } from '@/lib/model'
 import { supabase } from '@/lib/supabase'
 
-/**
- * Everybody who is or was in the association.
- *
- * `pendent` is deliberately absent: those people are the invitations screen's
- * job, where approving somebody is the whole point and there is a sentence
- * explaining what they cannot do while they wait. Showing them here too would
- * be two places to approve from, drifting apart.
- */
+/** Sense `pendent`: aquests s'aproven a Invitacions. */
 
 export interface MemberRow {
   readonly id: string
@@ -38,10 +31,10 @@ export async function fetchAllMembers(): Promise<MemberRow[]> {
 }
 
 /**
- * Signing somebody out of the association, or back into it.
+ * Fer sortir algú de l'associació, o tornar-lo a fer entrar.
  *
- * The RPC is the only way: it refuses to leave the association without an
- * active owner, which is the one state nobody inside the app could undo.
+ * La RPC és l'única via: es nega a deixar l'associació sense un propietari
+ * actiu, que és l'estat que ningú de dins de l'app podria desfer.
  */
 export async function setMemberEstat(userId: string, estat: 'actiu' | 'baixa'): Promise<void> {
   const { error } = await supabase.rpc('admin_set_member_estat', {

@@ -5,14 +5,8 @@ import { keepWhatCameFirst } from './firstControl'
 const UPDATE_INTERVAL_MS = 60 * 60 * 1000
 
 /**
- * Fired when the tab comes back to the foreground, when the network returns,
- * and once an hour.
- *
- * The service worker is only half of the staleness problem. "Someone with the
- * app open since yesterday" is stale React state, not a stale cache — the
- * worker never re-enters the picture. Screens that show reveal-gated content
- * subscribe here and refetch, so the countdown does not require closing and
- * reopening the app.
+ * Refresca el que caduca per hora quan l'app ha estat oberta des d'ahir: el service
+ * worker no hi arriba.
  */
 export const appRevalidate = new EventTarget()
 export const APP_REVALIDATE = 'app:revalidate'

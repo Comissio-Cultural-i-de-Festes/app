@@ -4,7 +4,10 @@ import { afterAll, beforeAll, expect, it } from 'vitest'
 
 import { anonClient, as, type Client, F, rpc, serviceClient, stack } from './helpers'
 
-/** These fixtures are disposable. The payment test reads back both real attendance rows. */
+/**
+ * Aquestes dades de prova són descartables. El test de pagament llegeix de nou
+ * les dues files d'assistència reals.
+ */
 let junta: Client
 let alfa: Client
 let bravo: Client
@@ -24,8 +27,9 @@ beforeAll(async () => {
 
 afterAll(async () => {
   for (const id of events) {
-    // The usual deletion RPC protects the points ledger, including a zero-point check-in.
-    // Only the synthetic ledger entries for fixtures created by this suite are removed.
+    // La RPC d'esborrat habitual protegeix el llibre de punts, inclosa una
+    // fitxada de zero punts. Només s'eliminen les entrades sintètiques del llibre
+    // de les dades de prova creades per aquesta suite.
     const ledger = await serviceClient().from('points_log').delete().eq('event_id', id)
     expect(ledger.error).toBeNull()
     const { error } = await rpc(junta, 'admin_delete_event', { p_event_id: id })

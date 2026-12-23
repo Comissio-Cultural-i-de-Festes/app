@@ -3,25 +3,8 @@ import { NotSaved } from './queue'
 import { UnreadableImage } from './storage'
 
 /**
- * Els refusos que es diuen pel seu nom.
- *
- * TOT UN GRAPAT DE REFUSOS COMPARTEIXEN UN SOL CODI. Les migracions aixequen
- * 22023 cinquanta-quatre vegades i volen dir coses ben diferents: «aquesta
- * persona no és de l'associació», «punts fora de rang», «sostre de punts del
- * curs». La branca de la classe 22 els dóna a tots la mateixa frase —«No ha
- * sortit bé. Torna-ho a provar d'aquí un moment»— i per als que tenen remei
- * aquell consell és fals: tornar-hi torna a passar pel mateix sostre.
- *
- * Canviar-los el codi no era una opció: el SQLSTATE d'una RPC és part del seu
- * contracte i tres fitxers de proves l'asseguren. El que fa la migració 81 és
- * posar-hi un token al camp HINT, que era buit a tot el repositori, i aquí hi
- * ha la taula que el tradueix. Un refús sense token continua avall i es
- * classifica pel codi, com sempre.
- *
- * NO ES MIRA EL MISSATGE. També arriba, i també distingiria els casos, però és
- * prosa catalana escrita dins d'una migració: es reescriu el dia que algú la
- * troba poc clara, i aquell dia la pantalla tornaria a dir «torna-ho a provar»
- * sense que res es posés vermell.
+ * Molts refusos comparteixen 22023: la migració 81 els posa un token al HINT. No es
+ * mira el missatge.
  */
 const HINTS: Readonly<Record<string, string>> = {
   // Migració 95: el camí de la foto d'una prova no és el que fa el client, o
@@ -43,19 +26,7 @@ const HINTS: Readonly<Record<string, string>> = {
   viatger_invalid: 'errors.viatgerInvalid',
 }
 
-/**
- * Which sentence a failure gets.
- *
- * The locale files have had an honest vocabulary since the first commit —
- * `errors.forbidden`, `errors.notFound`, `errors.offline`, `errors.rateLimited`
- * — and every screen was showing `errors.network` or `errors.generic` instead,
- * because nothing mapped a Postgres error code onto a sentence. So a member
- * whose session had lapsed was told the network was down, and someone in a
- * basement was told to try again as if trying again could work.
- *
- * The distinction is not cosmetic. Each of these leads somewhere different:
- * wait, sign in again, ask the junta, or stop.
- */
+/** Cada codi porta a una frase i a una acció diferent. */
 export function errorKey(error: unknown, online = navigator.onLine): string {
   // Abans que l'offline: triar un fitxer que no es pot llegir no té res a
   // veure amb la cobertura, i dir-li «mira la xarxa» és enviar algú a
@@ -72,38 +43,34 @@ export function errorKey(error: unknown, online = navigator.onLine): string {
     // que la classe a la qual pertany.
     const named = HINTS[error.hint]
     if (named !== undefined) return named
-    // 42501 insufficient_privilege — a policy said no. Retrying never helps.
+    // 42501 insufficient_privilege: una política ha dit que no. Tornar-ho a provar
+    // mai no ajuda.
     if (error.code === '42501') return 'errors.forbidden'
-    // Class 42 is the rest of privileges and undefined objects, 22 bad input,
-    // 23 a constraint. A member can do nothing about any of them.
+    // La classe 42 és la resta de privilegis i objectes no definits, el 22 entrada
+    // no vàlida, el 23 una restricció. Un soci no hi pot fer res.
     if (/^(?:42|22|23)/.test(error.code)) return 'errors.generic'
-    // P0002 no_data_found — the RPCs raise it for the thing that is not there:
-    // «esdeveniment inexistent», «aquesta persona no esta fitxada», «aquest
-    // grau no existeix», «proposta inexistent». Twelve sites, and every one of
-    // them was being told the network was down.
+    // P0002 no_data_found: les RPC el llancen per a la cosa que no hi és: «esdeveniment
+    // inexistent», «aquesta persona no està fitxada», «aquest grau no existeix»,
+    // «proposta inexistent». Dotze llocs, i cadascun deia a la persona que la
+    // xarxa estava caiguda.
     if (error.code === 'P0002') return 'errors.notFound'
-    // P0001 is plpgsql's default for a bare `raise`, and the two sites that
-    // use it are business refusals: an event that still has points on it, and
-    // a profile that is not active. Neither is about permission exactly, so
-    // this is the closest honest key rather than the right one — a per-case
-    // sentence would need those two RPCs to carry codes of their own.
+    // P0001 (`raise` sense codi) són dos refusos de negoci; la clau és aproximada.
     if (error.code === 'P0001') return 'errors.forbidden'
-    // 55000 object_not_in_prerequisite_state — one site, and it is the invite
-    // generator failing to find a free code. That one really does come good on
-    // a second try, so «try again in a moment» is the correct advice.
+    // 55000 object_not_in_prerequisite_state: un sol lloc, i és el generador
+    // d'invitacions que no troba un codi lliure. Aquest sí que es recupera a la
+    // segona, així que «torna a provar d'aquí un moment» és el consell correcte.
     if (error.code === '55000') return 'errors.generic'
-    // PostgREST's own: no row where one was required, and its parse failures.
+    // Els de PostgREST: cap fila on n'hi calia una, i els seus errors d'anàlisi.
     if (error.code === 'PGRST116') return 'errors.notFound'
-    // 202 is a function the schema cache does not have, 203 is one whose
-    // arguments no longer match. Both mean the same thing in practice: the app
-    // was deployed and the migrations were not. "Try again in a moment" is
-    // advice that cannot ever work for it, and the person reading it is
-    // usually the one who can fix it.
+    // Funció o arguments desconeguts: l'app s'ha desplegat sense les migracions.
     if (error.code === 'PGRST202' || error.code === 'PGRST203') return 'errors.behindServer'
     if (error.code.startsWith('PGRST')) return 'errors.generic'
     if (error.code === '429') return 'errors.rateLimited'
+    // Amb codi, el servidor ha contestat: no és la cobertura. Sense codi és que
+    // la petició no hi ha arribat o que ha respost la passarel·la.
+    if (error.code !== '') return 'errors.generic'
   }
 
-  // Anything else is a transport failure or a server that did not answer.
+  // Qualsevol altra cosa és una fallada de transport o un servidor que no ha contestat.
   return 'errors.network'
 }

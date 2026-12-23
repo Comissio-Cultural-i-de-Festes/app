@@ -4,19 +4,7 @@ import { NavLink } from 'react-router'
 import { useMyProfile } from '@/features/session/useMyProfile'
 import { Wordmark } from '@/ui/Logo/Logo'
 
-/**
- * The top bar the junta gets on a laptop.
- *
- * Only from `lg` up, and only inside /junta. Everything a member sees keeps
- * its 430-pixel column at every width — the prototype is explicit that the
- * member app does not change on a big screen, it only centres. What does
- * change is the work: writing an event description, going through a payment
- * list of forty people, deciding who gets in. Those are done sitting down.
- *
- * The scanner and the manual check-in are deliberately absent. They happen at
- * a door, with one hand, and a link to them from a laptop would only ever be
- * a mis-tap.
- */
+/** Només a `lg` i a /junta. Sense escàner ni alta a mà, que es fan a la porta. */
 
 const LINK =
   'flex min-h-[44px] items-center px-[13px] py-4 text-md font-semibold no-underline ' +
@@ -41,9 +29,6 @@ export function JuntaNav() {
       </NavLink>
 
       <ul className="flex items-center gap-1">
-        {/* /junta is the rebedor now, and everything else on this bar is
-            reachable from it — so it is named for what it is, and the
-            configuration rows live there rather than as a fifth item. */}
         <Item to="/junta" end label={t('junta.title')} />
         <Item to="/junta/invitacions" label={t('junta.invites.title')} />
         <Item to="/junta/pagaments" label={t('junta.payments.title')} />

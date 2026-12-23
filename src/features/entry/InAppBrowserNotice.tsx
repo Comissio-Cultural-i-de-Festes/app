@@ -6,19 +6,8 @@ import { Button, ButtonLink } from '@/ui/Button/Button'
 import { Notice } from '@/ui/Notice/Notice'
 
 /**
- * What the door says, instead of Google's button, inside another app's browser.
- *
- * The link is the page as it is right now, query and all: the invitation code
- * rides in `?codi=`, and a copy that lost it would send somebody to the "ask
- * for access" door they were invited past. The hash goes, because nothing here
- * reads it and an intent URL cannot carry one.
- *
- * Android gets a button that asks for Chrome. iOS has no equivalent that works
- * — a `x-safari-https://` scheme is dead in the current webviews — so there the
- * words and the copy button do the job, and the copy button has to prove it
- * worked: the label turns into the confirmation, and when the clipboard is
- * refused the link is put on screen in a field that selects itself, which is
- * the one fallback that cannot fail.
+ * L'enllaç conserva el `?codi=`. Android pot obrir Chrome; iOS no, així que es copia
+ * l'enllaç i, si el porta-retalls falla, es mostra en un camp.
  */
 
 function currentLink(): string {
@@ -27,18 +16,13 @@ function currentLink(): string {
   return url.toString()
 }
 
-/**
- * The async Clipboard API first; failing that, the old `execCommand` on a
- * throwaway textarea, which embedded webviews honour more often than they
- * expose `navigator.clipboard`. Only when both fail does the person get the
- * field to copy by hand.
- */
+/** `execCommand` de reserva: algunes webviews no exposen `navigator.clipboard`. */
 async function writeClipboard(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text)
     return true
   } catch {
-    // Fall through to the legacy path.
+    // Cau al camí antic.
   }
   const area = document.createElement('textarea')
   area.value = text
@@ -74,7 +58,7 @@ export function InAppBrowserNotice({ className = '' }: { readonly className?: st
         setCopy('idle')
       }, 2500)
     } else {
-      // Not retried: the link is on screen now.
+      // No es reintenta: l'enllaç ja és a la pantalla.
       setCopy('failed')
     }
   }
@@ -89,9 +73,7 @@ export function InAppBrowserNotice({ className = '' }: { readonly className?: st
       <div className="mt-6 flex flex-col gap-[10px]">
         {android && (
           <>
-            <ButtonLink href={androidChromeIntent(link)} size="lg">
-              {t('entry.inApp.androidCta')}
-            </ButtonLink>
+            <ButtonLink href={androidChromeIntent(link)}>{t('entry.inApp.androidCta')}</ButtonLink>
             <p className="text-sm text-fg-muted [text-wrap:pretty]">
               {t('entry.inApp.androidHint')}
             </p>
@@ -99,7 +81,6 @@ export function InAppBrowserNotice({ className = '' }: { readonly className?: st
         )}
         <Button
           type="button"
-          size="lg"
           variant={android ? 'secondary' : 'primary'}
           onClick={() => void copyLink()}
         >

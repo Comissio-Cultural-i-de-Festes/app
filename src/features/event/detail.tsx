@@ -1,230 +1,177 @@
-import type { ReactNode, Ref } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
+import { peopleLine } from '@/features/home/movementLine'
+import type { Face } from '@/features/home/summary'
+import { formatTime } from '@/i18n/format'
+import { INTL_LOCALE, toLocale } from '@/i18n/locales'
+import type { AttendanceState } from '@/lib/model'
+import type { EventRow } from '@/lib/schema'
+import { useBack } from '@/lib/useBack'
+import { Cares } from '@/ui/Avatar/Cares'
+
+import { formatPrice } from './api'
+import { endsOnOtherDay } from './interval'
 import type { EventPhase } from './phase'
+import { whenText } from './whenText'
 
-/**
- * The parts of the event detail that only draw.
- *
- * They live apart from the screen because the junta's preview shows the same
- * thing from unsaved form values, and the alternative — reusing the screen —
- * is impossible: it takes no props at all and hangs off four queries and the
- * route parameter.
- *
- * Nothing in here fetches, and nothing in here knows where it is mounted.
- */
+/** Parts que només dibuixen, compartides amb la vista prèvia de la junta. */
 
-const GUTTER = 'px-[var(--ds-gutter)]'
-
-export function EventHeading({
-  title,
-  hasCover,
-  plain,
-  headingRef,
-  children,
-}: {
-  readonly title: string
-  readonly hasCover: boolean
-  readonly plain: boolean
-  readonly headingRef?: Ref<HTMLHeadingElement>
-  readonly children?: ReactNode
-}) {
+/** Enganxada a dalt: amb les tires, és l'única sortida visible. */
+export function Torna() {
+  const { t } = useTranslation()
+  const { onClick } = useBack()
   return (
-    <div
-      className={`flex flex-wrap items-center justify-between gap-x-6 py-7 ${GUTTER} ${plain ? 'text-fg' : hasCover ? 'bg-on-brand text-app' : 'bg-brand-cta text-on-brand'}`}
-    >
-      <h1
-        ref={headingRef}
-        className={`display min-w-0 [overflow-wrap:anywhere] [text-wrap:balance] ${plain || title.length > 32 ? 'text-[clamp(1.75rem,9vw,2.375rem)]' : 'text-[clamp(2rem,14vw,3.75rem)]'}`}
+    <div className="sticky top-[var(--ds-sticky-top)] z-20 h-0">
+      <Link
+        to="/"
+        onClick={onClick}
+        aria-label={t('actions.back')}
+        className="absolute top-[var(--ds-safe-top-min)] left-[var(--ds-gutter)] grid size-[48px] place-items-center bg-[var(--torna,var(--lletra))] text-3xl font-bold text-[var(--torna-lletra,var(--paper))] no-underline"
       >
-        {title}
-      </h1>
-      {children}
+        <span aria-hidden="true">←</span>
+      </Link>
     </div>
   )
 }
 
-export function Cover({
-  coverUrl,
-  hasCover = coverUrl !== null,
-  phase,
-  corner,
-}: {
-  readonly coverUrl: string | null
-  /** Reserves the photo space while the member view waits for a signed URL. */
-  readonly hasCover?: boolean
-  readonly phase: EventPhase
-  /**
-   * Top-left affordance. The screen puts a back link here and the junta's
-   * preview puts a close button — hardcoding either one is what kept this
-   * component welded to the route it was written for.
-   */
-  readonly corner: ReactNode
-}) {
-  const { t } = useTranslation()
-
+/** Una llista de fets: la pregunta a l'esquerra i la resposta, gran, a la dreta. */
+export function Fets({ children }: { readonly children: ReactNode }) {
   return (
-    <div className="bg-app">
-      <div
-        className={`relative flex items-center justify-between gap-6 pb-3 pt-[max(calc(var(--ds-safe-top)+4px),12px)] ${GUTTER}`}
-      >
-        <div className="flex-none">{corner}</div>
-        {phase === 'over' ? (
-          <p className="rounded-xs bg-[var(--ds-badge-past-bg)] px-4 py-2 text-2xs font-extrabold tracking-[0.1em] text-[var(--ds-badge-past-fg)] uppercase">
-            {t('event.past')}
-          </p>
-        ) : null}
-        {/* El mateix punt verd que «Qui hi ha ara dins» i el vel fosc fan
-            llegible l'estat sobre qualsevol portada. */}
-        {phase === 'live' ? (
-          <p className="flex items-center gap-3 rounded-xs bg-[oklch(0.15_0.012_25/0.7)] px-4 py-2 text-2xs font-extrabold tracking-[0.1em] text-success uppercase backdrop-blur-[6px]">
-            <span aria-hidden="true" className="size-[7px] flex-none rounded-full bg-success" />
-            {t('event.live')}
-          </p>
-        ) : null}
-      </div>
-      {hasCover ? (
-        <div className="h-[min(42vw,22svh,180px)] bg-surface-1">
-          {coverUrl && (
-            <img src={coverUrl} alt="" className="size-full object-cover" decoding="async" />
-          )}
-        </div>
-      ) : null}
-    </div>
+    <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-9 gap-y-3">
+      {children}
+    </dl>
   )
 }
 
 export function Fact({
   label,
   value,
+  frase = false,
   unknown = false,
 }: {
   readonly label: string
   readonly value: string
-  /**
-   * El valor és un «encara no se sap» i no un fet.
-   *
-   * En violeta, com tot el que la revelació tapa, i no en gris: un «Encara no»
-   * del mateix color que una adreça es llegeix com si fos l'adreça.
-   */
+  /** Una frase i no una dada: a la lletra del text, que en majúscules no es llegeix. */
+  readonly frase?: boolean
+  /** En violeta, com tot el tapat, perquè no sembli una dada. */
   readonly unknown?: boolean
 }) {
   return (
-    <div className="flex gap-6 py-1">
-      <p className="w-[64px] flex-none text-2xs font-extrabold tracking-[0.08em] text-fg-dim uppercase">
-        {label}
-      </p>
-      <p
+    <>
+      <dt className="text-lg font-bold">{label}</dt>
+      <dd
         className={
-          'min-w-0 flex-1 text-base [overflow-wrap:anywhere] [text-wrap:pretty] ' +
-          (unknown ? 'text-unknown' : 'text-fg-secondary')
+          'm-0 min-w-0 [overflow-wrap:anywhere] ' +
+          (frase
+            ? 'text-lg leading-[1.35] font-semibold [text-wrap:pretty]'
+            : 'display text-d-sm leading-[1.02]') +
+          (unknown ? ' text-fg-muted' : '')
         }
       >
         {value}
-      </p>
-    </div>
+      </dd>
+    </>
   )
 }
 
-export function Places({
-  closed = false,
-  total,
-  puntos,
-  left,
-  going,
-  phase,
-  waiting,
+/**
+ * On, quant i fins quan, que és el que es pregunta al grup.
+ *
+ * El dia i l'hora no hi són perquè el cartell ja els porta. La fila de quan només
+ * surt quan una sola línia no ho diu: una casa rural va d'un dia a un altre.
+ */
+export function FetsDe({
+  event,
 }: {
-  /** Places the event has, or null when it has no cap. */
-  readonly total: number | null
-  readonly puntos: number
-  readonly left: number | null
-  readonly going: number
-  /**
-   * En curs es pinta com acabada —qui hi és i els punts— i no com abans: les
-   * places que queden ja no les pot agafar ningú. Només canvia el temps del
-   * verb.
-   */
-  readonly phase: EventPhase
-  readonly waiting: number
-  /** El perfil diu que no és actiu: només es pinta el que no surt de les assistències. */
-  readonly closed?: boolean
+  readonly event: Pick<EventRow, 'starts_at' | 'ends_at' | 'ubicacion' | 'precio_cents'>
 }) {
-  const { t } = useTranslation()
-
-  // Les places i els punts són de l'esdeveniment i es llegeixen sempre; el que
-  // no es pot saber és quanta gent hi va, i d'aquí en surten `left`, `going` i la
-  // cua.
-  const started = phase !== 'upcoming'
-
-  if (closed) {
-    if (started) {
-      return (
-        <section className={`pt-6 ${GUTTER}`}>
-          <p className="tabular text-d-sm leading-none font-bold text-brand-accent">+{puntos}</p>
-          <p className="mt-2 text-sm font-bold text-fg-muted">{t('event.pointsForComing')}</p>
-        </section>
-      )
-    }
-    if (total === null) return null
-    return (
-      <section className={`pt-6 ${GUTTER}`}>
-        <p className="text-md font-bold text-fg-muted">{t('home.places.total', { total })}</p>
-      </section>
-    )
-  }
-
-  if (started) {
-    return (
-      <section className={`flex items-end gap-9 pt-6 ${GUTTER}`}>
-        <div>
-          <p className="tabular text-d-lg leading-none font-bold">{going}</p>
-          <p className="mt-2 text-sm font-bold text-fg-muted">
-            {t(phase === 'live' ? 'event.areThere' : 'event.wereThere')}
-          </p>
-        </div>
-        <div>
-          <p className="tabular text-d-sm leading-none font-bold text-brand-accent">+{puntos}</p>
-          <p className="mt-2 text-sm font-bold text-fg-muted">{t('event.pointsForComing')}</p>
-        </div>
-      </section>
-    )
-  }
-
-  if (left === null) return null
-
-  // The last place is not the twentieth place. The prototype gives it its own
-  // state — amber, "Corre.", and a line saying it will not last — because the
-  // number is the whole reason somebody opens this screen twice in an evening.
-  const urgent = left === 1
+  const { t, i18n } = useTranslation()
+  const locale = toLocale(i18n.resolvedLanguage)
+  const starts = new Date(event.starts_at)
+  const ends = event.ends_at === null ? null : new Date(event.ends_at)
 
   return (
-    <section className={`pt-6 ${GUTTER}`}>
-      <p
-        className={
-          'tabular text-d-sm leading-none font-bold ' +
-          (left === 0 || urgent ? 'text-[var(--ds-warning-deep)]' : '')
-        }
-      >
-        {/* "Ple del tot" here and "Ple" on the home hero are deliberately
-            different strings: this one is a whole screen about one event and
-            it can afford the emphasis. Not a duplicate to collapse. */}
-        {left === 0 ? t('event.full') : t('home.places.left', { count: left })}
-      </p>
-      <p className="mt-4 text-sm font-bold text-fg-muted [text-wrap:pretty]">
-        {left === 0
-          ? waiting > 0
-            ? t('event.fullWithQueue', { count: waiting })
-            : t('event.fullNoQueue')
-          : urgent
-            ? t('event.lastOne', { total })
-            : t('home.places.of', { total })}
-      </p>
-      {urgent ? (
-        <p className="mt-3 text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
-          {t('event.lastOneSub')}
-        </p>
-      ) : null}
-    </section>
+    <Fets>
+      {event.ubicacion === null || event.ubicacion.trim() === '' ? null : (
+        <Fact label={t('event.facts.where')} value={event.ubicacion} />
+      )}
+      <Fact
+        label={t('event.facts.price')}
+        value={formatPrice(event.precio_cents, INTL_LOCALE[locale]) ?? t('event.facts.free')}
+      />
+      {ends === null ? null : endsOnOtherDay(starts, ends) ? (
+        <Fact label={t('event.facts.when')} value={whenText(starts, ends, locale, t)} frase />
+      ) : (
+        <Fact label={t('event.facts.ends')} value={formatTime(ends, locale)} />
+      )}
+    </Fets>
+  )
+}
+
+/** L’app no pot saber si l’última plaça durarà: només diu que en queda una. */
+export function Qui({
+  phase,
+  faces,
+  noms,
+  going,
+  left,
+  total,
+  waiting,
+  mine = null,
+  davant = null,
+}: {
+  readonly phase: EventPhase
+  readonly faces: readonly Face[]
+  /** Els de les primeres cares. Buit mentre no se saben. */
+  readonly noms: readonly string[]
+  readonly going: number
+  /** Null quan no hi ha topall, o quan no se sap quanta gent hi va. */
+  readonly left: number | null
+  readonly total: number | null
+  /** Quanta gent hi ha a la cua, o `null` si no se sap. */
+  readonly waiting: number | null
+  /** Qui ja hi té lloc, o ja és a la cua, no s'hi ha d'apuntar. */
+  readonly mine?: AttendanceState | null
+  /** Quanta gent té al davant qui és a la cua. */
+  readonly davant?: number | null
+}) {
+  const { t } = useTranslation()
+  const cua =
+    mine === 'espera'
+      ? davant === null || davant < 1
+        ? null
+        : t('event.queueAhead', { count: davant })
+      : mine === 'si' || mine === 'asistio' || mine === 'sollicitat' || waiting === null
+        ? null
+        : waiting > 0
+          ? t('event.fullWithQueue', { count: waiting })
+          : t('event.fullNoQueue')
+  const parts =
+    phase === 'over'
+      ? [going === 0 ? null : t('paret.record', { count: going })]
+      : phase === 'live'
+        ? [going === 0 ? null : `${t('event.whoComes', { count: going })}.`]
+        : [
+            going === 0
+              ? null
+              : noms.length === 0
+                ? `${t('event.whoComes', { count: going })}.`
+                : `${t('event.whoNames', { count: going, people: peopleLine(noms, going, t) })}.`,
+            left === null
+              ? null
+              : left === 0
+                ? [`${t('event.full')}.`, cua].filter((p) => p !== null).join(' ')
+                : t('event.left', { count: left, total }),
+          ]
+  const text = parts.filter((p): p is string => p !== null).join(' ')
+  if (text === '') return null
+
+  return (
+    <div className="flex items-center gap-6">
+      <Cares faces={faces} size={36} max={4} className="flex-none" />
+      <p className="min-w-0 text-lg leading-[1.35] font-semibold [text-wrap:pretty]">{text}</p>
+    </div>
   )
 }

@@ -7,24 +7,19 @@ import { doorKeys } from '@/features/door/api'
 import { fetchPointValues } from '@/features/junta/eventFormApi'
 import { Field, INPUT } from '@/features/junta/formBits'
 import { JuntaHeader } from '@/features/junta/JuntaHeader'
+import { PendingNote } from '@/features/session/PendingNote'
+import { useAccess } from '@/features/session/useMyProfile'
 import { useUserId } from '@/features/session/useUserId'
+import { isPermanent } from '@/lib/db'
 import { errorKey } from '@/lib/errors'
 import { NotSaved } from '@/lib/queue'
 import { useBack } from '@/lib/useBack'
 import { useQuery } from '@tanstack/react-query'
 
 import { propose, proposalKeys } from './api'
+import { Button } from '@/ui/Button/Button'
 
-/**
- * Two fields, and two sentences about what happens next.
- *
- * The title can arrive pre-filled from the empty state's suggestions, and it
- * stays editable — the suggestion is a way past a blank field, not a choice.
- *
- * Both notes are here rather than after publishing, because both change whether
- * somebody presses the button: it goes up with your name on it, and if it goes
- * ahead you are paid for it.
- */
+/** El títol pot venir d'un suggeriment. Les dues notes van abans de publicar. */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 
@@ -32,6 +27,7 @@ export function NewIdeaScreen() {
   const { t } = useTranslation()
   const { back } = useBack('/idees')
   const userId = useUserId()
+  const { closed } = useAccess()
   const client = useQueryClient()
   const [params] = useSearchParams()
 
@@ -47,46 +43,46 @@ export function NewIdeaScreen() {
   const reward = values.data?.find((v) => v.mena === 'motiu' && v.clau === 'propuso')?.punts ?? null
 
   const save = useMutation({
-    // Sense això no s'executa gens sense cobertura, i és justament el cas
-    // per al qual existeix. React Query, per defecte, posa les mutacions en
-    // pausa quan `navigator.onLine` diu que no: no falla, no llança, no
-    // crida `mutationFn` — no fa res. La cua d'IndexedDB viu a dins, o sigui
-    // que la pausa se l'empassa sencera.
+    // Sense `networkMode: 'always'` React Query pausa la mutació sense cobertura i la
+    // cua d'IndexedDB no s'escriu mai.
     networkMode: 'always',
     mutationFn: () => propose(titol, descripcio, userId),
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: proposalKeys.list() })
       back()
     },
-    // Offline is not a refusal. `propose` writes the idea to the queue before
-    // it tries to send it, so it is safe on the phone either way and the list
-    // is where the waiting count lives. Anything else — a policy saying no, a
-    // title the CHECK refuses — stays on this screen with its reason.
+    // Si no és un refús, la idea ja és a la cua i sortirà sola, digui el que digui
+    // `navigator.onLine`: es va a la llista, que és on es veu que espera. Quedar-se
+    // aquí amb el text convidava a publicar-la un altre cop.
     //
-    // So does an idea the phone could not write down. Leaving would throw the
-    // text away with nothing queued to bring it back; staying keeps it in the
-    // fields, with the reason, for when there is signal.
+    // Un refús, o una idea que el mòbil no ha pogut apuntar, es queden aquí amb el
+    // motiu i el text als camps.
     onError: (cause) => {
-      if (navigator.onLine || cause instanceof NotSaved) return
+      if (cause instanceof NotSaved || isPermanent(cause)) return
       back()
     },
   })
 
-  // The CHECK on the column is 3 to 120. Mirrored here so the button is off
-  // rather than the server saying no to something it could have said earlier.
+  // La columna CHECK admet de 3 a 120. Ho dupliquem aquí perquè el botó quedi
+  // desactivat, i no perquè el servidor digui que no a una cosa que ja es podia
+  // haver dit abans.
   const clean = titol.trim()
   const valid = clean.length >= 3 && clean.length <= 120
+
+  if (closed) {
+    return (
+      <main className="with-tabbar min-h-dvh bg-app">
+        <JuntaHeader viaHistory to="/idees" label={t('ideas.title')} title={t('ideas.newTitle')} />
+        <PendingNote className={`${GUTTER} py-16 text-center`} />
+      </main>
+    )
+  }
 
   return (
     <main className="with-tabbar min-h-dvh bg-app">
       <JuntaHeader viaHistory to="/idees" label={t('ideas.title')} title={t('ideas.newTitle')} />
 
       <div className={`pt-8 ${GUTTER}`}>
-        <h2 className="text-lg font-bold [text-wrap:balance]">{t('ideas.newHeading')}</h2>
-        <p className="mt-4 pb-8 text-md text-fg-secondary [text-wrap:pretty]">
-          {t('ideas.newLede')}
-        </p>
-
         <Field label={t('ideas.newName')}>
           <input
             value={titol}
@@ -131,16 +127,15 @@ export function NewIdeaScreen() {
           </p>
         ) : null}
 
-        <button
-          type="button"
+        <Button
+          className="mt-8"
           disabled={!valid || save.isPending}
           onClick={() => {
             save.mutate()
           }}
-          className="mt-8 min-h-[56px] w-full bg-brand-cta px-8 text-lg font-bold text-on-brand [text-wrap:balance] disabled:opacity-50"
         >
           {save.isPending ? t('state.updating') : t('ideas.publish')}
-        </button>
+        </Button>
 
         <p className="mt-5 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
           {t('ideas.withdrawNote')}

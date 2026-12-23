@@ -12,27 +12,8 @@ import { accionsSobre } from './estatAvisos'
 import { INPUT } from './formBits'
 
 /**
- * Un avís proposat: qui l'ha de validar, i els dos botons per fer-ho o no.
- *
- * VIU A DOS LLOCS, i per això és un fitxer: a la fitxa de la persona, entre els
- * seus avisos, i a la llista «Avisos per validar» del rebedor de `/junta`. Les
- * dues han de dir el mateix i oferir els mateixos botons a la mateixa persona,
- * i amb dues còpies una acabaria oferint el que l'altra amaga.
- *
- * ELS BOTONS SÓN ELS QUE LA BASE ACCEPTARÀ. `accionsSobre()` és la regla de
- * `valida_avis()` i `rebutja_avis()` escrita al client: qui l'ha proposat només
- * pot rebutjar-lo. En lloc del botó que
- * falta, la fila diu per què falta.
- *
- * VALIDAR DIU LES CONSEQÜÈNCIES abans de prémer, com el formulari que l'ha
- * proposat: punts, escaló i la notificació al mòbil. És el botó que fa que
- * l'avís passi de debò, i qui el prem és la segona persona que se'l mira.
- *
- * REBUTJAR DEMANA UN MOTIU, com retirar, i és una RPC pròpia: si mentrestant
- * algú altre l'ha validat, `rebutja_avis()` ho diu en comptes de retirar-lo.
- *
- * SENSE XARXA ES QUEDA EN PAUSA I HO DIU, com la retirada de la fitxa. Cap de
- * les dues mutacions escriu a cap cua i no necessiten `networkMode: 'always'`.
+ * Es fa servir a la fitxa i al rebedor. Els botons són els que la base acceptarà
+ * (`accionsSobre()`): qui proposa només pot rebutjar.
  */
 export function ValidacioAvis({
   avis,
@@ -96,7 +77,7 @@ export function ValidacioAvis({
                   setNota('')
                 }}
                 className={
-                  'min-h-[44px] px-4 text-sm font-bold text-warning [text-wrap:balance] ' +
+                  'min-h-[44px] px-4 text-sm font-bold text-fg underline underline-offset-2 [text-wrap:balance] ' +
                   (accions.valida ? '' : '-ml-4')
                 }
               >

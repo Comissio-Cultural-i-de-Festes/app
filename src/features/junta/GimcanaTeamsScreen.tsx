@@ -8,18 +8,7 @@ import { errorKey } from '@/lib/errors'
 import { GimcanaTeamsBlock } from './GimcanaTeamsBlock'
 import { JuntaHeader } from './JuntaHeader'
 
-/**
- * Qui va a cada equip de la gimcana.
- *
- * UNA PANTALLA PRÒPIA I NO UN BLOC DEL FORMULARI. El formulari de la gimcana
- * té un «Publica-la» que desa i torna enrere; aquí cada toc es desa sol. Tots
- * dos a la mateixa pantalla feien dubtar si calia prémer el botó de baix
- * després de repartir quaranta persones, i qui el premia sortia de la pantalla.
- *
- * Serveix per als tres modes que tenen equips de debò: la junta els fa,
- * corregeix un sorteig, o arregla qui s'ha equivocat triant. En mode escoles
- * l'equip surt del perfil i aquí no hi ha res a fer.
- */
+/** Pantalla pròpia: aquí cada toc es desa sol i al formulari cal publicar. */
 export function GimcanaTeamsScreen() {
   const { t } = useTranslation()
   const { id = '' } = useParams()
@@ -36,14 +25,14 @@ export function GimcanaTeamsScreen() {
       to={`/junta/esdeveniment/${id}/gimcana`}
       label={t('gimcana.title')}
       title={t('junta.gimcana.teamsTitle')}
-      className="lg:hidden"
+      senseTornar
     />
   )
 
   const gimcana = row.data ?? null
 
   return (
-    <main className="min-h-dvh bg-app pb-10">
+    <main className="min-h-dvh bg-app pb-10 lg:mx-auto lg:max-w-[960px]">
       {gimcana !== null && gimcana.mena_equips !== 'escoles' ? (
         <GimcanaTeamsBlock gimcanaId={gimcana.id} eventId={id} header={header} />
       ) : (

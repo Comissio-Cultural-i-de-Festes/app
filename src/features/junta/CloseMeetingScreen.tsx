@@ -12,35 +12,20 @@ import { errorKey } from '@/lib/errors'
 import { Avatar } from '@/ui/Avatar/Avatar'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { useBack } from '@/lib/useBack'
+import { useNow } from '@/lib/useNow'
 
 import { JuntaHeader } from './JuntaHeader'
+import { LecturaFallida } from './LecturaFallida'
+import { noLlegida } from './noLlegida'
 import { INPUT } from './formBits'
 import { juntaHomeKeys } from './homeApi'
 import { meetingListKeys } from './meetingsApi'
+import { Button, ButtonLink } from '@/ui/Button/Button'
 
 /**
- * Tanca la reunió, i és aquí on es donen els punts.
- *
- * NO ELS DÓNA CAP QR I MAI EN CONFIRMAR. «Qui diu que hi serà i no hi és, no
- * en fa»: el que compta és qui hi era de debò, i això només ho sap qui hi era.
- * Per això aquesta pantalla existeix en comptes de deixar que la porta ho
- * resolgui com amb una festa.
- *
- * LA LLISTA ARRENCA AMB QUI HAVIA DIT QUE SÍ, i no en blanc ni amb tothom
- * marcat. En blanc obliga a marcar tres persones que ja havien contestat; amb
- * tothom marcat, el camí ràpid és premre el botó i pagar a qui no hi era. El
- * que havien dit és la millor conjectura, i canviar-la és un toc.
- *
- * ES POT TORNAR A TANCAR. `points_log_asistencia_unic` fa que no es pagui dues
- * vegades, i treure algú de la llista el deixa de comptar: la RPC posa a 'no'
- * qui ja no hi surti. Per tant equivocar-se aquí es corregeix tornant-hi, que
- * és el que la frase de sota del botó promet.
- *
- * I PER AIXÒ EL QUADRE DE L'ACTA ARRENCA AMB EL QUE HI HA DESAT. Arrencava en
- * blanc, i tornar a entrar a corregir una assistència esborrava l'acta sense
- * dir res —la RPC rebia NULL i el sobreescrivia—. Amb l'acta a la vista també
- * es pot corregir, que abans no es podia de cap manera. L'altra meitat és a la
- * migració 62: absent vol dir «no la toquis» i buida vol dir «treu-la».
+ * Els punts es donen en tancar, a qui hi era. La llista arrenca amb qui va dir que sí.
+ * Es pot tornar a tancar sense pagar dos cops, i l'acta arrenca amb la desada (migració
+ * 62).
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -83,11 +68,9 @@ export function CloseMeetingScreen() {
   // `null` fins que la llista arriba: així el valor per defecte es calcula un
   // sol cop des de les dades i no cal cap efecte que el sincronitzi.
   const [picked, setPicked] = useState<ReadonlySet<string> | null>(null)
-  // I l'acta igual, pel mateix motiu i per un de més gros: arrencava en blanc
-  // sempre, i com que tornar a tancar sense acta l'esborrava, entrar aquí a
-  // corregir una assistència s'enduia el que hi havia escrit. Ara el quadre
-  // surt amb el que hi ha desat.
+  // L'acta arrenca amb la desada; si no, tornar a tancar l'esborraria.
   const [acta, setActa] = useState<string | null>(null)
+  const now = useNow()
   const written = acta ?? event.data?.acta ?? ''
 
   const close = useMutation({
@@ -101,18 +84,38 @@ export function CloseMeetingScreen() {
     },
   })
 
-  if (event.isPending || roster.isPending) return <CloseSkeleton />
-
-  const e = event.data
-  if (e === null || e === undefined) {
+  if (noLlegida(event) || noLlegida(roster)) {
     return (
-      <main className="min-h-dvh bg-app">
+      <main className="min-h-dvh bg-app lg:mx-auto lg:max-w-[960px]">
         <JuntaHeader
           viaHistory
           to="/junta"
           label={t('junta.back')}
           title={t('meeting.closeTitle')}
-          className="lg:hidden"
+          senseTornar
+        />
+        <LecturaFallida
+          query={{
+            error: event.error ?? roster.error,
+            refetch: () => Promise.all([event.refetch(), roster.refetch()]),
+          }}
+        />
+      </main>
+    )
+  }
+
+  if (event.data === undefined || roster.data === undefined) return <CloseSkeleton />
+
+  const e = event.data
+  if (e === null) {
+    return (
+      <main className="min-h-dvh bg-app lg:mx-auto lg:max-w-[960px]">
+        <JuntaHeader
+          viaHistory
+          to="/junta"
+          label={t('junta.back')}
+          title={t('meeting.closeTitle')}
+          senseTornar
         />
         <p role="alert" className={`pt-8 text-md font-bold text-error ${GUTTER}`}>
           {t('errors.notFound')}
@@ -121,11 +124,39 @@ export function CloseMeetingScreen() {
     )
   }
 
-  const rows = roster.data ?? []
-  // Qui havia dit que hi seria, o qui ja consta que hi era si això és una
-  // segona passada.
+  if (Date.parse(e.starts_at) > now) {
+    return (
+      <main className="min-h-dvh bg-app lg:mx-auto lg:max-w-[960px]">
+        <JuntaHeader
+          viaHistory
+          to="/junta"
+          label={t('junta.back')}
+          title={t('meeting.closeTitle')}
+          senseTornar
+        />
+        <div className={`pt-8 ${GUTTER}`}>
+          <p className="eyebrow-sm text-fg-muted">
+            {formatDateTime(new Date(e.starts_at), locale)}
+          </p>
+          <p className="mt-4 text-xl leading-[1.2] font-bold [text-wrap:pretty]">
+            {eventTitle(e.titulo)}
+          </p>
+          <p className="mt-6 text-md text-fg-secondary [text-wrap:pretty]">{t('meeting.notYet')}</p>
+          <ButtonLink variant="secondary" className="mt-8" to={`/junta/esdeveniment/${id}`}>
+            {t('meeting.edit')}
+          </ButtonLink>
+        </div>
+      </main>
+    )
+  }
+
+  const rows = roster.data
+  // En corregir-ne una de tancada, un «sí» sense assistència és algú que no hi
+  // era, i tornar-lo a marcar li donaria els punts.
   const suggested = new Set(
-    rows.filter((r) => r.estado === 'si' || r.estado === 'asistio').map((r) => r.user_id),
+    rows
+      .filter((r) => r.estado === 'asistio' || (e.tancada_at === null && r.estado === 'si'))
+      .map((r) => r.user_id),
   )
   const chosen = picked ?? suggested
   const punts = e.puntos
@@ -138,13 +169,13 @@ export function CloseMeetingScreen() {
   }
 
   return (
-    <main className="min-h-dvh bg-app pb-14">
+    <main className="min-h-dvh bg-app pb-14 lg:mx-auto lg:max-w-[960px]">
       <JuntaHeader
         viaHistory
         to="/junta"
         label={t('junta.back')}
         title={t('meeting.closeTitle')}
-        className="lg:hidden"
+        senseTornar
       />
 
       <div className={`pt-8 ${GUTTER}`}>
@@ -191,7 +222,7 @@ export function CloseMeetingScreen() {
       </section>
 
       <section className={`pt-12 ${GUTTER}`}>
-        <span className="eyebrow block text-fg-muted">{t('meeting.actaLabel')}</span>
+        <span className="eyebrow block text-fg">{t('meeting.actaLabel')}</span>
         <textarea
           value={written}
           onChange={(ev) => setActa(ev.target.value)}
@@ -206,20 +237,15 @@ export function CloseMeetingScreen() {
       </section>
 
       <section className={`pt-12 ${GUTTER}`}>
-        <button
-          type="button"
-          disabled={close.isPending}
-          onClick={() => close.mutate([...chosen])}
-          className="flex min-h-[60px] w-full items-center justify-center rounded-cta border-0 bg-brand-cta px-7 py-9 font-body text-2xl font-bold text-on-brand shadow-brand disabled:opacity-45 [text-wrap:balance]"
-        >
+        <Button disabled={close.isPending} onClick={() => close.mutate([...chosen])}>
           {close.isPending
             ? t('state.saving')
             : punts > 0
               ? t('meeting.closeCta')
               : t('meeting.closeCtaNoPoints')}
-        </button>
+        </Button>
         <p className="mt-5 text-center text-sm-lo leading-[1.4] text-fg-muted-lo [text-wrap:pretty]">
-          {t('meeting.closeAgain')}
+          {t(punts > 0 ? 'meeting.closeAgain' : 'meeting.closeAgainNoPoints')}
         </p>
 
         {close.isError ? (
@@ -272,7 +298,7 @@ function Row({
           <span className="block truncate text-base font-semibold text-fg">{row.nombre}</span>
           <span
             className={
-              'mt-[2px] block text-sm-lo font-bold tracking-[0.06em] uppercase ' +
+              'mt-[2px] block text-sm-lo font-bold ' +
               (on ? 'text-success' : row.estado === 'no' ? 'text-warning-deep' : 'text-fg-muted-lo')
             }
           >

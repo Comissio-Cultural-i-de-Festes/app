@@ -20,26 +20,12 @@ import {
 } from './dashboardApi'
 import { splitPoints } from './dashboardPoints'
 import { JuntaHeader } from './JuntaHeader'
+import { ButtonLink } from '@/ui/Button/Button'
 
-/**
- * El tauler.
- *
- * L'ÚNIC DE LA FASE PENSAT PER A PANTALLA GRAN, i l'únic que no es mira des
- * d'una festa. Al mòbil es queda en una columna, com tota la zona junta.
- *
- * UNA SOLA PREGUNTA: qui s'està despenjant i què hi fem. Un número que no
- * canvia cap decisió no hi hauria de ser — per això no hi ha ni un total de
- * socis ni un compte d'activitats fetes. Només la llista de despenjats porta
- * un recordatori, perquè és l'única que demana una acció; la resta són dades
- * i no pretenen concloure res.
- *
- * I EL ZERO TAMBÉ ES DIU. «Ningú despenjat ara mateix. Millor.» és informació;
- * una targeta que desapareix quan tot va bé fa que la junta no sàpiga mai si ho
- * ha mirat o si no hi havia res.
- */
+/** Pensat per a pantalla gran: qui es despenja i què s'hi fa. El zero també es diu. */
 
 const GUTTER = 'px-[var(--ds-gutter)] lg:px-14'
-const CARD = 'border border-surface-5 bg-surface-1 px-10 py-10'
+const CARD = 'border-t-[3px] border-fg pt-6 pb-4'
 const ACTION = 'mt-6 text-sm font-bold text-brand-label [text-wrap:pretty]'
 
 export function DashboardScreen() {
@@ -60,18 +46,23 @@ export function DashboardScreen() {
 
   return (
     <main className="min-h-dvh bg-app pb-14">
-      <JuntaHeader viaHistory to="/junta" label={t('junta.back')} className="lg:hidden" />
+      <JuntaHeader
+        viaHistory
+        to="/junta"
+        label={t('junta.back')}
+        title={t('junta.dashboard.title')}
+        senseTornar
+      />
 
       <div className={`pt-8 ${GUTTER}`}>
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h1 className="display text-d-s lg:text-d-md">{t('junta.dashboard.title')}</h1>
-            <p className="mt-4 text-md-lo text-fg-muted [text-wrap:pretty]">
+            <p className="text-md-lo text-fg-muted [text-wrap:pretty]">
               {t('junta.dashboard.lead')}
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-x-8">
             {(periods.data ?? []).map((p) => (
               <Chip
                 key={p.codi}
@@ -113,32 +104,8 @@ function Cards({
   const maxType = Math.max(1, ...data.per_tipus.map((r) => r.mitjana))
 
   /*
-   * D'on surten els punts, i el que no en surt.
-   *
-   * Des de la migració 80 aquesta llista porta motius que NO sumen: un `avis`
-   * que es manté és negatiu, un ajust a mà pot baixar-li a algú, i un avís
-   * posat i retirat surt com un zero que existeix. Abans no en portava cap
-   * —la funció els filtrava— i el gràfic donava per fet que tot el que hi
-   * arribava sumava.
-   *
-   * ELS QUE NO SUMEN SURTEN DEL GRÀFIC I VAN A UNA LÍNIA DE TEXT A SOTA. La
-   * targeta contesta «d'on surten els punts d'aquest curs» d'un cop d'ull, i
-   * una sanció no és una font de punts: dibuixar-la al costat del muntatge la
-   * posaria a competir amb la resposta. Fora del gràfic es veu que existeix
-   * —amb el seu número i el seu signe— sense reclamar l'ull.
-   *
-   * LES DUES DESCARTADES. Una barra cap a l'altra banda demana un eix al mig,
-   * o sigui partir l'amplada en dues meitats i deixar la de «venir» a la
-   * meitat del que ocupa avui per fer lloc a una fila que gairebé sempre serà
-   * zero; i a sobre el zero no es pot dibuixar. Una secció a part dins la
-   * targeta costava un títol, un eyebrow i una segona graella per dir una
-   * xifra, i partia en dues una targeta que es llegeix d'una tirada.
-   *
-   * LA PARTICIÓ I ELS PERCENTATGES VIUEN A `dashboardPoints.ts`, amb la seva
-   * prova al costat. Escrits aquí dins no es podien provar sense muntar la
-   * pantalla sencera, i les dues coses que hi van fallar —que el signe no
-   * decideix què és una font, i que arrodonir cada fila pel seu compte no suma
-   * 100— són lògica pura que una prova de quatre línies hauria vist.
+   * Els motius que no sumen (migració 80) van en text sota el gràfic. La partició i els
+   * percentatges són a `dashboardPoints.ts`.
    */
   const { sources, notSources } = splitPoints(data.punts_per_motiu)
 
@@ -149,7 +116,7 @@ function Cards({
         <div className="flex items-center gap-8">
           <p className="tabular display text-d-lg text-warning">{String(data.despenjats.length)}</p>
           <div className="min-w-0 flex-1">
-            <h2 className="display text-d-xs">{t('junta.dashboard.drifting.title')}</h2>
+            <h2 className="display text-d-s">{t('junta.dashboard.drifting.title')}</h2>
             <p className="mt-[3px] text-sm text-fg-muted [text-wrap:pretty]">
               {t('junta.dashboard.drifting.lead')}
             </p>
@@ -175,10 +142,9 @@ function Cards({
       <div className="mt-9 grid gap-9 lg:grid-cols-3">
         {/* Assistència: el que es llegeix és la forma de la corba. */}
         <section className={CARD}>
-          <h2 className="eyebrow text-fg-muted">{t('junta.dashboard.attendance.title')}</h2>
-          {/* `title` nomes parla amb el ratoli: al mobil —on aquest tauler
-              tambe es mira— i a un lector de pantalla, les barres eren
-              decoracio muda. Una llista amb nom per barra es recorrible. */}
+          <h2 className="display text-d-s">{t('junta.dashboard.attendance.title')}</h2>
+          {/* Llista amb nom per barra: `title` no serveix al mòbil ni amb lector de
+              pantalla. */}
           <p className="tabular mt-3 text-sm font-bold text-fg-secondary [text-wrap:pretty]">
             {t('junta.dashboard.attendance.avg', {
               n: averageLabel.format(average(data.assistencia)),
@@ -195,7 +161,7 @@ function Cards({
                       <div className="flex h-[106px] flex-col justify-end">
                         <span className="tabular mb-1 text-sm font-bold">{a.quants}</span>
                         <span
-                          className="bg-[var(--ds-chart-fill)]"
+                          className="bg-fg"
                           style={{ height: `${String((a.quants / maxAttendance) * 80)}px` }}
                         />
                       </div>
@@ -235,7 +201,7 @@ function Cards({
             mitjana diu el contrari del que passa: una casa rural de divuit
             places sempre plena no és menys popular que una festa de quaranta. */}
         <section className={CARD}>
-          <h2 className="eyebrow text-fg-muted">{t('junta.dashboard.types.title')}</h2>
+          <h2 className="display text-d-s">{t('junta.dashboard.types.title')}</h2>
           <div className="mt-8 grid gap-7">
             {data.per_tipus.map((r) => (
               <div key={r.tipo}>
@@ -245,9 +211,9 @@ function Cards({
                     {t('junta.dashboard.types.avg', { n: averageLabel.format(r.mitjana) })}
                   </span>
                 </div>
-                <div aria-hidden="true" className="mt-[5px] h-[8px] bg-surface-3">
+                <div aria-hidden="true" className="mt-[5px] h-[14px]">
                   <div
-                    className="h-[8px] bg-[var(--ds-chart-fill)]"
+                    className="h-[14px] bg-fg"
                     style={{ width: `${String(Math.round((r.mitjana / maxType) * 100))}%` }}
                   />
                 </div>
@@ -262,7 +228,7 @@ function Cards({
         </section>
 
         <section className={CARD}>
-          <h2 className="eyebrow text-fg-muted">{t('junta.dashboard.schools.title')}</h2>
+          <h2 className="display text-d-s">{t('junta.dashboard.schools.title')}</h2>
           <ul className="mt-6">
             {data.escoles.map((s) => (
               <li
@@ -296,7 +262,7 @@ function Cards({
 
       <div className="mt-9 grid items-start gap-9 lg:grid-cols-[2fr_1fr]">
         <section className={CARD}>
-          <h2 className="eyebrow text-fg-muted">{t('junta.dashboard.points.title')}</h2>
+          <h2 className="display text-d-s">{t('junta.dashboard.points.title')}</h2>
           <div className="mt-8 grid gap-6">
             {sources.map((r) => (
               <div key={r.motivo}>
@@ -306,11 +272,8 @@ function Cards({
                     {r.punts} {t('share.points')} · {r.pct}%
                   </span>
                 </div>
-                <div aria-hidden="true" className="h-[8px] bg-surface-3">
-                  <div
-                    className="h-[8px] bg-[var(--ds-chart-fill)]"
-                    style={{ width: `${String(r.pct)}%` }}
-                  />
+                <div aria-hidden="true" className="h-[14px]">
+                  <div className="h-[14px] bg-fg" style={{ width: `${String(r.pct)}%` }} />
                 </div>
               </div>
             ))}
@@ -325,13 +288,8 @@ function Cards({
                     key={r.motivo}
                     className="flex items-baseline justify-between gap-6 text-sm text-fg-secondary"
                   >
-                    {/* Quantes vegades, al costat del número. La migració 80 el
-                        calcula i el filtra amb cura —un avís retirat són dues
-                        files i un sol avís— i fins ara no el mirava ningú. Va
-                        aquí i no a les barres perquè aquí és on desfà una
-                        lectura ambigua: «avisos −25» pot ser un avís gros o
-                        cinc de petits, i la junta que llegeix això vol saber a
-                        quantes persones ha d'escriure. */}
+                    {/* El nombre de casos, perquè «−25» pot ser un avís gros o cinc
+                        de petits. */}
                     <span className="[text-wrap:pretty]">
                       {t(`motive.${r.motivo}`)}
                       <span className="text-fg-dim">
@@ -350,16 +308,6 @@ function Cards({
               </p>
             </div>
           )}
-        </section>
-
-        {/* El que el tauler encara no pot dir, escrit a la pantalla i no en un
-            comentari: la junta canvia cada any i algú preguntarà. */}
-        <section className="border border-surface-5 px-10 py-10">
-          <h2 className="eyebrow-sm text-brand-accent">{t('junta.dashboard.limits.title')}</h2>
-          <ul className="mt-5 grid gap-4 text-sm text-fg-secondary">
-            <li className="[text-wrap:pretty]">— {t('junta.dashboard.limits.years')}</li>
-            <li className="[text-wrap:pretty]">— {t('junta.dashboard.limits.write')}</li>
-          </ul>
         </section>
       </div>
     </>
@@ -386,7 +334,7 @@ function Person({
   return (
     <li className="flex flex-wrap items-start gap-x-7 gap-y-4 border-t border-surface-4 py-6 lg:items-center">
       <div className="flex min-w-0 flex-[1_1_240px] items-start gap-5">
-        <Avatar src={null} size={34} />
+        <Avatar src={null} size={36} />
         <div className="min-w-0">
           <p className="text-base font-bold [overflow-wrap:anywhere]">{who.nom}</p>
           {schoolYear === '' ? null : <p className="mt-1 text-xs text-fg-muted">{schoolYear}</p>}
@@ -408,15 +356,17 @@ function Person({
           {t('junta.dashboard.drifting.noPhone')}
         </span>
       ) : (
-        <a
+        <ButtonLink
+          variant="secondary"
+          size="sm"
+          className="lg:flex-none"
           href={href}
           target="_blank"
           rel="noreferrer"
           aria-label={`${t('junta.dashboard.drifting.write')} · ${who.nom}`}
-          className="flex min-h-[40px] items-center justify-center border-[1.5px] border-surface-7 px-8 text-sm font-bold text-fg-secondary no-underline lg:flex-none"
         >
           {t('junta.dashboard.drifting.write')}
-        </a>
+        </ButtonLink>
       )}
     </li>
   )
@@ -437,10 +387,8 @@ function Chip({
       aria-pressed={on}
       onClick={onClick}
       className={
-        'flex min-h-[40px] items-center rounded-round px-8 text-sm-lo ' +
-        (on
-          ? 'bg-brand-cta font-bold text-on-brand'
-          : 'border border-border-strong font-semibold text-fg-secondary')
+        'display flex min-h-[44px] items-center border-0 border-b-[6px] bg-transparent px-0 pt-3 text-d-xs ' +
+        (on ? 'border-brand-cta text-brand-icon' : 'border-transparent text-fg-muted')
       }
     >
       {children}
@@ -467,12 +415,7 @@ function average(points: readonly { readonly quants: number }[]): number {
   return Math.round(points.reduce((n, p) => n + p.quants, 0) / points.length)
 }
 
-/**
- * El tauler no és una llista: és una targeta ampla i després dues graelles.
- *
- * Per això la silueta no repeteix una fila. Repetir-ne una hauria promès una
- * llista i hauria hagut de desfer-la sencera en arribar les dades.
- */
+/** La silueta té la forma del tauler, no la d'una llista. */
 function CardsSkeleton() {
   return (
     <Skeleton>

@@ -11,15 +11,11 @@ import { fetchJuntaEvents, juntaEventKeys, juntaHorizonIso } from './eventsApi'
 import { INPUT } from './formBits'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { JuntaHeader } from './JuntaHeader'
+import { Button } from '@/ui/Button/Button'
 
 /**
- * The same list everybody sees, with two more buttons.
- *
- * Turning something down opens a panel that will not close until there is a
- * reason in it, because the reason is the only thing the person receives — and
- * it is the difference between somebody proposing another one and never
- * proposing again. The RPC refuses an empty one too; this is the half that
- * means nobody has to find out.
+ * Rebutjar demana motiu, que és l'única cosa que rep la persona; la RPC també ho
+ * exigeix.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -53,21 +49,18 @@ export function IdeasReviewScreen() {
   const rows = (list.data ?? []).filter((p) => p.estat === 'oberta')
 
   return (
-    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+32px)]">
+    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+32px)] lg:mx-auto lg:max-w-[960px]">
       <JuntaHeader
         viaHistory
         to="/junta"
         label={t('junta.back')}
         title={t('ideas.juntaTitle')}
-        className="lg:hidden"
+        senseTornar
       />
 
       <div className={`pt-8 ${GUTTER}`}>
         <p className="text-md text-fg-secondary [text-wrap:pretty]">{t('ideas.juntaLede')}</p>
-        {/* Mentre carrega, `rows` és una llista buida i això deia «0
-            obertes» amb la mateixa cara amb què després en dirà set. Un número
-            inventat es llegeix com un número, i el rebedor de la junta ja
-            s'estalvia el seu pel mateix motiu. */}
+        {/* Mentre carrega no es diu «0 obertes». */}
         {list.isPending ? null : (
           <p className="mt-3 text-sm text-[var(--ds-text-muted-lo)]">
             {t('ideas.juntaOpen', { count: rows.length })}
@@ -116,28 +109,28 @@ export function IdeasReviewScreen() {
                 />
               ) : (
                 <div className={`flex flex-wrap gap-4 pb-7 ${GUTTER}`}>
-                  <button
-                    type="button"
+                  <Button
+                    size="sm"
+                    className="flex-1"
                     onClick={() => {
                       setNote(null)
                       setNota('')
                       setOpen({ id: p.id, accepta: true })
                     }}
-                    className="min-h-[46px] flex-1 bg-brand-cta px-5 text-md font-bold text-on-brand [text-wrap:balance]"
                   >
                     {t('ideas.accept')}
-                  </button>
-                  <button
-                    type="button"
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     onClick={() => {
                       setNote(null)
                       setNota('')
                       setOpen({ id: p.id, accepta: false })
                     }}
-                    className="min-h-[46px] flex-none border-[1.5px] border-surface-7 px-5 text-md font-bold text-fg-secondary"
                   >
                     {t('ideas.discard')}
-                  </button>
+                  </Button>
                 </div>
               )}
             </li>
@@ -157,7 +150,7 @@ function Row({ proposal }: { readonly proposal: Proposal }) {
       <span className="min-w-0 flex-1">
         <span className="block text-base font-bold [text-wrap:pretty]">{proposal.titol}</span>
         <span className="mt-2 flex items-center gap-3">
-          <Avatar src={proposal.autor?.avatar_url ?? null} size={20} />
+          <Avatar src={proposal.autor?.avatar_url ?? null} size={26} />
           <span className="min-w-0 truncate text-sm-lo text-[var(--ds-text-muted-lo)]">
             {proposal.autor?.nombre ?? ''}
           </span>
@@ -172,14 +165,7 @@ function Row({ proposal }: { readonly proposal: Proposal }) {
   )
 }
 
-/**
- * The reason, and where it goes.
- *
- * Turning down: the note is required and the button stays off without it.
- * Accepting: an event has to be picked, because "accepted" without one is a
- * word and not a date. A note is optional there — a "why yes" is nice and not
- * load-bearing.
- */
+/** En rebutjar, nota obligatòria; en acceptar, esdeveniment obligatori. */
 function Panel({
   accepta,
   nota,
@@ -194,9 +180,7 @@ function Panel({
   readonly accepta: boolean
   readonly nota: string
   readonly event: string
-  // El títol pot ser null des de la migració 44 —la junta el veu sempre, però
-  // el tipus ve de la vista i no de la política— i aquí és un `<option>` d'un
-  // selector: una etiqueta buida deixaria una línia clicable sense text.
+  // El títol pot venir null pel tipus de la vista (migració 44).
   readonly events: readonly { readonly id: string; readonly titulo: string | null }[]
   readonly busy: boolean
   readonly onNota: (v: string) => void
@@ -208,10 +192,10 @@ function Panel({
   const ready = accepta ? event !== '' : nota.trim() !== ''
 
   return (
-    <div className={`border-l-[3px] border-brand bg-surface-1 pt-6 pb-7 ${GUTTER}`}>
+    <div className={`bg-surface-3 pt-6 pb-7 ${GUTTER}`}>
       {accepta ? (
         <>
-          <label className="eyebrow block text-fg-muted" htmlFor="idea-event">
+          <label className="eyebrow block text-fg" htmlFor="idea-event">
             {t('ideas.pickEvent')}
           </label>
           {events.length === 0 ? (
@@ -235,7 +219,7 @@ function Panel({
           )}
         </>
       ) : (
-        <p className="eyebrow text-fg-muted">{t('ideas.whyNot')}</p>
+        <p className="eyebrow text-fg">{t('ideas.whyNot')}</p>
       )}
 
       <textarea
@@ -250,9 +234,9 @@ function Panel({
         className={`${INPUT} resize-y`}
       />
 
-      {/* Said before the button, not after. Somebody about to turn an idea
-          down should know the sentence they are writing is the whole of what
-          the other person gets. */}
+      {/* Es diu abans del botó, no després. Qui està a punt de rebutjar una idea
+          ha de saber que la frase que escriu és tot el que rep l'altra
+          persona. */}
       {accepta ? null : (
         <p className="mt-4 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
           {t('ideas.whyNotNote')}
@@ -260,24 +244,18 @@ function Panel({
       )}
 
       <div className="mt-6 flex flex-wrap gap-4">
-        <button
-          type="button"
+        <Button
+          variant={accepta ? 'primary' : 'secondary'}
+          size="sm"
+          className="flex-1"
           disabled={!ready || busy}
           onClick={onSend}
-          className={
-            'min-h-[46px] flex-1 px-5 text-md font-bold [text-wrap:balance] disabled:opacity-50 ' +
-            (accepta ? 'bg-brand-cta text-on-brand' : 'border-[1.5px] border-warning text-warning')
-          }
         >
           {busy ? t('state.updating') : accepta ? t('ideas.accept') : t('ideas.discard')}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="min-h-[46px] flex-none px-5 text-md font-bold text-fg-muted"
-        >
+        </Button>
+        <Button variant="ghost" size="sm" onClick={onCancel}>
           {t('actions.cancel')}
-        </button>
+        </Button>
       </div>
     </div>
   )

@@ -1,27 +1,8 @@
 import { Fragment, type ReactNode, type Ref } from 'react'
 
-import { HomeIcon, ProfileIcon, ProposalsIcon, QrIcon, RankingIcon } from './icons'
+import { QrIcon } from './icons'
 
-/**
- * The bottom tab bar.
- *
- * A PWA gets no native chrome, so this is the app's only persistent
- * navigation. Five slots, with My QR in the centre as a brand-coloured action
- * rather than a tab, because it is the one thing people open the app to do
- * while standing at a door.
- *
- * Content clears the bar with the `.with-tabbar` class from base.css, which
- * screens that have one opt into. The offset token is derived from the same
- * padding values used here, so the two cannot drift — and the screens without
- * a tab bar, like the door and the install steps, do not get a dead band at
- * the bottom.
- *
- * It is a `<nav>` of links, not `role="tablist"`: ARIA tabs imply same-page
- * panels and hijack the arrow keys. Callers pass `href` and `current`
- * themselves, and `renderLink` if those hrefs should be handled by a router
- * rather than by the browser — the bar itself knows nothing about routing, so
- * it can be rendered in a test or a gallery without one.
- */
+/** Els enllaços i no `role="tablist"`. L'espai el reserva `.with-tabbar`. */
 
 export type TabId = 'home' | 'ranking' | 'qr' | 'proposals' | 'profile'
 
@@ -29,9 +10,10 @@ export interface TabLinkProps {
   readonly href: string
   readonly className: string
   /**
-   * The tab's name, said out loud rather than left to the visible text. Every
-   * icon in here is `aria-hidden`, so a tab whose label is not rendered — five
-   * of them at this width is close — would otherwise be an unnamed link.
+   * El nom de la pestanya, dit en veu alta en lloc de deixar-lo al text visible.
+   * Totes les icones aquí són `aria-hidden`, així que una pestanya l'etiqueta de la
+   * qual no es renderitza —cinc d'elles a aquesta amplada és molt a prop— seria un
+   * enllaç sense nom.
    */
   readonly 'aria-label': string
   readonly 'aria-current': 'page' | undefined
@@ -40,20 +22,20 @@ export interface TabLinkProps {
 
 export interface TabBarProps {
   readonly ref?: Ref<HTMLElement>
-  /** Which tab is the current page. */
+  /** Quina pestanya és la pàgina actual. */
   readonly current: TabId
-  /** `href` per tab. A tab with no href renders disabled. */
+  /** `href` per pestanya. Una pestanya sense href es mostra desactivada. */
   readonly hrefs: Partial<Record<TabId, string>>
-  /** Localised labels, keyed by tab. Never hardcode copy in here. */
+  /** Etiquetes localitzades, per clau de pestanya. Mai no posis text codificat aquí. */
   readonly labels: Record<TabId, string>
-  /** Localised name for the landmark, e.g. "Navegació principal". */
+  /** Nom localitzat del punt de referència, per exemple «Navegació principal». */
   readonly navLabel: string
-  /** Localised suffix announced on a tab that has not shipped yet. */
+  /** Sufix localitzat que s'anuncia en una pestanya que encara no s'ha publicat. */
   readonly comingSoonLabel: string
   /**
-   * How to render a link. Defaults to a plain `<a>`, which reloads the page —
-   * fine in isolation, wrong inside the app, where the shell passes a router
-   * link instead.
+   * Com renderitzar un enllaç. Per defecte és un `<a>` simple, que recarrega la
+   * pàgina —bé aïllat, però incorrecte dins de l'app, on la carcassa passa un
+   * enllaç de router en lloc d'això.
    */
   readonly renderLink?: (props: TabLinkProps) => ReactNode
 }
@@ -64,22 +46,15 @@ const defaultLink = ({ href, className, children, ...rest }: TabLinkProps): Reac
   </a>
 )
 
-const ICONS: Record<TabId, (p: { className?: string }) => ReactNode> = {
-  home: HomeIcon,
-  ranking: RankingIcon,
-  qr: QrIcon,
-  proposals: ProposalsIcon,
-  profile: ProfileIcon,
-}
-
-// Ideas second, and the QR square in the middle. Ideas is the reason to open
-// the app on the days nothing is on, so it sits where a thumb lands.
+// Les idees en segon lloc, i el quadrat del QR al mig. Les idees són la raó per
+// obrir l'app els dies que no hi ha res, així que es troben on cau el polze.
 const ORDER: readonly TabId[] = ['home', 'proposals', 'qr', 'ranking', 'profile']
 
 const ITEM =
-  'flex min-w-0 min-h-[var(--ds-tabbar-item-h)] flex-col items-center justify-end gap-[var(--ds-gap-xs)] ' +
-  'bg-transparent p-0 [touch-action:manipulation] [-webkit-tap-highlight-color:transparent]'
+  'flex min-w-0 min-h-[var(--ds-tabbar-item-h)] items-center justify-center bg-transparent p-0 ' +
+  '[touch-action:manipulation] [-webkit-tap-highlight-color:transparent]'
 
+/** Paraules i no icones; només el QR porta dibuix. */
 export function TabBar({
   ref,
   current,
@@ -89,91 +64,88 @@ export function TabBar({
   comingSoonLabel,
   renderLink = defaultLink,
 }: TabBarProps) {
+  const at = ORDER.indexOf(current)
+
   return (
     <nav
       ref={ref}
+      data-barra
       aria-label={navLabel}
       className={
-        'fixed bottom-0 left-1/2 z-40 grid w-full max-w-[var(--ds-shell-max-w)] ' +
-        '-translate-x-1/2 grid-cols-5 border-t border-border bg-bar ' +
-        'pt-[var(--ds-tabbar-pad-t)] pr-[var(--ds-tabbar-pad-x)] pl-[var(--ds-tabbar-pad-x)] ' +
-        'pb-[calc(var(--ds-tabbar-pad-b)+var(--ds-safe-bottom))] ' +
-        'backdrop-blur-[var(--ds-blur-bar)] ' +
-        'supports-[not_(backdrop-filter:blur(1px))]:bg-[var(--ds-bg-bar-solid)]'
+        'fixed bottom-0 left-1/2 z-40 w-full max-w-[var(--ds-shell-max-w)] -translate-x-1/2 ' +
+        'border-t-[3px] border-fg bg-[var(--ds-bg-bar-solid)] pb-[var(--ds-safe-bottom)]'
       }
     >
-      {ORDER.map((id) => {
-        const Icon = ICONS[id]
-        const href = hrefs[id]
-        const isCurrent = current === id
-        const isCentre = id === 'qr'
+      <div className="relative grid grid-cols-[1fr_1fr_64px_1fr_1fr] items-center">
+        <span
+          aria-hidden="true"
+          className={
+            'absolute -top-[3px] left-0 h-[8px] w-[calc((100%-64px)/4)] bg-brand-cta ' +
+            'transition-transform duration-[var(--ds-dur-func)] ease-[var(--ds-ease-enter)] ' +
+            (current === 'qr' ? 'opacity-0' : '')
+          }
+          style={{
+            transform: `translateX(calc(${String(at > 2 ? at - 1 : at)} * 100% + ${at > 2 ? '64px' : '0px'}))`,
+          }}
+        />
+        {ORDER.map((id) => {
+          const href = hrefs[id]
+          const isCurrent = current === id
 
-        // The centre slot is an action, not a tab: a 44x44 brand square.
-        const glyph = isCentre ? (
-          <span className="grid size-[44px] place-items-center rounded-card bg-brand-cta text-on-brand">
-            <Icon />
-          </span>
-        ) : (
-          <Icon
-            className={
-              isCurrent ? 'h-[21px] w-[21px] text-brand-icon' : 'h-[21px] w-[21px] text-fg-dim'
-            }
-          />
-        )
+          const inner =
+            id === 'qr' ? (
+              <span
+                className={
+                  'grid h-[64px] w-full place-items-center ' +
+                  (isCurrent ? 'bg-brand-cta text-on-brand' : 'bg-fg text-inverse')
+                }
+              >
+                <QrIcon className="size-[34px]" />
+              </span>
+            ) : (
+              <span
+                className={
+                  'display max-w-full truncate px-1 text-[clamp(16px,4.9vw,20px)] ' +
+                  (isCurrent ? 'text-brand-icon' : 'text-fg')
+                }
+              >
+                {labels[id]}
+              </span>
+            )
 
-        const label = (
-          <span
-            className={
-              'max-w-full text-center text-3xs leading-none [overflow-wrap:anywhere] ' +
-              (isCurrent
-                ? 'font-bold text-brand-label'
-                : 'font-medium text-[var(--ds-text-muted-lo)]')
-            }
-          >
-            {labels[id]}
-          </span>
-        )
+          // Una pestanya la pantalla de la qual encara no s'ha publicat. `disabled` i no
+          // només `opacity`: un enllaç atenuat encara és enfocable i encara no porta
+          // enlloc, i `pointer-events: none` l'amagaria d'un lector de pantalla en
+          // lloc d'explicar-ho.
+          if (href === undefined) {
+            return (
+              <button
+                key={id}
+                type="button"
+                disabled
+                aria-label={`${labels[id]}, ${comingSoonLabel}`}
+                className={`${ITEM} cursor-default border-0 opacity-45`}
+              >
+                {inner}
+              </button>
+            )
+          }
 
-        // A tab whose screen has not shipped yet. `disabled` rather than
-        // `opacity` alone: a dimmed link is still focusable and still goes
-        // nowhere, and `pointer-events: none` would hide it from a screen
-        // reader instead of explaining it.
-        if (href === undefined) {
           return (
-            <button
-              key={id}
-              type="button"
-              disabled
-              aria-label={`${labels[id]}, ${comingSoonLabel}`}
-              className={`${ITEM} cursor-default border-0 opacity-45`}
-            >
-              {glyph}
-              {label}
-            </button>
+            <Fragment key={id}>
+              {renderLink({
+                href,
+                className: `${ITEM} no-underline`,
+                // El QR no té cap paraula visible, així que el seu nom s'ha de dir aquí; les
+                // altres també ho diuen, així que les cinc s'anuncien igual.
+                'aria-label': labels[id],
+                'aria-current': isCurrent ? 'page' : undefined,
+                children: inner,
+              })}
+            </Fragment>
           )
-        }
-
-        return (
-          <Fragment key={id}>
-            {renderLink({
-              href,
-              className: `${ITEM} no-underline`,
-              // Named explicitly rather than by its visible text. Every icon
-              // here is aria-hidden, so the day the labels come off — five of
-              // them at this width is close — these four would otherwise be
-              // four unnamed links.
-              'aria-label': labels[id],
-              'aria-current': isCurrent ? 'page' : undefined,
-              children: (
-                <>
-                  {glyph}
-                  {label}
-                </>
-              ),
-            })}
-          </Fragment>
-        )
-      })}
+        })}
+      </div>
     </nav>
   )
 }

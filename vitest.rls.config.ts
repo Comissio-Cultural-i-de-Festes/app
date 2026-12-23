@@ -3,12 +3,12 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
 /**
- * The PostgREST layer. Separate from the unit suite because it needs the local
- * Supabase stack running, and `npm test` must stay runnable with nothing but
- * node_modules.
+ * El nivell PostgREST. Separat de la suite unitària perquè necessita que el stack
+ * local de Supabase estigui en marxa, i `npm test` ha de poder executar-se amb
+ * només node_modules.
  *
- * Files run one at a time: they share one database, and the check-in tests
- * deliberately mutate rows so they can assert what the second scan does.
+ * Els fitxers s'executen d'un en un: comparteixen una base de dades, i els tests
+ * de fitxada muten files deliberadament per poder afirmar què fa el segon escaneig.
  */
 export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },

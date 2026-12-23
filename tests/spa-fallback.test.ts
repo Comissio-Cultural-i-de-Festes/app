@@ -3,19 +3,8 @@ import { existsSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 /**
- * Deep links and refreshes have to keep working.
- *
- * Cloudflare Pages decides whether a project is a single-page application by
- * looking for a top-level 404.html. Without one it serves index.html for
- * anything that does not match an asset, which is exactly what a client-side
- * router needs. Add a 404.html and that stops, silently: the app still works
- * when you click through it, and only breaks when somebody opens /ranquing
- * directly or hits refresh.
- *
- * The other half is that the usual `_redirects` rule is not the fix. Pages
- * rejects "/*  /index.html  200" as an infinite loop and ignores it, because
- * index.html matches /* as well. Shipping it produces a build warning and no
- * behaviour.
+ * Un `404.html` desactivaria el comportament SPA de Pages, i la regla de `_redirects`
+ * la ignora per bucle.
  */
 
 const PUBLIC_DIR = 'public'

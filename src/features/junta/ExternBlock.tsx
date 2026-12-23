@@ -10,21 +10,8 @@ import { Confirm } from '@/ui/Confirm/Confirm'
 import { setExtern } from './externApi'
 
 /**
- * Qui ve de fora, dit per la junta.
- *
- * El primer cop ja deixa que cadascú digui «vinc de fora». Això és per als que
- * van entrar abans que hi fos —i per tant es van inventar una escola— i per
- * corregir qui s'ha equivocat de botó. Una escola inventada suma al rànquing
- * d'escoles i al tauler, i des de fora no es distingeix d'una de veritat:
- * qui ho sap és la junta.
- *
- * AMB CONFIRMACIÓ ELS DOS SENTITS. Marcar esborra l'escola, el grau i el curs,
- * que no es poden refer des d'aquí; desmarcar fa que la persona hagi de tornar
- * a passar pel primer cop. Cap de les dues és greu, però totes dues tenen una
- * conseqüència que no es veu des del botó, i el panell la diu abans.
- *
- * VA AL FINAL DE LA FITXA. Es fa molt poques vegades, i el que hi ha a sobre
- * —el registre, l'ajust i els avisos— és la feina de cada dia.
+ * Per a qui va inventar-se una escola o s'ha equivocat: compta al rànquing. Amb
+ * confirmació, perquè marcar esborra escola, grau i curs.
  */
 export function ExternBlock({
   userId,
@@ -50,7 +37,7 @@ export function ExternBlock({
 
   return (
     <section className="mt-10 border border-surface-8 bg-surface-2 p-9">
-      <h2 className="eyebrow text-fg-muted">{t('junta.extern.title')}</h2>
+      <h2 className="eyebrow text-fg">{t('junta.extern.title')}</h2>
       <p className="mt-4 text-sm text-fg-secondary [text-wrap:pretty]">
         {t(extern ? 'junta.extern.isExtern' : 'junta.extern.isNot')}
       </p>

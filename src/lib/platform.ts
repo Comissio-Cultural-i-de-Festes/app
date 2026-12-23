@@ -1,15 +1,8 @@
-/**
- * Which iOS context are we in?
- *
- * This matters more than it looks. A web app added to the iPhone home screen
- * gets its own storage jar, separate from Safari's: a session signed in on one
- * side does not exist on the other. Every decision in the install and entry
- * flows follows from that.
- */
+/** A iOS l'app de la pantalla d'inici té un magatzem separat del de Safari. */
 
 /**
- * iOS, including iPadOS, which reports itself as a Mac. The touch-point test
- * is the standard way to tell an iPad from a desktop Safari.
+ * iOS, inclòs iPadOS, que s'informa a si mateix com a Mac. La prova de punts
+ * tàctils és la forma estàndard de distingir un iPad d'un Safari d'escriptori.
  */
 export function isIos(): boolean {
   if (typeof navigator === 'undefined') return false
@@ -18,30 +11,18 @@ export function isIos(): boolean {
   return ua.includes('Macintosh') && navigator.maxTouchPoints > 1
 }
 
-/** Running from the home-screen icon rather than inside Safari. */
+/** Executant-se des de la icona de la pantalla d'inici, no dins de Safari. */
 export function isStandalone(): boolean {
   if (typeof window === 'undefined') return false
-  // `navigator.standalone` is the iOS-only signal and predates the media
-  // query; the media query is what everything else uses. Check both.
+  // `navigator.standalone` és el senyal exclusiu d'iOS i és anterior a la media
+  // query; la media query és la que usa tot la resta. Comprova tots dos.
   const iosStandalone = (navigator as Navigator & { standalone?: boolean }).standalone === true
   return iosStandalone || window.matchMedia('(display-mode: standalone)').matches
 }
 
 /**
- * The browser an app opens inside itself when somebody taps a link in it.
- *
- * Instagram and Facebook are where the invitation travels, along with
- * WhatsApp, and their in-app browsers break the door: Google refuses OAuth in
- * an embedded webview (`disallowed_useragent`, a 403 on Android), and on iOS
- * the home-screen steps describe a Safari that is not there. Neither says why.
- * So the door has to know, and say "open this in your browser" instead.
- *
- * Matched on the markers each app puts in its user agent, not on the engine:
- * an iPhone home-screen app also has no `Safari/` token, so "WebKit without
- * Safari" would lock out exactly the people who did everything right. The one
- * engine-level rule is Android's `; wv)`, which stock Chrome never sends.
- * WhatsApp is not on the list because today it hands links to the system
- * browser; it has been trying an embedded one, so that is worth re-checking.
+ * Google refusa l'OAuth dins d'aquests navegadors. Es detecta per les marques de cada
+ * app i no pel motor, que confondria l'app instal·lada.
  */
 export type InAppBrowser =
   | 'instagram'
@@ -53,8 +34,8 @@ export type InAppBrowser =
   | 'threads'
   | 'webview'
 
-// Order matters: Messenger carries the Facebook markers too, and every
-// Android one also carries `; wv)`, so the specific name wins over the generic.
+// L'ordre importa: Messenger porta també les marques de Facebook, i cada Android
+// porta també `; wv)`, així que el nom específic guanya al genèric.
 const IN_APP_MARKERS: readonly (readonly [InAppBrowser, RegExp])[] = [
   ['instagram', /\bInstagram\b/],
   ['messenger', /FBAN\/Messenger|FB_IAB\/Orca/],
@@ -62,7 +43,7 @@ const IN_APP_MARKERS: readonly (readonly [InAppBrowser, RegExp])[] = [
   ['tiktok', /musical_ly|BytedanceWebview|TikTok/i],
   ['snapchat', /\bSnapchat\b/],
   ['linkedin', /LinkedInApp/],
-  // Threads' internal name for iOS is Barcelona.
+  // El nom intern de Threads per a iOS és Barcelona.
   ['threads', /\bBarcelona\b/],
   ['webview', /Android[^)]*; wv\)/],
 ]
@@ -84,13 +65,7 @@ export function isAndroid(): boolean {
 }
 
 /**
- * A link that asks Android to open this very page in Chrome.
- *
- * The whole URL goes through, query included: the invitation code lives in it.
- * `S.browser_fallback_url` is what runs if Chrome is not installed, so the
- * worst case is the same page in the same place, not a dead tap. The fragment
- * is dropped because `#Intent` would end the URL there; nothing in this app
- * reads one.
+ * Obre la pàgina a Chrome amb la query (hi va el codi); sense Chrome es queda on és.
  */
 export function androidChromeIntent(url: string): string {
   const { protocol, host, pathname, search } = new URL(url)

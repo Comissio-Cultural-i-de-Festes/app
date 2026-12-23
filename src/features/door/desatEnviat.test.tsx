@@ -7,14 +7,7 @@ import { installFakeIndexedDb } from '../../../tests/fakeIndexedDb'
 
 import type { RosterRow } from './api'
 
-/**
- * Una alta feta sense xarxa i enviada després.
- *
- * Amb la cua de debò i el `flushQueue` de debò, perquè el que es prova és
- * justament el pas que cap pantalla esperava: el buidatge acaba, la cua queda
- * a zero i la fila i la tira de l'últim fitxat han de deixar de dir «desat».
- * Vist a Staging: es quedaven així fins que es recarregava la pàgina.
- */
+/** Amb la cua de debò: en acabar el buidatge, la fila ha de deixar de dir «desat». */
 
 installFakeIndexedDb()
 
@@ -75,8 +68,10 @@ const { clearAllQueues } = await import('@/lib/queue')
 const { flushQueue } = await import('./api')
 const { ManualScreen } = await import('./ManualScreen')
 
+let client: QueryClient
+
 function munta(): void {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={client}>
       <ManualScreen />
@@ -101,7 +96,7 @@ describe('l’alta pel nom quan el buidatge de la cua arriba', () => {
     const boto = await screen.findByRole('button', { name: /November/ })
     fireEvent.click(boto)
     await waitFor(() => {
-      expect(boto.textContent).toContain('scanner.queued')
+      expect(boto.textContent).toContain('scanner.unchecked')
     })
     return boto
   }
@@ -122,10 +117,10 @@ describe('l’alta pel nom quan el buidatge de la cua arriba', () => {
     })
 
     await waitFor(() => {
-      expect(boto.textContent).not.toContain('scanner.queued')
+      expect(boto.textContent).not.toContain('scanner.unchecked')
     })
     const tira = document.querySelector('[role="status"]')
-    expect(tira?.textContent).not.toContain('scanner.queued')
+    expect(tira?.textContent).not.toContain('scanner.unchecked')
     expect(tira?.textContent).toContain('scanner.ok')
   })
 
@@ -146,4 +141,15 @@ describe('l’alta pel nom quan el buidatge de la cua arriba', () => {
       expect(boto.textContent).toContain('scanner.alreadyCheckedIn')
     })
   })
+})
+
+it('un refresc de la llista que falla no s’emporta els noms', async () => {
+  rpc.mockResolvedValue({ data: LLISTA, error: null })
+  munta()
+  await screen.findByRole('button', { name: /November/ })
+  rpc.mockResolvedValue(xarxa)
+  await act(() => client.invalidateQueries())
+  expect(await screen.findByText('door.rosterOld')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /November/ })).toBeEnabled()
+  expect(screen.getByRole('button', { name: 'actions.retry' })).toBeEnabled()
 })

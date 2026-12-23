@@ -2,16 +2,8 @@ import { DbError, unwrapAs } from '@/lib/db'
 import { supabase } from '@/lib/supabase'
 
 /**
- * Getting there, when there is no train.
- *
- * `places` is the number of seats offered to other people — the driver is not
- * one of them. The drawing shows `places + 1` on the car, because that is what
- * a car holds; the number in the form is what somebody is giving away.
- *
- * Seats are read straight from `ride_seats`, whose policy publishes them to any
- * member once the event is revealed: who is going with whom is the whole point.
- * Taking one goes through `join_ride`, which is the only way in — the room
- * check has to happen inside the same lock as the write.
+ * `places` són els seients oferts, sense el conductor. Agafar-ne passa per `join_ride`,
+ * que comprova les places amb bloqueig.
  */
 
 export type Sentit = 'anada' | 'tornada' | 'anada_tornada'
@@ -19,7 +11,7 @@ export type Sentit = 'anada' | 'tornada' | 'anada_tornada'
 export interface Seat {
   readonly user_id: string
   readonly created_at: string
-  /** `convidat` is held for somebody who has not said yes yet. */
+  /** `convidat` es reserva per a algú que encara no ha dit que sí. */
   readonly estat: 'convidat' | 'a_dins'
   readonly profiles: { readonly nombre: string; readonly avatar_url: string | null } | null
 }
@@ -47,8 +39,8 @@ export const rideKeys = {
 const COLUMNS =
   'id, event_id, driver_id, sentit, origen, hora_sortida, places, notes, created_at, ' +
   'driver:profiles!rides_driver_id_fkey(nombre, avatar_url), ' +
-  // Two levels deep, with the foreign key named. Verified against PostgREST
-  // rather than assumed: the alternative was a second query per car.
+  // Dos nivells de profunditat, amb la clau forana anomenada. Verificat amb
+  // PostgREST i no assumit: l'alternativa era una segona consulta per cotxe.
   'seats:ride_seats(user_id, created_at, estat, profiles!ride_seats_user_id_fkey(nombre, avatar_url))'
 
 export async function fetchRides(eventId: string): Promise<Ride[]> {
@@ -62,14 +54,12 @@ export async function fetchRides(eventId: string): Promise<Ride[]> {
   )
 }
 
-/** What taking a seat came back as. None of these is a fault in the request. */
+/**
+ * Què va respondre agafar un seient. Cap d'aquestes no és una fallada de
+ * la petició.
+ */
 export type JoinResult =
-  | 'a_dins'
-  | 'sense_places'
-  | 'ets_el_conductor'
-  | 'ja_hi_ets'
-  | 'altre_cotxe'
-  | 'no_hi_es'
+  'a_dins' | 'sense_places' | 'ets_el_conductor' | 'ja_hi_ets' | 'altre_cotxe' | 'no_hi_es'
 
 export async function joinRide(rideId: string): Promise<JoinResult> {
   const { data, error } = await supabase.rpc('join_ride', { p_ride_id: rideId })
@@ -107,7 +97,10 @@ export async function offerRide(ride: {
   if (error) throw new DbError(error)
 }
 
-/** Taking the car back. The passengers lose their seats, so it is said out loud. */
+/**
+ * Recuperar el cotxe. Els passatgers perden els seus seients, i això es diu en
+ * veu alta.
+ */
 export async function withdrawRide(rideId: string): Promise<void> {
   const { error } = await supabase.from('rides').delete().eq('id', rideId)
   if (error) throw new DbError(error)
@@ -119,18 +112,15 @@ export interface Phone {
   readonly telefon: string | null
 }
 
-/**
- * The passengers' numbers, and only for their driver.
- *
- * Comes back empty for anybody else — the function decides, not this call — so
- * an empty list here means "not yours to see" or "nobody has joined", and the
- * screen only ever asks for a car it already knows is the caller's.
- */
+/** Només per al conductor; ho decideix la funció, i a la resta li torna buit. */
 export async function fetchPhones(rideId: string): Promise<Phone[]> {
   return unwrapAs<Phone[]>(supabase.rpc('ride_phones', { p_ride_id: rideId }).select('*'))
 }
 
-/** Who a driver could hold a seat for: active, not themselves, not already going. */
+/**
+ * Per a qui un conductor podria reservar un seient: actiu, no ell mateix, i
+ * encara no hi va.
+ */
 export interface Candidate {
   readonly user_id: string
   readonly nombre: string
@@ -141,7 +131,7 @@ export async function fetchCandidates(rideId: string): Promise<Candidate[]> {
   return unwrapAs<Candidate[]>(supabase.rpc('ride_candidates', { p_ride_id: rideId }).select('*'))
 }
 
-/** What holding a seat came back as. Same vocabulary as taking one. */
+/** Què va respondre reservar un seient. El mateix vocabulari que agafar-ne un. */
 export type InviteResult = JoinResult | 'convidat'
 
 export async function inviteToRide(rideId: string, userId: string): Promise<InviteResult> {

@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { NavigationType, useLocation, useNavigationType } from 'react-router'
 
+import { useFocusDePantalla } from './useFocusDePantalla'
+
 /**
  * Cada pantalla nova s'obre a dalt, i tornar enrere et deixa on eres.
  *
@@ -84,6 +86,7 @@ export function ScrollToTop() {
   const settling = useRef(false)
 
   const lastY = useRef(0)
+  useFocusDePantalla()
 
   useEffect(() => {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual'

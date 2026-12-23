@@ -13,12 +13,13 @@ Two rules are built into it rather than left to discipline:
   English, so a label wraps to two lines and the button gets taller. Never
   constrain its height or truncate its label.
 
-`variant`: `primary` (cream on official red), `secondary` (raised surface with
-a hairline inset), `ghost` (text only), `destructive` (amber — red is the
-association here, not danger).
+`variant`: `primary` (cream on official red), `secondary` (outline in the text
+colour), `ghost` (text only), `destructive` (same outline as `secondary`; the
+confirmation says what is lost).
 
-`size`: `md` and `lg` are the body face at `text-xl`; `hero` is the display
-face, uppercase, for the one decision on an entry screen.
+`size`: `md` is the body face at `text-xl`, `sm` sits in a row next to what it
+acts on, and `hero` is the display face, uppercase, for the one decision on an
+entry screen.
 
 Everything else is a plain `<button>` prop, `disabled` included.
 

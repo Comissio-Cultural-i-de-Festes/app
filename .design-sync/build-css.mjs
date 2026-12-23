@@ -1,24 +1,6 @@
 /**
- * Compile the app's Tailwind source into the single stylesheet design-sync
- * ships (`cfg.cssEntry`).
- *
- * Why this exists at all: `src/styles/index.css` is Tailwind SOURCE. The app
- * compiles it through @tailwindcss/vite at build time, but design-sync needs a
- * finished stylesheet, because a design rendered in the hosted tool receives
- * only the compiled `styles.css` closure — no bundler runs there.
- *
- * Why the safelist: Tailwind emits a utility only if it saw the class written
- * somewhere. Scanning src/ therefore yields exactly the app's current classes
- * and nothing else — which is fine for the components, but a NEW screen
- * composed with them over there would write `gap-7` or `bg-surface-4`, get
- * no rule, and ship silently unstyled layout. So the safelist below emits the
- * whole token-backed vocabulary (every colour, size, radius and font the
- * theme defines, crossed with the utilities that consume them) plus the
- * structural utilities any layout needs. It is DERIVED from theme.css, so
- * adding a token to the theme adds its utilities here on the next build
- * instead of quietly leaving a hole.
- *
- * Usage: node .design-sync/build-css.mjs
+ * Compila el CSS per a design-sync, amb una safelist derivada de `theme.css`. Ús: `node
+ * .design-sync/build-css.mjs`.
  */
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -29,7 +11,7 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(HERE, '..')
 const OUT = join(HERE, '.cache', 'ds.css')
 
-/** Every `--<namespace>-<name>` key the theme declares, grouped by namespace. */
+/** Cada clau `--<namespace>-<name>` que declara el tema, agrupada per espai de noms. */
 function themeKeys() {
   const css = readFileSync(join(ROOT, 'src', 'styles', 'theme.css'), 'utf8')
   const groups = { color: [], text: [], radius: [], font: [], shadow: [] }
@@ -41,7 +23,7 @@ function themeKeys() {
   return groups
 }
 
-/** Tailwind's numeric scale, on this theme's 2px `--spacing` step. */
+/** L'escala numèrica de Tailwind, sobre el pas de 2px de `--spacing` d'aquest tema. */
 const STEPS = [
   0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 44, 48, 56, 64,
 ]
@@ -105,7 +87,10 @@ const COLOR_PREFIXES = [
   'shadow',
 ]
 
-/** Structural utilities that carry no theme token but every layout needs. */
+/**
+ * Utilitats estructurals que no porten cap token del tema, però que totes les
+ * maquetacions necessiten.
+ */
 const STRUCTURAL = `
 block inline-block inline flex inline-flex grid inline-grid hidden contents flow-root
 flex-row flex-row-reverse flex-col flex-col-reverse flex-wrap flex-nowrap flex-1 flex-auto flex-none flex-initial
@@ -152,7 +137,7 @@ backdrop-blur backdrop-blur-sm backdrop-blur-md
 mx-auto my-auto ml-auto mr-auto
 `
 
-/** Variants worth pre-generating for the vocabulary above. */
+/** Variants que val la pena pregenerar per al vocabulari de dalt. */
 const VARIANTS = [
   'hover:',
   'focus:',
@@ -178,9 +163,10 @@ function buildSafelist() {
   for (const p of SPACING_PREFIXES) for (const n of STEPS) out.add(`${p}-${n}`)
   for (const w of STRUCTURAL.split(/\s+/)) if (w) out.add(w)
 
-  // A focused variant pass: the interactive states the components themselves
-  // use, over the utilities most likely to carry them. Crossing every variant
-  // with every utility would multiply the sheet by ten for no gain.
+  // Una passada de variants centrada: els estats interactius que fan servir els
+  // propis components, sobre les utilitats que més probablement els porten.
+  // Creuar cada variant amb cada utilitat multiplicaria el full per deu sense
+  // guanyar res.
   const varied = [
     ...t.color.flatMap((c) => [`bg-${c}`, `text-${c}`, `border-${c}`]),
     'opacity-50',
@@ -221,13 +207,8 @@ execFileSync(
 )
 
 /**
- * Land the font files next to the compiled CSS.
- *
- * Tailwind inlines the two @fontsource stylesheets but does NOT rewrite their
- * `url(./files/…)` references, so the compiled sheet points at a `files/`
- * directory beside itself. design-sync resolves @font-face urls relative to
- * the stylesheet and copies what it finds into the bundle's `fonts/` — so the
- * files have to actually be there, or every design renders in a fallback face.
+ * design-sync necessita els fitxers de lletra al costat del CSS: Tailwind no reescriu
+ * les `url()`.
  */
 const FONT_PKGS = [
   join(ROOT, 'node_modules', '@fontsource-variable', 'inter', 'files'),
@@ -254,7 +235,7 @@ for (const name of wanted) {
   copied++
 }
 
-// The preview bundler does not interpret Vite's inline SVG imports.
+// El preview bundler no interpreta les importacions SVG inline de Vite.
 const svg = readFileSync(join(ROOT, 'src/config/Comi-crema.svg'))
 writeFileSync(
   join(dirname(OUT), 'logo.ts'),

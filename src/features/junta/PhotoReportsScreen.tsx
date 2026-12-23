@@ -8,19 +8,9 @@ import { EVENT_PHOTOS } from '@/lib/storage'
 import { useSignedUrls } from '@/lib/useSignedUrls'
 
 import { JuntaHeader } from './JuntaHeader'
+import { Button } from '@/ui/Button/Button'
 
-/**
- * Les fotos que algú ha demanat que mireu.
- *
- * Dos botons i cap tercer. «Despenja-la» l'amaga de tothom a l'instant;
- * «Deixa-la» diu que ja s'ha mirat. Les dues buiden la cua, perquè la feina de
- * la junta és mirar-la i mirar-la ja s'ha fet.
- *
- * QUI VA DENUNCIAR NO SURT ENLLOC, ni aquí. La junta no ho necessita per
- * decidir, i el dia que ho sabés algú, la funció deixaria de servir per al cas
- * que la justifica: surt gent a les fotos que no ha demanat sortir-hi, i ho ha
- * de poder dir sense quedar-hi retratada.
- */
+/** Es pot despenjar o deixar. No s'ensenya mai qui ha denunciat. */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 
@@ -44,17 +34,21 @@ export function PhotoReportsScreen() {
   const rows = reports.data ?? []
 
   return (
-    <main className="min-h-dvh bg-app pb-10">
-      <JuntaHeader viaHistory to="/junta" label={t('junta.back')} className="lg:hidden" />
-
-      <div className={`pt-2 ${GUTTER}`}>
-        <div className="flex items-baseline justify-between gap-5">
-          <h1 className="display text-d-s">{t('junta.photos.title')}</h1>
+    <main className="min-h-dvh bg-app pb-10 lg:mx-auto lg:max-w-[960px]">
+      <JuntaHeader
+        viaHistory
+        to="/junta"
+        label={t('junta.back')}
+        title={t('junta.photos.title')}
+        aside={
           <span className="tabular text-sm-lo font-bold text-warning">
             {rows.length > 0 ? String(rows.length) : ''}
           </span>
-        </div>
+        }
+        senseTornar
+      />
 
+      <div className={`pt-2 ${GUTTER}`}>
         {reports.isPending ? (
           <ReportsSkeleton />
         ) : reports.isError ? (
@@ -94,26 +88,26 @@ export function PhotoReportsScreen() {
                 </div>
 
                 <div className="mt-6 grid grid-cols-2 gap-4">
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     disabled={decide.isPending}
                     onClick={() => {
                       decide.mutate({ id: r.photo_id, hide: true })
                     }}
-                    className="flex min-h-[46px] items-center justify-center border-[1.5px] border-warning px-6 py-4 text-md font-bold text-warning [text-wrap:balance] disabled:opacity-60"
                   >
                     {t('junta.photos.hide')}
-                  </button>
-                  <button
-                    type="button"
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     disabled={decide.isPending}
                     onClick={() => {
                       decide.mutate({ id: r.photo_id, hide: false })
                     }}
-                    className="flex min-h-[46px] items-center justify-center border-[1.5px] border-surface-7 px-6 py-4 text-md font-bold text-fg-secondary [text-wrap:balance] disabled:opacity-60"
                   >
                     {t('junta.photos.keep')}
-                  </button>
+                  </Button>
                 </div>
               </li>
             ))}

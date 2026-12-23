@@ -4,14 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { lazyLocales } from './backend'
 import { adoptLateLocale } from './late'
 
-/**
- * A language that turns up after the timeout takes the screen over by itself.
- *
- * A real i18next and the real backend, with a loader that answers after six
- * seconds: the phone has already been showing Catalan for two of them. The
- * case that broke was a phone whose language is `es-ES`, which is what the
- * browser reports, while the chunk that arrives is `es`.
- */
+/** Cas `es-ES` del navegador contra el tros `es`. */
 
 const CA = { state: { loading: 'Un segon…' } }
 const ES = { state: { loading: 'Un segundo…' } }

@@ -5,27 +5,23 @@ import { useParams } from 'react-router'
 
 import { doorKeys } from '@/features/door/api'
 import { eventKeys, fetchEvent } from '@/features/event/api'
+import { eventPhase } from '@/features/event/phase'
 import { fetchPointValues, fromLocalInput, toLocalInput } from '@/features/junta/eventFormApi'
 import { Field, INPUT } from '@/features/junta/formBits'
 import { JuntaHeader } from '@/features/junta/JuntaHeader'
 import { useUserId } from '@/features/session/useUserId'
-import { APP_TIME_ZONE } from '@/i18n/format'
+import { APP_TIME_ZONE, formatTime, formatWeekdayLong } from '@/i18n/format'
+import { toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
 import { useBack } from '@/lib/useBack'
 
 import { type Sentit, offerRide, rideKeys } from './api'
 import { rideReward } from './reward'
+import { Button } from '@/ui/Button/Button'
 
 /**
- * Four things, and one sentence about the phone numbers.
- *
- * The seat count is what you are giving away, not what the car holds — the
- * drawing adds the driver back. Offering one to four is what the design draws
- * and what the picture has room for; the column allows up to eight, and the day
- * somebody turns up with a van this form and CarDrawing both have to be told.
- *
- * The departure time is pre-filled from the event, because "an hour and a half
- * before" is what everybody means and nobody wants to type.
+ * S'ofereixen d'1 a 4 seients (la columna en admet 8). L'hora ve omplerta amb la de
+ * l'esdeveniment menys 1 h 30.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -34,7 +30,8 @@ const SENTITS: readonly Sentit[] = ['anada', 'tornada', 'anada_tornada']
 const LEAD_MS = 90 * 60 * 1000
 
 export function OfferRideScreen() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const locale = toLocale(i18n.resolvedLanguage)
   const { eventId } = useParams()
   const id = eventId ?? ''
   const { back } = useBack(`/esdeveniment/${id}/cotxes`)
@@ -50,21 +47,34 @@ export function OfferRideScreen() {
   const reward = rideReward(values.data)
 
   const [places, setPlaces] = useState(3)
-  const [sentit, setSentit] = useState<Sentit>('anada_tornada')
+  const [triat, setSentit] = useState<Sentit>('anada_tornada')
   const [origen, setOrigen] = useState('')
   const [notes, setNotes] = useState('')
   const [hora, setHora] = useState<string | null>(null)
   // Un sol instant per a tot el render, com a la resta de pantalles.
   const [now] = useState(() => Date.now())
 
-  // Derived until somebody types, so the field is not empty on a screen that
-  // has an obvious answer. The same `edits ?? derived` shape as the event form.
+  // Un cop acabada l'activitat, d'anada ja no n'hi ha.
+  const acabada =
+    event.data != null && eventPhase(event.data.starts_at, event.data.ends_at, now) === 'over'
+  const sentits: readonly Sentit[] = acabada ? ['tornada'] : SENTITS
+  const sentit = acabada ? 'tornada' : triat
+
+  // Derivat fins que algú escriu, perquè el camp no estigui buit en una pantalla
+  // que té una resposta òbvia. El mateix patró `edits ?? derived` que el
+  // formulari d'esdeveniment.
   const starts =
     event.data === undefined || event.data === null ? null : new Date(event.data.starts_at)
+  const endsAt = event.data?.ends_at ?? null
+  // La tornada es proposa a l'hora que s'acaba. Sense hora final, el camp queda buit.
   const suggested =
     starts === null
       ? ''
-      : toLocalInput(new Date(starts.getTime() - LEAD_MS).toISOString(), APP_TIME_ZONE)
+      : sentit === 'tornada'
+        ? endsAt === null || acabada
+          ? ''
+          : toLocalInput(endsAt, APP_TIME_ZONE)
+        : toLocalInput(new Date(starts.getTime() - LEAD_MS).toISOString(), APP_TIME_ZONE)
   const shown = hora ?? suggested
 
   const save = useMutation({
@@ -96,10 +106,15 @@ export function OfferRideScreen() {
       ? null
       : chosenMs < now
         ? 'past'
-        : // Només l'anada: qui torna hi va després que comenci, evidentment.
-          sentit !== 'tornada' && starts !== null && chosenMs > starts.getTime()
-          ? 'late'
-          : null
+        : starts === null
+          ? null
+          : sentit === 'tornada'
+            ? chosenMs < starts.getTime()
+              ? 'early'
+              : null
+            : chosenMs > starts.getTime()
+              ? 'late'
+              : null
 
   return (
     <main className="with-tabbar min-h-dvh bg-app">
@@ -127,7 +142,7 @@ export function OfferRideScreen() {
                   'flex min-h-[48px] flex-1 items-center justify-center text-lg font-bold ' +
                   (places === n
                     ? 'bg-brand-cta text-on-brand'
-                    : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg-secondary')
+                    : 'border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 text-fg-secondary')
                 }
               >
                 {n}
@@ -138,19 +153,21 @@ export function OfferRideScreen() {
 
         <Field label={t('rides.sentit.anada_tornada')}>
           <div className="mt-4 flex gap-4">
-            {SENTITS.map((s) => (
+            {sentits.map((s) => (
               <button
                 key={s}
                 type="button"
                 aria-pressed={sentit === s}
                 onClick={() => {
+                  // Una hora d'anada no serveix per a la tornada, i al revés.
+                  if ((s === 'tornada') !== (sentit === 'tornada')) setHora(null)
                   setSentit(s)
                 }}
                 className={
                   'flex min-h-[48px] flex-1 items-center justify-center px-2 text-md font-bold [text-wrap:balance] ' +
                   (sentit === s
                     ? 'bg-brand-cta text-on-brand'
-                    : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg-secondary')
+                    : 'border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 text-fg-secondary')
                 }
               >
                 {t(`rides.sentit.${s}`)}
@@ -182,9 +199,22 @@ export function OfferRideScreen() {
           />
           {timeOdd === null ? null : (
             <p role="status" className="mt-3 text-sm font-semibold text-warning [text-wrap:pretty]">
-              {timeOdd === 'past' ? t('rides.timePast') : t('rides.timeOdd')}
+              {timeOdd === 'past'
+                ? t('rides.timePast')
+                : timeOdd === 'early'
+                  ? t('rides.timeEarly')
+                  : t('rides.timeOdd')}
             </p>
           )}
+          {sentit === 'anada_tornada' ? (
+            <p className="mt-3 text-sm text-fg-muted [text-wrap:pretty]">
+              {endsAt === null
+                ? t('rides.returnNote')
+                : t('rides.returnNoteEnd', {
+                    when: `${formatWeekdayLong(new Date(endsAt), locale)} ${formatTime(new Date(endsAt), locale)}`,
+                  })}
+            </p>
+          ) : null}
         </Field>
 
         <Field label={t('rides.notes')}>
@@ -200,8 +230,8 @@ export function OfferRideScreen() {
           />
         </Field>
 
-        {/* Said before the button. Somebody who did not expect to hand over a
-            way of being phoned should find that out now. */}
+        {/* Es diu abans del botó. Algú que no esperava cedir el seu telèfon ho hauria
+            de saber ara. */}
         <p className="text-sm text-fg-muted [text-wrap:pretty]">{t('rides.phoneNote')}</p>
 
         {save.isError ? (
@@ -210,16 +240,15 @@ export function OfferRideScreen() {
           </p>
         ) : null}
 
-        <button
-          type="button"
+        <Button
+          className="mt-8"
           disabled={!valid || save.isPending}
           onClick={() => {
             save.mutate()
           }}
-          className="mt-8 min-h-[56px] w-full bg-brand-cta px-8 text-lg font-bold text-on-brand [text-wrap:balance] disabled:opacity-50"
         >
           {save.isPending ? t('state.updating') : t('rides.offerCta')}
-        </button>
+        </Button>
 
         {reward === null ? null : (
           <p className="mt-5 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">

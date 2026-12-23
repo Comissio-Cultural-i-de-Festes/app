@@ -1,39 +1,8 @@
 name: Supabase keepalive
 
-# Free-tier projects pause after a week without activity, and Supabase asks for
-# activity every day, not every seven: a weekly ping leaves no margin for a
-# single failed run. So this runs daily, against production and Staging, and
-# an authenticated read is unambiguously project activity, which a health
-# endpoint may not be.
-#
-# The URLs live in Actions *variables* and the anon keys in Actions *secrets*
-# (Settings -> Secrets and variables -> Actions): SUPABASE_URL and
-# SUPABASE_ANON_KEY for production, STAGING_SUPABASE_URL and
-# STAGING_SUPABASE_ANON_KEY for Staging. An empty one fails the job naming it,
-# instead of a curl error about a URL with no host. The two projects are
-# separate matrix entries with fail-fast off, so one being down never skips
-# the other, and the run turns red showing which one.
-#
-# The keys are not in the matrix because `secrets` is not available in
-# `strategy` (only github, needs, vars and inputs are). Both reach the step and
-# the script picks by project. A `cond && a || b` expression would be shorter
-# but falls through to the other project's key when the chosen one is empty,
-# so a missing Staging key would ping Staging with production's and go green.
-#
-# The catch worth knowing: GitHub disables scheduled workflows in a public repo
-# after 60 days with no commits, and emails the owner. So the thing keeping the
-# database awake falls asleep first if development pauses. Treat that email as
-# an action item.
-#
-# THE SECOND CATCH, AND IT IS SILENT. The job below is gated on the repository
-# being named `Comissio-Cultural-i-de-Festes/app`. That gate is deliberate — it
-# stops a fork poking somebody else's project — but it fails the wrong way:
-# rename or move this repository and the job still runs, still goes green, and
-# does nothing at all. There is no failure to notice, and the first sign is
-# Supabase pausing the project in August.
-#
-# So: RENAMING THIS REPOSITORY MEANS EDITING THE `if:` OF THE `ping` JOB. Nothing else in
-# the build will tell you.
+# Ping diari a producció i Staging, perquè Supabase no pausi. Les claus van al pas
+# perquè `strategy` no veu `secrets`. GitHub desactiva el cron amb 60 dies sense
+# commits, i si es reanomena el repo cal editar el `if:`.
 on:
   schedule:
     - cron: '17 6 * * *'
@@ -43,12 +12,12 @@ permissions: {}
 
 jobs:
   ping:
-    # Scheduled runs are disabled in forks by GitHub already; this covers the
-    # manual trigger, so a fork cannot poke somebody else's project.
+    # Les execucions programades ja les desactiva GitHub als forks; això cobreix el
+    # disparador manual, perquè un fork no toqui el projecte d'un altre.
     #
-    # CONFIRM BOTH HALVES when the repository is created. A wrong value makes
-    # this job a silent no-op that looks exactly like a working one, and the
-    # first sign is Supabase pausing the project in August.
+    # COMPROVA LES DUES MEITATS quan es creï el repositori. Un valor erroni fa que
+    # aquest job sigui un no-op silenciós que sembla exactament un de funcionant, i
+    # el primer senyal és que Supabase pausi el projecte a l'agost.
     if: github.repository == 'Comissio-Cultural-i-de-Festes/app'
     runs-on: ubuntu-latest
     timeout-minutes: 5

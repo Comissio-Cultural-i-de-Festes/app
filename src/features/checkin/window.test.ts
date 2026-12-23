@@ -3,25 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { CLOSES_AFTER_MS, OPENS_BEFORE_MS, checkinWindow, isOpen } from './window'
 
 /**
- * The check-in window, pinned to the rule the server actually enforces.
- *
- * This module's own comment says the rule exists twice and both copies have to
- * agree, and that if they diverge the symptom is a button that is there and
- * answers «tancat». It had no test, which is the half of that sentence nothing
- * was keeping.
- *
- * The rule on the server, from migration 36 — quoted so a divergence is
- * visible here rather than on the night of a party:
- *
- *   select tsrange(
- *     (e.starts_at - interval '1 hour') at time zone 'UTC',
- *     (coalesce(d.ends_at, e.starts_at + interval '6 hours') + interval '1 hour')
- *       at time zone 'UTC'
- *   )
- *
- * Three things follow, and all three are asserted below: one hour either side,
- * six hours of assumed duration when there is no end, and `tsrange`'s default
- * `[)` bounds — inclusive at the start, exclusive at the end.
+ * La finestra de fitxatge ha de coincidir amb la del servidor (migració 36): una hora a
+ * cada costat, 6 h sense final i `[)`.
  */
 
 const HOUR = 3_600_000
@@ -43,17 +26,17 @@ describe('checkinWindow', () => {
   it('assumes six hours when there is no end, like coalesce does', () => {
     const w = checkinWindow('2026-09-04T22:00:00Z', null)
 
-    // 22:00 + 6h = 04:00, and then the hour after.
+    // 22:00 + 6 h = 04:00, i després l'hora següent.
     expect(w.closes).toBe(T('2026-09-05T05:00:00Z'))
     expect(w.closes - T('2026-09-04T22:00:00Z')).toBe(7 * HOUR)
   })
 
   it('reads an end before the start literally, without repairing it', () => {
-    // The form can save this — `endsBad` in EventFormScreen only warns — and
-    // the arithmetic then yields a window that never opens. Here the two hours
-    // cancel exactly (22:00 - 1h == 20:00 + 1h), so with `[)` bounds there is
-    // no instant inside it at all. The client has to agree with the server
-    // rather than quietly swapping the two dates.
+    // El formulari ho pot desar (`endsBad` a EventFormScreen només avisa) i
+    // l'aritmètica aleshores dona una finestra que mai no s'obre. Aquí les dues
+    // hores es cancel·len exactament (22:00 - 1 h == 20:00 + 1 h), així que amb
+    // límits `[)` no hi ha cap instant dins. El client ha de coincidir amb el
+    // servidor, en lloc de canviar en silenci les dues dates.
     const w = checkinWindow('2026-09-04T22:00:00Z', '2026-09-04T20:00:00Z')
 
     expect(w.closes).toBe(w.opens)
@@ -71,15 +54,7 @@ describe('isOpen', () => {
     expect(isOpen(w, w.opens)).toBe(true)
   })
 
-  /**
-   * The boundary that matters, and the reason it is asserted twice.
-   *
-   * `tsrange` is `[)` unless told otherwise, so the closing instant is OUTSIDE
-   * the window on the server. `isOpen` uses `now < w.closes`, which agrees.
-   * Flipping that one character to `<=` would give the last hour of every
-   * party a button that the server refuses, and nothing else in the suite
-   * would notice.
-   */
+  /** `tsrange` és `[)`: l'instant de tancament queda fora. */
   it('is open the millisecond before it closes and shut on the instant', () => {
     expect(isOpen(w, w.closes - 1)).toBe(true)
     expect(isOpen(w, w.closes)).toBe(false)
@@ -94,18 +69,10 @@ describe('isOpen', () => {
   })
 })
 
-/**
- * Daylight saving.
- *
- * The window is arithmetic on epoch milliseconds, so a party that straddles
- * the October change is five wall-clock hours and six real ones. This is the
- * behaviour the server has too — it does the same interval arithmetic on
- * `timestamptz` — and it is worth pinning because the obvious "fix" of working
- * in local time would make the two disagree.
- */
+/** Canvi d'hora: es compta en mil·lisegons, com el servidor. */
 describe('across the October clock change', () => {
   it('counts real hours, not clock hours', () => {
-    // Europe/Madrid goes 03:00 -> 02:00 on 2026-10-25.
+    // Europe/Madrid passa de les 03:00 a les 02:00 el 2026-10-25.
     const w = checkinWindow('2026-10-25T00:00:00Z', '2026-10-25T04:00:00Z')
 
     expect(w.closes - w.opens).toBe(6 * HOUR)

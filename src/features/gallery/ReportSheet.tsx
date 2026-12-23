@@ -6,15 +6,9 @@ import { errorKey } from '@/lib/errors'
 import { Sheet, SheetClose } from '@/ui/Sheet/Sheet'
 
 import { type ReportReason, reportPhoto } from './api'
+import { Button } from '@/ui/Button/Button'
 
-/**
- * «Què li passa, a aquesta foto?»
- *
- * Existeix per una raó i les altres dues són d'acompanyament: surt gent a les
- * fotos que no ha demanat sortir-hi. Per això el primer motiu és aquest, i per
- * això la denúncia és anònima per a tothom qui no sigui la junta — si qui la va
- * pujar pogués saber qui ho ha demanat, ningú ho demanaria.
- */
+/** La denúncia és anònima excepte per a la junta, perquè algú s'atreveixi a fer-la. */
 
 const REASONS: readonly ReportReason[] = ['hi_surto', 'no_es_d_aquella_nit', 'altra']
 
@@ -52,7 +46,7 @@ export function ReportSheet({
             className={
               'min-h-[44px] px-8 py-7 text-left text-base font-semibold ' +
               (reason === r
-                ? 'selected--soft text-fg'
+                ? 'bg-brand-cta text-on-brand'
                 : 'border border-surface-5 text-fg-secondary')
             }
           >
@@ -61,16 +55,15 @@ export function ReportSheet({
         ))}
       </div>
 
-      <button
-        type="button"
+      <Button
+        className="mt-7"
         disabled={send.isPending}
         onClick={() => {
           send.mutate()
         }}
-        className="mt-7 flex min-h-[56px] w-full items-center justify-center bg-brand-cta px-9 py-7 text-xl font-bold text-on-brand [text-wrap:balance] disabled:opacity-60"
       >
         {send.isPending ? t('state.loading') : t('gallery.report.send')}
-      </button>
+      </Button>
 
       {send.isError ? (
         <p role="alert" className="mt-5 text-md font-bold text-error [text-wrap:pretty]">

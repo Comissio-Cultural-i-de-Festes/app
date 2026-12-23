@@ -8,47 +8,22 @@ import { env } from '@/config/env'
 import { inAppBrowser, isStandalone } from '@/lib/platform'
 import { supabase } from '@/lib/supabase'
 import { Button } from '@/ui/Button/Button'
-import { FieldShell, TextField } from '@/ui/Field/Field'
+import { Titol } from '@/ui/Cartell/Titol'
+import { TextField } from '@/ui/Field/Field'
 import { Wordmark } from '@/ui/Logo/Logo'
 import { Notice } from '@/ui/Notice/Notice'
 
 import { GoogleButton } from './GoogleButton'
+import { hadSession } from './hadSession'
 import { InAppBrowserNotice } from './InAppBrowserNotice'
-import { rememberReturn } from './returnTo'
+import { isReturnPath, rememberReturn } from './returnTo'
 import { looksStranded, signInWithGoogle } from './useGoogleSignIn'
 import { INVITE_PARAM, readInviteCode, useInvite } from './useInvite'
 
 /**
- * The door.
- *
- * Two shapes of one screen. With a valid code in the link it is the layout the
- * junta approved: what this is, the code with its expiry, and one button.
- * Without one the invitation block goes and the button asks for access
- * instead — same layout, same order, and the person lands as 'pendent' for an
- * admin to approve.
- *
- * The code in the link travels to Google whatever the check said. The check
- * only chooses the face of the door; `redeem_invite` decides, and a bad code
- * there costs nothing but an `ok: false`. Holding it back until the check
- * answered meant that a tap during a slow check —the first thing an iPhone
- * sees now that the door comes before the install— came back pending.
- *
- * A third face, from the home-screen icon with no code: the icon opens `/` and
- * never carries one, and whoever is there may well have come in through the
- * browser with an invitation already —on an iPhone or an Android alike—.
- * "Ask for access" would be telling an active member the junta still has to
- * let them in, so the door says both things without guessing which.
- *
- * Google identifies people; it does not admit them. The gate is still the
- * invitation, redeemed by public.redeem_invite() once there is a session. An
- * email domain would let in all 3,500 students on the campus, and a Google
- * account would let in everybody with a Google account.
- *
- * Nobody types a name any more: Google returns it, and the trigger on
- * auth.users takes it from there.
- *
- * Signing in by email is still here, behind VITE_AUTH_EMAIL_FALLBACK. See
- * config/env.ts for when it comes back.
+ * Amb codi vàlid, porta d'invitació; sense, «demana accés»; des de la icona sense codi,
+ * les dues coses. El codi va a Google encara que la comprovació no hagi contestat:
+ * decideix `redeem_invite`.
  */
 
 type Phase =
@@ -78,7 +53,12 @@ export function EntryScreen() {
   const [inApp] = useState(() => inAppBrowser() !== null)
 
   const [code] = useState(() => readInviteCode())
+  // Sense codi, qui pot ser que ja sigui soci: ve de la icona, ja havia entrat en
+  // aquest mòbil o segueix l'enllaç d'un pla.
+  const [returning] = useState(() => code === null && hadSession())
+  const [toPlan] = useState(() => code === null && isReturnPath(window.location.pathname))
   const [fromIcon] = useState(() => code === null && isStandalone())
+  const known = returning || toPlan || fromIcon
 
   // Mentre es comprova, o si la comprovació no ha arribat, la porta és la de
   // la invitació: el codi hi és, i res no diu que no valgui.
@@ -89,8 +69,8 @@ export function EntryScreen() {
     if (busy) return
     setPhase({ step: 'sending' })
     const { error } = await signInWithGoogle(code)
-    // On success the browser is already navigating away, so there is nothing
-    // left to render. Only a failure comes back here.
+    // En cas d'èxit el navegador ja està navegant cap a un altre lloc, i no
+    // queda res per pintar. Només un error torna aquí.
     if (error) setPhase({ step: 'error', messageKey: 'entry.errors.googleFailed' })
   }
 
@@ -122,100 +102,93 @@ export function EntryScreen() {
   const expiry = invite.status === 'valid' ? expiryLabel(invite.expiresAt, t) : null
 
   return (
-    <main className="flex min-h-dvh flex-col bg-app px-[var(--ds-gutter)] pt-[var(--ds-safe-top-min)] pb-[calc(var(--ds-safe-bottom)+24px)]">
-      <header className="mt-8 flex items-center gap-8">
-        <Wordmark size={86} />
-        {brand.tagline && (
-          <p className="min-w-0 text-sm font-semibold text-fg-muted [overflow-wrap:anywhere]">
-            {brand.tagline}
-          </p>
-        )}
-      </header>
-
-      {/* Top-aligned, as drawn. Pushed to the bottom it sits nicely under a
-          thumb on a tall phone, and on a short one the title goes off the top
-          — and the title is the whole message. */}
-      <div className="mt-12">
-        <h1 className="font-display text-d-lg leading-none uppercase">
-          {invited
-            ? t('entry.invited.title')
-            : fromIcon
-              ? t('entry.app.title')
-              : t('entry.open.title')}
-        </h1>
-        <p className="mt-5 max-w-[300px] text-lg text-fg-secondary [text-wrap:pretty]">
+    <main className="flex min-h-dvh flex-col bg-app">
+      {/* La primera pantalla és un cartell, no un formulari. */}
+      <div
+        data-tinta="vermell"
+        className="flex flex-1 flex-col bg-[var(--paper)] px-[var(--ds-gutter)] pt-[calc(var(--ds-safe-top-min)+10px)] pb-9 text-[var(--lletra)] [@media(max-height:620px)]:pb-4"
+      >
+        <header className="flex items-center gap-7">
+          <Wordmark size={96} onBrand />
+          {brand.tagline && (
+            <p className="min-w-0 text-md leading-[1.3] font-semibold [overflow-wrap:anywhere]">
+              {brand.tagline}
+            </p>
+          )}
+        </header>
+        <div className="@container mt-auto max-w-[430px] pt-10 [@media(max-height:620px)]:pt-2">
+          <Titol
+            as="h1"
+            text={
+              invited
+                ? t('entry.invited.title')
+                : toPlan
+                  ? t('entry.app.planTitle')
+                  : returning
+                    ? t('entry.app.againTitle')
+                    : fromIcon
+                      ? t('entry.app.title')
+                      : t('entry.open.title')
+            }
+            alt={0.66}
+            linies={2}
+          />
+        </div>
+        <p className="mt-6 max-w-[380px] text-lg font-semibold [text-wrap:pretty] [@media(max-height:620px)]:mt-4 [@media(max-height:620px)]:text-md">
           {inApp
             ? invited
               ? t('entry.inApp.ledeInvited')
-              : t('entry.inApp.ledeOpen')
+              : known
+                ? t('entry.inApp.ledeBack')
+                : t('entry.inApp.ledeOpen')
             : invited
               ? t('entry.invited.lede')
-              : fromIcon
+              : known
                 ? t('entry.app.lede')
                 : t('entry.open.lede')}
         </p>
+      </div>
 
-        {/* Right after the lede, ahead of every other notice and the code
-            card: on a small phone with a valid invitation, anything above it
-            pushes the only thing to tap below the fold. Google refuses to sign
-            in from another app's browser, so its button would only lead to a
-            403, and this replaces it. */}
-        {inApp && <InAppBrowserNotice className="mt-[26px]" />}
+      <div className="border-t-[3px] border-dashed border-brand px-[var(--ds-gutter)] pt-7 pb-[calc(var(--ds-safe-bottom)+24px)]">
+        {/* A dalt de tot: Google refusa el login dins d'altres apps i en mòbils
+            petits quedaria sota el plec. */}
+        {inApp && <InAppBrowserNotice className="mb-7" />}
 
-        {/* Back in an installed app with no session: the round trip ended
-            somewhere else. Amber, never the brand red. */}
-        {stranded && <Notice className="mt-[26px]">{t('entry.stranded')}</Notice>}
+        {/* De tornada en una app instal·lada sense sessió: el viatge d'anada i tornada
+            ha acabat en un altre lloc. Àmbar, mai el vermell de la marca. */}
+        {stranded && <Notice className="mb-7">{t('entry.stranded')}</Notice>}
 
-        {/* Portava un codi i no val. La pantalla és la de «demana accés» —el
-            camí de sortida és el mateix— però dient-ho, que és el que faltava:
-            sense aquesta línia, qui arriba amb l'enllaç de la setmana passada
-            entra, queda pendent, i no sap que el seu codi ha fallat. El motiu
-            no es diu perquè el servidor no el diu. */}
-        {invite.status === 'invalid' && (
-          <Notice className="mt-[26px]">{t('entry.invite.stale')}</Notice>
-        )}
+        {/* Codi dolent: es diu que ha fallat. El motiu no, perquè el servidor no el
+            diu. */}
+        {invite.status === 'invalid' && <Notice className="mb-7">{t('entry.invite.stale')}</Notice>}
 
-        {/* The same block in both states, so the door has one shape. With a
-            code it holds the code; without one it holds the absence of one,
-            dashed, and says who resolves it. An empty space there would just
-            read as a screen that had not finished loading. */}
-        {/* Des de la icona, el bloc del «cap codi · ho aprova la junta» no hi va:
-            qui hi és sol ser algú que ja ha entrat amb una invitació. */}
-        {fromIcon ? null : (
-          <div className="mt-[26px]">
-            {invited ? (
-              <FieldShell
-                label={t('entry.invite.label')}
-                aside={
-                  expiry ? (
-                    <span className="max-w-[96px] text-right text-sm-lo font-bold text-warning [text-wrap:pretty]">
-                      {expiry}
-                    </span>
-                  ) : null
-                }
+        {/* El mateix bloc amb codi o sense, perquè un buit semblaria que no ha
+            carregat. */}
+        {/* A qui pot ser que ja sigui soci no se li diu que ve sense codi. */}
+        {known ? null : (
+          <dl className="flex flex-wrap items-end justify-between gap-x-6">
+            <div className="min-w-0">
+              <dt className="text-md font-semibold text-fg-muted">
+                {t(invited ? 'entry.invite.label' : 'entry.open.noCodeLabel')}
+              </dt>
+              <dd
+                className={`display mt-1 text-d-lg [overflow-wrap:anywhere] ${invited ? '' : 'text-fg-muted'}`}
               >
-                <div className="mt-[5px] font-display text-d-sm tracking-[0.02em]">{code}</div>
-              </FieldShell>
-            ) : (
-              <FieldShell
-                variant="dashed"
-                label={t('entry.open.noCodeLabel')}
-                aside={
-                  <span className="max-w-[104px] text-right text-sm-lo font-bold text-fg-muted [text-wrap:pretty]">
-                    {t('entry.open.noCodeAside')}
-                  </span>
-                }
+                {invited ? code : t('entry.open.noCodeValue')}
+              </dd>
+            </div>
+            {invited && expiry === null ? null : (
+              <dd
+                className={`flex-none pb-1 text-right text-md font-bold ${invited ? 'text-warning' : 'text-fg-muted'}`}
               >
-                <div className="mt-[5px] font-display text-d-sm text-fg-muted">
-                  {t('entry.open.noCodeValue')}
-                </div>
-              </FieldShell>
+                {invited ? expiry : t('entry.open.noCodeAside')}
+              </dd>
             )}
-          </div>
+          </dl>
         )}
 
         {!inApp && (
-          <div className="mt-9">
+          <div className={known ? '' : 'mt-6'}>
             <GoogleButton onClick={() => void google()} disabled={busy}>
               {busy ? t('entry.sending') : invited ? t('entry.invited.cta') : t('entry.open.cta')}
             </GoogleButton>
@@ -232,7 +205,7 @@ export function EntryScreen() {
           <p className="mt-6 text-sm text-fg-muted [text-wrap:pretty]">
             {invited
               ? t('entry.invited.reassurance')
-              : fromIcon
+              : known
                 ? t('entry.app.reassurance')
                 : t('entry.open.reassurance')}
           </p>
@@ -269,10 +242,7 @@ export function EntryScreen() {
           </form>
         )}
 
-        {/* With a code, where to get another one. Without one, what to do if
-            you actually have one and arrived here by typing the address. The
-            second is emphasis and not a link: there is nowhere for it to go
-            but the invitation in their own messages. */}
+        {/* No és un enllaç: la invitació és als missatges de la persona. */}
         {invited ? (
           <p className="mt-[18px] text-md font-bold [text-wrap:pretty]">
             {t('entry.noInvite.question')}{' '}
@@ -289,7 +259,7 @@ export function EntryScreen() {
           <p className="mt-[18px] text-md font-bold [text-wrap:pretty]">
             {t('entry.hasCode.question')}{' '}
             <span className="text-brand-label">
-              {fromIcon ? t('entry.app.hasCodeHint') : t('entry.hasCode.hint')}
+              {known ? t('entry.app.hasCodeHint') : t('entry.hasCode.hint')}
             </span>
           </p>
         )}
@@ -306,14 +276,7 @@ interface SentPanelProps {
   readonly onBack: () => void
 }
 
-/**
- * "Check your email", for the fallback path only.
- *
- * The order of the two options flips by context. From a home-screen app the
- * link is the wrong advice — tapping it in Mail opens Safari, the session
- * lands there, and the icon is still signed out — so the code leads. In Safari
- * the link works, so it leads.
- */
+/** Correu: en app instal·lada va primer el codi, perquè l'enllaç obriria Safari. */
 function SentPanel({ email, onBack }: SentPanelProps) {
   const { t } = useTranslation()
   const [token, setToken] = useState('')
@@ -363,7 +326,7 @@ function SentPanel({ email, onBack }: SentPanelProps) {
   return (
     <main className="flex min-h-dvh flex-col bg-app px-[var(--ds-gutter)] pt-[var(--ds-safe-top-min)] pb-[calc(var(--ds-safe-bottom)+24px)]">
       <div className="mt-auto">
-        <h1 className="font-display text-d-lg leading-none uppercase">{t('entry.sent.title')}</h1>
+        <h1 className="display text-d-lg">{t('entry.sent.title')}</h1>
         <p className="mt-4 text-lg text-fg-secondary [text-wrap:pretty]">
           {t('entry.sent.lede', { email })}
         </p>

@@ -15,22 +15,8 @@ import { JuntaStrings } from './JuntaStrings'
 import { prefetchJunta } from './startPrefetch'
 
 /**
- * The junta area.
- *
- * No tab bar: these screens are a place you go into and come back out of, and
- * every one of them draws its own way out — "‹ Junta", "Deixa-ho", a cross.
- *
- * The guard here is not the security boundary. Row-level security is, and it
- * holds whatever this component does: a member who types /junta into the bar
- * gets empty lists and 42501s from every write. This exists so that what they
- * get instead is the home screen, because a screen full of empty panels and
- * silent failures reads as "the app is broken" rather than "this is not for
- * you".
- *
- * It is also where the 430-pixel column is released. Everything a member sees
- * keeps it at every width; the junta's three desk screens do not, because
- * going through forty payments in a phone-width column on a laptop is the kind
- * of thing that makes people keep the spreadsheet.
+ * La guarda no és seguretat (ho és la RLS): només evita ensenyar pantalles buides. Aquí
+ * s'allibera la columna de 430 px.
  */
 export function JuntaLayout() {
   const { t } = useTranslation()
@@ -42,19 +28,16 @@ export function JuntaLayout() {
   const lobby = useMatch({ path: '/junta', end: true })
   const client = useQueryClient()
   const juntaProfile = isJunta(profile.data)
+  const atDoor = scanner !== null || alta !== null
 
-  // Només al rebedor. Les altres pantalles de la zona no el necessiten, i
-  // l'escàner té la cua `SCANS` competint per la mateixa barra de cobertura.
-  // Quan s'hi entra des d'una altra pantalla el perfil ja hi és, però les
-  // dades de l'entrada encara no. En arrencada en fred ja les ha demanat la
-  // porta de fora, i això no fa res (la cau les té o ja hi són en vol).
+  // Només al rebedor, per no competir amb la cua de l'escàner.
   const atLobby = lobby !== null
   useEffect(() => {
     if (juntaProfile && atLobby) void prefetchJunta(client)
   }, [client, juntaProfile, atLobby])
 
-  // On #root rather than in a component, because the width cap lives on #root
-  // and a child cannot widen its own parent.
+  // A #root i no en un component, perquè el límit d'amplada viu a #root, i un
+  // fill no pot eixamplar el seu propi pare.
   useEffect(() => {
     const root = document.getElementById('root')
     root?.setAttribute('data-wide', 'true')
@@ -70,15 +53,15 @@ export function JuntaLayout() {
     if (juntaProfile) void preloadDoor()
   }, [juntaProfile])
 
-  // Deciding while the profile is still in flight would bounce every admin
-  // out of the door they just came through.
-  if (view.loading) return <GateWaiting />
+  // Decidir mentre el perfil encara és en vol faria fora cada admin per la porta
+  // per on acaba d'entrar. L'escàner i l'alta no esperen: la porta ja té el seu
+  // termini (`DOOR_PATIENCE_MS`), i sumar-hi el d'aquí eren catorze segons de cua.
+  if (view.loading && !atDoor) return <GateWaiting />
 
-  // A profile that failed to load is not a profile that says "not junta".
-  // Redirecting on it bounces an admin out of the door they are standing at,
-  // on one bar of signal, with nothing on screen to explain why. The same goes
-  // for one that never arrived: offline the query pauses instead of failing,
-  // and this used to wait on it for ever.
+  // Un perfil que no s'ha pogut carregar no diu «no és de la junta». Redirigir
+  // fa fora una administradora de la porta amb una ratlla de cobertura, sense cap
+  // explicació. Igual si no arriba mai: sense xarxa la consulta es posa en pausa
+  // i no falla.
   //
   // L'escàner és l'excepció. Funciona sense xarxa —cada lectura va a la cua
   // `SCANS` abans de sortir i el servidor la valida quan arriba—, i la porta
@@ -93,7 +76,10 @@ export function JuntaLayout() {
   // I la pantalla que diu que no hi ha xarxa ofereix l'escàner de les portes
   // desades l'últim cop: en fred, sense el perfil ni la porta, és l'únic camí
   // que no passa per escriure'n l'adreça.
-  if (view.unavailable && scanner === null && alta === null) {
+  //
+  // Amb el perfil ja sabut, un refresc que falla no treu la pantalla que hi ha: s'hi
+  // pot estar escrivint.
+  if (view.unavailable && !profile.data && !atDoor) {
     return (
       <GateUnreachable message={t(view.messageKey)} onRetry={view.retry}>
         <PortesRecordadesBlock className="mt-6 max-w-[430px]" />
@@ -101,24 +87,19 @@ export function JuntaLayout() {
     )
   }
 
-  // Cada pantalla, dins de la seva xarxa: una d'escriptori que no és al mòbil,
-  // sense cobertura, ho diu aquí i no recarrega. El perquè, al fitxer.
-  const screen = (
-    <JuntaScreenBoundary key={pathname}>
-      <JuntaStrings>
-        <Outlet />
-      </JuntaStrings>
-    </JuntaScreenBoundary>
-  )
+  // `null` és una resposta: el servidor diu que aquest compte no té perfil.
+  const unknown = !profile.data && view.state !== 'ready'
+  if (!juntaProfile && !unknown) return <Navigate to="/" replace />
 
-  if (view.unavailable) return screen
-
-  if (!juntaProfile) return <Navigate to="/" replace />
-
+  // L'ordre de l'arbre ha de ser estable o l'escàner s'apagaria en sortir la barra.
   return (
     <>
-      <JuntaNav />
-      {screen}
+      {juntaProfile ? <JuntaNav /> : null}
+      <JuntaScreenBoundary key={pathname}>
+        <JuntaStrings>
+          <Outlet />
+        </JuntaStrings>
+      </JuntaScreenBoundary>
     </>
   )
 }

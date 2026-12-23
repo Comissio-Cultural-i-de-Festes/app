@@ -1,23 +1,10 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, Ref } from 'react'
 import { Link } from 'react-router'
 
-/**
- * The primary action.
- *
- * Two rules from the brief are encoded here rather than left to discipline:
- *
- * 1. CTAs are SQUARE. `--ds-radius-cta` is 0. The si/potser/no buttons and the
- *    point-reason buttons have no radius in the prototype and that is the
- *    look, not an oversight.
- *
- * 2. CTAs GROW, they never clip. Catalan runs 15-20% longer than English and
- *    Spanish can run longer still, so there is no `height`, no `nowrap` and no
- *    ellipsis anywhere below — only `min-height`. "Confirma l'assistència" has
- *    to wrap to two lines and make the button taller.
- */
+/** Dues regles: els botons són quadrats i creixen amb el text (només `min-height`). */
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive'
-export type ButtonSize = 'md' | 'lg' | 'hero'
+export type ButtonSize = 'md' | 'sm' | 'hero'
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   readonly variant?: ButtonVariant
@@ -26,37 +13,36 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const BASE =
-  'inline-flex w-full items-center justify-center rounded-cta border-0 ' +
-  'px-[var(--ds-btn-pad-x)] py-[var(--ds-btn-pad-y)] ' +
+  'inline-flex items-center justify-center rounded-cta border-0 no-underline ' +
   'leading-[var(--ds-btn-leading)] text-center ' +
   '[text-wrap:balance] whitespace-normal [overflow-wrap:break-word] hyphens-auto ' +
   'cursor-pointer [touch-action:manipulation] [-webkit-tap-highlight-color:transparent] ' +
-  'transition-[background-color,transform] duration-[var(--ds-dur-base)] ease-[var(--ds-ease)] ' +
-  'motion-safe:active:scale-[0.96] disabled:cursor-default disabled:opacity-45 motion-safe:disabled:active:scale-100'
+  'transition-[background-color,transform] duration-[var(--ds-dur-micro)] ease-[var(--ds-ease)] ' +
+  'motion-safe:active:scale-[0.96] disabled:cursor-default motion-safe:disabled:active:scale-100'
+
+const BOX = 'w-full px-[var(--ds-btn-pad-x)] py-[var(--ds-btn-pad-y)] '
 
 const SIZES: Record<ButtonSize, string> = {
-  md: 'min-h-[var(--ds-btn-min-h)] font-body text-xl font-bold',
-  lg: 'min-h-[var(--ds-btn-min-h-lg)] font-body text-xl font-bold',
-  // The one-decision-on-the-screen button: ENTRA on the invitation screen is
-  // the display face, shouted. Still min-height and still balanced, so a
-  // longer word in Spanish grows the button instead of clipping.
-  hero: 'min-h-[60px] font-display text-d-sm uppercase',
+  md: BOX + 'min-h-[var(--ds-btn-min-h)] font-body text-xl font-bold',
+  // Dins d'una fila, al costat del que acciona.
+  sm: 'w-auto min-h-[44px] px-6 py-3 font-body text-md font-bold',
+  // La decisió única de la pantalla. En Barlow majúscula, que és més estreta que
+  // Inter i no parteix el text en dues ratlles.
+  hero: BOX + 'min-h-[60px] font-display text-d-sm uppercase',
 }
 
+// Apagat: només el contorn gris, sigui quin sigui el botó.
+const OFF =
+  'disabled:bg-transparent disabled:text-fg-muted ' +
+  'disabled:shadow-[inset_0_0_0_2px_var(--ds-surface-8)]'
+const OUTLINE = 'bg-transparent text-fg shadow-[inset_0_0_0_2px_currentColor] ' + OFF
+
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-brand-cta text-on-brand hover:bg-[var(--ds-brand-hover)]',
-  secondary: 'bg-surface-2 text-fg shadow-[inset_0_0_0_1px_var(--ds-border-strong)]',
+  primary: 'bg-brand-cta text-on-brand [&:not(:disabled)]:hover:bg-[var(--ds-brand-hover)] ' + OFF,
+  secondary: OUTLINE,
   ghost: 'bg-transparent text-fg-muted',
-  // Amber, not red. Red is the association, not danger.
-  //
-  // El contorn hi ha arribat tard. `destructive` no l'havia fet servir ningú:
-  // les cinc confirmacions del repositori s'havien escrit a mà i les cinc
-  // s'havien dibuixat el mateix contorn ambre, perquè sense ell el botó que fa
-  // la cosa i el de fugir són dos textos de color l'un al costat de l'altre i
-  // no es distingeix quin és quin. `inset ring` i no `border`, com el
-  // secundari: una vora de debò se sumaria a `min-height` i aquest botó ha de
-  // fer la mateixa alçada que el seu company.
-  destructive: 'bg-transparent text-warning shadow-[inset_0_0_0_1.5px_var(--ds-warning)]',
+  // El mateix contorn que el secundari: la confirmació ja explica què es perd.
+  destructive: OUTLINE,
 }
 
 export function Button({ variant = 'primary', size = 'md', className, ...rest }: ButtonProps) {
@@ -80,24 +66,25 @@ export function ButtonLink({
   ...rest
 }: AnchorHTMLAttributes<HTMLAnchorElement> & {
   readonly to?: string
+  readonly state?: unknown
   readonly variant?: ButtonVariant
   readonly size?: ButtonSize
 }) {
-  const { to, ...props } = rest
+  const { to, state, ...props } = rest
   const classes = [BASE, SIZES[size], VARIANTS[variant], className].filter(Boolean).join(' ')
   return to === undefined ? (
     <a {...props} className={classes} />
   ) : (
-    <Link {...props} to={to} className={classes} />
+    <Link {...props} to={to} state={state} className={classes} />
   )
 }
 
 /**
- * A row of CTAs, e.g. si / potser / no.
+ * Una fila de CTA, per exemple sí / potser / no.
  *
- * Grid with `items-stretch` so all of them match the tallest. Without it a
- * two-line "potser" leaves the row ragged, which is how "grow, don't clip"
- * usually falls apart in practice.
+ * Grid amb `items-stretch` perquè tots coincideixin amb el més alt. Sense això,
+ * un «potser» de dues línies deixa la fila desigual, i és així com «creix, no
+ * retallis» sol fallar a la pràctica.
  */
 export function ButtonGroup({ children }: { readonly children: React.ReactNode }) {
   return <div className="grid grid-flow-col auto-cols-fr items-stretch gap-[6px]">{children}</div>

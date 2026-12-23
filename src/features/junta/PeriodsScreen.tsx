@@ -10,18 +10,11 @@ import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { chainFromPeriods, periodsFromChain, savePeriods } from './configApi'
 import { Field, INPUT } from './formBits'
 import { JuntaHeader } from './JuntaHeader'
+import { Button } from '@/ui/Button/Button'
 
 /**
- * When each term starts.
- *
- * Edited as a chain and not as four rows with two dates each, because the end
- * of one term IS the start of the next and two fields for one date is how a
- * gap or an overlap gets typed. An overlap counts the same points in two
- * terms; a gap makes them vanish from every term while staying in the course
- * total, which is the worse of the two because nothing looks broken.
- *
- * Migration 24 refuses both. This is the half that means nobody has to find
- * out about the refusal.
+ * S'editen les fronteres i no dos camps per període, perquè no hi hagi forats ni
+ * solapaments (migració 24 els refusa).
  */
 function PeriodsBlock() {
   const { t } = useTranslation()
@@ -34,8 +27,8 @@ function PeriodsBlock() {
   const trams = rows.filter((p) => p.mena === 'tram').sort((a, b) => a.ordre - b.ordre)
   const chain = edits ?? chainFromPeriods(rows, APP_TIME_ZONE)
 
-  // Contiguity comes free from editing a chain: one date does both jobs. What
-  // is left is that they run forwards and none is blank.
+  // La contigüitat és gratis en editar una cadena: una sola data fa les dues
+  // feines. El que queda és que avancin i que cap no estigui buida.
   const ordered = chain.every((d, i) => d !== '' && (i === 0 || d > (chain[i - 1] ?? '')))
 
   const save = useMutation({
@@ -47,9 +40,9 @@ function PeriodsBlock() {
     onSuccess: async () => {
       setEdits(null)
       setSaved(true)
-      // The ranking holds these for half an hour, so without this the chips
-      // above everybody's leaderboard keep the old calendar until they close
-      // the app — including the person who just changed it.
+      // El rànquing guarda això durant mitja hora, així que sense això les fitxes
+      // de dalt de la classificació de tothom mantenen el calendari antic fins
+      // que tanquen l'app, inclosa la persona que acaba de canviar-lo.
       await client.invalidateQueries({ queryKey: rankingKeys.periods() })
       await client.invalidateQueries({ queryKey: ['ranking'] })
     },
@@ -81,8 +74,8 @@ function PeriodsBlock() {
           tram === undefined
             ? t('junta.config.periods.ends')
             : t(index === 0 ? 'junta.config.periods.startsCourse' : 'junta.config.periods.starts', {
-                // The chip's own name where there is one, its translation
-                // where there is not — the same fallback the ranking uses.
+                // El nom propi de la fitxa quan n'hi ha, i la seva traducció quan no n'hi
+                // ha: el mateix recurs de reserva que usa el rànquing.
                 label: t(`ranking.period.${tram.codi}`, {
                   defaultValue: tram.etiqueta ?? tram.codi,
                 }),
@@ -97,9 +90,9 @@ function PeriodsBlock() {
                 setEdits(chain.map((d, i) => (i === index ? e.target.value : d)))
               }}
               className={INPUT}
-              // `Field` names the GROUP, not the control inside it, so without
-              // this the four dates are announced with no name at all. Same
-              // string as the visible label, the way ScaleScreen does it.
+              // `Field` anomena el GRUP, no el control de dins, així que sense això les
+              // quatre dates s'anunciarien sense cap nom. El mateix text que
+              // l'etiqueta visible, com ho fa ScaleScreen.
               aria-label={label}
             />
           </Field>
@@ -121,16 +114,14 @@ function PeriodsBlock() {
         </p>
       ) : null}
 
-      <button
-        type="button"
+      <Button
         disabled={!ordered || edits === null || save.isPending}
         onClick={() => {
           save.mutate()
         }}
-        className="min-h-[52px] w-full bg-brand-cta px-8 text-lg font-bold text-on-brand [text-wrap:balance] disabled:opacity-50"
       >
         {save.isPending ? t('state.updating') : t('actions.save')}
-      </button>
+      </Button>
 
       {saved && edits === null ? (
         <p role="status" className="pt-5 text-md font-bold text-success">
@@ -146,13 +137,13 @@ const GUTTER = 'px-[var(--ds-gutter)]'
 export function PeriodsScreen() {
   const { t } = useTranslation()
   return (
-    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+32px)]">
+    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+32px)] lg:mx-auto lg:max-w-[960px]">
       <JuntaHeader
         viaHistory
         to="/junta"
         label={t('junta.back')}
         title={t('junta.config.periods.title')}
-        className="lg:hidden"
+        senseTornar
       />
       <div className={`pt-8 ${GUTTER}`}>
         <PeriodsBlock />

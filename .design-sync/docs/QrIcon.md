@@ -9,7 +9,7 @@ The centre slot of the tab bar is an action, not a tab: a 44px brand square
 with this glyph in `text-on-brand` and the brand shadow under it.
 
 ```tsx
-<span className="grid size-[44px] place-items-center rounded-card bg-brand text-on-brand shadow-brand">
+<span className="grid size-[44px] place-items-center rounded-lg bg-brand text-on-brand">
   <QrIcon />
 </span>
 ```

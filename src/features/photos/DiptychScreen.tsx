@@ -13,20 +13,12 @@ import { DOOR_PHOTOS } from '@/lib/storage'
 import { useSignedUrls } from '@/lib/useSignedUrls'
 
 import { type Night, fetchNights, pathsOf, photoKeys, removeExitPhoto, shapeOf } from './api'
+import { ButtonLink } from '@/ui/Button/Button'
+import { Chevron } from '@/ui/Chevron/Chevron'
 
 /**
- * Your nights, two photographs at a time.
- *
- * Three cases, all drawn, and the difference between them is the whole screen:
- *
- *   both      the diptych. An arrival and a departure, and the gap between.
- *   entryOnly the scanner got you and you never took yours. Still time.
- *   neither   the junta had the door camera off. Nothing to fix, so no button.
- *
- * The third one is the one worth being careful about. There is nothing to
- * retry and nothing anybody did wrong, so it gets no orange button and no
- * "torna-ho a provar": an empty state that offers an action implies the
- * emptiness is your fault.
+ * Tres casos: amb les dues fotos, només l'arribada o cap. Sense cap no hi ha botó,
+ * perquè no hi ha res a fer.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -40,8 +32,8 @@ export function DiptychScreen() {
   const nights = useQuery({ queryKey: photoKeys.nights(), queryFn: fetchNights })
   const all = nights.data ?? []
 
-  // No id in the path means the newest night you were at, which is what
-  // somebody arriving from the profile is looking for.
+  // Sense id al camí vol dir la nit més recent en què vas ser, que és el que
+  // busca algú que arriba des del perfil.
   const night = eventId === undefined ? all[0] : all.find((n) => n.event_id === eventId)
   const others = all.filter((n) => n.event_id !== night?.event_id)
 
@@ -96,7 +88,7 @@ export function DiptychScreen() {
   return (
     <Shell>
       <div className={`pt-7 ${GUTTER}`}>
-        <h1 className="display text-[30px] [text-wrap:balance]">{night.titulo}</h1>
+        <h2 className="display text-d-s [text-wrap:balance]">{night.titulo}</h2>
         <p className="mt-4 text-sm text-fg-muted [text-wrap:pretty]">
           {formatDateLong(starts, locale)}
           {howLong === null ? '' : ` · ${t('diptych.youWereThere', { long: howLong })}`}
@@ -109,9 +101,7 @@ export function DiptychScreen() {
           <p className="mt-5 text-base text-fg-secondary [text-wrap:pretty]">
             {t('diptych.neither.body')}
           </p>
-          <p className="mt-5 text-sm text-fg-muted [text-wrap:pretty]">
-            {t('diptych.neither.nextTime')}
-          </p>
+          <p className="mt-5 text-sm text-fg-muted [text-wrap:pretty]">{t('diptych.stillTime')}</p>
         </section>
       ) : (
         <>
@@ -138,17 +128,13 @@ export function DiptychScreen() {
 
           <section className={`pt-9 ${GUTTER}`}>
             {night.exit_photo_url === null ? (
-              <Link
-                to={`/perfil/nits/${night.event_id}/camera`}
-                state={{ from: 'diptych' }}
-                className="flex min-h-[56px] w-full items-center justify-center bg-brand-cta px-8 py-7 text-lg font-bold text-on-brand no-underline [text-wrap:balance]"
-              >
+              <ButtonLink to={`/perfil/nits/${night.event_id}/camera`} state={{ from: 'diptych' }}>
                 {t('diptych.takeExit')}
-              </Link>
+              </ButtonLink>
             ) : null}
 
-            {/* Only with both halves. Sharing one is not a diptych, and the
-                drawings say so: «sense les dues, no hi ha díptic». */}
+            {/* Només amb les dues meitats. Compartir-ne una no és un díptic, i els dibuixos
+                ho diuen: «sense les dues, no hi ha díptic». */}
             {shape === 'both' ? (
               <div className="mb-8">
                 <ShareCard
@@ -169,7 +155,7 @@ export function DiptychScreen() {
               </div>
             ) : null}
 
-            <p className="mt-5 border-l-[3px] border-brand-cta bg-surface-3 px-7 py-6 text-sm text-fg-secondary [text-wrap:pretty]">
+            <p className="mt-5 bg-surface-3 px-7 py-6 text-sm text-fg [text-wrap:pretty]">
               {t('diptych.nobodyElse')}
             </p>
 
@@ -180,7 +166,7 @@ export function DiptychScreen() {
                 onClick={() => {
                   forget.mutate(night.event_id)
                 }}
-                className="mt-6 inline-flex min-h-[46px] items-center text-base font-bold text-[var(--ds-warning)] disabled:opacity-50"
+                className="mt-6 inline-flex min-h-[46px] items-center text-base font-bold text-fg underline underline-offset-2 disabled:opacity-50"
               >
                 {t('diptych.forgetExit')}
               </button>
@@ -197,7 +183,7 @@ export function DiptychScreen() {
 
       {others.length === 0 ? null : (
         <section className={`mt-10 border-t border-surface-5 pt-8 pb-10 ${GUTTER}`}>
-          <h2 className="eyebrow text-fg-muted">{t('diptych.previous')}</h2>
+          <h2 className="eyebrow text-fg">{t('diptych.previous')}</h2>
           <ul className="mt-7">
             {others.map((other) => (
               <li key={other.event_id} className="border-b border-surface-4 last:border-b-0">
@@ -215,9 +201,7 @@ export function DiptychScreen() {
                       {summary(other, locale, t)}
                     </span>
                   </span>
-                  <span aria-hidden="true" className="flex-none text-lg text-fg-muted">
-                    ›
-                  </span>
+                  <Chevron />
                 </Link>
               </li>
             ))}
@@ -238,7 +222,8 @@ function Shell({ children }: { readonly children: React.ReactNode }) {
   )
 }
 
-/** One half. A dashed box where a photograph is missing, never a broken image. */
+/** Una meitat. Un quadre discontinu on falta una fotografia, mai una
+ *  imatge trencada. */
 function Half({
   label,
   src,
@@ -262,8 +247,8 @@ function Half({
         <div className="relative h-[232px]">
           <img src={src} alt={label} className="size-full bg-surface-3 object-cover" />
           <span
-            className={`eyebrow absolute top-0 left-0 px-5 py-3 text-[10.5px] ${
-              brand ? 'bg-brand-cta text-on-brand' : 'bg-[oklch(0.13_0.012_25/0.85)] text-fg'
+            className={`eyebrow absolute top-0 left-0 px-5 py-3 ${
+              brand ? 'bg-brand-cta text-on-brand' : 'bg-[var(--ds-bg-over-photo)] text-on-brand'
             }`}
           >
             {label}
@@ -283,24 +268,14 @@ function Chip({ src }: { readonly src: string | null }) {
   )
 }
 
-/** i18next's own `t`, which under exactOptionalPropertyTypes cannot be
- *  narrowed to a hand-written signature. */
+/** La `t` pròpia d'i18next, que amb exactOptionalPropertyTypes no es pot
+ *  reduir a una signatura escrita a mà. */
 type T = ReturnType<typeof useTranslation>['t']
 
-/**
- * A party, at the outside. Anything longer than this is not how long somebody
- * was there.
- *
- * The screen only knows two moments: when the scanner let you in, and when you
- * took your own photograph. Those are the same night if you took it on the way
- * out — and the app tells you, in as many words, that you can take it a
- * fortnight later. So the gap is a length of time only when it plausibly is
- * one, and otherwise the line simply is not there. «Hi vas ser 1080 h» is
- * worse than saying nothing.
- */
+/** Només es mostra la durada si és plausible: la foto es pot fer dies després. */
 const SAME_NIGHT_MS = 14 * 3_600_000
 
-/** "4 h 31", which is a length of time and not a clock reading. */
+/** «4 h 31», que és una durada i no una lectura de rellotge. */
 function span(from: Date, to: Date, t: T): string | null {
   const ms = to.getTime() - from.getTime()
   if (ms <= 0 || ms > SAME_NIGHT_MS) return null
@@ -311,7 +286,7 @@ function span(from: Date, to: Date, t: T): string | null {
     ? t('diptych.minutes', { count: minutes })
     : t('diptych.hoursMinutes', {
         hours,
-        // Padded so "4 h 07" cannot be read as seven of anything else.
+        // Amb zero davant perquè «4 h 07» no es llegeixi com a set de cap altra cosa.
         minutes: String(minutes % 60).padStart(2, '0'),
       })
 }

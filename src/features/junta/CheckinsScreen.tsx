@@ -16,24 +16,8 @@ import { JuntaHeader } from './JuntaHeader'
 import { type CheckinRow, checkinKeys, fetchCheckins, undoCheckin } from './checkinsApi'
 
 /**
- * La revisió, que és per treure i no per donar.
- *
- * Els punts ja hi són quan algú arriba aquí: aquesta pantalla no aprova res,
- * només permet desfer. És la feina proporcional als problemes en comptes de
- * proporcional a la gent — mirar cent fitxatges no ho faria ningú, i una
- * llista ordenada per distància sí.
- *
- * Ordenada de més lluny a més a prop, que la fa el servidor: el que s'ha de
- * mirar primer és el que costa més d'explicar.
- *
- * TREURE ÉS DEMANAR-HO DUES VEGADES. Un toc obre la confirmació a la fila i el
- * servidor no sap res fins al segon. S'ha triat això i no un «Desfés» de cinc
- * segons com el de l'alta a mà perquè aquell desfà una cosa que es va fer
- * ara mateix, i aquí no: cap RPC torna a crear un fitxatge vell amb els seus
- * punts, la seva hora i el seu motiu originals, i endarrerir l'esborrat
- * deixaria una crida en vol penjada d'una pestanya oberta — si es tanca
- * l'app als cinc segons ningú sabria si va sortir. La confirmació no deixa
- * res a mitges: o s'ha confirmat i ha sortit, o no ha passat res.
+ * Els punts ja hi són; aquí només es desfà, ordenat per distància. Confirmació i no
+ * «Desfés» ajornat: cap RPC recrea un fitxatge vell.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -74,13 +58,13 @@ export function CheckinsScreen() {
   const list = rows.data ?? []
 
   return (
-    <main className="min-h-dvh bg-app">
+    <main className="min-h-dvh bg-app lg:mx-auto lg:max-w-[960px]">
       <JuntaHeader
         viaHistory
         to={`/junta/esdeveniment/${eventId}`}
         label={event.data?.titulo ?? t('actions.back')}
         title={t('junta.checkins.title')}
-        className="lg:hidden"
+        senseTornar
       />
 
       <p className={`pt-7 text-sm text-fg-secondary [text-wrap:pretty] ${GUTTER}`}>
@@ -109,17 +93,20 @@ export function CheckinsScreen() {
             >
               <Avatar src={r.avatar_url} size={36} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-base font-semibold text-fg">{r.nombre}</span>
+                <span id={r.user_id} className="block truncate text-base font-semibold text-fg">
+                  {r.nombre}
+                </span>
                 <span className="mt-2 block text-sm-lo text-fg-muted">{facts(r, locale, t)}</span>
               </span>
               <button
                 type="button"
+                aria-describedby={r.user_id}
                 disabled={undo.isPending}
                 onClick={() => {
                   undo.reset()
                   setConfirming(r.user_id)
                 }}
-                className="min-h-[44px] flex-none px-3 text-sm font-bold text-warning disabled:opacity-50"
+                className="min-h-[44px] flex-none px-3 text-sm font-bold text-fg underline underline-offset-2 disabled:opacity-50"
               >
                 {t('junta.checkins.undo')}
               </button>
@@ -160,13 +147,7 @@ export function CheckinsScreen() {
 
 type T = ReturnType<typeof useTranslation>['t']
 
-/**
- * L'hora, per on va entrar i a quants metres.
- *
- * Els metres només per als de la ubicació: en un fitxatge per QR la distància
- * és null i posar-hi «0 m» diria que es va comprovar una cosa que no es va
- * comprovar.
- */
+/** Els metres només per ubicació: amb QR no es comprova la distància. */
 function facts(r: CheckinRow, locale: ReturnType<typeof toLocale>, t: T): string {
   const parts = [
     r.checked_in_at === null ? null : formatTime(new Date(r.checked_in_at), locale),

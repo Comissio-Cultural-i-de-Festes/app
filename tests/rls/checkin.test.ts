@@ -13,7 +13,7 @@ interface CheckInResult {
   nombre?: string
 }
 
-/** Undoes a check-in so each test starts from a known state. */
+/** Desfà una fitxada perquè cada test comenci des d'un estat conegut. */
 async function resetCheckIn(userId: string, eventId: string, estado: string | null) {
   const svc = serviceClient()
   await svc.from('points_log').delete().eq('user_id', userId).eq('event_id', eventId)
@@ -44,8 +44,9 @@ describe('check-in over HTTP', () => {
   })
 
   it('user_metadata cannot buy admin', async () => {
-    // The claim is writable by the user, so an authorisation check that read it
-    // would hand out the points ledger. The role comes from the database.
+    // La reclamació és escrivible per l'usuari, així que una comprovació
+    // d'autorització que la llegís lliuraria el llibre de punts. El rol ve de la
+    // base de dades.
     const member = await as('alfa')
     await member.auth.updateUser({ data: { role: 'admin', is_admin: true } })
     await member.auth.refreshSession()
@@ -69,15 +70,15 @@ describe('check-in over HTTP', () => {
     expect(first?.status).toBe('ok')
     expect(first?.points_awarded).toBe(10)
 
-    expect(replay?.status).toBe('ok') // the original verdict, not a false amber
+    expect(replay?.status).toBe('ok') // el veredicte original, no un àmbar fals
     expect(replay?.replayed).toBe(true)
     expect(replay?.points_awarded).toBe(0)
 
-    // A different key for the same person is a genuine second scan.
+    // Una clau diferent per a la mateixa persona és un segon escaneig genuí.
     expect(other?.status).toBe('already_checked_in')
     expect(other?.points_awarded).toBe(0)
 
-    // The first check-in time is the one that happened at the door.
+    // L'hora de la primera fitxada és la que va passar a la porta.
     expect(replay?.checked_in_at).toBe(first?.checked_in_at)
     expect(other?.checked_in_at).toBe(first?.checked_in_at)
 
@@ -136,8 +137,9 @@ describe('check-in over HTTP', () => {
   })
 
   it('the roster hands out hashes, never tokens', async () => {
-    // A junta phone left on a table must not leak 300 forgeable check-in
-    // credentials, so the scanner matches sha256 digests offline.
+    // Un mòbil de la junta deixat sobre una taula no ha de filtrar 300 credencials
+    // de fitxada falsificables, així que l'escàner compara els digests sha256
+    // sense xarxa.
     const admin = await as('junta_alfa')
     const { data: rows, error } = await rpc<{ token_sha256: string; nombre: string }[]>(
       admin,
@@ -156,18 +158,11 @@ describe('check-in over HTTP', () => {
     const { data, error } = await rpc<unknown[]>(member, 'checkin_roster', {
       p_event_id: F.e1,
     })
-    // is_admin() is false, so the set-returning function yields nothing rather
-    // than raising. Either shape is a refusal, and the assertion has to accept
-    // both: `expect(error ?? data).toEqual([])` said the same thing in prose
-    // and did the opposite in code, because a refusal that started RAISING —
-    // the security getting stronger — put the error object on the left of the
-    // comparison and failed the test.
-    //
-    // What must never happen is rows. That is the assertion.
+    // Error o llista buida són tots dos una negativa; el que no pot passar són files.
     if (error === null) {
       expect(data).toEqual([])
     } else {
-      // Refused outright: 42501 from a policy, or the definer's own raise.
+      // Refusada directament: 42501 d'una política, o el propi raise de la definer.
       expect(error.code).toMatch(/^(42501|P0001)$/)
     }
     expect(JSON.stringify(data ?? [])).not.toMatch(/token/)
@@ -176,8 +171,8 @@ describe('check-in over HTTP', () => {
 
 describe('the signup path', () => {
   it('creates a profile that is pending and ordinary, whatever the client claims', async () => {
-    // raw_user_meta_data is entirely client-controlled. Anyone can send
-    // {"role":"owner"} at signup; the trigger must ignore it.
+    // raw_user_meta_data és totalment controlat pel client. Qualsevol pot enviar
+    // {"role":"owner"} en el registre; el trigger l'ha d'ignorar.
     const email = `newcomer-${randomUUID()}@example.test`
     const anon = anonClient()
     const { data: signUp, error } = await anon.auth.signUp({
@@ -229,9 +224,9 @@ describe('the signup path', () => {
   })
 
   it('fixture users can sign in — the canary for GoTrue schema drift', async () => {
-    // Seeding auth.users by hand couples us to GoTrue's internals. When a CLI
-    // bump changes them, this fails first and says why, instead of forty
-    // unrelated tests failing mysteriously.
+    // Sembrar auth.users a mà ens acobla als interns de GoTrue. Quan una pujada de
+    // la CLI els canviï, això falla primer i diu per què, en lloc de quaranta
+    // tests no relacionats fallant misteriosament.
     const client = anonClient()
     const { error } = await client.auth.signInWithPassword({
       email: 'alfa@example.test',

@@ -2,50 +2,52 @@
 <html lang="ca">
   <head>
     <meta charset="UTF-8" />
-    <!-- viewport-fit=cover is required: without it env(safe-area-inset-*)
-         resolves to 0px on iOS and every safe-area token becomes a no-op. -->
+    <!-- viewport-fit=cover és obligatori: sense ell, env(safe-area-inset-*) es resol a
+         0px a iOS i cada token de safe-area no fa res. -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="%VITE_THEME_COLOR%" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <!-- `black`, not `black-translucent`.
+    <!-- `black`, no `black-translucent`.
 
-         `black-translucent` asks iOS to draw the page under the status bar,
-         and installed on the home screen iOS then lays its own blurred scrim
-         over that band so the clock stays readable over whatever is beneath
-         it. On this app that scrim covers the whole header — the wordmark, the
-         greeting, the avatar — and it is pinned to the top, so scrolling does
-         not move it. Verified on the device: sharp in Safari, blurred once
-         installed, and the blur stays put while the content moves.
+         `black-translucent` demana a iOS que dibuixi la pàgina sota la barra
+         d'estat. Instal·lada a la pantalla d'inici, iOS després posa una capa
+         difuminada pròpia sobre aquella franja perquè el rellotge es llegeixi per
+         sobre del que hi ha a sota. En aquesta app, aquesta capa cobreix tota la
+         capçalera (el logotip, la salutació, l'avatar) i està fixada a dalt, així
+         que fer scroll no la mou. Verificat al dispositiu: nítid a Safari,
+         difuminat un cop instal·lada, i el difuminat es queda quiet mentre el
+         contingut es mou.
 
-         With `black` the system owns that band and paints it, our content
-         starts below it, and nothing of ours is behind the scrim. The cost is
-         that the scanner's camera no longer reaches the very top of the glass.
+         Amb `black`, el sistema és qui té la franja i la pinta; el nostre contingut
+         comença sota ella, i res nostre no queda darrere de la capa. El cost és que
+         la càmera de l'escàner ja no arriba al cim absolut del vidre.
 
-         env(safe-area-inset-top) reports 0 in this mode, so the `--ds-safe-top`
-         padding on each screen's top element becomes a no-op here and still
-         does its job in Safari, where the page really does run under the
-         notch. Nothing else has to change. -->
+         env(safe-area-inset-top) val 0 en aquest mode, així que el padding
+         `--ds-safe-top` de l'element superior de cada pantalla no fa res aquí, i
+         encara fa la seva feina a Safari, on la pàgina sí que corre sota l'entalla.
+         Res més ha de canviar. -->
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="apple-mobile-web-app-title" content="%VITE_APP_SHORT_NAME%" />
-    <!-- Supabase answers every request the app makes, and the first one used to
-         pay DNS, TCP and TLS after the script had already run. `crossorigin`
-         because supabase-js talks CORS: a preconnect without it opens a
-         connection the fetch then cannot reuse. The plugin `app-comi:preconnect`
-         in vite.config.ts fills in the origin, and drops both lines when the
-         build has none. The origin is already in connect-src; a preconnect is
-         not a fetch and CSP does not gate it. -->
+    <!-- Supabase respon a cada petició que fa l'app, i la primera pagava abans el DNS,
+         el TCP i el TLS un cop el script ja s'havia executat. `crossorigin` perquè
+         supabase-js parla CORS: un preconnect sense ell obre una connexió que el
+         fetch després no pot reutilitzar. El plugin `app-comi:preconnect` de
+         vite.config.ts omple l'origen, i treu les dues línies quan el build no en
+         té cap. L'origen ja és a connect-src; un preconnect no és un fetch i la CSP
+         no el filtra. -->
     <link rel="preconnect" href="%SUPABASE_ORIGIN%" crossorigin />
     <link rel="dns-prefetch" href="%SUPABASE_ORIGIN%" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <title>%VITE_APP_NAME%</title>
-    <!-- Link preview. Crawlers run no JavaScript, so this is all they ever
-         see, on every route alike: the tags are the same for / and for an
-         event, which is what keeps an unrevealed event out of a preview.
-         Do not make any of it per-page. The image address is made absolute
-         by the `app-comi:link-preview` plugin in vite.config.ts. -->
+    <!-- Previsualització d'enllaç. Els rastrejadors no executen JavaScript, així que
+         això és tot el que veuen mai, en totes les rutes: les etiquetes són les
+         mateixes per a / que per a un esdeveniment, i això és el que manté fora de
+         la previsualització un esdeveniment encara no destapat. No en facis res per
+         pàgina. L'adreça de la imatge la fa absoluta el plugin
+         `app-comi:link-preview` de vite.config.ts. -->
     <meta name="description" content="%OG_DESCRIPTION%" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="%VITE_APP_SHORT_NAME%" />

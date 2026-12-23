@@ -1,18 +1,9 @@
 /**
- * The two Safari mock-ups from the prototype.
- *
- * Neither draws the toolbar or the neighbours of the row. Where Share sits
- * (bottom bar, top bar) and what surrounds "Add to Home Screen" changed between
- * iOS 16, 17 and 18, so a picture of either would be right for some iPhones and
- * wrong for the rest. Only the two things that stay put are drawn.
- *
- * They are drawn rather than screenshotted so they follow the theme, stay
- * sharp at any density, and weigh nothing. They are decoration for a screen
- * reader — the steps are described in the text beside them — so both are
- * aria-hidden.
+ * No es dibuixa la barra ni les files veïnes: canvien entre versions d'iOS. Decoratives
+ * (`aria-hidden`).
  */
 
-/** Step 1: the Share icon, picked out in brand red, with no bar around it. */
+/** Pas 1: la icona de Compartir, destacada en vermell de marca, sense barra. */
 export function SafariToolbarMock() {
   return (
     <div
@@ -50,7 +41,7 @@ interface ShareSheetMockProps {
   readonly target: string
 }
 
-/** Step 2: the row to look for, on its own. */
+/** Pas 2: la fila que cal buscar, sola. */
 export function SafariShareSheetMock({ target }: ShareSheetMockProps) {
   return (
     <div aria-hidden className="mt-3 border border-surface-7 bg-surface-2">

@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useId, useMemo, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 
 import { fetchSummaries, homeKeys } from '@/features/home/api'
 import { dayStartIso, summaryOf } from '@/features/home/summary'
@@ -13,13 +14,16 @@ import { APP_TIME_ZONE, formatDateLong } from '@/i18n/format'
 import { INTL_LOCALE, toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
 import { useOnline } from '@/lib/useOnline'
-import { Button } from '@/ui/Button/Button'
+import { Button, ButtonLink } from '@/ui/Button/Button'
 import { Confirm } from '@/ui/Confirm/Confirm'
+import { Nota } from '@/ui/Nota/Nota'
 import { Notice } from '@/ui/Notice/Notice'
+import { Sheet } from '@/ui/Sheet/Sheet'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { eventKeys, fetchEvent } from './api'
 import { paisosOrdenats } from './paisos'
+import { useAskBeforeLeaving } from './useAskBeforeLeaving'
 import { eventTitle } from './title'
 import {
   BUIT,
@@ -45,28 +49,9 @@ import {
 } from './viatgerApi'
 
 /**
- * Les dades del registre de viatgers, per omplir o revisar.
- *
- * EL TEXT DE DALT NO ÉS LLETRA PETITA. Diu per a què són, qui les veu i quin
- * dia s'esborren, amb la data, abans del primer camp: és el que algú vol saber
- * abans d'escriure el número del DNI en una app, i posar-ho al final o darrere
- * d'un enllaç seria demanar-li confiança a cegues.
- *
- * VALIDACIÓ AMABLE. Cap camp es posa en ambre mentre s'escriu: un camp es
- * revisa quan se'n surt, i tots quan es prem «Desa». La frase de cada camp diu
- * què hi falta, no «invàlid», i el camp hi apunta amb `aria-describedby`.
- *
- * SENSE XARXA NO S'ENVIA, I ES DIU. Són dades personals i no van a cap cua: ni
- * IndexedDB ni cap mutació en pausa que surti sola quan torni la cobertura,
- * potser quan la persona ja ha tancat la pantalla pensant que no s'havia desat.
- * Per això `networkMode: 'always'`, al revés que a la resta de formularis
- * d'aquesta app: la crida surt, falla, i la frase és la de «sense connexió». El
- * que hi ha escrit es queda al formulari.
- *
- * L'AUTOCOMPLETAT, NOMÉS ON ÉS DE LA PERSONA. Nom, cognom, sexe, data de
- * naixement i adreça són seus i el navegador els pot posar. El telèfon
- * d'emergència NO: és el d'algú altre, i `autocomplete="tel"` hi posaria el
- * seu, que és exactament el número que no serveix si li passa alguna cosa.
+ * A dalt es diu per què, qui ho veu i quan s'esborra. Es valida en sortir del camp.
+ * Sense cua per ser dades personals (`networkMode: 'always'`). Sense autocompletar al
+ * telèfon d'emergència.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -96,9 +81,7 @@ export function ViatgerScreen() {
   const meves = useQuery({
     queryKey: viatgerKeys.meves(id, userId),
     queryFn: () => fetchMevesDades(id, userId),
-    // Ni un segon a la cau quan la pantalla es tanca, i sempre de la base en
-    // obrir-la: són els tretze camps sencers, i en un mòbil compartit la cau
-    // és el lloc on sobreviurien a qui els va escriure.
+    // Sense cau: dades personals en un mòbil que pot ser compartit.
     gcTime: 0,
     staleTime: 0,
   })
@@ -148,13 +131,14 @@ export function ViatgerScreen() {
   if (motiu !== null || esborren === null) {
     return (
       <Shell back={back} label={titol} title={t('viatger.title')}>
-        <p className="text-md text-fg-secondary [text-wrap:pretty]">{motiu}</p>
-        <Link
-          to={back}
-          className="-ml-2 mt-6 inline-flex min-h-[44px] items-center px-2 text-md font-bold text-brand-label"
-        >
-          {t('viatger.backToEvent')}
-        </Link>
+        <Nota
+          titol={motiu ?? t('viatger.closed')}
+          accio={
+            <ButtonLink variant="secondary" to={back}>
+              {t('viatger.backToEvent')}
+            </ButtonLink>
+          }
+        />
       </Shell>
     )
   }
@@ -244,13 +228,19 @@ function Formulari({
   const problemes = lectura.ok ? new Set<CampViatger>() : lectura.problemes
   const mostra = (camp: CampViatger) => problemes.has(camp) && (intentat || tocats.has(camp))
 
+  const [fet, setFet] = useState(false)
+  const leaving = useAskBeforeLeaving(!fet && JSON.stringify(d) !== JSON.stringify(inicial))
+
   const desa = useMutation({
     networkMode: 'always',
     mutationFn: async () => {
       if (!lectura.ok) throw new Error('formulari incomplet')
       await desaMevesDades(eventId, userId, lectura.fila)
     },
-    onSuccess: onFet,
+    onSuccess: async () => {
+      setFet(true)
+      await onFet()
+    },
   })
 
   const esborra = useMutation({
@@ -304,6 +294,7 @@ function Formulari({
           key={o}
           type="button"
           aria-pressed={d[c] === o}
+          data-invalid={mostra(c) || undefined}
           onClick={() => {
             posa(c, o)
             setTocats((ara) => new Set(ara).add(c))
@@ -312,7 +303,7 @@ function Formulari({
             'flex min-h-[48px] items-center justify-center px-3 py-3 text-md font-bold [text-wrap:balance] ' +
             (d[c] === o
               ? 'bg-brand-cta text-on-brand'
-              : `border-[1.5px] bg-surface-1 text-fg-secondary ${mostra(c) ? BAD : 'border-surface-7'}`)
+              : `border-[1.5px] bg-surface-1 text-fg-secondary ${mostra(c) ? BAD : 'border-[var(--ds-border-input)]'}`)
           }
         >
           {etiqueta(o)}
@@ -323,7 +314,7 @@ function Formulari({
 
   return (
     <>
-      <Notice as="div" tone="neutral">
+      <Notice as="div">
         <p className="text-md font-bold text-fg [text-wrap:pretty]">{t('viatger.privacy.what')}</p>
         <p className="mt-4 text-sm text-fg-secondary [text-wrap:pretty]">
           {t('viatger.privacy.who')}
@@ -341,11 +332,19 @@ function Formulari({
         className="pt-12"
         onSubmit={(ev) => {
           ev.preventDefault()
-          setIntentat(true)
-          if (lectura.ok) desa.mutate()
+          const form = ev.currentTarget
+          // Pintat abans de buscar el primer camp que falla.
+          flushSync(() => setIntentat(true))
+          if (lectura.ok) {
+            desa.mutate()
+            return
+          }
+          const first = form.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid]')
+          first?.focus({ preventScroll: true })
+          first?.scrollIntoView({ block: 'center' })
         }}
       >
-        <h2 className="eyebrow pb-8 text-fg-muted">{t('viatger.section.who')}</h2>
+        <h2 className="eyebrow pb-8 text-fg">{t('viatger.section.who')}</h2>
 
         <Field label={t('viatger.field.nom')}>
           <input
@@ -431,7 +430,7 @@ function Formulari({
           {error('nacionalitat', t('viatger.bad.nacionalitat'))}
         </Field>
 
-        <h2 className="eyebrow pt-6 pb-8 text-fg-muted">{t('viatger.section.document')}</h2>
+        <h2 className="eyebrow pt-6 pb-8 text-fg">{t('viatger.section.document')}</h2>
 
         <Field label={t('viatger.field.tipus_document')}>
           {triaUn('tipus_document', TIPUS_DOCUMENT, (o) => t(`viatger.document.${o}`))}
@@ -477,7 +476,7 @@ function Formulari({
           </Field>
         ) : null}
 
-        <h2 className="eyebrow pt-6 pb-8 text-fg-muted">{t('viatger.section.home')}</h2>
+        <h2 className="eyebrow pt-6 pb-8 text-fg">{t('viatger.section.home')}</h2>
 
         <Field label={t('viatger.field.adreca')}>
           <input
@@ -528,7 +527,7 @@ function Formulari({
           {error('pais', t('viatger.bad.pais'))}
         </Field>
 
-        <h2 className="eyebrow pt-6 pb-8 text-fg-muted">{t('viatger.section.emergency')}</h2>
+        <h2 className="eyebrow pt-6 pb-8 text-fg">{t('viatger.section.emergency')}</h2>
 
         <Field
           label={t('viatger.field.telefon_emergencia')}
@@ -561,7 +560,7 @@ function Formulari({
           </p>
         ) : null}
 
-        <Button type="submit" size="lg" disabled={desa.isPending || esborra.isPending}>
+        <Button type="submit" disabled={desa.isPending || esborra.isPending}>
           {desa.isPending ? t('state.saving') : t('viatger.save')}
         </Button>
 
@@ -571,6 +570,19 @@ function Formulari({
           </p>
         ) : null}
       </form>
+
+      {leaving.asking ? (
+        <Sheet label={t('viatger.leaveSure')} onClose={leaving.stay}>
+          <Confirm
+            cta={t('viatger.leaveCta')}
+            cancel={t('viatger.leaveStay')}
+            onConfirm={leaving.go}
+            onCancel={leaving.stay}
+          >
+            <p className="text-lg font-bold [text-wrap:pretty]">{t('viatger.leaveSure')}</p>
+          </Confirm>
+        </Sheet>
+      ) : null}
 
       {existeix ? (
         <section className="pt-14">

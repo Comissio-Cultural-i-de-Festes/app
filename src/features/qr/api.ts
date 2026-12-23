@@ -3,22 +3,8 @@ import { queryOptions } from '@tanstack/react-query'
 import { rpc } from '@/lib/supabase'
 
 /**
- * The check-in credential, and the one thing in this app that has to work with
- * no signal at all.
- *
- * A queue at a door in a basement, a farmhouse in the Pyrenees, a hundred
- * phones on one cell: the specification is explicit that the member's phone
- * must not need a connection, and that one device — the scanner — carries that
- * burden for everybody. So the token is fetched once and kept.
- *
- * Kept in localStorage rather than in the query cache: React Query's cache
- * lives in memory and dies with the tab, and the person opening the app at the
- * door has just been handed their phone back from a coat pocket.
- *
- * It is a bearer credential, so two rules follow. It is stored under the
- * member's own id, because an installed PWA is one browser profile that two
- * people can share; and it is wiped on sign-out, which is the one moment a
- * device stops being yours.
+ * Ha de funcionar sense senyal: es desa a localStorage, amb l'id del soci, i s'esborra
+ * en tancar sessió.
  */
 
 const KEY_PREFIX = 'comi.qr.'
@@ -35,8 +21,8 @@ export function readCachedToken(userId: string): string | null {
   try {
     return localStorage.getItem(cacheKey(userId))
   } catch {
-    // Private mode, or storage blocked. Not a reason to fail — it just means
-    // the QR needs a connection this time.
+    // Mode privat, o emmagatzematge bloquejat. No és motiu per fallar: només vol
+    // dir que el QR necessita connexió aquesta vegada.
     return null
   }
 }
@@ -45,22 +31,31 @@ function writeCachedToken(userId: string, token: string): void {
   try {
     localStorage.setItem(cacheKey(userId), token)
   } catch {
-    /* nothing to do: the screen still works, it just will not work offline */
+    /* res a fer: la pantalla funciona igualment, només que no funcionarà fora de línia */
   }
 }
 
 /**
- * Bumped on sign-out, and checked before a token is written.
- *
- * The prefetch on sign-in means a `my_qr` can be in the air when somebody
- * signs out — on one bar of signal it can be in the air for a long time. Its
- * answer would land after the wipe below and put the previous person's door
- * pass back on a phone that is now somebody else's. A token is only kept if
- * nobody has signed out since it was asked for.
+ * S'incrementa en tancar sessió, perquè un `my_qr` en vol no desi el passi de qui ha
+ * sortit.
  */
 let generation = 0
 
-/** Called on sign-out. A shared phone must not keep somebody else's door pass. */
+/**
+ * Es crida en tancar sessió. Un mòbil compartit no ha de guardar el passi
+ * d'una altra persona.
+ */
+/** Si en aquest mòbil hi ha entrat algú més sense tancar la sessió. */
+export function hasTokenOfOther(userId: string): boolean {
+  try {
+    return Object.keys(localStorage).some(
+      (key) => key.startsWith(KEY_PREFIX) && key !== KEY_PREFIX + userId,
+    )
+  } catch {
+    return true
+  }
+}
+
 export function forgetCachedTokens(): void {
   generation += 1
   try {
@@ -68,18 +63,11 @@ export function forgetCachedTokens(): void {
       if (key.startsWith(KEY_PREFIX)) localStorage.removeItem(key)
     }
   } catch {
-    /* nothing to do */
+    /* res a fer */
   }
 }
 
-/**
- * The token, from the server when there is one and from the pocket when there
- * is not.
- *
- * Never throws when a cached token exists: at the door, a stale-but-valid
- * token is worth infinitely more than a correct error message. Tokens only
- * change when somebody rotates one deliberately.
- */
+/** Si hi ha token desat no llança mai error. */
 export async function fetchQrToken(userId: string): Promise<string> {
   const cached = readCachedToken(userId)
   const asked = generation
@@ -94,19 +82,13 @@ export async function fetchQrToken(userId: string): Promise<string> {
   return data
 }
 
-/**
- * La consulta del QR, la mateixa per a la pantalla i per a la precàrrega.
- *
- * Compartida perquè la precàrrega deixi a la cau exactament el que la pantalla
- * espera trobar-hi: amb una clau o un `staleTime` diferents, obrir el QR
- * després de precarregar-lo tornaria a demanar-lo.
- */
+/** La mateixa consulta per a la pantalla i la precàrrega. */
 export function qrQuery(userId: string) {
   return queryOptions({
     queryKey: qrKeys.mine(userId),
     queryFn: () => fetchQrToken(userId),
-    // The token does not change unless somebody rotates it, and this screen is
-    // opened in exactly the places with the worst signal.
+    // El token no canvia tret que algú el rote, i aquesta pantalla s'obre
+    // exactament als llocs amb pitjor senyal.
     staleTime: 24 * 60 * 60 * 1000,
     retry: 1,
   })

@@ -9,7 +9,6 @@ import {
   formatDayMonth,
   formatHores,
   formatTime,
-  horesParts,
 } from '@/i18n/format'
 import { endsOnOtherDay } from '@/features/event/interval'
 import { type Locale, toLocale } from '@/i18n/locales'
@@ -27,29 +26,11 @@ import {
   visaHores,
 } from './horesApi'
 import { type CampsHores, campsDesDeMinuts, minutsDesDeCamps } from './horesForm'
+import { Button } from '@/ui/Button/Button'
 
 /**
- * Les hores d'una activitat, persona a persona.
- *
- * L'ORDRE: capçalera, llista, i el botó de visar a baix de tot. Visar és signar
- * el que hi ha a la llista, i un botó a sobre del que aprova és un botó que es
- * prem abans de llegir. L'estat sí que va a dalt, perquè s'ha de saber en
- * entrar.
- *
- * LES HORES D'ENTRADA I SORTIDA ES VEUEN perquè són d'on surt el número: sense
- * elles la junta no pot dir si un «4 h 05» és plausible.
- *
- * L'EXCEPCIÓ ÉS INFORMACIÓ, NO COLOR. «A mà» i, tot seguit, què deia el càlcul.
- * Ni ambre —no és feina pendent— ni la marca de la comi, que aquí no vol dir
- * res. L'únic canvi de to és el fons de la fila oberta, i és de l'edició.
- *
- * ELS CAMPS NO SÓN A TOTES LES FILES. Vint-i-dues files amb dues caixetes cada
- * una són un formulari que ningú no llegeix: es desplega tocant «Canvia», com
- * la confirmació de Socis.
- *
- * I UN COP VISAT no hi ha cap «Canvia»: per tocar una hora signada s'ha de
- * desfer el vist primer. Aquesta és la fricció, i la RPC la torna a demanar per
- * si algú se salta la pantalla.
+ * El botó de visar va a sota del que aprova. Els camps només es despleguen amb
+ * «Canvia», i un cop visat cal desfer el vist primer.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -95,20 +76,18 @@ export function HoresEventScreen() {
   const dades = hores.data
   const visat = dades?.visat_at ?? null
 
-  // Visar una activitat que encara no s'ha acabat és signar un número que
-  // continuarà movent-se: les hores es calculen a cada lectura, i qui fitxi
-  // després apareixeria com a visat sense que ningú ho hagi mirat. La marca no
-  // congela res, i per això la porta és el temps i no un candau.
+  // No es pot visar abans que acabi: les hores es calculen a cada lectura i la marca no
+  // les congela.
   const acabada = dades === undefined ? false : ara >= Date.parse(dades.ends_at ?? dades.starts_at)
 
   return (
-    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+32px)]">
+    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+32px)] lg:mx-auto lg:max-w-[960px]">
       <JuntaHeader
         viaHistory
         to={`/junta/esdeveniment/${eventId}`}
         label={dades?.titol ?? t('actions.back')}
         title={t('junta.hores.title')}
-        className="lg:hidden"
+        senseTornar
       />
 
       <p className={`pt-7 text-sm text-fg-secondary [text-wrap:pretty] ${GUTTER}`}>
@@ -140,11 +119,13 @@ export function HoresEventScreen() {
                   : ` → ${acabament(dades.starts_at, dades.ends_at, locale)}`}
               </p>
             </div>
-            <div className="mt-7 grid grid-cols-3 border-t border-surface-4">
-              <Xifra minuts={dades.minuts} label={t('junta.hores.duration')} />
-              <Compte n={dades.persones} label={t('junta.hores.persons')} />
-              <Xifra minuts={dades.minuts_totals} label={t('junta.hores.inTotal')} />
-            </div>
+            <p className={`tabular pt-3 pb-8 text-lg font-semibold [text-wrap:pretty] ${GUTTER}`}>
+              {t('junta.hores.eventLine', {
+                durada: formatHores(dades.minuts, locale),
+                gent: t('junta.hores.people', { count: dades.persones }),
+                total: formatHores(dades.minuts_totals, locale),
+              })}
+            </p>
           </section>
 
           {dades.gent.length === 0 ? (
@@ -172,16 +153,14 @@ export function HoresEventScreen() {
               </p>
             ) : visat === null ? (
               <>
-                <button
-                  type="button"
+                <Button
                   disabled={visa.isPending}
                   onClick={() => {
                     visa.mutate(true)
                   }}
-                  className="flex min-h-[60px] w-full items-center justify-center bg-brand-cta px-8 py-4 text-2xl font-bold text-on-brand shadow-brand [text-wrap:balance] disabled:opacity-70"
                 >
                   {visa.isPending ? t('state.updating') : t('junta.hores.sign')}
-                </button>
+                </Button>
                 <p className="mt-4 text-center text-sm text-fg-muted-lo [text-wrap:pretty]">
                   {dades.persones === 0
                     ? t('junta.hores.signNobody')
@@ -192,7 +171,7 @@ export function HoresEventScreen() {
               </>
             ) : (
               <>
-                <div className="border-l-[3px] border-success bg-surface-2 px-9 py-7">
+                <div className="bg-surface-3 px-9 py-7">
                   <p className="text-base font-bold [text-wrap:pretty]">
                     {t('junta.hores.signedBy', {
                       data: formatDayMonth(new Date(visat), locale),
@@ -217,25 +196,27 @@ export function HoresEventScreen() {
                       })}
                     </p>
                     <div className="mt-6 flex gap-4">
-                      <button
-                        type="button"
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className="flex-1"
                         disabled={visa.isPending}
                         onClick={() => {
                           visa.mutate(false)
                         }}
-                        className="min-h-[48px] flex-1 border-[1.5px] border-warning px-6 text-md font-bold text-warning disabled:opacity-70"
                       >
                         {t('junta.hores.unsign')}
-                      </button>
-                      <button
-                        type="button"
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className="flex-1"
                         onClick={() => {
                           setDesfent(false)
                         }}
-                        className="min-h-[48px] flex-1 border-[1.5px] border-surface-7 px-6 text-md font-bold text-fg-secondary"
                       >
                         {t('actions.cancel')}
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 ) : (
@@ -244,7 +225,7 @@ export function HoresEventScreen() {
                     onClick={() => {
                       setDesfent(true)
                     }}
-                    className="mt-9 min-h-[48px] w-full text-md font-bold text-warning"
+                    className="mt-9 min-h-[48px] w-full text-md font-bold text-fg underline underline-offset-2"
                   >
                     {t('junta.hores.unsign')}
                   </button>
@@ -337,16 +318,16 @@ function Fila({
                 setCamps({ ...camps, minuts: v })
               }}
             />
-            <button
-              type="button"
+            <Button
+              size="sm"
+              className="flex-none"
               disabled={minuts === null || desa.isPending}
               onClick={() => {
                 if (minuts !== null) desa.mutate(minuts)
               }}
-              className="min-h-[46px] w-[76px] flex-none bg-brand-cta px-3 text-sm font-bold text-on-brand disabled:opacity-50"
             >
               {desa.isPending ? '…' : t('actions.save')}
-            </button>
+            </Button>
           </div>
 
           {/* Buidar el camp no serveix per treure l'excepció: «buit» no es
@@ -409,40 +390,12 @@ function Marques({ persona }: { readonly persona: HoresPersona }) {
   )
 }
 
-function Xifra({ minuts, label }: { readonly minuts: number; readonly label: string }) {
-  const { i18n } = useTranslation()
-  const { xifra, unitat } = horesParts(minuts, toLocale(i18n.resolvedLanguage))
-  return (
-    <div className="border-l border-surface-4 px-7 py-6 first:border-l-0">
-      <p className="display tabular">
-        <span className="text-d-s">{xifra}</span>
-        <span className="ml-3 text-d-xs">{unitat}</span>
-      </p>
-      <p className="eyebrow mt-3 text-fg-muted-lo">{label}</p>
-    </div>
-  )
-}
-
-function Compte({ n, label }: { readonly n: number; readonly label: string }) {
-  return (
-    <div className="border-l border-surface-4 px-7 py-6 first:border-l-0">
-      <p className="display tabular text-d-s">{String(n)}</p>
-      <p className="eyebrow mt-3 text-fg-muted-lo">{label}</p>
-    </div>
-  )
-}
-
-/** La capçalera amb els tres números, i quatre files. */
+/** La capçalera i quatre files. */
 function HoresEventSkeleton() {
   return (
     <Skeleton className="pt-8">
-      <div className="grid grid-cols-3 border-y border-surface-7 bg-surface-1">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="px-7 py-6">
-            <SkeletonBar w="w-[54px]" h="h-[26px]" />
-            <SkeletonBar w="w-[42px]" h="h-[9px]" className="mt-3" />
-          </div>
-        ))}
+      <div className={`border-y border-surface-7 bg-surface-1 py-8 ${GUTTER}`}>
+        <SkeletonBar w="w-[70%]" h="h-[22px]" />
       </div>
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className={`flex items-center gap-5 border-b border-surface-4 py-6 ${GUTTER}`}>

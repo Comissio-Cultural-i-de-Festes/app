@@ -1,10 +1,6 @@
 /**
- * Renders the complete app mark to the generic link preview. Pass --icons to
- * also regenerate the system icons and monochrome notification badge.
- *
- * Requires Node 24 and Chrome or Chromium (CHROME_PATH overrides its path).
- * A fork can supply its local single-colour vector via APP_ICON_SVG and its
- * six-digit background colour via APP_ICON_BACKGROUND.
+ * Genera la imatge de vista prèvia (`--icons` també les icones). Node 24 i Chrome;
+ * `APP_ICON_SVG` i `APP_ICON_BACKGROUND` per a bifurcacions.
  */
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -59,9 +55,9 @@ const browser =
   }[process.platform] ??
   'chromium'
 
-// Use the browser's antialiasing and keep the original paths and viewBox.
-// Sixteen coverage levels store two pixels per byte without carrying three
-// redundant channels of colour into the installation precache.
+// Usa l'antialiasing del navegador i manté els paths i el viewBox originals.
+// Setze nivells de cobertura guarden dos píxels per byte sense portar tres canals
+// de color redundants a la precache d'instal·lació.
 function rasterize() {
   const dir = mkdtempSync(join(tmpdir(), 'app-icons-'))
   const page = join(dir, 'rasterize.html')
@@ -82,7 +78,7 @@ function rasterize() {
         const output = ${JSON.stringify(outputs)}.map(({ width, height, span, maskable }) => {
           canvas.width = width
           canvas.height = height
-          // For a maskable icon, span is the diagonal of the full SVG box.
+          // En una icona retallable, span és la diagonal de tota la caixa de l'SVG.
           const w = Math.min(span / (maskable ? Math.hypot(1, ratio) : 1), width, height / ratio)
           const h = w * ratio
           ctx.drawImage(image, (width - w) / 2, (height - h) / 2, w, h)

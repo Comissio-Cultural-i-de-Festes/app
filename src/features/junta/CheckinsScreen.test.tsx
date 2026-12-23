@@ -7,18 +7,7 @@ import { CheckinsScreen } from './CheckinsScreen'
 import type * as CheckinsApi from './checkinsApi'
 import type * as EventApi from '@/features/event/api'
 
-/**
- * Treure un fitxatge no es fa amb un sol toc.
- *
- * «Treu-ho» esborra el fitxatge i els punts, i en una llista de cent files un
- * toc que cau a la fila del costat treu punts a una persona que no hi tenia
- * res a veure; el rastre queda a l'audit_log però ningú li ho torna. Per això
- * el primer toc només obre la confirmació i el servidor no se'n assabenta fins
- * al segon. Les crides es vigilen aquí, no el que es veu: el que costa és que
- * `admin_undo_checkin` surti.
- *
- * Gent i fets inventats.
- */
+/** «Treu-ho» demana confirmació: es vigila la crida a `admin_undo_checkin`. */
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -80,6 +69,14 @@ function munta() {
 }
 
 describe('CheckinsScreen, treient un fitxatge', () => {
+  it('cada «Treu-ho» diu de qui és', async () => {
+    munta()
+    const botons = await screen.findAllByRole('button', { name: 'junta.checkins.undo' })
+
+    expect(botons[0]).toHaveAccessibleDescription('Alfa Bravo')
+    expect(botons[1]).toHaveAccessibleDescription('Charlie Delta')
+  })
+
   it('un toc a «Treu-ho» no esborra res: demana confirmació', async () => {
     munta()
     const botons = await screen.findAllByRole('button', { name: 'junta.checkins.undo' })

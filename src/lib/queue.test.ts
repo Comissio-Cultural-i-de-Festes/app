@@ -4,18 +4,7 @@ import { type FakeControl, installFakeIndexedDb } from '../../tests/fakeIndexedD
 
 import type * as Queue from './queue'
 
-/**
- * Obrir la base local, i dir si s'ha pogut desar.
- *
- * EL QUE VA OBRIR AIXÒ: l'obertura es memoritzava per a tota la vida de la
- * pàgina, l'error inclòs. Un cop que fallava o quedava bloquejada —el dia que
- * es puja la versió amb una pestanya vella oberta— no es tornava a provar, no
- * es desava res més, i `enqueue` tornava igual de content. La porta deia «en
- * cua» d'escanejos que no eren enlloc.
- *
- * Cada prova fa un IndexedDB nou i torna a importar el mòdul, perquè el que es
- * prova és precisament l'estat que el mòdul es guarda entre crides.
- */
+/** Una obertura fallida no es pot memoritzar. Cada prova torna a importar el mòdul. */
 
 let control: FakeControl
 let queue: typeof Queue
@@ -159,6 +148,104 @@ describe('obrir la base', () => {
 
     await expect(queue.enqueue(scan('c'))).resolves.toBe(true)
     expect((await queue.pending()).map((row) => row.clientRequestId)).toEqual(['c'])
+  })
+})
+
+describe('un mòbil que passa de mà en mà', () => {
+  const ids = async () => (await queue.pending()).map((row) => row.clientRequestId)
+
+  it('cada compte llegeix i compta només el que ha fet ell', async () => {
+    queue.setQueueOwner('alfa')
+    await queue.enqueue(scan('a'))
+    await queue.put(queue.HERE, { id: 'h', at: 0, tries: 0 })
+
+    queue.setQueueOwner('bravo')
+    await queue.enqueue(scan('b'))
+    expect(await ids()).toEqual(['b'])
+    expect(await queue.count(queue.HERE)).toBe(0)
+
+    queue.setQueueOwner('alfa')
+    expect(await ids()).toEqual(['a'])
+    expect(await queue.count(queue.HERE)).toBe(1)
+  })
+
+  it('un intent fallit no canvia de qui és la fila', async () => {
+    queue.setQueueOwner('alfa')
+    await queue.put(queue.HERE, { id: 'h', at: 0, tries: 0 })
+    queue.setQueueOwner('bravo')
+    await queue.retryLater(queue.HERE, 'h')
+    expect(await queue.waiting(queue.HERE)).toEqual([])
+    queue.setQueueOwner('alfa')
+    expect(await queue.waiting(queue.HERE)).toMatchObject([{ id: 'h', tries: 1 }])
+  })
+
+  it('tancar la sessió treu el que és teu i deixa el dels altres', async () => {
+    queue.setQueueOwner('alfa')
+    await queue.enqueue(scan('a'))
+    queue.setQueueOwner('bravo')
+    await queue.enqueue(scan('b'))
+    await queue.clearAllQueues()
+    expect(await ids()).toEqual([])
+    queue.setQueueOwner('alfa')
+    expect(await ids()).toEqual(['a'])
+  })
+
+  it('algú altre de la junta veu els escanejos; tancar la seva sessió no els treu', async () => {
+    queue.setQueueOwner('alfa')
+    await queue.enqueue(scan('a'))
+    queue.setQueueOwner('bravo')
+    expect(await ids()).toEqual([])
+    queue.setQueueJunta(true)
+    expect(await ids()).toEqual(['a'])
+    expect(await queue.count(queue.SCANS)).toBe(0)
+    await queue.clearAllQueues()
+    expect(await ids()).toEqual(['a'])
+
+    // El següent no hereta que l'anterior n'era.
+    queue.setQueueOwner('soci')
+    expect(await ids()).toEqual([])
+  })
+
+  it('una idea sense amo és de qui diu la fila; un fitxatge sense amo, de ningú', async () => {
+    await queue.put(queue.IDEAS, { id: 'i', at: 0, tries: 0, userId: 'alfa' } as never)
+    await queue.put(queue.HERE, { id: 'h', at: 0, tries: 0 })
+    queue.setQueueOwner('bravo')
+    expect(await queue.count(queue.IDEAS)).toBe(0)
+    expect(await queue.count(queue.HERE)).toBe(0)
+    await queue.clearAllQueues()
+    queue.setQueueOwner('alfa')
+    expect(await queue.count(queue.IDEAS)).toBe(1)
+  })
+
+  it('al cap de catorze dies es treu el d’un altre, però ni el teu ni els escanejos', async () => {
+    const ara = queue.STALE_MS + 1000
+    queue.setQueueOwner('alfa')
+    await queue.enqueue({ ...scan('a'), at: 0 })
+    await queue.put(queue.HERE, { id: 'vell', at: 0, tries: 0 })
+    await queue.put(queue.HERE, { id: 'recent', at: 2000, tries: 0 })
+    queue.setQueueOwner('bravo')
+    await queue.put(queue.HERE, { id: 'meu', at: 0, tries: 0 })
+    await queue.dropStale(ara)
+
+    expect(await queue.waiting(queue.HERE)).toMatchObject([{ id: 'meu' }])
+    queue.setQueueOwner('alfa')
+    expect(await queue.waiting(queue.HERE)).toMatchObject([{ id: 'recent' }])
+    expect(await ids()).toEqual(['a'])
+  })
+
+  it('el que ja esperava d’abans, sense amo, surt com sempre', async () => {
+    await queue.enqueue(scan('vell'))
+    queue.setQueueOwner('alfa')
+    expect(await ids()).toEqual(['vell'])
+  })
+})
+
+describe('apuntar un intent fallit', () => {
+  it('no reviu una fila que ja s’ha tret, sigui de la cua que sigui', async () => {
+    await queue.put(queue.IDEAS, { id: 'i', at: 0, tries: 0 })
+    await queue.drop(queue.IDEAS, 'i')
+    await queue.retryLater(queue.IDEAS, 'i')
+    expect(await queue.waiting(queue.IDEAS)).toEqual([])
   })
 })
 

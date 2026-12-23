@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
+import { byName, matchesName } from '@/lib/nom'
 import { toneVar } from '@/design/states'
 import { useAvailability } from '@/lib/useAvailability'
-import { Avatar } from '@/ui/Avatar/Avatar'
 import { useBack } from '@/lib/useBack'
 
 import {
@@ -14,51 +14,37 @@ import {
   doorKeys,
   fetchRoster,
   outcomeFromFailure,
-  presentationOf,
   scan,
   settleOutcome,
 } from './api'
+import { DisplacedLine } from './DisplacedLine'
 import { DoorEvent, type DoorIdentity, DoorSession } from './DoorEvent'
 import { ScanGlyph } from './icons'
 import { HeldScans } from './HeldScans'
+import { RosterNotice } from './RosterNotice'
 import { queueNotice, useQueue, useSettled } from './useQueue'
 import { type Undo, undoNoteKey, useUndo } from './useUndo'
-import { statusWords } from './verdict'
+import { useWaitlisted } from './useWaitlisted'
+import {
+  displacedWorthSaying,
+  isSaved,
+  keepDisplaced,
+  shownOf,
+  statusWords,
+  verdictFill,
+} from './verdict'
 
 /**
- * Checking somebody in by name.
- *
- * The way out when a phone is flat, a QR will not read, or somebody has turned
- * up who never opened the app. It goes through the same `check_in`, so a
- * manual entry and a scanned one are the same row with the same points and the
- * same audit trail.
- *
- * This is also where a mistake is most likely: a scan is the right person by
- * construction, and a name in a list of two hundred is one thumb-width from
- * the wrong one. So the last person let in stays on screen with a way back,
- * which is the strip the prototype draws above the list.
- *
- * One trap worth naming: `checkin_roster` returns zero rows to somebody who is
- * not on the junta rather than an error, so an empty list here can mean "you
- * are not allowed to ask". The screen says "nobody is coming" only when the
- * request actually succeeded and the event genuinely has nobody.
- *
- * LES PARAULES DEL VEREDICTE VÉNEN DE `verdict.ts`, LES MATEIXES QUE LES DE
- * L'ESCÀNER. Aquesta pantalla llegia `presentationOf(outcome).messageKey` tal
- * qual, i per a `ok_walkin_review` aquella clau parla de cobrar: a una
- * activitat de franc —on el que fa saltar l'estat són les places, no el preu—
- * l'alta pel nom acusava d'un deute que no existeix, dues vegades, a la tira
- * de l'últim fitxat i a la fila que s'acaba de tocar. L'escàner ja ho tenia
- * arreglat i aquesta pantalla, que és la del costat, no.
- *
- * Per això `fetchEvent` ja no serveix només per al títol: el preu hi baixa
- * fins als dos llocs que diuen alguna cosa sobre algú.
+ * Alta a mà amb el mateix `check_in`. `checkin_roster` torna zero files (no error) a
+ * qui no és de la junta. Les paraules surten de `verdict.ts`, com a l'escàner.
  */
 
 interface LastIn {
   readonly userId: string
   readonly nombre: string
-  readonly outcome: DoorOutcome
+  readonly request: string
+  /** Sense resultat, encara s'està fitxant. */
+  readonly outcome: DoorOutcome | null
 }
 
 export function ManualScreen() {
@@ -75,8 +61,10 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
   const { onClick: onBack } = useBack(`/junta/escaner/${id}`)
   const [query, setQuery] = useState('')
   const [done, setDone] = useState<Record<string, DoorOutcome>>({})
-  const [busy, setBusy] = useState<string | null>(null)
+  const [busy, setBusy] = useState<ReadonlySet<string>>(() => new Set())
   const [last, setLast] = useState<LastIn | null>(null)
+  const [late, setLate] = useState<DoorOutcome | null>(null)
+  const latestRequest = useRef<string | null>(null)
   const queue = useQueue()
   const { refresh: refreshQueue } = queue
   const notice = queueNotice(queue)
@@ -90,6 +78,7 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
   // cobertura. Sense xarxa la llista es posava en pausa i «Un segon…» era per
   // sempre, sense dir per què.
   const view = useAvailability(roster)
+  const waitlisted = useWaitlisted(roster.data)
 
   // Null mentre la consulta de l'esdeveniment no ha tornat o ha petat, que no
   // és el mateix que zero: `verdict.ts` en fa tres casos i no dos.
@@ -100,16 +89,17 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
     [roster.data],
   )
 
-  const needle = query.trim().toLowerCase()
+  const needle = query.trim()
   const rows = roster.data ?? []
-  const shown =
-    needle === ''
-      ? rows.filter((r) => r.estado === 'si' || r.checked_in)
-      : rows.filter((r) => r.nombre.toLowerCase().includes(needle))
+  const shown = rows
+    .filter((r) =>
+      needle === '' ? r.estado === 'si' || r.checked_in : matchesName(r.nombre, needle),
+    )
+    .sort((a, b) => byName(a.nombre, b.nombre))
 
-  // Putting the row back within reach is half of undoing. The strip can say
-  // "fet enrere" all it likes; if the name below it still reads "Ja és dins"
-  // the junta cannot let the right person in.
+  // Tornar la fila a l'abast és la meitat de desfer. La tira pot dir «fet
+  // enrere» tot el que vulgui; si el nom de sota encara diu «Ja és dins», la
+  // junta no pot deixar entrar la persona correcta.
   const afterUndo = useCallback(() => {
     if (last !== null) {
       const userId = last.userId
@@ -122,11 +112,11 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
     void roster.refetch()
     refreshQueue()
   }, [last, roster, refreshQueue])
-  const undoLast = useUndo(last?.outcome ?? null, afterUndo)
+  const undoLast = useUndo(last?.outcome ?? null, afterUndo, last?.nombre)
 
-  // The flush answers what `scan` could only save. Both the row and the strip
-  // are redrawn from the answer, and the roster is asked again because the
-  // person is now on the server.
+  // La resposta del buidatge fa el que `scan` només podia desar. La fila i la
+  // tira es tornen a dibuixar des de la resposta, i el cens es torna a demanar
+  // perquè la persona ja és al servidor.
   useSettled((answer) => {
     setDone((previous) =>
       Object.fromEntries(
@@ -137,39 +127,50 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
       ),
     )
     setLast((previous) =>
-      previous === null ? null : { ...previous, outcome: settleOutcome(previous.outcome, answer) },
+      previous?.outcome == null
+        ? previous
+        : { ...previous, outcome: settleOutcome(previous.outcome, answer) },
     )
     void roster.refetch()
   })
 
   function letIn(row: RosterRow) {
-    setBusy(row.user_id)
     const request = {
       clientRequestId: crypto.randomUUID(),
       eventId: id,
       qrToken: null,
       userId: row.user_id,
     }
+    const mine = { userId: row.user_id, nombre: row.nombre, request: request.clientRequestId }
+    latestRequest.current = request.clientRequestId
+    setBusy((previous) => new Set(previous).add(row.user_id))
+    setLast({ ...mine, outcome: null })
+    setLate(null)
+
+    // La tira és del darrer toc: una resposta d'un d'abans va a la seva fila i a
+    // la línia de sobre, i no s'emporta el «Desfés».
+    const arrived = (outcome: DoorOutcome) => {
+      setDone((previous) => ({ ...previous, [row.user_id]: outcome }))
+      if (latestRequest.current === request.clientRequestId) setLast({ ...mine, outcome })
+      else if (displacedWorthSaying(outcome)) setLate((shown) => keepDisplaced(shown, outcome))
+    }
+
     void scan(request)
       .then((result) => {
-        const outcome: DoorOutcome = { kind: 'sent', request, result }
-        setDone((previous) => ({ ...previous, [row.user_id]: outcome }))
-        setLast({ userId: row.user_id, nombre: row.nombre, outcome })
+        arrived({ kind: 'sent', request, result })
         void roster.refetch()
       })
       .catch((cause: unknown) => {
-        const outcome = outcomeFromFailure(request, cause)
-        setDone((previous) => ({ ...previous, [row.user_id]: outcome }))
-        setLast({ userId: row.user_id, nombre: row.nombre, outcome })
+        arrived(outcomeFromFailure(request, cause))
       })
       .finally(() => {
-        setBusy(null)
+        setBusy((previous) => new Set([...previous].filter((other) => other !== row.user_id)))
         refreshQueue()
       })
   }
 
   return (
-    <main className="flex min-h-dvh flex-col bg-[var(--ds-bg-door)]">
+    <main className="flex min-h-dvh flex-col bg-[var(--ds-bg-door)] lg:mx-auto lg:max-w-[960px]">
       <header className="px-[var(--ds-gutter)] pt-[max(calc(var(--ds-safe-top)+8px),12px)] pb-2">
         <div className="flex flex-wrap items-center gap-x-6">
           <Link
@@ -195,20 +196,21 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
           </p>
         )}
 
-        <h1 className="display mt-4 text-d-s leading-tight [text-wrap:balance] [@media(max-height:360px)]:sr-only">
+        <h1 className="display mt-4 text-d-md leading-tight [text-wrap:balance] [@media(max-height:360px)]:sr-only">
           {t('door.manualTitle')}
         </h1>
       </header>
 
-      {/* Keep room for matches when the event title wraps and the keyboard is open. */}
+      {/* Deixa lloc per als resultats quan el títol de l'esdeveniment fa salts de
+   línia i el teclat és obert. */}
       <div className="sticky top-0 z-20 border-b border-surface-5 bg-[var(--ds-bg-door)] px-[var(--ds-gutter)] pt-4 pb-6">
         <input
           value={query}
           onChange={(e) => {
             setQuery(e.target.value)
           }}
-          // Bigger than anywhere else in the app on purpose: this is typed
-          // with one thumb, standing up, with people waiting.
+          // Més gran que enlloc més de l'app, a propòsit: això es tecleja amb un
+          // polze, dempeus, amb gent esperant.
           className="min-h-[54px] w-full border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 px-7 py-6 text-xl font-semibold text-fg outline-none focus:border-brand-strong placeholder:font-medium placeholder:text-fg-dim"
           type="search"
           enterKeyHint="search"
@@ -230,19 +232,26 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
         className="mx-[var(--ds-gutter)] mt-4 pl-6"
       />
 
-      {last === null ? null : <LastInStrip last={last} undo={undoLast} priceCents={priceCents} />}
+      <DisplacedLine
+        outcome={late}
+        stray={undoLast.stray}
+        priceCents={priceCents}
+        waitlisted={waitlisted}
+      />
+
+      <LastInStrip last={last} undo={undoLast} priceCents={priceCents} waitlisted={waitlisted} />
+
+      {view.unavailable ? (
+        <RosterNotice roster={roster} messageKey={view.messageKey} onRetry={view.retry} />
+      ) : null}
 
       {view.loading ? (
         <p className="px-[var(--ds-gutter)] pt-10 text-fg-muted">{t('state.loading')}</p>
-      ) : view.unavailable ? (
-        <p role="alert" className="px-[var(--ds-gutter)] pt-10 text-md font-bold text-error">
-          {t(view.messageKey)}
-        </p>
-      ) : rows.length === 0 ? (
-        // checkin_roster hands back zero rows rather than an error to anybody
-        // who is not on the junta, and it otherwise returns EVERY active
-        // member. So an empty roster is not an empty association; it is a
-        // refusal wearing the same clothes as a success.
+      ) : roster.data === undefined ? null : rows.length === 0 ? (
+        // checkin_roster torna zero files, en lloc d'un error, a qui no és a la junta,
+        // i en cas contrari torna TOTS els socis actius. Així que un cens buit
+        // no vol dir una associació buida: és una negativa amb la mateixa cara
+        // que un èxit.
         <p
           role="alert"
           className="px-[var(--ds-gutter)] pt-10 text-md font-bold text-error [text-wrap:pretty]"
@@ -257,27 +266,37 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
         <ul className="pb-[calc(var(--ds-safe-bottom)+24px)]">
           {shown.map((row) => {
             const outcome = done[row.user_id]
-            // Queued counts as in. The person is past the door; only the row
-            // is late, and telling the junta to tap again would queue it twice.
-            const already = row.checked_in || outcome?.kind === 'sent' || outcome?.kind === 'queued'
+            const said = outcome === undefined ? null : shownOf(outcome, waitlisted)
+            const result = outcome?.kind === 'sent' ? outcome.result : null
+            const inside =
+              row.checked_in ||
+              (result !== null &&
+                (said?.admitted === true || result.status === 'already_checked_in'))
+            // A la cua, tornar-lo a tocar hi posaria un segon fitxatge que el
+            // «Desfés» del primer no trauria.
+            const waiting = outcome !== undefined && isSaved(outcome)
+            const blocked = inside || waiting
+            const sending = busy.has(row.user_id)
             return (
               <li key={row.user_id}>
                 <button
                   type="button"
-                  disabled={busy !== null || already}
+                  disabled={sending || blocked}
                   onClick={() => {
                     letIn(row)
                   }}
                   className={
-                    'grid min-h-[64px] w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-x-5 gap-y-2 border-b border-surface-4 ' +
-                    'px-[var(--ds-gutter)] py-6 text-left ' +
-                    (already ? 'bg-[var(--ds-bg-paid)]' : '')
+                    'flex min-h-[72px] w-full flex-wrap items-center gap-x-6 gap-y-2 border-b border-surface-5 ' +
+                    'bg-transparent px-[var(--ds-gutter)] py-5 text-left text-fg'
                   }
                 >
-                  <Avatar src={null} size={40} />
-                  <span className="[overflow-wrap:anywhere]">
-                    <span className="block text-lg font-semibold">{row.nombre}</span>
-                    <span className="mt-[2px] block text-sm-lo text-[var(--ds-text-muted-lo)]">
+                  <span className="min-w-0 flex-1 basis-[150px] [overflow-wrap:anywhere]">
+                    <span
+                      className={'block text-2xl font-bold ' + (blocked ? 'text-fg-muted' : '')}
+                    >
+                      {row.nombre}
+                    </span>
+                    <span className="mt-1 block text-sm text-fg-muted">
                       {[
                         row.escola === null ? null : t(`escolaShort.${row.escola}`),
                         row.curs === null ? null : t(`onboarding.year.${row.curs}`),
@@ -287,24 +306,30 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
                         .join(' · ')}
                     </span>
                   </span>
-                  <span
-                    className={
-                      'col-start-2 text-md font-bold [overflow-wrap:anywhere] ' +
-                      (already ? 'text-success' : 'text-brand-label')
-                    }
-                  >
-                    {outcome === undefined
-                      ? already
+                  {sending ? (
+                    <span className="max-w-full text-md font-bold">{t('door.lettingIn')}</span>
+                  ) : said === null && !inside ? (
+                    // El dibuix d'un botó, a tota la fila: el que es prem és el nom.
+                    <span
+                      aria-hidden="true"
+                      className="flex min-h-[44px] flex-none items-center px-6 text-lg font-bold shadow-[inset_0_0_0_2px_currentColor]"
+                    >
+                      {t('door.letIn')}
+                    </span>
+                  ) : (
+                    <span
+                      style={{
+                        color: toneVar(
+                          said === null || (inside && !said.admitted) ? 'success' : said.tone,
+                        ),
+                      }}
+                      className="max-w-full text-md font-bold [overflow-wrap:anywhere]"
+                    >
+                      {said === null
                         ? t('door.alreadyIn')
-                        : t('door.letIn')
-                      : t(
-                          statusWords(
-                            presentationOf(outcome),
-                            outcome.kind === 'sent' ? outcome.result : null,
-                            priceCents,
-                          ).headlineKey,
-                        )}
-                  </span>
+                        : t(statusWords(said, result, priceCents).headlineKey)}
+                    </span>
+                  )}
                 </button>
               </li>
             )
@@ -315,63 +340,81 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
   )
 }
 
-/**
- * The last person let in, and the way back.
- *
- * Louder than the rows below it — `--ds-bg-live` rather than the paid row's
- * tint — for the reason that token exists: this is a state, not a row in a
- * list, and it has about four seconds to be noticed before the next name is
- * tapped.
- */
+/** L'últim fitxat, amb «Desfés», pintat com el veredicte de l'escàner. */
 function LastInStrip({
   last,
   undo,
   priceCents,
+  waitlisted,
 }: {
-  readonly last: LastIn
+  readonly last: LastIn | null
   readonly undo: Undo
   /** Cèntims de l'esdeveniment, o null mentre no se sàpiga. */
   readonly priceCents: number | null
+  readonly waitlisted: ReadonlySet<string>
+}) {
+  return (
+    <div role="status" aria-live="polite">
+      {last === null ? null : (
+        <Strip
+          key={last.request}
+          last={last}
+          undo={undo}
+          priceCents={priceCents}
+          waitlisted={waitlisted}
+        />
+      )}
+    </div>
+  )
+}
+
+function Strip({
+  last,
+  undo,
+  priceCents,
+  waitlisted,
+}: {
+  readonly last: LastIn
+  readonly undo: Undo
+  readonly priceCents: number | null
+  readonly waitlisted: ReadonlySet<string>
 }) {
   const { t } = useTranslation()
-  const shown = presentationOf(last.outcome)
+  const { outcome } = last
+  const shown = outcome === null ? null : shownOf(outcome, waitlisted)
   const noteKey = undoNoteKey(undo.state, undo.error)
 
-  // Once it is taken back the strip goes grey, because a green tick above
-  // "fet enrere" reads as a check-in from across the room.
+  // Un cop desfeta, la tira es posa grisa, perquè un tic verd sobre «fet enrere»
+  // es llegiria com un fitxatge des de l'altra punta de la sala.
   const gone = undo.state === 'undone' || undo.state === 'dropped'
-  const tone = gone ? 'var(--ds-text-muted)' : toneVar(shown.tone)
+  const fill = outcome === null || shown === null ? 'quiet' : verdictFill(outcome, gone, shown)
 
-  const result = last.outcome.kind === 'sent' ? last.outcome.result : null
+  const result = outcome?.kind === 'sent' ? outcome.result : null
   const points = result?.points_awarded ?? 0
   // La frase surt de `verdict.ts` i no de `shown.messageKey`: és el mateix
   // estat i el mateix preu que a l'escàner, i per tant les mateixes paraules.
-  const words = statusWords(shown, result, priceCents)
-  const detail = [t(words.headlineKey), points > 0 ? t('units.points', { count: points }) : null]
-    .filter((s): s is string => s !== null)
-    .join(' · ')
+  const detail =
+    shown === null
+      ? t('door.checking')
+      : [
+          t(statusWords(shown, result, priceCents).headlineKey),
+          points > 0 ? t('units.points', { count: points }) : null,
+        ]
+          .filter((s): s is string => s !== null)
+          .join(' · ')
 
   return (
     <div
-      role="status"
-      aria-live="polite"
-      style={{ borderColor: tone }}
-      className={
-        'mx-[var(--ds-gutter)] mt-6 grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-6 border-2 px-6 py-6 ' +
-        (gone ? 'bg-surface-1' : 'bg-[var(--ds-bg-live)]')
-      }
+      style={{
+        backgroundColor: `var(--ds-fill-${fill})`,
+        color: `var(--ds-fill-${fill}-fg)`,
+      }}
+      className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 px-[var(--ds-gutter)] py-6"
     >
-      <span
-        aria-hidden="true"
-        style={{ backgroundColor: tone, color: 'var(--ds-on-state)' }}
-        className="grid size-[40px] flex-none place-items-center rounded-full"
-      >
-        <ScanGlyph icon={shown.icon} size={24} />
-      </span>
-      <div className="[overflow-wrap:anywhere]">
-        <p className="eyebrow text-[var(--ds-text-muted-lo)]">{t('door.lastIn')}</p>
-        <p className="mt-2 text-lg font-bold">{last.nombre}</p>
-        <p className="mt-1 text-[13px] font-semibold" style={{ color: tone }}>
+      {shown === null ? null : <ScanGlyph icon={shown.icon} />}
+      <div className="min-w-0 flex-1 basis-[180px] [overflow-wrap:anywhere]">
+        <p className="display text-d-s">{last.nombre}</p>
+        <p className="mt-1 text-base font-bold">
           {noteKey === null ? detail : t(noteKey, { nombre: last.nombre })}
         </p>
       </div>
@@ -380,8 +423,7 @@ function LastInStrip({
           type="button"
           onClick={undo.run}
           disabled={undo.state === 'busy'}
-          style={{ color: tone }}
-          className="col-start-2 min-h-[44px] justify-self-start text-left text-[13px] font-extrabold tracking-[0.06em] uppercase [overflow-wrap:anywhere]"
+          className="min-h-[48px] flex-none border-0 bg-transparent px-7 text-lg font-bold text-inherit shadow-[inset_0_0_0_2px_currentColor]"
         >
           {undo.state === 'busy' ? t('door.undoing') : t('actions.undo')}
         </button>

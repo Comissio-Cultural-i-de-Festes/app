@@ -3,12 +3,11 @@ import type { Escola } from '@/lib/model'
 import { supabase } from '@/lib/supabase'
 
 /**
- * The five first-run answers.
+ * Les cinc respostes del primer cop.
  *
- * Two statements, not one, because the phone number lives in a different table
- * from everything else — `profile_contact`, alongside the email the provider
- * gave us, so that `select('*')` on `profiles` can be handed to any member
- * without leaking anybody's number.
+ * Són dues escriptures perquè el telèfon és en una altra taula,
+ * `profile_contact`, al costat del correu: així `select('*')` sobre `profiles`
+ * es pot donar a qualsevol soci sense ensenyar el número de ningú.
  *
  * L'Instagram és la cinquena i no costa cap petició: viu a `profiles`, o sigui
  * que és una clau més al `update` que ja hi havia. És també la raó per la qual
@@ -24,18 +23,12 @@ export interface Degree {
 
 export const onboardingKeys = {
   degrees: (escola: Escola | null) => ['onboarding', 'degrees', escola] as const,
-  /** Every school's list at once, for invalidating after the junta edits one. */
+  /** La llista de cada escola a la vegada, per invalidar-la quan la junta
+   *  n'edita una. */
   allDegrees: () => ['onboarding', 'degrees'] as const,
 }
 
-/**
- * The degrees on offer at one school.
- *
- * From the database rather than a constant in here: the list belongs to a
- * university and not to this app, it changes when the university opens a
- * programme, and the junta can edit it without a deploy. Readable by a profile
- * that is still pending, which is exactly who is looking at this screen.
- */
+/** A la base perquè la junta l'editi sense desplegar. La llegeix també un pendent. */
 export async function fetchDegrees(escola: Escola): Promise<Degree[]> {
   return unwrapAs<Degree[]>(
     supabase.from('graus').select('id, nom').eq('escola', escola).order('ordre').order('nom'),
@@ -68,10 +61,9 @@ export async function saveFirstRun(userId: string, answers: FirstRunAnswers): Pr
       .select('id'),
   )
 
-  // `update`, never `upsert`. There is no INSERT grant on profile_contact by
-  // design, and the row is guaranteed to exist because the trigger on
-  // auth.users creates it — an upsert would be refused for a reason that has
-  // nothing to do with what went wrong.
+  // `update`, mai `upsert`. No hi ha permís d'INSERT a profile_contact per
+  // disseny, i la fila segur que existeix perquè el trigger sobre auth.users
+  // la crea: un upsert seria refusat per un motiu aliè al que ha passat.
   await unwrap(
     supabase
       .from('profile_contact')
@@ -81,14 +73,7 @@ export async function saveFirstRun(userId: string, answers: FirstRunAnswers): Pr
   )
 }
 
-/**
- * A phone number as somebody types it, kept as they typed it.
- *
- * No normalising and no country logic: the junta reads these to find people in
- * a WhatsApp group, not to dial them from software, and a number mangled into
- * E.164 by a guess about the country is worse than one with spaces in it. Only
- * the obvious rubbish is refused.
- */
+/** Sense normalitzar: la junta els llegeix, no els marca el programari. */
 export function looksLikePhone(value: string): boolean {
   const digits = value.replace(/\D/g, '')
   return digits.length >= 9 && digits.length <= 15

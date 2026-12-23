@@ -1,4 +1,5 @@
 import { eventTitle } from '@/features/event/title'
+import { useAskBeforeLeaving } from '@/features/event/useAskBeforeLeaving'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -11,6 +12,7 @@ import type { Abast, EventType } from '@/lib/model'
 import { DbError } from '@/lib/db'
 import { errorKey } from '@/lib/errors'
 import type { EventRow } from '@/lib/schema'
+import { Confirm } from '@/ui/Confirm/Confirm'
 import { invalidateData } from '@/lib/signedQuery'
 import { uploadCover } from '@/lib/storage'
 import { useCovers } from '@/ui/Cover/useCovers'
@@ -42,33 +44,17 @@ import {
   setPublished,
   toLocalInput,
 } from './eventFormApi'
+import { Button } from '@/ui/Button/Button'
 
-/**
- * Creating an event, and editing one.
- *
- * Two ways out, on purpose. "Guarda i plega" keeps a draft nobody can see —
- * `published` stays false and the row is invisible to every member — because
- * an event gets written on a phone between two lectures and finished later.
- * The other button publishes.
- *
- * The scheduled reveal is the one thing here that needs showing rather than
- * describing, so the panel draws what a member will actually see until the
- * clock runs out.
- */
+/** «Guarda i plega» deixa un esborrany (`published` fals) i l'altre botó publica. */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 const TYPES: readonly EventType[] = ['fiesta', 'casa_rural', 'actividad', 'reunio']
 const ABASTS: readonly Abast[] = ['junta', 'comi']
 
 /**
- * Keyed on the id, which is not a detail.
- *
- * Everything below keeps per-event state that React Router would otherwise
- * carry from one event to the next, because the route matches either way and
- * the component is never unmounted. The worst of it is `edits`: go from one
- * event to another and the form would show the first one's values while
- * pointing at the second, and saving would write them onto it. The open
- * confirmations do the same thing more visibly and less expensively.
+ * Amb `key` per id: sense, les edicions d'un esdeveniment passarien al següent i s'hi
+ * desarien.
  */
 /** Perquè la pantalla pugui dir quin dels dos passos ha fallat. */
 class CoverFailed extends Error {
@@ -87,6 +73,7 @@ function EventForm() {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   const { back } = useBack('/junta')
+  const errors = useId()
   const client = useQueryClient()
   const { id } = useParams()
   const editing = id !== undefined && id !== 'nou'
@@ -106,9 +93,10 @@ function EventForm() {
     queryFn: fetchPointValues,
   })
 
-  // The row is the starting point and the edits are the overlay, rather than
-  // an effect that copies one into the other: an effect would have to be
-  // careful not to fire again and overwrite what somebody is typing.
+  // La fila és el punt de partida i les edicions són la capa de sobre, en lloc
+  // d'un efecte que copia una dins de l'altra: un `useEffect` hauria d'anar
+  // amb compte de no tornar a disparar-se i sobreescriure el que algú està
+  // escrivint.
   const [previewing, setPreviewing] = useState(false)
   const [edits, setEdits] = useState<FormState | null>(null)
   const [search] = useSearchParams()
@@ -126,8 +114,7 @@ function EventForm() {
       : formFrom(existing.data))
   const setForm = setEdits
 
-  // Both halves of the picked cover travel together, and the object URL is
-  // minted in the event handler that picked it — never during a render.
+  // L'URL de l'objecte es crea al handler, no al render.
   const [cover, setCover] = useState<{ readonly file: File; readonly url: string } | null>(null)
   useEffect(() => () => {
     if (cover !== null) URL.revokeObjectURL(cover.url)
@@ -144,32 +131,45 @@ function EventForm() {
   const [geoEdits, setGeoEdits] = useState<{ readonly value: Geo | null } | null>(null)
   const geo = geoEdits === null ? (savedGeo.data ?? null) : geoEdits.value
 
+  // Preguntes obertes abans de perdre el que s'ha escrit o de publicar al passat.
+  const dirty = edits !== null || cover !== null || geoEdits !== null
+  const leave = useAskBeforeLeaving(dirty)
+  const [copying, setCopying] = useState<EventRow | null>(null)
+  const [pastAsk, setPastAsk] = useState(false)
+  const [now] = useState(() => Date.now())
+
   const covers = useCovers([form.cover_url])
   const coverPreview = cover?.url ?? covers.data?.get(form.cover_url ?? '') ?? null
 
   const save = useMutation({
     mutationFn: async (publish: boolean) => {
       let coverPath = form.cover_url
+      // L'id es queda al formulari així que la fila existeix: si després falla
+      // la portada o el mapa, el segon intent l'actualitza.
+      const desa = async (draft: EventDraft) => {
+        const saved = await saveEvent(draft)
+        setEdits((prev) => ({ ...(prev ?? form), id: saved }))
+        return saved
+      }
+
       let eventId: string
       if (cover !== null) {
-        // Uploaded under the event's own id, so a new event has to exist
-        // first. Saving twice is cheaper than inventing an id here and
-        // orphaning the upload if the save then fails.
-        eventId = await saveEvent(draftFrom(form, publish, coverPath))
+        // Es puja sota l'id del propi esdeveniment, així que un esdeveniment nou ha
+        // d'existir primer. Desar dues vegades surt més barat que inventar un id
+        // aquí i deixar la pujada orfe si el desament falla després.
+        eventId = await desa(draftFrom(form, publish, coverPath))
         try {
           coverPath = await uploadCover(cover.file, eventId)
         } catch (cause) {
-          // L'esdeveniment ja és desat: el que ha fallat és només la portada,
-          // i dir «no s'ha pogut» a seques faria pensar que s'han perdut els
-          // quinze camps. Aquesta és la frase certa.
+          // L'esdeveniment ja és desat: només ha fallat la portada.
           throw new CoverFailed(cause)
         }
-        eventId = await saveEvent(
+        eventId = await desa(
           draftFrom({ ...form, id: eventId, cover_url: coverPath }, publish, coverPath),
         )
         dropOldCovers(eventId, coverPath)
       } else {
-        eventId = await saveEvent(draftFrom(form, publish, coverPath))
+        eventId = await desa(draftFrom(form, publish, coverPath))
       }
 
       // Després i per separat, pel mateix motiu que la portada: fins que
@@ -185,16 +185,10 @@ function EventForm() {
     },
   })
 
-  // Les tres dates són cadenes `datetime-local` amb el mateix format fix i la
-  // mateixa zona, així que comparar-les com a text és exacte i no depèn de cap
-  // parseig. Un final abans de l'inici no es descobreix fins la nit de
-  // l'esdeveniment: la finestra de fitxatge no obre mai i «qui hi ha dins» diu
-  // que la festa s'ha acabat abans de començar.
+  // Cadenes `datetime-local` de la mateixa zona: es comparen com a text.
   const endsBad = form.ends_at !== '' && form.starts_at !== '' && form.ends_at <= form.starts_at
-  // Una reunió no té places, ni preu, ni portada, ni cotxes, i els camps
-  // DESAPAREIXEN en comptes de quedar-se buits: un formulari amb sis camps
-  // desactivats fa pensar que hi falta alguna cosa. L'estat es queda, o sigui
-  // que si t'has equivocat de tipus i hi tornes els recuperes tal com estaven.
+  // En una reunió aquests camps no surten; l'estat es conserva per si es torna a
+  // canviar el tipus.
   const isMeeting = form.tipo === 'reunio'
 
   const revealBad =
@@ -205,26 +199,53 @@ function EventForm() {
   // no pas que el desat peti a l'altra banda.
   const endsMissing = form.ends_at === ''
 
+  // Un zero a places o un preu negatiu es convertien en «sense límit» i «gratis».
+  const placesBad = !isMeeting && form.plazas !== '' && !/^0*[1-9]\d*$/.test(form.plazas.trim())
+  const priceBad = !isMeeting && form.preu !== '' && !(Number(form.preu) >= 0)
+  const pointsBad =
+    !(isMeeting && form.abast === 'junta') && form.puntos !== '' && !(Number(form.puntos) >= 0)
+
+  const missing = [
+    form.titulo.trim() === '' ? t('junta.form.missingName') : null,
+    form.starts_at === '' ? t('junta.form.missingStart') : null,
+    endsMissing ? t('junta.form.missingEnd') : null,
+  ].filter((part): part is string => part !== null)
+
   const ready =
-    form.titulo.trim() !== '' && form.starts_at !== '' && !endsMissing && !endsBad && !revealBad
+    missing.length === 0 && !endsBad && !revealBad && !placesBad && !priceBad && !pointsBad
+
+  const invalid = (bad: boolean, name: string) =>
+    bad ? { 'aria-invalid': true, 'aria-describedby': `${errors}-${name}` } : {}
+  const warning = (name: string, text: string) => (
+    <p id={`${errors}-${name}`} role="alert" className="mt-3 text-sm font-semibold text-warning">
+      {text}
+    </p>
+  )
+
+  const publish = () => {
+    const starts = fromLocalInput(form.starts_at, APP_TIME_ZONE)
+    const saved = existing.data == null ? '' : formFrom(existing.data).starts_at
+    const changes = form.starts_at !== saved || existing.data?.published !== true
+    if (starts !== null && Date.parse(starts) < Date.now() && changes) {
+      setPastAsk(true)
+    } else save.mutate(true)
+  }
   const showTemplates = !editing && (templates.data?.length ?? 0) > 0
-  // Without templates there is nothing above the fields, so they take both
-  // rows rather than leaving a hole where the list would have been.
+  // Sense plantilles no hi ha res per sobre dels camps, així que ocupen les
+  // dues files en lloc de deixar un forat on hi hauria estat la llista.
   const fieldsPlacement = showTemplates
     ? 'lg:col-start-1 lg:row-start-2'
     : 'lg:col-start-1 lg:row-start-1 lg:row-span-2'
 
-  // Editing something the whole association can already see is a different
-  // act from creating one. Offering "guarda i plega" here would let a tap
-  // take a live event off everybody's home screen without saying so.
+  // Editar una cosa que tota l'associació ja pot veure és un acte diferent de
+  // crear-ne una. Oferir «guarda i plega» aquí permetria que un toc tragués un
+  // esdeveniment en viu de la pantalla d'inici de tothom sense avisar-ho.
   const live = editing && existing.data?.published === true
   const defaultPoints =
     points.data?.find((v) => v.mena === 'tipus_esdeveniment' && v.clau === form.tipo)?.punts ?? null
 
-  // An id in the address bar and no row to go with it is not an empty form.
-  // Falling through to one left `id` null, so `admin_save_event` was sent no
-  // p_id and CREATED A SECOND EVENT — the original untouched, the calendar now
-  // holding two, and nothing on screen to say so.
+  // Un id sense fila no pot caure en un formulari buit: en desar crearia un segon
+  // esdeveniment.
   if (editing && existing.isPending) {
     return <FormSkeleton />
   }
@@ -259,10 +280,23 @@ function EventForm() {
 
   return (
     <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+24px)]">
+      {!leave.asking ? null : (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-fg bg-app px-[var(--ds-gutter)] pt-7 pb-[calc(var(--ds-safe-bottom)+24px)]">
+          <Confirm
+            cta={t('junta.form.leaveCta')}
+            cancel={t('junta.form.keepEditing')}
+            onConfirm={leave.go}
+            onCancel={leave.stay}
+          >
+            <p role="alert" className="text-md font-bold [text-wrap:pretty]">
+              {t('junta.form.leaveSure')}
+            </p>
+          </Confirm>
+        </div>
+      )}
       {previewing ? (
         <EventPreview
-          data={previewFrom(form, coverPreview)}
-          locale={locale}
+          data={previewFrom(form, coverPreview, defaultPoints)}
           onClose={() => {
             setPreviewing(false)
           }}
@@ -279,7 +313,7 @@ function EventForm() {
       />
 
       <div className="hidden items-center justify-between gap-6 border-b border-surface-5 px-14 py-7 lg:flex">
-        <h1 className="display min-w-0 text-d-s leading-none [overflow-wrap:anywhere] [text-wrap:balance]">
+        <h1 className="display min-w-0 text-d-md [overflow-wrap:anywhere] [text-wrap:balance]">
           {editing
             ? form.titulo === ''
               ? t('junta.form.editTitle')
@@ -290,20 +324,26 @@ function EventForm() {
       </div>
 
       {editing && existing.data !== null && existing.data !== undefined ? (
-        <PublishedStrip eventId={existing.data.id} published={existing.data.published} />
+        <PublishedStrip
+          eventId={existing.data.id}
+          published={existing.data.published}
+          startsAt={existing.data.starts_at}
+          dirty={dirty}
+        />
       ) : null}
 
       <div className="lg:grid lg:grid-cols-[1fr_372px] lg:items-start lg:gap-15 lg:px-14 lg:pb-16">
         {showTemplates ? (
           <section className={`pt-8 lg:col-start-1 lg:row-start-1 ${GUTTER}`}>
-            <h2 className="eyebrow text-fg-muted">{t('junta.form.templates')}</h2>
+            <h2 className="eyebrow text-fg">{t('junta.form.templates')}</h2>
             <ul className="mt-4 flex flex-col gap-4">
               {templates.data?.slice(0, 3).map((e) => (
                 <li key={e.id}>
                   <button
                     type="button"
                     onClick={() => {
-                      setForm(templateFrom(e))
+                      if (dirty) setCopying(e)
+                      else setForm(templateFrom(e, form.id))
                     }}
                     className="flex min-h-[64px] w-full flex-wrap items-center gap-x-4 gap-y-2 border-[1.5px] border-surface-7 bg-surface-1 px-8 py-6 text-left"
                   >
@@ -320,6 +360,24 @@ function EventForm() {
                       {t('junta.form.copyIt')}
                     </span>
                   </button>
+                  {copying?.id === e.id ? (
+                    <Confirm
+                      className="mt-4"
+                      cta={t('junta.form.copyCta')}
+                      cancel={t('actions.cancel')}
+                      onConfirm={() => {
+                        setForm(templateFrom(e, form.id))
+                        setCopying(null)
+                      }}
+                      onCancel={() => {
+                        setCopying(null)
+                      }}
+                    >
+                      <p className="text-md font-bold [text-wrap:pretty]">
+                        {t('junta.form.copySure')}
+                      </p>
+                    </Confirm>
+                  ) : null}
                 </li>
               ))}
             </ul>
@@ -347,11 +405,7 @@ function EventForm() {
               }}
               placeholder={t('junta.form.namePlaceholder')}
               className={INPUT}
-              // `Field` posa el nom al GRUP, no al control de dins, i un
-              // `placeholder` no és un nom accessible —i a més desapareix en
-              // escriure—. Sense això, deu dels dotze camps d'aquest formulari
-              // s'anuncien sense nom. Mateixa cadena que l'etiqueta visible, com
-              // ja fa ScaleScreen.
+              // `Field` posa el nom al grup i no al control.
               aria-label={t('junta.form.name')}
               maxLength={120}
             />
@@ -368,11 +422,11 @@ function EventForm() {
                     setForm({
                       ...form,
                       tipo: type,
-                      // A default, not a rule. A casa rural almost always
-                      // needs deciding, so picking one ticks the box; picking
-                      // something else leaves it alone, because a party with a
-                      // coach to hire needs deciding too and the junta has
-                      // just said so by hand.
+                      // Un valor per defecte, no una norma. Una casa rural quasi sempre
+                      // cal decidir-la, així que escollir-la marca la casella;
+                      // escollir una altra cosa la deixa estar, perquè una festa
+                      // amb autocar per llogar també cal decidir-la i la junta
+                      // acaba de dir-ho a mà.
                       cal_confirmacio: type === 'casa_rural' || form.cal_confirmacio,
                       te_cotxes: type === 'casa_rural' || form.te_cotxes,
                     })
@@ -455,16 +509,13 @@ function EventForm() {
               }}
               className={INPUT}
               aria-label={t('junta.form.ends')}
+              {...invalid(endsBad || (endsMissing && (editing || dirty)), 'ends')}
             />
-            {endsBad ? (
-              <p role="alert" className="mt-3 text-sm font-semibold text-warning">
-                {t('junta.form.endsBeforeStarts')}
-              </p>
-            ) : endsMissing ? (
-              <p role="alert" className="mt-3 text-sm font-semibold text-warning">
-                {t('junta.form.endsRequired')}
-              </p>
-            ) : null}
+            {endsBad
+              ? warning('ends', t('junta.form.endsBeforeStarts'))
+              : endsMissing && (editing || dirty)
+                ? warning('ends', t('junta.form.endsRequired'))
+                : null}
           </Field>
 
           <GeoPicker
@@ -493,7 +544,9 @@ function EventForm() {
                   placeholder={t('junta.form.noLimit')}
                   className={INPUT}
                   aria-label={t('junta.form.places')}
+                  {...invalid(placesBad, 'places')}
                 />
+                {placesBad ? warning('places', t('junta.form.placesBad')) : null}
               </Field>
             )}
             {isMeeting ? null : (
@@ -510,7 +563,9 @@ function EventForm() {
                   placeholder="0"
                   className={INPUT}
                   aria-label={t('junta.form.price')}
+                  {...invalid(priceBad, 'price')}
                 />
+                {priceBad ? warning('price', t('junta.form.priceBad')) : null}
               </Field>
             )}
             {isMeeting && form.abast === 'junta' ? null : (
@@ -529,7 +584,9 @@ function EventForm() {
                   placeholder={defaultPoints === null ? '' : String(defaultPoints)}
                   className={isMeeting ? `${INPUT_BOX} w-[96px]` : INPUT}
                   aria-label={t('junta.form.points')}
+                  {...invalid(pointsBad, 'points')}
                 />
+                {pointsBad ? warning('points', t('junta.form.pointsBad')) : null}
               </Field>
             )}
           </div>
@@ -545,7 +602,7 @@ function EventForm() {
           {/* Per què el formulari s'ha encongit. Sense la frase, sembla que la
               pantalla s'hagi trencat. */}
           {isMeeting ? (
-            <Notice as="div" tone="neutral" className="mt-2 mb-9">
+            <Notice as="div" className="mt-2 mb-9">
               <p className="text-md font-bold [text-wrap:pretty]">{t('junta.form.meetingHasNo')}</p>
               <p className="mt-3 text-sm-lo leading-[1.4] text-fg-muted-lo [text-wrap:pretty]">
                 {t('junta.form.meetingHasNoSub')}
@@ -580,7 +637,7 @@ function EventForm() {
                   ✓
                 </span>
                 <span className="min-w-0 flex-1 text-md font-bold [text-wrap:pretty]">
-                  {form.cal_confirmacio ? t('junta.form.confirmOn') : t('junta.form.confirmOff')}
+                  {t('junta.form.confirmOn')}
                 </span>
               </button>
             </Field>
@@ -613,7 +670,7 @@ function EventForm() {
                   ✓
                 </span>
                 <span className="min-w-0 flex-1 text-md font-bold [text-wrap:pretty]">
-                  {form.te_cotxes ? t('junta.form.carsOn') : t('junta.form.carsOff')}
+                  {t('junta.form.carsOn')}
                 </span>
               </button>
             </Field>
@@ -640,7 +697,7 @@ function EventForm() {
             />
           </Field>
 
-          <Field label={t('junta.form.transport')} hint={t('junta.form.transportHint')}>
+          <Field label={t('junta.form.transport')}>
             <textarea
               value={form.transport_info}
               onChange={(e) => {
@@ -665,27 +722,41 @@ function EventForm() {
           />
 
           <section className={`pt-12 ${GUTTER}`}>
-            <button
-              type="button"
-              disabled={!ready || save.isPending}
-              onClick={() => {
-                save.mutate(true)
-              }}
-              className={
-                'flex min-h-[60px] w-full items-center justify-center px-8 py-4 text-2xl font-bold [text-wrap:balance] ' +
-                (ready
-                  ? 'bg-brand-cta text-on-brand shadow-brand'
-                  : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg-muted')
-              }
-            >
-              {save.isPending
-                ? t('state.updating')
-                : live
-                  ? t('junta.form.saveChanges')
-                  : t('junta.form.publish')}
-            </button>
+            {pastAsk ? (
+              <Confirm
+                cta={t('junta.form.pastCta')}
+                cancel={t('actions.cancel')}
+                busy={save.isPending}
+                disabled={!ready}
+                onConfirm={() => {
+                  setPastAsk(false)
+                  save.mutate(true)
+                }}
+                onCancel={() => {
+                  setPastAsk(false)
+                }}
+              >
+                <p role="alert" className="text-md font-bold [text-wrap:pretty]">
+                  {t('junta.form.pastSure')}
+                </p>
+              </Confirm>
+            ) : (
+              <Button disabled={!ready || save.isPending} onClick={publish}>
+                {save.isPending
+                  ? t('state.updating')
+                  : live
+                    ? t('junta.form.saveChanges')
+                    : t('junta.form.publish')}
+              </Button>
+            )}
+            {missing.length === 0 ? null : (
+              <p className="mt-4 text-center text-sm font-bold [text-wrap:pretty]">
+                {t('junta.form.missing', { what: missing.join(', ') })}
+              </p>
+            )}
             <p className="mt-4 text-center text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
-              {form.reveal_at !== ''
+              {form.reveal_at !== '' &&
+              Date.parse(fromLocalInput(form.reveal_at, APP_TIME_ZONE) ?? '') > now
                 ? t('junta.form.publishHidden')
                 : live
                   ? t('junta.form.saveChangesNote')
@@ -721,7 +792,7 @@ function EventForm() {
   )
 }
 
-// ── the form's own shape, all strings, because inputs hold strings ──────────
+// ── la forma del formulari, tot cadenes, perquè els inputs guarden cadenes ──
 
 interface FormState {
   id: string | null
@@ -794,17 +865,11 @@ function formFrom(e: EventRow): FormState {
   }
 }
 
-/**
- * A past event as a starting point.
- *
- * Everything about the shape of the evening carries over; nothing that ties it
- * to a date does. Copying the start time would produce an event in the past,
- * and copying the cover would put last year's photo on this year's poster.
- */
-function templateFrom(e: EventRow): FormState {
+/** Es copia la forma, no les dates ni la portada. `id` és el de la fila que s'omple. */
+function templateFrom(e: EventRow, id: string | null): FormState {
   return {
     ...formFrom(e),
-    id: null,
+    id,
     starts_at: '',
     ends_at: '',
     reveal_at: '',
@@ -816,22 +881,24 @@ function draftFrom(form: FormState, published: boolean, coverPath: string | null
   const price = Number.parseFloat(form.preu)
   const places = Number.parseInt(form.plazas, 10)
   const pts = Number.parseInt(form.puntos, 10)
+  const meeting = form.tipo === 'reunio'
 
   return {
     id: form.id,
     titulo: form.titulo.trim(),
     tipo: form.tipo,
-    cal_confirmacio: form.cal_confirmacio,
-    te_cotxes: form.te_cotxes,
+    // Els camps amagats d'una reunió conservarien el que hi havia abans del canvi de tipus.
+    cal_confirmacio: !meeting && form.cal_confirmacio,
+    te_cotxes: !meeting && form.te_cotxes,
     // L'àmbit només s'envia amb el que és de debò: `admin_save_event` refusa
     // una festa d'àmbit junta, i enviar-l'hi seria un 22023 per un camp que la
     // pantalla ni ensenya quan el tipus no és una reunió.
     abast: form.tipo === 'reunio' ? form.abast : 'comi',
     starts_at: fromLocalInput(form.starts_at, APP_TIME_ZONE) ?? new Date().toISOString(),
     ends_at: fromLocalInput(form.ends_at, APP_TIME_ZONE),
-    plazas: Number.isFinite(places) && places > 0 ? places : null,
-    precio_cents: Number.isFinite(price) && price > 0 ? Math.round(price * 100) : 0,
-    puntos: Number.isFinite(pts) ? pts : null,
+    plazas: !meeting && Number.isFinite(places) && places > 0 ? places : null,
+    precio_cents: !meeting && Number.isFinite(price) && price > 0 ? Math.round(price * 100) : 0,
+    puntos: Number.isFinite(pts) && pts >= 0 ? pts : null,
     teaser: blankToNull(form.teaser),
     reveal_at: fromLocalInput(form.reveal_at, APP_TIME_ZONE),
     published,
@@ -843,15 +910,15 @@ function draftFrom(form: FormState, published: boolean, coverPath: string | null
 }
 
 /**
- * The form's strings as the member's screen wants them.
- *
- * Deliberately separate from `draftFrom`: that one is the RPC payload and
- * clamps and defaults things on the way to the database, while this one has to
- * show exactly what has been typed, including a start time that is still half
- * entered. A date that will not parse becomes null and the preview simply
- * leaves that line out.
+ * Separat de `draftFrom`, que retalla i posa valors per defecte: la vista prèvia mostra
+ * el que hi ha escrit.
  */
-function previewFrom(form: FormState, coverUrl: string | null): PreviewData {
+function previewFrom(
+  form: FormState,
+  coverUrl: string | null,
+  defaultPoints: number | null,
+): PreviewData {
+  const points = Number.parseInt(form.puntos, 10)
   const starts = fromLocalInput(form.starts_at, APP_TIME_ZONE)
   const ends = fromLocalInput(form.ends_at, APP_TIME_ZONE)
   const reveal = fromLocalInput(form.reveal_at, APP_TIME_ZONE)
@@ -859,6 +926,7 @@ function previewFrom(form: FormState, coverUrl: string | null): PreviewData {
   const places = Number.parseInt(form.plazas, 10)
 
   return {
+    tipo: form.tipo,
     titulo: form.titulo,
     teaser: form.teaser,
     startsAt: starts === null ? null : new Date(starts),
@@ -869,6 +937,10 @@ function previewFrom(form: FormState, coverUrl: string | null): PreviewData {
     coverUrl,
     transport: form.transport_info,
     descripcion: form.descripcion,
+    abast: form.abast,
+    // Les reunions de junta no en donen.
+    puntos: form.abast === 'junta' ? 0 : points >= 0 ? points : (defaultPoints ?? 0),
+    revealAt: reveal === null ? null : new Date(reveal),
     hidden: reveal !== null && Date.parse(reveal) > Date.now(),
   }
 }
@@ -877,14 +949,7 @@ function blankToNull(value: string): string | null {
   return value.trim() === '' ? null : value.trim()
 }
 
-/**
- * Getting rid of one that should not exist.
- *
- * At the very bottom, past everything else, and it asks. The database refuses
- * an event with points on it whatever this button does — deleting one of those
- * keeps the points and loses what they were for — so the interesting job here
- * is saying that clearly rather than reporting a failure.
- */
+/** La base refusa esborrar un esdeveniment amb punts; aquí només s'ha d'explicar. */
 function DeleteEvent({ eventId }: { readonly eventId: string }) {
   const { t } = useTranslation()
   const { back } = useBack('/junta')
@@ -897,8 +962,8 @@ function DeleteEvent({ eventId }: { readonly eventId: string }) {
     },
   })
 
-  // P0001 is the "it has points" refusal. Anything else is an ordinary
-  // failure, and telling somebody to unpublish would be the wrong advice.
+  // P0001 és el rebuig «té punts». Qualsevol altra cosa és un error corrent, i
+  // dir-li a algú que despubliqui seria el consell equivocat.
   const hasPoints = remove.error instanceof DbError && remove.error.code === 'P0001'
 
   return (
@@ -907,25 +972,27 @@ function DeleteEvent({ eventId }: { readonly eventId: string }) {
         <>
           <p className="text-md font-bold [text-wrap:pretty]">{t('junta.form.deleteAsk')}</p>
           <div className="mt-6 flex gap-4">
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="sm"
+              className="flex-1"
               disabled={remove.isPending}
               onClick={() => {
                 remove.mutate()
               }}
-              className="min-h-[48px] flex-1 border-[1.5px] border-[var(--ds-warning)] px-6 text-md font-bold text-[var(--ds-warning)] disabled:opacity-70"
             >
               {t('junta.form.deleteConfirm')}
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="flex-1"
               onClick={() => {
                 setAsking(false)
               }}
-              className="min-h-[48px] flex-1 border-[1.5px] border-surface-7 px-6 text-md font-bold text-fg-secondary"
             >
               {t('actions.cancel')}
-            </button>
+            </Button>
           </div>
         </>
       ) : (
@@ -934,7 +1001,7 @@ function DeleteEvent({ eventId }: { readonly eventId: string }) {
           onClick={() => {
             setAsking(true)
           }}
-          className="min-h-[48px] w-full text-center text-md font-bold text-[var(--ds-warning)]"
+          className="min-h-[48px] w-full text-center text-md font-bold text-fg underline underline-offset-2"
         >
           {t('junta.form.delete')}
         </button>
@@ -949,23 +1016,23 @@ function DeleteEvent({ eventId }: { readonly eventId: string }) {
   )
 }
 
-/**
- * Live or not, at the top of the form, with the switch in it.
- *
- * Above everything else and outside the scrolling columns on a laptop,
- * because the whole point is that you cannot edit an event for two minutes
- * without knowing whether people are looking at it.
- */
+/** A dalt i fora del scroll: cal saber si està publicat abans d’editar. */
 function PublishedStrip({
   eventId,
   published,
+  startsAt,
+  dirty,
 }: {
   readonly eventId: string
   readonly published: boolean
+  readonly startsAt: string
+  /** Amb canvis sense desar, publicaria la versió vella. */
+  readonly dirty: boolean
 }) {
   const { t } = useTranslation()
   const client = useQueryClient()
   const [confirming, setConfirming] = useState(false)
+  const [pastAsk, setPastAsk] = useState(false)
 
   const members = useQuery({
     queryKey: eventFormKeys.memberCount(),
@@ -977,6 +1044,7 @@ function PublishedStrip({
     mutationFn: (next: boolean) => setPublished(eventId, next),
     onSuccess: async () => {
       setConfirming(false)
+      setPastAsk(false)
       await invalidateData(client)
     },
   })
@@ -991,24 +1059,16 @@ function PublishedStrip({
         type="button"
         role="switch"
         aria-checked={published}
-        disabled={flip.isPending}
+        disabled={flip.isPending || dirty}
         onClick={() => {
-          // One way is a decision you undo with another tap; the other takes
-          // the thing off two hundred phones. Only one of them asks.
+          // Despublicar treu la cosa de dos-cents mòbils, i publicar-ne una de
+          // passada sol ser una data mal posada: les dues es confirmen.
           if (published) setConfirming((was) => !was)
+          else if (Date.parse(startsAt) < Date.now()) setPastAsk(true)
           else flip.mutate(true)
         }}
         className={`flex min-h-[76px] w-full items-center gap-7 px-[var(--ds-gutter)] py-8 text-left ${tone}`}
       >
-        <span
-          aria-hidden="true"
-          className={
-            'flex size-[44px] flex-none items-center justify-center rounded-full text-xl font-extrabold ' +
-            (published ? 'bg-success text-[var(--ds-on-state)]' : 'bg-surface-7 text-fg-muted')
-          }
-        >
-          {published ? '◉' : '◌'}
-        </span>
         <span className="min-w-0 flex-1">
           <span className="display block text-d-xs leading-none">
             {published ? t('junta.form.live') : t('junta.form.draft')}
@@ -1030,36 +1090,63 @@ function PublishedStrip({
         >
           <span
             className={
-              'size-[22px] rounded-full bg-fg transition-transform ' +
+              'size-[22px] rounded-full bg-on-brand transition-transform ' +
               (published ? 'translate-x-[20px]' : '')
             }
           />
         </span>
       </button>
 
-      {confirming ? (
+      {dirty ? (
+        <p className={`pt-4 text-sm font-semibold text-fg-muted ${GUTTER}`}>
+          {t('junta.form.saveFirst')}
+        </p>
+      ) : null}
+
+      {pastAsk && !dirty ? (
+        <Confirm
+          className={`py-8 ${GUTTER}`}
+          cta={t('junta.form.pastCta')}
+          cancel={t('actions.cancel')}
+          busy={flip.isPending}
+          onConfirm={() => {
+            flip.mutate(true)
+          }}
+          onCancel={() => {
+            setPastAsk(false)
+          }}
+        >
+          <p role="alert" className="text-md font-bold [text-wrap:pretty]">
+            {t('junta.form.pastSure')}
+          </p>
+        </Confirm>
+      ) : null}
+
+      {confirming && !dirty ? (
         <div className={`border-b border-surface-5 bg-surface-1 py-8 ${GUTTER}`}>
           <p className="text-md font-bold [text-wrap:pretty]">{t('junta.form.unpublishAsk')}</p>
           <div className="mt-6 flex gap-4">
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="sm"
+              className="flex-1"
               disabled={flip.isPending}
               onClick={() => {
                 flip.mutate(false)
               }}
-              className="min-h-[48px] flex-1 border-[1.5px] border-[var(--ds-warning)] px-6 text-md font-bold text-[var(--ds-warning)] disabled:opacity-70"
             >
               {t('junta.form.unpublish')}
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="flex-1"
               onClick={() => {
                 setConfirming(false)
               }}
-              className="min-h-[48px] flex-1 border-[1.5px] border-surface-7 px-6 text-md font-bold text-fg-secondary"
             >
               {t('actions.cancel')}
-            </button>
+            </Button>
           </div>
         </div>
       ) : null}
@@ -1088,9 +1175,20 @@ function CoverPicker({
 
   return (
     <div>
+      <input
+        id={id}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="peer sr-only"
+        aria-label={t('junta.form.coverEmpty')}
+        onChange={(e) => {
+          const picked = e.target.files?.[0]
+          if (picked) onPick(picked)
+        }}
+      />
       <label
         htmlFor={id}
-        className="relative flex h-[180px] cursor-pointer items-center justify-center overflow-hidden border-[1.5px] border-dashed border-[var(--ds-border-input)] bg-surface-1"
+        className="peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-fg peer-focus-visible:outline-solid relative flex h-[180px] cursor-pointer items-center justify-center overflow-hidden border-[1.5px] border-dashed border-[var(--ds-border-input)] bg-surface-1"
       >
         {shown === null ? (
           <span className="px-8 text-center text-md text-fg-muted [text-wrap:pretty]">
@@ -1100,16 +1198,6 @@ function CoverPicker({
           <img src={shown} alt="" className="size-full object-cover" />
         )}
       </label>
-      <input
-        id={id}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        className="sr-only"
-        onChange={(e) => {
-          const picked = e.target.files?.[0]
-          if (picked) onPick(picked)
-        }}
-      />
       <p className="mt-4 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
         {t('junta.form.coverHint')}
       </p>
@@ -1130,6 +1218,9 @@ function RevealBlock({
   const on = form.reveal_at !== ''
   const when = fromLocalInput(form.reveal_at, APP_TIME_ZONE)
   const left = when === null ? null : timeLeft(when, t)
+  const done = when !== null && left === null
+  const bad = on && form.starts_at !== '' && form.reveal_at >= form.starts_at
+  const errorId = useId()
 
   return (
     <section className={`border-y border-surface-7 py-9 ${GUTTER}`}>
@@ -1180,17 +1271,18 @@ function RevealBlock({
               }}
               className={INPUT}
               aria-label={t('junta.form.revealAt')}
+              {...(bad ? { 'aria-invalid': true, 'aria-describedby': errorId } : {})}
             />
-            {form.starts_at !== '' && form.reveal_at >= form.starts_at ? (
-              <p role="alert" className="mt-3 text-sm font-semibold text-warning">
+            {bad ? (
+              <p id={errorId} role="alert" className="mt-3 text-sm font-semibold text-warning">
                 {t('junta.form.revealAfterStarts')}
               </p>
             ) : null}
           </Field>
 
-          {/* Half the promise of a scheduled reveal is the countdown the
-              member sees, so the person setting it should see the same number
-              rather than working it out from two dates. */}
+          {/* Gran part del sentit d'una destapada programada és el compte enrere que
+              veu el soci, així que qui la programa ha de veure el mateix número
+              en lloc de calcular-lo a partir de dues dates. */}
           {left === null ? null : (
             <p className="-mt-5 pb-9 text-sm font-bold text-[var(--ds-unknown)]">
               {t('junta.form.countdown')} <span className="tabular">{left}</span>
@@ -1209,25 +1301,29 @@ function RevealBlock({
             />
           </Field>
 
-          {/* Drawn rather than described: this is what a member sees until the
-              clock runs out, and it is the one part of the form whose effect
-              is invisible from the form itself. */}
-          <div className="border border-surface-7 bg-surface-1 p-8">
-            <p className="eyebrow-sm text-[var(--ds-warning-deep)]">
-              {t('junta.form.stillHidden')}
-            </p>
-            <p className="display mt-4 text-d-sm [text-wrap:balance]">{eventTitle(null)}</p>
-            <p className="mt-6 text-sm font-bold text-fg-muted">
-              {when === null
-                ? t('junta.form.previewNoDate')
-                : t('junta.form.previewOpens', {
-                    when: formatDateTime(new Date(when), locale),
-                  })}
-            </p>
-            <p className="mt-4 text-sm-lo text-[var(--ds-text-muted-lo)]">
-              {t('junta.form.previewHiddenFields')}
-            </p>
-          </div>
+          {/* Dibuixat, no descrit: això és el que veu un soci fins que s'acaba el
+              temps, i és la part del formulari l'efecte de la qual no es veu
+              des del mateix formulari. */}
+          {done ? (
+            <p className="text-md font-bold [text-wrap:pretty]">{t('junta.form.revealed')}</p>
+          ) : (
+            <div className="border border-surface-7 bg-surface-1 p-8">
+              <p className="eyebrow-sm text-[var(--ds-warning-deep)]">
+                {t('junta.form.stillHidden')}
+              </p>
+              <p className="display mt-4 text-d-sm [text-wrap:balance]">{eventTitle(null)}</p>
+              <p className="mt-6 text-sm font-bold text-fg-muted">
+                {when === null
+                  ? t('junta.form.previewNoDate')
+                  : t('junta.form.previewOpens', {
+                      when: formatDateTime(new Date(when), locale),
+                    })}
+              </p>
+              <p className="mt-4 text-sm-lo text-[var(--ds-text-muted-lo)]">
+                {t('junta.form.previewHiddenFields')}
+              </p>
+            </div>
+          )}
         </div>
       ) : null}
     </section>
@@ -1236,13 +1332,6 @@ function RevealBlock({
 
 type Translate = ReturnType<typeof useTranslation>['t']
 
-/**
- * "6 d 4 h", and nothing longer.
- *
- * Two units is all anybody reads off a countdown, and the second one stops
- * mattering once the first is in weeks. Returns null once the moment has gone
- * — a negative countdown is a bug pretending to be information.
- */
 function timeLeft(iso: string, t: Translate): string | null {
   const ms = new Date(iso).getTime() - Date.now()
   if (!Number.isFinite(ms) || ms <= 0) return null
@@ -1256,14 +1345,7 @@ function timeLeft(iso: string, t: Translate): string | null {
   return t('junta.form.leftMinutes', { minutes })
 }
 
-/**
- * L'esdeveniment que s'està editant, mentre arriba.
- *
- * Era l'única pantalla de la junta que centrava la paraula al mig d'un buit: el
- * formulari sencer queia després, de cop, i el que ja s'estava escrivint amb el
- * dit a mig camí es movia dos-cents píxels. La silueta és la portada, i després
- * els camps amb la seva etiqueta a sobre.
- */
+/** Silueta amb la forma del formulari, perquè no salti en arribar. */
 function FormSkeleton() {
   return (
     <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+24px)]">

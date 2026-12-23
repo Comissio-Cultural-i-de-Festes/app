@@ -1,21 +1,7 @@
 #!/usr/bin/env node
 /**
- * Fails if a privileged credential is present in the built bundle.
- *
- * It looks for key *values*, not for the words. Grepping `dist/` for
- * "service_role" or "sb_secret_" matches supabase-js itself — the library
- * carries a `startsWith('sb_secret_')` format check and mentions the service
- * role throughout its JSDoc — so that version of this check fails on every
- * clean build, and a guard that always fails gets deleted rather than fixed.
- *
- * Two shapes are real:
- *   1. a new-format secret key: sb_secret_ followed by a key body;
- *   2. a legacy key, which is a JWT whose payload says role: service_role.
- *      Those cannot be spotted textually, so any JWT-shaped token found is
- *      decoded and its role read.
- *
- * Source maps are in scope. Shipping one that contains the key leaks it just
- * as thoroughly as shipping the key.
+ * Busca valors de clau (`sb_secret_` i JWT amb `service_role`), no les paraules, que
+ * surten a supabase-js. També als source maps.
  */
 import { readFileSync } from 'node:fs'
 import { globSync } from 'node:fs'

@@ -1,12 +1,8 @@
 import type { ScanIcon } from '@/design/states'
 
 /**
- * The eight shapes a scan can come back as.
- *
- * These carry the verdict. Colour reinforces them and never replaces them —
- * at four in the morning, at low brightness, two warm hues look alike and a
- * tick and a cross do not. Drawn rather than typed as characters so they hold
- * their weight at 34 pixels on every phone.
+ * La forma porta el veredicte i el color només reforça. Dibuixades, no caràcters,
+ * perquè es vegin bé a 34 px.
  */
 
 const STROKE = {
@@ -17,17 +13,11 @@ const STROKE = {
   strokeLinejoin: 'round',
 } as const
 
-export function ScanGlyph({
-  icon,
-  size = 34,
-}: {
-  readonly icon: ScanIcon
-  readonly size?: number
-}) {
+export function ScanGlyph({ icon }: { readonly icon: ScanIcon }) {
   return (
     <svg
-      width={size}
-      height={size}
+      width={34}
+      height={34}
       viewBox="0 0 24 24"
       aria-hidden="true"
       className="flex-none"

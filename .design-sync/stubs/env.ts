@@ -1,16 +1,4 @@
-/**
- * Preview-only stand-in for src/config/env.ts.
- *
- * The real module reads `import.meta.env` and THROWS on a missing key. The
- * design-sync bundle is an IIFE with no import.meta and no .env, so the real
- * module would take the whole `window.AppComi` global down at load. This stub
- * is wired in through `.design-sync/tsconfig.sync.json` paths — it exists only
- * in the sync build; the app never sees it.
- *
- * The display strings are the real association's, so preview cards read the
- * way the app does. The Supabase values are deliberately fake: previews render
- * statically and must never reach a real project.
- */
+/** Substitut d'`env.ts` per a design-sync, on no hi ha `import.meta.env`. */
 export const env = {
   appName: 'Associació de Proves',
   appShortName: 'COMI',

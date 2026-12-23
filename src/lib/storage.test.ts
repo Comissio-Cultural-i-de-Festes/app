@@ -3,18 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { UnreadableImage, avatarImage, galleryImage, shrinkImage } from './storage'
 
 /**
- * `shrinkImage`, i sobretot que no torni mai el fitxer tal com va arribar.
- *
- * El defecte que això fixa: hi havia un camí ràpid que, si la imatge ja cabia i
- * no calia escalar-la, se saltava el canvas i pujava el fitxer original amb les
- * metadades EXIF a dins —model del mòbil i, amb la ubicació encesa, les
- * coordenades d'on es va fer la foto—. Afectava els avatars i les portades, que
- * són justament els dos casos on la imatge surt del carret.
- *
- * jsdom no porta canvas, així que aquí es fingeixen les tres peces del camí:
- * `createImageBitmap`, `getContext` i `toBlob`. El que es comprova no és la
- * imatge que en surt, que seria provar el navegador, sinó **la decisió**: si hi
- * passa pel damunt o no. Que és exactament el que fallava.
+ * jsdom no té canvas: es fingeix i es comprova que sempre s'hi passa, perquè és el que
+ * treu l'EXIF.
  */
 
 interface Fingit {
@@ -136,15 +126,12 @@ describe('shrinkImage', () => {
     expect(dibuixat[4]).toBeGreaterThanOrEqual(1)
   })
 
-  // La degradació que es queda: sense canvas no hi ha manera de treure res, i
-  // pujar l'original és millor que no pujar. És l'únic camí que conserva les
-  // metadades, i cal un navegador trencat per a arribar-hi.
-  it('si el canvas no dona blob, torna l original en lloc de petar', async () => {
+  // L'original porta el lloc on es va fer la foto, i la política de privadesa diu
+  // que sempre es treu.
+  it('si el canvas falla, error, i no el fitxer original', async () => {
     bitmap(1200, 900)
     muntaCanvas(null)
-    const original = fitxer(500_000)
-
-    expect(await shrinkImage(original)).toBe(original)
+    await expect(shrinkImage(fitxer(500_000))).rejects.toBeInstanceOf(UnreadableImage)
   })
 
   it('un fitxer que el navegador no sap llegir es para abans de pujar-se', async () => {

@@ -283,7 +283,6 @@ function EventForm() {
         form.te_cotxes !== house ||
         form.transport_info.trim() !== '' ||
         form.reveal_at !== '' ||
-        form.teaser !== '' ||
         traveller.data === true))
   const showMore = pointsBad || revealBad || (more ?? changed)
 

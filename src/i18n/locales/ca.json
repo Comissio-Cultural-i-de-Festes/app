@@ -909,7 +909,7 @@
       "tell_other": "Hi ha {{count}} persones apuntades i l'app no les avisa. Digues-ho al grup.",
       "tellUnknown": "L'app no avisa qui s'hi ha apuntat. Digues-ho al grup.",
       "msgMoved": "{{titol}} canvia de data: ara és {{data}}.",
-      "msgCancelled": "S'anul·la {{titol}}, del {{data}}.",
+      "msgCancelled": "S'anul·la {{titol}} ({{data}}).",
       "copyMessage": "Copia el missatge",
       "copied": "Copiat",
       "copyFailed": "No s'ha pogut copiar. Mantén premut el text.",

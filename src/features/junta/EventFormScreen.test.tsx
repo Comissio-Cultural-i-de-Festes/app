@@ -41,7 +41,13 @@ vi.mock('@/lib/storage', async (importOriginal) => ({
   uploadCover: () => uploadCover(),
 }))
 vi.mock('@/ui/Cover/useCovers', () => ({ useCovers: () => ({ data: undefined }) }))
+vi.mock('@/features/event/viatgerApi', () => ({
+  viatgerKeys: { demana: (id: string) => ['viatger', id] },
+  fetchDemanaViatger: () => Promise.resolve(false),
+}))
 vi.mock('./GeoPicker', () => ({
+  DEFAULT_RADIUS: 150,
+  GeoAvancat: () => null,
   GeoPicker: ({ onChange }: { readonly onChange: (geo: Geo) => void }) => (
     <button type="button" onClick={() => onChange({ lat: 41.5, lng: 2.4, radi_m: 100 })}>
       punt
@@ -511,5 +517,44 @@ describe('d’una idea a un pla', () => {
     await obre()
 
     await waitFor(() => expect(queHaPassat()?.text).toContain('junta.form.ideaStillOpen'))
+  })
+})
+
+describe('el formulari curt', () => {
+  const mes = () => screen.getByRole('button', { name: 'junta.form.more' })
+  const valor = (label: string) =>
+    screen.getByLabelText<HTMLInputElement>(label, { selector: 'input' }).value
+
+  it('en crear, el que no cal és plegat', () => {
+    munta()
+
+    expect(mes()).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('switch', { name: /junta.form.reveal/ })).not.toBeInTheDocument()
+    fireEvent.click(mes())
+    expect(screen.getByRole('switch', { name: /junta.form.reveal/ })).toBeInTheDocument()
+  })
+
+  it('surt obert si a dins hi ha un valor que no és el de sèrie', async () => {
+    params = { id: 'e1' }
+    fetchEvent.mockResolvedValue(fila({ transport_info: 'L’últim tren' }))
+    obreEditor()
+
+    await screen.findByDisplayValue('Sopar')
+    expect(mes()).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('en moure l’inici, el final conserva la durada', () => {
+    munta()
+    escriu('junta.form.starts', '2030-03-01T22:00')
+
+    expect(valor('junta.form.ends')).toBe('2030-03-02T03:00')
+  })
+
+  it('sense final, el posa quatre hores després', () => {
+    munta()
+    escriu('junta.form.ends', '')
+    escriu('junta.form.starts', '2030-03-01T22:00')
+
+    expect(valor('junta.form.ends')).toBe('2030-03-02T02:00')
   })
 })

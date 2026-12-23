@@ -928,7 +928,8 @@
       "moveAsk_other": "{{count}} personas ya ficharon allí. Si cambias la fecha, mueves esta fiesta. Para hacer una nueva, repítela.",
       "moveUnknown": "Si cambias la fecha, mueves esta fiesta con todo lo que tiene. Para hacer una nueva, repítela.",
       "copyGeoFailed": "No se ha podido copiar el punto del mapa. Vuelve a elegir el sitio.",
-      "ideaStillOpen": "La idea no se ha podido aceptar y sigue en Ideas."
+      "ideaStillOpen": "La idea no se ha podido aceptar y sigue en Ideas.",
+      "more": "Más opciones"
     },
     "config": {
       "saved": "Guardado.",
@@ -1493,7 +1494,6 @@
       "clear": "Quita el punto",
       "noFix": "No se ha podido saber dónde estás. Elige un resultado o pega las coordenadas.",
       "paste": "Coordenadas",
-      "pasteHint": "Por si la búsqueda no encuentra el sitio: cópialas de donde sea y ponlas aquí.",
       "radius": "Radio (m)",
       "radiusNote": "50 para un bar, 300 para una finca.",
       "metres_one": "{{count}} m",

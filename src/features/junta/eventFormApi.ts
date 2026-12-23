@@ -204,6 +204,19 @@ export async function fetchPointValues(): Promise<PointValue[]> {
 }
 
 /**
+ * El final que toca quan es mou l'inici: la mateixa durada, o la d'una nit (hora i
+ * mitja si és una reunió). Es compta en hora de rellotge.
+ */
+export function movedEnd(starts: string, ends: string, next: string, meeting: boolean): string {
+  if (!LOCAL_INPUT.test(next)) return ends
+  const clock = (value: string) => Date.parse(`${value}:00Z`)
+  const lasts = starts === '' || ends === '' ? Number.NaN : clock(ends) - clock(starts)
+  if (!(lasts > 0) && starts === '' && ends > next) return ends
+  const ms = clock(next) + (lasts > 0 ? lasts : (meeting ? 90 : 240) * 60_000)
+  return new Date(ms).toISOString().slice(0, 16)
+}
+
+/**
  * Una marca de temps que l'input `datetime-local` pot contenir, a la zona de
  * l'associació.
  *

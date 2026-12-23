@@ -928,7 +928,8 @@
       "moveAsk_other": "{{count}} people already checked in. Changing the date moves this party. To make a new one, do it again.",
       "moveUnknown": "Changing the date moves this party and everything in it. To make a new one, do it again.",
       "copyGeoFailed": "Couldn't copy the map point. Pick the place again.",
-      "ideaStillOpen": "The idea couldn't be accepted and is still in Ideas."
+      "ideaStillOpen": "The idea couldn't be accepted and is still in Ideas.",
+      "more": "More options"
     },
     "config": {
       "saved": "Saved.",
@@ -1493,7 +1494,6 @@
       "clear": "Remove the point",
       "noFix": "Couldn't work out where you are. Pick a result or paste the coordinates.",
       "paste": "Coordinates",
-      "pasteHint": "For when the search can't find the place: copy them from anywhere and put them here.",
       "radius": "Radius (m)",
       "radiusNote": "50 for a bar, 300 for a farmhouse.",
       "metres_one": "{{count}} m",

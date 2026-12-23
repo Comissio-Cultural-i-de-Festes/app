@@ -1209,7 +1209,8 @@
         "agreed": "Lo he hablado con {{name}} y lo sabe",
         "confirm": "Pasa la propiedad a {{name}}"
       },
-      "rowSub": "Sube, baja y traspasa la propiedad"
+      "rowSub": "Sube, baja y traspasa la propiedad",
+      "promoteSure": "{{name}} podrá crear planes, dar puntos y ver los teléfonos de todo el mundo. Solo el propietario lo puede deshacer."
     },
     "audit": {
       "title": "El registro",

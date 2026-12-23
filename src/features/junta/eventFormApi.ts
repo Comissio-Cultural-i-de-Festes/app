@@ -4,6 +4,8 @@ import type { EventRow } from '@/lib/schema'
 import { COVERS, keepOnly } from '@/lib/storage'
 import { supabase } from '@/lib/supabase'
 
+import { fetchAttendees, fetchQueue, fetchRequests } from './paymentsApi'
+
 /** Per `admin_save_event`, que escriu `events` i `event_details` en una transacció. */
 
 export interface EventDraft {
@@ -36,6 +38,7 @@ export interface EventDraft {
 export const eventFormKeys = {
   templates: () => ['junta', 'templates'] as const,
   memberCount: () => ['junta', 'memberCount'] as const,
+  signedUp: (eventId: string) => ['junta', 'signedUp', eventId] as const,
   pointValues: () => ['junta', 'pointValues'] as const,
   geo: (eventId: string) => ['junta', 'geo', eventId] as const,
 }
@@ -166,6 +169,16 @@ export async function fetchMemberCount(): Promise<number> {
     .eq('estat', 'actiu')
   if (error) throw new DbError(error)
   return count ?? 0
+}
+
+/** Qui ha de saber que el pla canvia: els que hi van, els que esperen i els pendents. */
+export async function fetchSignedUp(eventId: string): Promise<number> {
+  const llistes = await Promise.all([
+    fetchAttendees(eventId),
+    fetchQueue(eventId),
+    fetchRequests(eventId),
+  ])
+  return llistes.reduce((total, llista) => total + llista.length, 0)
 }
 
 export interface PointValue {

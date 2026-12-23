@@ -834,7 +834,7 @@
       "draft": "Borrador",
       "draftSub": "Solo lo veis vosotros.",
       "unpublishAsk": "Dejará de verse. Quien se ha apuntado sigue apuntado.",
-      "unpublish": "Despublícalo",
+      "unpublish": "Anúlalo",
       "countdown": "Faltan",
       "leftDaysHours": "{{days}} d {{hours}} h",
       "leftHoursMinutes": "{{hours}} h {{minutes}} min",
@@ -909,7 +909,15 @@
       "saveFirst": "Guarda los cambios antes de publicar o despublicar.",
       "revealed": "Ya se ha destapado.",
       "onlyJunta": "Solo la verá la junta.",
-      "onlyJuntaLive": "Solo la ve la junta."
+      "onlyJuntaLive": "Solo la ve la junta.",
+      "tell_one": "Hay {{count}} persona apuntada y la app no la avisa. Dilo en el grupo.",
+      "tell_other": "Hay {{count}} personas apuntadas y la app no las avisa. Dilo en el grupo.",
+      "tellUnknown": "La app no avisa a quien se ha apuntado. Dilo en el grupo.",
+      "msgMoved": "{{titol}} cambia de fecha: ahora es {{data}}.",
+      "msgCancelled": "Se anula {{titol}}, del {{data}}.",
+      "copyMessage": "Copia el mensaje",
+      "copied": "Copiado",
+      "copyFailed": "No se ha podido copiar. Mantén pulsado el texto."
     },
     "config": {
       "saved": "Guardado.",

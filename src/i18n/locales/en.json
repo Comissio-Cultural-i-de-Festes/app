@@ -833,8 +833,8 @@
       "liveSubPlain": "The whole comi can see it.",
       "draft": "Draft",
       "draftSub": "Only you can see it.",
-      "unpublishAsk": "It'll stop showing. People signed up stay signed up.",
-      "unpublish": "Unpublish it",
+      "unpublishAsk": "It will be hidden. Whoever signed up stays signed up.",
+      "unpublish": "Cancel it",
       "countdown": "Time left",
       "leftDaysHours": "{{days}}d {{hours}}h",
       "leftHoursMinutes": "{{hours}}h {{minutes}}m",
@@ -909,7 +909,15 @@
       "saveFirst": "Save your changes before publishing or unpublishing.",
       "revealed": "It's already been revealed.",
       "onlyJunta": "Only the junta will see it.",
-      "onlyJuntaLive": "Only the junta sees it."
+      "onlyJuntaLive": "Only the junta sees it.",
+      "tell_one": "{{count}} person has signed up and the app won't tell them. Tell the group.",
+      "tell_other": "{{count}} people have signed up and the app won't tell them. Tell the group.",
+      "tellUnknown": "The app won't tell whoever signed up. Tell the group.",
+      "msgMoved": "{{titol}} has a new date: {{data}}.",
+      "msgCancelled": "{{titol}} on {{data}} is cancelled.",
+      "copyMessage": "Copy the message",
+      "copied": "Copied",
+      "copyFailed": "Couldn't copy it. Press and hold the text."
     },
     "config": {
       "saved": "Saved.",

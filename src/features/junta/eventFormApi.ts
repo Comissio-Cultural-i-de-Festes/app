@@ -180,17 +180,31 @@ export async function fetchPointValues(): Promise<PointValue[]> {
   )
 }
 
-/**
- * El final que toca quan es mou l'inici: la mateixa durada, o la d'una nit (hora i
- * mitja si és una reunió). Es compta en hora de rellotge.
- */
-export function movedEnd(starts: string, ends: string, next: string, meeting: boolean): string {
+/** Quant dura un pla si ningú no diu quan s'acaba. Una casa rural s'ha de dir. */
+const DURADA: Record<EventType, number | null> = {
+  reunio: 90,
+  fiesta: 240,
+  actividad: 240,
+  casa_rural: null,
+}
+
+/** El final quan es mou l'inici: la mateixa durada, o la del tipus. En hora de rellotge. */
+export function movedEnd(starts: string, ends: string, next: string, tipo: EventType): string {
   if (!LOCAL_INPUT.test(next)) return ends
   const clock = (value: string) => Date.parse(`${value}:00Z`)
   const lasts = starts === '' || ends === '' ? Number.NaN : clock(ends) - clock(starts)
   if (!(lasts > 0) && starts === '' && ends > next) return ends
-  const ms = clock(next) + (lasts > 0 ? lasts : (meeting ? 90 : 240) * 60_000)
-  return new Date(ms).toISOString().slice(0, 16)
+  const minuts = DURADA[tipo]
+  if (!(lasts > 0) && minuts === null) return ''
+  return new Date(clock(next) + (lasts > 0 ? lasts : (minuts ?? 0) * 60_000))
+    .toISOString()
+    .slice(0, 16)
+}
+
+/** En canviar de tipus, el final que s'havia posat sol passa a ser el del tipus nou. */
+export function retypedEnd(starts: string, ends: string, from: EventType, to: EventType): string {
+  if (starts === '' || ends !== movedEnd('', '', starts, from)) return ends
+  return movedEnd('', '', starts, to)
 }
 
 /** Text per a `datetime-local` en la zona de l'associació. */

@@ -16,7 +16,8 @@ vi.mock('@/lib/supabase', () => {
   return { supabase: { from: () => consulta } }
 })
 
-const { fetchTemplates, fromLocalInput, movedEnd, toLocalInput } = await import('./eventFormApi')
+const { fetchTemplates, fromLocalInput, movedEnd, retypedEnd, toLocalInput } =
+  await import('./eventFormApi')
 
 /** `datetime-local` no té zona horària: mal convertit, a Mataró sortiria dues hores desplaçat. */
 
@@ -81,14 +82,28 @@ describe('d’on es pot copiar', () => {
 
 describe('el final segueix l’inici', () => {
   it('una reunió sense final dura hora i mitja', () => {
-    expect(movedEnd('', '', '2030-01-10T18:00', true)).toBe('2030-01-10T19:30')
+    expect(movedEnd('', '', '2030-01-10T18:00', 'reunio')).toBe('2030-01-10T19:30')
   })
 
   it('amb l’inici a mig escriure, el final no es toca', () => {
-    expect(movedEnd('2030-01-10T18:00', '2030-01-10T20:00', '', false)).toBe('2030-01-10T20:00')
+    expect(movedEnd('2030-01-10T18:00', '2030-01-10T20:00', '', 'fiesta')).toBe('2030-01-10T20:00')
   })
 
   it('un final ja escrit i posterior es respecta', () => {
-    expect(movedEnd('', '2030-01-12T20:00', '2030-01-10T18:00', false)).toBe('2030-01-12T20:00')
+    expect(movedEnd('', '2030-01-12T20:00', '2030-01-10T18:00', 'fiesta')).toBe('2030-01-12T20:00')
+  })
+
+  it('el d’una casa rural no s’inventa, però si ja hi era es mou amb ella', () => {
+    expect(movedEnd('', '', '2030-01-10T18:00', 'casa_rural')).toBe('')
+    expect(movedEnd('2030-01-10T18:00', '2030-01-12T17:00', '2030-02-10T18:00', 'casa_rural')).toBe(
+      '2030-02-12T17:00',
+    )
+  })
+
+  it('en canviar de tipus només es toca el que s’havia posat sol', () => {
+    const inici = '2030-01-10T18:00'
+    expect(retypedEnd(inici, '2030-01-10T22:00', 'fiesta', 'casa_rural')).toBe('')
+    expect(retypedEnd(inici, '2030-01-10T22:00', 'fiesta', 'reunio')).toBe('2030-01-10T19:30')
+    expect(retypedEnd(inici, '2030-01-10T23:15', 'fiesta', 'casa_rural')).toBe('2030-01-10T23:15')
   })
 })

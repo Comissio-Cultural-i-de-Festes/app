@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -23,6 +23,7 @@ const navigate = vi.fn()
 const decide = vi.fn<(...args: unknown[]) => Promise<string>>()
 let query = ''
 let params: { id?: string } = {}
+let arribaAmb: unknown = null
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { resolvedLanguage: 'ca' } }),
@@ -31,7 +32,7 @@ vi.mock('react-router', () => ({
   useParams: () => params,
   useSearchParams: () => [new URLSearchParams(query)],
   useNavigate: () => navigate,
-  useLocation: () => ({ pathname: '/', search: '', key: 'default' }),
+  useLocation: () => ({ pathname: '/', search: '', key: 'default', state: arribaAmb }),
   Link: ({ to, children }: { readonly to: string; readonly children: ReactNode }) => (
     <a href={to}>{children}</a>
   ),
@@ -48,10 +49,17 @@ vi.mock('@/features/event/viatgerApi', () => ({
 vi.mock('./GeoPicker', () => ({
   DEFAULT_RADIUS: 150,
   GeoAvancat: () => null,
-  GeoPicker: ({ onChange }: { readonly onChange: (geo: Geo) => void }) => (
-    <button type="button" onClick={() => onChange({ lat: 41.5, lng: 2.4, radi_m: 100 })}>
-      punt
-    </button>
+  GeoPicker: (p: {
+    readonly where: string
+    readonly onWhere: (text: string) => void
+    readonly onChange: (geo: Geo) => void
+  }) => (
+    <>
+      <input aria-label="lloc" value={p.where} onChange={(e) => p.onWhere(e.target.value)} />
+      <button type="button" onClick={() => p.onChange({ lat: 41.5, lng: 2.4, radi_m: 100 })}>
+        punt
+      </button>
+    </>
   ),
 }))
 vi.mock('@/features/event/api', () => ({
@@ -118,6 +126,7 @@ beforeEach(() => {
   decide.mockReset().mockResolvedValue('acceptada')
   query = ''
   params = {}
+  arribaAmb = null
   URL.createObjectURL = () => 'blob:portada'
   URL.revokeObjectURL = () => undefined
 })
@@ -452,7 +461,52 @@ describe('repetir un pla que ja ha passat', () => {
     expect(await screen.findByText('junta.form.moveAsk')).toBeInTheDocument()
     expect(saveEvent).not.toHaveBeenCalled()
     toca('junta.form.repeat')
-    expect(navigate).toHaveBeenCalledWith('/junta/esdeveniment/nou?copia=e1')
+    // Amb la data que s'acaba d'escriure, i com un pla nou.
+    expect(navigate).toHaveBeenCalledWith('/junta/esdeveniment/nou?copia=e1', {
+      state: {
+        form: expect.objectContaining({ id: null, starts_at: '2031-02-10T21:00' }) as unknown,
+      },
+    })
+  })
+
+  it('en repetir-lo no es perd el que ja s’havia escrit', async () => {
+    await obreVell()
+    escriu('junta.form.name', 'Sopar segon')
+    escriu('junta.form.starts', '2031-02-10T21:00')
+    fetchCheckedIn.mockResolvedValue(24)
+    toca('junta.form.saveChanges')
+    await screen.findByText('junta.form.moveAsk')
+    toca('junta.form.repeat')
+    arribaAmb = (navigate.mock.calls[0]?.[1] as { state: unknown }).state
+    cleanup()
+
+    params = { id: 'nou' }
+    query = 'copia=e1'
+    obreEditor()
+    expect(await screen.findByDisplayValue('Sopar segon')).toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'junta.form.publish' })).toBeEnabled(),
+    )
+    toca('junta.form.publish')
+    await waitFor(() => expect(saveEvent.mock.calls[0]?.[0]).toMatchObject({ id: null }))
+  })
+
+  it('en un altre lloc, el punt del mapa vell no es copia', async () => {
+    query = 'copia=e1'
+    fetchEvent.mockResolvedValue(fila({ ubicacion: 'Sala Alfa' }))
+    fetchGeo.mockResolvedValue({ lat: 41.5, lng: 2.4, radi_m: 90 })
+    obreEditor()
+    await screen.findByDisplayValue('Sala Alfa')
+    fireEvent.change(screen.getByDisplayValue('Sala Alfa'), { target: { value: 'Pavelló Beta' } })
+    escriu('junta.form.starts', '2031-01-10T21:00')
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'junta.form.publish' })).toBeEnabled(),
+    )
+    toca('junta.form.publish')
+
+    await waitFor(() => expect(saveEvent).toHaveBeenCalled())
+    await waitFor(() => expect(queHaPassat()?.text).toContain('junta.form.saidPublished'))
+    expect(saveGeo).not.toHaveBeenCalled()
   })
 
   it('la còpia surt omplerta amb tot menys les dates, i amb el punt del mapa', async () => {
@@ -512,6 +566,17 @@ describe('d’una idea a un pla', () => {
     await waitFor(() => expect(decide).toHaveBeenCalledWith('i1', true, '', 'nou-1'))
   })
 
+  it('un esborrany no l’accepta, i es diu', async () => {
+    query = 'idea=i1'
+    obreEditor()
+    await screen.findByDisplayValue('Torneig')
+    escriu('junta.form.starts', '2031-01-10T21:00')
+    toca('junta.form.saveDraft')
+
+    await waitFor(() => expect(queHaPassat()?.text).toContain('junta.form.ideaLater'))
+    expect(decide).not.toHaveBeenCalled()
+  })
+
   it('si acceptar-la falla, el pla es queda i es diu', async () => {
     decide.mockRejectedValue(new Error('sense xarxa'))
     await obre()
@@ -541,6 +606,38 @@ describe('el formulari curt', () => {
 
     await screen.findByDisplayValue('Sopar')
     expect(mes()).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('la durada també es conserva si l’inici es buida mentre s’escriu', () => {
+    munta()
+    escriu('junta.form.starts', '')
+    escriu('junta.form.starts', '2030-03-01T22:00')
+
+    expect(valor('junta.form.ends')).toBe('2030-03-02T03:00')
+  })
+
+  it('l’hora de destapar es pot buidar i el pla continua tapat', () => {
+    munta()
+    fireEvent.click(mes())
+    fireEvent.click(screen.getByRole('switch', { name: /junta.form.reveal/ }))
+    escriu('junta.form.revealAt', '')
+
+    expect(screen.getByRole('switch', { name: /junta.form.reveal/ })).toBeChecked()
+    expect(screen.getByRole('button', { name: 'junta.form.publish' })).toBeDisabled()
+  })
+
+  it('tornar al tipus que tenia en recupera els punts i les opcions', async () => {
+    params = { id: 'e1' }
+    fetchEvent.mockResolvedValue(fila({ published: true, puntos: 15, cal_confirmacio: false }))
+    obreEditor()
+    await screen.findByDisplayValue('Sopar')
+    toca('eventType.casa_rural')
+    toca('eventType.fiesta')
+    toca('junta.form.saveChanges')
+
+    await waitFor(() =>
+      expect(saveEvent.mock.calls[0]?.[0]).toMatchObject({ puntos: 15, cal_confirmacio: false }),
+    )
   })
 
   it('en moure l’inici, el final conserva la durada', () => {

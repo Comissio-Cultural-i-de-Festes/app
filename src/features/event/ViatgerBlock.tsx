@@ -56,10 +56,8 @@ export function ViatgerBlock({
     enabled: demana.data === true && apuntat,
   })
 
-  // Si el bloc l'ha vist aparèixer —ha dit que sí mirant la pantalla— l'avís
-  // s'anuncia; si ja hi era en obrir-la, no. Es desa durant el render la
-  // primera vegada que hi ha resposta, que és el patró de React per recordar
-  // un valor d'abans sense un efecte.
+  // L'avís només s'anuncia si el bloc apareix amb la pantalla ja oberta. Es desa durant el render,
+  // el patró de React per recordar un valor anterior sense efecte.
   const [apuntatEnArribar, setApuntatEnArribar] = useState<boolean | null>(null)
   if (summaries.isSuccess && apuntatEnArribar === null) setApuntatEnArribar(apuntat)
 

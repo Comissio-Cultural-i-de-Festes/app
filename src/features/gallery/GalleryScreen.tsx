@@ -42,8 +42,7 @@ export function GalleryScreen() {
   const [queue, setQueue] = useState<readonly Pending[]>([])
   const [busy, setBusy] = useState(false)
 
-  // Només per a la fletxa d'enrere. El disseny hi posa el nom de l'activitat, i
-  // «enrere» a seques no diu on tornes quan has arribat des de tres llocs.
+  // Només per al nom a la fletxa d'enrere.
   const event = useQuery({
     queryKey: eventKeys.one(id),
     queryFn: () => fetchEvent(id),

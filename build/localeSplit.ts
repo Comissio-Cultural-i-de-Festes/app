@@ -39,11 +39,7 @@ export interface Facts {
   readonly imports: readonly string[]
 }
 
-/**
- * Amb l'analitzador de TypeScript, perquè amb regex un `/*` dins d'una cadena es menjava codi.
- * Agafa tota cadena `junta.…` (d'una plantilla, el principi fix) i els `import` estàtics que no són
- * de tipus.
- */
+/** Amb l'analitzador de TypeScript: amb regex, un `/*` dins d'una cadena es menjava codi. */
 export function factsOf(file: string, source: string): Facts {
   const kind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, false, kind)

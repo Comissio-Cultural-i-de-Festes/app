@@ -1,7 +1,6 @@
 /**
- * La precache és l'entrada, els trossos dels socis, la porta i tot el que importen. La porta hi ha
- * de ser encara que pesi: és atòmica amb cada versió i ha d'obrir sense xarxa. La resta es desa
- * quan es demana (regles `CacheFirst` de `vite.config.ts`).
+ * La porta ha d'entrar a la precache encara que pesi: és atòmica amb cada versió i ha d'obrir
+ * sense xarxa. La resta es desa quan es demana (`CacheFirst` a `vite.config.ts`).
  */
 
 /** Prou de la sortida de rolldown per recórrer el graf. */
@@ -38,10 +37,7 @@ const DOOR = [
   /\/src\/features\/shell\/JuntaLayout\.tsx$/,
 ]
 
-/**
- * Pantalles de soci que sense xarxa no fan res. Les dades de viatger no es guarden mai al mòbil
- * (migració 90). Cada excepció es decideix pantalla per pantalla.
- */
+/** Sense xarxa no fan res. Les dades de viatger no es guarden mai al mòbil (migració 90). */
 const ONLINE_ONLY = [
   /\/src\/features\/event\/ViatgerScreen\.tsx$/,
   /\/src\/features\/event\/paisos\.ts$/,
@@ -148,10 +144,7 @@ export function leftOutFiles(bundle: Readonly<Record<string, BundleItem>>): Set<
   return out
 }
 
-/**
- * Workbox filtra després de `generateBundle`, quan el connector ja ha deixat el conjunt. Si no hi
- * arribés, la precache només tindria més pes.
- */
+/** Workbox filtra després de `generateBundle`; si no hi arribés, la precache només pesaria més. */
 export function trimPrecache() {
   let excluded = new Set<string>()
   return {

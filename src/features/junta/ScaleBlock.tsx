@@ -184,7 +184,7 @@ function Group({
 
   return (
     <section className="pb-9">
-      <h2 className="eyebrow text-fg">{heading}</h2>
+      <h2 className="retol text-fg">{heading}</h2>
       {lede === undefined ? null : (
         <p className="mt-3 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">{lede}</p>
       )}

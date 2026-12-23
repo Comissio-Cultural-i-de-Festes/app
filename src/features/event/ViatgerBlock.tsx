@@ -84,7 +84,7 @@ export function ViatgerBlock({
   return (
     // A dalt va dins del cartell, que ja posa els marges.
     <section className={lloc === 'dalt' ? '' : `pt-12 ${GUTTER}`}>
-      <h2 className={lloc === 'dalt' ? 'eyebrow text-current' : 'eyebrow text-fg'}>
+      <h2 className={lloc === 'dalt' ? 'retol text-current' : 'retol text-fg'}>
         {t('viatger.block.eyebrow')}
       </h2>
 

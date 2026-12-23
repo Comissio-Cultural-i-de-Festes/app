@@ -146,7 +146,7 @@
   }
 
   /* Encapçalament de secció, camp o xip. */
-  .eyebrow {
+  .retol {
     font-family: var(--ds-font-display);
     font-size: var(--ds-label-size);
     font-weight: var(--ds-fw-bold);
@@ -155,7 +155,7 @@
     color: var(--ds-text-primary);
   }
 
-  .eyebrow-sm {
+  .retol-sm {
     font-family: var(--ds-font-display);
     font-size: var(--ds-label-size-sm);
     font-weight: var(--ds-fw-bold);

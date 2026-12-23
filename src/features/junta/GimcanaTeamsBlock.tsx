@@ -170,7 +170,7 @@ export function GimcanaTeamsBlock({
 
         {teamList.length === 0 ? null : (
           <div className={`border-b border-surface-5 pt-5 pb-6 ${GUTTER}`}>
-            <p id="equip-actiu" className="eyebrow-sm text-fg-muted">
+            <p id="equip-actiu" className="retol-sm text-fg-muted">
               {t('junta.gimcana.activeTeam')}
             </p>
             <div

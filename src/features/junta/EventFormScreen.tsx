@@ -466,7 +466,7 @@ function EventForm() {
       <div className="lg:grid lg:grid-cols-[1fr_372px] lg:items-start lg:gap-15 lg:px-14 lg:pb-16">
         {showTemplates ? (
           <section className={`pt-8 lg:col-start-1 lg:row-start-1 ${GUTTER}`}>
-            <h2 className="eyebrow text-fg">{t('junta.form.templates')}</h2>
+            <h2 className="retol text-fg">{t('junta.form.templates')}</h2>
             <ul className="mt-4 flex flex-col gap-4">
               {templates.data?.map((e) => (
                 <li key={e.id}>
@@ -1537,7 +1537,7 @@ function RevealBlock({
             <p className="text-md font-bold [text-wrap:pretty]">{t('junta.form.revealed')}</p>
           ) : (
             <div className="border border-surface-7 bg-surface-1 p-8">
-              <p className="eyebrow-sm text-[var(--ds-warning-deep)]">
+              <p className="retol-sm text-[var(--ds-warning-deep)]">
                 {t('junta.form.stillHidden')}
               </p>
               <p className="display mt-4 text-d-sm [text-wrap:balance]">{eventTitle(null)}</p>

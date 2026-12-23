@@ -43,7 +43,7 @@ export function BigCountdown({ revealAt }: { readonly revealAt: string }) {
 
   return (
     <section className="mt-9 border-y-[3px] border-fg py-7">
-      <p className="eyebrow-sm text-fg-muted">{t('event.teaser.willBeKnown')}</p>
+      <p className="retol-sm text-fg-muted">{t('event.teaser.willBeKnown')}</p>
       <div className="mt-4 flex items-end gap-6">
         {cell(c.days, t('event.teaser.days'))}
         {colon}

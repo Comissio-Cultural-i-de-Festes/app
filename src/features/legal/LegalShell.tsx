@@ -55,7 +55,7 @@ export function LegalSection({
 }) {
   return (
     <section className={`pt-9 ${GUTTER}`}>
-      <h2 className="eyebrow text-fg">{title}</h2>
+      <h2 className="retol text-fg">{title}</h2>
       {paragraphs.map((text, i) => (
         <p
           key={text.slice(0, 24) + String(i)}

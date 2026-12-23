@@ -151,8 +151,8 @@ export function InstallScreen({ onDone, onLater }: InstallScreenProps) {
       {/* El peu és fix perquè les sortides es vegin sense fer scroll. */}
       <div
         className={
-          'sticky bottom-0 z-10 mt-auto border-t border-surface-6 bg-[var(--ds-scrim-bar)] ' +
-          'px-[var(--ds-gutter)] pt-7 pb-[calc(var(--ds-safe-bottom)+10px)] backdrop-blur-[14px]'
+          'sticky bottom-0 z-10 mt-auto border-t border-surface-6 bg-app ' +
+          'px-[var(--ds-gutter)] pt-7 pb-[calc(var(--ds-safe-bottom)+10px)]'
         }
       >
         <Button

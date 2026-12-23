@@ -35,7 +35,7 @@ export function RidesBlock({ eventId }: { readonly eventId: string }) {
 
   return (
     <section className={`pt-12 ${GUTTER}`}>
-      <h2 className="eyebrow text-fg">{t('rides.blockTitle')}</h2>
+      <h2 className="retol text-fg">{t('rides.blockTitle')}</h2>
 
       {/* Mai no s'amaga mentre carrega. Un bloc que apareix tard és un bloc que algú
           ja ha lliscat per sobre. */}

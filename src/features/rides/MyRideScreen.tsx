@@ -182,7 +182,7 @@ export function MyRideScreen() {
                 algú al teu cotxe. */}
             {mine.seats.length >= mine.places ? null : inviting ? (
               <div className="mt-8 bg-surface-3 px-6 pt-6 pb-7">
-                <p className="eyebrow text-fg">{t('rides.holdFor')}</p>
+                <p className="retol text-fg">{t('rides.holdFor')}</p>
                 <input
                   value={query}
                   onChange={(e) => {

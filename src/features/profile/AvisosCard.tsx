@@ -55,7 +55,7 @@ export function AvisosCard({ userId }: { readonly userId: string }) {
 
   return (
     <section className="pt-12 px-[var(--ds-gutter)]">
-      <h2 className="eyebrow text-fg">{t('profile.avisos.title')}</h2>
+      <h2 className="retol text-fg">{t('profile.avisos.title')}</h2>
       <p className="mt-3 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
         {t('profile.avisos.lede')}
       </p>

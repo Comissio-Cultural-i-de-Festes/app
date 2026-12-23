@@ -106,7 +106,7 @@ export function SubmitScreen() {
           <p className="py-8 text-md text-fg-muted [text-wrap:pretty]">{t('gimcana.gone')}</p>
         ) : (
           <>
-            <p className="eyebrow text-brand-accent">
+            <p className="retol text-brand-accent">
               {t('gimcana.worthEyebrow', { n: prova.punts })}
             </p>
             <h1 className="display mt-4 text-d-s [text-wrap:balance]">{prova.titol}</h1>

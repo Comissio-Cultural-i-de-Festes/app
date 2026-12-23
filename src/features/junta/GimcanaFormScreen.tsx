@@ -214,7 +214,7 @@ export function GimcanaFormScreen() {
         </p>
 
         {/* ── com es fan els equips ── */}
-        <p className="eyebrow-sm mt-10">{t('junta.gimcana.teamsHow')}</p>
+        <p className="retol-sm mt-10">{t('junta.gimcana.teamsHow')}</p>
         <div className="mt-4 grid grid-cols-1 gap-4">
           {MENES.map((m) => (
             <button
@@ -431,7 +431,7 @@ export function GimcanaFormScreen() {
         ) : null}
 
         {/* ── les proves ── */}
-        <p className="eyebrow-sm mt-10">{t('junta.gimcana.proves')}</p>
+        <p className="retol-sm mt-10">{t('junta.gimcana.proves')}</p>
         <div className="mt-4 grid grid-cols-1 gap-4">
           {list.map((p, i) => (
             <div key={i} className="flex items-start gap-4">

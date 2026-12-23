@@ -134,7 +134,7 @@ export function OnboardingScreen() {
 
       <section className={`mt-[26px] ${GUTTER}`}>
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="eyebrow text-fg">{t('onboarding.school.label')}</h2>
+          <h2 className="retol text-fg">{t('onboarding.school.label')}</h2>
           <span className="text-md font-bold text-brand-label">
             {t('onboarding.school.required')}
           </span>
@@ -242,7 +242,7 @@ export function OnboardingScreen() {
       {fora ? null : (
         <>
           <section className={`mt-[26px] ${GUTTER}`}>
-            <label htmlFor={grauId} className="block eyebrow text-fg">
+            <label htmlFor={grauId} className="block retol text-fg">
               {t('onboarding.degree.label')}
             </label>
 
@@ -305,7 +305,7 @@ export function OnboardingScreen() {
           </section>
 
           <section className={`mt-9 ${GUTTER}`}>
-            <h2 className="eyebrow text-fg">{t('onboarding.year.label')}</h2>
+            <h2 className="retol text-fg">{t('onboarding.year.label')}</h2>
             <div className="mt-4 flex gap-4" role="group" aria-label={t('onboarding.year.label')}>
               {COURSES.map((n) => {
                 const on = curs === n
@@ -334,7 +334,7 @@ export function OnboardingScreen() {
       )}
 
       <section className={`mt-9 ${GUTTER}`}>
-        <label htmlFor={phoneId} className="block eyebrow text-fg">
+        <label htmlFor={phoneId} className="block retol text-fg">
           {t('onboarding.phone.label')}
         </label>
         <div
@@ -386,7 +386,7 @@ export function OnboardingScreen() {
       {/* L'Instagram va just després del telèfon: aquest és públic i l'altre no,
           i les dues línies de sota ho diuen. */}
       <section className={`mt-9 ${GUTTER}`}>
-        <label htmlFor={igId} className="block eyebrow text-fg">
+        <label htmlFor={igId} className="block retol text-fg">
           {t('onboarding.instagram.label')}
         </label>
         <div

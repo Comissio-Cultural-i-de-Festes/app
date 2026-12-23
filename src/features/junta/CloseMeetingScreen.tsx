@@ -145,9 +145,7 @@ export function CloseMeetingScreen() {
           senseTornar
         />
         <div className={`pt-8 ${GUTTER}`}>
-          <p className="eyebrow-sm text-fg-muted">
-            {formatDateTime(new Date(e.starts_at), locale)}
-          </p>
+          <p className="retol-sm text-fg-muted">{formatDateTime(new Date(e.starts_at), locale)}</p>
           <p className="mt-4 text-xl leading-[1.2] font-bold [text-wrap:pretty]">
             {eventTitle(e.titulo)}
           </p>
@@ -194,7 +192,7 @@ export function CloseMeetingScreen() {
       />
 
       <div className={`pt-8 ${GUTTER}`}>
-        <p className="eyebrow-sm text-fg-muted">{formatDateTime(new Date(e.starts_at), locale)}</p>
+        <p className="retol-sm text-fg-muted">{formatDateTime(new Date(e.starts_at), locale)}</p>
         <p className="mt-4 text-xl leading-[1.2] font-bold [text-wrap:pretty]">
           {eventTitle(e.titulo)}
         </p>
@@ -249,7 +247,7 @@ export function CloseMeetingScreen() {
       </section>
 
       <section className={`pt-12 ${GUTTER}`}>
-        <span className="eyebrow block text-fg">{t('meeting.actaLabel')}</span>
+        <span className="retol block text-fg">{t('meeting.actaLabel')}</span>
         <textarea
           value={written}
           onChange={(ev) => setActa(ev.target.value)}

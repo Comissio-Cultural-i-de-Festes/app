@@ -234,7 +234,7 @@ export function GeoAvancat({
 
       <div className="mt-8">
         <div className="flex items-baseline justify-between gap-5">
-          <span className="eyebrow text-fg">{t('junta.geo.radius')}</span>
+          <span className="retol text-fg">{t('junta.geo.radius')}</span>
           <span className="display text-lg tabular-nums text-fg">
             {t('junta.geo.metres', { count: radius })}
           </span>

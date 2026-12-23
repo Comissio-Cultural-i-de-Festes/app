@@ -281,7 +281,7 @@ export function ProfileScreen() {
 
             {points.data && points.data.length > 0 ? (
               <>
-                <h3 className="eyebrow-sm pt-8">{t('profile.history.title')}</h3>
+                <h3 className="retol-sm pt-8">{t('profile.history.title')}</h3>
                 <ul className="mt-2">
                   {points.data.slice(0, 6).map((row) => (
                     <LedgerRow key={row.id} row={row} />
@@ -296,7 +296,7 @@ export function ProfileScreen() {
       )}
 
       <section className={`pt-12 pb-8 ${GUTTER}`}>
-        <h2 ref={settings} tabIndex={-1} className="eyebrow outline-none">
+        <h2 ref={settings} tabIndex={-1} className="retol outline-none">
           {t('profile.settings.title')}
         </h2>
 
@@ -552,7 +552,7 @@ function Plegat({
   return (
     <div className={className}>
       <details className="group border-b-[3px] border-fg pb-5">
-        <summary className="eyebrow flex min-h-[44px] cursor-pointer list-none items-center justify-between [&::-webkit-details-marker]:hidden">
+        <summary className="retol flex min-h-[44px] cursor-pointer list-none items-center justify-between [&::-webkit-details-marker]:hidden">
           {title}
           <span aria-hidden="true" className="text-d-sm group-open:rotate-45">
             +

@@ -125,7 +125,7 @@ export function MembersScreen() {
                   <span className="flex items-center gap-3">
                     <span className="min-w-0 truncate text-lg font-semibold">{row.nombre}</span>
                     {row.role === 'member' ? null : (
-                      <span className="eyebrow flex-none text-brand-label">
+                      <span className="retol flex-none text-brand-label">
                         {t(`junta.role.${row.role}`)}
                       </span>
                     )}

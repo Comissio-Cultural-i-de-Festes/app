@@ -12,6 +12,7 @@ import { clauQueFer } from './avisTipus'
 import { setPointValue } from './configApi'
 import { clauQueFerEstat } from './estatAvisos'
 import { type PointValue, fetchPointValues } from './eventFormApi'
+import { SortirSenseDesar } from './SortirSenseDesar'
 
 /**
  * No s'hi poden crear files: un `clau` nou necessita també una CHECK i l'allowlist
@@ -131,8 +132,14 @@ export function ScaleBlock() {
     />
   )
 
+  const dirty = rows.some((r) => {
+    const typed = edits[keyOf(r)]
+    return typed !== undefined && typed !== String(r.punts)
+  })
+
   return (
     <>
+      <SortirSenseDesar dirty={dirty} />
       <p className="pb-8 text-md text-fg-secondary [text-wrap:pretty]">
         {t('junta.config.scale.lede')}
       </p>

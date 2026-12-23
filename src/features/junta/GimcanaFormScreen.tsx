@@ -24,6 +24,7 @@ import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { JuntaHeader } from './JuntaHeader'
 import { LecturaFallida } from './LecturaFallida'
 import { noLlegida } from './noLlegida'
+import { SortirSenseDesar } from './SortirSenseDesar'
 import { useBack } from '@/lib/useBack'
 import { Button } from '@/ui/Button/Button'
 import { INPUT_BOX } from './formBits'
@@ -166,6 +167,14 @@ export function GimcanaFormScreen() {
     )
   }
 
+  const desats = (existing?.proves ?? []).map((p) => `${p.titol}|${String(p.punts)}`).join('\n')
+  const dirty =
+    (mena !== null && mena !== (existing?.mena_equips ?? 'escoles')) ||
+    (proves !== null && proves.map((p) => `${p.titol}|${String(p.punts)}`).join('\n') !== desats) ||
+    (teamNames !== null &&
+      teamNames.map((n) => n.nom).join('\n') !==
+        (teams.data ?? []).map((team) => team.nom ?? '').join('\n'))
+
   return (
     <main className="min-h-dvh bg-app pb-10 lg:mx-auto lg:max-w-[960px]">
       <JuntaHeader
@@ -175,6 +184,7 @@ export function GimcanaFormScreen() {
         title={t('gimcana.title')}
         senseTornar
       />
+      <SortirSenseDesar dirty={dirty} />
 
       <div className={`pt-6 ${GUTTER}`}>
         <p className="text-sm text-fg-muted [text-wrap:pretty]">

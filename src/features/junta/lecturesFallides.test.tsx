@@ -23,7 +23,7 @@ const fetchRoleChanges = vi.fn()
 
 const EVENT = {
   id: 'e1',
-  tipo: 'reunio',
+  tipo: 'festa',
   titulo: 'Reunió Alfa',
   starts_at: '2026-01-10T19:00:00.000Z',
   precio_cents: 0,

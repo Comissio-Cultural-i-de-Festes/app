@@ -20,6 +20,7 @@ import { noLlegida } from './noLlegida'
 import { INPUT } from './formBits'
 import { juntaHomeKeys } from './homeApi'
 import { meetingListKeys } from './meetingsApi'
+import { SortirSenseDesar } from './SortirSenseDesar'
 import { Button, ButtonLink } from '@/ui/Button/Button'
 
 /**
@@ -29,6 +30,10 @@ import { Button, ButtonLink } from '@/ui/Button/Button'
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
+
+function mateixos(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
+  return a.size === b.size && [...a].every((id) => b.has(id))
+}
 
 function CloseSkeleton() {
   return (
@@ -187,6 +192,12 @@ export function CloseMeetingScreen() {
           {punts > 0 ? t('meeting.closeLead') : t('meeting.closeLeadNoPoints')}
         </p>
       </div>
+
+      <SortirSenseDesar
+        dirty={
+          (picked !== null && !mateixos(picked, suggested)) || written !== (e.acta ?? '')
+        }
+      />
 
       <ul className="mt-10">
         {rows.map((row) => (

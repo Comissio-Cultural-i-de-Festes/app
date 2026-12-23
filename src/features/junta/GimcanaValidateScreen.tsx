@@ -263,7 +263,7 @@ export function GimcanaValidateScreen() {
               onClick={() => {
                 undo.mutate(last.id)
               }}
-              className="min-h-[44px] font-bold text-brand-label underline disabled:opacity-60"
+              className="min-h-[44px] font-bold text-fg underline underline-offset-4 disabled:opacity-60"
             >
               {t('actions.undo')}
             </button>

@@ -116,7 +116,7 @@ export function HoresEventScreen() {
                 {formatDateLong(new Date(dades.starts_at), locale)}
                 {dades.ends_at === null
                   ? ''
-                  : ` → ${acabament(dades.starts_at, dades.ends_at, locale)}`}
+                  : ` - ${acabament(dades.starts_at, dades.ends_at, locale)}`}
               </p>
             </div>
             <p className={`tabular pt-3 pb-8 text-lg font-semibold [text-wrap:pretty] ${GUTTER}`}>
@@ -225,7 +225,7 @@ export function HoresEventScreen() {
                     onClick={() => {
                       setDesfent(true)
                     }}
-                    className="mt-9 min-h-[48px] w-full text-md font-bold text-fg underline underline-offset-2"
+                    className="mt-9 min-h-[48px] w-full text-lg font-bold text-fg underline underline-offset-4"
                   >
                     {t('junta.hores.unsign')}
                   </button>
@@ -294,7 +294,7 @@ function Fila({
             onClick={() => {
               setCamps(campsDesDeMinuts(persona.minuts ?? persona.minuts_calcul ?? 0))
             }}
-            className="min-h-[44px] flex-none px-3 text-sm font-bold text-fg-muted"
+            className="min-h-[44px] flex-none px-3 text-md font-bold text-fg underline underline-offset-4"
           >
             {t('junta.hores.change')}
           </button>
@@ -339,7 +339,7 @@ function Fila({
               onClick={() => {
                 desa.mutate(null)
               }}
-              className="mt-6 min-h-[44px] text-md font-bold text-fg-muted disabled:opacity-60"
+              className="mt-6 min-h-[44px] text-lg font-bold text-fg underline underline-offset-4 disabled:opacity-60"
             >
               {t('junta.hores.backToCalc')}
             </button>
@@ -376,7 +376,7 @@ function Marques({ persona }: { readonly persona: HoresPersona }) {
       ) : null}
       {entra === null && surt === null ? null : (
         <span className="tabular">
-          {entra ?? '—'} →{' '}
+          {entra ?? '—'} -{' '}
           {surt ?? <span className="font-bold text-warning-deep">{t('junta.hores.noExit')}</span>}
         </span>
       )}

@@ -134,7 +134,7 @@ function GrausBlock() {
                             onClick={() => {
                               setConfirming(null)
                             }}
-                            className="min-h-[44px] px-3 text-sm font-bold text-fg-muted"
+                            className="min-h-[44px] px-3 text-md font-bold text-fg underline underline-offset-4"
                           >
                             {t('actions.cancel')}
                           </button>
@@ -147,7 +147,7 @@ function GrausBlock() {
                           onClick={() => {
                             setConfirming(grau.id)
                           }}
-                          className="min-h-[44px] flex-none px-3 text-sm font-bold text-fg-muted"
+                          className="min-h-[44px] flex-none px-3 text-md font-bold text-fg underline underline-offset-4"
                         >
                           {t('junta.config.graus.remove')}
                         </button>
@@ -245,7 +245,7 @@ function DraftForm({
         <button
           type="button"
           onClick={onCancel}
-          className="min-h-[46px] flex-none px-4 text-md font-bold text-fg-muted"
+          className="min-h-[46px] flex-none px-4 text-md font-bold text-fg underline underline-offset-4"
         >
           {t('actions.cancel')}
         </button>

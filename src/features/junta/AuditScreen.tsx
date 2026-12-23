@@ -51,10 +51,6 @@ export function AuditScreen() {
         senseTornar
       />
 
-      <p className={`pt-8 pb-2 text-md text-fg-secondary [text-wrap:pretty] ${GUTTER}`}>
-        {t('junta.audit.lede')}
-      </p>
-
       {Array.from({ length: pages }, (_, index) => (
         <Page
           key={index}
@@ -171,7 +167,7 @@ function Entry({
 
       {row.detall == null ? null : (
         <details className="mt-3">
-          <summary className="min-h-[32px] cursor-pointer text-sm font-bold text-fg-muted">
+          <summary className="min-h-[32px] cursor-pointer text-md font-bold text-fg underline underline-offset-4">
             {t('junta.audit.detail')}
           </summary>
           {/* L'objecte emmagatzemat, no una renderització d'ell. Aquesta és la meitat que

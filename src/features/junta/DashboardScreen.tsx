@@ -302,9 +302,6 @@ function Cards({
                   </li>
                 ))}
               </ul>
-              <p className="mt-5 text-xs text-fg-muted-lo [text-wrap:pretty]">
-                {t('junta.dashboard.points.notSourcesNote')}
-              </p>
             </div>
           )}
         </section>

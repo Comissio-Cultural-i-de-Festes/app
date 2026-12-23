@@ -195,7 +195,7 @@ export function GimcanaTeamsBlock({
                       'flex min-h-[56px] flex-col items-center justify-center px-4 py-4 text-center ' +
                       (on
                         ? 'bg-brand-cta text-on-brand'
-                        : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg-secondary')
+                        : 'border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 text-fg-secondary')
                     }
                   >
                     <span className="text-md font-bold [text-wrap:balance] [overflow-wrap:anywhere]">
@@ -295,7 +295,7 @@ export function GimcanaTeamsBlock({
           </p>
           <Link
             to={`/junta/esdeveniment/${eventId}/gimcana`}
-            className="-ml-2 mt-4 inline-flex min-h-[44px] items-center px-2 text-md font-bold text-brand-label"
+            className="-ml-2 mt-4 inline-flex min-h-[44px] items-center px-2 text-lg font-bold text-fg underline underline-offset-4"
           >
             {t('junta.gimcana.makeTeams')}
           </Link>
@@ -323,7 +323,7 @@ export function GimcanaTeamsBlock({
               autoComplete="off"
               autoCapitalize="off"
               spellCheck={false}
-              className="mt-5 min-h-[50px] w-full border-[1.5px] border-surface-7 bg-surface-1 px-[14px] py-[13px] text-lg font-semibold text-fg outline-none focus:border-brand-strong placeholder:font-medium placeholder:text-fg-faint"
+              className="mt-5 min-h-[50px] w-full border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 px-[14px] py-[13px] text-lg font-semibold text-fg outline-none focus:border-brand-strong placeholder:font-medium placeholder:text-fg-faint"
             />
             <div className="mt-4 grid auto-cols-fr grid-flow-col gap-[6px]">
               {[false, true].map((only) => (
@@ -339,7 +339,7 @@ export function GimcanaTeamsBlock({
                     'flex min-h-[46px] items-center justify-center px-4 py-3 text-md font-bold [text-wrap:balance] ' +
                     (onlyFree === only
                       ? 'bg-brand-cta text-on-brand'
-                      : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg-secondary')
+                      : 'border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 text-fg-secondary')
                   }
                 >
                   {only

@@ -144,15 +144,7 @@ export function ScaleBlock() {
         {t('junta.config.scale.lede')}
       </p>
 
-      {/* La frase va entre grups: a baix de tot semblaria parlar dels avisos, on sí
-          que se'n poden afegir. */}
-      {groups.slice(0, 2).map(group)}
-
-      <p className="pb-9 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
-        {t('junta.config.scale.cantAdd')}
-      </p>
-
-      {groups.slice(2).map(group)}
+      {groups.map(group)}
 
       {save.isError ? (
         <p role="alert" className="pb-6 text-md font-bold text-error [text-wrap:pretty]">

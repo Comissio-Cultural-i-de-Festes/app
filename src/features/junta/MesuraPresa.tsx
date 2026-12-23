@@ -75,7 +75,7 @@ export function MesuraPresa({
               setText(mesura ?? '')
               setEditant(true)
             }}
-            className="mt-3 -ml-4 min-h-[44px] px-4 text-sm font-bold text-fg-secondary [text-wrap:balance]"
+            className="mt-3 -ml-4 min-h-[44px] px-4 text-md font-bold text-fg underline underline-offset-4 [text-wrap:balance]"
           >
             {mesura === null ? t('junta.soci.avisos.mesuraAdd') : t('junta.soci.avisos.mesuraEdit')}
           </button>

@@ -142,8 +142,8 @@ export function AvisTipusBlock() {
                   className={
                     'min-h-[46px] flex-none px-5 text-sm font-bold [text-wrap:balance] ' +
                     (actiu
-                      ? 'border-[1.5px] border-surface-7 bg-surface-1 text-fg-secondary'
-                      : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg-muted')
+                      ? 'border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 text-fg-secondary'
+                      : 'border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 text-fg-muted')
                   }
                 >
                   {actiu ? t('junta.config.avisos.inUse') : t('junta.config.avisos.retired')}
@@ -185,7 +185,7 @@ export function AvisTipusBlock() {
                       'tabular mt-2 min-h-[46px] w-full border-[1.5px] bg-surface-1 px-4 text-center text-lg font-bold text-fg outline-none ' +
                       (lectura === 'punts'
                         ? 'border-warning'
-                        : 'border-surface-7 focus:border-brand-strong')
+                        : 'border-[var(--ds-border-input)] focus:border-brand-strong')
                     }
                   />
                 </label>
@@ -298,7 +298,7 @@ export function AvisTipusBlock() {
                   'tabular mt-2 min-h-[46px] w-full border-[1.5px] bg-surface-1 px-4 text-center text-lg font-bold text-fg outline-none ' +
                   (lecturaNova === 'punts'
                     ? 'border-warning'
-                    : 'border-surface-7 focus:border-brand-strong')
+                    : 'border-[var(--ds-border-input)] focus:border-brand-strong')
                 }
               />
             </label>

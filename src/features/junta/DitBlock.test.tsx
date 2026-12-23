@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { expect, it, vi } from 'vitest'
 
@@ -22,4 +22,12 @@ it('ho diu un sol cop, amb l’enllaç', () => {
   primera.unmount()
   obre()
   expect(screen.queryByRole('status')).toBeNull()
+})
+
+it('porta la vista fins al missatge', async () => {
+  const scroll = vi.fn()
+  Element.prototype.scrollIntoView = scroll
+  diuEnTornar({ text: 'Publicat' })
+  obre()
+  await waitFor(() => expect(scroll).toHaveBeenCalled())
 })

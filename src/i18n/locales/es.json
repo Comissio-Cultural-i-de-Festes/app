@@ -2374,7 +2374,7 @@
       "toca": "Te toca a ti",
       "siQueda": "Si queda plaza",
       "si": "Se verá que vas",
-      "cua": "La cola no se ve",
+      "cua": "Si queda sitio, puedes apuntarte",
       "demana": "Lo decide la junta"
     },
     "feta": {
@@ -2382,7 +2382,7 @@
       "si": "La tienes tú",
       "siSub": "Si no puedes, arranca otra",
       "cua": "Estás en la cola",
-      "cuaSub": "Vas {{position}} en la lista",
+      "cuaSub": "Vas {{position}} en la lista. No te avisaremos: míralo aquí",
       "demanada": "Pedida",
       "potser": "Quizá",
       "no": "No vas",
@@ -2401,7 +2401,7 @@
       "reunioNo": "De acuerdo. Lo verá quien esté convocado.",
       "potser": "Queda como quizá, que no guarda plaza. Solo lo ve la junta.",
       "no": "De acuerdo. Solo lo ve la junta.",
-      "cua": "Estás en la cola. Cuando te toque, podrás coger la plaza desde aquí.",
+      "cua": "Estás en la cola. No te avisaremos: entra de vez en cuando a mirar si te toca.",
       "demanada": "Pedida. Cuando esté decidido te lo decimos por el grupo.",
       "reunio": "Apuntado: estarás."
     }

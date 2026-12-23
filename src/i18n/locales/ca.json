@@ -2374,7 +2374,7 @@
       "toca": "Et toca a tu",
       "siQueda": "Si queda alguna plaça",
       "si": "Es veurà que hi vas",
-      "cua": "La cua no es veu",
+      "cua": "Si queda lloc, t'hi pots apuntar",
       "demana": "Ho decideix la junta"
     },
     "feta": {
@@ -2382,7 +2382,7 @@
       "si": "La tens tu",
       "siSub": "Si no pots, arrenca'n una altra",
       "cua": "Ets a la cua",
-      "cuaSub": "Vas {{position}} de la llista",
+      "cuaSub": "Vas {{position}} de la llista. No t'avisarem: mira-ho aquí",
       "demanada": "Demanada",
       "potser": "Potser",
       "no": "No hi vas",
@@ -2401,7 +2401,7 @@
       "reunioNo": "D'acord. Ho veurà qui hi està convocat.",
       "potser": "Queda com a potser, que no guarda plaça. Només ho veu la junta.",
       "no": "D'acord. Només ho veu la junta.",
-      "cua": "Ets a la cua. Quan et toqui, podràs agafar la plaça des d'aquí.",
+      "cua": "Ets a la cua. No t'avisarem: entra de tant en tant a mirar si et toca.",
       "demanada": "Demanada. Quan estigui decidit t'ho diem pel grup.",
       "reunio": "Apuntat: hi seràs."
     }

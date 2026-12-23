@@ -90,6 +90,12 @@ export default defineConfig(({ mode, command }) => {
         },
       },
       {
+        name: 'app-comi:sense-comentaris',
+        transformIndexHtml(html: string) {
+          return html.replace(/\s*<!--[\s\S]*?-->/g, '')
+        },
+      },
+      {
         // `og:image` ha de ser absoluta i ve de `VITE_SITE_URL`; buida, cau a la ruta
         // relativa. La descripció cau al nom.
         name: 'app-comi:link-preview',

@@ -294,5 +294,5 @@ function summary(night: Night, locale: ReturnType<typeof toLocale>, t: T): strin
     night.checked_in_at === null ? null : formatTime(new Date(night.checked_in_at), locale)
   const outAt =
     night.exit_photo_at === null ? null : formatTime(new Date(night.exit_photo_at), locale)
-  return inAt === null || outAt === null ? day : `${day} · ${inAt} → ${outAt}`
+  return inAt === null || outAt === null ? day : `${day} · ${inAt} - ${outAt}`
 }

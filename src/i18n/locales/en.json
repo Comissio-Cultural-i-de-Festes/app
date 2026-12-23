@@ -861,37 +861,36 @@
       "revealAfterStarts": "It has to be revealed before it starts.",
       "eines": {
         "title": "Tools for this event",
-        "ledeDraft": "The scanner, check-in, points and payments appear once it's published.",
+        "ledeDraft": "The scanner, who's coming and points appear once it's published.",
         "ledeMeeting": "You mark who was there when you close the meeting.",
-        "soon": "The scanner opens thirty hours before it starts.",
+        "soon": "The scanner and points open thirty hours before it starts.",
         "closed": "The scanner closes seven days after it ends. Points can always be given.",
         "escaner": {
-          "title": "The scanner",
-          "sub": "Reads the QR code of whoever comes in."
+          "title": "The scanner"
         },
         "alta": {
-          "title": "Find by name",
-          "sub": "For anyone without their QR code to hand."
+          "title": "Find by name"
         },
         "punts": {
-          "title": "Give points",
-          "sub": "For work done, the day after too."
-        },
-        "pagaments": {
-          "title": "Payments",
-          "sub": "Who has paid, who is asking for a place and who is waiting."
+          "title": "Give points"
         },
         "fitxatges": {
-          "title": "Who has checked in",
-          "sub": "To remove a check-in that shouldn't be there."
+          "title": "Who has checked in"
         },
         "gimcana": {
-          "title": "The scavenger hunt",
-          "sub": "Challenges, teams and when it opens."
+          "title": "The scavenger hunt"
         },
         "validaGimcana": {
-          "title": "Review the scavenger hunt",
-          "sub": "The photos waiting for an answer."
+          "title": "Review the scavenger hunt"
+        },
+        "quiVe": {
+          "title": "Who's coming"
+        },
+        "quiVePaga": {
+          "title": "Who's coming and payments"
+        },
+        "cotxes": {
+          "title": "Cars"
         }
       },
       "placesBad": "It must be 1 or more. Leave it empty if there's no limit.",

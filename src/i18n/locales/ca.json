@@ -861,37 +861,36 @@
       "revealAfterStarts": "S'ha de destapar abans que comenci.",
       "eines": {
         "title": "Eines d'aquesta activitat",
-        "ledeDraft": "L'escàner, l'alta, els punts i els pagaments surten quan es publica.",
+        "ledeDraft": "L'escàner, la llista de qui ve i els punts surten quan es publica.",
         "ledeMeeting": "Qui hi era es marca en tancar la reunió.",
-        "soon": "L'escàner s'obre trenta hores abans que comenci.",
+        "soon": "L'escàner i els punts s'obren trenta hores abans que comenci.",
         "closed": "L'escàner es tanca set dies després que acabi. Els punts es poden donar sempre.",
         "escaner": {
-          "title": "L'escàner",
-          "sub": "Llegeix el QR de qui entra."
+          "title": "L'escàner"
         },
         "alta": {
-          "title": "Busca pel nom",
-          "sub": "Per a qui no porta el QR a mà."
+          "title": "Busca pel nom"
         },
         "punts": {
-          "title": "Dona punts",
-          "sub": "Per la feina feta, també l'endemà."
-        },
-        "pagaments": {
-          "title": "Pagaments",
-          "sub": "Qui ha pagat, qui demana plaça i qui espera."
+          "title": "Dona punts"
         },
         "fitxatges": {
-          "title": "Qui ha fitxat",
-          "sub": "Per treure un fitxatge que no tocava."
+          "title": "Qui ha fitxat"
         },
         "gimcana": {
-          "title": "La gimcana",
-          "sub": "Proves, equips i quan s'obre."
+          "title": "La gimcana"
         },
         "validaGimcana": {
-          "title": "Valida la gimcana",
-          "sub": "Les fotos que esperen resposta."
+          "title": "Valida la gimcana"
+        },
+        "quiVe": {
+          "title": "Qui ve"
+        },
+        "quiVePaga": {
+          "title": "Qui ve i pagaments"
+        },
+        "cotxes": {
+          "title": "Cotxes"
         }
       },
       "placesBad": "Ha de ser 1 o més. Deixa-ho buit si no hi ha límit.",

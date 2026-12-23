@@ -861,37 +861,36 @@
       "revealAfterStarts": "Se tiene que destapar antes de que empiece.",
       "eines": {
         "title": "Herramientas de esta actividad",
-        "ledeDraft": "El escáner, el alta, los puntos y los pagos salen cuando se publica.",
+        "ledeDraft": "El escáner, la lista de quién viene y los puntos salen cuando se publica.",
         "ledeMeeting": "Quién estaba se marca al cerrar la reunión.",
-        "soon": "El escáner se abre treinta horas antes de que empiece.",
+        "soon": "El escáner y los puntos se abren treinta horas antes de que empiece.",
         "closed": "El escáner se cierra siete días después de que acabe. Los puntos se pueden dar siempre.",
         "escaner": {
-          "title": "El escáner",
-          "sub": "Lee el QR de quien entra."
+          "title": "El escáner"
         },
         "alta": {
-          "title": "Busca por el nombre",
-          "sub": "Para quien no lleva el QR a mano."
+          "title": "Busca por el nombre"
         },
         "punts": {
-          "title": "Da puntos",
-          "sub": "Por el trabajo hecho, también al día siguiente."
-        },
-        "pagaments": {
-          "title": "Pagos",
-          "sub": "Quién ha pagado, quién pide plaza y quién espera."
+          "title": "Da puntos"
         },
         "fitxatges": {
-          "title": "Quién ha fichado",
-          "sub": "Para quitar un fichaje que no tocaba."
+          "title": "Quién ha fichado"
         },
         "gimcana": {
-          "title": "La gincana",
-          "sub": "Pruebas, equipos y cuándo se abre."
+          "title": "La gincana"
         },
         "validaGimcana": {
-          "title": "Valida la gincana",
-          "sub": "Las fotos que esperan respuesta."
+          "title": "Valida la gincana"
+        },
+        "quiVe": {
+          "title": "Quién viene"
+        },
+        "quiVePaga": {
+          "title": "Quién viene y pagos"
+        },
+        "cotxes": {
+          "title": "Coches"
         }
       },
       "placesBad": "Debe ser 1 o más. Déjalo vacío si no hay límite.",

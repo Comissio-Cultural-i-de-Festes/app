@@ -6,7 +6,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type * as EventApi from '@/features/event/api'
 import type * as MeetingApi from '@/features/event/meetingApi'
 
+import type * as DashboardApi from './dashboardApi'
+import type * as HoresApi from './horesApi'
 import type * as InvitesApi from './invitesApi'
+import type * as MembersApi from './membersApi'
 import type * as PaymentsApi from './paymentsApi'
 import type * as RolesApi from './rolesApi'
 
@@ -20,6 +23,7 @@ const fetchRequests = vi.fn()
 const fetchQueue = vi.fn()
 const fetchAdmins = vi.fn()
 const fetchRoleChanges = vi.fn()
+const altres = vi.fn()
 
 const EVENT = {
   id: 'e1',
@@ -74,6 +78,29 @@ vi.mock('./rolesApi', async (importOriginal) => ({
   fetchRoleChanges: () => fetchRoleChanges() as unknown,
 }))
 
+vi.mock('./dashboardApi', async (importOriginal) => ({
+  ...(await importOriginal<typeof DashboardApi>()),
+  fetchDashboard: () => altres() as unknown,
+}))
+vi.mock('./horesApi', async (importOriginal) => ({
+  ...(await importOriginal<typeof HoresApi>()),
+  fetchHoresSocis: () => altres() as unknown,
+  fetchHoresPendents: () => altres() as unknown,
+}))
+vi.mock('./membersApi', async (importOriginal) => ({
+  ...(await importOriginal<typeof MembersApi>()),
+  fetchAllMembers: () => altres() as unknown,
+  fetchSharedPhones: () => Promise.resolve([]),
+}))
+vi.mock('@/features/session/profile', () => ({
+  profileKeys: { of: (id: string) => ['profile', id] },
+  fetchProfile: () => altres() as unknown,
+}))
+
+const { DashboardScreen } = await import('./DashboardScreen')
+const { HoresScreen } = await import('./HoresScreen')
+const { MemberScreen } = await import('./MemberScreen')
+const { MembersScreen } = await import('./MembersScreen')
 const { CloseMeetingScreen } = await import('./CloseMeetingScreen')
 const { InvitesScreen } = await import('./InvitesScreen')
 const { PaymentsScreen } = await import('./PaymentsScreen')
@@ -143,5 +170,24 @@ describe('una lectura fallida no és una llista buida', () => {
     expect(boto('junta.roles.nameAdmin')).toBeNull()
     expect(boto('junta.roles.transfer.start')).toBeNull()
     expect(screen.queryByText('junta.roles.recentEmpty')).toBeNull()
+  })
+})
+
+describe.each([
+  ['estadístiques', DashboardScreen],
+  ['hores', HoresScreen],
+  ['socis', MembersScreen],
+  ['la fitxa d’un soci', MemberScreen],
+])('%s', (_nom, Pantalla) => {
+  it('si no es llegeix, hi ha botó per tornar-hi i cap xifra', async () => {
+    altres.mockReset().mockImplementation(fail)
+    munta(<Pantalla />)
+
+    await screen.findByRole('alert')
+    expect(screen.queryByText(/ · \d/)).toBeNull()
+
+    const abans = altres.mock.calls.length
+    fireEvent.click(screen.getByRole('button', { name: 'actions.retry' }))
+    expect(altres.mock.calls.length).toBeGreaterThan(abans)
   })
 })

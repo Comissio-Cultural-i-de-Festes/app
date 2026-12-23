@@ -6,7 +6,6 @@ import { type Bounds, periodBounds } from '@/features/ranking/api'
 import { defaultPeriod, usePeriods } from '@/features/ranking/useRanking'
 import { formatDayMonth, formatSigned } from '@/i18n/format'
 import { INTL_LOCALE, toLocale } from '@/i18n/locales'
-import { errorKey } from '@/lib/errors'
 import type { Escola } from '@/lib/model'
 import { Avatar } from '@/ui/Avatar/Avatar'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
@@ -20,6 +19,8 @@ import {
 } from './dashboardApi'
 import { splitPoints } from './dashboardPoints'
 import { JuntaHeader } from './JuntaHeader'
+import { LecturaFallida } from './LecturaFallida'
+import { noLlegida } from './noLlegida'
 import { ButtonLink } from '@/ui/Button/Button'
 
 /** Pensat per a pantalla gran: qui es despenja i què s'hi fa. El zero també es diu. */
@@ -77,12 +78,10 @@ export function DashboardScreen() {
           </div>
         </div>
 
-        {board.isPending ? (
+        {noLlegida(board) ? (
+          <LecturaFallida query={board} className="py-10" />
+        ) : board.data === undefined ? (
           <CardsSkeleton />
-        ) : board.isError ? (
-          <p role="alert" className="py-10 text-md font-bold text-error [text-wrap:pretty]">
-            {t(errorKey(board.error))}
-          </p>
         ) : (
           <Cards data={board.data} locale={locale} />
         )}

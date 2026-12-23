@@ -1019,7 +1019,7 @@
         "title": "Adjust the points",
         "lede": "Enter the points that are missing or extra. It's added as a new line in the log.",
         "points": "Points",
-        "pointsHint": "With a sign. “-20” takes twenty away.",
+        "pointsHint": "With a sign. \u201c-20\u201d takes twenty away.",
         "pointsPlaceholder": "-20",
         "pointsBad": "A whole number, not zero, and no larger than {{max}}.",
         "note": "Reason",
@@ -2374,7 +2374,7 @@
       "toca": "It's your turn",
       "siQueda": "If there's a place left",
       "si": "People will see you're going",
-      "cua": "The queue is private",
+      "cua": "If there’s room, you can join",
       "demana": "The board decides"
     },
     "feta": {
@@ -2382,7 +2382,7 @@
       "si": "It's yours",
       "siSub": "Can't make it? Tear another",
       "cua": "You're in the queue",
-      "cuaSub": "{{position}} on the list",
+      "cuaSub": "{{position}} on the list. We won’t tell you: check here",
       "demanada": "Asked for",
       "potser": "Maybe",
       "no": "Not going",
@@ -2401,7 +2401,7 @@
       "reunioNo": "OK. Everyone called to the meeting will see it.",
       "potser": "Down as a maybe, which doesn't hold a place. Only the board sees it.",
       "no": "OK. Only the board sees it.",
-      "cua": "You're in the queue. When it's your turn, you can take the place from here.",
+      "cua": "You’re in the queue. We won’t tell you: check back now and then to see if it’s your turn.",
       "demanada": "Asked for. We'll tell you in the group once it's decided.",
       "reunio": "Noted: you'll be there."
     }

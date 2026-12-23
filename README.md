@@ -340,7 +340,7 @@ Environment variables, for **both** Production and Preview:
 | `VITE_TIME_ZONE`         | `Europe/Madrid`                              |
 | `VITE_SUPABASE_URL`      | `https://<ref>.supabase.co`                  |
 | `VITE_SUPABASE_ANON_KEY` | the project's anon key — public by design    |
-| `VITE_WHATSAPP_URL`      | the group invite link                        |
+| `VITE_WHATSAPP_URL`      | the group invite link; public, may be empty  |
 | `VITE_SITE_URL`          | `https://<project>.pages.dev`, no slash      |
 
 `VITE_SITE_URL` only feeds the link-preview image (`og:image` must be an

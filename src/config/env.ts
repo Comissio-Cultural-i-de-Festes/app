@@ -22,6 +22,12 @@ function optional(key: keyof ImportMetaEnv, fallback: string): string {
   return read(key) ?? fallback
 }
 
+/** L'enllaç d'un grup, o `null`: sense el codi al darrere, WhatsApp no obre cap grup. */
+export function groupLink(value: string | undefined): string | null {
+  if (value === undefined || /^https?:\/\/chat\.whatsapp\.com\/?$/.test(value)) return null
+  return value
+}
+
 function flag(key: keyof ImportMetaEnv): boolean {
   return read(key) === 'true'
 }
@@ -47,7 +53,7 @@ export const env = {
   legalContact: optional('VITE_LEGAL_CONTACT', ''),
   // On apunta «demana-ne un al grup de WhatsApp». És un enllaç d'invitació,
   // així que canvia sense desplegar i no ha d'anar al bundle com a literal.
-  whatsappUrl: optional('VITE_WHATSAPP_URL', ''),
+  whatsappUrl: groupLink(read('VITE_WHATSAPP_URL')),
   defaultLocale: optional('VITE_DEFAULT_LOCALE', 'ca'),
   timeZone: optional('VITE_TIME_ZONE', 'Europe/Madrid'),
   /**

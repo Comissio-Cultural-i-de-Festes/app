@@ -5,11 +5,12 @@ import { Link } from 'react-router'
 
 import { formatDayMonth, formatHores } from '@/i18n/format'
 import { toLocale } from '@/i18n/locales'
-import { errorKey } from '@/lib/errors'
 import { Avatar } from '@/ui/Avatar/Avatar'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { JuntaHeader } from './JuntaHeader'
+import { LecturaFallida } from './LecturaFallida'
+import { noLlegida } from './noLlegida'
 import { INPUT } from './formBits'
 import { type HoresSoci, fetchHoresPendents, fetchHoresSocis, horesKeys } from './horesApi'
 import { Chevron } from '@/ui/Chevron/Chevron'
@@ -51,14 +52,9 @@ export function HoresScreen() {
         {t('junta.hores.summaryLede')}
       </p>
 
-      {socis.isError ? (
-        <p
-          role="alert"
-          className={`pt-10 text-md font-bold text-error [text-wrap:pretty] ${GUTTER}`}
-        >
-          {t(errorKey(socis.error))}
-        </p>
-      ) : socis.isPending ? (
+      {noLlegida(socis) ? (
+        <LecturaFallida query={socis} />
+      ) : socis.data === undefined ? (
         <HoresSkeleton />
       ) : (
         <>

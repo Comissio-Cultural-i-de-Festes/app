@@ -7,7 +7,6 @@ import { escolaLabel } from '@/features/member/escolaLabel'
 import { memberSubtitle } from '@/features/member/subtitle'
 import { MemberLink } from '@/features/member/MemberLink'
 import { matchesName } from '@/lib/nom'
-import { errorKey } from '@/lib/errors'
 import { Avatar } from '@/ui/Avatar/Avatar'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
@@ -17,6 +16,7 @@ import { estatDe } from './estatAvisos'
 import { EstatXip } from './EstatXip'
 import { JuntaHeader } from './JuntaHeader'
 import { LecturaFallida } from './LecturaFallida'
+import { noLlegida } from './noLlegida'
 import { fetchAllMembers, fetchSharedPhones, memberKeys } from './membersApi'
 import { useNormativa } from './useNormativa'
 
@@ -47,6 +47,8 @@ export function MembersScreen() {
   const mine = rows.filter((r) => r.estat === tab)
   const shown = needle === '' ? mine : mine.filter((r) => matchesName(r.nombre, needle))
   const actius = rows.filter((r) => r.estat === 'actiu').length
+  // La xifra només quan s'ha llegit: un «0» mentre carrega o si falla és fals.
+  const quants = (n: number) => (members.data === undefined ? '' : ` · ${String(n)}`)
 
   return (
     <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+32px)] lg:mx-auto lg:max-w-[960px]">
@@ -78,8 +80,8 @@ export function MembersScreen() {
               }
             >
               {which === 'actiu'
-                ? `${t('junta.members.active')} · ${String(actius)}`
-                : `${t('junta.members.gone')} · ${String(rows.length - actius)}`}
+                ? `${t('junta.members.active')}${quants(actius)}`
+                : `${t('junta.members.gone')}${quants(rows.length - actius)}`}
             </button>
           ))}
         </div>
@@ -100,12 +102,10 @@ export function MembersScreen() {
         />
       </div>
 
-      {members.isPending ? (
+      {noLlegida(members) ? (
+        <LecturaFallida query={members} />
+      ) : members.data === undefined ? (
         <MembersSkeleton />
-      ) : members.isError ? (
-        <p role="alert" className={`pt-10 text-md font-bold text-error ${GUTTER}`}>
-          {t(errorKey(members.error))}
-        </p>
       ) : shown.length === 0 ? (
         <p className={`pt-10 text-md text-fg-muted [text-wrap:pretty] ${GUTTER}`}>
           {needle !== ''

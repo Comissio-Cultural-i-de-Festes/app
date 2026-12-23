@@ -7,7 +7,6 @@ import { MemberLink } from '@/features/member/MemberLink'
 import { escolaLabel } from '@/features/member/escolaLabel'
 import { memberSubtitle } from '@/features/member/subtitle'
 import { fetchProfile, profileKeys } from '@/features/session/profile'
-import { errorKey } from '@/lib/errors'
 import { Button } from '@/ui/Button/Button'
 import { Chevron } from '@/ui/Chevron/Chevron'
 import { PersonHead, PersonHeadSkeleton } from '@/ui/PersonHead/PersonHead'
@@ -20,6 +19,8 @@ import { AvisosBlock } from './AvisosBlock'
 import { EstatSociBlock } from './EstatSociBlock'
 import { ExternBlock } from './ExternBlock'
 import { JuntaHeader } from './JuntaHeader'
+import { LecturaFallida } from './LecturaFallida'
+import { noLlegida } from './noLlegida'
 import { LlocAvis } from './llocAvis'
 import { MemberLedgerBlock } from './MemberLedgerBlock'
 
@@ -60,12 +61,10 @@ export function MemberScreen() {
       <JuntaHeader viaHistory to="/junta/socis" label={t('junta.members.title')} senseTornar />
 
       <div className={`pt-8 ${GUTTER}`}>
-        {soci.isPending ? (
+        {noLlegida(soci) ? (
+          <LecturaFallida query={soci} className="" />
+        ) : soci.data === undefined ? (
           <PersonHeadSkeleton />
-        ) : soci.isError ? (
-          <p role="alert" className="text-md font-bold text-error [text-wrap:pretty]">
-            {t(errorKey(soci.error))}
-          </p>
         ) : dades === null ? (
           // `fetchProfile` fa `maybeSingle`, o sigui que un id que no existeix
           // arriba com a null i no com a error. Un admin llegeix tota la taula,

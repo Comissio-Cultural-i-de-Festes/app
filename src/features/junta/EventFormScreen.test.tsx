@@ -628,7 +628,14 @@ describe('el formulari curt', () => {
 
   it('tornar al tipus que tenia en recupera els punts i les opcions', async () => {
     params = { id: 'e1' }
-    fetchEvent.mockResolvedValue(fila({ published: true, puntos: 15, cal_confirmacio: false }))
+    fetchEvent.mockResolvedValue(
+      fila({
+        published: true,
+        puntos: 15,
+        cal_confirmacio: false,
+        ends_at: '2020-01-11T00:00:00Z',
+      }),
+    )
     obreEditor()
     await screen.findByDisplayValue('Sopar')
     toca('eventType.casa_rural')
@@ -636,7 +643,11 @@ describe('el formulari curt', () => {
     toca('junta.form.saveChanges')
 
     await waitFor(() =>
-      expect(saveEvent.mock.calls[0]?.[0]).toMatchObject({ puntos: 15, cal_confirmacio: false }),
+      expect(saveEvent.mock.calls[0]?.[0]).toMatchObject({
+        puntos: 15,
+        cal_confirmacio: false,
+        ends_at: '2020-01-11T00:00:00.000Z',
+      }),
     )
   })
 

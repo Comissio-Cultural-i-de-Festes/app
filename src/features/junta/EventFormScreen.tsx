@@ -567,10 +567,11 @@ function EventForm() {
                   onClick={() => {
                     if (type === form.tipo) return
                     const before = existing.data == null ? null : formFrom(existing.data)
+                    const ends_at = retypedEnd(form.starts_at, form.ends_at, form.tipo, type)
                     if (type === before?.tipo) {
                       // Torna al tipus que tenia: també els seus punts i les seves opcions.
                       const { puntos, cal_confirmacio, te_cotxes } = before
-                      setForm({ ...form, tipo: type, puntos, cal_confirmacio, te_cotxes })
+                      setForm({ ...form, tipo: type, ends_at, puntos, cal_confirmacio, te_cotxes })
                       return
                     }
                     setForm({
@@ -578,7 +579,7 @@ function EventForm() {
                       tipo: type,
                       // Buit, els punts són els del tipus nou.
                       puntos: '',
-                      ends_at: retypedEnd(form.starts_at, form.ends_at, form.tipo, type),
+                      ends_at,
                       // En triar casa rural es marquen; amb els altres tipus es deixen com estan.
                       cal_confirmacio: type === 'casa_rural' || form.cal_confirmacio,
                       te_cotxes: type === 'casa_rural' || form.te_cotxes,

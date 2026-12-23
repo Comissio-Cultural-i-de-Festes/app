@@ -3,11 +3,8 @@ import type { CSSProperties } from 'react'
 import { parteix } from './lletra'
 
 /**
- * El títol d'un cartell, encaixat a l'amplada de la caixa que el conté.
- *
- * El text sencer hi va una vegada per a qui l'escolta, i les línies partides
- * només per als ulls: llegides per separat, «Nit de» i «micro obert» serien dues
- * frases.
+ * El títol d'un cartell, encaixat a l'amplada. El text sencer hi és per als lectors de pantalla;
+ * les línies partides, només per als ulls.
  */
 export function Titol({
   as: As = 'span',

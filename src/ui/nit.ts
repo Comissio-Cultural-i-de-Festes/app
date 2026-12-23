@@ -1,12 +1,8 @@
 import { useLayoutEffect } from 'react'
 
 /**
- * Quin dels dos temes toca, a l'arrel (`:root[data-tema='nit']`). La càmera i les fotos
- * a pantalla sencera sempre són fosques. La resta segueix el que s'ha triat al perfil
- * i, sense triar res, el mòbil.
- *
- * `public/tema.js` fa la primera tria abans de pintar res: si canvia una regla d'aquí,
- * ha de canviar allà.
+ * Quin tema toca (`data-tema`): el triat al perfil o, si no, el del mòbil. La càmera i les fotos
+ * senceres són sempre fosques. `public/tema.js` repeteix la regla: cal canviar-los alhora.
  */
 
 export const TEMA_KEY = 'comi.tema'

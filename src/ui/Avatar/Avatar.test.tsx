@@ -4,14 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Avatar } from './Avatar'
 
-/**
- * Una cara que no ha carregat torna quan arriba una URL nova.
- *
- * Una URL signada que es mostra un moment després d'haver caducat —una
- * pantalla que torna a muntar-se amb la de fa més d'una hora mentre se'n signa
- * una altra— falla, i l'avatar passava a les ratlles per sempre: la URL bona
- * arribava i ningú la mirava. L'error és d'una URL, no de la persona.
- */
+/** L'error és d'una URL: quan n'arriba una de nova, la cara s'ha de tornar a provar. */
 
 const client = new QueryClient()
 

@@ -219,13 +219,7 @@ function cau(paper: HTMLElement | null, tinta: Tinta): void {
   if (typeof navigator.vibrate === 'function') navigator.vibrate(12)
 }
 
-/**
- * Seguir el dit mentre estira, i dir si n'hi ha hagut prou.
- *
- * La posició va directa a l'estil i no a l'estat de React: seguir un dit a
- * seixanta fotogrames per segon no ha de tornar a pintar cap component. En deixar
- * anar es treu, i la transició de CSS porta la tira on toqui.
- */
+/** Segueix el dit escrivint directament a l'estil, sense repintar React. */
 function useEstirar(
   boto: React.RefObject<HTMLButtonElement | null>,
   parada: boolean,

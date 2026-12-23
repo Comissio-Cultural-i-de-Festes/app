@@ -72,9 +72,7 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'cl
  * `:focus-visible` també salta en tocar.
  */
 export function TextField({ id, label, ref, prefix, ...rest }: TextFieldProps) {
-  // Es llegeix d'`aria-invalid` i no d'un prop nou: el camp ja l'ha de portar
-  // per al lector de pantalla, i dos interruptors per al mateix estat és com
-  // s'arriba a una vora en ambre amb un camp que es diu vàlid.
+  // Es llegeix d'`aria-invalid` perquè la vora i el lector de pantalla no es contradiguin.
   const invalid = rest['aria-invalid'] === true || rest['aria-invalid'] === 'true'
 
   const input = (

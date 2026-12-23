@@ -1,20 +1,6 @@
-/*  Mapatge de Tailwind v4. Aquest fitxer no conté valors —cada entrada apunta a
- *  un token --ds-* de tokens.css, que continua sent l'única font de la veritat.
- *
- *  `@theme inline` és el que fa que això funcioni: les utilitats generades
- *  emeten `var(--ds-…)` en lloc d'incrustar el valor, així que sobreescriure un
- *  sol token en una còpia derivada canvia a l'instant cada utilitat que l'usa.
- *
- *  Els tokens tenen el prefix --ds-* en lloc de viure directament a @theme
- *  perquè Tailwind és propietari dels espais de noms sense prefix: --text-* és
- *  el seu espai de mides de lletra, així que un color --text-primary sense
- *  prefix generaria una utilitat de mida de lletra i col·lisionaria.
- *
- *  Mai no s'escriu una variant `dark:`. Els dos temes són dos conjunts de valors
- *  sota els mateixos noms: `data-tema` a l'arrel en tria un (`src/ui/nit.ts`), i
- *  `color-scheme` a cadascun gestiona els controls natius i les barres de
- *  desplaçament.
- */
+/* Mapatge de Tailwind v4: cada entrada apunta a un token `--ds-*` de `tokens.css`. `@theme
+   inline` fa que sobreescriure un token canviï les utilitats. No es fa servir `dark:`: el tema
+   el tria `data-tema` (`src/ui/nit.ts`). */
 
 @theme inline {
   /* surfaces */
@@ -98,10 +84,7 @@
   --radius-cta: var(--ds-radius-cta);
 }
 
-/* Literal, així que necessita el seu propi bloc. El prototip està sobre una
- * quadrícula de 2px, que encaixa exactament amb l'escala numèrica de Tailwind:
- * gap-5 = 10px, p-9 = 18px (el marge interior de la targeta), px-10 = 20px (el
- * marge de la pantalla). */
+/* Quadrícula de 2 px: `gap-5` són 10 px. */
 @theme {
   --spacing: 2px;
 }

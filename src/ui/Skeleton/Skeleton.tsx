@@ -1,20 +1,6 @@
 /**
- * La silueta d'un bloc mentre encara no hi ha dades.
- *
- * Tres pantalles s'havien dibuixat cadascuna la seva —el rebedor de la junta,
- * les idees i els cotxes— amb la mateixa recepta escrita tres vegades:
- * `animate-pulse bg-surface-4`, `aria-hidden` a cada barra i `aria-busy` al
- * contenidor. La recepta és curta, i per això es tornava a escriure en lloc de
- * buscar-la; el problema no era la mida sinó que cada còpia podia derivar per
- * separat, i una barra sense `aria-hidden` la llegeix el lector de pantalla com
- * si fos contingut.
- *
- * Les mides van com a cadenes de classe (`w-[38px]`, `w-[70%]`) i no com a
- * números. Amb números caldria generar la classe a l'hora d'executar, i
- * Tailwind només veu el que hi ha escrit al codi: la classe no existiria.
- *
- * L'animació no es desactiva aquí. `prefers-reduced-motion` ja la mata a
- * `base.css` per a tota l'app, i repetir-ho seria una segona font de veritat.
+ * La silueta d'un bloc sense dades. Les mides van com a classes perquè Tailwind només veu el que hi
+ * ha escrit al codi.
  */
 
 export function Skeleton({

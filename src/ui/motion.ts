@@ -52,12 +52,8 @@ function canAnimate(node: Element | null): node is Element {
 }
 
 /**
- * Mou alguna cosa, o no fa res i ho diu amb `null`.
- *
- * `fill: 'both'` i després deixar-ho anar: durant el moviment l'element és on
- * diuen els fotogrames, i en acabar el darrer fotograma ha de ser el que la
- * pàgina ja mostra. Un moviment que acaba en un altre lloc és de sortida, i qui
- * l'ha demanat elimina l'element.
+ * Mou un element, o torna `null` sense fer res. En acabar, el darrer fotograma ha de coincidir amb
+ * la pàgina, excepte en les sortides, on qui crida treu l'element.
  */
 export function move(
   node: Element | null,

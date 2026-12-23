@@ -48,10 +48,7 @@
     padding-right: var(--ds-safe-right);
   }
 
-  /* En qualsevol cosa més ampla que la carcassa hi ha llenç a cada costat, i les
-   * dues línies fines són el que evita que l'app sembli una columna que s'ha
-   * oblidat d'acabar. En un mòbil el viewport és la carcassa, així que serien
-   * dues línies per les vores de la pantalla —d'aquí la consulta. */
+  /* A partir de 431 px hi ha llenç als costats: dues línies fines tanquen la columna. */
   @media (min-width: 431px) {
     #root {
       border-inline: 1px solid var(--ds-border-hairline);

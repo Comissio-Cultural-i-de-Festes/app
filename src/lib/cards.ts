@@ -1,105 +1,32 @@
 import { brand } from '@/config/brand'
+import { parteix } from '@/ui/Cartell/lletra'
 
-/**
- * 1080×1920 per a Stories. Cal esperar les lletres abans de mesurar, i els colors
- * surten dels tokens amb un valor de reserva.
- */
+/** Els cartells de l'app a 1080×1920, per a Stories. Cal esperar les lletres abans de mesurar. */
 
 export const CARD_W = 1080
 export const CARD_H = 1920
 
 const DISPLAY = "'Barlow Condensed', sans-serif"
 const BODY = "'Inter Variable', sans-serif"
-const SIGNATURE_Y = CARD_H - 170
+const VORA = 72
+const DINS = CARD_W - 2 * VORA
+/** La franja del peu, amb la marca. */
+const PEU = 236
 
-interface Palette {
-  readonly bg: string
-  readonly bgDeep: string
-  readonly fg: string
-  readonly onBrand: string
-  readonly brand: string
-  readonly brandBright: string
-  readonly brandNumber: string
-  readonly secondary: string
-  readonly muted: string
-  readonly dim: string
-  readonly rule: string
-  readonly panel: string
-  /** Els mateixos colors amb un alfa, per als punts de degradat. */
-  readonly fade: (colour: string, alpha: number) => string
+/** Literals com a `cartell.css`: la targeta és un paper imprès i surt igual en els dos temes. */
+const NEGRE = '#1b1412'
+
+interface Tintes {
+  readonly vermell: string
+  readonly crema: string
 }
 
-/**
- * Es pinta un píxel i es llegeix amb `getImageData`, perquè el navegador resolgui
- * `oklch` i el gamut.
- */
-const SENTINEL = { r: 255, g: 0, b: 255 }
-
-function rgb(r: number, g: number, b: number): string {
-  return `rgb(${String(r)} ${String(g)} ${String(b)})`
-}
-
-function resolver(): (name: string, fallback: string) => string {
-  const probe = document.createElement('canvas')
-  probe.width = 1
-  probe.height = 1
-  const ctx = probe.getContext('2d', { willReadFrequently: true })
+function tintes(): Tintes {
   const style = getComputedStyle(document.documentElement)
-
-  return (name, fallback) => {
-    const value = style.getPropertyValue(name).trim()
-    if (ctx === null || value === '') return fallback
-
-    ctx.fillStyle = rgb(SENTINEL.r, SENTINEL.g, SENTINEL.b)
-    ctx.fillRect(0, 0, 1, 1)
-    ctx.fillStyle = value
-    ctx.fillRect(0, 0, 1, 1)
-
-    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
-    if (r === undefined || g === undefined || b === undefined) return fallback
-    if (r === SENTINEL.r && g === SENTINEL.g && b === SENTINEL.b) return fallback
-    return rgb(r, g, b)
-  }
-}
-
-/** `rgb(r g b)` → `rgb(r g b / a)`, que és l'única forma que fa aquest fitxer. */
-function fade(colour: string, alpha: number): string {
-  const match = /^rgb\((\d+) (\d+) (\d+)\)$/.exec(colour)
-  if (match === null) return colour
-  return `rgb(${match[1] ?? '0'} ${match[2] ?? '0'} ${match[3] ?? '0'} / ${String(alpha)})`
-}
-
-/**
- * Sempre el tema de nit, perquè la targeta no depengui de l'hora en què es comparteix.
- */
-function palette(): Palette {
-  const root = document.documentElement
-  const before = root.dataset.tema
-  root.dataset.tema = 'nit'
-  try {
-    return readPalette()
-  } finally {
-    if (before === undefined) delete root.dataset.tema
-    else root.dataset.tema = before
-  }
-}
-
-function readPalette(): Palette {
-  const read = resolver()
+  const read = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback
   return {
-    bg: read('--ds-bg-app', 'rgb(35 26 24)'),
-    bgDeep: read('--ds-bg-root', 'rgb(25 18 17)'),
-    fg: read('--ds-text-primary', 'rgb(247 242 239)'),
-    onBrand: read('--ds-text-on-brand', 'rgb(255 250 247)'),
-    brand: read('--ds-brand', 'rgb(226 60 52)'),
-    brandBright: read('--ds-brand-label-hi', 'rgb(255 176 166)'),
-    brandNumber: read('--ds-brand-accent-hi', 'rgb(255 125 111)'),
-    secondary: read('--ds-text-secondary', 'rgb(228 220 216)'),
-    muted: read('--ds-text-muted', 'rgb(171 159 153)'),
-    dim: read('--ds-text-dim', 'rgb(148 136 129)'),
-    rule: read('--ds-surface-7', 'rgb(75 63 60)'),
-    panel: read('--ds-bg-bar-solid', 'rgb(31 23 22)'),
-    fade,
+    vermell: read('--ds-brand-red', '#db0815'),
+    crema: read('--ds-text-on-brand', '#fff9ef'),
   }
 }
 
@@ -190,17 +117,18 @@ export async function drawCard(card: Card): Promise<Blob> {
   const ctx = canvas.getContext('2d')
   if (ctx === null) throw new Error('no_canvas')
 
-  const p = palette()
-  ctx.fillStyle = card.kind === 'diptych' ? p.bgDeep : p.bg
+  const t = tintes()
+  ctx.fillStyle = t.vermell
   ctx.fillRect(0, 0, CARD_W, CARD_H)
   ctx.textBaseline = 'alphabetic'
 
-  if (card.kind === 'checkin') drawCheckin(ctx, p, card)
-  else if (card.kind === 'ranking') drawRanking(ctx, p, card)
-  else if (card.kind === 'recap') drawRecap(ctx, p, card)
-  else drawDiptych(ctx, p, card)
+  if (card.kind === 'checkin') drawCheckin(ctx, t, card)
+  else if (card.kind === 'ranking') drawRanking(ctx, t, card)
+  else if (card.kind === 'recap') drawRecap(ctx, t, card)
+  else drawDiptych(ctx, t, card)
 
-  logo(ctx, p, mark, card.kind === 'diptych' ? CARD_H - 198 : SIGNATURE_Y)
+  const nit = card.kind === 'diptych' ? card : null
+  peu(ctx, t, mark, nit?.title ?? brand.name, nit?.subtitle ?? brand.tagline, nit?.badge ?? null)
 
   const blob = await new Promise<Blob | null>((resolve) => {
     canvas.toBlob(resolve, 'image/png')
@@ -211,20 +139,18 @@ export async function drawCard(card: Card): Promise<Blob> {
 
 async function loadFonts(): Promise<void> {
   if (typeof document.fonts === 'undefined') return
-  const wanted = [
-    `700 32px ${DISPLAY}`,
-    ...[600, 700, 800].map((weight) => `${String(weight)} 32px ${BODY}`),
-  ]
-  // Mai no rebutja: una cara que no carrega és una targeta amb la lletra de
-  // reserva, que és pitjor que la bona però molt millor que no tenir-ne cap.
-  await Promise.all(wanted.map((f) => document.fonts.load(f).catch(() => undefined)))
+  // Una lletra que no carrega dona una targeta amb la de reserva, i no cap targeta.
+  await Promise.all(
+    [`700 32px ${DISPLAY}`, `600 32px ${BODY}`].map((f) =>
+      document.fonts.load(f).catch(() => undefined),
+    ),
+  )
 }
 
 async function loadLogo(): Promise<HTMLImageElement | null> {
   if (brand.logo === null) return null
   const image = new Image()
-  // L'app importa un vector local. El mode anònim també permet exportar si una
-  // bifurcació configura un recurs que no es pot llegir de nou del canvas.
+  // Una bifurcació pot configurar un logotip que no es pugui llegir de nou del canvas.
   image.crossOrigin = 'anonymous'
   image.src = brand.logo.src
   try {
@@ -235,7 +161,10 @@ async function loadLogo(): Promise<HTMLImageElement | null> {
   }
 }
 
-// ── les peces que totes les targetes comparteixen ───────────────────────
+// ── les peces ───────────────────────────────────────────────────────────────
+
+const cartell = (mida: number) => `700 ${String(mida)}px ${DISPLAY}`
+const cos = (mida: number) => `600 ${String(mida)}px ${BODY}`
 
 /** La fotografia, cobrint una caixa, retallada des del mig com object-fit. */
 function cover(
@@ -245,515 +174,280 @@ function cover(
   y: number,
   w: number,
   h: number,
-): void {
-  if (image === null) return
-  const iw = 'width' in image ? image.width : 0
-  const ih = 'height' in image ? image.height : 0
-  if (iw === 0 || ih === 0) return
-
-  const scale = Math.max(w / iw, h / ih)
-  const dw = iw * scale
-  const dh = ih * scale
+): boolean {
+  if (image === null || image.width === 0 || image.height === 0) return false
+  const scale = Math.max(w / image.width, h / image.height)
+  const dw = image.width * scale
+  const dh = image.height * scale
   ctx.save()
   ctx.beginPath()
   ctx.rect(x, y, w, h)
   ctx.clip()
   ctx.drawImage(image, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh)
   ctx.restore()
+  return true
 }
 
-/** Un degradat vertical, perquè el text es llegeixi sobre qualsevol fotografia. */
-function scrim(
+/** La foto a una tinta, com als cartells. Sense `ctx.filter`, que a Safari no hi és. */
+function unaTinta(ctx: CanvasRenderingContext2D, image: CardImage, y: number, h: number): void {
+  const full = document.createElement('canvas')
+  full.width = CARD_W
+  full.height = h
+  const f = full.getContext('2d')
+  if (f === null || !cover(f, image, 0, 0, CARD_W, h)) return
+  f.globalCompositeOperation = 'saturation'
+  f.fillStyle = '#808080'
+  f.fillRect(0, 0, CARD_W, h)
+  f.globalCompositeOperation = 'color-dodge'
+  f.fillStyle = '#6a6a6a'
+  f.fillRect(0, 0, CARD_W, h)
+  f.globalCompositeOperation = 'destination-in'
+  const entra = f.createLinearGradient(0, 0, 0, h * 0.3)
+  entra.addColorStop(0, 'rgb(0 0 0 / 0)')
+  entra.addColorStop(1, 'rgb(0 0 0 / 1)')
+  f.fillStyle = entra
+  f.fillRect(0, 0, CARD_W, h)
+  ctx.save()
+  ctx.globalCompositeOperation = 'multiply'
+  ctx.drawImage(full, 0, y)
+  ctx.restore()
+}
+
+/** Una línia, encongida fins que hi cap. Torna la mida. */
+function encaixa(
   ctx: CanvasRenderingContext2D,
+  text: string,
+  ample: number,
+  font: (mida: number) => string,
+  des: number,
+  fins: number,
+): number {
+  let mida = des
+  ctx.font = font(mida)
+  while (mida > fins && ctx.measureText(text).width > ample) {
+    mida = Math.max(fins, Math.round(mida * 0.95))
+    ctx.font = font(mida)
+  }
+  return mida
+}
+
+/** La ratlla de dalt d'un cartell, amb una dada a cada costat. Torna on s'acaba. */
+function dades(
+  ctx: CanvasRenderingContext2D,
+  tinta: string,
   y: number,
-  h: number,
-  stops: readonly [number, string][],
+  esquerra: string,
+  dreta = '',
+): number {
+  ctx.fillStyle = tinta
+  ctx.textAlign = 'left'
+  const text = esquerra.toUpperCase()
+  encaixa(ctx, dreta === '' ? text : `${text}   ${dreta}`, DINS, cartell, 64, 34)
+  ctx.fillText(text, VORA, y)
+  ctx.textAlign = 'right'
+  ctx.fillText(dreta.toUpperCase(), CARD_W - VORA, y)
+  ctx.textAlign = 'left'
+  ctx.fillRect(VORA, y + 24, DINS, 8)
+  return y + 32
+}
+
+/** Cada línia, a l'amplada justa. Torna on s'acaba. */
+function titol(
+  ctx: CanvasRenderingContext2D,
+  tinta: string,
+  text: string,
+  y: number,
+  alt: number,
+): number {
+  // Una mica més alt del que hi cap: val més dues línies encongides que una de petita.
+  const linies = parteix(text, (1.35 * alt) / DINS).map((l) => {
+    ctx.font = cartell(100)
+    const gran = Math.min((100 * DINS) / ctx.measureText(l.text.toUpperCase()).width, 640)
+    return { text: l.text.toUpperCase(), gran }
+  })
+  const total = linies.reduce((suma, l) => suma + l.gran * 0.79, 0)
+  const k = Math.min(1, alt / total)
+  ctx.fillStyle = tinta
+  let base = y
+  for (const l of linies) {
+    const mida = l.gran * k
+    base += mida * 0.79
+    ctx.font = cartell(mida)
+    ctx.fillText(l.text, VORA, base)
+  }
+  return base
+}
+
+/** Text de lectura en les línies que calgui. Torna on s'acaba. */
+function frase(
+  ctx: CanvasRenderingContext2D,
+  tinta: string,
+  text: string,
+  y: number,
+  mida: number,
+): number {
+  ctx.fillStyle = tinta
+  ctx.font = cos(mida)
+  let base = y
+  let linia = ''
+  const posa = () => {
+    base += mida * 1.3
+    ctx.fillText(linia, VORA, base)
+  }
+  for (const mot of text.split(/\s+/)) {
+    const prova = linia === '' ? mot : `${linia} ${mot}`
+    if (linia !== '' && ctx.measureText(prova).width > DINS) {
+      posa()
+      linia = mot
+    } else linia = prova
+  }
+  if (linia !== '') posa()
+  return base
+}
+
+/** Una xifra i què vol dir, com els números de la porta. */
+function xifres(
+  ctx: CanvasRenderingContext2D,
+  tinta: string,
+  y: number,
+  quines: readonly { readonly value: string; readonly label: string }[],
 ): void {
-  const gradient = ctx.createLinearGradient(0, y, 0, y + h)
-  for (const [at, colour] of stops) gradient.addColorStop(at, colour)
-  ctx.fillStyle = gradient
-  ctx.fillRect(0, y, CARD_W, h)
+  const pas = DINS / quines.length
+  ctx.fillStyle = tinta
+  ctx.fillRect(VORA, y, DINS, 8)
+  quines.forEach(({ value, label }, i) => {
+    encaixa(ctx, value, pas - 30, cartell, 190, 80)
+    ctx.fillText(value, VORA + i * pas, y + 190)
+    encaixa(ctx, label, pas - 30, cos, 40, 24)
+    ctx.fillText(label, VORA + i * pas, y + 250)
+  })
 }
 
-/** Iguala l'amplada visible de la UI; els marges propis del SVG compten. */
-function logo(
+/** El peu negre: la marca i, a la seva dreta, el nom. */
+function peu(
   ctx: CanvasRenderingContext2D,
-  p: Palette,
+  t: Tintes,
   image: HTMLImageElement | null,
-  y: number,
-) {
-  const x = 80
-  const ink = 96
+  dalt: string,
+  baix: string,
+  dreta: string | null,
+): void {
+  const y = CARD_H - PEU
+  ctx.fillStyle = NEGRE
+  ctx.fillRect(0, y, CARD_W, PEU)
+  const marca = 116
+  const mig = y + PEU / 2
+  ctx.fillStyle = t.crema
+  ctx.textAlign = 'left'
   if (image !== null && brand.logo !== null) {
-    const scale = ink / brand.logo.ink
+    // Els marges del SVG compten: s'iguala l'amplada visible.
+    const scale = marca / brand.logo.ink
     const w = brand.logo.width * scale
     const h = brand.logo.height * scale
-    ctx.drawImage(image, x - (w - ink) / 2, y + (ink - h) / 2, w, h)
-    return
+    ctx.drawImage(image, VORA - (w - marca) / 2, mig - h / 2, w, h)
+  } else {
+    ctx.font = cartell(56)
+    ctx.fillText(brand.shortName, VORA, mig + 20, marca)
   }
-  ctx.textAlign = 'left'
-  ctx.fillStyle = p.fg
-  ctx.font = `700 36px ${DISPLAY}`
-  ctx.fillText(brand.shortName, x, y + 60, ink)
-}
-
-/** La marca més el nom de l'associació, a baix a l'esquerra de totes les targetes. */
-function signature(ctx: CanvasRenderingContext2D, p: Palette): void {
-  // Encongit per encaixar en lloc de tallar-se: el nom de l'associació és l'única
-  // cadena de la targeta que no pot acabar en punts suspensius.
-  const room = CARD_W - 202 - 80
-  ctx.textAlign = 'left'
-  ctx.fillStyle = p.fg
-  ctx.font = `800 ${String(fitOne(ctx, brand.name, room, (s) => `800 ${String(s)}px ${BODY}`, 38, 22))}px ${BODY}`
-  ctx.fillText(brand.name, 202, SIGNATURE_Y + 42, room)
-  ctx.fillStyle = p.secondary
-  ctx.font = `600 ${String(fitOne(ctx, brand.tagline, room, (s) => `600 ${String(s)}px ${BODY}`, 32, 20))}px ${BODY}`
-  ctx.fillText(brand.tagline, 202, SIGNATURE_Y + 88, room)
-}
-
-/** La barra de marca de 120×12 amb què s'obren tots els dibuixos. */
-function tick(ctx: CanvasRenderingContext2D, p: Palette, y: number): void {
-  ctx.fillStyle = p.brand
-  ctx.fillRect(80, y, 120, 12)
-}
-
-/**
- * Una etiqueta: petita, de lletra espaiada i en majúscules. El canvas no
- * té letter-spacing.
- */
-function tracked(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  em: number,
-  maxWidth = CARD_W - 160,
-): void {
-  const glyphs = [...text.toUpperCase()]
-
-  // La mida surt del px de la forma abreujada i no de `parseFloat(ctx.font)`,
-  // que llegeix el pes: `800 34px …` dona 800, i totes les etiquetes sortien
-  // amb 160 píxels entre lletra i lletra.
-  const sizeOf = (font: string) => Number(/(\d+(?:\.\d+)?)px/.exec(font)?.[1] ?? 16)
-  const widthAt = (size: number) =>
-    glyphs.reduce((sum, g) => sum + ctx.measureText(g).width, 0) + size * em * (glyphs.length - 1)
-
-  // El text espaiat és molt més ample que la cadena d'origen, i una data en català
-  // és més llarga que una data al dibuix. Encongeix-lo fins que hi càpiga en
-  // lloc de sortir de la targeta.
-  let size = sizeOf(ctx.font)
-  while (size > 18 && widthAt(size) > maxWidth) {
-    size = Math.max(18, Math.round(size * 0.94))
-    ctx.font = ctx.font.replace(/(\d+(?:\.\d+)?)px/, `${String(size)}px`)
-  }
-
-  const spacing = size * em
-  let cursor = x
-  for (const glyph of glyphs) {
-    ctx.fillText(glyph, cursor, y)
-    cursor += ctx.measureText(glyph).width + spacing
-  }
-}
-
-/** El canvas no parteix ni talla el text: s'encongeix fins que hi cap. */
-function fitLines(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  maxWidth: number,
-  font: (size: number) => string,
-  from: number,
-  to: number,
-  maxLines: number,
-): { readonly size: number; readonly lines: readonly string[] } {
-  let size = from
-  let lines: string[] = []
-  while (size > to) {
-    ctx.font = font(size)
-    lines = wrap(ctx, text, maxWidth)
-    const widest = Math.max(...lines.map((l) => ctx.measureText(l).width))
-    if (lines.length <= maxLines && widest <= maxWidth) break
-    size = Math.max(to, Math.round(size * 0.94))
-  }
-  ctx.font = font(size)
-  if (lines.length === 0) lines = wrap(ctx, text, maxWidth)
-  return { size, lines }
-}
-
-/** Una línia, encongida fins que hi cap. Per als noms d'una sola línia. */
-function fitOne(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  maxWidth: number,
-  font: (size: number) => string,
-  from: number,
-  to: number,
-): number {
-  let size = from
-  ctx.font = font(size)
-  while (size > to && ctx.measureText(text).width > maxWidth) {
-    size = Math.max(to, Math.round(size * 0.94))
-    ctx.font = font(size)
-  }
-  return size
-}
-
-/** Creix cap amunt perquè els titulars s'ancoren per baix. */
-function wrapUp(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  bottom: number,
-  maxWidth: number,
-  lineHeight: number,
-): void {
-  const words = text.split(/\s+/).filter((w) => w !== '')
-  const lines: string[] = []
-  let line = ''
-  for (const word of words) {
-    const candidate = line === '' ? word : `${line} ${word}`
-    if (ctx.measureText(candidate).width > maxWidth && line !== '') {
-      lines.push(line)
-      line = word
-    } else {
-      line = candidate
-    }
-  }
-  if (line !== '') lines.push(line)
-
-  let y = bottom - (lines.length - 1) * lineHeight
-  for (const each of lines) {
-    ctx.fillText(each, x, y)
-    y += lineHeight
-  }
-}
-
-/** Una píndola plena amb text a dins, mesurada segons el seu propi text. */
-function chip(ctx: CanvasRenderingContext2D, p: Palette, text: string, x: number, y: number): void {
-  ctx.font = `800 40px ${BODY}`
-  const w = ctx.measureText(text).width + 60
-  ctx.fillStyle = p.brand
-  ctx.fillRect(x, y, w, 84)
-  ctx.fillStyle = p.onBrand
-  ctx.fillText(text, x + 30, y + 56)
-}
-
-// ── les quatre targetes ─────────────────────────────────────────────────
-
-function drawCheckin(ctx: CanvasRenderingContext2D, p: Palette, card: CheckinCard): void {
-  cover(ctx, card.photo, 0, 0, CARD_W, CARD_H)
-  if (card.photo !== null) {
-    scrim(ctx, 0, CARD_H, [
-      [0, p.fade(p.bgDeep, 0.84)],
-      [0.14, p.fade(p.bgDeep, 0.84)],
-      [0.34, p.fade(p.bg, 0.12)],
-      [0.74, p.fade(p.bg, 0.82)],
-      [1, p.fade(p.bgDeep, 0.97)],
-    ])
-  }
-
-  tick(ctx, p, 190)
-  ctx.textAlign = 'left'
-  ctx.fillStyle = p.brandBright
-  ctx.font = `800 36px ${BODY}`
-  tracked(ctx, card.when, 80, 262, 0.2)
-
-  ctx.fillStyle = p.fg
-  const head = fitLines(
-    ctx,
-    card.headline.toUpperCase(),
-    CARD_W - 160,
-    (size) => `700 ${String(size)}px ${DISPLAY}`,
-    208,
-    96,
-    3,
-  )
-  wrapUp(ctx, card.headline.toUpperCase(), 80, CARD_H - 470, CARD_W - 160, head.size * 0.82)
-
-  // fitOne deixa ctx.font a la mida a què ha arribat, que és el que cal aquí: el
-  // valor de retorn només serveix quan s'ha de mesurar contra ell.
-  ctx.fillStyle = p.secondary
-  fitOne(ctx, card.what, CARD_W - 160, (size) => `700 ${String(size)}px ${BODY}`, 60, 34)
-  ctx.fillText(card.what, 80, CARD_H - 470 + 104, CARD_W - 160)
-
-  if (card.count !== null) chip(ctx, p, card.count, 80, CARD_H - 470 + 138)
-
-  signature(ctx, p)
-}
-
-function drawRanking(ctx: CanvasRenderingContext2D, p: Palette, card: RankingCard): void {
-  cover(ctx, card.photo, 0, 0, CARD_W, 640)
-  if (card.photo !== null) {
-    scrim(ctx, 0, 640, [
-      [0, p.fade(p.bgDeep, 0.84)],
-      [0.35, p.fade(p.bgDeep, 0.84)],
-      [0.65, p.fade(p.bg, 0.2)],
-      [1, p.bg],
-    ])
-  }
-
-  tick(ctx, p, 150)
-  ctx.textAlign = 'left'
-  ctx.fillStyle = p.brandBright
-  ctx.font = `800 36px ${BODY}`
-  tracked(ctx, card.eyebrow, 80, 222, 0.2)
-
-  // Sense fotografia, els 640 píxels de dalt són un rectangle buit, així que tot
-  // el bloc puja a dins. Els dibuixos tenen una versió de cada targeta sense
-  // imatge, i això és el que vol dir aquí.
-  const top = card.photo === null ? 340 : 690
-
-  ctx.fillStyle = p.brandNumber
-  ctx.font = `700 330px ${DISPLAY}`
-  ctx.fillText(card.delta, 80, top + 250)
-  const deltaWidth = ctx.measureText(card.delta).width
-
-  ctx.fillStyle = p.muted
-  ctx.font = `800 46px ${BODY}`
-  tracked(ctx, card.deltaLabel, 120 + deltaWidth, top + 78, 0.14, CARD_W - 200 - deltaWidth)
-  ctx.fillStyle = p.fg
-  fitOne(
-    ctx,
-    card.deltaSub,
-    CARD_W - 200 - deltaWidth,
-    (size) => `700 ${String(size)}px ${BODY}`,
-    54,
-    32,
-  )
-  ctx.fillText(card.deltaSub, 120 + deltaWidth, top + 152)
-
-  // El moviment en si: ratllat, després una fletxa, després on ets ara.
-  const row = top + 420
-  ctx.fillStyle = p.dim
-  ctx.font = `700 96px ${DISPLAY}`
-  ctx.fillText(card.from, 80, row)
-  const fromWidth = ctx.measureText(card.from).width
-  // Travessat pel mig dels números, a un terç de la mida per sobre de la
-  // línia de base.
-  ctx.fillRect(80, row - 96 * 0.33, fromWidth, 6)
-
-  let x = 80 + fromWidth + 30
-  ctx.font = `800 74px ${BODY}`
-  ctx.fillText('→', x, row)
-  x += ctx.measureText('→').width + 30
-
-  ctx.fillStyle = p.fg
-  ctx.font = `700 150px ${DISPLAY}`
-  ctx.fillText(card.to, x, row)
-  x += ctx.measureText(card.to).width + 30
-
-  ctx.fillStyle = p.muted
-  ctx.font = `700 44px ${BODY}`
-  ctx.fillText(card.outOf, x, row)
-
-  // Dos panells, separats per una línia fina, i el de la dreta omplert quan hi ha
-  // un segon fet que valgui la pena omplir-lo.
-  const panelY = CARD_H - 430 - 200
-  const both = card.extra !== null && card.extraLabel !== null
-  const width = both ? (CARD_W - 160 - 2) / 2 : CARD_W - 160
-  ctx.fillStyle = p.rule
-  ctx.fillRect(80, panelY, CARD_W - 160, 200)
-  panel(ctx, p, 80, panelY, width, 200, card.points, card.pointsLabel, false)
-  // Un sol fet ocupa tota la franja en lloc de deixar una meitat buida. El dibuix
-  // en té dos perquè tenia un segon fet; una caixa buida al costat d'una de plena
-  // sembla que no ha carregat.
-  if (both && card.extra !== null && card.extraLabel !== null) {
-    panel(ctx, p, 82 + width, panelY, width, 200, card.extra, card.extraLabel, true)
-  }
-
-  signature(ctx, p)
-}
-
-function drawRecap(ctx: CanvasRenderingContext2D, p: Palette, card: RecapCard): void {
-  cover(ctx, card.photo, 0, 0, CARD_W, CARD_H)
-  if (card.photo !== null) {
-    scrim(ctx, 0, CARD_H, [
-      [0, p.fade(p.bgDeep, 0.86)],
-      [0.42, p.fade(p.bgDeep, 0.84)],
-      [0.52, p.fade(p.bg, 0.42)],
-      [0.66, p.fade(p.bg, 0.88)],
-      [1, p.bgDeep],
-    ])
-  }
-
-  tick(ctx, p, 190)
-  ctx.textAlign = 'left'
-  ctx.fillStyle = p.brandBright
-  ctx.font = `800 36px ${BODY}`
-  tracked(ctx, card.eyebrow, 80, 262, 0.2)
-
-  ctx.fillStyle = p.fg
-  const head = fitLines(
-    ctx,
-    card.headline.toUpperCase(),
-    CARD_W - 160,
-    (size) => `700 ${String(size)}px ${DISPLAY}`,
-    172,
-    80,
-    3,
-  )
-  let y = 302 + head.size * 0.82
-  for (const line of head.lines) {
-    ctx.fillText(line, 80, y)
-    y += head.size * 0.82
-  }
-
-  // La franja d'estadístiques: columnes iguals, separades per una línia fina, i
-  // l'última omplerta.
-  const stats = card.stats.slice(0, 3)
-  if (stats.length > 0) {
-    const stripY = CARD_H - 430 - 240
-    const gap = 2
-    const width = (CARD_W - 160 - gap * (stats.length - 1)) / stats.length
-    ctx.fillStyle = p.rule
-    ctx.fillRect(80, stripY, CARD_W - 160, 240)
-    stats.forEach((stat, index) => {
-      panel(
-        ctx,
-        p,
-        80 + index * (width + gap),
-        stripY,
-        width,
-        240,
-        stat.value,
-        stat.label,
-        index === stats.length - 1,
-      )
-    })
-
-    if (card.footnote !== null) {
-      ctx.fillStyle = p.secondary
-      const note = fitLines(
-        ctx,
-        card.footnote,
-        CARD_W - 160,
-        (size) => `700 ${String(size)}px ${BODY}`,
-        52,
-        34,
-        3,
-      )
-      let noteY = stripY + 240 + note.size + 26
-      for (const line of note.lines) {
-        ctx.fillText(line, 80, noteY)
-        noteY += note.size * 1.27
-      }
-    }
-  }
-
-  signature(ctx, p)
-}
-
-function drawDiptych(ctx: CanvasRenderingContext2D, p: Palette, card: DiptychCard): void {
-  const half = 806
-  drawHalf(ctx, p, card.entry, 0, half, card.entryLabel, card.entryTime, 150)
-  ctx.fillStyle = p.brand
-  ctx.fillRect(0, half, CARD_W, 8)
-  drawHalf(ctx, p, card.exit, half + 8, half, card.exitLabel, card.exitTime, 130)
-
-  // El peu: la marca i la nit a l'esquerra, i quant ha durat a la dreta, sobre
-  // una banda sòlida perquè mai no caigui sobre una fotografia.
-  const footY = CARD_H - 300
-  ctx.fillStyle = p.bgDeep
-  ctx.fillRect(0, footY, CARD_W, 300)
-
-  // La insígnia de la dreta ocupa el seu propi espai, així que el títol té menys
-  // que l'amplada total on viure.
-  const room = CARD_W - 202 - 80 - (card.badge === null ? 0 : 280)
-  ctx.textAlign = 'left'
-  ctx.fillStyle = p.fg
-  ctx.font = `800 ${String(fitOne(ctx, card.title, room, (s) => `800 ${String(s)}px ${BODY}`, 38, 22))}px ${BODY}`
-  ctx.fillText(card.title, 202, footY + 144, room)
-  ctx.fillStyle = p.secondary
-  ctx.font = `600 ${String(fitOne(ctx, card.subtitle, room, (s) => `600 ${String(s)}px ${BODY}`, 32, 20))}px ${BODY}`
-  ctx.fillText(card.subtitle, 202, footY + 190, room)
-
-  if (card.badge !== null) {
+  const x = VORA + marca + 36
+  let lloc = CARD_W - VORA - x
+  if (dreta !== null) {
     ctx.textAlign = 'right'
-    ctx.fillStyle = p.brandNumber
-    ctx.font = `700 62px ${DISPLAY}`
-    ctx.fillText(card.badge, CARD_W - 80, footY + 172)
+    ctx.font = cartell(84)
+    ctx.fillText(dreta, CARD_W - VORA, mig + 30)
+    lloc -= ctx.measureText(dreta).width + 30
     ctx.textAlign = 'left'
   }
+  encaixa(ctx, dalt, lloc, cos, 40, 24)
+  ctx.fillText(dalt, x, mig - 6, lloc)
+  encaixa(ctx, baix, lloc, cos, 34, 22)
+  ctx.fillText(baix, x, mig + 46, lloc)
 }
 
-function drawHalf(
+// ── les quatre targetes ─────────────────────────────────────────────────────
+
+/** Mentre passa, a una tinta, com el cartell de la paret. */
+function drawCheckin(ctx: CanvasRenderingContext2D, t: Tintes, card: CheckinCard): void {
+  unaTinta(ctx, card.photo, 620, CARD_H - PEU - 620)
+  const y = dades(ctx, t.crema, 170, card.when)
+  titol(ctx, t.crema, card.headline, y + 56, 760)
+  const sota = CARD_H - PEU - (card.count === null ? 70 : 134)
+  ctx.fillStyle = t.crema
+  encaixa(ctx, card.what.toUpperCase(), DINS, cartell, 84, 44)
+  ctx.fillText(card.what.toUpperCase(), VORA, sota)
+  if (card.count !== null) {
+    encaixa(ctx, card.count, DINS, cos, 44, 28)
+    ctx.fillText(card.count, VORA, sota + 66)
+  }
+}
+
+function drawRanking(ctx: CanvasRenderingContext2D, t: Tintes, card: RankingCard): void {
+  unaTinta(ctx, card.photo, 700, CARD_H - PEU - 700)
+  let y = dades(ctx, t.crema, 170, card.eyebrow)
+  y = titol(ctx, t.crema, card.delta, y + 60, 620)
+  ctx.fillStyle = t.crema
+  const que = `${card.deltaLabel} ${card.deltaSub}`.toUpperCase()
+  encaixa(ctx, que, DINS, cartell, 120, 52)
+  ctx.fillText(que, VORA, y + 150)
+
+  // D'on vens, ratllat, i on ets.
+  const linia = y + 400
+  ctx.font = cartell(150)
+  ctx.fillText(card.from, VORA, linia)
+  const vella = ctx.measureText(card.from).width
+  ctx.fillRect(VORA - 8, linia - 58, vella + 16, 10)
+  ctx.font = cartell(240)
+  ctx.fillText(card.to, VORA + vella + 60, linia)
+  const nova = ctx.measureText(card.to).width
+  ctx.font = cos(44)
+  ctx.fillText(card.outOf, VORA + vella + nova + 90, linia)
+
+  xifres(ctx, t.crema, CARD_H - PEU - 330, [
+    { value: card.points, label: card.pointsLabel },
+    ...(card.extra === null || card.extraLabel === null
+      ? []
+      : [{ value: card.extra, label: card.extraLabel }]),
+  ])
+}
+
+/** Ja ha passat: la foto en color a dalt, i res a sobre. */
+function drawRecap(ctx: CanvasRenderingContext2D, t: Tintes, card: RecapCard): void {
+  const foto = cover(ctx, card.photo, 0, 0, CARD_W, 720)
+  const stats = card.stats.slice(0, 3)
+  const baix = CARD_H - PEU - (stats.length === 0 ? 60 : 330)
+  let y = dades(ctx, t.crema, foto ? 830 : 170, card.eyebrow)
+  const nota = card.footnote === null ? 0 : 150
+  y = titol(ctx, t.crema, card.headline, y + 50, Math.min(foto ? 500 : 900, baix - y - 90 - nota))
+  if (card.footnote !== null) frase(ctx, t.crema, card.footnote, y + 24, 44)
+  if (stats.length > 0) xifres(ctx, t.crema, baix, stats)
+}
+
+function drawDiptych(ctx: CanvasRenderingContext2D, t: Tintes, card: DiptychCard): void {
+  const meitat = (CARD_H - PEU - 10) / 2
+  half(ctx, t, card.entry, 0, meitat, `${card.entryLabel} ${card.entryTime}`)
+  ctx.fillStyle = t.crema
+  ctx.fillRect(0, meitat, CARD_W, 10)
+  half(ctx, t, card.exit, meitat + 10, meitat, `${card.exitLabel} ${card.exitTime}`)
+}
+
+function half(
   ctx: CanvasRenderingContext2D,
-  p: Palette,
+  t: Tintes,
   image: CardImage,
   y: number,
   h: number,
-  label: string,
-  time: string,
-  labelTop: number,
+  text: string,
 ): void {
-  cover(ctx, image, 0, y, CARD_W, h)
-  if (image === null) {
-    // Sense fotografia, sense fingir: el panell és pla i l'hora sosté la meitat tot
-    // sol. Els dibuixos tenen aquest cas per a la meitat d'entrada, i és el comú:
-    // la càmera de la porta està apagada per defecte.
-    ctx.fillStyle = p.bg
-    ctx.fillRect(0, y, CARD_W, h)
-  } else {
-    scrim(ctx, y, h, [
-      [0, p.fade(p.bgDeep, 0.84)],
-      [0.35, p.fade(p.bgDeep, 0.84)],
-      [0.6, p.fade(p.bg, 0.05)],
-      [1, p.fade(p.bgDeep, 0.5)],
-    ])
+  const foto = cover(ctx, image, 0, y, CARD_W, h)
+  const etiqueta = text.toUpperCase()
+  if (!foto) {
+    titol(ctx, t.crema, etiqueta, y + 90, h - 180)
+    return
   }
-
-  ctx.textAlign = 'left'
-  ctx.fillStyle = p.brandBright
-  ctx.font = `800 34px ${BODY}`
-  tracked(ctx, label, 60, y + labelTop, 0.2)
-
-  ctx.fillStyle = p.fg
-  ctx.font = `700 132px ${DISPLAY}`
-  ctx.fillText(time, 60, y + labelTop + 130)
-}
-
-/** Una cel·la d'estadístiques: un número gran sobre una etiqueta espaiada. */
-function panel(
-  ctx: CanvasRenderingContext2D,
-  p: Palette,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  value: string,
-  label: string,
-  filled: boolean,
-): void {
-  // Una ombra sota la targeta, no la targeta mateixa: els dibuixos les posen a
-  // 0,14 sobre un fons de 0,15, i un panell del mateix color que el que hi ha
-  // darrere no és un panell, és text solt.
-  ctx.fillStyle = filled ? p.brand : p.panel
-  ctx.fillRect(x, y, w, h)
-
-  const size = h >= 240 ? 104 : 92
-  ctx.textAlign = 'left'
-  ctx.fillStyle = filled ? p.onBrand : p.fg
-  ctx.font = `700 ${String(size)}px ${DISPLAY}`
-  ctx.fillText(value, x + 34, y + 40 + size * 0.78)
-
-  ctx.fillStyle = filled ? p.onBrand : p.muted
-  ctx.font = `800 ${String(h >= 240 ? 26 : 30)}px ${BODY}`
-  tracked(ctx, label, x + 34, y + h - 46, 0.12, w - 68)
-}
-
-/** Wrapped lines, top-down. */
-function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
-  const words = text.split(/\s+/).filter((w) => w !== '')
-  const lines: string[] = []
-  let line = ''
-  for (const word of words) {
-    const candidate = line === '' ? word : `${line} ${word}`
-    if (ctx.measureText(candidate).width > maxWidth && line !== '') {
-      lines.push(line)
-      line = word
-    } else {
-      line = candidate
-    }
-  }
-  if (line !== '') lines.push(line)
-  return lines
+  const mida = encaixa(ctx, etiqueta, DINS - 60, cartell, 92, 48)
+  const w = ctx.measureText(etiqueta).width + 60
+  ctx.fillStyle = t.vermell
+  ctx.fillRect(0, y + h - mida * 1.5, w + VORA - 30, mida * 1.5)
+  ctx.fillStyle = t.crema
+  ctx.fillText(etiqueta, VORA, y + h - mida * 0.4)
 }

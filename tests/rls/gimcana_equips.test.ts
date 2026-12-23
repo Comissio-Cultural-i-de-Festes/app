@@ -5,20 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { as, F, rpc, serviceClient } from './helpers'
 
 /**
- * Els equips de la gimcana, per Kong, amb tokens de debò i tots alhora.
- *
- * La casa rural (novembre del 2026) va posar tothom al primer equip: quaranta
- * mòbils obrint la gimcana el mateix minut veien tots els equips buits, perquè
- * cap transacció veu les files de les altres fins al commit. Des d'una sola
- * transacció de pgTAP això no es pot reproduir; aquí sí: sis socis criden
- * `gimcana_for_event` a la vegada i es mira on ha caigut cadascú.
- *
- * I el mode junta per la porta de debò: ningú no cau sol, la junta posa la
- * gent amb `admin_set_team`, i un soci que ho intenta rep un 42501, no una
- * resposta buida que sembli un èxit.
- *
- * REEXECUTABLE: dues activitats noves a cada execució, que al final
- * s'esborren i s'emporten gimcanes, equips i membres.
+ * El repartiment d'equips amb sis socis alhora, que pgTAP no pot reproduir des d'una sola
+ * transacció. També el mode junta i el 42501 del soci.
  */
 
 const SORTEIG = randomUUID()

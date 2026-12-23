@@ -14,13 +14,8 @@ beforeAll(async () => {
 
 describe('the home screen queries', () => {
   it('embeds the profile as one object, not a list of one', async () => {
-    // Clau forana amb nom, no un `profiles(...)` a seques: attendances apunta a
-    // profiles dues vegades, així que PostgREST es nega a endevinar i retorna
-    // PGRST201.
-    //
-    // Un sol literal de cadena, no una concatenació: supabase-js llegeix la
-    // llista de select a nivell de tipus, i tot el que no pot veure com a
-    // literal cau a una forma de fila desconeguda.
+    // Clau forana amb nom: attendances apunta dos cops a profiles (PGRST201). En un sol literal, o
+    // supabase-js perd els tipus.
     const { data, error } = await member
       .from('attendances')
       .select(
@@ -153,11 +148,8 @@ describe('answering from the home screen', () => {
 
 describe('the profile screen queries', () => {
   it("gives an admin their own points and not the association's", async () => {
-    // points_log té dues polítiques de select: les teves pròpies files, i tot el
-    // llibre per a un admin. Confiar en la seguretat a nivell de fila per acotar
-    // «els meus punts» funciona perfectament per a un soci normal, però mostra a
-    // algú de la junta tots els punts atorgats com si fossin seus — que és
-    // exactament el que feia la pantalla de perfil fins que es va afegir el filtre.
+    // `points_log` deixa veure tot el llibre a un admin: cal filtrar per usuari encara que hi hagi
+    // RLS.
     const junta = await as('junta_alfa')
     const me = (await junta.auth.getUser()).data.user?.id ?? ''
 
@@ -181,12 +173,7 @@ describe('the profile screen queries', () => {
   })
 
   it('scopes «les meves al calendari» by hand, because attendances cannot', async () => {
-    // La mateixa forma que el cas de points_log de dalt, i pitjor, perquè aquí
-    // l'ampliació no és només per a admins: `att_select_public_si` deixa que
-    // CADA soci actiu llegeixi els «sí» de tothom, a propòsit, ja que la llista
-    // de qui hi va és pública. Així que la seguretat a nivell de fila no pot
-    // acotar «els meus» de cap manera, i la fila del calendari donava a qui la
-    // premia tots els esdeveniments als quals algú aniria.
+    // `att_select_public_si` deixa llegir els «sí» de tothom: la RLS no acota «els meus».
     const alfa = await as('alfa')
     const me = (await alfa.auth.getUser()).data.user?.id ?? ''
 
@@ -362,10 +349,8 @@ describe('the hours counter', () => {
   })
 
   it('publishes the two new columns without widening which rows come back', async () => {
-    // Són a `events`, sobre el qual cada soci té un SELECT de taula completa, així
-    // que són públiques per disseny. El que val la pena demostrar és que no han
-    // arribat amb una fila: un esdeveniment no publicat i una reunió de l'àmbit
-    // de la junta han de continuar mancant.
+    // Són a `events`, que és públic: es comprova que no arriben els no publicats ni les reunions de
+    // junta.
     const { data, error } = await member
       .from('events_public')
       .select('id, minuts_memoria, a_la_uni')

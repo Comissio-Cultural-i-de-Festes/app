@@ -57,10 +57,8 @@ describe('sign-in emails', () => {
       })
 
       it('keeps the six-digit code, the only way in from the iOS icon', () => {
-        // Una app a la pantalla d'inici té el seu propi emmagatzematge. Un enllaç
-        // demanat allà s'obre a Safari i es completa al lloc equivocat, i el
-        // verificador PKCE tampoc és a Safari — així que sense el codi no hi ha
-        // manera de passar.
+        // Una app a la pantalla d'inici té el seu emmagatzematge: l'enllaç s'obre a Safari, i sense
+        // el codi no s'hi entra.
         expect(t.body).toContain('{{ .Token }}')
       })
 

@@ -1,24 +1,6 @@
 /**
- * Prou IndexedDB per a `src/lib/queue.ts`, i res més.
- *
- * jsdom no en porta, i sense això `queue.ts` es queda a la branca de «no hi ha
- * on desar» i qualsevol prova de la cua passa perquè no fa res. El que imita
- * és el que la cua fa servir: obrir amb versió, crear magatzems, les sis
- * operacions, cadascuna asíncrona i en ordre, amb `onsuccess` i
- * `addEventListener('success')` com el navegador, i la transacció que acaba
- * amb `oncomplete` quan no li queda res per fer. No hi ha índexs ni cursors,
- * perquè la cua no en fa servir cap.
- *
- * I ELS CAMINS DOLENTS DE L'OBERTURA, que són els que deixaven la cua callada
- * per a tota la vida de la pàgina: una obertura que falla, una que no contesta
- * fins que la prova ho diu, obertures que esperen en fila, i una versió nova
- * que ha d'esperar que una connexió vella es tanqui (`versionchange` a la
- * vella, `blocked` a la nova si la vella no plega). Més l'escriptura que el
- * disc refusa. Es demanen amb el que torna
- * `installFakeIndexedDb()`; qui no demana res té l'IndexedDB de sempre.
- *
- * No és una dependència, a posta: una de nova només per a proves no s'ha
- * guanyat el lloc mentre això càpiga en una pantalla.
+ * Prou IndexedDB per provar `src/lib/queue.ts`, que jsdom no en porta. També imita els errors
+ * d'obertura, `versionchange` i les escriptures refusades.
  */
 
 type Listener = () => void

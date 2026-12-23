@@ -3,28 +3,8 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { F, as, serviceClient } from './helpers'
 
 /**
- * La tanca de l'Instagram, vista des d'on l'app la viu: Kong, PostgREST i un
- * testimoni de debò.
- *
- * PER QUÈ CAL AQUÍ I NO NOMÉS AL pgTAP. El 455 i el 456 proven la regla des de
- * dins de la base de dades, i fan bé de provar-la. El que no poden veure és la
- * RESPOSTA: la migració 79 va triar fixar el valor vell en comptes de petar, i
- * la conseqüència d'aquella tria és el que rep qui escriu —un 200, no un
- * 42501—. Això no té cap signatura a nivell d'SQL: un `update` de pgTAP que no
- * mou res i un que peta es distingeixen amb un `throws_ok`, però la diferència
- * entre «204 sense dir res» i «200 amb la fila corregida a dins» només existeix
- * un cop PostgREST ha format la resposta. La decisió estava escrita a la
- * migració i no la comprovava ningú.
- *
- * I la segona meitat importa igual: `profiles_update_admin` hi és perquè la
- * junta pugui corregir un nom mal escrit, i una tanca massa ampla se l'enduria
- * sense que cap prova del 455 se n'adonés.
- *
- * NOM NOU A CADA EXECUCIÓ. Aquesta suite escriu sobre la base de dades i no
- * desfà res: amb una constant, la segona passada comprovaria el que hi va
- * deixar la primera.
- *
- * Gent inventada, com a tot el repositori.
+ * La tanca de l'Instagram per PostgREST: la migració 79 conserva el valor vell i respon 200. La
+ * junta encara ha de poder corregir un nom. Handle nou a cada execució.
  */
 describe('the Instagram handle is written by the member whose row it is, and by nobody else', () => {
   const seu = `bravo_${String(Date.now())}`.slice(0, 30)

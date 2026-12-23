@@ -6,28 +6,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { type Client, anonClient, as, F, rpc, serviceClient } from './helpers'
 
 /**
- * El perfil d'un altre soci, arribat com hi arriba l'app: per Kong, per
- * PostgREST i amb un token de debò.
- *
- * QUÈ AFEGEIX AIXÒ SOBRE LA 450, que ja prova les mateixes dues funcions des de
- * dins de la base. Tres coses que pgTAP no pot veure:
- *
- *   Els noms de les columnes que arriben. `member_badges()` torna `titol` i no
- *   `titulo`, i el client llegeix `row.titol`. Un canvi de nom a la migració
- *   passa el `select` de pgTAP i deixa la pantalla amb totes les llegendes
- *   buides, sense cap error enlloc.
- *
- *   La forma de l'incrustat de les nits. `events(...)` arriba com un objecte i
- *   no com una llista d'un, i `row.events?.starts_at` sobre una llista és
- *   `undefined`: la data desapareix i la llista s'ordena sola pel no-res.
- *
- *   Que `anon` reb un error i no una llista buida. Des de dins, un `revoke`
- *   absent i una política que filtra són indistingibles si la taula està buida.
- *
- * REEXECUTABLE, com tot aquest directori: no escriu res. La comprovació que
- * `member_badges()` no reparteix insígnies es fa comptant abans i després de la
- * crida, que és una propietat i no un valor concret, i per tant no depèn de
- * quantes n'hi hagi quan la suite s'executi per segona vegada.
+ * El perfil d'un altre soci per PostgREST: noms de columna, forma de l'incrustat de les nits i
+ * error per a `anon`. No escriu res.
  */
 
 let member: Client
@@ -92,13 +72,7 @@ describe('les insígnies d’un altre soci', () => {
     expect(error).toBeNull()
     expect(Array.isArray(data)).toBe(true)
 
-    // AMB ZERO FILES AQUESTA PROVA NO PROVA RES, i abans se n’anava en silenci:
-    // la comprovació dels noms de columna vivia dins d’un `if (row !==
-    // undefined)`, o sigui que el dia que el seed deixés bravo sense cap
-    // insígnia, l’única asserció que justifica el fitxer sencer deixava de
-    // córrer i el fitxer sortia verd. PostgREST torna `[]` sense cap nom de
-    // columna a dins, així que la fila hi ha de ser: aquesta línia és la que
-    // converteix aquell silenci en un vermell.
+    // Ha d'haver-hi files: amb `[]` no es comprovaria cap nom de columna.
     expect(data?.length ?? 0).toBeGreaterThan(0)
 
     const row = data?.[0] ?? {}
@@ -232,20 +206,8 @@ describe('la capçalera i les nits del perfil, sense cap migració al darrere', 
       }
     }
 
-    // El mateix forat que a les insígnies, i aquí doble: un `for` sobre `data ??
-    // []` no falla mai quan no hi ha files, i l’`if` de dins tampoc quan
-    // l’incrustat arriba buit. Alfa té assistències al seed i el que això fixa
-    // és que en quedi alguna: sense cap, el fitxer diria que la forma de
-    // l’incrustat és correcta sense haver-ne vist cap.
-    //
-    // AQUEST CAS NO COBREIX L’EXCLUSIÓ DE LES REUNIONS DE JUNTA, i abans deia
-    // que sí: les quatre assistències d’Alfa són d’esdeveniments `abast =
-    // 'comi'` —una és una reunió, però de la comi— o sigui que cap fila no
-    // arriba mai amb `events` a null i la branca que això descrivia no es
-    // recorre. Qui comprova aquella regla, amb el seu control positiu al
-    // costat, és `supabase/tests/475_les_nits_del_perfil.test.sql`. Una nota
-    // que diu «això ja hi és cobert» dins d’un fitxer que existeix per cobrir
-    // és exactament el que fa que ningú no hi torni.
+    // Que hi hagi files amb l'incrustat ple. L'exclusió de les reunions de junta es prova a
+    // `supabase/tests/475_les_nits_del_perfil.test.sql`.
     expect(ambActivitat).toBeGreaterThan(0)
   })
 
@@ -262,33 +224,9 @@ describe('la capçalera i les nits del perfil, sense cap migració al darrere', 
 })
 
 /**
- * Per què el filtre de les nits ha de ser al client, dit per PostgREST.
- *
- * AQUEST BLOC NO COMPROVA QUE LA REUNIÓ DE JUNTA NO SURTI. Comprova el
- * contrari: que amb un token de la junta la base SÍ que la serveix, sencera i
- * amb el títol. No és cap defecte i no s'ha de tapar —`att_select_admin` i
- * `events_select_admin` hi són a posta, i d'allà en viu `/junta/reunions`—, i
- * és exactament el motiu pel qual «la reunió de junta no surt al perfil públic»
- * no pot ser cap propietat de l'esquema: la base fa el que ha de fer i la
- * pantalla és qui tria. Qui la tapa és `fetchMemberNights`, i qui ho prova és
- * `src/features/member/api.test.ts`.
- *
- * ÉS UNA REIXA, DONCS. El dia que algú decideixi moure la regla a la base —una
- * funció `definer`, com `member_badges()`— aquest bloc caurà, i caure és el que
- * ha de fer: aleshores el filtre del client sobra i s'ha de treure. Sense
- * aquesta prova, les dues còpies de la regla es quedarien totes dues i ningú no
- * sabria que una ja no cal.
- *
- * LES COLUMNES ES LLEGEIXEN DEL FITXER DE L'APP, com fa
- * `tests/award-points-allowlist` amb les migracions, i no s'importen: aquesta
- * suite no té l'àlies `@` ni les variables `VITE_*`, i donar-li'ls per treure
- * una cadena voldria dir muntar-li un segon client de Supabase —el de l'app—
- * al costat del que ja fa servir. El que es vol és que les dues no divergeixin,
- * i per això es comprova que la cadena d'aquí és la que `api.ts` té escrita:
- * una prova sobre una consulta que la pantalla ja no fa és pitjor que cap.
- *
- * REEXECUTABLE, com tot aquest directori: identificadors nous a cada execució i
- * les files es treuen al final.
+ * Amb un token de junta la base sí que serveix la reunió de junta: qui la filtra és
+ * `fetchMemberNights`. Les columnes han de ser les mateixes que a `api.ts`, i es comprova llegint
+ * el fitxer.
  */
 const NIGHT_COLUMNS =
   'event_id, events!attendances_event_id_fkey(abast, starts_at, tipo, event_details(ends_at), event_title(titulo))'

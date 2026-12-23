@@ -3,24 +3,8 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { type Client, F, anonClient, as, rpc, serviceClient } from './helpers'
 
 /**
- * Els avisos pendents i les dues RPC noves d'avisos, pel camí de l'app: Kong,
- * PostgREST i un token de debò.
- *
- * EL QUE AQUESTA CAPA VEU I EL pgTAP NO:
- *   · que PostgREST resol `avisa` sense PGRST203 amb el paràmetre nou per nom,
- *     que és com el crida el client —dues `avisa()` a la base no es veuen en
- *     cap SELECT, només en una crida real—;
- *   · que la política de lectura de `avisos_pendents` filtra també per l'API, i
- *     que les escriptures directes no tenen grant;
- *   · que l'enganxada automàtica corre quan el soci desa el telèfon per
- *     PostgREST, amb el seu token, i no només com a `postgres` dins d'una
- *     transacció.
- *
- * ES POT TORNAR A EXECUTAR. Aquesta suite escriu i no desfà res, o sigui que el
- * rellotge va dins del nom i del telèfon de cada pendent, i cap asserció no
- * compta files d'una taula: cada una mira les que ha fet ella. Els telèfons són
- * inventats, comencen per 9 i no poden ser el mòbil de ningú. L'únic que es
- * torna al seu lloc és el telèfon del soci que prova l'enganxada.
+ * Els avisos pendents per PostgREST amb un token real: RPC sense PGRST203, polítiques i enganxada
+ * automàtica. La suite no desfà res: cada passada usa els seus noms i telèfons inventats.
  */
 
 const RELLOTGE = String(Date.now()).slice(-6)

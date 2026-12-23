@@ -3,23 +3,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { F, as } from './helpers'
 
 /**
- * Qui ve de fora (migració 96), vist des d'on l'app ho escriu: PostgREST amb un
- * testimoni de debò.
- *
- * El 502 prova la regla des de dins. Aquí es prova que els dos camins que fa
- * servir el client —el primer cop, des de la sessió de la mateixa persona, i
- * la fitxa de la junta— arriben i tornen la fila, i que el refús del `check`
- * surt com un 23514 i no com un 200 buit.
- *
- * AMB EL PENDENT I NO AMB UN SOCI DE LA LLAVOR. Marcar algú com a extern li
- * buida l'escola, i un soci actiu sense escola canvia els recomptes de
- * `ranking_escoles_period` que llegeixen altres fitxers d'aquesta suite, que
- * corren al mateix temps. El pendent no compta enlloc, i és a més qui de debò
- * passa pel primer cop.
- *
- * TORNABLE A EXECUTAR. La suite no desfà res, així que la fila es deixa com la
- * deixa la llavor —sense escola i sense ser extern— abans i després, i es fa
- * des de la junta, que és un camí que també es prova.
+ * Qui ve de fora (migració 96), per PostgREST. S'usa el soci pendent perquè un actiu sense escola
+ * mouria els recomptes d'altres tests. Es deixa com a la llavor.
  */
 describe('a member from outside the schools says so, and the junta can correct it', () => {
   const deixaCom = async () => {

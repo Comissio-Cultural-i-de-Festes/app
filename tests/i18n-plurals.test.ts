@@ -6,30 +6,11 @@ import en from '../src/i18n/locales/en.json'
 import es from '../src/i18n/locales/es.json'
 
 /**
- * El zero té text propi, i el text propi es fa servir.
- *
- * `_zero` no és una categoria del CLDR per al català, el castellà ni l'anglès:
- * cap dels tres té regla per al zero, i el que li tocaria és `_other`. Però
- * i18next el tracta a part —amb `count === 0` i sense ordinal, prova `key_zero`
- * **abans** que `_other`— i això és una decisió de la llibreria, no de la
- * llengua. El dia que canviï, «Ningú marcat encara» es convertirà en «0
- * persones marcades» sense que res falli i sense que ningú ho miri.
- *
- * Passa a la pantalla de repartir punts: en obrir-la ningú està marcat, o sigui
- * que `count` val 0 en l'estat d'arribada, no en un cas de vora.
- *
- * La parella d'aquest fitxer és `i18n-parity.test.ts`, que comprova que les
- * tres llengües diguin les mateixes claus. Aquest comprova que la clau que hi
- * ha sigui la que surt.
+ * El zero té text propi: i18next prova `key_zero` abans que `_other`, encara que cap de les tres
+ * llengües no tingui aquesta categoria al CLDR.
  */
 
-/**
- * El català com a forma de les tres.
- *
- * `i18n-parity.test.ts` ja imposa que els tres fitxers portin les mateixes
- * claus, així que fer servir un d'ells com a tipus no amaga res: si es
- * desviessin, aquell test cau abans que aquest.
- */
+/** `i18n-parity.test.ts` ja imposa les mateixes claus als tres fitxers. */
 type Tree = typeof ca
 
 const LOCALES: { readonly code: string; readonly tree: Tree }[] = [

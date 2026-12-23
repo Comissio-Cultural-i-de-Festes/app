@@ -9,27 +9,9 @@ import type * as Finestra from '../../src/features/home/finestra'
 import { F, serviceClient, stack } from './helpers'
 
 /**
- * L'Inici d'un soci amb una casa rural a mig fer, per PostgREST.
- *
- * Els filtres de `home/finestra.ts` són un `or` amb un `and` a dins i dates
- * entre cometes, que és sintaxi de PostgREST i no de SQL: la prova unitària
- * en comprova el text i aquí es comprova que PostgREST els entén i tria el
- * que han de triar, a través de la vista que llegeix l'Inici i amb el token
- * d'un soci.
- *
- * Tres esdeveniments d'aquest fitxer, tots relatius a l'horitzó de la clau de
- * cau i no al rellotge, perquè el canvi d'hora a mitja prova no en mogui cap:
- *
- *   L'estada, començada fa vuit hores i que acaba d'aquí a dos dies. És el cas
- *   de la issue: ha de ser a dalt i no a «L'última vegada».
- *   Una festa sense final començada fa vuit hores: les sis hores de sempre,
- *   que la treuen de dalt.
- *   Una festa amb final que ja ha arribat, començada fa menys de sis hores: el
- *   final mana, com a la fitxa.
- *
- * Identificadors fixos i `upsert`, perquè aquesta suite no desfà res i la
- * passada d'ahir no ha de deixar res mort; i se'n van al final, perquè
- * l'estada seria el hero de tothom qui obrís l'Inici en aquesta base.
+ * L'Inici amb una estada a mig fer, per PostgREST: comprova que entén els filtres de
+ * `home/finestra.ts`. Els esdeveniments són relatius a l'horitzó de la clau de cau i s'esborren al
+ * final, perquè l'estada sortiria a l'Inici de tothom.
  */
 
 const ESTADA = '00000000-0000-4000-8000-00000000ec01'

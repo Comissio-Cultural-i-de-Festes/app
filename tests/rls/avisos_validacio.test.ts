@@ -3,20 +3,9 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { type Client, F, anonClient, as, rpc } from './helpers'
 
 /**
- * Un avís el proposa una persona de la junta i el valida una altra (migració
- * 93), pel camí de l'app: Kong, PostgREST i un token de debò.
- *
- * EL QUE AQUESTA CAPA VEU I EL pgTAP NO:
- *   · que el HINT arriba al client —`error.hint`—, que és el que `errorKey`
- *     llegeix per dir «l'has proposat tu» en comptes de «no ho pots fer tu»;
- *   · que `valida_avis` es resol per nom sense cap sobrecàrrega;
- *   · que la política amaga el proposat al soci per l'API, amb una llista buida
- *     i no un error, i que l'hi ensenya en validar-lo.
- *
- * ES POT TORNAR A EXECUTAR. La suite no desfà res: cada cas fa els seus avisos
- * amb el rellotge a la nota i només mira els que ha fet. Gairebé tots són de
- * zero punts; el que en resta un el torna a retirar al final, perquè el sostre
- * del curs compta les compensacions i cent passades no hi han d'arribar.
+ * Un proposa l'avís i un altre el valida (migració 93), per PostgREST: el HINT arriba al client i
+ * la política amaga les propostes. Cada passada fa els seus avisos; el que resta punts es retira al
+ * final pel sostre del curs.
  */
 
 // Com els de `helpers.F`, escrit sencer: la fixture de la llavor.

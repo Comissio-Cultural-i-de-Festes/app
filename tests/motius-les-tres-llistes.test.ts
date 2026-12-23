@@ -7,38 +7,9 @@ import en from '@/i18n/locales/en.json'
 import es from '@/i18n/locales/es.json'
 
 /**
- * Les tres llistes de motius no es poden desincronitzar, i ara importa més.
- *
- * AQUESTA PROVA ÉS VERDA I ÉS UNA REIXA, no la demostració de cap error
- * d'avui. Es deixa escrita perquè la feina de la issue #2 ha canviat què passa
- * quan es desincronitzen: fins ara la porta dibuixava una llista escrita a
- * `PointsScreen.tsx`, i una fila nova a `point_values` no es veia enlloc; des
- * de `motives.ts`, els botons SURTEN de la taula. Ho he comprovat al navegador
- * amb l'escala interceptada: una fila `{clau:'cartells'}` de més dibuixa un
- * quart botó tota sola, sense tocar cap línia de codi.
- *
- * Això és el que la issue volia —afegir un motiu ja no demana un desplegament—
- * i alhora obre el cas que la migració 25 descriu paraula per paraula: «un botó
- * que existeix, fa patxoca, i peta amb una violació de constraint al moment que
- * algú el prem davant d'una cua». La 25 tanca el camí per la interfície
- * (`admin_set_point_value` no insereix, i `authenticated` no té INSERT sobre
- * `point_values`: ho he provat, P0002 i 42501). El camí que queda obert és una
- * MIGRACIÓ que afegeixi la fila i es descuidi les altres dues llistes, i d'això
- * no en guardava res.
- *
- * Les tres, tal com les enumera la issue #2:
- *
- *   files de point_values     quins botons es DIBUIXEN  ← el que es llegeix aquí
- *   allowlist d'award_points  què es pot CREAR
- *   CHECK de points_log       què pot EXISTIR
- *
- * I la quarta llista, que no és de la base: l'etiqueta. El botó es pinta amb
- * ``t(`motive.${clau}`)``, o sigui que una clau sense traducció surt a la
- * pantalla com a «motive.cartells». També ho he vist al navegador.
- *
- * ES LLEGEIX DE LES MIGRACIONS I NO DE LA BASE, com `award-points-allowlist`:
- * el que es desplega és el repositori, i una base local on algú ja ha aplicat
- * coses a mà passaria verda dient una altra cosa.
+ * Les llistes de motius han de coincidir: les files de `point_values` (els botons), l'allowlist
+ * d'`award_points`, el CHECK de `points_log` i les traduccions. Es llegeix de les migracions i no
+ * de la base.
  */
 
 const MIGRATIONS = globSync('supabase/migrations/*.sql').sort()
@@ -57,12 +28,7 @@ function lastBodyOf(fn: string): string {
   return readFileSync(file, 'utf8')
 }
 
-/**
- * Els motius que el repositori deixa a `point_values` un cop passades totes
- * les migracions: els `insert` de la llavor menys el que alguna migració
- * posterior esborri. `conduir` hi entra a la 15 i en surt a la 71, i el que
- * ha de quedar són els tres botons que la porta dibuixa.
- */
+/** Els `insert` menys els `delete` posteriors. */
 function motiusDeLEscala(): readonly string[] {
   const text = migrationsText()
   const posats = new Set<string>()
@@ -130,9 +96,7 @@ describe('les tres llistes de motius, i l’etiqueta', () => {
   })
 
   it('i l’històric conserva la seva, encara que ja no sigui cap botó', () => {
-    // `conduir` no és a l'escala des de la 71 i no es pot crear des de la 76,
-    // però hi ha files de desembre al llibre major i el perfil les pinta amb
-    // ``t(`motive.${row.motivo}`)``. Treure la clau les deixaria en majúscules.
+    // Hi ha files antigues amb `conduir`: cal conservar la traducció.
     for (const [nom, loc] of [
       ['ca', ca],
       ['es', es],

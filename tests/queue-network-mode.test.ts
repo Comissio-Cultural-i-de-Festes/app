@@ -4,27 +4,9 @@ import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 
 /**
- * Una mutació que escriu a una cua offline té `networkMode: 'always'`.
- *
- * React Query atura les mutacions quan `navigator.onLine` és fals: no falla,
- * no crida `mutationFn`, no fa res. Si el que hi ha dins és el que desa la
- * feina a IndexedDB abans de la xarxa, prémer el botó sense cobertura no deixa
- * rastre enlloc. Ja ha passat amb el check-in i amb les idees, i res no ho
- * vigilava: cada mutació nova ho havia de recordar.
- *
- * Com es troba una mutació així. Es parteix de les dues funcions de
- * `lib/queue.ts` que escriuen (`enqueue` i `put`) i es puja pels imports: una
- * funció «escriu» si les crida o si en crida una que escriu, sigui al mateix
- * fitxer o a un altre (`api.ts`). Després, per a cada `useMutation`, es mira
- * si el seu `mutationFn` crida alguna funció que escriu. Es resol cada crida
- * pel seu import i no pel nom a seques: `door/api.ts` té un `scan` i
- * `lib/storage.ts` un `enqueue` que no tenen res a veure amb la cua.
- *
- * Els límits, a propòsit: només segueix crides directes a identificadors (no
- * `api.scan()` ni funcions passades com a valor) i un `useMutation` el primer
- * argument del qual no és un objecte literal es denuncia en lloc d'ignorar-lo,
- * perquè no se sap què fa. Amb l'arbre sintàctic de TypeScript i no amb regex,
- * com `signed-url-keys.test.ts`.
+ * Una mutació que escriu a una cua offline ha de tenir `networkMode: 'always'`, o sense xarxa no es
+ * desa res. Segueix els imports des d'`enqueue` i `put`, només per crides directes, amb l'arbre de
+ * TypeScript.
  */
 
 const QUEUE = 'src/lib/queue.ts'

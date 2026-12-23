@@ -518,12 +518,8 @@
     grid-template-columns: 1.7fr 1fr;
   }
 
-  /* A la fitxa, les tires pengen del peu de la pantalla i es queden a la vista
-   * mentre es llegeix. Hi van en lloc de la barra de pestanyes i no a sobre: les
-   * dues juntes es menjarien un terç d'un mòbil petit.
-   *
-   * Es centra amb els marges: el resguard es pinta a dins, i amb un `translate` el
-   * seu `fixed` es mesuraria amb aquesta franja en lloc de la finestra. */
+  /* A la fitxa, les tires van al peu en lloc de la barra de pestanyes. Es centren amb marges:
+     amb un `translate`, el `fixed` del resguard es mesuraria respecte d'aquesta franja. */
   .peu-tires {
     position: fixed;
     right: 0;

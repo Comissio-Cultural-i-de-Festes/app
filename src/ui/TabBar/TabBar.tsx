@@ -9,12 +9,7 @@ export type TabId = 'home' | 'ranking' | 'qr' | 'proposals' | 'profile'
 export interface TabLinkProps {
   readonly href: string
   readonly className: string
-  /**
-   * El nom de la pestanya, dit en veu alta en lloc de deixar-lo al text visible.
-   * Totes les icones aquí són `aria-hidden`, així que una pestanya l'etiqueta de la
-   * qual no es renderitza —cinc d'elles a aquesta amplada és molt a prop— seria un
-   * enllaç sense nom.
-   */
+  /** El nom de la pestanya per al lector de pantalla: les icones són `aria-hidden`. */
   readonly 'aria-label': string
   readonly 'aria-current': 'page' | undefined
   readonly children: ReactNode

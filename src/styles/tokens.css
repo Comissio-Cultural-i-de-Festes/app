@@ -52,11 +52,7 @@
   --ds-text-faint-lo: oklch(0.66 0.02 60);
   --ds-text-inverse: oklch(0.984 0.015 81); /* sobre un xip ple */
 
-  /* El botó d'inici de sessió de Google, que és seu i no nostre. Les seves guies
-   * de marca exigeixen que el botó sigui blanc o fosc amb la seva marca exacta,
-   * així que aquests dos són deliberadament fora de la rampa de neutres càlids:
-   * un blanc gairebé fred i un negre gairebé fred, tal com ells ho especifiquen.
-   * Mai no els reutilitzis. */
+  /* El botó de Google ha de seguir les seves guies de marca: no reutilitzis aquests colors. */
   --ds-google-bg: oklch(1 0 0);
   --ds-google-fg: oklch(0.28 0.01 260);
 
@@ -162,10 +158,7 @@
   --ds-gutter: 20px; /* screen gutter */
 
   /* ─── DISPOSICIÓ I ÀREES SEGURES ──────────────────────────────────────────── */
-  /* 430px, del maquetat d'escriptori: l'app no canvia en un portàtil, només
-   * deixa d'estirar-se. Més ampla que els 390px en què es dibuixa el prototip,
-   * perquè un mòbil modern usi tota la pantalla, i prou estreta perquè una línia
-   * de text segueixi sent una línia de text. */
+  /* 430 px: l'app no s'eixampla més en un portàtil. */
   --ds-shell-max-w: 430px;
   /*
    * A l'app instal·lada val 0 (`status-bar-style: black`). Fer servir
@@ -221,12 +214,9 @@
   --ds-ease-stamp: cubic-bezier(0.3, 1.5, 0.5, 1);
   --ds-screen-rise: 10px;
 
-  /* ─── LA PORTA ─── igual en tots dos temes, perquè sempre és fosca ────────
-   * Darrere hi ha la imatge de la càmera, i el mòbil se sosté en una sala a les
-   * fosques. Les capes de degradat són les que mantenen llegible el text clar
-   * sobre el que apunta l'objectiu. */
+  /* ─── LA PORTA ─── sempre fosca en tots dos temes: darrere hi ha la càmera. */
   --ds-bg-door: oklch(0.11 0.008 25);
-  /* Sobre el quadrat blanc on es posa un QR, que és blanc en tots dos temes. */
+  /* Sobre el quadrat del QR, blanc en tots dos temes. */
   --ds-qr-text: oklch(0.42 0.012 45);
   /* Sota les paraules posades sobre la foto d'algú. Fosc en tots dos temes: una
    * foto no en té. */
@@ -304,9 +294,8 @@
   --ds-text-faint-lo: oklch(0.5 0.012 45);
   --ds-text-inverse: oklch(0.16 0.012 25); /* sobre un xip clar o ple */
 
-  /* ─── MARCA ─── l'altre bloc que una còpia d'aquesta app ha de tocar ─────────
-   * L'accent OKLCH més clar és per a vores, línies i paraules sobre fons fosc.
-   * El vermell ple i el crema que hi ha a sobre són els mateixos que de dia. */
+  /* ─── MARCA ─── l'altre bloc que ha de tocar una còpia. L'accent clar és per a vores i
+     paraules sobre fosc. */
   --ds-mark: var(--ds-text-on-brand);
   --ds-brand: oklch(0.62 0.22 25);
   --ds-brand-strong: oklch(0.68 0.22 25);
@@ -333,8 +322,7 @@
   /* ─── ESTAT ─── la mateixa regla dura, i llums en lloc de tintes ──────────── */
   /* Lluminositat diferent de `--ds-brand-label`, perquè es distingeixin sense color. */
   --ds-success: oklch(0.84 0.16 145); /* scanner tick, positive deltas, points */
-  /* Taronja llum. Separat de la marca tant en lluminositat (0.62 a 0.74) com en
-   * to (25 a 48), que és el que permet distingir-los amb poca lluminositat. */
+  /* Separat de la marca en lluminositat i en to, per distingir-los amb poca llum. */
   --ds-error: oklch(0.62 0.19 48);
   /* To 90 i no 78, per separar-lo de `--ds-error`. */
   --ds-warning: oklch(0.84 0.15 90);

@@ -1,4 +1,4 @@
-import { type RefObject, useEffect } from 'react'
+import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react'
 
 /**
  * Escape, tabulador, scroll i retorn del focus. Amb diàlegs apilats només escolta el de
@@ -11,7 +11,39 @@ const FOCUSABLE =
 /** Els diàlegs oberts, del primer al de més amunt. */
 const stack: object[] = []
 
+/** El que es fa servir de `CloseWatcher`; no hi és a tots els navegadors. */
+interface Vigilant {
+  onclose: (() => void) | null
+  destroy: () => void
+}
+
+/**
+ * Perquè l'enrere d'Android tanqui el que hi ha obert. També rep l'Escape, i per això
+ * amb ell el teclat no l'ha de tornar a tractar.
+ */
+const vigilant = (): (new () => Vigilant) | undefined =>
+  'CloseWatcher' in window ? (window.CloseWatcher as new () => Vigilant) : undefined
+
 export function useModalFocus(panel: RefObject<HTMLElement | null>, onClose: () => void): void {
+  const tanca = useRef(onClose)
+  useLayoutEffect(() => {
+    tanca.current = onClose
+  }, [onClose])
+
+  // Un de sol mentre el diàleg és obert: tornar-lo a crear sense un toc el faria
+  // agrupar amb el de sota.
+  useEffect(() => {
+    const Vigila = vigilant()
+    if (Vigila === undefined) return
+    const watcher = new Vigila()
+    watcher.onclose = () => {
+      tanca.current()
+    }
+    return () => {
+      watcher.destroy()
+    }
+  }, [])
+
   useEffect(() => {
     const me = {}
     stack.push(me)
@@ -31,7 +63,7 @@ export function useModalFocus(panel: RefObject<HTMLElement | null>, onClose: () 
       if (stack[stack.length - 1] !== me) return
 
       if (e.key === 'Escape') {
-        onClose()
+        if (vigilant() === undefined) onClose()
         return
       }
       if (e.key !== 'Tab' || panel.current === null) return

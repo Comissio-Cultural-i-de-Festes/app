@@ -57,7 +57,7 @@ the client generates once.
 <tr>
 <td>An event, with its price and the places left.</td>
 <td>After the door: mark who did the work and tap the reason.</td>
-<td><em>Qui ve i pagaments</em>: who has paid. Amber is pending.</td>
+<td><em>Qui ve i pagaments</em>: a tick means they have paid.</td>
 <td>Badges, including the ones not earned yet and how to get them.</td>
 </tr>
 </table>

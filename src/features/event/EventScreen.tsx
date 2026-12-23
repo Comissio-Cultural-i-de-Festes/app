@@ -352,7 +352,7 @@ function Fitxa({ id }: { readonly id: string }) {
           Només per a qui la porta sí que ha deixat entrar. */}
       {!hidden && mine === 'asistio' && !ended ? (
         <section className={`pt-9 ${GUTTER}`}>
-          <CheckinShare event={e} cover={cover} going={going} />
+          <CheckinShare event={e} cover={cover} dins={attended} />
         </section>
       ) : null}
 
@@ -647,11 +647,11 @@ function Buida({ id, titol, ...nota }: ComponentProps<typeof Nota> & { readonly 
 function CheckinShare({
   event,
   cover,
-  going,
+  dins,
 }: {
   readonly event: EventRow
   readonly cover: string | null
-  readonly going: number
+  readonly dins: number
 }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.language)
@@ -682,8 +682,7 @@ function CheckinShare({
           event.ubicacion === null
             ? eventTitle(event.titulo)
             : `${eventTitle(event.titulo)} · ${event.ubicacion}`,
-        count:
-          event.plazas === null ? null : t('share.weAre', { dins: going, total: event.plazas }),
+        count: event.plazas === null ? null : t('share.weAre', { dins, total: event.plazas }),
       })}
       name={[eventTitle(event.titulo), 'dins']}
     />

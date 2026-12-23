@@ -330,7 +330,9 @@ export function ProfileScreen() {
                 aria-hidden="true"
                 className={
                   'flex h-[28px] w-[48px] flex-none items-center rounded-full p-[3px] ' +
-                  (hidden ? 'bg-surface-6' : 'bg-brand')
+                  (hidden
+                    ? 'bg-surface-6 shadow-[inset_0_0_0_1.5px_var(--ds-border-input)]'
+                    : 'bg-brand-cta')
                 }
               >
                 <span

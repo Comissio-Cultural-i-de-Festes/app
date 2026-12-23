@@ -174,12 +174,9 @@ function Fila({ soci }: { readonly soci: HoresSoci }) {
         <span className="mt-1 block text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
           {t('junta.hores.activities', { count: soci.quantes })}
           {soci.minuts_provisionals > 0 ? (
-            <>
-              {' · '}
-              <span className="font-bold text-warning-deep">
-                {t('junta.hores.toSign', { h: formatHores(soci.minuts_provisionals, locale) })}
-              </span>
-            </>
+            <span className="block font-bold text-warning-deep">
+              {t('junta.hores.toSign', { h: formatHores(soci.minuts_provisionals, locale) })}
+            </span>
           ) : null}
         </span>
       </span>

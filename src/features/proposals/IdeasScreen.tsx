@@ -214,7 +214,7 @@ function OpenRow({
         (first
           ? voted
             ? 'bg-[var(--ds-fill-quiet)] text-on-brand'
-            : 'bg-on-brand text-brand'
+            : 'bg-on-brand text-brand-cta'
           : voted
             ? 'bg-fg text-app'
             : 'bg-transparent text-fg shadow-[inset_0_0_0_2px_currentColor]')

@@ -1,3 +1,5 @@
+import { fold } from '@/lib/nom'
+
 /**
  * Què val una fila del catàleg d'avisos abans d'enviar-la.
  *
@@ -30,9 +32,6 @@
 export const MAX_RESTA = 500
 export const GRAVETAT_MIN = 1
 export const GRAVETAT_MAX = 3
-
-/** La forma que la CHECK i `admin_set_avis_tipus` exigeixen a un `clau`. */
-export const FORMA_CLAU = /^[a-z][a-z_]{0,23}$/
 
 export interface CampsTipus {
   readonly gravetat: string
@@ -77,22 +76,17 @@ export function tipusValid(lectura: ReturnType<typeof llegeixTipus>): lectura is
   return lectura !== null && typeof lectura !== 'string'
 }
 
-export type ProblemaClau = 'forma' | 'repetida'
-
-/**
- * Per què aquesta clau nova no serveix, o null si serveix.
- *
- * TORNA EL MOTIU I NO UN BOOLEÀ perquè fins ara una clau invàlida només apagava
- * el botó, sense dir-ne res. Qui escrivia «Se'n va aviat» amb majúscula i accent
- * es quedava amb un botó mort i cap frase, i la regla —minúscules, guions
- * baixos, comença per lletra— només era a la CHECK de la base i al text d'ajuda.
- *
- * El buit torna null, altre cop: encara no s'ha escrit res.
- */
-export function problemaDeLaClau(clau: string, existents: readonly string[]): ProblemaClau | null {
-  const net = clau.trim()
-  if (net === '') return null
-  if (!FORMA_CLAU.test(net)) return 'forma'
-  if (existents.includes(net)) return 'repetida'
-  return null
+/** La CHECK d'`avis_tipus` només accepta minúscules i guions baixos, fins a 24. */
+export function clauDelNom(nom: string, existents: readonly string[]): string {
+  const base =
+    fold(nom)
+      .replace(/[^a-z]+/g, '_')
+      .replace(/^_+/, '')
+      .slice(0, 22)
+      .replace(/_+$/, '') || 'tipus'
+  // Sense xifres: les repetides porten una lletra al darrere.
+  for (let i = 0; ; i++) {
+    const clau = i === 0 ? base : `${base}_${String.fromCharCode(97 + i)}`
+    if (!existents.includes(clau)) return clau
+  }
 }

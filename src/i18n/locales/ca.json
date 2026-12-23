@@ -951,15 +951,11 @@
         "inUse": "En ús",
         "retired": "Retirat",
         "newHeading": "Afegeix-ne un",
-        "newHint": "La clau és el nom intern i no es pot canviar després. L'etiqueta és el que es llegeix.",
-        "newClau": "Clau, p. ex. se_en_va_aviat",
-        "newEtiqueta": "Etiqueta",
+        "newEtiqueta": "Nom",
         "newCta": "Afegeix el tipus",
         "gravetatBad": "La gravetat va de {{min}} a {{max}}.",
         "puntsBad": "Un número enter entre -{{max}} i 0: un avís no dona punts.",
-        "clauBad": "En minúscules, sense accents ni espais, començant per lletra. Els talls van amb guió baix.",
-        "clauTaken": "Aquesta clau ja és al catàleg.",
-        "added": "Afegit: {{clau}}."
+        "added": "Afegit: {{nom}}."
       },
       "periods": {
         "title": "Els períodes del rànquing",

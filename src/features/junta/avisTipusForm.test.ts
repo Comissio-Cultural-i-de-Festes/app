@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { enter, llegeixTipus, problemaDeLaClau, tipusValid } from './avisTipusForm'
+import { clauDelNom, enter, llegeixTipus, tipusValid } from './avisTipusForm'
 
 /**
  * Les tres regles del catàleg, ara en un sol lloc.
@@ -85,36 +85,21 @@ describe('el número que hi ha escrit', () => {
 })
 
 describe('la clau d’un tipus nou', () => {
-  it('accepta la forma que la CHECK demana', () => {
-    expect(problemaDeLaClau('se_en_va_aviat', ['greu'])).toBeNull()
+  it('surt del nom, sense accents, majúscules ni espais', () => {
+    expect(clauDelNom('  Se’n va abans d’hora! ', [])).toBe('se_n_va_abans_d_hora')
   })
 
-  it('refusa majúscules, accents i espais', () => {
-    // El cas real: la junta escriu el nom tal com es llegeix. Fins ara això
-    // només apagava el botó, sense dir-ne res.
-    expect(problemaDeLaClau('Se En Va', [])).toBe('forma')
-    expect(problemaDeLaClau('se_en_và', [])).toBe('forma')
-    expect(problemaDeLaClau('se en va', [])).toBe('forma')
+  it('no passa dels 24 caràcters ni acaba en guió', () => {
+    expect(clauDelNom('No ha vingut al muntatge ni ha avisat', [])).toBe('no_ha_vingut_al_muntat')
+    expect(clauDelNom('abcdefghijklmnopqrstu vw', [])).toBe('abcdefghijklmnopqrstu')
   })
 
-  it('refusa una clau que comenci per guió baix o per número', () => {
-    expect(problemaDeLaClau('_greu', [])).toBe('forma')
-    expect(problemaDeLaClau('2greu', [])).toBe('forma')
+  it('no en repeteix cap', () => {
+    expect(clauDelNom('Greu', ['greu'])).toBe('greu_b')
+    expect(clauDelNom('Greu', ['greu', 'greu_b'])).toBe('greu_c')
   })
 
-  it('refusa una clau massa llarga', () => {
-    // 24 caràcters és el sostre de la CHECK: una lletra més i la RPC torna
-    // 22023 després d'haver deixat prémer el botó.
-    expect(problemaDeLaClau('a'.repeat(24), [])).toBeNull()
-    expect(problemaDeLaClau('a'.repeat(25), [])).toBe('forma')
-  })
-
-  it('refusa una que ja hi és', () => {
-    expect(problemaDeLaClau('greu', ['no_va_venir', 'greu'])).toBe('repetida')
-  })
-
-  it('i no es queixa d’un camp encara buit', () => {
-    expect(problemaDeLaClau('', ['greu'])).toBeNull()
-    expect(problemaDeLaClau('   ', ['greu'])).toBeNull()
+  it('un nom sense lletres també en té', () => {
+    expect(clauDelNom('123', [])).toBe('tipus')
   })
 })

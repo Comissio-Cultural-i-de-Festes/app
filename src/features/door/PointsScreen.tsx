@@ -110,7 +110,7 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
   }
 
   return (
-    <main className="flex h-dvh flex-col bg-app lg:h-[calc(100dvh-62px)]">
+    <main className="flex h-dvh flex-col bg-app lg:mx-auto lg:h-[calc(100dvh-62px)] lg:w-full lg:max-w-[960px]">
       <header className="flex shrink-0 items-center gap-3 border-b border-surface-5 bg-app px-[var(--ds-gutter)] pt-[max(calc(var(--ds-safe-top)+4px),8px)] pb-2">
         <Link
           to="/junta"

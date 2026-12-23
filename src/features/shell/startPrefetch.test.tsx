@@ -231,12 +231,7 @@ describe("l'entrada de la junta", () => {
     render(<JuntaHome />, { wrapper: wrapper(client, '/junta') })
     await new Promise((r) => setTimeout(r, 100))
 
-    // `profiles` suma una petició més, la del perfil propi.
-    for (const label of Object.keys(before)) {
-      expect(count(label), label).toBe(
-        label === 'profiles' ? (before[label] ?? 0) + 1 : before[label],
-      )
-    }
+    for (const label of Object.keys(before)) expect(count(label), label).toBe(before[label])
   })
 })
 

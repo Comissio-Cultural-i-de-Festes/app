@@ -2,13 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { puntsColor } from './ledger'
 
-/**
- * El cas que va motivar el fitxer és el tercer: un total negatiu.
- *
- * El desglossament per motiu del perfil tenia el verd escrit a mà, i des que
- * `manual` i `avis` són motius del llibre major un motiu pot quedar en
- * negatiu. Un «−25» d'un avís sortia amb el color d'haver fet una cosa bé.
- */
+/** `manual` i `avis` poden deixar un total negatiu, que no pot sortir en verd. */
 describe('el color d’un import del llibre major', () => {
   it('suma en verd', () => {
     expect(puntsColor(20)).toBe('text-success')

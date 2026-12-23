@@ -1,18 +1,8 @@
 import type { EventType } from '@/lib/model'
 
 /**
- * Les hores del curs, al perfil.
- *
- * Tot el càlcul viu al servidor, dins de `private.minuts_persona`, i aquí no
- * se'n repeteix ni un tros: el total, el que encara és provisional i els minuts
- * de cada activitat arriben fets. El que queda és una decisió de pantalla que
- * val la pena tenir escrita i provada a part, perquè és la que fa que la llista
- * es llegeixi: QUÈ DIU LA SEGONA LÍNIA D'UNA FILA.
- *
- * La regla és que la segona línia només existeix quan hi ha alguna cosa
- * excepcional a dir. La majoria de files són una data, un títol i unes hores, i
- * afegir-hi «activitat» a totes seria una paraula més per fila per a una
- * distinció que ningú no mira.
+ * Les hores del curs. El càlcul és de `private.minuts_persona`; aquí només es decideix quan una
+ * fila porta segona línia.
  */
 
 /** Una activitat del desglossament. El que torna `my_hores()` a `files`. */
@@ -22,11 +12,7 @@ export interface HoresFila {
   readonly titol: string | null
   readonly starts_at: string
   readonly tipo: EventType
-  /**
-   * Null quan la persona té una marca de sola —va entrar i no es va fer la foto
-   * de sortida, o al revés— i per tant ningú no sap quanta estona hi va ser.
-   * No és zero: zero voldria dir que no hi va fer res.
-   */
+  /** Null si falta l'entrada o la sortida. No és zero. */
   readonly minuts: number | null
   readonly verificat: boolean
 }
@@ -46,17 +32,8 @@ export interface Hores {
 export type HoraNota = 'reunio' | 'sense_sortida' | 'pendent'
 
 /**
- * Què ha de dir la segona línia d'una fila, en ordre de lectura.
- *
- * «Reunió» va primer perquè diu QUÈ va ser allò, i l'estat després perquè diu
- * en quin punt està. Una llista buida vol dir que la fila és d'una sola línia,
- * que és el cas de la majoria.
- *
- * SENSE SORTIDA MENJA PENDENT. Una activitat de la qual no se saben les hores
- * d'algú tampoc no està visada per a ell, o sigui que les dues coses serien
- * certes alhora; però «pendent» vol dir «la junta encara no ho ha mirat» i
- * «sense sortida» vol dir «no ho sap ningú», que és més concret i és el que
- * aquella persona pot fer alguna cosa per resoldre.
+ * Les notes d'una fila, en ordre de lectura. «Sense sortida» substitueix «pendent» perquè la
+ * persona ho pot resoldre.
  */
 export function notesDeLaFila(fila: HoresFila): readonly HoraNota[] {
   const notes: HoraNota[] = []

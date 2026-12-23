@@ -5,14 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { Titol } from '@/ui/Cartell/Titol'
 
 /**
- * La targeta blanca amb el codi i el nom.
- *
- * Fora de la pantalla del QR perquè ara també la pinta la porta de la sessió:
- * qui obre l'app amb la sessió caducada i sense cobertura no arriba a la
- * pantalla del QR, i és just qui més la necessita.
- *
- * Targeta blanca encara que l'app sigui fosca: els lectors llegeixen molt millor
- * fosc sobre clar, i un QR invertit costa un segon per persona a la porta.
+ * La targeta del QR, compartida amb la pantalla de sessió. Sempre blanca: un QR invertit es llegeix
+ * pitjor.
  */
 
 interface QrCardProps {
@@ -61,8 +55,7 @@ function QrPass({ token, name, subtitle = '', reserva, children }: QrCardProps) 
 
   return (
     <>
-      {/* El nom, com un cartell: és el que la porta diu en veu alta. A sobre del codi
-          i no a sota, on l'amaga la mà que aguanta el mòbil. */}
+      {/* El nom va sobre el codi, perquè la mà no el tapi. */}
       {reserva !== undefined ? (
         <div aria-hidden="true" className="invisible w-[min(100%,48svh)] max-w-[430px]">
           <Titol as="p" text={reserva} alt={0.24} linies={2} />

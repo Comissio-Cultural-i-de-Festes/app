@@ -89,11 +89,7 @@ export async function saveEntryPhoto(eventId: string, userId: string, photo: Blo
   void keepOnly(DOOR_PHOTOS, `entrada/${eventId}/${userId}`, path)
 }
 
-/**
- * Oblidar-ne una. La fila deixa anar primer i el fitxer després: l'altre ordre
- * deixa un moment en què el díptic apunta a una cosa que ja no hi és, cosa que
- * dibuixa una imatge trencada en lloc del «fes-ne una» que hauria de mostrar.
- */
+/** Primer la fila i després el fitxer, perquè el díptic no apunti a una imatge trencada. */
 export async function removeExitPhoto(eventId: string): Promise<void> {
   const { data, error } = await supabase.rpc('clear_exit_photo', { p_event_id: eventId })
   if (error) throw new DbError(error)

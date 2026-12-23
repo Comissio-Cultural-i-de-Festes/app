@@ -54,11 +54,8 @@ export async function fetchProposals(): Promise<Proposal[]> {
 }
 
 /**
- * Quines he avalat.
- *
- * Una consulta a part en lloc d'un embed, perquè `pv_select_self` només
- * publica les meves files — un embed tornaria buit per a les dels altres i es
- * llegiria com «ningú no ha votat».
+ * Consulta a part: `pv_select_self` només publica les meves files i un embed semblaria «ningú no ha
+ * votat».
  */
 export async function fetchMyVotes(): Promise<Set<string>> {
   const rows = await unwrapAs<{ proposal_id: string }[]>(
@@ -99,8 +96,7 @@ async function send(idea: QueuedIdea): Promise<void> {
       })
       .abortSignal(signal),
   )
-  // 23505 vol dir que la clau primària ja hi és: un intent anterior va arribar i
-  // només es va perdre la resposta. Res a fer, i no és un error.
+  // 23505: un intent anterior ja va arribar.
   if (error !== null && error.code !== '23505') throw new DbError(error)
 }
 
@@ -119,9 +115,8 @@ export async function propose(titol: string, descripcio: string, userId: string)
     await send(idea)
     if (saved) await drop(IDEAS, idea.id)
   } catch (cause) {
-    // Un rebuig es diu com a rebuig, estigui desat o no: «no s'ha pogut desar»
-    // portaria algú a buscar senyal per un títol que el CHECK rebutja. I fora de la
-    // cua: el text es queda a la pantalla, i tornar a publicar-lo en faria dues.
+    // Un rebuig es diu com a tal i surt de la cua: el text es queda a la pantalla i tornar a
+    // publicar en faria dues.
     if (isPermanent(cause)) {
       if (saved) await drop(IDEAS, idea.id)
       throw cause

@@ -1,11 +1,5 @@
 /**
- * Les dues icones del full de la foto.
- *
- * Mateix traç que les de la barra de pestanyes i que les insígnies: viewBox de
- * 24, `currentColor`, `<rect rx>` i `<circle>`, i cap detall fi. A 19 píxels
- * sobre un fons fosc, un objectiu de càmera amb reflex és una taca.
- *
- * `aria-hidden` sempre: totes dues van dins d'un botó que ja diu què fa.
+ * Les icones del full de la foto, amb el traç de les de la barra de pestanyes i sense detall fi.
  */
 
 interface IconProps {
@@ -13,13 +7,7 @@ interface IconProps {
   readonly className?: string
 }
 
-/**
- * La càmera.
- *
- * El cercle interior va pintat del color del botó i no de `none`: a sobre del
- * `bg-brand-cta` un forat transparent deixaria veure el cos de la càmera i
- * l'objectiu es perdria. És el mateix truc que el dibuix del disseny.
- */
+/** El cercle va pintat del color del botó perquè no es vegi el cos a través. */
 export function CameraIcon({ size = 21, className = '' }: IconProps) {
   return (
     <svg

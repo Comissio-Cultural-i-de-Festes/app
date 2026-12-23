@@ -2,13 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { type HoresFila, notesDeLaFila } from './hores'
 
-/**
- * La segona línia de la fila, que és l'única decisió que aquest bloc pren sol.
- *
- * El que hi ha en joc és que la llista es llegeixi: amb una segona línia a cada
- * fila, el desglossament d'un curs són trenta paràgrafs; sense cap, no es pot
- * dir que una xifra encara no està tancada.
- */
+/** Quan una fila porta segona línia. */
 
 const BASE: HoresFila = {
   event_id: 'e-inventat',

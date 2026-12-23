@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { use, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { InviteCodeSheet } from '@/features/session/InviteCodeSheet'
+import { BandaObertaContext } from '@/features/session/pendingState'
 import { storedUser } from '@/features/session/storedSession'
 import { useMyProfile } from '@/features/session/useMyProfile'
 import { useUserId } from '@/features/session/useUserId'
@@ -37,6 +38,7 @@ export function QrScreen() {
   const userId = useUserId()
   const { data: profile, isLoading: esperantNom } = useMyProfile()
   const [asking, setAsking] = useState(false)
+  const bandaOberta = use(BandaObertaContext)
 
   // Un perfil no actiu no té token i es diu abans de demanar-lo. Només amb el perfil
   // carregat: sense xarxa mana el token desat.
@@ -115,7 +117,7 @@ export function QrScreen() {
           {/* Només per a qui està pendent. A algú que ha plegat, un codi
               d'invitació no li resol res: aquella conversa és amb la junta i
               no amb un camp de text. */}
-          {pending ? (
+          {pending && !bandaOberta ? (
             <Button variant="secondary" className="mt-12" onClick={() => setAsking(true)}>
               {t('pending.haveCode')}
             </Button>

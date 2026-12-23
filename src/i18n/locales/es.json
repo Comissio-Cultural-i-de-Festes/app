@@ -315,7 +315,9 @@
     "earned_other": "{{count}} puntos para quien fue.",
     "whoNames_one": "Va {{people}}",
     "whoNames_other": "Van {{people}}",
-    "copyFailed": "No se ha podido copiar. El enlace es:"
+    "copyFailed": "No se ha podido copiar. El enlace es:",
+    "edit": "Edita",
+    "scan": "Escanea"
   },
   "eventType": {
     "fiesta": "Fiesta",
@@ -409,7 +411,8 @@
     "empty": {
       "title": "Todavía no hay nada",
       "body": "Todavía no hay nada en el calendario."
-    }
+    },
+    "junta": "Junta"
   },
   "inside": {
     "now": "Ahora mismo",
@@ -699,11 +702,9 @@
     "needsSignalTitle": "Esta pantalla necesita cobertura",
     "needsSignalBody": "Aún no se ha descargado. La puerta sí funciona sin cobertura.",
     "needsSignalBack": "Vuelve a la zona junta",
-    "newEvent": "Crea un evento",
+    "newEvent": "Crea uno",
     "noEvents": "Todavía no hay nada en el calendario. Crea el primero.",
     "draft": "borrador",
-    "youAreAdmin": "Eres admin: puedes crear eventos, fichar gente, dar puntos y nombrar otros admins.",
-    "youAreOwner": "Eres propietario: además de lo que hace un admin, puedes quitar admins y traspasar la propiedad.",
     "extern": {
       "title": "Viene de fuera",
       "isExtern": "Marcado como externo: no tiene escuela y no cuenta para ninguna.",
@@ -957,8 +958,7 @@
         "lede": "Los motivos salen al dar puntos. Los tipos, al crear un evento.",
         "motius": "Motivos",
         "tipus": "Tipos de evento",
-        "cantAdd": "Desde aquí no se pueden añadir nuevos.",
-        "rowSub": "Cuánto vale cada cosa"
+        "cantAdd": "Desde aquí no se pueden añadir nuevos."
       },
       "graus": {
         "title": "Los grados",
@@ -968,8 +968,7 @@
         "order": "Orden",
         "remove": "Borra",
         "removeSure": "Dejará de salir en la lista. Quien ya lo tiene se lo queda.",
-        "empty": "Ningún grado en esta escuela.",
-        "rowSub": "Por si la uni abre uno nuevo"
+        "empty": "Ningún grado en esta escuela."
       }
     },
     "members": {
@@ -1085,8 +1084,6 @@
     "proposats": {
       "title": "Avisos por validar",
       "lede": "Los tiene que validar alguien de la junta que no los haya propuesto ni recibido.",
-      "count_one": "{{count}} espera",
-      "count_other": "{{count}} esperan",
       "none": "Ningún aviso por validar.",
       "per": "Propuesto por {{nom}} el {{dia}}",
       "perSenseNom": "Propuesto el {{dia}}"
@@ -1094,8 +1091,6 @@
     "pendents": {
       "title": "Avisos pendientes",
       "lede": "Para gente que aún no tiene cuenta. Se enlazan cuando alguien se hace socio con ese teléfono.",
-      "count_one": "{{count}} espera",
-      "count_other": "{{count}} esperan",
       "none": "Ningún aviso pendiente.",
       "nou": "Nuevo aviso pendiente",
       "showResolved": "Muestra los resueltos",
@@ -1250,8 +1245,7 @@
         "assistencia_directa": "{{actor}} ha cambiado la asistencia de {{target}}",
         "esdeveniment_directe": "{{actor}} ha cambiado un evento sin el formulario",
         "nom_directe": "{{actor}} ha cambiado el nombre de {{target}}"
-      },
-      "rowSub": "Quién ha hecho qué"
+      }
     },
     "home": {
       "scans": {
@@ -1275,7 +1269,6 @@
       "doorGimcanaQueue_one": "Valida la gincana · {{count}} foto",
       "doorGimcanaQueue_other": "Valida la gincana · {{count}} fotos",
       "doorNone": "En la puerta",
-      "doorNoneSub": "El escáner se abre treinta horas antes de cada actividad.",
       "doorLoading": "Cargando la puerta…",
       "doorFailed": "No se ha podido leer la puerta",
       "doorFailedSub": "Vuelve a probar.",
@@ -1289,27 +1282,21 @@
       "workCount_one": "{{count}} cosa",
       "workCount_other": "{{count}} cosas",
       "workNone": "Nada pendiente",
-      "workNoneSub": "Nadie espera aprobación y no hay borradores.",
       "workFailed": "No se ha podido contar el trabajo pendiente",
-      "arxiuFailed": "No se han podido cargar los avisos ni las actividades anteriores.",
-      "pending_one": "espera que lo dejes entrar",
-      "pending_other": "esperan que los dejes entrar",
-      "pendingSub": "Mientras esperan no se pueden apuntar a nada",
-      "waiting_one": "espera respuesta de {{event}}",
-      "waiting_other": "esperan respuesta de {{event}}",
-      "waitingSub": "Alguien tiene que decir si entran o no",
-      "unpaid_one": "no ha pagado {{event}}",
-      "unpaid_other": "no han pagado {{event}}",
-      "unpaidSub": "De {{total}} que han dicho que sí",
+      "arxiuFailed": "No se han podido cargar.",
+      "pending_one": "persona quiere entrar",
+      "pending_other": "personas quieren entrar",
+      "waiting_one": "persona espera que la aceptes",
+      "waiting_other": "personas esperan que las aceptes",
+      "unpaid_one": "no ha pagado",
+      "unpaid_other": "no han pagado",
       "drafts_one": "borrador sin publicar",
       "drafts_other": "borradores sin publicar",
-      "draftsSub": "Todavía no lo ve nadie",
       "avisos_one": "ha llegado al escalón de aviso",
       "avisos_other": "han llegado al escalón de aviso",
       "avisosSub": "Peso {{total}} o más este curso",
       "estats": {
         "title": "Los avisos de este curso",
-        "sub": "Cuánta gente hay en cada escalón. La expulsión la vota la junta.",
         "aria": "Los escalones de avisos de este curso. Abre la lista de socios",
         "cap": "Nadie ha llegado a ningún escalón."
       },
@@ -1318,35 +1305,31 @@
       "pendentsFeinaSub": "No se han podido enlazar",
       "perValidar_one": "aviso espera que lo valide otra persona",
       "perValidar_other": "avisos esperan que los valide otra persona",
-      "perValidarSub": "Propuestos por otra persona de la junta: falta la segunda",
-      "now": "Herramientas",
-      "soon": "Los que vienen",
-      "soonCount": "{{count}} en el calendario",
+      "soon": "Planes",
       "soonEmpty": "Todavía no hay nada en el calendario.",
-      "soonFirst": "Crea el primero",
-      "anteriors": "Anteriores",
-      "anteriorsSub": "Las que ya han terminado, de la más reciente hacia atrás. Cada una tiene sus herramientas en su ficha.",
+      "anteriors": "Los que ya se han hecho",
       "anteriorsMore": "Muestra más",
       "anteriorsNone": "Todavía no ha terminado ninguna.",
       "soonFailed": "No se ha podido leer el calendario.",
       "soonFailedSub": "Vuelve a probar.",
       "how": "Configuración",
-      "howSub": "Los periodos, el baremo, los grados y el registro",
       "periodsStale": "Los trimestres no cubren el día de hoy",
-      "periodsOk": "Cuándo empieza y acaba cada trimestre",
       "hores_one": "actividad con horas por confirmar",
       "hores_other": "actividades con horas por confirmar",
-      "horesSub": "Hasta que alguien las visa, las horas son provisionales",
       "soonAll": "Todo el calendario: {{count}}",
       "photos_one": "foto denunciada",
       "photos_other": "fotos denunciadas",
-      "photosSub": "Mirad si hay que quitarlas",
       "ideas_one": "idea por decidir",
       "ideas_other": "ideas por decidir",
-      "ideasSub": "Las propuestas abiertas",
       "doorOther_one": "{{count}} pendiente",
       "doorOther_other": "{{count}} pendientes",
-      "ditLink": "Míralo"
+      "ditLink": "Míralo",
+      "people": "Gente",
+      "perTancar_one": "reunión por cerrar",
+      "perTancar_other": "reuniones por cerrar",
+      "doorNext": "Próximo: {{titol}}, {{quan}}",
+      "doorNextOpens": "El escáner se abre {{quan}}.",
+      "meetingsAll": "Todas las reuniones: {{count}}"
     },
     "dashboard": {
       "title": "Estadísticas",
@@ -1601,6 +1584,9 @@
       "line_one": "{{h}} en total · {{count}} socio con horas",
       "line_other": "{{h}} en total · {{count}} socios con horas",
       "eventLine": "{{durada}} · {{gent}} · {{total}} en total"
+    },
+    "avisos": {
+      "title": "Avisos"
     }
   },
   "viatger": {
@@ -1847,9 +1833,8 @@
     "actaPlaceholder": "Qué se ha decidido",
     "actaHint": "Opcional.",
     "done": "de {{total}} estuvieron",
-    "juntaOnly": "Las de junta solo las veis vosotros.",
     "title": "Reuniones",
-    "callNew": "Convoca una reunión",
+    "callNew": "Convoca una",
     "none": "Ninguna reunión, por ahora.",
     "withActa": "con acta"
   },

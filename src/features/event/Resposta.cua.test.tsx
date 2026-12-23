@@ -38,6 +38,8 @@ vi.mock('./viatgerApi', async (original) => ({
 }))
 vi.mock('@/features/session/useMyProfile', () => ({
   useAccess: () => accessOf({ estat: 'actiu' }),
+  useMyProfile: () => ({ data: null }),
+  isJunta: () => false,
 }))
 vi.mock('./useRevealed', () => ({ useRevealed: () => null }))
 vi.mock('@/features/gimcana/GimcanaLink', () => ({ GimcanaLink: () => null }))

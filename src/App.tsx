@@ -107,6 +107,9 @@ const PeriodsScreen = lazy(() =>
 const RolesScreen = lazy(() =>
   import('@/features/junta/RolesScreen').then((m) => ({ default: m.RolesScreen })),
 )
+const AvisosScreen = lazy(() =>
+  import('@/features/junta/AvisosScreen').then((m) => ({ default: m.AvisosScreen })),
+)
 const ScaleScreen = lazy(() =>
   import('@/features/junta/ScaleScreen').then((m) => ({ default: m.ScaleScreen })),
 )
@@ -512,6 +515,7 @@ function Gates() {
             <Route path="idees" element={<IdeasReviewScreen />} />
             <Route path="socis" element={<MembersScreen />} />
             <Route path="socis/:id" element={<MemberScreen />} />
+            <Route path="avisos" element={<AvisosScreen />} />
             <Route path="pendents/nou" element={<AvisPendentFormScreen />} />
             <Route path="rols" element={<RolesScreen />} />
             <Route path="reunio/:id/tanca" element={<CloseMeetingScreen />} />

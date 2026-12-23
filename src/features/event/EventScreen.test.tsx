@@ -47,7 +47,11 @@ vi.mock('./viatgerApi', async (original) => ({
   fetchDemanaViatger: demanaViatger,
   fetchMevaMarca: () => Promise.resolve({ updated_at: '2098-01-01T00:00:00Z' }),
 }))
-vi.mock('@/features/session/useMyProfile', () => ({ useAccess: () => ACTIVE }))
+vi.mock('@/features/session/useMyProfile', () => ({
+  useAccess: () => ACTIVE,
+  useMyProfile: () => ({ data: null }),
+  isJunta: () => false,
+}))
 vi.mock('@/features/gimcana/GimcanaLink', () => ({ GimcanaLink: () => null }))
 vi.mock('./ViatgerBlock', () => ({ ViatgerBlock: () => null }))
 vi.mock('@/features/checkin/CheckinBlock', () => ({

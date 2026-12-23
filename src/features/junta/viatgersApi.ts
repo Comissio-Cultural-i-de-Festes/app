@@ -5,19 +5,9 @@ import { supabase } from '@/lib/supabase'
 import type { DadesViatger } from './viatgersCsv'
 
 /**
- * Les dades de viatger, des de la junta.
- *
- * TRES RPC I CAP `select`. La junta no té cap política sobre `dades_viatger`
- * (migració 90): la llista de qui les ha posat no porta cap dada del registre,
- * i les dades només surten per `admin_dades_viatgers`, que escriu a `audit_log`
- * qui les ha obert, quan i de qui.
- *
- * LES DADES NO VAN A LA CAU DE REACT QUERY. Es demanen amb una mutació, quan
- * algú prem el botó, i viuen a l'estat de la pantalla: en sortir-ne se'n van.
- * Una consulta les deixaria trenta minuts a la memòria i les tornaria a
- * demanar —i a auditar— cada cop que la finestra recupera el focus. Però una
- * mutació també guarda el que torna al `MutationCache` cinc minuts després
- * d'acabar, i per això les dues de la pantalla porten `gcTime: 0`.
+ * Dades de viatger, només per RPC (migració 90); `admin_dades_viatgers` apunta a `audit_log`.
+ * Es demanen amb una mutació i `gcTime: 0` perquè no quedin a la memòria ni es tornin a auditar
+ * en recuperar el focus.
  */
 
 export const viatgersKeys = {
@@ -48,10 +38,7 @@ export async function setDemana(eventId: string, demana: boolean): Promise<numbe
 
 export type DadesAmbQui = DadesViatger & { readonly user_id: string }
 
-/**
- * Les dades de qui té plaça. Cada crida és una fila al registre, i `exporta`
- * diu al registre si era per mirar-les o per treure'n el fitxer.
- */
+/** Cada crida queda al registre; `exporta` diu si era per treure el fitxer. */
 export async function fetchDades(eventId: string, exporta: boolean): Promise<DadesAmbQui[]> {
   return unwrapAs<DadesAmbQui[]>(
     supabase.rpc('admin_dades_viatgers', { p_event_id: eventId, p_exporta: exporta }),

@@ -2,13 +2,7 @@ import { DbError, unwrapAs } from '@/lib/db'
 import type { Escola } from '@/lib/model'
 import { supabase } from '@/lib/supabase'
 
-/**
- * Les invitacions, i la gent que espera darrere.
- *
- * El codi en si el crea la base de dades: abans el client l'havia d'inventar i
- * després gestionar una violació d'unicitat que no esperava. Tant crear com
- * revocar deixen una fila d'auditoria. Vegeu la migració 16.
- */
+/** Les invitacions i qui espera. El codi el crea la base (migració 16). */
 
 export interface InviteRow {
   readonly id: string
@@ -57,14 +51,7 @@ export function usesOf(invite: InviteRow): number {
   return invite.invite_uses[0]?.count ?? 0
 }
 
-/**
- * L'únic codi que és viu ara mateix.
- *
- * «Un codi per grup i prou» és tot el model: una sola cadena per enganxar, i
- * invalidar-la és una acció en lloc d'una auditoria de quin dels nou codis es
- * va filtrar. Així que el més nou que encara funciona és el que mostra la
- * pantalla, i la resta és historial.
- */
+/** Només hi ha un codi viu: el més nou que encara funciona. */
 export function activeInvite(rows: readonly InviteRow[], now = Date.now()): InviteRow | null {
   return (
     rows.find(
@@ -98,14 +85,8 @@ export async function setMemberState(userId: string, estat: 'actiu' | 'baixa'): 
 }
 
 /**
- * L'enllaç que s'enganxa al grup.
- *
- * Un paràmetre de consulta i no un camí, a propòsit. La invitació ha de
- * sobreviure a un viatge d'anada i tornada per l'inici de sessió amb Google, i
- * `?codi=` és la forma que es va provar de punta a punta en un iPhone real des
- * d'una app instal·lada. El prototip dibuixa un `comi.example/ABC-123` més bonic;
- * un enllaç més bonic no val la pena tornar a provar el flux que ningú no pot
- * depurar de forma remota.
+ * `?codi=` i no un camí: és la forma provada en un iPhone amb l'app instal·lada, passant per
+ * l'inici de sessió de Google.
  */
 export function inviteLink(code: string, origin = window.location.origin): string {
   return `${origin}/?codi=${encodeURIComponent(code)}`

@@ -10,14 +10,8 @@ import { ViatgersScreen } from './ViatgersScreen'
 import type * as ViatgersApi from './viatgersApi'
 
 /**
- * Les dades que la junta mira no es queden a la memòria quan surt de la
- * pantalla.
- *
- * Es demanen amb una mutació perquè no vagin a la cau de consultes, però una
- * mutació acabada es queda cinc minuts al `MutationCache` amb el que va tornar.
- * Aquí això són els documents de tothom qui va a la casa.
- *
- * Persones i documents inventats.
+ * Els documents no es poden quedar al `MutationCache` en sortir de la pantalla. Persones i
+ * documents inventats.
  */
 
 vi.mock('react-i18next', () => ({

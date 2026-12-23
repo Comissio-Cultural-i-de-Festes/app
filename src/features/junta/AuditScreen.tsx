@@ -19,10 +19,7 @@ import {
 import { JuntaHeader } from './JuntaHeader'
 import { fetchAllMembers, memberKeys } from './membersApi'
 
-/**
- * Cada fila té una frase i el registre cru. Una acció sense frase es pinta igualment:
- * un registre no pot amagar entrades.
- */
+/** Una acció sense frase es pinta igualment: un registre no pot amagar entrades. */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 
@@ -31,10 +28,8 @@ export function AuditScreen() {
   const locale = toLocale(i18n.language)
   const [pages, setPages] = useState(1)
 
-  // La llista de socis, per posar-hi el nom de qui va rebre els punts. Va
-  // aquí i no a cada pàgina: és una sola consulta per a totes, i comparteix
-  // clau —i per tant cache— amb la pantalla de socis, així que qui ve d'allà
-  // ja la porta posada.
+  // Els noms de qui va rebre punts: una sola consulta, amb la mateixa clau que la pantalla de
+  // socis.
   const members = useQuery({ queryKey: memberKeys.list(), queryFn: fetchAllMembers })
   const noms = useMemo(
     () => new Map((members.data ?? []).map((m) => [m.id, m.nombre])),
@@ -67,13 +62,7 @@ export function AuditScreen() {
   )
 }
 
-/**
- * Una pàgina, amb la seva pròpia consulta.
- *
- * Es mantenen com a consultes muntades separades en lloc d'una llista que
- * creix, perquè això és el que fa que una pàgina ja llegida segueixi llegida:
- * ningú no torna a carregar tot l'historial per mostrar quaranta files més.
- */
+/** Cada pàgina té la seva consulta, i així demanar-ne més no torna a carregar les anteriors. */
 function Page({
   index,
   locale,
@@ -142,12 +131,9 @@ function Entry({
 }) {
   const { t } = useTranslation()
 
-  // `actor_id` és ON DELETE SET NULL, així que una entrada sobreviu al compte que
-  // la va fer. Dir-ho és millor que deixar en blanc el lloc on va el nom.
+  // `actor_id` és ON DELETE SET NULL: l'entrada sobreviu al compte.
   const actor = row.profiles?.nombre ?? t('junta.audit.unknown')
-  // El destinatari només el fan servir les frases que en tenen un. A la resta
-  // la interpolació sobra i i18next l'ignora, que és més barat que decidir
-  // aquí quines frases el volen.
+  // A les frases sense destinatari, i18next ignora `target`.
   const target = targetNom(row, noms) ?? t('junta.audit.unknownTarget')
   const sentence = t(`junta.audit.accio.${row.accio}`, {
     actor,

@@ -3,13 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Field, INPUT } from './formBits'
 
-/**
- * El camp de formulari ha de tenir nom propi i no només un text d'exemple.
- *
- * `Field` etiqueta el grup, no el control; un `placeholder` no és un nom
- * accessible i desapareix en escriure. Aquí es comprova el que llegeix un
- * lector de pantalla, no pas les classes.
- */
+/** El control ha de tenir nom accessible: ni el `placeholder` ni l'etiqueta del grup en donen. */
 describe('Field', () => {
   it('dona nom al camp de text encara que qui el fa servir no hi posi cap aria-label', () => {
     render(

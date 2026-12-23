@@ -2,15 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { paidHeader } from './payments'
 
-/**
- * La capçalera de la pantalla de pagaments, segons si hi ha res a cobrar.
- *
- * El que hi ha en joc és una xifra que menteix. `attendances.pagado` arrenca a
- * `false` per a tothom, o sigui que en una activitat de franc «0 de 12
- * apuntats» no vol dir que ningú hagi pagat: vol dir que no hi havia res a
- * pagar. La pantalla ha de fer una altra pregunta, no respondre malament la
- * mateixa.
- */
+/** En una activitat de franc, «0 de 12 han pagat» no té sentit: la capçalera ha de canviar. */
 
 const rows = [{ pagado: true }, { pagado: false }, { pagado: false }] as const
 

@@ -14,24 +14,8 @@ import type * as PaymentsApiType from './paymentsApi'
 import type { AttendeeRow } from './paymentsApi'
 
 /**
- * Els tres estats de la pantalla de pagaments que no són «aquí tens la llista».
- *
- * Tots tres eren arreglaments sense cap prova al darrere: es podien revertir
- * sencers i les proves seguien verdes, que és el mateix que no tenir-ne. Els
- * tres diuen una cosa sobre gent i diners amb el que encara no se sap, i és
- * exactament on una pantalla es pot equivocar sense que es noti:
- *
- *   - amb la consulta d'apuntats en vol o petada, `rows` arriba buida i a la
- *     branca de franc aquell número ÉS la gent: «QUI VE / 0 / que han dit que
- *     sí» és un zero indistingible de la veritat;
- *   - amb un id que ja no és a la llista de la junta, «encara no hi ha res al
- *     calendari» ho desmenteix el selector de set esdeveniments de just a sobre;
- *   - i aquell selector, amb un `value` que no és cap de les seves opcions,
- *     ensenya la PRIMERA com si estigués triada, o sigui que el títol de dalt
- *     i el cos de sota parlen de dos esdeveniments diferents.
- *
- * Es munta la pantalla sencera i no cap tros: les tres decisions són `if`s dins
- * de la JSX i el que es prova és què es llegeix, no quina branca s'ha pres.
+ * Els estats de pagaments sense llista: la consulta en vol o fallada no ha d'ensenyar un zero, i un
+ * id que no és a la llista no ha de fer sortir un altre esdeveniment al selector.
  */
 
 const EVENT_A = '00000000-0000-4000-8000-00000000ea01'
@@ -146,13 +130,11 @@ beforeEach(() => {
 
 describe('la capçalera de pagaments', () => {
   it('no canta un zero que encara no ha comptat', async () => {
-    // Mai no torna: la consulta d'apuntats es queda en vol, que és el cas del
-    // metro i el de la festa amb dos-cents mòbils a la mateixa antena.
+    // No torna mai: la consulta es queda en vol.
     attendees.mockImplementation(() => new Promise<AttendeeRow[]>(() => undefined))
     munta()
 
-    // El títol sí que hi és: el decideix el preu, que ja ha arribat amb
-    // l'esdeveniment, i per això la prova no passa només perquè no hi hagi res.
+    // El títol el decideix el preu, que arriba amb l'esdeveniment: no passa amb la pantalla buida.
     await screen.findByText('junta.payments.whoComes')
 
     expect(screen.queryByText('junta.payments.saidYes')).toBeNull()
@@ -191,9 +173,7 @@ describe('la capçalera de pagaments', () => {
 
 describe('un esdeveniment que ja no surt a la llista de la junta', () => {
   it('es va a buscar i es tria, perquè s’hi arriba des de la seva fitxa', async () => {
-    // L'issue #28: Pagaments penja de la fitxa de cada esdeveniment, i la
-    // llista només arriba vuit hores enrere. La festa de la setmana passada
-    // s'ha de poder cobrar igual.
+    // Issue #28: la llista només va vuit hores enrere i una festa passada s'ha de poder cobrar.
     params = { eventId: FORA }
     single = (id) =>
       Promise.resolve({
@@ -238,9 +218,7 @@ describe('un esdeveniment que ja no surt a la llista de la junta', () => {
 
     await screen.findByText('junta.payments.notInList')
 
-    // Hi ha dos selectors, el del capçal de mòbil i el de la fila de portàtil,
-    // i els dos han de dir el mateix: el que es prova és el component, i l'un
-    // amagat per CSS no el fa menys llegible per a qui el troba.
+    // Hi ha dos selectors, mòbil i portàtil, i han de dir el mateix.
     const selectors = await screen.findAllByRole('combobox')
     expect(selectors.length).toBeGreaterThan(0)
 

@@ -3,18 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { MotiveRow } from './dashboardApi'
 import { sharePercents, splitPoints } from './dashboardPoints'
 
-/**
- * La partició del gràfic de «d'on surten els punts».
- *
- * Fins ara vivia dins de `DashboardScreen.tsx` i no tenia cap prova. Les dues
- * coses que es fixen aquí són exactament les dues que hi van fallar: que una
- * sanció no és mai una font de punts encara que el número sigui positiu, i que
- * els percentatges sumen 100, que és el que el comentari d'allà afirmava sense
- * que fos cert.
- *
- * Els números són inventats i rodons a posta: el que es llegeix és el
- * repartiment, no la xifra.
- */
+/** Una sanció no és mai font de punts i els percentatges sumen 100. Números inventats. */
 
 const fila = (motivo: string, punts: number, vegades = 1): MotiveRow => ({
   motivo,
@@ -40,12 +29,7 @@ describe('què és una font de punts', () => {
     expect(out.sources.map((r) => r.motivo)).toEqual(['asistencia', 'manual'])
   })
 
-  /*
-   * L'ASSERCIÓ QUE FIXA EL FORAT. Una finestra que conté la retirada d'un avís
-   * i no l'avís: la base d'abans de la migració 82 hi contesta `avis` amb un
-   * número positiu, i partint només pel signe allò era una barra del gràfic al
-   * costat de muntatge i de venir.
-   */
+  // Abans de la migració 82, una retirada sense l'avís arribava com a `avis` positiu.
   it('un avís no és mai una font de punts, ni amb el número positiu', () => {
     const out = splitPoints([fila('asistencia', 300), fila('avis', 25, 0)])
     expect(out.sources.map((r) => r.motivo)).toEqual(['asistencia'])

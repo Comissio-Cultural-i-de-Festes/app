@@ -716,7 +716,6 @@
     "invites": {
       "title": "Invitacions",
       "whoEnters": "Codi d'invitació",
-      "oneCode": "Un codi per grup. Si es filtra, l'anul·les i en fas un altre.",
       "activeCode": "Codi actiu",
       "expires": "Caduca {{when}}",
       "neverExpires": "No caduca",
@@ -728,7 +727,6 @@
       "shareText": "Entra a la comi: {{link}} El codi és {{code}}. Hi entres amb el compte de Google.",
       "killAndRemake": "Anul·la aquest codi i fes-ne un altre",
       "makeFirst": "Fes el primer codi",
-      "killExplains": "Qui ja ha entrat es queda dins. Només deixa de funcionar per als nous.",
       "killSure": "El codi d'ara deixarà de funcionar. Qui ja ha entrat continua dins.",
       "none": "Ara mateix no hi ha cap codi actiu. Ningú pot entrar amb invitació.",
       "wantIn": "Volen entrar",
@@ -737,10 +735,12 @@
       "noSchool": "Sense escola",
       "askFirst": "Si no coneixes el nom, pregunta al grup abans d'acceptar.",
       "reject": "No",
-      "letInDone": "{{name}} ja pot entrar.",
+      "letInDone": "{{name}} ja pot apuntar-se",
       "rejectDone": "{{name}} no entra. No rebrà cap avís.",
       "rejectSure": "Si dius que no, {{name}} no entra. Es desfà a Socis, a «De baixa».",
-      "rejectCta": "No entra"
+      "rejectCta": "No entra",
+      "share": "Comparteix el codi",
+      "copyFailed": "No s'ha pogut copiar. Mantén premut el text de sobre."
     },
     "payments": {
       "title": "Qui ve i pagaments",

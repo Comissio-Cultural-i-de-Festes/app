@@ -716,7 +716,6 @@
     "invites": {
       "title": "Invitations",
       "whoEnters": "Invitation code",
-      "oneCode": "One code per group. If it leaks, cancel it and make another.",
       "activeCode": "Active code",
       "expires": "Expires {{when}}",
       "neverExpires": "Never expires",
@@ -728,7 +727,6 @@
       "shareText": "Join the comi: {{link}} The code is {{code}}. You sign in with your Google account.",
       "killAndRemake": "Cancel this code and make another",
       "makeFirst": "Make the first code",
-      "killExplains": "Anyone already in stays in. It only stops working for new people.",
       "killSure": "The current code will stop working. People already in stay in.",
       "none": "There's no active code right now. Nobody can get in by invitation.",
       "wantIn": "Waiting to get in",
@@ -737,10 +735,12 @@
       "noSchool": "No school",
       "askFirst": "If you don't know the name, ask in the group before accepting.",
       "reject": "No",
-      "letInDone": "{{name}} can now get in.",
+      "letInDone": "{{name}} can now sign up",
       "rejectDone": "{{name}} doesn't get in. They won't be notified.",
       "rejectSure": "If you say no, {{name}} won't get in. You can undo it in Members, under “Left”.",
-      "rejectCta": "Don't let in"
+      "rejectCta": "Don't let in",
+      "share": "Share the code",
+      "copyFailed": "Couldn't copy. Press and hold the text above."
     },
     "payments": {
       "title": "Who's coming and payments",

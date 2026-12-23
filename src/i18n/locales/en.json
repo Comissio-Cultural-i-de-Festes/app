@@ -642,10 +642,8 @@
     "accept": "Accept it",
     "discard": "Turn it down",
     "whyNot": "Why not",
-    "whyNotPlaceholder": "Why not",
     "whyYes": "Comment (optional)",
-    "pickEvent": "Which event",
-    "noEvents": "Create an event first.",
+    "pickEvent": "Or pick an existing plan",
     "alreadyDecided": "Someone else has already decided it.",
     "whyNotNote": "You need to say why. Whoever suggested it will read it.",
     "queued_one": "{{count}} idea to send",
@@ -654,7 +652,9 @@
     "queuedOffline_other": "{{count}} ideas saved, they go up when there's signal",
     "votes_one": "{{count}} vote",
     "votes_other": "{{count}} votes",
-    "byYou": "Yours"
+    "byYou": "Yours",
+    "newEvent": "Make a new plan",
+    "link": "Link it"
   },
   "install": {
     "title": "Put it on your screen",
@@ -927,7 +927,8 @@
       "moveAsk_one": "{{count}} person already checked in. Changing the date moves this party. To make a new one, do it again.",
       "moveAsk_other": "{{count}} people already checked in. Changing the date moves this party. To make a new one, do it again.",
       "moveUnknown": "Changing the date moves this party and everything in it. To make a new one, do it again.",
-      "copyGeoFailed": "Couldn't copy the map point. Pick the place again."
+      "copyGeoFailed": "Couldn't copy the map point. Pick the place again.",
+      "ideaStillOpen": "The idea couldn't be accepted and is still in Ideas."
     },
     "config": {
       "saved": "Saved.",

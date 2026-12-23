@@ -642,10 +642,8 @@
     "accept": "Acéptala",
     "discard": "Descártala",
     "whyNot": "Por qué no",
-    "whyNotPlaceholder": "Por qué no",
     "whyYes": "Comentario (opcional)",
-    "pickEvent": "A qué evento",
-    "noEvents": "Primero crea un evento.",
+    "pickEvent": "O elige un plan que ya existe",
     "alreadyDecided": "Otra persona ya la ha decidido.",
     "whyNotNote": "Hay que decir por qué. Lo leerá quien la propuso.",
     "queued_one": "{{count}} idea por enviar",
@@ -654,7 +652,9 @@
     "queuedOffline_other": "{{count}} ideas guardadas, se enviarán cuando haya cobertura",
     "votes_one": "{{count}} voto",
     "votes_other": "{{count}} votos",
-    "byYou": "Tuya"
+    "byYou": "Tuya",
+    "newEvent": "Haz un plan nuevo",
+    "link": "Enlázala"
   },
   "install": {
     "title": "Ponla en la pantalla",
@@ -927,7 +927,8 @@
       "moveAsk_one": "{{count}} persona ya fichó allí. Si cambias la fecha, mueves esta fiesta. Para hacer una nueva, repítela.",
       "moveAsk_other": "{{count}} personas ya ficharon allí. Si cambias la fecha, mueves esta fiesta. Para hacer una nueva, repítela.",
       "moveUnknown": "Si cambias la fecha, mueves esta fiesta con todo lo que tiene. Para hacer una nueva, repítela.",
-      "copyGeoFailed": "No se ha podido copiar el punto del mapa. Vuelve a elegir el sitio."
+      "copyGeoFailed": "No se ha podido copiar el punto del mapa. Vuelve a elegir el sitio.",
+      "ideaStillOpen": "La idea no se ha podido aceptar y sigue en Ideas."
     },
     "config": {
       "saved": "Guardado.",

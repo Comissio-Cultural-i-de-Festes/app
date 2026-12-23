@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 
 import { eventKeys, fetchEvent } from '@/features/event/api'
+import { decide, fetchProposals, proposalKeys } from '@/features/proposals/api'
 import { APP_TIME_ZONE, formatDateTime } from '@/i18n/format'
 import { toLocale } from '@/i18n/locales'
 import type { Abast, EventType } from '@/lib/model'
@@ -98,6 +99,14 @@ function EventForm() {
     enabled: copia !== null,
   })
   const meetings = search.get('tipus') === 'reunio'
+  // La idea de la qual surt el pla: se n'agafa el text i, en desar, s'accepta.
+  const ideaId = editing ? null : search.get('idea')
+  const ideas = useQuery({
+    queryKey: proposalKeys.list(),
+    queryFn: fetchProposals,
+    enabled: ideaId !== null,
+  })
+  const idea = ideas.data?.find((p) => p.id === ideaId && p.estat === 'oberta')
   const templates = useQuery({
     queryKey: eventFormKeys.templates(meetings),
     queryFn: () => fetchTemplates(meetings),
@@ -121,6 +130,9 @@ function EventForm() {
   const wanted = search.get('tipus')
   const blank = () => {
     if (copied.data != null) return templateFrom(copied.data, null)
+    if (idea !== undefined) {
+      return { ...emptyForm(), titulo: idea.titol, descripcion: idea.descripcio ?? '' }
+    }
     return wanted === 'reunio' ? { ...emptyForm(), tipo: 'reunio' as EventType } : emptyForm()
   }
   const form = edits ?? (existing.data == null ? blank() : formFrom(existing.data))
@@ -194,20 +206,36 @@ function EventForm() {
       // El punt d'un pla copiat s'ha d'escriure al nou.
       if (geoEdits !== null) await saveGeo(eventId, geoEdits.value)
       else if (!editing && savedGeo.data != null) await saveGeo(eventId, savedGeo.data)
-      return eventId
+
+      // El pla ja hi és: si acceptar la idea falla, es diu i la idea queda oberta.
+      let ideaProblem: 'fallada' | 'decidida' | null = null
+      if (ideaId !== null) {
+        try {
+          const result = await decide(ideaId, true, '', eventId)
+          if (result === 'ja_decidida') ideaProblem = 'decidida'
+        } catch {
+          ideaProblem = 'fallada'
+        }
+      }
+      return { eventId, ideaProblem }
     },
-    onSuccess: async (eventId, publishing) => {
+    onSuccess: async ({ eventId, ideaProblem }, publishing) => {
       const titol = form.titulo.trim()
+      const said =
+        publishing && existing.data?.published !== true
+          ? t('junta.form.saidPublished', { titol })
+          : t('junta.form.saidSaved', { titol })
       diuEnTornar({
         text:
-          publishing && existing.data?.published !== true
-            ? t('junta.form.saidPublished', { titol })
-            : t('junta.form.saidSaved', { titol }),
+          ideaProblem === null
+            ? said
+            : `${said}. ${ideaProblem === 'fallada' ? t('junta.form.ideaStillOpen') : t('ideas.alreadyDecided')}`,
         to: publishing ? `/esdeveniment/${eventId}` : `/junta/esdeveniment/${eventId}`,
       })
       await invalidateData(client)
       // Des d'una còpia, enrere és el pla vell i no la portada.
-      if (copia === null) back()
+      // I des d'una idea, la llista d'idees.
+      if (copia === null && ideaId === null) back()
       else replace()
     },
   })
@@ -308,7 +336,8 @@ function EventForm() {
   }
   // Una pregunta val per a la data amb què s'ha fet.
   const open = ask?.at === form.starts_at ? ask : null
-  const showTemplates = !editing && copia === null && (templates.data?.length ?? 0) > 0
+  const showTemplates =
+    !editing && copia === null && ideaId === null && (templates.data?.length ?? 0) > 0
   // Sense plantilles no hi ha res per sobre dels camps, així que ocupen les
   // dues files en lloc de deixar un forat on hi hauria estat la llista.
   const fieldsPlacement = showTemplates
@@ -324,7 +353,8 @@ function EventForm() {
 
   // Un id sense fila no pot caure en un formulari buit: en desar crearia un segon
   // esdeveniment.
-  const loading = editing ? existing : copia !== null && edits === null ? copied : null
+  const origin = copia !== null ? copied : ideaId !== null ? ideas : null
+  const loading = editing ? existing : edits === null ? origin : null
   if (loading?.isPending) return <FormSkeleton />
   if (loading !== null && (loading.isError || loading.data == null)) {
     return (

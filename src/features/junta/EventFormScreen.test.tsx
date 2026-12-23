@@ -20,6 +20,7 @@ const fetchSignedUp = vi.fn<() => Promise<number>>()
 const fetchCheckedIn = vi.fn<() => Promise<number>>()
 const fetchGeo = vi.fn<() => Promise<Geo | null>>()
 const navigate = vi.fn()
+const decide = vi.fn<(...args: unknown[]) => Promise<string>>()
 let query = ''
 let params: { id?: string } = {}
 
@@ -50,6 +51,12 @@ vi.mock('./GeoPicker', () => ({
 vi.mock('@/features/event/api', () => ({
   eventKeys: { one: (id: string) => ['event', id] },
   fetchEvent: () => fetchEvent() as unknown,
+}))
+vi.mock('@/features/proposals/api', () => ({
+  proposalKeys: { list: () => ['proposals'] },
+  fetchProposals: () =>
+    Promise.resolve([{ id: 'i1', titol: 'Torneig', descripcio: 'Al hall', estat: 'oberta' }]),
+  decide: (...args: unknown[]) => decide(...args),
 }))
 vi.mock('./HoresStrip', () => ({ HoresStrip: () => null }))
 vi.mock('./EinesBlock', () => ({ EinesBlock: () => null }))
@@ -102,6 +109,7 @@ beforeEach(() => {
   fetchCheckedIn.mockReset().mockResolvedValue(0)
   fetchGeo.mockReset().mockResolvedValue(null)
   navigate.mockReset()
+  decide.mockReset().mockResolvedValue('acceptada')
   query = ''
   params = {}
   URL.createObjectURL = () => 'blob:portada'
@@ -476,5 +484,32 @@ describe('els punts per defecte', () => {
     toca('eventType.casa_rural')
 
     expect(screen.getByLabelText('junta.form.points', { selector: 'input' })).toHaveValue(null)
+  })
+})
+
+describe('d’una idea a un pla', () => {
+  beforeEach(jaEsDit)
+
+  async function obre() {
+    query = 'idea=i1'
+    obreEditor()
+    await screen.findByDisplayValue('Torneig')
+    expect(screen.getByDisplayValue('Al hall')).toBeInTheDocument()
+    escriu('junta.form.starts', '2031-01-10T21:00')
+    escriu('junta.form.ends', '2031-01-10T23:00')
+    toca('junta.form.publish')
+  }
+
+  it('surt amb el text posat i, en desar, s’accepta amb el pla nou', async () => {
+    await obre()
+
+    await waitFor(() => expect(decide).toHaveBeenCalledWith('i1', true, '', 'nou-1'))
+  })
+
+  it('si acceptar-la falla, el pla es queda i es diu', async () => {
+    decide.mockRejectedValue(new Error('sense xarxa'))
+    await obre()
+
+    await waitFor(() => expect(queHaPassat()?.text).toContain('junta.form.ideaStillOpen'))
   })
 })

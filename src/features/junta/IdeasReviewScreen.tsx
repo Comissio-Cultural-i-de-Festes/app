@@ -12,7 +12,7 @@ import { fetchJuntaEvents, juntaEventKeys, juntaHorizonIso } from './eventsApi'
 import { INPUT } from './formBits'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { JuntaHeader } from './JuntaHeader'
-import { Button } from '@/ui/Button/Button'
+import { Button, ButtonLink } from '@/ui/Button/Button'
 
 /**
  * Rebutjar demana motiu, que és l'única cosa que rep la persona; la RPC també ho
@@ -94,6 +94,7 @@ export function IdeasReviewScreen() {
 
               {open?.id === p.id ? (
                 <Panel
+                  ideaId={p.id}
                   accepta={open.accepta}
                   nota={nota}
                   event={event}
@@ -173,8 +174,9 @@ function Row({ proposal }: { readonly proposal: Proposal }) {
   )
 }
 
-/** En rebutjar, nota obligatòria; en acceptar, esdeveniment obligatori. */
+/** En rebutjar, nota obligatòria; en acceptar, un pla nou o un que ja hi és. */
 function Panel({
+  ideaId,
   accepta,
   nota,
   event,
@@ -185,6 +187,7 @@ function Panel({
   onCancel,
   onSend,
 }: {
+  readonly ideaId: string
   readonly accepta: boolean
   readonly nota: string
   readonly event: string
@@ -202,45 +205,49 @@ function Panel({
   return (
     <div className={`bg-surface-3 pt-6 pb-7 ${GUTTER}`}>
       {accepta ? (
-        <>
-          <label className="eyebrow block text-fg" htmlFor="idea-event">
-            {t('ideas.pickEvent')}
-          </label>
-          {events.length === 0 ? (
-            <p className="mt-4 text-md text-warning [text-wrap:pretty]">{t('ideas.noEvents')}</p>
-          ) : (
-            <select
-              id="idea-event"
-              value={event}
-              onChange={(e) => {
-                onEvent(e.target.value)
-              }}
-              className={INPUT}
-            >
-              <option value="">—</option>
-              {events.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {eventTitle(e.titulo)}
-                </option>
-              ))}
-            </select>
-          )}
-        </>
+        <ButtonLink size="sm" className="w-full" to={`/junta/esdeveniment/nou?idea=${ideaId}`}>
+          {t('ideas.newEvent')}
+        </ButtonLink>
       ) : (
         <p className="eyebrow text-fg">{t('ideas.whyNot')}</p>
       )}
 
-      <textarea
-        value={nota}
-        onChange={(e) => {
-          onNota(e.target.value)
-        }}
-        rows={3}
-        maxLength={500}
-        aria-label={accepta ? t('ideas.whyYes') : t('ideas.whyNot')}
-        placeholder={accepta ? t('ideas.whyYes') : t('ideas.whyNotPlaceholder')}
-        className={`${INPUT} resize-y`}
-      />
+      {accepta && events.length > 0 ? (
+        <>
+          <label className="eyebrow mt-8 block text-fg" htmlFor="idea-event">
+            {t('ideas.pickEvent')}
+          </label>
+          <select
+            id="idea-event"
+            value={event}
+            onChange={(e) => {
+              onEvent(e.target.value)
+            }}
+            className={INPUT}
+          >
+            <option value="">—</option>
+            {events.map((e) => (
+              <option key={e.id} value={e.id}>
+                {eventTitle(e.titulo)}
+              </option>
+            ))}
+          </select>
+        </>
+      ) : null}
+
+      {accepta && events.length === 0 ? null : (
+        <textarea
+          value={nota}
+          onChange={(e) => {
+            onNota(e.target.value)
+          }}
+          rows={3}
+          maxLength={500}
+          aria-label={accepta ? t('ideas.whyYes') : t('ideas.whyNot')}
+          placeholder={accepta ? t('ideas.whyYes') : ''}
+          className={`${INPUT} resize-y`}
+        />
+      )}
 
       {/* Es diu abans del botó, no després. Qui està a punt de rebutjar una idea
           ha de saber que la frase que escriu és tot el que rep l'altra
@@ -251,16 +258,18 @@ function Panel({
         </p>
       )}
 
-      <div className="mt-6 flex flex-wrap gap-4">
-        <Button
-          variant={accepta ? 'primary' : 'secondary'}
-          size="sm"
-          className="flex-1"
-          disabled={!ready || busy}
-          onClick={onSend}
-        >
-          {busy ? t('state.updating') : accepta ? t('ideas.accept') : t('ideas.discard')}
-        </Button>
+      <div className="mt-6 flex flex-wrap justify-end gap-4">
+        {accepta && events.length === 0 ? null : (
+          <Button
+            variant="secondary"
+            size="sm"
+            className="flex-1"
+            disabled={!ready || busy}
+            onClick={onSend}
+          >
+            {busy ? t('state.updating') : accepta ? t('ideas.link') : t('ideas.discard')}
+          </Button>
+        )}
         <Button variant="ghost" size="sm" onClick={onCancel}>
           {t('actions.cancel')}
         </Button>

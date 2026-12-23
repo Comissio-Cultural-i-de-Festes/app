@@ -23,9 +23,8 @@ import { fetchAjustEvents, memberPointsKeys } from './memberPointsApi'
 import { useNormativa } from './useNormativa'
 
 /**
- * La confirmació diu les conseqüències (punts, escaló, el text que llegirà). Punts i
- * gravetat es precarreguen del tipus fins que es toquen. `text` perquè l'iPhone no té
- * signe menys. Sense cua: la pausa sense xarxa es diu.
+ * Punts i gravetat es precarreguen del tipus fins que es toquen. El camp de punts és `text`
+ * perquè el teclat de l'iPhone no té signe menys.
  */
 
 const BAD = 'border-warning focus:border-warning'
@@ -115,9 +114,7 @@ export function AvisForm({
     setTipus(clau)
     setFet(null)
     setConfirmant(false)
-    // Mentre ningú no hagi tocat el camp, el catàleg mana. Un cop tocat, no:
-    // esborrar el que algú acaba d'escriure en triar un altre tipus és pitjor
-    // que deixar-li un número que ell mateix ha posat.
+    // El catàleg només mana mentre ningú no ha tocat el camp.
     const row = actius.find((r) => r.clau === clau)
     if (!tocat) {
       setPunts(row === undefined ? '' : String(row.punts_suggerits))
@@ -220,10 +217,7 @@ export function AvisForm({
         </p>
       ) : null}
 
-      {/* LA MESURA PRESA, OPCIONAL I AQUÍ MATEIX. Sovint arriba després —la
-          reunió es fa la setmana següent— i per això també s'edita des de la
-          fila de l'avís; però quan la junta ja l'ha presa, escriure-la en dues
-          passes seria una manera d'assegurar que no s'escriu. */}
+      {/* Opcional: sovint la mesura arriba després i s'edita des de la fila de l'avís. */}
       <Field label={t('junta.soci.avis.mesura')} hint={t('junta.soci.avis.mesuraHint', { nombre })}>
         <textarea
           value={mesura}
@@ -281,17 +275,13 @@ export function AvisForm({
             setConfirmant(false)
           }}
         >
-          {/* Les tres conseqüències, amb nom i número. La dels punts canvia de
-              frase quan són zero: «es restaran 0 punts» és una manera de dir
-              «cap» que fa dubtar justament quan no cal. */}
+          {/* Amb zero punts la frase canvia. */}
           <p className="text-md font-bold [text-wrap:pretty]">{t('junta.soci.avis.sureTitle')}</p>
           <p className="mt-4 text-sm text-fg-secondary [text-wrap:pretty]">
             {lectura.punts === 0
               ? t('junta.soci.avis.sureNoPoints', { nombre })
               : // EN VALOR ABSOLUT. La frase ja porta el «es restaran», i amb el
-                // signe deia «es restaran -25 punts», que és un doble negatiu i
-                // es llegeix com si en sumés vint-i-cinc. Es va veure obrint la
-                // pantalla, no llegint-la.
+                // En positiu: «es restaran -25 punts» sembla que en sumi.
                 t('junta.soci.avis.surePoints', {
                   nombre,
                   punts: String(Math.abs(lectura.punts)),
@@ -321,10 +311,7 @@ export function AvisForm({
         </Button>
       )}
 
-      {/* En pausa i no fallada: `role="status"` i no `alert`, i en ambre i no
-          en vermell. No ha anat res malament —quan torni la cobertura es desa
-          sola— i interrompre un lector de pantalla per dir-ho seria dir-ho
-          malament. */}
+      {/* `status` i ambre: en pausa no ha fallat res, es desarà quan torni la xarxa. */}
       {registra.isPaused ? (
         <p role="status" className="pt-6 text-sm font-bold text-warning [text-wrap:pretty]">
           {t('junta.soci.avis.paused')}

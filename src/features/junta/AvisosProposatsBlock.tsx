@@ -13,21 +13,8 @@ import { type AvisProposat, avisosKeys, fetchAvisTipus, fetchProposats } from '.
 import { ValidacioAvis } from './ValidacioAvis'
 
 /**
- * Els avisos que esperen una segona persona, al rebedor de `/junta`.
- *
- * AQUÍ I NO NOMÉS A LA FITXA. Un avís proposat no compta fins que algú altre de
- * la junta el valida (migració 93), i si l'únic lloc on es veiés fos la fitxa de
- * la persona, s'hi quedaria esperant fins que algú hi entrés per casualitat. El
- * rebedor és on la junta mira què hi ha per fer, i el número de «Hi ha feina»
- * hi porta.
- *
- * TAMBÉ ELS QUE HAS PROPOSAT TU, amb «L'has proposat tu» i el botó de
- * rebutjar-lo: qui ha proposat un avís és qui més vol saber si ja l'ha validat
- * algú. ELS QUE ET PROPOSEN A TU NO HI SURTEN: la política d'`avisos` els amaga
- * a qui els rep fins que algú altre els valida, sigui o no de la junta.
- *
- * EL NOM PORTA A LA FITXA, que és on hi ha l'històric de la persona: qui valida
- * un avís hauria de mirar abans què porta.
+ * Avisos que esperen que els validi algú altre de la junta (migració 93), al rebedor. Els que has
+ * proposat tu hi surten; els que et proposen a tu, no: la política d'`avisos` te'ls amaga.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'

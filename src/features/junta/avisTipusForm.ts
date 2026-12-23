@@ -1,31 +1,8 @@
 import { fold } from '@/lib/nom'
 
 /**
- * Què val una fila del catàleg d'avisos abans d'enviar-la.
- *
- * FORA DEL COMPONENT, i no per simetria amb `adjust.ts`: dins d'`AvisTipusBlock`
- * les mateixes tres regles estaven escrites DUES vegades —una per a la fila que
- * s'edita i una per a la que s'afegeix— i cap de les dues tenia prova. Dues
- * còpies d'una regla són dues regles, i el dia que la CHECK d'`avis_tipus`
- * canviï només se'n corregirà una.
- *
- * NO SUBSTITUEIX LA BASE, la duplica a posta. `admin_set_avis_tipus` fa les
- * mateixes comprovacions i és ella qui mana: té el grant per a `authenticated`
- * sencer i qualsevol de la junta la pot cridar des de la consola. El que fa
- * aquest fitxer és que el refús arribi abans d'apretar i amb una frase escrita
- * per a qui la llegeix, en comptes d'un 22023 traduït a «errors.generic».
- *
- * ELS PUNTS SÓN NEGATIUS, I PER AIXÒ NO ES LLEGEIXEN AMB UN `<input
- * type="number">`. Al teclat numèric de l'iPhone no hi ha el signe menys, o
- * sigui que amb un camp numèric la meitat útil del catàleg —tot el que resta—
- * quedava darrere d'un canvi de teclat. `AdjustPointsBlock` ja ho havia trobat i
- * ho havia resolt amb `type="text" inputMode="numeric"` i el parseig aquí. Això
- * és la mateixa solució, i és el motiu pel qual aquest fitxer llegeix cadenes i
- * no números.
- *
- * UN CAMP BUIT NO ÉS UN ERROR A ENSENYAR. Qui encara no ha escrit res no s'ha
- * equivocat de res: el buit torna `null` i és la pantalla qui apaga el botó.
- * Mateix criteri que `llegeixAjust`.
+ * Valida una fila del catàleg d'avisos, igual que `admin_set_avis_tipus`. Llegeix cadenes perquè
+ * els punts són negatius i el teclat numèric de l'iPhone no té signe menys.
  */
 
 /** Els límits que posa la CHECK d'`avis_tipus`, i amb ella la RPC. */
@@ -45,13 +22,7 @@ export interface TipusValid {
   readonly punts_suggerits: number
 }
 
-/**
- * El número que hi ha escrit, o null si allò no és un enter.
- *
- * `Number('')` és 0 i `Number(' ')` també, que és com un camp buit acabaria
- * valent zero punts sense que ningú ho hagi escrit. Per això el buit se separa
- * abans, i no després.
- */
+/** L'enter escrit, o `null`. El buit se separa abans perquè `Number('')` és 0. */
 export function enter(text: string): number | null {
   const net = text.trim()
   if (net === '') return null

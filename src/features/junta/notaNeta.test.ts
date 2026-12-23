@@ -3,15 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { notaNeta } from './notaNeta'
 
 /**
- * Els caràcters que separen aquesta funció de `String.prototype.trim()`.
- *
- * NO SÓN UN CATÀLEG D'UNICODE: els sis primers són exactament els que `trim()`
- * deixa passar i `private.nota_neta` no. Si algú torna a escriure
- * `camps.nota.trim()` a `adjust.ts`, cauen aquests sis i no els altres, que és
- * el senyal que fa falta per saber què s'ha desfet.
- *
- * Els punts de codi s'escriuen amb `String.fromCodePoint` i no com a literals
- * perquè un fitxer ple de caràcters invisibles no es pot llegir ni revisar.
+ * Els sis primers són els que `trim()` deixa passar i `private.nota_neta` no. Amb
+ * `String.fromCodePoint` perquè es puguin llegir.
  */
 
 const c = (punt: number) => String.fromCodePoint(punt)
@@ -76,9 +69,7 @@ describe('una nota de debò no es perd', () => {
   })
 
   it('i el que no és blanc no es toca, encara que no es vegi', () => {
-    // La tanca de l'altra banda. Una llista que s'allargués fins a menjar-se
-    // caràcters que la base accepta donaria «falta la nota» amb la nota
-    // escrita, i aquest error no té manera de resoldre'l qui el veu.
+    // Ni més blancs que la base: seria dir «falta la nota» amb la nota escrita.
     expect(notaNeta('_')).toBe('_')
     expect(notaNeta(c(0x200c))).toBe(c(0x200c)) // el no-unidor d'amplada zero
     expect(notaNeta(c(0x2060))).toBe(c(0x2060)) // l'unidor de paraules

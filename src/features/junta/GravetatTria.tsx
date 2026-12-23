@@ -4,17 +4,8 @@ import { clauGravetat, clauQueFer } from './avisTipus'
 import { Field } from './formBits'
 
 /**
- * Triar la gravetat d'un avís: tres botons, la suggerida escrita a sota, i què
- * es fa amb la que està triada.
- *
- * UN COMPONENT PERQUÈ EL FAN SERVIR DOS FORMULARIS —el d'un soci i el d'un avís
- * pendent— i han de ser el mateix gest. Qui el fa servir porta l'estat i la
- * regla de precàrrega, que és seva: mentre ningú no l'hagi tocat, canviar de
- * tipus torna a posar la suggerida.
- *
- * TRES BOTONS I NO UN DESPLEGABLE: són tres opcions que s'han de veure alhora,
- * i la diferència entre elles —un avís verbal o una reunió amb la junta— és el
- * que la junta ha de tenir davant en triar.
+ * La gravetat d'un avís, per als formularis de soci i de pendent. L'estat i la precàrrega els porta
+ * qui el fa servir.
  */
 export function GravetatTria({
   suggerida,

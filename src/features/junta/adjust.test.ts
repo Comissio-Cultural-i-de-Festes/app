@@ -3,13 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { MAX_AJUST, esValid, llegeixAjust } from './adjust'
 
 /**
- * El que s'envia i el que no.
- *
- * El que hi ha en joc no és el botó: és que la nota hi sigui. Un ajust sense
- * nota el refusa la migració 72 amb 22023, que al client es tradueix a
- * «errors.generic» —«alguna cosa ha anat malament»— i qui l'ha escrit no sap
- * que li falta el per què. Aquestes proves són les que fan que això no arribi
- * mai a passar per aquest camí.
+ * La nota hi ha de ser: sense, `award_points` refusa amb 22023 (migració 72) i surt un error
+ * genèric.
  */
 
 describe('un ajust que es pot enviar', () => {
@@ -60,13 +55,7 @@ describe('el que falta', () => {
     expect(llegeixAjust({ punts: '20', nota: '   ' })).toBe('nota')
   })
 
-  /**
-   * ELS BLANCS QUE `trim()` NO VEU, mirats des d'aquí i no només des de
-   * `notaNeta.test.ts`: el que es va separar de la base no va ser la llista,
-   * va ser aquesta crida. Amb `camps.nota.trim()` les tres passen el formulari
-   * i és `award_points` qui les refusa amb 22023 —a la pantalla, «Torna-ho a
-   * provar d'aquí un moment»—, i aquest fitxer es quedava verd.
-   */
+  // Blancs que `trim()` no treu i `award_points` sí que refusa.
   it.each([
     ['l’espai d’amplada zero', String.fromCodePoint(0x200b)],
     ['el salt de línia dels terminals', String.fromCodePoint(0x0085)],

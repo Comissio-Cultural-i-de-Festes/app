@@ -4,15 +4,7 @@ import type { AvisPeriode } from './avisosApi'
 import { compta as comptaAmb, dinsDelCurs } from './avisosCompte'
 
 /**
- * El comptador dels avisos vius del curs, i el que pesen.
- *
- * Tres coses es fixen aquí i cap no es veu obrint una pantalla amb la base tal
- * com està: que el retirat no compti, que la finestra del curs talli pels dos
- * costats amb el final exclusiu, i que una finestra oberta no vulgui dir
- * «ningú».
- *
- * Les dates van escrites senceres i lluny de `now()`: un comptador que depengui
- * del mes en què algú corri la prova és el defecte que aquesta prova busca.
+ * El retirat no compta, el final de la finestra és exclusiu i un costat obert no vol dir «ningú».
  */
 
 const CURS_DES_DE = '2026-09-01T00:00:00+00:00'
@@ -51,9 +43,7 @@ describe('comptar els avisos del curs', () => {
   })
 
   it('no compta el retirat', () => {
-    // LA DECISIÓ DE FONS. Si la junta diu que allò no va passar, el comptador ho
-    // ha de saber; si no, retirar un avís només tornaria els punts i la meitat
-    // que marca la fitxa es quedaria igual.
+    // Retirat: no compta, a més de tornar els punts.
     const out = compta(
       [fila({ gravetat: 3, retirat_at: '2026-10-20T10:00:00+00:00' })],
       CURS_DES_DE,
@@ -95,9 +85,7 @@ describe('comptar els avisos del curs', () => {
   })
 
   it('un curs sense data de final els compta tots des del començament', () => {
-    // És el cas de la llavor i del curs en marxa: `ranking_periods.ends_at` és
-    // null per a la fila `global`, i `periode_curs()` torna null igual. Una
-    // finestra oberta per un costat no vol dir «ningú».
+    // El curs en marxa no té `ends_at`.
     const out = compta([fila({ created_at: '2030-01-01T00:00:00+00:00' })], CURS_DES_DE, null)
     expect(out.get('alfa')).toEqual({ quants: 1, pes: 1 })
   })

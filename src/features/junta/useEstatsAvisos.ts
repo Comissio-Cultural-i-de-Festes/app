@@ -7,23 +7,8 @@ import { fetchAllMembers, memberKeys } from './membersApi'
 import { useNormativa } from './useNormativa'
 
 /**
- * Quanta gent hi ha a cada escaló aquest curs, per al rebedor de `/junta`.
- *
- * UN GANXO I NO UN CÀLCUL DINS DEL BLOC, perquè el número el demanen dos: el
- * bloc que el pinta i el `workCount` del rebedor, que decideix si hi ha feina.
- * Amb el recompte escrit dues vegades, el bloc podria dir «2 a risc» mentre la
- * capçalera diu «res a fer». La consulta és la mateixa i la comparteixen per la
- * cache.
- *
- * NOMÉS ELS ACTIUS. Els avisos d'una persona de baixa continuen existint i la
- * seva fitxa els ensenya, però el rebedor parla de qui és a l'associació: una
- * baixa «a risc» no és feina de ningú, i restar-la dels actius per treure els
- * «ok» donaria un número que no és de ningú. La llista de socis ja és a la cache
- * gairebé sempre, i és la mateixa que pinta els xips.
- *
- * `llest` NO ÉS UN DETALL: abans que arribin els períodes i el barem, tothom
- * sortiria a zero, i «ningú a risc» és una frase que la pantalla no pot dir
- * mentre encara no ho sap.
+ * Quanta gent hi ha a cada escaló, per al rebedor. Només actius. Mentre `llest` és fals no es pot
+ * dir «ningú».
  */
 export function useEstatsAvisos(): {
   readonly perEstat: Readonly<Record<EstatAvis, number>>

@@ -14,18 +14,7 @@ import {
   quantsPerEstat,
 } from './estatAvisos'
 
-/**
- * La normativa: pesos, escalons, i qui és a cada escaló.
- *
- * ELS CASOS DEL MIG SÓN ELS QUE LA JUNTA VA ESCRIURE, amb els valors de fàbrica
- * de la migració 84: una lleu i una greu fan avís, una lleu més fa risc, una
- * sola molt greu ja fa risc, i dues molt greus fan expulsió a votació. Es
- * passen per `compta()` i no per un pes escrit a mà, perquè el que ha de quadrar
- * és la cadena sencera: la fila de la base, el seu pes, la suma i l'escaló.
- *
- * Les dates van escrites senceres i lluny de `now()`, pel mateix motiu que a
- * `avisosCompte.test.ts`.
- */
+/** Els casos de la junta amb els valors de fàbrica (migració 84), passant per `compta()`. */
 
 const CURS_DES_DE = '2026-09-01T00:00:00+00:00'
 const CURS_FINS_A = '2027-08-01T00:00:00+00:00'
@@ -110,8 +99,7 @@ describe('els escalons de la normativa acordada', () => {
 
 describe('els límits', () => {
   it('s’hi arriba en tocar l’escaló, no en superar-lo', () => {
-    // «Avís 2» vol dir que amb dos ja hi és. Amb `>` la junta que hi escrivís 2
-    // en descobriria el sentit el dia que algú arribés a 3.
+    // «Avís 2» vol dir que amb dos ja hi és.
     expect(estatDe({ pes: 1 }, FABRICA.llindars)).toBe('ok')
     expect(estatDe({ pes: 2 }, FABRICA.llindars)).toBe('avis')
     expect(estatDe({ pes: 3 }, FABRICA.llindars)).toBe('avis')

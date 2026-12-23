@@ -10,11 +10,8 @@ import { UserIdContext } from '@/features/session/context'
 import { JuntaLayout } from './JuntaLayout'
 
 /**
- * La porta de la junta sense perfil: tancada, excepte per a l'escàner i l'alta,
- * i amb l'escàner de les portes desades a la mateixa pantalla que la tanca.
- *
- * I dues coses més: que en entrar-hi la junta demani la porta per avançat, i
- * que una pantalla que no és al mòbil, sense xarxa, ho digui sense recarregar.
+ * La porta de la junta sense perfil: tancada excepte per a l'escàner i l'alta. També comprova la
+ * precàrrega i l'avís de pantalla que no és al mòbil.
  */
 
 const prefetchJunta = vi.hoisted(() => vi.fn(() => Promise.resolve()))
@@ -243,8 +240,7 @@ describe('JuntaLayout', () => {
   })
 
   it('amb portes desades però un perfil que diu que no és de la junta, fora igualment', () => {
-    // Les portes desades no són un permís: qui hereta el mòbil d'algú de la
-    // junta i entra amb el seu compte va a l'inici, desades o no.
+    // Qui hereta el mòbil d'algú de la junta va a l'inici, amb portes desades o sense.
     desaLaCasaRural()
     profile.current = {
       ...paused,

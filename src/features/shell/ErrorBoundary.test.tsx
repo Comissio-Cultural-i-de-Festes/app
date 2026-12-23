@@ -4,12 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ErrorBoundary } from './ErrorBoundary'
 
 /**
- * La xarxa de sota, i sobretot que distingeixi els dos casos.
- *
- * El que importa no és que pinti un missatge: és que un tros que no ha arribat
- * —el cas del dia del desplegament— recarregui sol una vegada, i que un error
- * qualsevol NO ho faci. Recarregar en bucle davant d'un defecte de render seria
- * pitjor que la pantalla en blanc que això ve a evitar.
+ * Un tros de codi que no ha arribat recarrega sol un cop; qualsevol altre error no, per no entrar
+ * en bucle.
  */
 
 function Peta({ amb }: { readonly amb: Error }): never {
@@ -67,8 +63,7 @@ describe('ErrorBoundary', () => {
     expect(screen.getByText(/versió nova|versión nueva|new version/i)).toBeInTheDocument()
   })
 
-  // Sense xarxa, la recàrrega no porta el tros i sí que perd el que hi havia a
-  // la memòria: a la porta, el perfil, i amb ell el camí a l'escàner.
+  // Sense xarxa, recarregar no porta el tros i perd el perfil, i amb ell el camí a l'escàner.
   it('sense xarxa, un tros que no ha arribat no recarrega: ho diu', () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
     render(
@@ -84,7 +79,6 @@ describe('ErrorBoundary', () => {
     )
   })
 
-  // El control positiu del de dalt: un error corrent no ha de recarregar mai.
   it('i un error qualsevol no recarrega, només ho diu', () => {
     render(
       <ErrorBoundary>

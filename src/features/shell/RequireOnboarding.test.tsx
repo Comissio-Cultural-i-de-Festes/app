@@ -6,13 +6,7 @@ import { rememberReturn, takeReturn } from '@/features/entry/returnTo'
 
 import { RequireOnboarding } from './RequireOnboarding'
 
-/**
- * La porta del primer cop, amb el perfil que no arriba.
- *
- * Els dos casos que la deixaven a «Un segon…» per sempre: el perfil que falla
- * i es torna a demanar en muntar la pantalla de dins, i el que es queda en
- * pausa sense xarxa.
- */
+/** El perfil que falla o queda en pausa no ha de deixar la porta a «Un segon…» per sempre. */
 
 const known = vi.hoisted(() => ({ current: false }))
 vi.mock('./useStartPrefetch', () => ({ useStartPrefetch: () => known.current }))
@@ -115,9 +109,7 @@ describe('RequireOnboarding', () => {
     expect(screen.getByText('primer cop')).toBeInTheDocument()
   })
 
-  // Qui ve de fora ja ha contestat: la seva escola nul·la és una resposta. Si
-  // no passés, la porta el tornaria a `/primer-cop` per sempre, que és el que
-  // empenyia la gent a inventar-se una escola.
+  // En un extern, l'escola nul·la és una resposta: no ha de tornar a `/primer-cop`.
   it('un extern sense escola entra', () => {
     profile.current = {
       ...base,

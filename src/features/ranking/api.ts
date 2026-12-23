@@ -40,8 +40,8 @@ export function periodBounds(period: Period | null): Bounds {
 }
 
 /**
- * El mateix criteri que `private.periode_curs()`: la primera fila `global` per `ordre`
- * i `codi`, o null. No és `defaultPeriod`, que la junta pot reordenar.
+ * El mateix criteri que `private.periode_curs()`: la primera fila `global` per `ordre` i `codi`. No
+ * és `defaultPeriod`, que la junta pot reordenar.
  */
 export function cursPeriod(periods: readonly Period[] | undefined): Period | null {
   const globals = (periods ?? []).filter((p) => p.mena === 'global')
@@ -51,13 +51,7 @@ export function cursPeriod(periods: readonly Period[] | undefined): Period | nul
   )
 }
 
-/**
- * Si «aquesta setmana» té sentit per al període seleccionat.
- *
- * Mostrar a algú quant s'ha mogut la setmana passada dins d'un trimestre que
- * va acabar al desembre no és una veritat més petita, és una de falsa. Quan el
- * període ja s'ha acabat, la columna de moviment desapareix.
- */
+/** En un període acabat, «aquesta setmana» no té sentit. */
 export function periodIsCurrent(period: Period | null, now: number = Date.now()): boolean {
   if (!period) return true
   const started = period.starts_at === null || Date.parse(period.starts_at) <= now
@@ -80,14 +74,7 @@ export async function fetchPeriods(): Promise<Period[]> {
   )
 }
 
-/**
- * Un límit obert és un argument omès, no un null.
- *
- * La funció declara `default null` per als dos, així que deixar-los fora és el
- * que demana «sense límit». Enviar un null explícit també funcionaria, però el
- * tipus Args generat els anomena cadenes opcionals, i això manté la crida
- * honesta en lloc de fer-hi cast.
- */
+/** `default null` a la funció: un límit obert s'omet. */
 function args(bounds: Bounds): { p_from?: string; p_to?: string } {
   const out: { p_from?: string; p_to?: string } = {}
   if (bounds.from !== null) out.p_from = bounds.from
@@ -103,9 +90,7 @@ export async function fetchSchools(bounds: Bounds): Promise<SchoolRow[]> {
   return unwrapAs<SchoolRow[]>(supabase.rpc('ranking_escoles_period', args(bounds)))
 }
 
-/**
- * Es demana el mateix rànquing amb el rellotge set dies enrere; no hi ha instantànies.
- */
+/** No hi ha instantànies: es demana el rànquing amb el rellotge set dies enrere. */
 export function positionDeltas(
   now: readonly RankingRow[],
   before: readonly RankingRow[],

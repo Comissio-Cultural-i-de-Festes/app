@@ -4,24 +4,9 @@ import { NavigationType, useLocation, useNavigationType } from 'react-router'
 import { useFocusDePantalla } from './useFocusDePantalla'
 
 /**
- * Cada pantalla nova s'obre a dalt, i tornar enrere et deixa on eres.
- *
- * `BrowserRouter` no és un data router, o sigui que no hi ha `ScrollRestoration`
- * i el navegador no sap res de pantalles: una fitxa oberta des d'una llista
- * s'obria a mig scroll, amb la portada i el títol per sobre.
- *
- * En tornar enrere (POP) la posició es restaura des del que s'ha guardat en
- * marxar, però l'Inici i les llistes pinten dades que arriben tard: es
- * reintenta uns instants fins que la pàgina és prou alta per arribar-hi, i es
- * deixa estar tan bon punt la persona toca res. Mentre dura el reintent no es
- * desa la posició, que seria la retallada.
- *
- * Les posicions van a `sessionStorage`: una recàrrega o una PWA reoberta
- * conserva l'historial i, amb `scrollRestoration` en manual, també ha de
- * conservar això.
- *
- * Un canvi només d'àncora no mou res, i un POP amb àncora tampoc: aleshores
- * mana l'àncora, que la pantalla resol quan té dades (`#soc-aqui`).
+ * Cada pantalla nova s'obre a dalt i tornar enrere et deixa on eres: `BrowserRouter` no té
+ * `ScrollRestoration`. En un POP es reintenta fins que la pàgina és prou alta o la persona toca
+ * res. Amb àncora mana l'àncora.
  */
 
 const STORE = 'comi.scroll'
@@ -38,11 +23,7 @@ function read(): Record<string, number> {
   }
 }
 
-/**
- * Es guarden les últimes `MAX_KEYS` pantalles: l'emmagatzematge és petit i
- * una sessió llarga de navegació el podria omplir de claus que ja no es
- * tornaran a visitar. Una clau reescrita passa al final.
- */
+/** Només les últimes `MAX_KEYS`, perquè `sessionStorage` és petit. */
 const writtenHere = new Set<string>()
 
 function remember(key: string, y: number) {
@@ -56,12 +37,8 @@ function remember(key: string, y: number) {
 }
 
 /**
- * La clau `default` és la de la primera entrada de qualsevol document, o sigui
- * que n'hi pot haver una de guardada d'una pàgina que no és aquesta. Només es
- * restaura si l'ha escrita aquest mateix document (l'Inici sol ser la primera
- * entrada, i tornar-hi des d'una fitxa és el cas normal) o si el navegador diu
- * que és el mateix document tornant (recàrrega, PWA reoberta o enrere des de
- * fora).
+ * La clau `default` és la de la primera entrada de qualsevol document: només es restaura si és
+ * d'aquest.
  */
 function sameDocument(key: string): boolean {
   if (key !== 'default' || writtenHere.has(key)) return true
@@ -131,8 +108,7 @@ export function ScrollToTop() {
       cancelAnimationFrame(frame)
       for (const name of INTERRUPT) window.removeEventListener(name, stop)
     }
-    // Acabar el reintent (o ser interromput) és quan la posició torna a ser
-    // la de la pantalla actual; marxar d'ella no, i per això `release` a part.
+    // Mentre dura el reintent la posició no es desa; en acabar, sí.
     const stop = () => {
       release()
       lastY.current = Math.round(window.scrollY)

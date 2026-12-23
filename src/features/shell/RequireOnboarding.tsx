@@ -14,9 +14,7 @@ import { useStartPrefetch } from './useStartPrefetch'
  */
 export function RequireOnboarding() {
   const profile = useMyProfile()
-  // Qui ja ha entrat en aquest mòbil no espera el perfil per veure la seva paret:
-  // era una pantalla en blanc a cada obertura, mentre les dades ja venien. Si el
-  // perfil arriba i diu que falta l'escola, se'n va al primer cop igualment.
+  // Qui ja ha entrat en aquest mòbil no espera el perfil.
   const known = useStartPrefetch(profile.data)
   const { loading } = useAvailability(profile, { clock: PROFILE_CLOCK })
   const [through, setThrough] = useState(known)
@@ -34,9 +32,7 @@ export function RequireOnboarding() {
 
   if (loading && !through) return <GateWaiting />
 
-  // Un perfil que no ha carregat no és un perfil sense escola. Deixar passar
-  // l'app vol dir una pantalla d'inici buida amb un reintent, cosa honesta.
-  // Redirigir portaria algú a un formulari que ja ha omplert.
+  // Un perfil que no ha carregat no és un perfil sense escola.
   if (!profile.isError && needsOnboarding(profile.data))
     return <Navigate to="/primer-cop" replace />
 

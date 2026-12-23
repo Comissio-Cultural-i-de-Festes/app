@@ -3,17 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { volAny } from './avisData'
 
 /**
- * La prova ha de mossegar pel cas que va obrir el forat, no per un de fàcil.
- *
- * El que l'issue descriu és exactament aquest: dos avisos separats un any, tots
- * dos dins de la lectura de la targeta —perquè el període `global` no té data
- * de final i la finestra és `[inici, ∞)`— i pintats iguals. La primera
- * asserció d'aquí sota és aquell parell, i falla amb qualsevol implementació
- * que digui sempre que no. La resta fixa els dos extrems: el cas normal no ha
- * de perdre el dia, i el límit és el que és.
- *
- * Dates inventades i rellotge injectat: sense `ara` com a paràmetre, aquest
- * fitxer aniria canviant de significat cada dia que passa.
+ * El cas és el de dos avisos separats un any dins la finestra `global`, que no té final. `ara`
+ * s'injecta.
  */
 
 const ARA = new Date('2026-09-19T10:00:00Z')

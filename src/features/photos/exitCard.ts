@@ -38,13 +38,7 @@ export function wasDismissed(eventId: string): boolean {
   return readDismissed().includes(eventId)
 }
 
-/**
- * Si la targeta d'aquesta nit ha de sortir a la pantalla d'inici.
- *
- * `endedAt` és el final del propi esdeveniment, no el moment en què va
- * començar: una targeta que diu «ahir a la nit» mentre la festa encara
- * continua és una mentida dita a algú que hi és en aquell moment.
- */
+/** `endedAt` és el final de l'esdeveniment, no l'inici. */
 export function shouldOfferExitPhoto(
   endedAt: Date,
   hasExitPhoto: boolean,

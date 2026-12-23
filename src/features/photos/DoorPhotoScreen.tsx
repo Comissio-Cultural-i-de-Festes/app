@@ -42,10 +42,7 @@ export function DoorPhotoScreen() {
 
   const videoRef = useRef<HTMLVideoElement>(null)
   const [facing, setFacing] = useState<'user' | 'environment'>('user')
-  // Un obturador sobre un rectangle negre és un botó que no pot funcionar. El
-  // vídeo ens diu quan té mida, i fins llavors no hi ha res per capturar: és
-  // l'estat entre que es tanca el diàleg de permisos i arriba el primer
-  // fotograma, i en un mòbil lent és un segon visible.
+  // Fins que el vídeo no té mida no hi ha res per capturar.
   const [ready, setReady] = useState(false)
   const cameraError = useSelfie(videoRef, facing)
 
@@ -58,10 +55,7 @@ export function DoorPhotoScreen() {
   const save = useMutation({
     mutationFn: async () => {
       const photo = await captureFrame(videoRef.current)
-      // La càmera s'ha obert però encara no ha entregat cap fotograma, cosa que passa
-      // en el primer instant després que es tanqui el diàleg de permisos. Té el
-      // seu propi missatge: passar-lo per errorKey culparia la xarxa d'una lent
-      // que encara s'està despertant.
+      // Missatge propi: amb errorKey semblaria culpa de la xarxa.
       if (photo === null) throw new Error(NO_FRAME)
       if (half === 'entrada') await saveEntryPhoto(id, meId, photo)
       else await saveExitPhoto(id, meId, photo)
@@ -153,9 +147,7 @@ export function DoorPhotoScreen() {
       ) : (
         <div className="relative z-10 bg-[var(--ds-bg-over-photo)] px-8 pt-8">
           <p role="alert" className="text-lg font-bold text-[var(--ds-warning)] [text-wrap:pretty]">
-            {/* Les d'aquesta pantalla i no les de l'escàner: aquelles diuen
-                «fes l'alta pel nom», que és una acció de la junta i no de qui
-                s'està fent la foto. */}
+            {/* No són les de l'escàner, que demanen fer l'alta pel nom. */}
             {t(`doorPhoto.camera.${cameraError}`, { app: brand.shortName })}
           </p>
         </div>

@@ -6,12 +6,7 @@ import type { Hores } from './hores'
 import type { Streak } from './streak'
 
 /**
- * D'on han sortit els punts, i què ha passat últimament.
- *
- * Tots dos llegeixen `points_log`, que cada soci pot llegir només per a ell
- * mateix i per a ningú més. El desglossament es calcula aquí i no a SQL: són
- * una dotzena de files, agrupar-les al client no costa res, i una vista seria
- * una cosa més els privilegis de la qual s'han d'encertar.
+ * El desglossament es calcula al client. La RLS de `points_log` només dona al soci les seves files.
  */
 
 /**
@@ -34,13 +29,7 @@ export interface PointRow {
   readonly puntos: number
   readonly created_at: string
   readonly nota: string | null
-  /**
-   * Des de la migració 44 el títol viu a `event_title` i s'hi arriba amb un
-   * salt més, perquè `points_log` no hi té clau forana: hi arriba per
-   * `events`. Si l'esdeveniment encara no està revelat, la política deixa la
-   * fila fora i això és null —el registre de punts d'una festa que encara no
-   * es pot dir surt amb el motiu i no amb el nom.
-   */
+  /** Sense revelar, la política deixa `event_title` fora i és null: es mostra el motiu. */
   readonly events: { readonly event_title: { readonly titulo: string } | null } | null
 }
 

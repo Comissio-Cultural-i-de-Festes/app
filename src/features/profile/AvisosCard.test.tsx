@@ -8,24 +8,8 @@ import { formatDayMonth, formatMonthYear } from '@/i18n/format'
 import { AvisosCard } from './AvisosCard'
 
 /**
- * Dos avisos separats exactament un any no es poden pintar iguals.
- *
- * EL CAS ÉS EL DE L'ISSUE, no un de fàcil. La targeta fita la lectura a la
- * finestra del curs i la seva prosa en deia que amb això la data ja no podia
- * ser ambigua. La finestra és `[des_de, ∞)` —el període `global` no té mai
- * final, `periodsFromChain` hi escriu `ends_at: null`— o sigui que un `des_de`
- * que ningú no ha mogut al setembre deixa passar dos novembres, i amb «4 de
- * nov.» a la columna els dos surten idèntics. Les dues files d'aquí sota són
- * aquell parell, i la primera asserció ho diu amb totes les lletres: sense
- * l'any, les dues dates són la mateixa cadena.
- *
- * LES DATES ES CALCULEN DES D'AVUI i no s'escriuen a mà. La regla és d'un any
- * i el rellotge de veritat: amb dates fixes, aquest fitxer voldria dir una
- * cosa diferent cada any que passés, i el dia que deixés de mossegar no ho
- * diria ningú. Els rellotges falsos de vitest no serveixen aquí —React Query
- * resol amb temporitzadors i `findBy*` s'hi queda penjat.
- *
- * Gent i fets inventats, com a tot el repo.
+ * Dos avisos separats un any no es poden pintar iguals: la lectura no té data final. Les dates es
+ * calculen des d'avui, perquè els rellotges falsos pengen `findBy*`.
  */
 
 /** Migdia, perquè restar un any no travessi cap canvi d'hora ni cap mitjanit. */
@@ -48,8 +32,7 @@ vi.mock('react-i18next', () => ({
 }))
 
 vi.mock('@/features/ranking/useRanking', () => ({
-  // `fins_a` null a posta: és el que la pantalla dels períodes escriu sempre.
-  // I un `des_de` vell, que és el cas —el setembre que ningú no toca les dates.
+  // Com la pantalla dels períodes: `fins_a` null i un `des_de` vell.
   useCurs: () => ({ des_de: '2020-09-01T00:00:00Z', fins_a: null, llest: true }),
 }))
 
@@ -131,9 +114,8 @@ describe('AvisosCard', () => {
 
 describe('AvisosCard, i els proposats', () => {
   it('demana només els validats, també quan qui mira el perfil és de la junta', async () => {
-    // La política amaga els proposats a un soci, però no a la junta: algú de la
-    // junta que mira el seu propi perfil els rebria tots si la lectura no ho
-    // digués ella mateixa (migració 93).
+    // La política amaga els proposats a un soci però no a la junta: la lectura els ha de treure
+    // (migració 93).
     demanat.length = 0
     munta()
     await screen.findByText('Va deixar la sala oberta')

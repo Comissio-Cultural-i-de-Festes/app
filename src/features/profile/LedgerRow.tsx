@@ -7,27 +7,8 @@ import type { PointRow } from './api'
 import { LEDGER_ROW, puntsColor } from './ledger'
 
 /**
- * Una línia del llibre major: quan, de què, per què i quants.
- *
- * ESTAVA ESCRITA DUES VEGADES, al perfil propi i al llibre major de la junta,
- * i les dues còpies ja havien començat a separar-se: una alineava al mig i
- * l'altra a dalt, una ensenyava el motiu sota el títol de la nit i l'altra no,
- * i la nota —que és la meitat que aquesta funció existeix per ensenyar— sortia
- * a la mida petita i apagada en una i a la mida normal a l'altra. Les dues
- * pinten la mateixa fila de la mateixa taula per a dues persones que parlaran
- * entre elles; dir-los-hi coses diferents és com comencen les converses de
- * «doncs a mi no em surt això».
- *
- * GUANYA LA VERSIÓ DE LA JUNTA en les tres diferències, i no per antiguitat:
- * alineat a dalt perquè la fila creix quan hi ha nota i un import centrat
- * contra tres línies de text queda flotant al mig; el motiu sota el títol
- * perquè «Castanyada» sol no diu si allò van ser punts de venir o de muntar; i
- * la nota a `text-fg-secondary` perquè una correcció que no es llegeix és
- * exactament el forat que l'issue #3 va obrir aquest camí per tapar.
- *
- * ÉS PRESENTACIÓ I NO ES BUSCA RES. Qui la pinta ja té les files —el perfil
- * per `profileScreenKeys.points(jo)`, la junta per la mateixa clau amb un
- * altre id— i afegir-hi una consulta aquí voldria dir una per fila.
+ * Una línia del llibre major, compartida pel perfil i la junta perquè totes dues persones vegin el
+ * mateix. Sense consultes pròpies.
  */
 
 export function LedgerRow({ row }: { readonly row: PointRow }) {

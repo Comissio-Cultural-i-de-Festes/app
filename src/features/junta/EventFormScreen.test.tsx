@@ -333,7 +333,7 @@ describe('un esborrany amb la data passada', () => {
 })
 
 describe('una reunió només de la junta', () => {
-  it('no diu enlloc que la veurà tothom, i no ofereix el que no té', async () => {
+  it('no diu enlloc que la veurà tothom, i no ofereix el que no té', () => {
     munta()
     toca('eventType.reunio')
 
@@ -484,7 +484,7 @@ describe('repetir un pla que ja ha passat', () => {
 })
 
 describe('els punts per defecte', () => {
-  it('en canviar de tipus no s’arrosseguen els de l’altre', async () => {
+  it('en canviar de tipus no s’arrosseguen els de l’altre', () => {
     munta()
     escriu('junta.form.points', '30')
     toca('eventType.casa_rural')

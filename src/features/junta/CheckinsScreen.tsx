@@ -7,11 +7,13 @@ import { eventKeys, fetchEvent } from '@/features/event/api'
 import { formatDateTime, formatTime } from '@/i18n/format'
 import { toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
+import { matchesName } from '@/lib/nom'
 import { useAvailability } from '@/lib/useAvailability'
 import { Avatar } from '@/ui/Avatar/Avatar'
 import { Confirm } from '@/ui/Confirm/Confirm'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
+import { CercaNom } from './CercaNom'
 import { JuntaHeader } from './JuntaHeader'
 import { type CheckinRow, checkinKeys, fetchCheckins, undoCheckin } from './checkinsApi'
 
@@ -41,6 +43,7 @@ export function CheckinsScreen() {
   })
 
   const [confirming, setConfirming] = useState<string | null>(null)
+  const [query, setQuery] = useState('')
 
   // `networkMode: 'always'` perquè sense cobertura React Query no cridaria res
   // i la confirmació es quedaria amb els dos botons morts i cap frase. Així la
@@ -56,6 +59,7 @@ export function CheckinsScreen() {
 
   const view = useAvailability(rows)
   const list = rows.data ?? []
+  const shown = list.filter((r) => matchesName(r.nombre, query.trim()))
 
   return (
     <main className="min-h-dvh bg-app lg:mx-auto lg:max-w-[960px]">
@@ -85,52 +89,60 @@ export function CheckinsScreen() {
           {t('junta.checkins.nobody')}
         </p>
       ) : (
-        <ul className="pt-7">
-          {list.map((r) => (
-            <li
-              key={r.user_id}
-              className={`flex flex-wrap items-center gap-5 border-b border-surface-4 py-6 ${GUTTER}`}
-            >
-              <Avatar src={r.avatar_url} size={36} />
-              <span className="min-w-0 flex-1">
-                <span id={r.user_id} className="block truncate text-base font-semibold text-fg">
-                  {r.nombre}
-                </span>
-                <span className="mt-2 block text-sm-lo text-fg-muted">{facts(r, locale, t)}</span>
-              </span>
-              <button
-                type="button"
-                aria-describedby={r.user_id}
-                disabled={undo.isPending}
-                onClick={() => {
-                  undo.reset()
-                  setConfirming(r.user_id)
-                }}
-                className="min-h-[44px] flex-none px-3 text-sm font-bold text-fg underline underline-offset-2 disabled:opacity-50"
+        <>
+          <div className={`pt-3 ${GUTTER}`}>
+            <CercaNom value={query} onChange={setQuery} />
+          </div>
+          {shown.length === 0 ? (
+            <p className={`pt-8 text-md text-fg-muted ${GUTTER}`}>{t('junta.members.noMatch')}</p>
+          ) : null}
+          <ul className="pt-4">
+            {shown.map((r) => (
+              <li
+                key={r.user_id}
+                className={`flex flex-wrap items-center gap-5 border-b border-surface-4 py-6 ${GUTTER}`}
               >
-                {t('junta.checkins.undo')}
-              </button>
-              {confirming === r.user_id ? (
-                <Confirm
-                  className="basis-full"
-                  cta={t('junta.checkins.undoConfirm')}
-                  cancel={t('actions.cancel')}
-                  busy={undo.isPending}
-                  onConfirm={() => {
-                    undo.mutate(r.user_id)
+                <Avatar src={r.avatar_url} size={36} />
+                <span className="min-w-0 flex-1">
+                  <span id={r.user_id} className="block truncate text-base font-semibold text-fg">
+                    {r.nombre}
+                  </span>
+                  <span className="mt-2 block text-sm-lo text-fg-muted">{facts(r, locale, t)}</span>
+                </span>
+                <button
+                  type="button"
+                  aria-describedby={r.user_id}
+                  disabled={undo.isPending}
+                  onClick={() => {
+                    undo.reset()
+                    setConfirming(r.user_id)
                   }}
-                  onCancel={() => {
-                    setConfirming(null)
-                  }}
+                  className="min-h-[44px] flex-none px-3 text-sm font-bold text-fg underline underline-offset-2 disabled:opacity-50"
                 >
-                  <p className="text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
-                    {t('junta.checkins.undoSure', { nombre: r.nombre })}
-                  </p>
-                </Confirm>
-              ) : null}
-            </li>
-          ))}
-        </ul>
+                  {t('junta.checkins.undo')}
+                </button>
+                {confirming === r.user_id ? (
+                  <Confirm
+                    className="basis-full"
+                    cta={t('junta.checkins.undoConfirm')}
+                    cancel={t('actions.cancel')}
+                    busy={undo.isPending}
+                    onConfirm={() => {
+                      undo.mutate(r.user_id)
+                    }}
+                    onCancel={() => {
+                      setConfirming(null)
+                    }}
+                  >
+                    <p className="text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
+                      {t('junta.checkins.undoSure', { nombre: r.nombre })}
+                    </p>
+                  </Confirm>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
       {undo.isError ? (

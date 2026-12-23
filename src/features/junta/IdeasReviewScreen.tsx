@@ -61,10 +61,9 @@ export function IdeasReviewScreen() {
       />
 
       <div className={`pt-8 ${GUTTER}`}>
-        <p className="text-md text-fg-secondary [text-wrap:pretty]">{t('ideas.juntaLede')}</p>
         {/* Mentre carrega no es diu «0 obertes». */}
         {list.isPending ? null : (
-          <p className="mt-3 text-sm text-[var(--ds-text-muted-lo)]">
+          <p className="text-sm text-[var(--ds-text-muted-lo)]">
             {t('ideas.juntaOpen', { count: rows.length })}
           </p>
         )}

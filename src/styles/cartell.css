@@ -419,47 +419,37 @@
   .tapat {
     position: relative;
     container-type: inline-size;
-    display: grid;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     background: var(--paper);
   }
 
   /* Els grans es queden amb la seva alçada: sense contenidor, `cqw` és l'amplada
    * de la finestra. */
   .tapat:not(.cartell-gran, .cartell-fitxa) {
-    min-height: 150cqw;
+    min-height: 132cqw;
   }
 
-  .mur .tapat {
-    min-height: 150cqw;
+  .tapat > .cartell-dins {
+    padding-bottom: 0;
   }
 
-  /* Sencer a dalt d'una pantalla, el full no pot sortir del paper: el que en
-   * sortís faria més ampla la pàgina. */
-  .tapat.cartell-gran,
-  .tapat.cartell-fitxa {
-    overflow: hidden;
-  }
-
-  .tapat.cartell-gran .full {
-    margin: 20px 14px 26px;
-    padding: 22px 18px;
-    font-size: var(--ds-fs-lg);
-  }
-
-  .tapat.cartell-fitxa .full {
-    margin: calc(var(--ds-safe-top-min) + 64px) 14px 26px;
-    padding: 22px 18px;
+  :is(.cartell-gran, .cartell-fitxa) .full {
+    margin: 12px 20px 26px;
+    padding: 26px 18px 20px;
     font-size: var(--ds-fs-lg);
   }
 
   .full {
     position: relative;
-    margin: -3px -4px 26px -3px;
+    flex: 1;
+    margin: 10px 10px 13px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 12px;
-    padding: 14px;
+    padding: 18px 12px 12px;
     background: oklch(0.984 0.015 81);
     box-shadow:
       0 1px 0 rgb(0 0 0 / 0.12),
@@ -468,19 +458,28 @@
     font-size: var(--ds-fs-base);
     line-height: 1.3;
     overflow-wrap: anywhere;
-    rotate: -1.6deg;
-    transform-origin: 80% 0;
+    rotate: -1.2deg;
   }
 
   .full::before {
     content: '';
     position: absolute;
-    top: -9px;
+    top: -8px;
     left: 32%;
     width: 36%;
-    height: 18px;
+    height: 16px;
     background: var(--ds-tape);
     rotate: 2deg;
+  }
+
+  /* Dos de seguits no van torts igual. */
+  .mur li:nth-child(even) .full {
+    rotate: 1deg;
+  }
+
+  .mur li:nth-child(even) .full::before {
+    left: 44%;
+    rotate: -3deg;
   }
 
   .full-titol {

@@ -8,7 +8,7 @@ import { PendingLine } from '@/features/checkin/PendingLine'
 import { checkinWindow, isOpen } from '@/features/checkin/window'
 import { CartellDe } from '@/features/event/CartellDe'
 import { Resposta } from '@/features/event/Resposta'
-import { Destapa, Full, Tapat } from '@/features/event/Tapat'
+import { Destapa, Tapat } from '@/features/event/Tapat'
 import { InterestBlock, InterestCount } from '@/features/event/Teaser'
 import { formatPrice } from '@/features/event/api'
 import { segellDe } from '@/features/event/cartell'
@@ -336,9 +336,7 @@ function Gran({
     return (
       <section>
         <Link to={link} className="block no-underline">
-          <div data-tinta="negre" className="tapat cartell-gran">
-            <Full event={event} />
-          </div>
+          <Tapat event={event} className="cartell-gran" />
         </Link>
         <div className={GUTTER}>
           {label === null ? null : (
@@ -594,12 +592,7 @@ function Mur({
                           ) : null}
                         </span>
                       ) : titleIsHidden(event.titulo) ? (
-                        <>
-                          <Tapat event={event} />
-                          <span className="sr-only">
-                            {formatDateTime(new Date(event.starts_at), locale)}
-                          </span>
-                        </>
+                        <Tapat event={event} />
                       ) : (
                         <CartellDe
                           as="h3"

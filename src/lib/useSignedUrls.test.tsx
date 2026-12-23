@@ -8,16 +8,8 @@ import { SIGNED_TTL_SECONDS, signedKey } from './signedQuery'
 import { useSignedUrls } from './useSignedUrls'
 
 /**
- * Una URL signada per camí, i les peticions juntes.
- *
- * Dos defectes que això tanca. El primer: la galeria signava amb una sola clau
- * feta de tots els camins, o sigui que una foto nova canviava la clau i es
- * tornaven a signar —i a baixar— totes les miniatures. El segon: una firma que
- * fallava per la xarxa tornava un `Map` buit com si res, es desava com a èxit i
- * la imatge quedava en blanc cinquanta minuts.
- *
- * Storage es fingeix: el que es prova és quines peticions surten i què arriba
- * a la pantalla, no el servidor.
+ * Una consulta per camí amb les peticions agrupades: una foto nova no torna a signar la resta, i
+ * una fallada de xarxa no es desa com a èxit.
  */
 
 const sign = vi.fn<(paths: string[]) => Promise<unknown>>()
@@ -139,9 +131,7 @@ describe('useSignedUrls', () => {
   })
 
   it('els reintents surten junts: sis camins amb la primera crida caiguda són dues peticions', async () => {
-    // Abans cada consulta reintentava pel seu compte, en el seu setTimeout, i
-    // cada reintent era una petició: [6, 1, 1, 1, 1, 1, 1]. Una galeria de dues
-    // centes fotos amb la xarxa caiguda un moment en feia centenars.
+    // Els reintents van en lot, no un per consulta.
     vi.useFakeTimers({ toFake: ['setTimeout'] })
     sign.mockImplementationOnce(down).mockImplementation(ok)
     const { wrapper } = setup()
@@ -212,9 +202,7 @@ describe('useSignedUrls', () => {
   })
 
   it('una miniatura ja carregada no desapareix amb la pantalla oberta més d’una hora', async () => {
-    // Sense cap muntatge ni focus pel mig, la llista canvia (una foto nova) i
-    // les entrades velles queden fora del que s'ensenya: s'han de tornar a
-    // demanar soles, i un cop signades tornen.
+    // La llista canvia sense muntatge ni focus: les caducades s'han de tornar a demanar.
     vi.useFakeTimers({ toFake: ['setTimeout', 'Date'] })
     sign.mockImplementation(ok)
     const { wrapper } = setup()
@@ -227,8 +215,7 @@ describe('useSignedUrls', () => {
     expect(result.current.data.size).toBe(2)
     const before = sign.mock.calls.length
 
-    // El rellotge salta sense disparar el temporitzador de caducitat, que té el
-    // seu propi test: aquí es prova el camí de la llista que canvia.
+    // El rellotge salta sense disparar el temporitzador, que té el seu test.
     vi.setSystemTime(Date.now() + 61 * 60_000)
     rerender({ paths: ['e/0.thumb.jpg', 'e/1.thumb.jpg', 'e/2.thumb.jpg'] })
     await act(() => vi.advanceTimersByTimeAsync(0))
@@ -261,8 +248,7 @@ describe('useSignedUrls', () => {
   })
 
   it('una galeria oberta tota la nit sense canvis es torna a signar quan caduca', async () => {
-    // Res no torna a avaluar res: ni foco, ni llista nova. El temporitzador és
-    // l'únic que pot adonar-se que una URL ha fet l'hora.
+    // Aquí només ho pot veure el temporitzador.
     vi.useFakeTimers({ toFake: ['setTimeout', 'Date'] })
     sign.mockImplementation(ok)
     const { wrapper } = setup()

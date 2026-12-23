@@ -116,7 +116,7 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
           to="/junta"
           onClick={onBack}
           aria-label={t('junta.back')}
-          className="-ml-4 flex size-[44px] flex-none items-center justify-center text-2xl font-bold text-fg-muted no-underline"
+          className="-ml-4 flex size-[44px] flex-none items-center justify-center text-2xl font-bold text-fg-muted no-underline lg:hidden"
         >
           <span aria-hidden="true">‹</span>
         </Link>

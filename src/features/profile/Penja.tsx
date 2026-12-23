@@ -10,6 +10,7 @@ import { type Locale, toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
 import { ample, parteix } from '@/ui/Cartell/lletra'
 import { tintaDe } from '@/ui/Cartell/tinta'
+import { Record } from '@/ui/Guarnit/Record'
 
 /** Cada tira és una nit i hi porta; les que només tenen el sí, amb vora de punts. */
 
@@ -71,7 +72,7 @@ function Tira({
         data-tinta={ve ? undefined : tintaDe(night.tipo)}
         style={{ height: alt(night.event_id), animationDelay: `${String(index * 28)}ms` }}
         className={
-          'motion-penja flex w-[84px] flex-col justify-between px-5 pt-6 pb-5 no-underline ' +
+          'motion-penja relative flex w-[84px] flex-col justify-between px-5 pt-6 pb-5 no-underline ' +
           (ve
             ? 'border-2 border-t-0 border-dashed border-surface-9 text-fg-muted'
             : 'bg-[var(--paper)] text-[var(--lletra)]')
@@ -82,6 +83,15 @@ function Tira({
         <span aria-hidden="true" className="display tabular text-d-xs">
           {formatDayNumber(starts, locale)} {formatMonthShort(starts, locale).replace('.', '')}
         </span>
+        {ve ? null : (
+          <span
+            aria-hidden="true"
+            className="absolute right-[6px] -bottom-[38px] w-[44px]"
+            style={{ rotate: `${String(alt(night.event_id) - 200)}deg` }}
+          >
+            <Record tipo={night.tipo} starts={starts} />
+          </span>
+        )}
       </Link>
     </li>
   )
@@ -125,7 +135,7 @@ export function Penja({
         <ul
           aria-busy={nights.isPending}
           // Amb el teclat s'hi arriba per les tires; buit, no hi ha res on arribar.
-          className="relative flex min-h-[222px] items-start gap-2 overflow-x-auto overflow-y-hidden border-t-[3px] border-fg px-[var(--ds-gutter)] [scrollbar-width:none]"
+          className="relative flex min-h-[258px] items-start gap-2 overflow-x-auto overflow-y-hidden border-t-[3px] border-fg px-[var(--ds-gutter)] [scrollbar-width:none]"
         >
           {ahead.map((e, i) => (
             <Tira key={e.event_id} night={e} index={i} locale={locale} ve />

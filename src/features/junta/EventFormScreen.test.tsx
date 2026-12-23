@@ -63,6 +63,7 @@ vi.mock('./eventFormApi', async (importOriginal) => ({
   saveGeo,
 }))
 
+const { jaEsDit, queHaPassat } = await import('./dit')
 const { EventFormScreen } = await import('./EventFormScreen')
 
 function munta() {
@@ -365,5 +366,33 @@ describe('ajornar i anul·lar un pla amb gent apuntada', () => {
     expect(await screen.findByText('junta.form.tell')).toBeInTheDocument()
     toca('junta.form.unpublish')
     await waitFor(() => expect(setPublished).toHaveBeenCalled())
+  })
+})
+
+describe('en tornar es diu què ha passat', () => {
+  beforeEach(jaEsDit)
+
+  it('en publicar, amb l’enllaç a la fitxa', async () => {
+    munta()
+    toca('junta.form.publish')
+
+    await waitFor(() =>
+      expect(queHaPassat()).toEqual({
+        text: 'junta.form.saidPublished',
+        to: '/esdeveniment/nou-1',
+      }),
+    )
+  })
+
+  it('en desar un esborrany, amb l’enllaç a l’editor', async () => {
+    munta()
+    toca('junta.form.saveDraft')
+
+    await waitFor(() =>
+      expect(queHaPassat()).toEqual({
+        text: 'junta.form.saidSaved',
+        to: '/junta/esdeveniment/nou-1',
+      }),
+    )
   })
 })

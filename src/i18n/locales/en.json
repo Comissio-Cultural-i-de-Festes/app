@@ -917,7 +917,11 @@
       "msgCancelled": "{{titol}} on {{data}} is cancelled.",
       "copyMessage": "Copy the message",
       "copied": "Copied",
-      "copyFailed": "Couldn't copy it. Press and hold the text."
+      "copyFailed": "Couldn't copy it. Press and hold the text.",
+      "saidPublished": "Published: {{titol}}",
+      "saidSaved": "Saved: {{titol}}",
+      "saidCancelled": "Cancelled: {{titol}}",
+      "saidDeleted": "Deleted: {{titol}}"
     },
     "config": {
       "saved": "Saved.",

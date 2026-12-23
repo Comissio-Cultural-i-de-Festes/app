@@ -27,6 +27,7 @@ import { Notice } from '@/ui/Notice/Notice'
 import { useBack } from '@/lib/useBack'
 
 import { DemanaViatgerBlock } from './DemanaViatgerBlock'
+import { diuEnTornar } from './dit'
 import { Field, INPUT, INPUT_BOX } from './formBits'
 import { JuntaHeader } from './JuntaHeader'
 import {
@@ -183,7 +184,15 @@ function EventForm() {
       if (geoEdits !== null) await saveGeo(eventId, geoEdits.value)
       return eventId
     },
-    onSuccess: async () => {
+    onSuccess: async (eventId, publishing) => {
+      const titol = form.titulo.trim()
+      diuEnTornar({
+        text:
+          publishing && existing.data?.published !== true
+            ? t('junta.form.saidPublished', { titol })
+            : t('junta.form.saidSaved', { titol }),
+        to: publishing ? `/esdeveniment/${eventId}` : `/junta/esdeveniment/${eventId}`,
+      })
       await invalidateData(client)
       back()
     },
@@ -849,7 +858,9 @@ function EventForm() {
               </p>
             ) : null}
 
-            {editing ? <DeleteEvent eventId={id ?? ''} /> : null}
+            {editing ? (
+              <DeleteEvent eventId={id ?? ''} titol={existing.data?.titulo ?? ''} />
+            ) : null}
           </section>
         </div>
       </div>
@@ -1020,15 +1031,19 @@ function blankToNull(value: string): string | null {
 }
 
 /** La base refusa esborrar un esdeveniment amb punts; aquí només s'ha d'explicar. */
-function DeleteEvent({ eventId }: { readonly eventId: string }) {
+function DeleteEvent({ eventId, titol }: { readonly eventId: string; readonly titol: string }) {
   const { t } = useTranslation()
-  const { back } = useBack('/junta')
+  const client = useQueryClient()
+  // A la portada i no enrere: enrere pot ser la fitxa del que s'acaba d'esborrar.
+  const { replace } = useBack('/junta')
   const [asking, setAsking] = useState(false)
 
   const remove = useMutation({
     mutationFn: () => deleteEvent(eventId),
-    onSuccess: () => {
-      back()
+    onSuccess: async () => {
+      diuEnTornar({ text: t('junta.form.saidDeleted', { titol }) })
+      await invalidateData(client)
+      replace()
     },
   })
 
@@ -1109,9 +1124,17 @@ function PublishedStrip({
 
   const flip = useMutation({
     mutationFn: (next: boolean) => setPublished(eventId, next),
-    onSuccess: async () => {
+    onSuccess: async (_, next) => {
       setConfirming(false)
       setPastAsk(false)
+      diuEnTornar(
+        next
+          ? { text: t('junta.form.saidPublished', { titol }), to: `/esdeveniment/${eventId}` }
+          : {
+              text: t('junta.form.saidCancelled', { titol }),
+              to: `/junta/esdeveniment/${eventId}`,
+            },
+      )
       await invalidateData(client)
     },
   })

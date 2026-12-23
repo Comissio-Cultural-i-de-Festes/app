@@ -917,7 +917,11 @@
       "msgCancelled": "Se anula {{titol}}, del {{data}}.",
       "copyMessage": "Copia el mensaje",
       "copied": "Copiado",
-      "copyFailed": "No se ha podido copiar. Mantén pulsado el texto."
+      "copyFailed": "No se ha podido copiar. Mantén pulsado el texto.",
+      "saidPublished": "Publicado: {{titol}}",
+      "saidSaved": "Guardado: {{titol}}",
+      "saidCancelled": "Anulado: {{titol}}",
+      "saidDeleted": "Borrado: {{titol}}"
     },
     "config": {
       "saved": "Guardado.",

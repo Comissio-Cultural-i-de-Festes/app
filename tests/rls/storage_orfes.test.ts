@@ -3,24 +3,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { anonClient, as, F, rpc, serviceClient } from './helpers'
 
 /**
- * Esborrar la foto que se substitueix, a través de l'API de Storage (#42).
- *
- * El client deixa a cada carpeta només l'objecte que la fila fa servir
- * (`keepOnly` a `src/lib/storage.ts`): llista la carpeta i esborra la resta.
- * Això depèn de dues polítiques per bucket —poder llistar la carpeta i poder
- * esborrar-hi— que pgTAP no pot provar, perquè `storage.protect_delete()`
- * refusa qualsevol DELETE des de SQL. I l'altra meitat: que ningú no pugui fer
- * el mateix a la carpeta d'un altre.
- *
- * I l'escombrada diària (`sweepStorage`): el que `my_storage_garbage` torna a
- * cadascú ha de ser exactament el que l'API li deixarà esborrar.
- *
- * Un esborrat que RLS filtra no és cap error: Storage torna 200 amb una llista
- * buida. Per això cada «no» es comprova mirant que l'objecte encara hi és, i no
- * pel codi.
- *
- * Re-executable: noms frescos a cada passada, i cap suposició sobre què hi
- * havia a la carpeta abans.
+ * `keepOnly` i `sweepStorage` contra l'API de Storage, que pgTAP no pot provar (#42). Un esborrat
+ * filtrat per RLS torna 200 buit: es mira que l'objecte hi sigui.
  */
 
 const body = () => new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xd9])], { type: 'image/jpeg' })

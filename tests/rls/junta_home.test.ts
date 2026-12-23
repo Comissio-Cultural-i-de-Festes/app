@@ -3,46 +3,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { anonClient, as, F, rpc, serviceClient } from './helpers'
 
 /**
- * El rebedor de la junta, per Kong i amb un token de debò.
- *
- * `junta_home()` és l'única consulta d'aquella pantalla: un sol `jsonb` del
- * qual pengen l'avís de «hi ha feina», el subtítol, la rodona de la fila de
- * Pagaments i la suma de l'encapçalament. La pgTAP el prova des de dins de la
- * base, on hi ha `set role` i prou; aquí es prova el que allà no es veu.
- *
- * QUÈ HI HA AQUÍ QUE NO HI HAGI A LA pgTAP. Tres coses, i cadascuna ha estat
- * un error de debò en algun projecte:
- *
- *   El grant. `create or replace function` torna a donar EXECUTE a PUBLIC, i
- *   la migració 69 va haver de tornar a revocar-lo. Des de dins es veu amb
- *   `has_function_privilege`; des de fora es veu amb la resposta que rep qui
- *   no hi té res a fer, que és el que compta.
- *
- *   La forma. `jsonb` arriba com un objecte i no com una llista d'un, i les
- *   claus són les que `DoorNow` declara a `homeApi.ts`. Una clau mal escrita
- *   no és cap error: és `undefined`, i el número no es dibuixa.
- *
- *   El 42501. Una excepció de plpgsql que travessa PostgREST arriba com a
- *   error amb codi, no com a llista buida. Si algun dia arribés buida, la
- *   pantalla d'un soci ensenyaria zeros en comptes d'anar-se'n.
- *
- * I, sobretot, el cas bessó de la issue: la mateixa gent, la mateixa absència
- * de `pagado`, i l'únic que canvia és el preu.
- *
- * DES DE LA 89 LA PORTA ÉS UNA LLISTA. `portes` porta tots els esdeveniments
- * de la finestra i `porta` és el primer, i aquí n'hi ha dos d'aquest fitxer:
- * el de sempre i una casa rural que va començar ahir i encara dura. És el cas
- * que la 89 arregla, i el que només es veu de debò quan la resposta travessa
- * PostgREST: que la llista arriba com una llista, i cada element amb les claus
- * de `DoorNow`.
- *
- * L'ESDEVENIMENT ÉS D'AQUEST FITXER. Aquesta suite escriu a la mateixa base i
- * no desfà res, o sigui que la fila té un identificador que no fa servir ningú
- * més, entra amb `upsert` perquè la passada d'ahir no la deixi morta, i se'n
- * va al final. Comença set hores i mitja abans d'ara, dins de les vuit hores
- * enrere de la porta. Les assercions del preu el busquen pel seu id dins de
- * `portes`, i no a `porta`: amb la casa rural d'ahir —o amb qualsevol fila
- * d'una altra suite que caigui a la finestra— el primer ja no és ell.
+ * `junta_home()` per PostgREST: el grant, la forma del `jsonb` i el 42501. Des de la migració 89
+ * `portes` és una llista. La suite no desfà res: els esdeveniments tenen ids propis i s'esborren al
+ * final.
  */
 
 const EVENT = '00000000-0000-4000-8000-00000000fd09'
@@ -282,10 +245,7 @@ describe('junta_home vist des de fora, com el veu la pantalla', () => {
   })
 
   it("i el que s'ha marcat no es perd quan l'activitat torna a ser de franc", async () => {
-    // El «què no canvia» de la issue, vist des de fora: `attendances.pagado`
-    // es queda tal com és. Una activitat pot passar de gratuïta a de pagament
-    // i tornar enrere amb la gent ja apuntada, i el que algú hagi cobrat no
-    // s'ha d'esborrar perquè avui no es pregunti.
+    // `attendances.pagado` no es toca quan el preu passa a zero.
     await setPrice(0)
     const porta = await doorOf('junta_alfa')
     expect(porta.no_pagats).toBe(0)

@@ -4,20 +4,8 @@ import { dirname, relative, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 /**
- * Un camp que demana una amplada fixa no pot partir d'una constant que ja porta
- * `w-full`.
- *
- * Tailwind no resol el conflicte per l'ordre del `className` sinó per l'ordre
- * del full d'estils, i allà `.w-full` va després de totes les `.w-[Npx]`: la
- * fixa perd sempre, en silenci. A la gimcana això deixava el camp dels punts a
- * tota la fila, sortint per la dreta, i el títol de la prova reduït a un
- * quadradet buit. La classe hi era, el DOM era correcte i només els píxels ho
- * delataven, o sigui que es comprova aquí i no a ull.
- *
- * Es llegeix el codi font: una constant en majúscules que conté `w-full` (o
- * una altra constant que el contingui) no pot sortir en una plantilla al costat
- * d'una altra amplada. Les importades es resolen al fitxer d'on venen, perquè
- * hi ha més d'un `INPUT` al repositori i no tots fan el mateix.
+ * A Tailwind `.w-full` guanya qualsevol `.w-[Npx]` sigui quin sigui l'ordre del `className`. Es
+ * busca al codi font cap constant amb `w-full` combinada amb una altra amplada.
  */
 
 const SOURCES = globSync('src/**/*.tsx').map((f) => resolve(f))

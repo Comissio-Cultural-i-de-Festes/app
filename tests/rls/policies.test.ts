@@ -394,10 +394,7 @@ describe('identity cannot be self-assigned', () => {
   })
 
   it('select(*) on profiles works and carries nothing sensitive', async () => {
-    // Per això la credencial i el número de telèfon són a les seves pròpies taules.
-    // Revocar-los a nivell de columna els protegia igual, però feia fallar `*`,
-    // i una garantia que es manifesta com un error de permisos en una consulta
-    // normal és una garantia que algú acaba traient.
+    // Credencial i telèfon tenen taula pròpia perquè revocar-los per columna faria fallar `*`.
     const member = await as('alfa')
     const { data, error } = await member
       .from('profiles')
@@ -629,10 +626,7 @@ describe('scheduled content is filtered by the server clock', () => {
   })
 
   it('and no other door reaches the title either', async () => {
-    // Aquesta és la prova que la vista no era la frontera. Abans de la
-    // migració 44 el títol es podia demanar directament a `events`, i dos
-    // llocs del client ho feien; ara la columna no hi és i la taula que la té
-    // està filtrada.
+    // Des de la migració 44 el títol no és a `events`, i la seva taula està filtrada.
     const member = await as('alfa')
 
     const direct = await member.from('event_title').select('titulo').eq('event_id', F.e2)
@@ -744,11 +738,7 @@ describe('attendance visibility survives PostgREST, not just SQL', () => {
   })
 
   it('an exact count is the filtered count, not the real one', async () => {
-    // `select('id')` i no `select('*')`: la migració 34 va treure el SELECT de
-    // taula completa d'attendances i el va tornar columna per columna, perquè cap
-    // soci pugui llistar la ruta d'emmagatzematge de la cara de qualsevol altre.
-    // Un asterisc d'un soci és ara un error de privilegi en lloc d'un recompte
-    // filtrat.
+    // `select('id')`: des de la migració 34 attendances només dona SELECT per columnes.
     const member = await as('alfa')
     const { count } = await member
       .from('attendances')
@@ -760,9 +750,7 @@ describe('attendance visibility survives PostgREST, not just SQL', () => {
       .select('*', { count: 'exact', head: true })
       .eq('event_id', F.e1)
 
-    // No és un número absolut: la suite de fitxades s'executa primer i converteix
-    // un parell de files en 'asistio'. El que ha de passar és que el recompte
-    // està filtrat, i que no hi ha res fora de la llista pública dins d'ell.
+    // La suite de fitxades pot haver canviat files: només es comprova que el recompte està filtrat.
     expect(actual).toBeGreaterThan(count ?? 0)
 
     const { data: visible } = await member.from('attendances').select('estado').eq('event_id', F.e1)
@@ -797,10 +785,8 @@ describe('the ranking publishes aggregates without publishing the ledger', () =>
 describe('anon', () => {
   it('reads nothing', async () => {
     const anon = anonClient()
-    // Escrit un per un en lloc de fer un bucle sobre una llista de noms: el client
-    // està tipat, així que cada nom aquí es comprova contra l'esquema real, i una
-    // taula reanomenada de sota seu fa que aquest test deixi de compilar en lloc
-    // de passar en silenci perquè la petició retorna 404.
+    // Un per un: el client tipat comprova cada nom contra l'esquema, i una taula reanomenada no
+    // passa amb un 404.
     const reads = [
       ['profiles', anon.from('profiles').select('*').limit(1)],
       ['events', anon.from('events').select('*').limit(1)],
@@ -914,10 +900,7 @@ describe('a door photo can only be signed by whose face it is', () => {
     const member = await as('alfa')
     const body = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xd9])], { type: 'image/jpeg' })
 
-    // Un nom nou a cada passada, com fa l'app: aquesta suite escriu a la
-    // mateixa base i no fa rollback, i `upsert` no és sortida perquè seria un
-    // UPDATE i el bucket no en té política —a posta, perquè cada foto és un
-    // fitxer nou amb la seva hora i no se'n substitueix cap.
+    // Nom nou a cada passada: el bucket no té política d'UPDATE, així que no hi ha `upsert`.
     const stamp = `${String(Date.now())}${String(Math.floor(Math.random() * 1000))}`
     const own = await member.storage
       .from(BUCKET)
@@ -1009,10 +992,8 @@ describe('ratxes i insígnies', () => {
   })
 
   it('counts who else has one without opening the table', async () => {
-    // El full diu «la tenen 23 de 97». `badges` només és llegible per a un mateix,
-    // així que si això comença a retornar res, el recompte desapareix de la
-    // pantalla en silenci en lloc de donar error — d'aquí que s'afirmi la forma
-    // i no només l'absència d'error.
+    // `badges` només es llegeix per a un mateix: si el recompte deixés de venir, no hi hauria cap
+    // error.
     interface Holders {
       codi: string
       quants: number
@@ -1298,10 +1279,7 @@ describe('an avatar is yours to change and everybody else to look at', () => {
 })
 
 describe('who is waiting for a reveal is a number, not a list', () => {
-  // Les dues meitats van juntes: el nombre és públic —és el que fa que la
-  // pantalla del teaser funcioni— i qui són no ho és. pgTAP ja asserta el
-  // grant; això comprova que PostgREST no obri una porta que el SQL tanca,
-  // que és exactament el que aquesta capa hi és per veure.
+  // El nombre és públic i els noms no, també per PostgREST.
   const EVENT = F.e2
 
   it('lets you press it and see the count, and nobody see the names', async () => {
@@ -1409,11 +1387,7 @@ describe('a junta-scoped meeting does not exist for a member', () => {
   })
 
   it('and its answers are not readable either', async () => {
-    // La pitjor de les portes que quedaven: `att_select_public_si` deixava
-    // llegir qui havia dit que si a qualsevol esdeveniment publicat, i amb
-    // l'identificador d'una reunio de junta aixo es la llista de qui hi ha a
-    // la junta. El SQL no ho veia perque el predicat mira `attendances` i
-    // crida un helper definer que no passa per la politica d'`events`.
+    // `att_select_public_si` deixava llegir qui anava a una reunió de junta si se'n sabia l'id.
     const svc = serviceClient()
     // El fixture s'asserta. Sense aixo, si la fila no s'escriu la prova
     // consulta una taula buida i passa per sempre, que es exactament el que

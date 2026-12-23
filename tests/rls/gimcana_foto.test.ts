@@ -5,19 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { as, F, rpc, serviceClient } from './helpers'
 
 /**
- * La foto d'una prova de la gimcana, per Kong i amb dos tokens de debò.
- *
- * Fins a la migració 95, `submit_prova` desava el camí tal com arribava: la
- * política del bucket obliga que cadascú pugi a la seva carpeta, però res no
- * lligava la pujada amb l'enviament. L'alfa podia enviar la prova amb el camí
- * d'una foto que havia pujat el bravo, i la junta la veia i la validava. La
- * pgTAP ho prova amb files escrites a `storage.objects`; aquí la foto la puja
- * de debò l'API d'storage, i el refús arriba com el rebria la pantalla: un
- * 22023 amb la pista `prova_foto`, i no una llista buida.
- *
- * REEXECUTABLE: una activitat nova a cada execució, i noms de foto nous. Al
- * final s'esborren les fotos per l'API (la base no deixa fer-ho per SQL) i
- * l'activitat, que s'emporta la gimcana i els enviaments.
+ * La foto d'una prova ha de ser de qui l'envia (migració 95), amb l'API d'storage real. El refús és
+ * un 22023 amb la pista `prova_foto`.
  */
 
 const EVENT = randomUUID()

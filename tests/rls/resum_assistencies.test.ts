@@ -3,14 +3,8 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { type Client, anonClient, as, F, rpc } from './helpers'
 
 /**
- * `resum_assistencies()` a través de PostgREST, amb un token de debò.
- *
- * La prova de veritat és la comparació: per a cada persona, el resum ha de dir
- * exactament el que el client en treia abans llegint les files d'`attendances`
- * amb el perfil incrustat —la consulta que l'Inici feia fins ara—, amb el
- * mateix token i en el mateix moment. Com que la base no es desfà entre
- * execucions i altres fitxers hi escriuen, no s'hi escriu cap número a mà: el
- * que es compara és una lectura amb l'altra.
+ * `resum_assistencies()` ha de donar el mateix que comptar les files d'`attendances` amb el mateix
+ * token. No s'hi escriuen números fixos.
  */
 
 interface Face {

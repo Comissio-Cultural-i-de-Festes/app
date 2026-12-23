@@ -4,30 +4,9 @@ import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 
 /**
- * Res no torna a signar —i a baixar— totes les imatges de cop.
- *
- * La regla que ho evita és una marca a la clau (`lib/signedQuery.ts`): la
- * invalidació se la salta i els temps hi van lligats. L'única manera de signar
- * és `signedUrlQuery` de `lib/storage.ts`, que ja la porta, i això ho vigila el
- * compilador: `signedUrls` ja no s'exporta. El que el compilador no veu són
- * dues dreceres, i aquest fitxer les busca:
- *
- *   - cridar `createSignedUrl(s)` des d'un altre lloc, amb una clau qualsevol;
- *   - un `invalidateQueries()`, `refetchQueries()`, `resetQueries()` o
- *     `removeQueries()` que ho agafi tot: sense arguments, amb `undefined`,
- *     amb `{}`, o amb `queryKey: []` (amb `as const` o sense); o un `clear()`
- *     de la memòria cau. És exactament el que ho tornava a signar tot cada cop
- *     que el telèfon sortia de la butxaca. Per a «refresca-ho tot» hi ha
- *     `invalidateData`. L'única excepció és `lib/forgetSession.ts`, que buida
- *     la cau en tancar sessió: allà les URL de qui marxa no han de quedar-se
- *     per a qui entri;
- *   - una d'aquestes crides amb una clau que comença per `'signed'` des de
- *     fora de `src/lib/`: refrescar a mà una firma és tornar a baixar la
- *     imatge, i el lloc on es decideix és `useSignedUrls`.
- *
- * Amb l'arbre sintàctic de TypeScript i no amb expressions regulars sobre el
- * text: treure comentaris amb una regex s'empassava mig fitxer a la primera
- * cadena amb `/*` a dins, com un `accept="image/*"`.
+ * Res no ha de tornar a signar totes les imatges de cop. Es busca `createSignedUrl` fora de lloc,
+ * invalidacions o `clear()` que ho agafin tot (excepte `lib/forgetSession.ts`) i claus `'signed'`
+ * tocades fora de `src/lib/`.
  */
 
 const SOURCES = globSync('src/**/*.{ts,tsx}')

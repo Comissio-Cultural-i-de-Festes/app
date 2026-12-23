@@ -3,21 +3,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { type Client, F, anonClient, as, rpc } from './helpers'
 
 /**
- * Les dades de viatger pel camí de l'app: Kong, PostgREST i un token de debò.
- *
- * EL QUE AQUESTA CAPA VEU I EL pgTAP NO:
- *   · que la política del propietari filtra també per l'API, i que la junta,
- *     que per PostgREST ho pot llegir gairebé tot, aquí no hi veu res;
- *   · que els grants de columna refusen moure una fila a una altra persona amb
- *     el codi que la pantalla llegeix, no només dins d'una transacció;
- *   · que `admin_dades_viatgers` es resol sense PGRST203 i escriu el registre
- *     quan la crida és una petició de debò.
- *
- * ES POT TORNAR A EXECUTAR. Cada passada fa la seva pròpia casa rural, amb el
- * rellotge al títol, i l'esborra en acabar: un esdeveniment publicat d'aquí a
- * deu dies sortiria a l'Inici de tothom. Cap asserció no compta files d'una
- * taula: cada una mira les de la seva casa. Les dades són inventades; el DNI
- * és l'exemple de llibre i el telèfon comença per 9.
+ * Les dades de viatger per PostgREST: polítiques, grants de columna i `admin_dades_viatgers`. Cada
+ * passada fa la seva casa rural i l'esborra. Dades inventades.
  */
 
 const RELLOTGE = String(Date.now()).slice(-6)

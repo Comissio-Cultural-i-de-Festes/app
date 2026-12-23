@@ -15,8 +15,8 @@ import { JuntaStrings } from './JuntaStrings'
 import { prefetchJunta } from './startPrefetch'
 
 /**
- * La guarda no és seguretat (ho és la RLS): només evita ensenyar pantalles buides. Aquí
- * s'allibera la columna de 430 px.
+ * No és seguretat (ho és la RLS): només evita pantalles buides. Aquí s'allibera la columna de 430
+ * px.
  */
 export function JuntaLayout() {
   const { t } = useTranslation()
@@ -36,8 +36,7 @@ export function JuntaLayout() {
     if (juntaProfile && atLobby) void prefetchJunta(client)
   }, [client, juntaProfile, atLobby])
 
-  // A #root i no en un component, perquè el límit d'amplada viu a #root, i un
-  // fill no pot eixamplar el seu propi pare.
+  // A `#root`, que és qui limita l'amplada.
   useEffect(() => {
     const root = document.getElementById('root')
     root?.setAttribute('data-wide', 'true')
@@ -46,39 +45,18 @@ export function JuntaLayout() {
     }
   }, [])
 
-  // Aquí i no al rebedor: s'hi pot entrar per qualsevol pantalla de la zona, i
-  // el que importa és que la porta quedi baixada abans de ser-hi. El perquè és
-  // a `preload.ts`.
+  // La porta queda baixada abans de ser-hi (vegeu `preload.ts`).
   useEffect(() => {
     if (juntaProfile) void preloadDoor()
   }, [juntaProfile])
 
-  // Decidir mentre el perfil encara és en vol faria fora cada admin per la porta
-  // per on acaba d'entrar. L'escàner i l'alta no esperen: la porta ja té el seu
-  // termini (`DOOR_PATIENCE_MS`), i sumar-hi el d'aquí eren catorze segons de cua.
+  // Decidir amb el perfil en vol faria fora els admins. L'escàner i l'alta no esperen: ja tenen
+  // `DOOR_PATIENCE_MS`.
   if (view.loading && !atDoor) return <GateWaiting />
 
-  // Un perfil que no s'ha pogut carregar no diu «no és de la junta». Redirigir
-  // fa fora una administradora de la porta amb una ratlla de cobertura, sense cap
-  // explicació. Igual si no arriba mai: sense xarxa la consulta es posa en pausa
-  // i no falla.
-  //
-  // L'escàner és l'excepció. Funciona sense xarxa —cada lectura va a la cua
-  // `SCANS` abans de sortir i el servidor la valida quan arriba—, i la porta
-  // de la casa rural és exactament on la junta l'obrirà sense cobertura i
-  // amb el perfil sense carregar. Aquí no es decideix res de seguretat: qui no
-  // és de la junta i hi arriba veu una càmera, i cada lectura que envia la
-  // refusa el servidor.
-  //
-  // L'alta pel nom, pel mateix motiu: és l'altra eina de la porta, i quan torna
-  // la xarxa carrega la llista sola. Sense, ella mateixa diu que no hi ha xarxa.
-  //
-  // I la pantalla que diu que no hi ha xarxa ofereix l'escàner de les portes
-  // desades l'últim cop: en fred, sense el perfil ni la porta, és l'únic camí
-  // que no passa per escriure'n l'adreça.
-  //
-  // Amb el perfil ja sabut, un refresc que falla no treu la pantalla que hi ha: s'hi
-  // pot estar escrivint.
+  // Un perfil que no ha carregat no diu «no és de la junta». L'escàner i l'alta han de funcionar
+  // sense xarxa; la seguretat la posa el servidor, que refusa les lectures de qui no és de la
+  // junta. Amb el perfil ja sabut, un refresc que falla no treu la pantalla.
   if (view.unavailable && !profile.data && !atDoor) {
     return (
       <GateUnreachable message={t(view.messageKey)} onRetry={view.retry}>

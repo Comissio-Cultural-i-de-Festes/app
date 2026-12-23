@@ -7,24 +7,9 @@ import { juntaStrings } from '@/i18n/junta'
 import { isDoorPath } from './doorRoutes'
 
 /**
- * Les pantalles d'escriptori de la junta, quan ja tenen els seus textos.
- *
- * Els textos d'aquestes pantalles no viatgen amb l'app (`build/localeSplit.ts`):
- * arriben la primera vegada que se n'obre una, en l'idioma que hi ha a la
- * pantalla. Fins aleshores aquí se suspèn, i es veu l'espera de la zona, la
- * mateixa que mentre arriba el tros de la pantalla. Pintar abans seria ensenyar
- * claus crues, o un instant de text en català a qui llegeix en castellà.
- *
- * Si l'idioma canvia, se suspèn una altra vegada fins que arriba el del nou.
- *
- * Si no arriben, o triguen massa, el recull `JuntaScreenBoundary` i diu que la
- * pantalla necessita cobertura, també amb una wifi connectada que no dona
- * internet (`src/i18n/junta.ts`).
- *
- * LA PORTA NO ESPERA. El rebedor, l'escàner, l'alta a mà, els punts i la cua de
- * la gimcana porten tots els seus textos dins de l'app, i no poden dependre de
- * res que no sigui a la precache: a la porta de la casa rural no hi ha cobertura.
- * Quines són, a `doorRoutes.ts`.
+ * Les pantalles d'escriptori de la junta carreguen els textos a part (`build/localeSplit.ts`) i
+ * suspenen fins que arriben. Les de la porta (`doorRoutes.ts`) els porten dins: han de funcionar
+ * sense cobertura.
  */
 export function JuntaStrings({ children }: { readonly children: ReactNode }) {
   const { pathname } = useLocation()

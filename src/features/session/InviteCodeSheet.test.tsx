@@ -8,12 +8,7 @@ import { signedKey } from '@/lib/signedQuery'
 import { InviteCodeSheet } from './InviteCodeSheet'
 
 /**
- * Bescanviar un codi canvia tot el que es pot veure, no només el perfil.
- *
- * Les assistències, el rànquing i els punts de les escoles es van llegir com a
- * pendent i la RLS els va tornar buits; amb una invalidació només del perfil,
- * aquelles llistes buides es queden en cau i la pantalla diu «hi van 0» a qui
- * acaba d'entrar.
+ * Les llistes llegides com a pendent són buides a la cau: cal invalidar-ho tot, no només el perfil.
  */
 
 vi.mock('react-i18next', () => ({

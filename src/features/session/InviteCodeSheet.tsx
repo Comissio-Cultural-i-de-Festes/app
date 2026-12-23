@@ -11,27 +11,9 @@ import { TextField } from '@/ui/Field/Field'
 import { Sheet, SheetClose } from '@/ui/Sheet/Sheet'
 
 /**
- * Bescanviar un codi d'invitació quan ja has entrat.
- *
- * `EntryScreen` ja en bescanvia un, però només el que viatja per la URL: la
- * junta enganxa l'enllaç al grup i qui el toca entra amb el codi a sobre. Qui
- * arriba abans que l'enllaç, o el perd, o entra pel botó de Google i prou, es
- * queda pendent i no té enlloc on escriure'l. `redeem_invite` sempre hi era; el
- * que faltava era un camp.
- *
- * NO DIU PER QUÈ HA FALLAT. `invite_preview` contesta igual als quatre motius
- * —no ha existit mai, revocat, gastat, caducat— precisament perquè un codi no
- * es pugui sondejar; dir-ho aquí desfaria això. El que sí que es diu és que ha
- * fallat i què fer, que és tot el que la persona pot accionar.
- *
- * S'INVALIDA TOTA LA CAU, no només el perfil. `redeem_invite` mou `estat` a
- * `'actiu'` dins de la base, i tota l'aplicació llegeix aquell camp de la fila
- * i no del token —un JWT emès abans de l'alta encara diria `pendent` durant
- * una hora—, però el perfil no és l'únic que canvia: les assistències, el
- * rànquing i els punts de les escoles es van llegir com a pendent i la RLS els
- * va tornar buits, i amb un minut de `staleTime` la pantalla diria «hi van 0»
- * a qui acaba d'entrar. L'opció més estreta, enumerar les claus, es deixaria la
- * primera que algú afegeixi.
+ * Bescanviar un codi quan ja has entrat. No es diu per què ha fallat, perquè un codi no es pugui
+ * sondejar. En acabar s'invalida tota la cau: la RLS havia tornat buit tot el que es va llegir com
+ * a pendent.
  */
 
 interface RedeemResult {
@@ -57,15 +39,11 @@ export function InviteCodeSheet({ onClose }: { readonly onClose: () => void }) {
     mutationFn: async (codi: string) => {
       const { data, error } = await rpc<RedeemResult>('redeem_invite', { p_codi: codi })
       if (error) throw new DbError(error)
-      // La RPC no aixeca per un codi que no val: torna `{ok: false}`. Tractar
-      // l'absència d'error com un èxit deixaria el full tancant-se en fals i
-      // la persona igual de pendent, sense res escrit a la pantalla.
+      // La RPC no llança error amb un codi dolent: torna `{ok: false}`.
       if (data?.ok !== true) throw new BadCode()
     },
     onSuccess: async () => {
-      // Canvia tot el que la RLS deixa veure, o sigui que es refresca tot,
-      // menys les URL signades que ja funcionaven, però amb les que van tornar
-      // `null` quan encara no se'n podia veure cap (vegeu `invalidateAccess`).
+      // Es refresca tot menys les URL signades que ja funcionaven (vegeu `invalidateAccess`).
       await invalidateAccess(queryClient)
       onClose()
     },
@@ -115,11 +93,7 @@ export function InviteCodeSheet({ onClose }: { readonly onClose: () => void }) {
         </div>
       </form>
 
-      {/* Dues coses diferents amb la mateixa cara: el codi no val, o la
-          petició no ha arribat. `redeem_invite` també aixeca un 42501 quan la
-          invitació s'ha exhaurit entremig, i des d'aquí això és el mateix cas
-          que un codi dolent —el que la persona ha de fer és demanar-ne un
-          altre— així que hi va la mateixa frase. */}
+      {/* Un 42501 aquí és una invitació exhaurida entremig: el mateix cas que un codi dolent. */}
       {redeem.error ? (
         <p role="alert" className="mt-5 text-md font-bold text-error [text-wrap:pretty]">
           {redeem.error instanceof BadCode ||

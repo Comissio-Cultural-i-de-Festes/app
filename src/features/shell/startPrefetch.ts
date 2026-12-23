@@ -31,28 +31,10 @@ import {
 } from '@/features/ranking/api'
 
 /**
- * L'arrencada en dues voltes de xarxa i no en quatre.
- *
- * Cada pantalla demanava les seves dades en muntar-se, i es muntava quan la
- * porta havia rebut el perfil: perfil, després les consultes, després les que
- * en pengen, i encara alguna targeta que es munta tard. Amb 150 ms d'anada i
- * tornada cada volta és mig segon abans de comptar el que baixa. Aquí es
- * llança tot el que no depèn de res a la vegada que el perfil, i el que
- * depèn d'una resposta —el resum de les assistències d'uns esdeveniments, el rànquing
- * d'un període— surt quan aquesta resposta arriba, sense esperar que React
- * munti res.
- *
- * LES MATEIXES CLAUS QUE LES PANTALLES, de les mateixes fàbriques i amb les
- * mateixes funcions: la pantalla que es munta després troba la dada a la cau
- * i no demana res. Si una clau canvia, `startPrefetch.test.tsx` falla; no hi
- * ha una segona llista de claus per mantenir.
- *
- * `prefetchQuery` no llança mai: un error aquí deixa la consulta sense dades i
- * la pantalla la demana ella, amb el seu estat d'error i el seu «torna-ho a
- * provar». I amb la xarxa caiguda queda en pausa com qualsevol altra.
+ * Llança en paral·lel amb el perfil les consultes de cada pantalla. Cal fer servir les mateixes
+ * claus i funcions que les pantalles; ho comprova `startPrefetch.test.tsx`.
  */
 
-/** Les consultes de l'Inici d'un soci actiu. */
 export async function prefetchHome(client: QueryClient, userId: string): Promise<void> {
   const horizon = horizonIso()
 
@@ -66,8 +48,7 @@ export async function prefetchHome(client: QueryClient, userId: string): Promise
       queryFn: () => fetchPrevious(horizon),
     }),
     client.prefetchQuery({ queryKey: rankingKeys.periods(), queryFn: fetchPeriods }),
-    // La targeta de la ratxa no penja de res, però es munta de les últimes i
-    // la seva petició sortia a la volta quatre.
+    // Si no, la targeta de la ratxa es demana molt tard.
     client.prefetchQuery({
       queryKey: profileScreenKeys.streak(userId),
       queryFn: fetchStreak,
@@ -97,8 +78,7 @@ export async function prefetchHome(client: QueryClient, userId: string): Promise
     }
   }
   if (periods !== undefined) {
-    // La primera fila per `ordre`, com `defaultPeriod`: és la pestanya que
-    // l'Inici ensenya.
+    // La primera fila per `ordre`, com `defaultPeriod`.
     const bounds = periodBounds(periods[0] ?? null)
     second.push(
       client.prefetchQuery({
@@ -114,10 +94,7 @@ export async function prefetchHome(client: QueryClient, userId: string): Promise
   await Promise.all(second)
 }
 
-/**
- * Les consultes de l'entrada a la junta. Només per a qui ho és: a un soci la
- * RLS li torna buit o 42501, i seria una petició per sentir «no».
- */
+/** Només per a la junta: a un soci la RLS li torna buit o 42501. */
 export async function prefetchJunta(client: QueryClient): Promise<void> {
   const horizon = juntaHorizonIso()
   await Promise.all([
@@ -132,7 +109,6 @@ export async function prefetchJunta(client: QueryClient): Promise<void> {
     client.prefetchQuery({ queryKey: doorKeys.pointValues(), queryFn: fetchPointValues }),
     client.prefetchQuery({ queryKey: memberKeys.list(), queryFn: fetchAllMembers }),
     client.prefetchQuery({ queryKey: meetingListKeys.list(), queryFn: fetchMeetings }),
-    // Els avisos per validar: surten a «Hi ha feina», a dalt de tot.
     client.prefetchQuery({ queryKey: avisosKeys.proposats(), queryFn: fetchProposats }),
   ])
 

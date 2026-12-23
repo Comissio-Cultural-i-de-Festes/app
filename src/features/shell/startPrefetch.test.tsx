@@ -30,13 +30,8 @@ import { prefetchHome, prefetchJunta } from './startPrefetch'
 import { useStartPrefetch } from './useStartPrefetch'
 
 /**
- * L'arrencada en paral·lel, comprovada contra la xarxa i no contra la
- * implementació.
- *
- * El servidor és un doble que anota cada petició. Les pantalles de debò
- * (`useHome`) es munten sobre la cau que ha deixat l'arrencada: si una clau o
- * una funció d'aquí no fos la seva, demanarien una segona vegada el mateix i
- * l'anotació ho diria.
+ * Contra un servidor fals que anota cada petició: si una clau o una funció no és la de la pantalla,
+ * es demana dos cops.
  */
 
 const log = vi.hoisted<string[]>(() => [])
@@ -236,10 +231,7 @@ describe("l'entrada de la junta", () => {
     render(<JuntaHome />, { wrapper: wrapper(client, '/junta') })
     await new Promise((r) => setTimeout(r, 100))
 
-    // Qualsevol cosa que ja s'havia demanat no es torna a demanar. Les que són
-    // de blocs de més avall (avisos, tipus) poden aparèixer, i no compten.
-    // `profiles` és la llista de socis, que l'arrencada demana, i alhora el
-    // perfil propi, que no: aquest és l'únic que s'hi suma.
+    // `profiles` suma una petició més, la del perfil propi.
     for (const label of Object.keys(before)) {
       expect(count(label), label).toBe(
         label === 'profiles' ? (before[label] ?? 0) + 1 : before[label],

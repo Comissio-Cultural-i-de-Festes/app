@@ -648,6 +648,7 @@
     "votes_one": "{{count}} voto",
     "votes_other": "{{count}} votos",
     "byYou": "Tuya",
+    "published": "Publicada",
     "newEvent": "Haz un plan nuevo",
     "link": "Enlázala"
   },

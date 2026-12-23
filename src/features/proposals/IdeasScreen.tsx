@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useCallback } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
@@ -21,6 +21,7 @@ import { SafeTop } from '@/ui/SafeTop/SafeTop'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { type Proposal, fetchMyVotes, fetchProposals, proposalKeys, vote, withdraw } from './api'
+import { oblidaPublicada, publicada } from './publicada'
 import { useIdeaQueue } from './useIdeaQueue'
 import { Button, ButtonLink } from '@/ui/Button/Button'
 
@@ -66,6 +67,9 @@ export function IdeasScreen() {
   const failure = failedId === null ? null : t(errorKey(toggle.error ?? remove.error))
 
   const rows = list.data ?? []
+  const [titolNou] = useState(publicada)
+  useEffect(oblidaPublicada, [])
+  const nova = rows.find((p) => p.user_id === userId && p.titol === titolNou)?.id
   const open = rows.filter((p) => p.estat === 'oberta')
   const accepted = rows.filter((p) => p.estat === 'acceptada')
   const mine = rows.filter((p) => p.user_id === userId && p.estat !== 'oberta')
@@ -122,6 +126,7 @@ export function IdeasScreen() {
             <OpenRow
               key={p.id}
               proposal={p}
+              nova={p.id === nova}
               // Al davant de debò: amb vots, i més que la segona. Amb un empat no en
               // guanya cap, i un cartell per a una que ningú ha votat seria mentida.
               first={index === 0 && p.vots > (open[1]?.vots ?? 0)}
@@ -156,6 +161,7 @@ export function IdeasScreen() {
 
 function OpenRow({
   proposal,
+  nova,
   first,
   top,
   mine,
@@ -166,6 +172,8 @@ function OpenRow({
   onWithdraw,
 }: {
   readonly proposal: Proposal
+  /** S'acaba de publicar. */
+  readonly nova: boolean
   readonly first: boolean
   readonly top: number
   readonly mine: boolean
@@ -176,6 +184,21 @@ function OpenRow({
   readonly onWithdraw: () => void
 }) {
   const { t } = useTranslation()
+
+  const fila = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (!nova) return
+    // Després que `ScrollToTop` hagi tornat la llista on era.
+    const id = window.setTimeout(() => fila.current?.scrollIntoView({ block: 'center' }), 100)
+    return () => {
+      window.clearTimeout(id)
+    }
+  }, [nova])
+  const dita = nova ? (
+    <p role="status" className="display mb-3 text-d-xs">
+      {t('ideas.published')}
+    </p>
+  ) : null
 
   const vota = (
     <button
@@ -246,9 +269,11 @@ function OpenRow({
   if (first) {
     return (
       <article
+        ref={fila}
         data-tinta="vermell"
         className="mb-4 bg-[var(--paper)] px-[var(--ds-gutter)] pt-6 pb-6 text-[var(--lletra)]"
       >
+        {dita}
         <p className="display flex items-baseline justify-between gap-6 border-b-[3px] border-current pb-3 text-d-xs">
           <span>{t('ideas.winning')}</span>
           <span className="tabular">{t('ideas.votes', { count: proposal.vots })}</span>
@@ -270,7 +295,8 @@ function OpenRow({
   }
 
   return (
-    <article className="border-b border-surface-5 px-[var(--ds-gutter)] py-6">
+    <article ref={fila} className="border-b border-surface-5 px-[var(--ds-gutter)] py-6">
+      {dita}
       <div className="flex items-start gap-6">
         <p className="display tabular w-[42px] flex-none text-d-lg leading-[0.85]">
           <span aria-hidden="true">{proposal.vots}</span>

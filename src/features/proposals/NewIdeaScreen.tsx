@@ -17,6 +17,7 @@ import { useBack } from '@/lib/useBack'
 import { useQuery } from '@tanstack/react-query'
 
 import { propose, proposalKeys } from './api'
+import { marcaPublicada } from './publicada'
 import { Button } from '@/ui/Button/Button'
 
 /** El títol pot venir d'un suggeriment. Les dues notes van abans de publicar. */
@@ -48,6 +49,7 @@ export function NewIdeaScreen() {
     networkMode: 'always',
     mutationFn: () => propose(titol, descripcio, userId),
     onSuccess: async () => {
+      marcaPublicada(titol)
       await client.invalidateQueries({ queryKey: proposalKeys.list() })
       back()
     },

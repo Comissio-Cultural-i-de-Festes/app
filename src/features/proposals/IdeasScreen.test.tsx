@@ -7,6 +7,7 @@ import { UserIdContext } from '@/features/session/context'
 
 import type * as Api from './api'
 import { IdeasScreen } from './IdeasScreen'
+import { marcaPublicada } from './publicada'
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { resolvedLanguage: 'ca' } }),
@@ -67,4 +68,21 @@ it('l’error de votar surt a la idea que s’ha tocat', async () => {
   fireEvent.click(within(fila).getByRole('button', { name: 'ideas.vote' }))
   expect(await within(fila).findByRole('alert')).toBeInTheDocument()
   expect(screen.getAllByRole('alert')).toHaveLength(1)
+})
+
+it('la idea acabada de publicar queda a la vista i es diu', async () => {
+  const scroll = vi.fn()
+  HTMLElement.prototype.scrollIntoView = scroll
+  api.fetchProposals.mockResolvedValue([idea('u', 3), { ...idea('meva', 0), user_id: 'alfa' }])
+  marcaPublicada(' Idea meva ')
+  const first = pinta()
+  const fila = (await screen.findByRole('heading', { name: 'Idea meva' })).closest('article')!
+  expect(within(fila).getByRole('status')).toHaveTextContent('ideas.published')
+  await vi.waitFor(() => expect(scroll).toHaveBeenCalled())
+  first.unmount()
+
+  // Només un cop.
+  pinta()
+  await screen.findByRole('heading', { name: 'Idea meva' })
+  expect(screen.queryByText('ideas.published')).toBeNull()
 })

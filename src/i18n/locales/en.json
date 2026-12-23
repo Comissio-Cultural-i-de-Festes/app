@@ -1209,7 +1209,8 @@
         "agreed": "I have talked to {{name}} and they know",
         "confirm": "Make {{name}} the owner"
       },
-      "rowSub": "Promote, demote and hand over ownership"
+      "rowSub": "Promote, demote and hand over ownership",
+      "promoteSure": "{{name}} will be able to create plans, give points and see everyone's phone number. Only the owner can undo it."
     },
     "audit": {
       "title": "The log",

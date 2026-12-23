@@ -31,7 +31,7 @@ vi.mock('./rolesApi', async (importOriginal) => ({
 
 const { RolesScreen } = await import('./RolesScreen')
 
-async function nomena() {
+async function tria() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={client}>
@@ -42,11 +42,32 @@ async function nomena() {
   fireEvent.click(await screen.findByRole('button', { name: /Alfa/ }))
 }
 
+async function nomena() {
+  await tria()
+  fireEvent.click(screen.getByRole('button', { name: 'junta.roles.makeAdmin' }))
+}
+
 beforeEach(() => {
   setRole.mockReset()
 })
 
 describe('canviar un rol', () => {
+  it('nomenar pregunta abans, i «Cancel·la» no fa res', async () => {
+    await tria()
+    expect(screen.getByText('junta.roles.promoteSure')).toBeInTheDocument()
+    expect(setRole).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'actions.cancel' }).at(-1)!)
+    expect(screen.queryByText('junta.roles.promoteSure')).toBeNull()
+    expect(setRole).not.toHaveBeenCalled()
+  })
+
+  it('el cercador no mira accents ni majúscules', async () => {
+    await tria()
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'ÀLF' } })
+    expect(screen.queryByText('junta.roles.noMembers')).toBeNull()
+  })
+
   it('si falla, no diu que s’ha fet', async () => {
     setRole.mockRejectedValue(new Error('500'))
     await nomena()

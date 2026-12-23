@@ -1209,7 +1209,8 @@
         "agreed": "Ho he parlat amb {{name}} i ho sap",
         "confirm": "Passa la propietat a {{name}}"
       },
-      "rowSub": "Puja, baixa i traspassa la propietat"
+      "rowSub": "Puja, baixa i traspassa la propietat",
+      "promoteSure": "{{name}} podrà crear plans, donar punts i veure els telèfons de tothom. Només el propietari ho pot desfer."
     },
     "audit": {
       "title": "El registre",

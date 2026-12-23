@@ -7,8 +7,10 @@ import { useMyProfile } from '@/features/session/useMyProfile'
 import { formatDayMonth } from '@/i18n/format'
 import { toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
+import { matchesName } from '@/lib/nom'
 import type { MemberRole } from '@/lib/model'
 import { Avatar } from '@/ui/Avatar/Avatar'
+import { Confirm } from '@/ui/Confirm/Confirm'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { JuntaHeader } from './JuntaHeader'
@@ -161,9 +163,6 @@ export function RolesScreen() {
                           role={role}
                           current={row.role === role}
                           onPick={() => {
-                            // Baixar demana confirmació; pujar a admin no —és
-                            // el que la pantalla existeix per fer, i es desfà
-                            // aquí mateix amb un altre toc.
                             if (role === 'member') {
                               setConfirming(row)
                               setOpen(null)
@@ -407,8 +406,9 @@ function MemberPicker({
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
 
-  const needle = query.trim().toLowerCase()
-  const shown = needle === '' ? rows : rows.filter((r) => r.nombre.toLowerCase().includes(needle))
+  const [asking, setAsking] = useState<string | null>(null)
+  const needle = query.trim()
+  const shown = needle === '' ? rows : rows.filter((r) => matchesName(r.nombre, needle))
 
   return (
     <div className="border-[1.5px] border-surface-7 bg-surface-1 focus-within:border-brand-strong">
@@ -449,18 +449,35 @@ function MemberPicker({
         <ul className="max-h-[320px] overflow-y-auto">
           {shown.map((r) => (
             <li key={r.id}>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => onPick(r)}
-                className="flex min-h-[52px] w-full items-center gap-4 border-b border-surface-4 px-6 py-5 text-left"
-              >
-                <Avatar src={r.avatar_url} size={36} />
-                <span className="min-w-0 flex-1 truncate text-base font-semibold">{r.nombre}</span>
-                <span className="flex-none text-md font-bold text-brand-label">
-                  {t('junta.roles.makeAdmin')}
-                </span>
-              </button>
+              {asking === r.id ? (
+                <Confirm
+                  className="border-b border-surface-4 px-6 py-6"
+                  cta={t('junta.roles.makeAdmin')}
+                  cancel={t('actions.cancel')}
+                  busy={busy}
+                  onConfirm={() => onPick(r)}
+                  onCancel={() => setAsking(null)}
+                >
+                  <p className="text-md font-bold [overflow-wrap:anywhere] [text-wrap:pretty]">
+                    {t('junta.roles.promoteSure', { name: r.nombre })}
+                  </p>
+                </Confirm>
+              ) : (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setAsking(r.id)}
+                  className="flex min-h-[52px] w-full items-center gap-4 border-b border-surface-4 px-6 py-5 text-left"
+                >
+                  <Avatar src={r.avatar_url} size={36} />
+                  <span className="min-w-0 flex-1 truncate text-base font-semibold">
+                    {r.nombre}
+                  </span>
+                  <span className="flex-none text-md font-bold text-brand-label">
+                    {t('junta.roles.makeAdmin')}
+                  </span>
+                </button>
+              )}
             </li>
           ))}
         </ul>

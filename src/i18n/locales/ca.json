@@ -753,12 +753,10 @@
       "saidYes_other": "que han dit que sí",
       "eachOne": "registrats a {{price}} cadascun",
       "bizum": "El Bizum va a part.",
-      "free": "Aquesta activitat és gratuïta.",
       "paid": "Pagat",
       "pending": "Pendent",
       "nobody": "Encara no s'hi ha apuntat ningú.",
       "notInList": "Aquest esdeveniment ja no surt a la llista. Tria'n un altre.",
-      "whoRuns": "Qui manega això",
       "queue_one": "Llista d'espera · {{count}}",
       "queue_other": "Llista d'espera · {{count}}",
       "queueSub": "Per ordre d'arribada. Si s'allibera una plaça, la pot agafar el primer.",
@@ -774,7 +772,10 @@
       "gone": "Aquesta persona ja no ho demana.",
       "seats": "{{going}} de {{total}} places",
       "fullSure": "Ja és ple: {{going}} de {{total}} places. Si entra, se supera el límit.",
-      "seatsUnknown": "No s'ha pogut llegir quantes places queden."
+      "seatsUnknown": "No s'ha pogut llegir quantes places queden.",
+      "filterAll": "Tothom",
+      "filterMissing": "Falten {{n}}",
+      "allPaid": "Ha pagat tothom."
     },
     "form": {
       "who": "Per a qui",
@@ -1209,7 +1210,6 @@
         "agreed": "Ho he parlat amb {{name}} i ho sap",
         "confirm": "Passa la propietat a {{name}}"
       },
-      "rowSub": "Puja, baixa i traspassa la propietat",
       "promoteSure": "{{name}} podrà crear plans, donar punts i veure els telèfons de tothom. Només el propietari ho pot desfer."
     },
     "audit": {

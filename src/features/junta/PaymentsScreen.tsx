@@ -4,22 +4,23 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
 
 import { eventKeys, fetchEvent, formatMoney, formatPrice } from '@/features/event/api'
+import { fetchRoster, meetingKeys } from '@/features/event/meetingApi'
 import { eventTitle } from '@/features/event/title'
 import { MemberLink } from '@/features/member/MemberLink'
 import { escolaLabel } from '@/features/member/escolaLabel'
 import { memberSubtitle } from '@/features/member/subtitle'
 import { formatDateTime } from '@/i18n/format'
 import { INTL_LOCALE, toLocale } from '@/i18n/locales'
-import { byName } from '@/lib/nom'
+import { byName, matchesName } from '@/lib/nom'
 import { errorKey } from '@/lib/errors'
 import type { EventRow } from '@/lib/schema'
 import { Avatar } from '@/ui/Avatar/Avatar'
 import { Chevron } from '@/ui/Chevron/Chevron'
 import { Confirm } from '@/ui/Confirm/Confirm'
 import { Notice } from '@/ui/Notice/Notice'
-import { NavRow } from '@/ui/Row/Row'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
+import { INPUT } from './formBits'
 import { JuntaHeader } from './JuntaHeader'
 import { LecturaFallida } from './LecturaFallida'
 import { noLlegida } from './noLlegida'
@@ -38,7 +39,7 @@ import {
 } from './paymentsApi'
 import { Button } from '@/ui/Button/Button'
 
-/** Verd pagat i ambre pendent, amb disc ple o anella per distingir-los sense color. */
+/** Qui ve a cada activitat i, si té preu, qui ha pagat. */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 
@@ -72,63 +73,63 @@ export function PaymentsScreen() {
   const chosen = eventId ?? list[0]?.id ?? null
   const event = list.find((e) => e.id === chosen) ?? null
 
-  // Mantenir la plantilla i les seves accions lligades a un registre resolt,
-  // també mentre un enllaç directe encara s'està buscant.
+  // D'una reunió no hi ha diners ni cua: només qui ha dit que hi serà.
+  const meeting = event?.tipo === 'reunio'
   const attendees = useQuery({
     queryKey: paymentKeys.attendees(event?.id ?? ''),
     queryFn: () => fetchAttendees(event?.id ?? ''),
-    enabled: event !== null,
+    enabled: event !== null && !meeting,
   })
+  const free = event !== null && (event.precio_cents ?? 0) === 0
 
   return (
-    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+24px)]">
+    <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+24px)] lg:mx-auto lg:max-w-[960px]">
       <JuntaHeader
         viaHistory
         to="/junta"
         label={t('junta.back')}
-        title={t('junta.payments.title')}
+        title={t(free ? 'junta.payments.whoComes' : 'junta.payments.title')}
         senseTornar
       />
 
-      <div className={`pt-3 lg:px-14 ${GUTTER}`}>
+      <div className={`pt-3 ${GUTTER}`}>
         <Picker list={list} chosen={chosen} className="w-full" />
       </div>
 
-      <div className="lg:grid lg:grid-cols-[1fr_340px] lg:items-start lg:gap-15 lg:px-14 lg:pb-16">
-        <div>
-          {noLlegida(events) ? (
-            <LecturaFallida query={events} />
-          ) : events.isPending || (outside && single.isPending && !noLlegida(single)) ? (
-            <PaidSkeleton head />
-          ) : events.isError || (outside && single.isError) ? (
-            <LecturaFallida query={events.isError ? events : single} />
-          ) : event === null ? (
-            // Si l’id de la URL no és a la llista, no es diu que no hi ha
-            // esdeveniments.
-            <p className={`pt-10 text-md text-fg-muted [text-wrap:pretty] ${GUTTER}`}>
-              {t(list.length === 0 ? 'junta.noEvents' : 'junta.payments.notInList')}
-            </p>
-          ) : (
-            <Fragment key={event.id}>
-              {/* A dalt: sota la llista de qui ve quedarien pantalles avall. */}
-              <Requests eventId={event.id} />
-              <Queue
-                eventId={event.id}
-                places={event.plazas}
-                going={attendees.data?.length ?? null}
-              />
-              <PaidList
-                event={event}
-                rows={[...(attendees.data ?? [])].sort((a, b) =>
-                  byName(a.profiles?.nombre ?? '', b.profiles?.nombre ?? ''),
-                )}
-                loading={attendees.isPending && !noLlegida(attendees)}
-                failed={noLlegida(attendees) || attendees.isError ? attendees : null}
-              />
-            </Fragment>
-          )}
-        </div>
-        <WhoRuns />
+      <div>
+        {noLlegida(events) ? (
+          <LecturaFallida query={events} />
+        ) : events.isPending || (outside && single.isPending && !noLlegida(single)) ? (
+          <PaidSkeleton head />
+        ) : events.isError || (outside && single.isError) ? (
+          <LecturaFallida query={events.isError ? events : single} />
+        ) : event === null ? (
+          // Si l’id de la URL no és a la llista, no es diu que no hi ha
+          // esdeveniments.
+          <p className={`pt-10 text-md text-fg-muted [text-wrap:pretty] ${GUTTER}`}>
+            {t(list.length === 0 ? 'junta.noEvents' : 'junta.payments.notInList')}
+          </p>
+        ) : meeting ? (
+          <QuiHiSera key={event.id} event={event} />
+        ) : (
+          <Fragment key={event.id}>
+            {/* A dalt: sota la llista de qui ve quedarien pantalles avall. */}
+            <Requests eventId={event.id} />
+            <Queue
+              eventId={event.id}
+              places={event.plazas}
+              going={attendees.data?.length ?? null}
+            />
+            <PaidList
+              event={event}
+              rows={[...(attendees.data ?? [])].sort((a, b) =>
+                byName(a.profiles?.nombre ?? '', b.profiles?.nombre ?? ''),
+              )}
+              loading={attendees.isPending && !noLlegida(attendees)}
+              failed={noLlegida(attendees) || attendees.isError ? attendees : null}
+            />
+          </Fragment>
+        )}
       </div>
     </main>
   )
@@ -458,6 +459,13 @@ function PaidList({
   // El número només surt quan s'ha comptat: mentre carrega o amb error, un zero seria
   // fals.
 
+  const [query, setQuery] = useState('')
+  const [falten, setFalten] = useState(false)
+  const pendents = rows.filter((r) => !r.pagado).length
+  const shown = rows.filter(
+    (r) => (!falten || !r.pagado) && matchesName(r.profiles?.nombre ?? '', query.trim()),
+  )
+
   const toggle = useMutation({
     mutationFn: ({ id, pagado }: { id: string; pagado: boolean }) => setPaid(id, pagado),
     onSuccess: async () => {
@@ -471,7 +479,7 @@ function PaidList({
         <p className="mb-4 text-md font-semibold text-fg-secondary [overflow-wrap:anywhere]">
           {formatDateTime(new Date(event.starts_at), locale)} · {eventTitle(event.titulo)}
         </p>
-        <h2 className="display text-d-s">{t(head.titleKey)}</h2>
+        {head.free ? null : <h2 className="display text-d-s">{t(head.titleKey)}</h2>}
 
         {loading ? (
           <Skeleton>
@@ -496,9 +504,11 @@ function PaidList({
           </div>
         )}
 
-        <Notice size="tight" className="mt-8 font-medium">
-          {t(head.noticeKey)}
-        </Notice>
+        {head.noticeKey === null ? null : (
+          <Notice size="tight" className="mt-8 font-medium">
+            {t(head.noticeKey)}
+          </Notice>
+        )}
       </section>
 
       {loading ? (
@@ -510,65 +520,170 @@ function PaidList({
           {t('junta.payments.nobody')}
         </p>
       ) : (
-        <ul className="mt-10">
-          {rows.map((r) =>
-            head.free ? (
-              <GuestRow key={r.id} row={r} />
-            ) : (
-              <PaidRow
-                key={r.id}
-                row={r}
-                each={each}
-                busy={toggle.isPending}
-                onToggle={() => {
-                  toggle.mutate({ id: r.id, pagado: !r.pagado })
-                }}
-              />
-            ),
-          )}
-        </ul>
-      )}
+        <>
+          <div className={`pt-8 ${GUTTER}`}>
+            {head.free ? null : (
+              <div className="flex gap-4">
+                {[false, true].map((nomes) => (
+                  <button
+                    key={String(nomes)}
+                    type="button"
+                    aria-pressed={falten === nomes}
+                    onClick={() => setFalten(nomes)}
+                    className={
+                      'min-h-[46px] flex-1 px-3 text-md font-bold ' +
+                      (falten === nomes
+                        ? 'bg-brand-cta text-on-brand'
+                        : 'border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 text-fg-secondary')
+                    }
+                  >
+                    {nomes
+                      ? t('junta.payments.filterMissing', { n: pendents })
+                      : t('junta.payments.filterAll')}
+                  </button>
+                ))}
+              </div>
+            )}
+            <Cerca value={query} onChange={setQuery} />
+          </div>
 
-      {toggle.isError ? (
-        <p role="alert" className={`pt-4 text-md font-bold text-error ${GUTTER}`}>
-          {t(errorKey(toggle.error))}
-        </p>
-      ) : null}
+          {shown.length === 0 ? (
+            <p className={`pt-10 text-md text-fg-muted [text-wrap:pretty] ${GUTTER}`}>
+              {t(query.trim() === '' ? 'junta.payments.allPaid' : 'junta.members.noMatch')}
+            </p>
+          ) : (
+            <ul className="mt-6">
+              {shown.map((r) =>
+                head.free ? (
+                  <GuestRow key={r.id} row={r} />
+                ) : (
+                  <PaidRow
+                    key={r.id}
+                    row={r}
+                    each={each}
+                    busy={toggle.isPending}
+                    error={toggle.isError && toggle.variables.id === r.id ? toggle.error : null}
+                    onToggle={() => {
+                      toggle.mutate({ id: r.id, pagado: !r.pagado })
+                    }}
+                  />
+                ),
+              )}
+            </ul>
+          )}
+        </>
+      )}
     </>
   )
 }
 
-/**
- * Una fila que es toca: verd amb disc ple si ha pagat, ambre amb anella si no.
- *
- * Els dos estats s'han de distingir amb mala llum i de nit, o sigui que no es
- * diferencien només pel to: hi ha el disc, hi ha la paraula i hi ha l'import.
- */
+function Cerca({
+  value,
+  onChange,
+}: {
+  readonly value: string
+  readonly onChange: (value: string) => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <input
+      type="search"
+      enterKeyHint="search"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      aria-label={t('junta.members.search')}
+      placeholder={t('junta.members.search')}
+      autoComplete="off"
+      autoCapitalize="off"
+      spellCheck={false}
+      className={INPUT}
+    />
+  )
+}
+
+/** Qui ha dit que hi serà. Només es llegeix: es marca en tancar la reunió. */
+function QuiHiSera({ event }: { readonly event: EventRow }) {
+  const { t, i18n } = useTranslation()
+  const locale = toLocale(i18n.resolvedLanguage)
+  const [query, setQuery] = useState('')
+  const roster = useQuery({
+    queryKey: meetingKeys.roster(event.id),
+    queryFn: () => fetchRoster(event.id),
+  })
+
+  if (noLlegida(roster)) return <LecturaFallida query={roster} />
+  if (roster.data === undefined) return <PaidSkeleton />
+
+  const venen = roster.data
+    .filter((r) => r.estado === 'si' || r.estado === 'asistio')
+    .sort((a, b) => byName(a.nombre, b.nombre))
+  const shown = venen.filter((r) => matchesName(r.nombre, query.trim()))
+
+  return (
+    <>
+      <section className={`pt-8 ${GUTTER}`}>
+        <p className="mb-4 text-md font-semibold text-fg-secondary [overflow-wrap:anywhere]">
+          {formatDateTime(new Date(event.starts_at), locale)} · {eventTitle(event.titulo)}
+        </p>
+        <p className="display text-d-xl tabular-nums">{venen.length}</p>
+        <p className="mt-1 text-sm font-bold text-fg-muted">
+          {t('junta.payments.saidYes', { count: venen.length })}
+        </p>
+        {venen.length === 0 ? null : <Cerca value={query} onChange={setQuery} />}
+      </section>
+
+      {venen.length === 0 ? null : shown.length === 0 ? (
+        <p className={`pt-10 text-md text-fg-muted ${GUTTER}`}>{t('junta.members.noMatch')}</p>
+      ) : (
+        <ul className="mt-6">
+          {shown.map((r) => (
+            <GuestRow
+              key={r.user_id}
+              row={{
+                id: r.user_id,
+                user_id: r.user_id,
+                pagado: false,
+                estado: r.estado,
+                profiles: {
+                  nombre: r.nombre,
+                  avatar_url: r.avatar_url,
+                  escola: null,
+                  curs: null,
+                  extern: false,
+                },
+              }}
+            />
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}
+
+/** L'estat es veu pel disc i l'import; la paraula és per al lector de pantalla. */
 function PaidRow({
   row,
   each,
   busy,
+  error,
   onToggle,
 }: {
   readonly row: AttendeeRow
   readonly each: string | null
   readonly busy: boolean
+  readonly error: unknown
   readonly onToggle: () => void
 }) {
   const { t } = useTranslation()
 
   return (
-    <li>
+    <li className="border-b border-surface-4">
       <button
         type="button"
         aria-pressed={row.pagado}
         disabled={busy}
         onClick={onToggle}
-        className={
-          `flex min-h-[64px] w-full items-center gap-4 border-b border-surface-4 ` +
-          `px-[var(--ds-gutter)] py-[11px] text-left ` +
-          (row.pagado ? 'bg-[var(--ds-bg-paid)]' : '')
-        }
+        className="flex min-h-[64px] w-full items-center gap-4 px-[var(--ds-gutter)] py-[10px] text-left"
       >
         <span
           aria-hidden="true"
@@ -584,12 +699,7 @@ function PaidRow({
         <Avatar src={row.profiles?.avatar_url ?? null} size={36} />
         <span className="min-w-0 flex-1">
           <PaymentMemberName profile={row.profiles} />
-          <span
-            className={
-              'mt-[2px] block text-sm-lo font-bold ' +
-              (row.pagado ? 'text-success' : 'text-warning-deep')
-            }
-          >
+          <span className="sr-only">
             {row.pagado ? t('junta.payments.paid') : t('junta.payments.pending')}
           </span>
         </span>
@@ -602,6 +712,14 @@ function PaidRow({
           {row.pagado ? (each ?? '✓') : '—'}
         </span>
       </button>
+      {error === null ? null : (
+        <p
+          role="alert"
+          className={`pb-5 text-md font-bold text-error [text-wrap:pretty] ${GUTTER}`}
+        >
+          {t(errorKey(error))}
+        </p>
+      )}
     </li>
   )
 }
@@ -706,26 +824,5 @@ function PaidSkeleton({ head = false }: { readonly head?: boolean }) {
         ))}
       </div>
     </Skeleton>
-  )
-}
-
-/** Qui la porta: cara amb anella, nom, escola, i el xip del càrrec. */
-
-/** Només l'enllaç: els rols tenen pantalla pròpia. */
-function WhoRuns() {
-  const { t } = useTranslation()
-
-  return (
-    <section className="mt-14 border-t border-surface-5 pt-9 lg:mt-0 lg:border-t-0">
-      <div className={GUTTER}>
-        <h2 className="display text-d-s">{t('junta.payments.whoRuns')}</h2>
-        <NavRow
-          to="/junta/rols"
-          title={t('junta.roles.title')}
-          sub={t('junta.roles.rowSub')}
-          className="mt-7"
-        />
-      </div>
-    </section>
   )
 }

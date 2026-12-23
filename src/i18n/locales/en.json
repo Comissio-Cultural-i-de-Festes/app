@@ -753,12 +753,10 @@
       "saidYes_other": "who said yes",
       "eachOne": "logged at {{price}} each",
       "bizum": "Bizum is separate.",
-      "free": "This event is free.",
       "paid": "Paid",
       "pending": "Pending",
       "nobody": "Nobody has signed up yet.",
       "notInList": "This event is no longer on the list. Pick another.",
-      "whoRuns": "Who runs this",
       "queue_one": "Waiting list · {{count}}",
       "queue_other": "Waiting list · {{count}}",
       "queueSub": "First come, first served. If a place frees up, the first in line can take it.",
@@ -774,7 +772,10 @@
       "gone": "That person is no longer asking.",
       "seats": "{{going}} of {{total}} places",
       "fullSure": "It's already full: {{going}} of {{total}} places. Letting them in goes over the limit.",
-      "seatsUnknown": "Couldn't read how many places are left."
+      "seatsUnknown": "Couldn't read how many places are left.",
+      "filterAll": "Everyone",
+      "filterMissing": "{{n}} left",
+      "allPaid": "Everyone has paid."
     },
     "form": {
       "who": "Who it's for",
@@ -1209,7 +1210,6 @@
         "agreed": "I have talked to {{name}} and they know",
         "confirm": "Make {{name}} the owner"
       },
-      "rowSub": "Promote, demote and hand over ownership",
       "promoteSure": "{{name}} will be able to create plans, give points and see everyone's phone number. Only the owner can undo it."
     },
     "audit": {

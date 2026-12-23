@@ -100,7 +100,7 @@ describe('la llista d’espera', () => {
     munta(<PaymentsScreen />)
 
     const espera = await screen.findByText('junta.payments.queue')
-    const qui = screen.getByText('junta.payments.whoComes')
+    const qui = screen.getByText('junta.payments.saidYes')
     expect(espera.compareDocumentPosition(qui)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 })

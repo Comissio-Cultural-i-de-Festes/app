@@ -6,10 +6,10 @@ import { Link, useLocation } from 'react-router'
 import { fetchReported, galleryKeys } from '@/features/gallery/api'
 import { fetchProposals, proposalKeys } from '@/features/proposals/api'
 import { fetchPeriods, rankingKeys } from '@/features/ranking/api'
-import { useMyProfile } from '@/features/session/useMyProfile'
 import { useUserId } from '@/features/session/useUserId'
 import {
   formatDateLong,
+  formatDateTime,
   formatDayRange,
   formatDayNumber,
   formatMonthShort,
@@ -17,14 +17,15 @@ import {
   formatWeekdayLong,
 } from '@/i18n/format'
 import { type Locale, toLocale } from '@/i18n/locales'
+import type { EventRow } from '@/lib/schema'
 import { useNow } from '@/lib/useNow'
-import { errorKey } from '@/lib/errors'
 import { Button, ButtonLink } from '@/ui/Button/Button'
 import { Titol } from '@/ui/Cartell/Titol'
+import { NavRow } from '@/ui/Row/Row'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { eventTitle } from '@/features/event/title'
 
-import { ArxiuADemanda } from './ArxiuADemanda'
+import { AnteriorsADemanda } from './AnteriorsADemanda'
 import { avisosKeys, fetchProposats } from './avisosApi'
 import { type Stale, doorView, minutesAgo } from './doorView'
 import { DitBlock } from './DitBlock'
@@ -32,11 +33,13 @@ import { EscanejosPendents } from './EscanejosPendents'
 import { Heading } from './Heading'
 import { fetchJuntaEvents, juntaEventKeys, juntaHorizonIso } from './eventsApi'
 import { accionsSobre } from './estatAvisos'
+import { JUNTA_AHEAD_MS } from './finestra'
 import { type DoorNow, fetchJuntaHome, juntaHomeKeys, placesLeft } from './homeApi'
 import { INPUT } from './formBits'
 import { fetchHoresPendents, horesKeys } from './horesApi'
 import { fetchMeetings, meetingListKeys } from './meetingsApi'
 import { JuntaHeader } from './JuntaHeader'
+import { LecturaFallida } from './LecturaFallida'
 import { demanenFeina, estatDelPendent } from './pendents'
 import { fetchPendentsEsperen, pendentsKeys } from './pendentsApi'
 import { portaRecordada, portesDe, recordaPorta } from './portes'
@@ -48,7 +51,8 @@ import { Chevron } from '@/ui/Chevron/Chevron'
 
 /**
  * La navegació no espera les dades. «No hi ha res» i «no s'ha pogut saber» es diuen
- * diferent. L'ordre: porta, feina, el que ve.
+ * diferent. L'ordre: la porta, el que hi ha per fer, els plans, la gent i, plegat, el que
+ * es toca un cop l'any.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -61,10 +65,12 @@ const ROW =
   'flex min-h-[62px] items-center gap-4 border-t border-surface-4 py-6 no-underline ' +
   `text-left w-full ${GUTTER}`
 
+/** «N'hi ha més», a sota d'una llista. */
+const MES = `flex min-h-[48px] w-full items-center text-left text-md font-bold text-fg underline underline-offset-4 ${GUTTER}`
+
 export function JuntaHome() {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
-  const { data: profile } = useMyProfile()
   const jo = useUserId()
 
   const home = useQuery({ queryKey: juntaHomeKeys.home(), queryFn: fetchJuntaHome })
@@ -85,17 +91,11 @@ export function JuntaHome() {
   // El primer esborrany pot no ser a la llista (té topall): llavors cau a /junta.
   const firstDraft = events.data?.find((e) => !e.published)
 
-  // En memòria cau durant mitja hora i compartida amb el rànquing, així que
-  // això costa res la majoria de vegades. És aquí per una sola línia: si els
-  // termes encara cobreixen avui, que és l'error de configuració que ningú no
-  // nota.
+  // Per una sola fila: que els trimestres cobreixin el dia d'avui.
   const periods = useQuery({ queryKey: rankingKeys.periods(), queryFn: fetchPeriods })
 
-  // Les activitats fetes a la uni que encara no tenen les hores visades. La
-  // fila de sota les ensenya com a feina, que és el que són: fins que algú les
-  // visa, al perfil de tothom qui hi era surten com a provisionals.
   const pendents = useQuery({ queryKey: horesKeys.pendents(), queryFn: fetchHoresPendents })
-  const perVisar = pendents.data?.activitats ?? 0
+  const perConfirmar = pendents.data?.activitats ?? 0
 
   // Només informa i porta a Socis (migració 84); no dona de baixa ningú.
   const { llindars } = useNormativa()
@@ -116,13 +116,17 @@ export function JuntaHome() {
   const propostes = useQuery({ queryKey: proposalKeys.list(), queryFn: fetchProposals })
   const idees = (propostes.data ?? []).filter((p) => p.estat === 'oberta').length
 
-  // El canvi de `hash` no fa baixar la pàgina sol en una SPA. Els altres dos blocs
-  // on porta una fila de feina ho fan ells, a `Arxiu.tsx`, quan ja hi són.
+  const now = useNow()
+  const reunions = useQuery({ queryKey: meetingListKeys.list(), queryFn: fetchMeetings })
+  const perTancar = (reunions.data ?? []).filter(
+    (m) => m.tancada_at === null && Date.parse(m.starts_at) <= now,
+  )
+  const senseTrimestre = periods.data !== undefined && !periodsCoverToday(periods.data)
+
+  // El canvi de `hash` no fa baixar la pàgina sol en una SPA.
   const { hash } = useLocation()
   useEffect(() => {
-    if (hash === '#els-que-venen') {
-      document.getElementById(hash.slice(1))?.scrollIntoView()
-    }
+    if (hash === '#reunions') document.getElementById('reunions')?.scrollIntoView()
   }, [hash])
 
   // A quina porta fa porta aquest mòbil, quan n'hi ha més d'una. El perquè de
@@ -140,7 +144,15 @@ export function JuntaHome() {
   const retry = () => void home.refetch()
 
   // La feina que no surt de `junta_home`: cada una té la seva fila més avall.
-  const altra = marcats + pendentsFeina + perValidar + perVisar + fotos + idees
+  const altra =
+    marcats +
+    pendentsFeina +
+    perValidar +
+    perConfirmar +
+    fotos +
+    idees +
+    perTancar.length +
+    (senseTrimestre ? 1 : 0)
   // Les files surten juntes: una per una, cada consulta empenyia avall el calendari que
   // ja es llegia. Passat `ESPERA_FEINA_MS` surt el que hi hagi, encara que en falti una.
   const [prouEspera, setProuEspera] = useState(false)
@@ -169,17 +181,11 @@ export function JuntaHome() {
 
   // Les files de feina segueixen la porta triada; l'altra es veu al selector.
   const porta = door.kind === 'door' ? door.porta : null
-  const dayWord = porta === null ? '' : formatWeekdayLong(new Date(porta.starts_at), locale)
+  const proxim = events.data?.find((e) => e.published && Date.parse(e.starts_at) > now)
 
   return (
     <main className="min-h-dvh bg-app pb-[calc(var(--ds-safe-bottom)+24px)] lg:mx-auto lg:max-w-[960px]">
-      <JuntaHeader
-        viaHistory
-        to="/perfil"
-        label={t('nav.profile')}
-        title={t('junta.title')}
-        senseTornar
-      />
+      <JuntaHeader to="/" label={t('nav.home')} title={t('junta.title')} senseTornar />
 
       <DitBlock />
 
@@ -212,7 +218,7 @@ export function JuntaHome() {
             />
           )}
           {door.kind === 'none' ? (
-            <DoorNone />
+            <DoorNone proxim={proxim} locale={locale} />
           ) : (
             <Door porta={door.porta} portes={door.portes} onPick={tria} locale={locale} />
           )}
@@ -251,34 +257,42 @@ export function JuntaHome() {
       ) : workCount(home.data, porta, altra) === 0 ? (
         <div className={`pt-6 ${GUTTER}`}>
           <p className="text-md font-bold">{t('junta.home.workNone')}</p>
-          <p className="mt-2 text-sm text-fg-muted [text-wrap:pretty]">
-            {t('junta.home.workNoneSub')}
-          </p>
         </div>
       ) : (
         <div className="mt-6">
+          {perTancar.length === 0 ? null : (
+            <Count
+              to={
+                perTancar.length === 1
+                  ? `/junta/reunio/${perTancar[0]?.id ?? ''}/tanca`
+                  : { hash: '#reunions' }
+              }
+              n={perTancar.length}
+              title={t('junta.home.perTancar', { count: perTancar.length })}
+              sub={perTancar.length === 1 ? eventTitle(perTancar[0]?.titulo ?? '') : undefined}
+            />
+          )}
           {home.data.pendents === 0 ? null : (
             <Count
               to="/junta/invitacions"
               n={home.data.pendents}
               title={t('junta.home.pending', { count: home.data.pendents })}
-              sub={t('junta.home.pendingSub')}
             />
           )}
           {porta === null || porta.esperen === 0 ? null : (
             <Count
               to={`/junta/pagaments/${porta.id}`}
               n={porta.esperen}
-              title={t('junta.home.waiting', { count: porta.esperen, event: dayWord })}
-              sub={t('junta.home.waitingSub')}
+              title={t('junta.home.waiting', { count: porta.esperen })}
+              sub={eventTitle(porta.titulo)}
             />
           )}
           {porta === null || porta.no_pagats === 0 ? null : (
             <Count
               to={`/junta/pagaments/${porta.id}`}
               n={porta.no_pagats}
-              title={t('junta.home.unpaid', { count: porta.no_pagats, event: dayWord })}
-              sub={t('junta.home.unpaidSub', { total: porta.diuen_si })}
+              title={t('junta.home.unpaid', { count: porta.no_pagats })}
+              sub={eventTitle(porta.titulo)}
             />
           )}
           {home.data.esborranys === 0 ? null : (
@@ -286,15 +300,14 @@ export function JuntaHome() {
               to={firstDraft === undefined ? '/junta' : `/junta/esdeveniment/${firstDraft.id}`}
               n={home.data.esborranys}
               title={t('junta.home.drafts', { count: home.data.esborranys })}
-              sub={t('junta.home.draftsSub')}
+              sub={firstDraft === undefined ? undefined : eventTitle(firstDraft.titulo)}
             />
           )}
-          {perVisar === 0 ? null : (
+          {perConfirmar === 0 ? null : (
             <Count
               to="/junta/hores"
-              n={perVisar}
-              title={t('junta.home.hores', { count: perVisar })}
-              sub={t('junta.home.horesSub')}
+              n={perConfirmar}
+              title={t('junta.home.hores', { count: perConfirmar })}
             />
           )}
           {marcats === 0 ? null : (
@@ -307,48 +320,34 @@ export function JuntaHome() {
           )}
           {perValidar === 0 ? null : (
             <Count
-              to={{ hash: '#avisos-proposats' }}
+              to="/junta/avisos"
               n={perValidar}
               title={t('junta.home.perValidar', { count: perValidar })}
-              sub={t('junta.home.perValidarSub')}
-            />
-          )}
-          {fotos === 0 ? null : (
-            <Count
-              to="/junta/fotos"
-              n={fotos}
-              title={t('junta.home.photos', { count: fotos })}
-              sub={t('junta.home.photosSub')}
-            />
-          )}
-          {idees === 0 ? null : (
-            <Count
-              to="/junta/idees"
-              n={idees}
-              title={t('junta.home.ideas', { count: idees })}
-              sub={t('junta.home.ideasSub')}
             />
           )}
           {pendentsFeina === 0 ? null : (
             <Count
-              to={{ hash: '#avisos-pendents' }}
+              to="/junta/avisos"
               n={pendentsFeina}
               title={t('junta.home.pendentsFeina', { count: pendentsFeina })}
               sub={t('junta.home.pendentsFeinaSub')}
             />
           )}
+          {fotos === 0 ? null : (
+            <Count to="/junta/fotos" n={fotos} title={t('junta.home.photos', { count: fotos })} />
+          )}
+          {idees === 0 ? null : (
+            <Count to="/junta/idees" n={idees} title={t('junta.home.ideas', { count: idees })} />
+          )}
+          {senseTrimestre ? (
+            <Count to="/junta/periodes" n={1} title={t('junta.home.periodsStale')} />
+          ) : null}
         </div>
       )}
 
-      {/* ── Els que venen ── */}
-      <span id="els-que-venen" />
       <Heading
         title={t('junta.home.soon')}
-        aside={
-          events.data === undefined
-            ? undefined
-            : t('junta.home.soonCount', { count: events.data.length })
-        }
+        accio={{ to: '/junta/esdeveniment/nou', label: t('junta.newEvent') }}
       />
       {events.isPending ? (
         <CalendarSkeleton />
@@ -372,9 +371,6 @@ export function JuntaHome() {
       ) : events.data.length === 0 ? (
         <div className={`pt-6 ${GUTTER}`}>
           <p className="text-md text-fg-muted [text-wrap:pretty]">{t('junta.home.soonEmpty')}</p>
-          <ButtonLink variant="secondary" size="sm" className="mt-5" to="/junta/esdeveniment/nou">
-            {t('junta.home.soonFirst')}
-          </ButtonLink>
         </div>
       ) : (
         <div className="mt-6">
@@ -400,29 +396,31 @@ export function JuntaHome() {
               <Chevron />
             </Link>
           ))}
-          <div className={`grid gap-4 border-t border-surface-4 pt-7 ${GUTTER}`}>
-            <ButtonLink to="/junta/esdeveniment/nou">{t('junta.newEvent')}</ButtonLink>
-            {tot || events.data.length <= SOON ? null : (
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setTot(true)
-                }}
-              >
-                {t('junta.home.soonAll', { count: events.data.length })}
-              </Button>
-            )}
-          </div>
+          {tot || events.data.length <= SOON ? null : (
+            <button
+              type="button"
+              onClick={() => {
+                setTot(true)
+              }}
+              className={MES}
+            >
+              {t('junta.home.soonAll', { count: events.data.length })}
+            </button>
+          )}
         </div>
       )}
+      <AnteriorsADemanda />
 
       {/* Les reunions de junta només es veuen aquí (`events_select_member`). */}
-      <Heading title={t('meeting.title')} sub={t('meeting.juntaOnly')} />
+      <span id="reunions" />
+      <Heading
+        title={t('meeting.title')}
+        accio={{ to: '/junta/esdeveniment/nou?tipus=reunio', label: t('meeting.callNew') }}
+      />
       <Meetings />
 
-      {/* ── Les eines ── */}
-      <Heading title={t('junta.home.now')} />
-      <ul className={`mt-4 grid grid-cols-2 gap-x-6 lg:grid-cols-4 ${GUTTER}`}>
+      <Heading title={t('junta.home.people')} />
+      <ul className={`mt-4 grid grid-cols-2 gap-x-6 lg:grid-cols-3 ${GUTTER}`}>
         <Tool to="/junta/socis" title={t('junta.members.title')} />
         <Tool
           to="/junta/invitacions"
@@ -430,46 +428,27 @@ export function JuntaHome() {
           pendent={home.data?.pendents}
         />
         <Tool to="/junta/pagaments" title={t('junta.payments.title')} />
-        <Tool to="/junta/hores" title={t('junta.hores.title')} pendent={perVisar} />
-        <Tool to="/junta/idees" title={t('ideas.juntaTitle')} />
-        <Tool to="/junta/fotos" title={t('junta.photos.title')} />
-        <Tool to="/junta/tauler" title={t('junta.dashboard.title')} />
-        <Tool to="/junta/rols" title={t('junta.roles.title')} />
+        <Tool to="/junta/hores" title={t('junta.hores.title')} pendent={perConfirmar} />
+        <Tool to="/junta/idees" title={t('ideas.juntaTitle')} pendent={idees} />
+        <Tool to="/junta/avisos" title={t('junta.avisos.title')} pendent={perValidar} />
       </ul>
 
-      {/* Els avisos i les anteriors, a demanda: tots es llegeixen de la xarxa, i el
-          rebedor s'ha de poder obrir sense. El perquè, a `Arxiu.tsx`. */}
-      <ArxiuADemanda />
-
-      {/* ── Com funciona la comi ── */}
-      <Heading title={t('junta.home.how')} sub={t('junta.home.howSub')} />
-      <div className="mt-6">
-        <Row
-          to="/junta/periodes"
-          title={t('junta.config.periods.title')}
-          sub={
-            periods.data === undefined || periodsCoverToday(periods.data)
-              ? t('junta.home.periodsOk')
-              : t('junta.home.periodsStale')
-          }
-          warn={periods.data !== undefined && !periodsCoverToday(periods.data)}
-        />
-        <Row
-          to="/junta/barem"
-          title={t('junta.config.scale.title')}
-          sub={t('junta.config.scale.rowSub')}
-        />
-        <Row
-          to="/junta/graus"
-          title={t('junta.config.graus.title')}
-          sub={t('junta.config.graus.rowSub')}
-        />
-        <Row to="/junta/registre" title={t('junta.audit.title')} sub={t('junta.audit.rowSub')} />
-      </div>
-
-      <p className={`pt-12 text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty] ${GUTTER}`}>
-        {profile?.role === 'owner' ? t('junta.youAreOwner') : t('junta.youAreAdmin')}
-      </p>
+      {/* El que es toca poques vegades l'any. */}
+      <details className={`group pt-14 ${GUTTER}`}>
+        <summary className="display flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-5 text-d-s [&::-webkit-details-marker]:hidden">
+          {t('junta.home.how')}
+          <Chevron className="group-open:rotate-90" />
+        </summary>
+        <div className="mt-2 border-t border-surface-4">
+          <NavRow to="/junta/rols" title={t('junta.roles.title')} />
+          <NavRow to="/junta/periodes" title={t('junta.config.periods.title')} />
+          <NavRow to="/junta/barem" title={t('junta.config.scale.title')} />
+          <NavRow to="/junta/graus" title={t('junta.config.graus.title')} />
+          <NavRow to="/junta/tauler" title={t('junta.dashboard.title')} />
+          <NavRow to="/junta/fotos" title={t('junta.photos.title')} />
+          <NavRow to="/junta/registre" title={t('junta.audit.title')} />
+        </div>
+      </details>
     </main>
   )
 }
@@ -580,8 +559,16 @@ function Door({
       </p>
 
       <dl className="mt-7 flex gap-8 border-y-[3px] border-current py-5">
-        <Stat n={porta.fitxats} label={t('junta.home.doorIn')} />
-        <Stat n={porta.diuen_si} label={t('junta.home.doorYes')} />
+        <Stat
+          n={porta.fitxats}
+          label={t('junta.home.doorIn')}
+          to={`/junta/esdeveniment/${porta.id}/fitxatges`}
+        />
+        <Stat
+          n={porta.diuen_si}
+          label={t('junta.home.doorYes')}
+          to={`/junta/pagaments/${porta.id}`}
+        />
         <Stat n={left} label={t('junta.home.doorFree')} />
       </dl>
 
@@ -617,22 +604,58 @@ function Door({
 const DOOR_LINK =
   'flex min-h-[60px] items-center justify-center px-5 text-center text-lg font-bold text-inherit no-underline shadow-[inset_0_0_0_2px_currentColor] [text-wrap:balance]'
 
-function Stat({ n, label }: { readonly n: number | null; readonly label: string }) {
+function Stat({
+  n,
+  label,
+  to,
+}: {
+  readonly n: number | null
+  readonly label: string
+  readonly to?: string
+}) {
+  const nom = 'block text-md leading-[1.2] font-semibold [text-wrap:balance]'
   return (
-    <div className="flex min-w-0 flex-1 flex-col-reverse justify-end">
-      <dt className="mt-3 text-md leading-[1.2] font-semibold [text-wrap:balance]">{label}</dt>
+    <div className="relative flex min-w-0 flex-1 flex-col-reverse justify-end">
+      <dt className="mt-3">
+        {to === undefined ? (
+          <span className={nom}>{label}</span>
+        ) : (
+          <Link
+            to={to}
+            className={`${nom} text-inherit underline decoration-2 underline-offset-4 after:absolute after:inset-0`}
+          >
+            {label}
+          </Link>
+        )}
+      </dt>
       <dd className="display tabular text-d-lg leading-[0.85]">{n ?? '—'}</dd>
     </div>
   )
 }
 
-function DoorNone() {
+function DoorNone({
+  proxim,
+  locale,
+}: {
+  readonly proxim: Pick<EventRow, 'titulo' | 'starts_at'> | undefined
+  readonly locale: Locale
+}) {
   const { t } = useTranslation()
+  if (proxim === undefined) return null
+  const starts = new Date(proxim.starts_at)
   return (
     <section className={`border-b border-surface-5 py-7 ${GUTTER}`}>
-      <h2 className="display text-d-s">{t('junta.home.doorNone')}</h2>
-      <p className="mt-3 text-md text-fg-secondary [text-wrap:pretty]">
-        {t('junta.home.doorNoneSub')}
+      <h2 className="sr-only">{t('junta.home.doorNone')}</h2>
+      <p className="text-md font-bold [text-wrap:pretty]">
+        {t('junta.home.doorNext', {
+          titol: eventTitle(proxim.titulo),
+          quan: formatDateTime(starts, locale),
+        })}
+      </p>
+      <p className="mt-2 text-md text-fg-muted [text-wrap:pretty]">
+        {t('junta.home.doorNextOpens', {
+          quan: formatDateTime(new Date(starts.getTime() - JUNTA_AHEAD_MS), locale),
+        })}
       </p>
     </section>
   )
@@ -868,45 +891,18 @@ function Count({
   readonly to: string | { readonly hash: string }
   readonly n: number
   readonly title: string
-  readonly sub: string
+  readonly sub?: string | undefined
 }) {
   return (
     <Link to={to} className={`${ROW} min-h-[64px]`}>
       <span className="display tabular w-[50px] flex-none text-d-md">{n}</span>
       <span className="min-w-0 flex-1">
         <span className="block text-lg font-bold text-fg [text-wrap:pretty]">{title}</span>
-        <span className="mt-[3px] block text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
-          {sub}
-        </span>
-      </span>
-      <Chevron />
-    </Link>
-  )
-}
-
-function Row({
-  to,
-  title,
-  sub,
-  warn = false,
-}: {
-  readonly to: string
-  readonly title: string
-  readonly sub: string
-  readonly warn?: boolean
-}) {
-  return (
-    <Link to={to} className={ROW}>
-      <span className="min-w-0 flex-1">
-        <span className="block text-lg font-bold text-fg [text-wrap:pretty]">{title}</span>
-        <span
-          className={
-            'mt-[3px] block text-sm [text-wrap:pretty] ' +
-            (warn ? 'text-warning' : 'text-[var(--ds-text-muted-lo)]')
-          }
-        >
-          {sub}
-        </span>
+        {sub === undefined ? null : (
+          <span className="mt-[3px] block text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
+            {sub}
+          </span>
+        )}
       </span>
       <Chevron />
     </Link>
@@ -920,18 +916,17 @@ export function Meetings() {
 
   const meetings = useQuery({ queryKey: meetingListKeys.list(), queryFn: fetchMeetings })
   const now = useNow()
+  const [totes, setTotes] = useState(false)
 
   if (meetings.isPending) return <CalendarSkeleton />
 
   if (meetings.isError) {
-    return (
-      <p role="alert" className={`pt-6 text-md font-bold text-error ${GUTTER}`}>
-        {t(errorKey(meetings.error))}
-      </p>
-    )
+    return <LecturaFallida query={meetings} />
   }
 
-  const rows = meetings.data
+  const obertes = meetings.data.filter((m) => m.tancada_at === null)
+  const tancades = meetings.data.filter((m) => m.tancada_at !== null)
+  const rows = totes ? meetings.data : [...obertes, ...tancades.slice(0, 1)]
   return (
     <>
       {rows.length === 0 ? (
@@ -999,7 +994,7 @@ export function Meetings() {
                 {closed || ahead ? (
                   <Chevron />
                 ) : (
-                  <span className="flex-none text-md font-bold text-brand-label [text-wrap:balance]">
+                  <span className="flex-none text-md font-bold text-fg underline underline-offset-4 [text-wrap:balance]">
                     {t('meeting.close')}
                   </span>
                 )}
@@ -1011,7 +1006,7 @@ export function Meetings() {
                 {row}
                 <Link
                   to={`/junta/reunio/${m.id}/tanca`}
-                  className={`flex min-h-[44px] items-center text-md font-bold text-brand-label ${GUTTER}`}
+                  className={`flex min-h-[44px] items-center text-md font-bold text-fg underline underline-offset-4 ${GUTTER}`}
                 >
                   {t('meeting.fix')}
                 </Link>
@@ -1021,11 +1016,17 @@ export function Meetings() {
         </div>
       )}
 
-      <div className={`pt-7 ${GUTTER}`}>
-        <ButtonLink variant="secondary" to="/junta/esdeveniment/nou?tipus=reunio">
-          {t('meeting.callNew')}
-        </ButtonLink>
-      </div>
+      {totes || rows.length === meetings.data.length ? null : (
+        <button
+          type="button"
+          onClick={() => {
+            setTotes(true)
+          }}
+          className={MES}
+        >
+          {t('junta.home.meetingsAll', { count: meetings.data.length })}
+        </button>
+      )}
     </>
   )
 }

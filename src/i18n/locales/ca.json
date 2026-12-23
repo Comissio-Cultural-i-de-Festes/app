@@ -315,7 +315,9 @@
     "earned_other": "{{count}} punts per a qui hi va ser.",
     "whoNames_one": "Hi va {{people}}",
     "whoNames_other": "Hi van {{people}}",
-    "copyFailed": "No s'ha pogut copiar. L'enllaç és:"
+    "copyFailed": "No s'ha pogut copiar. L'enllaç és:",
+    "edit": "Edita",
+    "scan": "Escaneja"
   },
   "eventType": {
     "fiesta": "Festa",
@@ -409,7 +411,8 @@
     "empty": {
       "title": "Encara no hi ha res",
       "body": "Encara no hi ha res al calendari."
-    }
+    },
+    "junta": "Junta"
   },
   "inside": {
     "now": "Ara mateix",
@@ -699,11 +702,9 @@
     "needsSignalTitle": "Aquesta pantalla necessita cobertura",
     "needsSignalBody": "Encara no s'ha baixat. La porta sí que funciona sense cobertura.",
     "needsSignalBack": "Torna a la zona junta",
-    "newEvent": "Crea un esdeveniment",
+    "newEvent": "Crea'n un",
     "noEvents": "Encara no hi ha res al calendari. Crea el primer.",
     "draft": "esborrany",
-    "youAreAdmin": "Ets admin: pots crear esdeveniments, fitxar gent, donar punts i nomenar altres admins.",
-    "youAreOwner": "Ets propietari: a més del que fa un admin, pots treure admins i traspassar la propietat.",
     "extern": {
       "title": "Ve de fora",
       "isExtern": "Marcat com a extern: no té escola i no compta per a cap.",
@@ -957,8 +958,7 @@
         "lede": "Els motius surten en donar punts. Els tipus, en crear un esdeveniment.",
         "motius": "Motius",
         "tipus": "Tipus d'esdeveniment",
-        "cantAdd": "Des d'aquí no se'n poden afegir de nous.",
-        "rowSub": "Què val cada cosa"
+        "cantAdd": "Des d'aquí no se'n poden afegir de nous."
       },
       "graus": {
         "title": "Els graus",
@@ -968,8 +968,7 @@
         "order": "Ordre",
         "remove": "Esborra",
         "removeSure": "Deixarà de sortir a la llista. Qui ja el té se'l queda.",
-        "empty": "Cap grau en aquesta escola.",
-        "rowSub": "Per si la uni n'obre un de nou"
+        "empty": "Cap grau en aquesta escola."
       }
     },
     "members": {
@@ -1085,8 +1084,6 @@
     "proposats": {
       "title": "Avisos per validar",
       "lede": "Els ha de validar algú de la junta que no els hagi proposat ni rebut.",
-      "count_one": "{{count}} espera",
-      "count_other": "{{count}} esperen",
       "none": "Cap avís per validar.",
       "per": "Proposat per {{nom}} el {{dia}}",
       "perSenseNom": "Proposat el {{dia}}"
@@ -1094,8 +1091,6 @@
     "pendents": {
       "title": "Avisos pendents",
       "lede": "Per a gent que encara no té compte. S'enllacen quan algú es fa soci amb aquell telèfon.",
-      "count_one": "{{count}} espera",
-      "count_other": "{{count}} esperen",
       "none": "Cap avís pendent.",
       "nou": "Nou avís pendent",
       "showResolved": "Mostra els resolts",
@@ -1250,8 +1245,7 @@
         "assistencia_directa": "{{actor}} ha canviat l'assistència de {{target}}",
         "esdeveniment_directe": "{{actor}} ha canviat un esdeveniment sense el formulari",
         "nom_directe": "{{actor}} ha canviat el nom de {{target}}"
-      },
-      "rowSub": "Qui ha fet què"
+      }
     },
     "home": {
       "scans": {
@@ -1275,7 +1269,6 @@
       "doorGimcanaQueue_one": "Valida la gimcana · {{count}} foto",
       "doorGimcanaQueue_other": "Valida la gimcana · {{count}} fotos",
       "doorNone": "A la porta",
-      "doorNoneSub": "L'escàner s'obre trenta hores abans de cada activitat.",
       "doorLoading": "Carregant la porta…",
       "doorFailed": "No s'ha pogut llegir la porta",
       "doorFailedSub": "Torna-ho a provar.",
@@ -1289,27 +1282,21 @@
       "workCount_one": "{{count}} cosa",
       "workCount_other": "{{count}} coses",
       "workNone": "Res pendent",
-      "workNoneSub": "Ningú espera aprovació i no hi ha esborranys.",
       "workFailed": "No s'ha pogut comptar la feina pendent",
-      "arxiuFailed": "No s'han pogut carregar els avisos ni les activitats d'abans.",
-      "pending_one": "espera que el deixis entrar",
-      "pending_other": "esperen que els deixis entrar",
-      "pendingSub": "Mentre esperen no es poden apuntar a res",
-      "waiting_one": "espera resposta de {{event}}",
-      "waiting_other": "esperen resposta de {{event}}",
-      "waitingSub": "Algú ha de dir si entren o no",
-      "unpaid_one": "no ha pagat {{event}}",
-      "unpaid_other": "no han pagat {{event}}",
-      "unpaidSub": "De {{total}} que han dit que sí",
+      "arxiuFailed": "No s'han pogut carregar.",
+      "pending_one": "persona vol entrar",
+      "pending_other": "persones volen entrar",
+      "waiting_one": "persona espera que l'acceptis",
+      "waiting_other": "persones esperen que les acceptis",
+      "unpaid_one": "no ha pagat",
+      "unpaid_other": "no han pagat",
       "drafts_one": "esborrany sense publicar",
       "drafts_other": "esborranys sense publicar",
-      "draftsSub": "Encara no el veu ningú",
       "avisos_one": "ha arribat a l'escaló d'avís",
       "avisos_other": "han arribat a l'escaló d'avís",
       "avisosSub": "Pes {{total}} o més aquest curs",
       "estats": {
         "title": "Els avisos d'aquest curs",
-        "sub": "Quanta gent hi ha a cada escaló. L'expulsió la vota la junta.",
         "aria": "Els escalons d'avisos d'aquest curs. Obre la llista de socis",
         "cap": "Ningú ha arribat a cap escaló."
       },
@@ -1318,35 +1305,31 @@
       "pendentsFeinaSub": "No s'han pogut enllaçar",
       "perValidar_one": "avís espera que el validi algú altre",
       "perValidar_other": "avisos esperen que els validi algú altre",
-      "perValidarSub": "Proposats per una altra persona de la junta: falta la segona",
-      "now": "Eines",
-      "soon": "Els que venen",
-      "soonCount": "{{count}} al calendari",
+      "soon": "Plans",
       "soonEmpty": "Encara no hi ha res al calendari.",
-      "soonFirst": "Crea el primer",
-      "anteriors": "Anteriors",
-      "anteriorsSub": "Les que ja s'han acabat, de la més recent enrere. Cadascuna té les seves eines a la fitxa.",
+      "anteriors": "Els que ja s'han fet",
       "anteriorsMore": "Mostra'n més",
       "anteriorsNone": "Encara no se n'ha acabat cap.",
       "soonFailed": "No s'ha pogut llegir el calendari.",
       "soonFailedSub": "Torna-ho a provar.",
       "how": "Configuració",
-      "howSub": "Els períodes, el barem, els graus i el registre",
       "periodsStale": "Els trimestres no cobreixen el dia d'avui",
-      "periodsOk": "Quan comença i acaba cada trimestre",
       "hores_one": "activitat amb hores per confirmar",
       "hores_other": "activitats amb hores per confirmar",
-      "horesSub": "Fins que algú les visa, les hores són provisionals",
       "soonAll": "Tot el calendari: {{count}}",
       "photos_one": "foto denunciada",
       "photos_other": "fotos denunciades",
-      "photosSub": "Mireu si es despengen",
       "ideas_one": "idea per decidir",
       "ideas_other": "idees per decidir",
-      "ideasSub": "Les propostes obertes",
       "doorOther_one": "{{count}} pendent",
       "doorOther_other": "{{count}} pendents",
-      "ditLink": "Mira-ho"
+      "ditLink": "Mira-ho",
+      "people": "Gent",
+      "perTancar_one": "reunió per tancar",
+      "perTancar_other": "reunions per tancar",
+      "doorNext": "Pròxim: {{titol}}, {{quan}}",
+      "doorNextOpens": "L'escàner s'obre {{quan}}.",
+      "meetingsAll": "Totes les reunions: {{count}}"
     },
     "dashboard": {
       "title": "Estadístiques",
@@ -1601,6 +1584,9 @@
       "line_one": "{{h}} en total · {{count}} soci amb hores",
       "line_other": "{{h}} en total · {{count}} socis amb hores",
       "eventLine": "{{durada}} · {{gent}} · {{total}} en total"
+    },
+    "avisos": {
+      "title": "Avisos"
     }
   },
   "viatger": {
@@ -1847,9 +1833,8 @@
     "actaPlaceholder": "Què s'ha decidit",
     "actaHint": "Opcional.",
     "done": "de {{total}} hi eren",
-    "juntaOnly": "Les de junta només les veieu vosaltres.",
     "title": "Reunions",
-    "callNew": "Convoca una reunió",
+    "callNew": "Convoca'n una",
     "none": "Cap reunió, de moment.",
     "withActa": "amb acta"
   },

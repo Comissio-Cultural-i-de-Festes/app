@@ -5,23 +5,24 @@ import { Button } from '@/ui/Button/Button'
 
 import { Heading } from './Heading'
 
-/** Fora del component: en tornar al rebedor ja hi és, i la pàgina no fa un salt. */
+/** Fora del component: en tornar a la portada ja hi és, i la pàgina no fa un salt. */
 let loaded: ComponentType | null = null
 
 /**
- * Sense `lazy()`, que recorda la fallada fins que es recarrega; una app instal·lada no
+ * A part perquè la portada és a la precache de tothom i això no funciona sense
+ * cobertura. Sense `lazy()`, que recorda la fallada fins que es recarrega; una app instal·lada no
  * té botó de recarregar.
  */
-export function ArxiuADemanda() {
+export function AnteriorsADemanda() {
   const { t } = useTranslation()
-  const [Arxiu, setArxiu] = useState<ComponentType | null>(() => loaded)
+  const [Block, setBlock] = useState<ComponentType | null>(() => loaded)
   const [state, setState] = useState<'loading' | 'retrying' | 'failed'>('loading')
 
   const load = useCallback(
     () =>
-      import('./Arxiu').then((m) => {
-        loaded = m.Arxiu
-        setArxiu(() => m.Arxiu)
+      import('./AnteriorsBlock').then((m) => {
+        loaded = m.AnteriorsBlock
+        setBlock(() => m.AnteriorsBlock)
       }),
     [],
   )
@@ -33,12 +34,12 @@ export function ArxiuADemanda() {
     })
   }, [load])
 
-  if (Arxiu !== null) return <Arxiu />
+  if (Block !== null) return <Block />
   if (state === 'loading') return null
 
   return (
     <>
-      <Heading title={t('junta.home.estats.title')} sub={t('junta.home.arxiuFailed')} />
+      <Heading title={t('junta.home.anteriors')} sub={t('junta.home.arxiuFailed')} />
       <div className="px-[var(--ds-gutter)] pt-6">
         <Button
           variant="secondary"

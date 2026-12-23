@@ -34,7 +34,7 @@ import { MyNightBlock } from '@/features/photos/MyNightBlock'
 import { fetchNights, photoKeys } from '@/features/photos/api'
 import { ShareCard } from '@/features/share/ShareCard'
 import { PendingNote } from '@/features/session/PendingNote'
-import { useAccess } from '@/features/session/useMyProfile'
+import { isJunta, useAccess, useMyProfile } from '@/features/session/useMyProfile'
 import { RidesBlock } from '@/features/rides/RidesBlock'
 
 import { eventKeys, fetchEvent, formatPrice } from './api'
@@ -42,7 +42,8 @@ import { diaDeCartell } from './cartell'
 import { CartellFitxa } from './CartellFitxa'
 import { Resposta } from './Resposta'
 import { Tapat } from './Tapat'
-import { Fact, Fets, FetsDe, Qui, Torna } from './detail'
+import { type Eina, Fact, Fets, FetsDe, Qui, Torna } from './detail'
+import { aLaPorta } from '@/features/junta/finestra'
 import { JuntaHeader } from '@/features/junta/JuntaHeader'
 import { DOOR_PHOTOS } from '@/lib/storage'
 import { useSignedUrls } from '@/lib/useSignedUrls'
@@ -80,6 +81,7 @@ function Fitxa({ id }: { readonly id: string }) {
   // contestar: tot el que en depèn queda fora de la pantalla en lloc de
   // pintar-se a zero o de fallar en prémer-ho.
   const { closed } = useAccess()
+  const { data: profile } = useMyProfile()
   const { hash: locationHash } = useLocation()
   const { onClick: goBack } = useBack()
 
@@ -240,26 +242,33 @@ function Fitxa({ id }: { readonly id: string }) {
     </div>
   ) : null
 
+  // El dia de la porta, l'escàner; la resta de dies, el formulari.
+  const eina = !isJunta(profile)
+    ? undefined
+    : !isMeeting && aLaPorta(e, now.getTime())
+      ? { to: `/junta/escaner/${e.id}`, label: t('event.scan') }
+      : { to: `/junta/esdeveniment/${e.id}`, label: t('event.edit') }
+
   return (
     <main
       data-fitxa={id}
       className={`min-h-dvh bg-app ${strips || checkin !== null ? 'amb-tires' : 'with-tabbar'}`}
     >
       {isMeeting ? (
-        <Reunio event={e} closed={closed} peu={peu} />
+        <Reunio event={e} closed={closed} peu={peu} eina={eina} />
       ) : hidden ? (
         <div
           data-tinta="negre"
           className="contents [--torna-lletra:oklch(0.984_0.015_81)] [--torna:oklch(0.2_0.012_36)]"
         >
-          <Torna />
+          <Torna eina={eina} />
           <Tapat event={e} as="h1" className="cartell-fitxa" />
         </div>
       ) : ended ? (
-        <Viscut event={e} cover={cover} ambFoto={coverPath !== null} qui={qui} />
+        <Viscut eina={eina} event={e} cover={cover} ambFoto={coverPath !== null} qui={qui} />
       ) : (
         <article data-tinta={tintaDe(e.tipo)} className="bg-[var(--paper)] text-[var(--text)]">
-          <Torna />
+          <Torna eina={eina} />
           <CartellFitxa
             as="h1"
             event={e}
@@ -483,8 +492,10 @@ function Viscut({
   cover,
   ambFoto,
   qui,
+  eina,
 }: {
   readonly event: EventRow
+  readonly eina: Eina | undefined
   readonly cover: string | null
   readonly ambFoto: boolean
   readonly qui: ReactNode
@@ -493,7 +504,7 @@ function Viscut({
   const locale = toLocale(i18n.resolvedLanguage)
   return (
     <div data-tinta="negre">
-      <Torna />
+      <Torna eina={eina} />
       {ambFoto ? (
         <div className="h-[min(78vw,46svh,340px)] bg-surface-3">
           {cover === null ? null : (
@@ -545,7 +556,9 @@ function Reunio({
   event,
   closed,
   peu,
+  eina,
 }: {
+  readonly eina: Eina | undefined
   readonly event: EventRow
   readonly closed: boolean
   readonly peu: ReactNode
@@ -560,9 +573,18 @@ function Reunio({
         viaHistory
         label={t('nav.home')}
         aside={
-          <span className="flex-none text-md font-bold text-fg-muted">
-            {t(event.abast === 'junta' ? 'meeting.chipScope' : 'meeting.chip')}
-          </span>
+          eina === undefined ? (
+            <span className="flex-none text-md font-bold text-fg-muted">
+              {t(event.abast === 'junta' ? 'meeting.chipScope' : 'meeting.chip')}
+            </span>
+          ) : (
+            <Link
+              to={eina.to}
+              className="inline-flex min-h-[44px] items-center text-lg font-bold text-fg underline underline-offset-4"
+            >
+              {eina.label}
+            </Link>
+          )
         }
       />
       <div className={`pt-7 ${GUTTER}`}>

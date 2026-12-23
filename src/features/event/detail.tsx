@@ -18,8 +18,14 @@ import { whenText } from './whenText'
 
 /** Parts que només dibuixen, compartides amb la vista prèvia de la junta. */
 
+/** El que la junta pot fer des d'una fitxa. */
+export interface Eina {
+  readonly to: string
+  readonly label: string
+}
+
 /** Enganxada a dalt: amb les tires, és l'única sortida visible. */
-export function Torna() {
+export function Torna({ eina }: { readonly eina?: Eina | undefined }) {
   const { t } = useTranslation()
   const { onClick } = useBack()
   return (
@@ -32,6 +38,14 @@ export function Torna() {
       >
         <span aria-hidden="true">←</span>
       </Link>
+      {eina === undefined ? null : (
+        <Link
+          to={eina.to}
+          className="absolute top-[var(--ds-safe-top-min)] right-[var(--ds-gutter)] flex h-[48px] items-center bg-[var(--torna,var(--lletra))] px-6 text-lg font-bold text-[var(--torna-lletra,var(--paper))] no-underline"
+        >
+          {eina.label}
+        </Link>
+      )}
     </div>
   )
 }

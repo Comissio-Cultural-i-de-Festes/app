@@ -315,7 +315,9 @@
     "earned_other": "{{count}} points for whoever was there.",
     "whoNames_one": "{{people}} is going",
     "whoNames_other": "{{people}} are going",
-    "copyFailed": "Couldn't copy. The link is:"
+    "copyFailed": "Couldn't copy. The link is:",
+    "edit": "Edit",
+    "scan": "Scan"
   },
   "eventType": {
     "fiesta": "Party",
@@ -409,7 +411,8 @@
     "empty": {
       "title": "Nothing yet",
       "body": "There's nothing on the calendar yet."
-    }
+    },
+    "junta": "Board"
   },
   "inside": {
     "now": "Right now",
@@ -699,11 +702,9 @@
     "needsSignalTitle": "This screen needs signal",
     "needsSignalBody": "It hasn't been downloaded yet. The door does work without signal.",
     "needsSignalBack": "Back to the board area",
-    "newEvent": "Create an event",
+    "newEvent": "Create one",
     "noEvents": "Nothing on the calendar yet. Create the first one.",
     "draft": "draft",
-    "youAreAdmin": "You're an admin: you can create events, check people in, give points and name other admins.",
-    "youAreOwner": "You're the owner: on top of what an admin does, you can remove admins and hand over ownership.",
     "extern": {
       "title": "From outside",
       "isExtern": "Marked as from outside: no school, and counts for none.",
@@ -957,8 +958,7 @@
         "lede": "Reasons show when you give points. Types, when you create an event.",
         "motius": "Reasons",
         "tipus": "Event types",
-        "cantAdd": "You can't add new ones from here.",
-        "rowSub": "What each thing is worth"
+        "cantAdd": "You can't add new ones from here."
       },
       "graus": {
         "title": "The degrees",
@@ -968,8 +968,7 @@
         "order": "Order",
         "remove": "Delete",
         "removeSure": "It'll stop showing in the list. People who already have it keep it.",
-        "empty": "No degrees in this school.",
-        "rowSub": "In case the university opens a new one"
+        "empty": "No degrees in this school."
       }
     },
     "members": {
@@ -1085,8 +1084,6 @@
     "proposats": {
       "title": "Warnings to confirm",
       "lede": "Someone on the board who neither proposed nor received them has to confirm them.",
-      "count_one": "{{count}} waiting",
-      "count_other": "{{count}} waiting",
       "none": "No warnings to confirm.",
       "per": "Proposed by {{nom}} on {{dia}}",
       "perSenseNom": "Proposed on {{dia}}"
@@ -1094,8 +1091,6 @@
     "pendents": {
       "title": "Pending warnings",
       "lede": "For people who don't have an account yet. They link when someone joins with that phone number.",
-      "count_one": "{{count}} waiting",
-      "count_other": "{{count}} waiting",
       "none": "No pending warnings.",
       "nou": "New pending warning",
       "showResolved": "Show resolved ones",
@@ -1250,8 +1245,7 @@
         "assistencia_directa": "{{actor}} changed the attendance of {{target}}",
         "esdeveniment_directe": "{{actor}} changed an event without the form",
         "nom_directe": "{{actor}} changed the name of {{target}}"
-      },
-      "rowSub": "Who did what"
+      }
     },
     "home": {
       "scans": {
@@ -1275,7 +1269,6 @@
       "doorGimcanaQueue_one": "Review the scavenger hunt · {{count}} photo",
       "doorGimcanaQueue_other": "Review the scavenger hunt · {{count}} photos",
       "doorNone": "At the door",
-      "doorNoneSub": "The scanner opens thirty hours before each event.",
       "doorLoading": "Loading the door…",
       "doorFailed": "The door couldn't be read",
       "doorFailedSub": "Try again.",
@@ -1289,27 +1282,21 @@
       "workCount_one": "{{count}} thing",
       "workCount_other": "{{count}} things",
       "workNone": "Nothing to do",
-      "workNoneSub": "Nobody is waiting to be approved and there are no drafts.",
       "workFailed": "Couldn't count what's left to do",
-      "arxiuFailed": "We couldn't load the warnings or the past events.",
-      "pending_one": "is waiting to be let in",
-      "pending_other": "are waiting to be let in",
-      "pendingSub": "While they wait they can't sign up for anything",
-      "waiting_one": "is waiting on an answer for {{event}}",
-      "waiting_other": "are waiting on an answer for {{event}}",
-      "waitingSub": "Someone has to say whether they are in",
-      "unpaid_one": "hasn't paid for {{event}}",
-      "unpaid_other": "haven't paid for {{event}}",
-      "unpaidSub": "Out of {{total}} who said yes",
+      "arxiuFailed": "They couldn't be loaded.",
+      "pending_one": "person wants to join",
+      "pending_other": "people want to join",
+      "waiting_one": "person is waiting for an answer",
+      "waiting_other": "people are waiting for an answer",
+      "unpaid_one": "hasn't paid",
+      "unpaid_other": "haven't paid",
       "drafts_one": "draft not published",
       "drafts_other": "drafts not published",
-      "draftsSub": "Nobody can see it yet",
       "avisos_one": "has reached the warning step",
       "avisos_other": "have reached the warning step",
       "avisosSub": "Weight {{total}} or more this year",
       "estats": {
         "title": "Warnings this year",
-        "sub": "How many people are on each step. The board votes on expulsion.",
         "aria": "Warning steps this year. Opens the member list",
         "cap": "Nobody has reached any step."
       },
@@ -1318,35 +1305,31 @@
       "pendentsFeinaSub": "They couldn't be linked",
       "perValidar_one": "warning waiting for someone else to confirm it",
       "perValidar_other": "warnings waiting for someone else to confirm them",
-      "perValidarSub": "Proposed by another board member: the second person is missing",
-      "now": "Tools",
-      "soon": "Coming up",
-      "soonCount": "{{count}} on the calendar",
+      "soon": "Events",
       "soonEmpty": "Nothing on the calendar yet.",
-      "soonFirst": "Create the first one",
-      "anteriors": "Earlier",
-      "anteriorsSub": "The ones that have finished, most recent first. Each one has its tools on its page.",
+      "anteriors": "Past events",
       "anteriorsMore": "Show more",
       "anteriorsNone": "None has finished yet.",
       "soonFailed": "The calendar couldn't be read.",
       "soonFailedSub": "Try again.",
       "how": "Settings",
-      "howSub": "The periods, the points table, the degrees and the log",
       "periodsStale": "The terms don't cover today",
-      "periodsOk": "When each term starts and ends",
       "hores_one": "activity with hours to confirm",
       "hores_other": "activities with hours to confirm",
-      "horesSub": "Until someone signs them off, the hours are provisional",
       "soonAll": "The whole calendar: {{count}}",
       "photos_one": "reported photo",
       "photos_other": "reported photos",
-      "photosSub": "Decide whether to take them down",
       "ideas_one": "idea to decide on",
       "ideas_other": "ideas to decide on",
-      "ideasSub": "The open suggestions",
       "doorOther_one": "{{count}} pending",
       "doorOther_other": "{{count}} pending",
-      "ditLink": "Take a look"
+      "ditLink": "Take a look",
+      "people": "People",
+      "perTancar_one": "meeting to close",
+      "perTancar_other": "meetings to close",
+      "doorNext": "Next: {{titol}}, {{quan}}",
+      "doorNextOpens": "The scanner opens {{quan}}.",
+      "meetingsAll": "All meetings: {{count}}"
     },
     "dashboard": {
       "title": "Statistics",
@@ -1601,6 +1584,9 @@
       "line_one": "{{h}} in total · {{count}} member with hours",
       "line_other": "{{h}} in total · {{count}} members with hours",
       "eventLine": "{{durada}} · {{gent}} · {{total}} in total"
+    },
+    "avisos": {
+      "title": "Warnings"
     }
   },
   "viatger": {
@@ -1847,9 +1833,8 @@
     "actaPlaceholder": "What was decided",
     "actaHint": "Optional.",
     "done": "of {{total}} were there",
-    "juntaOnly": "Board meetings are only visible to you.",
     "title": "Meetings",
-    "callNew": "Call a meeting",
+    "callNew": "Call one",
     "none": "No meetings yet.",
     "withActa": "with minutes"
   },

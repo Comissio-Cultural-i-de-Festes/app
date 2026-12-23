@@ -32,14 +32,12 @@ export function AnteriorsBlock() {
     queryKey: juntaEventKeys.anteriors(horizon, n),
     queryFn: () => fetchJuntaAnteriors(horizon, n),
     enabled: open,
-    // En demanar-ne més, les deu d'abans es queden a la pantalla mentre
-    // arriben les següents, en comptes de tornar a la silueta.
     placeholderData: keepPreviousData,
   })
   const rows = anteriors.data ?? []
 
   return (
-    <div className={`pt-12 ${GUTTER}`}>
+    <div className={`pt-2 ${GUTTER}`}>
       <button
         type="button"
         aria-expanded={open}
@@ -48,15 +46,14 @@ export function AnteriorsBlock() {
         }}
         className="flex min-h-[48px] w-full items-center justify-between gap-5 text-left"
       >
-        <span className="display text-d-sm leading-none">{t('junta.home.anteriors')}</span>
+        <span className="text-md font-bold underline underline-offset-4">
+          {t('junta.home.anteriors')}
+        </span>
         <Chevron className={open ? 'rotate-90' : ''} />
       </button>
 
       {!open ? null : (
         <>
-          <p className="mt-4 text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
-            {t('junta.home.anteriorsSub')}
-          </p>
           {anteriors.isPending ? (
             <Skeleton className="mt-6">
               {[0, 1, 2].map((i) => (
@@ -102,8 +99,6 @@ export function AnteriorsBlock() {
                   />
                 ))}
               </div>
-              {/* Si n'han arribat menys de les que es demanaven, no n'hi ha
-                  més: el botó seria una promesa buida. */}
               {rows.length < n ? null : (
                 <Button
                   variant="secondary"

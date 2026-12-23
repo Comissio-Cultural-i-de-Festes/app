@@ -23,6 +23,7 @@ import { ExitPhotoCard } from '@/features/photos/ExitPhotoCard'
 import { useExitOffer } from '@/features/photos/useExitOffer'
 import { PendingNote } from '@/features/session/PendingNote'
 import { type Access, accessOf } from '@/features/session/access'
+import { isJunta } from '@/features/session/useMyProfile'
 import { formatDateTime, formatDayNumber, formatOrdinal } from '@/i18n/format'
 import { INTL_LOCALE, type Locale, toLocale } from '@/i18n/locales'
 import { useStalled } from '@/lib/useAvailability'
@@ -261,6 +262,14 @@ function Header({ home }: { readonly home: Home }) {
             sobre, amb qui ja comparteix el punt ambre. */}
         <PendingLine className="mt-1" />
       </div>
+      {isJunta(home.profile) ? (
+        <Link
+          to="/junta"
+          className="inline-flex min-h-[44px] flex-none items-center text-lg font-bold text-fg underline decoration-2 underline-offset-4"
+        >
+          {t('home.junta')}
+        </Link>
+      ) : null}
       <Link
         to="/perfil"
         aria-label={t('nav.profile')}

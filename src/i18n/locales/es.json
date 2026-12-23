@@ -1599,6 +1599,10 @@
       "line_other": "{{h}} en total · {{count}} socios con horas",
       "eventLine": "{{durada}} · {{gent}} · {{total}} en total"
     },
+    "dit": {
+      "reunioTancada_one": "Reunión cerrada: {{count}} persona",
+      "reunioTancada_other": "Reunión cerrada: {{count}} personas"
+    },
     "avisos": {
       "title": "Avisos"
     }

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ReactElement, ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -23,6 +23,7 @@ const meeting = (id: string, starts_at: string, tancada_at: string | null) => ({
 
 const fetchEvent = vi.fn()
 const fetchRoster = vi.fn()
+const closeMeeting = vi.fn()
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { resolvedLanguage: 'ca' } }),
@@ -42,6 +43,7 @@ vi.mock('@/features/event/api', async (importOriginal) => ({
 vi.mock('@/features/event/meetingApi', async (importOriginal) => ({
   ...(await importOriginal<typeof MeetingApi>()),
   fetchRoster: () => fetchRoster() as unknown,
+  closeMeeting: () => closeMeeting() as unknown,
 }))
 vi.mock('./meetingsApi', async (importOriginal) => ({
   ...(await importOriginal<typeof MeetingsApi>()),
@@ -53,6 +55,7 @@ vi.mock('./meetingsApi', async (importOriginal) => ({
     ]),
 }))
 
+const { queHaPassat } = await import('./dit')
 const { Meetings } = await import('./JuntaHome')
 const { CloseMeetingScreen } = await import('./CloseMeetingScreen')
 
@@ -117,6 +120,35 @@ describe('corregir una reunió tancada', () => {
 
     expect(await screen.findByRole('button', { name: /Alfa/, pressed: true })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Beta/ })).toHaveAttribute('aria-pressed', 'false')
+  })
+})
+
+describe('trobar qui hi era', () => {
+  it('primer qui havia dit que sí, i es pot buscar sense accents', async () => {
+    fetchEvent.mockResolvedValue(reunio({ starts_at: AHIR }))
+    fetchRoster.mockResolvedValue([
+      { user_id: 'a', nombre: 'Alfa', estado: 'pendent' },
+      { user_id: 'b', nombre: 'Núria', estado: 'si' },
+    ])
+    munta(<CloseMeetingScreen />)
+
+    await screen.findByRole('button', { name: /Alfa/ })
+    const noms = screen.getAllByRole('button', { name: /Alfa|Núria/ })
+    expect(noms[0]).toHaveTextContent('Núria')
+
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'nuria' } })
+    expect(screen.queryByRole('button', { name: /Alfa/ })).toBeNull()
+  })
+
+  it('en tancar-la, la portada dirà quants', async () => {
+    fetchEvent.mockResolvedValue(reunio({ starts_at: AHIR }))
+    fetchRoster.mockResolvedValue([{ user_id: 'b', nombre: 'Núria', estado: 'si' }])
+    closeMeeting.mockResolvedValue({ hi_eren: 1, punts: 5 })
+    munta(<CloseMeetingScreen />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'meeting.closeCta' }))
+
+    await waitFor(() => expect(queHaPassat()?.text).toBe('junta.dit.reunioTancada'))
   })
 })
 

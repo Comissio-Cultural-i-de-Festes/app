@@ -157,6 +157,7 @@ export function CapaDeVol() {
           foto={vol.foto}
           mine={vol.mine}
           left={vol.left}
+          gent={vol.gent}
           now={vol.now}
         />
       </div>

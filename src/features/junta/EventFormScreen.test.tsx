@@ -16,6 +16,7 @@ const uploadCover = vi.fn<() => Promise<string>>()
 const fetchTemplates = vi.fn()
 const fetchEvent = vi.fn()
 const setPublished = vi.fn<() => Promise<void>>()
+const fetchSignedUp = vi.fn<() => Promise<number>>()
 let params: { id?: string } = {}
 
 vi.mock('react-i18next', () => ({
@@ -57,6 +58,7 @@ vi.mock('./eventFormApi', async (importOriginal) => ({
   fetchGeo: () => Promise.resolve(null),
   fetchMemberCount: () => Promise.resolve(3),
   setPublished,
+  fetchSignedUp: () => fetchSignedUp(),
   saveEvent,
   saveGeo,
 }))
@@ -90,6 +92,7 @@ beforeEach(() => {
   uploadCover.mockReset().mockResolvedValue('nou-1/portada.webp')
   fetchTemplates.mockReset().mockResolvedValue([])
   setPublished.mockReset().mockResolvedValue(undefined)
+  fetchSignedUp.mockReset().mockResolvedValue(0)
   params = {}
   URL.createObjectURL = () => 'blob:portada'
   URL.revokeObjectURL = () => undefined
@@ -322,5 +325,45 @@ describe('esborrar', () => {
     const esborra = screen.getByRole('button', { name: 'junta.form.deleteConfirm' })
     const deixa = screen.getByRole('button', { name: 'actions.cancel' })
     expect(esborra.className).not.toBe(deixa.className)
+  })
+})
+
+describe('ajornar i anul·lar un pla amb gent apuntada', () => {
+  async function obre() {
+    params = { id: 'e1' }
+    fetchEvent.mockResolvedValue(
+      fila({
+        published: true,
+        starts_at: '2031-01-10T20:00:00Z',
+        ends_at: '2031-01-10T23:00:00Z',
+      }),
+    )
+    fetchSignedUp.mockResolvedValue(9)
+    obreEditor()
+    await screen.findByRole('switch', { name: /junta.form.live/ })
+  }
+
+  it('abans de desar la data nova diu que l’app no els avisa', async () => {
+    await obre()
+    escriu('junta.form.starts', '2031-02-10T21:00')
+    escriu('junta.form.ends', '2031-02-10T23:00')
+
+    toca('junta.form.saveChanges')
+
+    expect(await screen.findByText('junta.form.tell')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'junta.form.copyMessage' })).toBeInTheDocument()
+    expect(saveEvent).not.toHaveBeenCalled()
+
+    toca('junta.form.saveChanges')
+    await waitFor(() => expect(saveEvent).toHaveBeenCalled())
+  })
+
+  it('en anul·lar-lo també', async () => {
+    await obre()
+    fireEvent.click(screen.getByRole('switch', { name: /junta.form.live/ }))
+
+    expect(await screen.findByText('junta.form.tell')).toBeInTheDocument()
+    toca('junta.form.unpublish')
+    await waitFor(() => expect(setPublished).toHaveBeenCalled())
   })
 })

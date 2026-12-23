@@ -18,6 +18,7 @@ import { uploadCover } from '@/lib/storage'
 import { useCovers } from '@/ui/Cover/useCovers'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
+import { AvisaElGrup } from './AvisaElGrup'
 import { EinesBlock } from './EinesBlock'
 import { EventPreview, type PreviewData } from './EventPreview'
 import { GeoPicker } from './GeoPicker'
@@ -36,6 +37,7 @@ import {
   fetchGeo,
   fetchMemberCount,
   fetchPointValues,
+  fetchSignedUp,
   fetchTemplates,
   fromLocalInput,
   type Geo,
@@ -135,7 +137,8 @@ function EventForm() {
   const dirty = edits !== null || cover !== null || geoEdits !== null
   const leave = useAskBeforeLeaving(dirty)
   const [copying, setCopying] = useState<EventRow | null>(null)
-  const [pastAsk, setPastAsk] = useState(false)
+  const [ask, setAsk] = useState<Ask | null>(null)
+  const [checking, setChecking] = useState(false)
   const [now] = useState(() => Date.now())
   const [requestId] = useState(() => crypto.randomUUID())
 
@@ -224,14 +227,40 @@ function EventForm() {
     </p>
   )
 
-  const publish = () => {
-    const starts = fromLocalInput(form.starts_at, APP_TIME_ZONE)
-    const saved = existing.data == null ? '' : formFrom(existing.data).starts_at
-    const changes = form.starts_at !== saved || existing.data?.published !== true
-    if (starts !== null && Date.parse(starts) < Date.now() && changes) {
-      setPastAsk(true)
-    } else save.mutate(true)
+  // Si el compte no es pot llegir, s'avisa igualment sense número.
+  const signedUp = () =>
+    client
+      .fetchQuery({
+        queryKey: eventFormKeys.signedUp(id ?? ''),
+        queryFn: () => fetchSignedUp(id ?? ''),
+      })
+      .catch(() => null)
+
+  const submit = async (publishing: boolean) => {
+    const starts = Date.parse(fromLocalInput(form.starts_at, APP_TIME_ZONE) ?? '')
+    const before = existing.data
+    const saved = before == null ? '' : formFrom(before).starts_at
+
+    if (before != null && form.starts_at !== saved) {
+      // Corregir la data d'un pla que ja ha passat no s'ha d'avisar a ningú.
+      if (Date.parse(before.starts_at) > Date.now() || starts > Date.now()) {
+        setChecking(true)
+        const count = await signedUp()
+        setChecking(false)
+        if (count !== 0) {
+          setAsk({ kind: 'notice', count, at: form.starts_at, publishing })
+          return
+        }
+      }
+    }
+
+    const changes = form.starts_at !== saved || before?.published !== true
+    if (publishing && starts < Date.now() && changes) {
+      setAsk({ kind: 'past', at: form.starts_at, publishing })
+    } else save.mutate(publishing)
   }
+  // Una pregunta val per a la data amb què s'ha fet.
+  const open = ask?.at === form.starts_at ? ask : null
   const showTemplates = !editing && (templates.data?.length ?? 0) > 0
   // Sense plantilles no hi ha res per sobre dels camps, així que ocupen les
   // dues files en lloc de deixar un forat on hi hauria estat la llista.
@@ -331,6 +360,7 @@ function EventForm() {
           published={existing.data.published}
           startsAt={existing.data.starts_at}
           juntaOnly={existing.data.tipo === 'reunio' && existing.data.abast === 'junta'}
+          titol={existing.data.titulo ?? ''}
           dirty={dirty}
         />
       ) : null}
@@ -730,32 +760,56 @@ function EventForm() {
           )}
 
           <section className={`pt-12 ${GUTTER}`}>
-            {pastAsk ? (
-              <Confirm
-                cta={t('junta.form.pastCta')}
-                cancel={t('actions.cancel')}
-                busy={save.isPending}
-                disabled={!ready}
-                onConfirm={() => {
-                  setPastAsk(false)
-                  save.mutate(true)
-                }}
-                onCancel={() => {
-                  setPastAsk(false)
-                }}
+            {open === null ? (
+              <Button
+                disabled={!ready || save.isPending || checking}
+                onClick={() => void submit(true)}
               >
-                <p role="alert" className="text-md font-bold [text-wrap:pretty]">
-                  {t('junta.form.pastSure')}
-                </p>
-              </Confirm>
-            ) : (
-              <Button disabled={!ready || save.isPending} onClick={publish}>
-                {save.isPending
+                {save.isPending || checking
                   ? t('state.updating')
                   : live
                     ? t('junta.form.saveChanges')
                     : t('junta.form.publish')}
               </Button>
+            ) : (
+              <Confirm
+                cta={
+                  open.kind === 'past'
+                    ? t('junta.form.pastCta')
+                    : open.publishing
+                      ? t('junta.form.saveChanges')
+                      : t('junta.form.saveDraft')
+                }
+                cancel={t('actions.cancel')}
+                busy={save.isPending}
+                disabled={!ready}
+                onConfirm={() => {
+                  setAsk(null)
+                  save.mutate(open.publishing)
+                }}
+                onCancel={() => {
+                  setAsk(null)
+                }}
+              >
+                <p role="alert" className="text-md font-bold [text-wrap:pretty]">
+                  {open.kind === 'past'
+                    ? t('junta.form.pastSure')
+                    : open.count === null
+                      ? t('junta.form.tellUnknown')
+                      : t('junta.form.tell', { count: open.count })}
+                </p>
+                {open.kind === 'notice' ? (
+                  <AvisaElGrup
+                    message={t('junta.form.msgMoved', {
+                      titol: form.titulo.trim(),
+                      data: formatDateTime(
+                        new Date(fromLocalInput(form.starts_at, APP_TIME_ZONE) ?? now),
+                        locale,
+                      ),
+                    })}
+                  />
+                ) : null}
+              </Confirm>
             )}
             {missing.length === 0 ? null : (
               <p className="mt-4 text-center text-sm font-bold [text-wrap:pretty]">
@@ -779,7 +833,7 @@ function EventForm() {
                 type="button"
                 disabled={!ready || save.isPending}
                 onClick={() => {
-                  save.mutate(false)
+                  void submit(false)
                 }}
                 className="mt-8 min-h-[48px] w-full cursor-pointer border-0 bg-transparent text-center text-md font-bold text-fg-muted disabled:opacity-70"
               >
@@ -802,6 +856,11 @@ function EventForm() {
     </main>
   )
 }
+
+/** El que es pregunta abans de desar. `at` és la data per a la qual es pregunta. */
+type Ask = { readonly at: string; readonly publishing: boolean } & (
+  { readonly kind: 'past' } | { readonly kind: 'notice'; readonly count: number | null }
+)
 
 // ── la forma del formulari, tot cadenes, perquè els inputs guarden cadenes ──
 
@@ -1020,16 +1079,18 @@ function PublishedStrip({
   published,
   startsAt,
   juntaOnly,
+  titol,
   dirty,
 }: {
   readonly eventId: string
   readonly published: boolean
   readonly startsAt: string
   readonly juntaOnly: boolean
+  readonly titol: string
   /** Amb canvis sense desar, publicaria la versió vella. */
   readonly dirty: boolean
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const client = useQueryClient()
   const [confirming, setConfirming] = useState(false)
   const [pastAsk, setPastAsk] = useState(false)
@@ -1038,6 +1099,12 @@ function PublishedStrip({
     queryKey: eventFormKeys.memberCount(),
     queryFn: fetchMemberCount,
     enabled: published,
+  })
+
+  const signedUp = useQuery({
+    queryKey: eventFormKeys.signedUp(eventId),
+    queryFn: () => fetchSignedUp(eventId),
+    enabled: confirming,
   })
 
   const flip = useMutation({
@@ -1130,6 +1197,7 @@ function PublishedStrip({
           cta={t('junta.form.unpublish')}
           cancel={t('actions.cancel')}
           busy={flip.isPending}
+          disabled={signedUp.isFetching}
           onConfirm={() => {
             flip.mutate(false)
           }}
@@ -1138,6 +1206,21 @@ function PublishedStrip({
           }}
         >
           <p className="text-md font-bold [text-wrap:pretty]">{t('junta.form.unpublishAsk')}</p>
+          {signedUp.data === 0 || signedUp.isPending ? null : (
+            <>
+              <p className="mt-4 text-md font-bold [text-wrap:pretty]">
+                {signedUp.data === undefined
+                  ? t('junta.form.tellUnknown')
+                  : t('junta.form.tell', { count: signedUp.data })}
+              </p>
+              <AvisaElGrup
+                message={t('junta.form.msgCancelled', {
+                  titol,
+                  data: formatDateTime(new Date(startsAt), toLocale(i18n.resolvedLanguage)),
+                })}
+              />
+            </>
+          )}
         </Confirm>
       ) : null}
 

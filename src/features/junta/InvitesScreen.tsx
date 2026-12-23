@@ -119,7 +119,7 @@ export function InvitesScreen() {
 
       <div className="lg:grid lg:grid-cols-2 lg:items-start lg:pb-16">
         <section className={`pt-8 ${GUTTER}`}>
-          <h2 className="eyebrow text-fg">{t('junta.invites.whoEnters')}</h2>
+          <h2 className="retol text-fg">{t('junta.invites.whoEnters')}</h2>
           {noLlegida(invites) ? (
             <LecturaFallida query={invites} className="mt-8" />
           ) : invites.isPending ? (
@@ -133,7 +133,7 @@ export function InvitesScreen() {
           ) : (
             <>
               <div className="mt-8 border border-border-strong bg-surface-1 px-9 py-8">
-                <p className="eyebrow-sm text-fg-muted">{t('junta.invites.activeCode')}</p>
+                <p className="retol-sm text-fg-muted">{t('junta.invites.activeCode')}</p>
                 <p className="display mt-4 text-d-sm tracking-[0.02em]">{live.codi}</p>
                 <p className="mt-4 text-sm font-semibold text-fg-muted [text-wrap:pretty]">
                   {live.expires_at === null
@@ -149,7 +149,7 @@ export function InvitesScreen() {
                 </p>
               </div>
 
-              <p className="eyebrow-sm mt-9 text-fg-muted">{t('junta.invites.willPaste')}</p>
+              <p className="retol-sm mt-9 text-fg-muted">{t('junta.invites.willPaste')}</p>
               <div ref={textRef} className="mt-4 select-text">
                 <Notice size="tight">{shareText}</Notice>
               </div>
@@ -215,7 +215,7 @@ export function InvitesScreen() {
         </section>
 
         <section className={`pt-12 ${GUTTER}`}>
-          <h2 className="eyebrow text-fg">{t('junta.invites.wantIn')}</h2>
+          <h2 className="retol text-fg">{t('junta.invites.wantIn')}</h2>
 
           {decide.isError ? (
             <p role="alert" className="pt-6 text-md font-bold text-error [text-wrap:pretty]">

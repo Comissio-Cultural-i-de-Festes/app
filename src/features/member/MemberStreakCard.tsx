@@ -24,7 +24,7 @@ export function MemberStreakCard({ userId }: { readonly userId: string }) {
   if (streak.isError) {
     return (
       <section className="px-[var(--ds-gutter)] pt-6">
-        <h2 className="eyebrow text-fg">{t('streak.title')}</h2>
+        <h2 className="retol text-fg">{t('streak.title')}</h2>
         <p role="alert" className="py-8 text-md font-bold text-error [text-wrap:pretty]">
           {t(errorKey(streak.error))}
         </p>
@@ -40,7 +40,7 @@ export function MemberStreakCard({ userId }: { readonly userId: string }) {
 
   return (
     <section className="px-[var(--ds-gutter)] pt-9">
-      <h2 className="eyebrow">{t('streak.title')}</h2>
+      <h2 className="retol">{t('streak.title')}</h2>
       <div className="flex items-center gap-7 pt-5">
         <p className="display tabular text-d-lg">{String(actual)}</p>
         <div className="min-w-0 flex-1">

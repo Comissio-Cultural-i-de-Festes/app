@@ -401,7 +401,7 @@ function Mine({
             </span>
             <span className="min-w-0 flex-1">
               {p.estat === 'descartada' ? (
-                <span className="eyebrow block text-[var(--ds-warning-deep)]">
+                <span className="retol block text-[var(--ds-warning-deep)]">
                   {t('ideas.discarded')}
                 </span>
               ) : null}
@@ -418,7 +418,7 @@ function Mine({
                   aquesta columna existeix per substituir. */}
               {p.nota_junta === null ? null : (
                 <Notice as="span" size="tight" className="mt-5">
-                  <span className="eyebrow block text-[var(--ds-text-muted-lo)]">
+                  <span className="retol block text-[var(--ds-text-muted-lo)]">
                     {t('ideas.juntaSays')}
                   </span>
                   <span className="mt-3 block text-sm text-fg-secondary [text-wrap:pretty]">
@@ -452,7 +452,7 @@ function Empty({ points }: { readonly points: string }) {
     <section className={`pt-6 ${GUTTER}`}>
       <Nota titol={t('ideas.emptyTitle')} />
 
-      <p className="eyebrow pt-10 text-fg">{t('ideas.emptyPick')}</p>
+      <p className="retol pt-10 text-fg">{t('ideas.emptyPick')}</p>
       <ul className="mt-4">
         {SEEDS.map((key) => (
           <li key={key}>

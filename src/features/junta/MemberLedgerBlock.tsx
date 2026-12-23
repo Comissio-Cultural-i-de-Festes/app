@@ -28,7 +28,7 @@ export function MemberLedgerBlock({ userId }: { readonly userId: string }) {
   return (
     <section className="pt-10">
       <div className="flex items-baseline justify-between gap-6">
-        <h2 className="eyebrow text-fg">{t('junta.soci.ledger.title')}</h2>
+        <h2 className="retol text-fg">{t('junta.soci.ledger.title')}</h2>
         {points.isSuccess ? (
           <p className="tabular text-lg font-extrabold">
             {t('junta.soci.ledger.total', { total })}

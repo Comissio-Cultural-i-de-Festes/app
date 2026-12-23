@@ -21,7 +21,7 @@ interface FieldShellProps {
   readonly invalid?: boolean
 }
 
-const LABEL = 'eyebrow mb-2 block text-fg'
+const LABEL = 'retol mb-2 block text-fg'
 
 export function FieldShell({
   label,

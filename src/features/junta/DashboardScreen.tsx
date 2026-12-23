@@ -280,7 +280,7 @@ function Cards({
 
           {notSources.length === 0 ? null : (
             <div className="mt-9 border-t border-surface-4 pt-7">
-              <h3 className="eyebrow-sm text-fg-dim">{t('junta.dashboard.points.notSources')}</h3>
+              <h3 className="retol-sm text-fg-dim">{t('junta.dashboard.points.notSources')}</h3>
               <ul className="mt-5 grid gap-4">
                 {notSources.map((r) => (
                   <li

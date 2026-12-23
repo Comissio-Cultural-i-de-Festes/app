@@ -415,7 +415,7 @@ function Picker({
         onChange={(e) => {
           void navigate(`/junta/pagaments/${e.target.value}`, { replace: true })
         }}
-        className={`eyebrow min-h-[44px] min-w-0 truncate bg-transparent text-fg ${className}`}
+        className={`retol min-h-[44px] min-w-0 truncate bg-transparent text-fg ${className}`}
       >
         {known ? null : (
           <option value="" disabled>

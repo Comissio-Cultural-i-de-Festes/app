@@ -107,7 +107,7 @@ export function HoresEventScreen() {
         <>
           <section className="mt-8 border-y border-surface-7 bg-surface-1">
             <div className={`pt-8 ${GUTTER}`}>
-              <p className={`eyebrow-sm ${visat === null ? 'text-warning-deep' : 'text-success'}`}>
+              <p className={`retol-sm ${visat === null ? 'text-warning-deep' : 'text-success'}`}>
                 {/* Aquí només l'estat: la data i qui el va posar viuen a l'avís
                     del final, al costat del botó de desfer-lo. */}
                 {visat === null ? t('junta.hores.unsigned') : t('junta.hores.signed')}
@@ -370,7 +370,7 @@ function Marques({ persona }: { readonly persona: HoresPersona }) {
     <>
       {persona.excepcio ? (
         <>
-          <span className="eyebrow-sm text-fg-secondary">{t('junta.hores.byHand')}</span>
+          <span className="retol-sm text-fg-secondary">{t('junta.hores.byHand')}</span>
           {' · '}
         </>
       ) : null}
@@ -422,7 +422,7 @@ function Camp({
 }) {
   return (
     <div>
-      <span className="block eyebrow text-fg-muted">{label}</span>
+      <span className="block retol text-fg-muted">{label}</span>
       <input
         type="number"
         inputMode="numeric"

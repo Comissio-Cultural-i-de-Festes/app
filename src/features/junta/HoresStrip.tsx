@@ -68,7 +68,7 @@ export function HoresStrip({
 
   return (
     <div className={BOX}>
-      <h2 className="eyebrow text-fg">{t('junta.hores.stripTitle')}</h2>
+      <h2 className="retol text-fg">{t('junta.hores.stripTitle')}</h2>
       <p className="mt-[7px] text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
         {t('junta.hores.why')}
       </p>
@@ -211,7 +211,7 @@ function Camp({
 }) {
   return (
     <div>
-      <span className="block eyebrow text-fg">{label}</span>
+      <span className="block retol text-fg">{label}</span>
       <input
         type="number"
         inputMode="numeric"

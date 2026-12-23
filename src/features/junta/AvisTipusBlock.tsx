@@ -92,7 +92,7 @@ export function AvisTipusBlock() {
 
   return (
     <section className="mt-9 border-t border-surface-4 pt-9 pb-9">
-      <h2 className="eyebrow text-fg">{t('junta.config.avisos.heading')}</h2>
+      <h2 className="retol text-fg">{t('junta.config.avisos.heading')}</h2>
       <p className="pt-4 text-md text-fg-secondary [text-wrap:pretty]">
         {t('junta.config.avisos.lede')}
       </p>
@@ -152,7 +152,7 @@ export function AvisTipusBlock() {
 
               <div className="mt-5 flex items-end gap-5">
                 <label className="min-w-0 flex-1">
-                  <span className="block eyebrow text-fg">{t('junta.config.avisos.gravetat')}</span>
+                  <span className="block retol text-fg">{t('junta.config.avisos.gravetat')}</span>
                   <input
                     type="number"
                     inputMode="numeric"
@@ -169,7 +169,7 @@ export function AvisTipusBlock() {
                 </label>
 
                 <label className="min-w-0 flex-1">
-                  <span className="block eyebrow text-fg">{t('junta.config.avisos.punts')}</span>
+                  <span className="block retol text-fg">{t('junta.config.avisos.punts')}</span>
                   <input
                     type="text"
                     inputMode="numeric"
@@ -264,7 +264,7 @@ export function AvisTipusBlock() {
           />
           <div className="mt-4 flex items-end gap-5">
             <label className="min-w-0 flex-1">
-              <span className="block eyebrow text-fg">{t('junta.config.avisos.gravetat')}</span>
+              <span className="block retol text-fg">{t('junta.config.avisos.gravetat')}</span>
               <input
                 type="number"
                 inputMode="numeric"
@@ -281,7 +281,7 @@ export function AvisTipusBlock() {
               />
             </label>
             <label className="min-w-0 flex-1">
-              <span className="block eyebrow text-fg">{t('junta.config.avisos.punts')}</span>
+              <span className="block retol text-fg">{t('junta.config.avisos.punts')}</span>
               <input
                 type="text"
                 inputMode="numeric"

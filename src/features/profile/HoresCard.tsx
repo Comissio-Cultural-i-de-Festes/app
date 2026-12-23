@@ -51,7 +51,7 @@ export function HoresCard() {
 
   return (
     <section className={`pt-12 ${GUTTER}`}>
-      <h2 className="eyebrow text-fg">{t('hores.title')}</h2>
+      <h2 className="retol text-fg">{t('hores.title')}</h2>
 
       {hores.isError ? (
         <p role="alert" className="mt-5 text-sm font-semibold text-error [text-wrap:pretty]">

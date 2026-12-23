@@ -253,8 +253,7 @@ function Fitxa({ id }: { readonly id: string }) {
           className="contents [--torna-lletra:oklch(0.984_0.015_81)] [--torna:oklch(0.2_0.012_36)]"
         >
           <Torna eina={eina} />
-          {/* La data ja la diu el compte enrere de sota. */}
-          <Tapat event={{ ...e, reveal_at: null }} as="h1" className="cartell-fitxa" />
+          <Tapat event={e} as="h1" className="cartell-fitxa" />
         </div>
       ) : ended ? (
         <Viscut

@@ -43,7 +43,7 @@ export function TransferBlock({ admins }: { readonly admins: readonly RoleRow[] 
   if (!open) {
     return (
       <section className={`mt-12 border-t border-surface-5 pt-9 ${GUTTER}`}>
-        <h2 className="eyebrow text-fg [text-wrap:balance]">{t('junta.roles.transfer.title')}</h2>
+        <h2 className="retol text-fg [text-wrap:balance]">{t('junta.roles.transfer.title')}</h2>
         <p className="mt-5 text-sm leading-[1.4] text-fg-muted [text-wrap:pretty]">
           {t('junta.roles.transfer.why')}
         </p>
@@ -56,7 +56,7 @@ export function TransferBlock({ admins }: { readonly admins: readonly RoleRow[] 
 
   return (
     <section className={`mt-12 border-t border-surface-5 pt-9 ${GUTTER}`}>
-      <p className="eyebrow-sm text-fg-muted">{t('junta.roles.transfer.step1')}</p>
+      <p className="retol-sm text-fg-muted">{t('junta.roles.transfer.step1')}</p>
 
       {admins.length === 0 ? (
         // Sense cap admin cal nomenar-ne un primer, amb el botó de sobre.
@@ -114,7 +114,7 @@ export function TransferBlock({ admins }: { readonly admins: readonly RoleRow[] 
 
       {chosen === null ? null : (
         <div className="mt-12 border-t border-surface-5 pt-9">
-          <p className="eyebrow-sm text-warning-deep">{t('junta.roles.transfer.step2')}</p>
+          <p className="retol-sm text-warning-deep">{t('junta.roles.transfer.step2')}</p>
 
           <div className="mt-6 bg-surface-3 px-9 py-8">
             <p className="display text-d-xs leading-[1.05] [text-wrap:balance]">

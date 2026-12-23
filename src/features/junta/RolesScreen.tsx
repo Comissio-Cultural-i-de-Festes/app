@@ -153,7 +153,7 @@ export function RolesScreen() {
                     modal. La fila es tenyeix per dir quina està oberta. */}
                 {opened ? (
                   <div className={`pb-9 ${GUTTER}`}>
-                    <p className="eyebrow-sm text-fg-muted">
+                    <p className="retol-sm text-fg-muted">
                       {t('junta.roles.whatIs', { name: row.nombre })}
                     </p>
                     <div className="mt-5 flex flex-col gap-3">
@@ -345,7 +345,7 @@ function RecentChanges({
 
   return (
     <section className={`mt-14 border-t border-surface-5 pt-9 ${GUTTER}`}>
-      <h2 className="eyebrow text-fg">{t('junta.roles.recent')}</h2>
+      <h2 className="retol text-fg">{t('junta.roles.recent')}</h2>
 
       {pending ? (
         <Skeleton className="mt-1">

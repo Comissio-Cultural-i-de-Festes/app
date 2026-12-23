@@ -102,7 +102,7 @@ export function InsideScreen() {
           número el diu el dibuix i aquí queda només per al lector de pantalla. */}
       {inside.data === undefined ? null : live ? (
         <div className={`pt-6 pb-4 ${GUTTER}`}>
-          <p className="eyebrow text-success">{t('inside.now')}</p>
+          <p className="retol text-success">{t('inside.now')}</p>
           <p className={BIG}>
             {rows.length === 0
               ? t('inside.nobody')
@@ -139,7 +139,7 @@ export function InsideScreen() {
                 {rows.length}
               </span>
               {e?.ubicacion == null ? null : (
-                <span className="eyebrow mt-5 max-w-full truncate px-4 text-xs-lo text-fg-muted">
+                <span className="retol mt-5 max-w-full truncate px-4 text-xs-lo text-fg-muted">
                   {e.ubicacion}
                 </span>
               )}

@@ -141,7 +141,7 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
       {/* Només la llista fa scroll, perquè cap fila quedi sota els motius. */}
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="px-[var(--ds-gutter)] pt-4">
-          <p className="eyebrow text-fg">{t('door.whoIsHere', { count: here.length })}</p>
+          <p className="retol text-fg">{t('door.whoIsHere', { count: here.length })}</p>
         </div>
 
         {here.length === 0 ? null : (

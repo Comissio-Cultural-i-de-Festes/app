@@ -80,7 +80,7 @@ export function MemberScreen() {
               subtitle={subtitle}
               aside={
                 dades.role === 'member' ? null : (
-                  <span className="eyebrow flex-none text-brand-label">
+                  <span className="retol flex-none text-brand-label">
                     {t(`junta.role.${dades.role}`)}
                   </span>
                 )

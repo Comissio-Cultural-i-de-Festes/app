@@ -196,7 +196,7 @@ export function EditProfileScreen() {
           qui els vingui a buscar ha de trobar-los i entendre per què no hi són.
           */}
       <section className={`pt-14 ${GUTTER}`}>
-        <h2 className="eyebrow text-fg">{t('profile.locked.title')}</h2>
+        <h2 className="retol text-fg">{t('profile.locked.title')}</h2>
         <div className={ROW}>
           <span className="min-w-0 flex-1">
             <span className="block text-base font-semibold text-fg-muted">

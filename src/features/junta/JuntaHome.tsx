@@ -375,7 +375,7 @@ export function JuntaHome() {
           {(tot ? events.data : events.data.slice(0, SOON)).map((e) => (
             <Link key={e.id} to={`/junta/esdeveniment/${e.id}`} className={ROW}>
               <span className="w-[50px] flex-none text-left">
-                <span className="eyebrow block text-[var(--ds-text-muted-lo)]">
+                <span className="retol block text-[var(--ds-text-muted-lo)]">
                   {formatMonthShort(new Date(e.starts_at), locale).replace('.', '')}
                 </span>
                 <span className="display mt-[1px] block text-d-sm leading-none text-fg">
@@ -953,7 +953,7 @@ export function Meetings() {
                 className={closed ? `${ROW} border-b-0` : ROW}
               >
                 <span className="w-[50px] flex-none text-left">
-                  <span className="eyebrow block text-[var(--ds-text-muted-lo)]">
+                  <span className="retol block text-[var(--ds-text-muted-lo)]">
                     {formatMonthShort(starts, locale).replace('.', '')}
                   </span>
                   <span

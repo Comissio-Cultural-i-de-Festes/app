@@ -125,7 +125,7 @@ export function MeetingActa({ event }: { readonly event: EventRow }) {
   if (acta !== null && acta.trim() !== '') {
     return (
       <section className={`pt-12 ${GUTTER}`}>
-        <h2 className="eyebrow text-fg">{t('meeting.acta')}</h2>
+        <h2 className="retol text-fg">{t('meeting.acta')}</h2>
         <p className="mt-6 text-base leading-[1.45] text-fg-secondary [text-wrap:pretty]">{acta}</p>
       </section>
     )
@@ -136,7 +136,7 @@ export function MeetingActa({ event }: { readonly event: EventRow }) {
 
   return (
     <section className={`pt-12 ${GUTTER}`}>
-      <h2 className="eyebrow text-fg">{t('meeting.acta')}</h2>
+      <h2 className="retol text-fg">{t('meeting.acta')}</h2>
       <div className="mt-5 border border-dashed border-[var(--ds-border-input)] bg-surface-1 px-9 py-8">
         <p className="text-md leading-[1.4] text-fg-muted [text-wrap:pretty]">
           {t('meeting.actaEmpty')}

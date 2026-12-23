@@ -73,13 +73,13 @@ export function PendingBanner({
             {/* Es diu també el que sí que es pot fer. */}
             <div className="mt-7 flex gap-4">
               <div className="flex-1 border-t border-surface-6 pt-4">
-                <p className="eyebrow-sm text-success">{t('pending.canLabel')}</p>
+                <p className="retol-sm text-success">{t('pending.canLabel')}</p>
                 <p className="mt-[5px] text-sm-lo leading-[1.35] text-fg-muted [text-wrap:pretty]">
                   {t('pending.can')}
                 </p>
               </div>
               <div className="flex-1 border-t border-surface-6 pt-4">
-                <p className="eyebrow-sm text-warning-deep">{t('pending.cannotLabel')}</p>
+                <p className="retol-sm text-warning-deep">{t('pending.cannotLabel')}</p>
                 <p className="mt-[5px] text-sm-lo leading-[1.35] text-fg-muted [text-wrap:pretty]">
                   {t('pending.cannot')}
                 </p>

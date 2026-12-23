@@ -15,7 +15,7 @@ export function EstatXip({ estat }: { readonly estat: EstatAvis }) {
 
   return (
     <span
-      className="eyebrow inline-flex flex-none items-center border-[1.5px] px-3 py-[2px] [text-wrap:balance]"
+      className="retol inline-flex flex-none items-center border-[1.5px] px-3 py-[2px] [text-wrap:balance]"
       style={
         filled
           ? { borderColor: color, backgroundColor: color, color: 'var(--ds-on-state)' }

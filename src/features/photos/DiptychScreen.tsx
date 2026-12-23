@@ -176,7 +176,7 @@ export function DiptychScreen() {
 
       {others.length === 0 ? null : (
         <section className={`mt-10 border-t border-surface-5 pt-8 pb-10 ${GUTTER}`}>
-          <h2 className="eyebrow text-fg">{t('diptych.previous')}</h2>
+          <h2 className="retol text-fg">{t('diptych.previous')}</h2>
           <ul className="mt-7">
             {others.map((other) => (
               <li key={other.event_id} className="border-b border-surface-4 last:border-b-0">
@@ -240,7 +240,7 @@ function Half({
         <div className="relative h-[232px]">
           <img src={src} alt={label} className="size-full bg-surface-3 object-cover" />
           <span
-            className={`eyebrow absolute top-0 left-0 px-5 py-3 ${
+            className={`retol absolute top-0 left-0 px-5 py-3 ${
               brand ? 'bg-brand-cta text-on-brand' : 'bg-[var(--ds-bg-over-photo)] text-on-brand'
             }`}
           >

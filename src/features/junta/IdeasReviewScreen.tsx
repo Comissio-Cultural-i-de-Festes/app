@@ -208,12 +208,12 @@ function Panel({
           {t('ideas.newEvent')}
         </ButtonLink>
       ) : (
-        <p className="eyebrow text-fg">{t('ideas.whyNot')}</p>
+        <p className="retol text-fg">{t('ideas.whyNot')}</p>
       )}
 
       {accepta && events.length > 0 ? (
         <>
-          <label className="eyebrow mt-8 block text-fg" htmlFor="idea-event">
+          <label className="retol mt-8 block text-fg" htmlFor="idea-event">
             {t('ideas.pickEvent')}
           </label>
           <select

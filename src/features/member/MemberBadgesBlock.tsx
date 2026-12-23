@@ -34,7 +34,7 @@ export function MemberBadgesBlock({ userId }: { readonly userId: string }) {
   if (badges.isError) {
     return (
       <section className="px-[var(--ds-gutter)] pt-9">
-        <h2 className="eyebrow">{t('badges.title')}</h2>
+        <h2 className="retol">{t('badges.title')}</h2>
         <p role="alert" className="mt-5 text-md font-bold text-error [text-wrap:pretty]">
           {t(errorKey(badges.error))}
         </p>

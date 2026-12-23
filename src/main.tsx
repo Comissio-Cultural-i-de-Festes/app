@@ -9,9 +9,12 @@ import './i18n'
 import { QueryProvider } from './lib/QueryProvider'
 import { setupPwa } from './lib/pwa'
 import './styles/index.css'
+import { segueixElMobil } from './ui/nit'
 
 const container = document.getElementById('root')
 if (!container) throw new Error('#root not found in index.html')
+
+segueixElMobil()
 
 createRoot(container).render(
   <StrictMode>

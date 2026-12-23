@@ -60,6 +60,10 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
   },
   {
+    files: ['public/tema.js'],
+    languageOptions: { globals: globals.browser },
+  },
+  {
     // Els tipus de Node estan activats a tot el projecte perquè els tests puguin llegir
     // fixtures del disc. El codi de l'aplicació s'executa en un navegador i no ha de
     // buscar-los.

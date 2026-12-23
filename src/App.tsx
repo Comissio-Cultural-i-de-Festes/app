@@ -21,7 +21,6 @@ import { clearStartHint } from '@/features/shell/startHint'
 import { useTitolDePagina } from '@/features/shell/useTitolDePagina'
 import { RequireOnboarding } from '@/features/shell/RequireOnboarding'
 import { TabLayout } from '@/features/shell/TabLayout'
-import { useNitDeFesta } from '@/features/shell/useNitDeFesta'
 import { clearOAuthMark } from '@/features/entry/useGoogleSignIn'
 import { discardInvite, pendingInvite } from '@/features/entry/pendingInvite'
 import { ReturnToLink } from '@/features/entry/ReturnToLink'
@@ -257,12 +256,6 @@ function PrefetchQr() {
   return null
 }
 
-/** L'app es fa fosca mentre dura la festa. */
-function NitDeFesta() {
-  useNitDeFesta()
-  return null
-}
-
 function KeepPushFresh() {
   useKeepPushFresh()
   return null
@@ -436,7 +429,6 @@ function Gates() {
       <SweepStorage userId={session.user.id} />
       <PrefetchQr />
       <KeepPushFresh />
-      <NitDeFesta />
       {/* Abans de les rutes: en tornar a la paret ha de saber si hi ha un
           cartell a l'aire abans que la pantalla decideixi com entra. */}
       <CapaDeVol />

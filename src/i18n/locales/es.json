@@ -2095,7 +2095,14 @@
       "nightsSub": "El díptico de entrada y salida de cada fiesta",
       "calendar": "Las mías, al calendario",
       "calendarSub_one": "La que has dicho que sí, de una tirada",
-      "calendarSub_other": "Las {{count}} a las que has dicho que sí, de una tirada"
+      "calendarSub_other": "Las {{count}} a las que has dicho que sí, de una tirada",
+      "theme": {
+        "label": "Aspecto",
+        "auto": "Automático",
+        "dia": "Claro",
+        "nit": "Oscuro",
+        "autoSub": "El mismo que tengas en el móvil."
+      }
     },
     "footer": "Hecho entre clase y clase.",
     "signOutPending": {

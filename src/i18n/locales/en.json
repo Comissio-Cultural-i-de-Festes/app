@@ -1005,7 +1005,7 @@
         "title": "Adjust the points",
         "lede": "Enter the points that are missing or extra. It's added as a new line in the log.",
         "points": "Points",
-        "pointsHint": "With a sign. \u201c-20\u201d takes twenty away.",
+        "pointsHint": "With a sign. “-20” takes twenty away.",
         "pointsPlaceholder": "-20",
         "pointsBad": "A whole number, not zero, and no larger than {{max}}.",
         "note": "Why",
@@ -2095,7 +2095,14 @@
       "nightsSub": "The in-and-out diptych from every party",
       "calendar": "Mine, into the calendar",
       "calendarSub_one": "The one you said yes to, in one go",
-      "calendarSub_other": "The {{count}} you said yes to, in one go"
+      "calendarSub_other": "The {{count}} you said yes to, in one go",
+      "theme": {
+        "label": "Appearance",
+        "auto": "Automatic",
+        "dia": "Light",
+        "nit": "Dark",
+        "autoSub": "Same as your phone."
+      }
     },
     "footer": "Made between lectures.",
     "signOutPending": {

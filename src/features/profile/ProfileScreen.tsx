@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { type ReactNode, useCallback, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
@@ -27,6 +27,7 @@ import { ButtonLink } from '@/ui/Button/Button'
 import { Confirm } from '@/ui/Confirm/Confirm'
 import { Wordmark } from '@/ui/Logo/Logo'
 import { move } from '@/ui/motion'
+import { TEMES, temaTriat, triaTema } from '@/ui/nit'
 import { PersonHead, PersonHeadSkeleton } from '@/ui/PersonHead/PersonHead'
 import { NavRow, ROW } from '@/ui/Row/Row'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
@@ -107,6 +108,7 @@ export function ProfileScreen() {
   // Quantes coses esperen xarxa, o `null` mentre no s'ha preguntat.
   const [pending, setPending] = useState<number | null>(null)
   const [closing, setClosing] = useState(false)
+  const [tema, setTema] = useState(temaTriat)
 
   // `signOut()` buida les cues: si n'hi ha, abans es demana confirmació.
   async function askSignOut(): Promise<void> {
@@ -342,30 +344,29 @@ export function ProfileScreen() {
           truncate
         />
 
-        <div className={`${ROW} flex-wrap`}>
-          <span className="flex-1 text-base font-semibold">{t('language.label')}</span>
-          <div className="flex min-w-0 flex-wrap gap-2">
-            {SUPPORTED_LOCALES.map((code) => (
-              <button
-                key={code}
-                lang={code}
-                type="button"
-                aria-pressed={code === locale}
-                onClick={() => {
-                  void i18n.changeLanguage(code)
-                }}
-                className={
-                  'min-h-[44px] border-0 bg-transparent px-3 text-md font-bold ' +
-                  (code === locale
-                    ? 'text-brand-label underline decoration-[3px] underline-offset-[6px]'
-                    : 'text-fg-muted')
-                }
-              >
-                {t(`language.${code}`)}
-              </button>
-            ))}
-          </div>
-        </div>
+        <Tria
+          label={t('language.label')}
+          options={SUPPORTED_LOCALES.map((code) => ({
+            value: code,
+            label: t(`language.${code}`),
+            lang: code,
+          }))}
+          value={locale}
+          onPick={(code) => {
+            void i18n.changeLanguage(code)
+          }}
+        />
+
+        <Tria
+          label={t('profile.settings.theme.label')}
+          options={TEMES.map((value) => ({ value, label: t(`profile.settings.theme.${value}`) }))}
+          value={tema}
+          onPick={(next) => {
+            triaTema(next)
+            setTema(next)
+          }}
+          sub={tema === 'auto' ? t('profile.settings.theme.autoSub') : undefined}
+        />
 
         {/* Es filtra ella sola: sense res a què hagis dit que sí, no hi surt. */}
         <MyCalendarRow />
@@ -543,6 +544,60 @@ function Plegat({
         </summary>
         {children}
       </details>
+    </div>
+  )
+}
+
+/** Una fila d'ajustos amb totes les opcions a la vista. */
+function Tria<T extends string>({
+  label,
+  options,
+  value,
+  onPick,
+  sub,
+}: {
+  readonly label: string
+  readonly options: readonly {
+    readonly value: T
+    readonly label: string
+    readonly lang?: string
+  }[]
+  readonly value: T
+  readonly onPick: (value: T) => void
+  readonly sub?: string | undefined
+}) {
+  const id = useId()
+  return (
+    <div role="group" aria-labelledby={id} className={`${ROW} flex-wrap`}>
+      <span className="flex-1">
+        <span id={id} className="block text-base font-semibold">
+          {label}
+        </span>
+        {sub === undefined ? null : (
+          <span className="mt-[3px] block text-sm-lo text-[var(--ds-text-muted-lo)]">{sub}</span>
+        )}
+      </span>
+      <div className="flex min-w-0 flex-wrap gap-2">
+        {options.map((option) => (
+          <button
+            key={option.value}
+            lang={option.lang}
+            type="button"
+            aria-pressed={option.value === value}
+            onClick={() => {
+              onPick(option.value)
+            }}
+            className={
+              'min-h-[44px] border-0 bg-transparent px-3 text-md font-bold ' +
+              (option.value === value
+                ? 'text-brand-label underline decoration-[3px] underline-offset-[6px]'
+                : 'text-fg-muted')
+            }
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }

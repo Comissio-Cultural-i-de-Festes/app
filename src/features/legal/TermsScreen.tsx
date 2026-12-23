@@ -2,23 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import { LegalSection, LegalShell } from './LegalShell'
 
-/**
- * Les condicions d'ús.
- *
- * NO SÓN UN CONTRACTE: són les normes que l'app ja aplica, escrites on es
- * puguin llegir. Els punts, l'estat pendent, què pot fer la junta i què passa
- * amb una foto denunciada són coses que el codi ja fa; l'única novetat d'aquest
- * text és que ara es poden llegir abans de topar-hi.
- *
- * L'APARTAT DE MODERACIÓ NO PROMET CAP TERMINI, a posta. La cua de fotos
- * denunciades la miren quatre persones entre classe i classe, i un «en 24
- * hores» seria una promesa que es trencaria el primer cap de setmana. El
- * compromís que sí es pot mantenir és que es mira, que es desfà si va ser un
- * error, i que qui ho demana no surt enlloc.
- *
- * La forma —els apartats com a dades i el prefix escrit sencer— és la mateixa
- * que a `PrivacyScreen`, i pel mateix motiu.
- */
+/** Les normes que l'app ja aplica. La moderació no promet cap termini. */
 
 interface Apartat {
   readonly id: string

@@ -9,12 +9,8 @@ import type * as ApiType from './api'
 import { type Gimcana, NotSaved } from './api'
 
 /**
- * El selector de fitxer de la prova.
- *
- * Sense `capture`, iOS i Android ofereixen «Fer foto» i «Fototeca»; amb ell
- * obrien directament la càmera, i qui havia fet les fotos abans de tenir
- * cobertura no podia triar-les. I una foto del carret que el navegador no sap
- * llegir (un HEIC fora de Safari) ha de dir-ho, no passar per «a la cua».
+ * Sense `capture`, per poder triar fotos del carret. Si el navegador no en sap llegir una (HEIC),
+ * ho ha de dir.
  */
 
 const OBERTA: Gimcana = {

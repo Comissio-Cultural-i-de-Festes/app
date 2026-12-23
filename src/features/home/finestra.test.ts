@@ -4,14 +4,8 @@ import { horizonIso } from './api'
 import { alCartell, jaHiVamSer } from './finestra'
 
 /**
- * Quins esdeveniments van a dalt de l'Inici i quins a «L'última vegada».
- *
- * La casa rural és el cas: arriba divendres a les quatre i s'acaba diumenge a
- * les sis. Amb les sis hores comptades des de l'inici, divendres a les deu del
- * vespre ja era «hi vam ser», amb tothom encara a dins. Que els filtres
- * triïn de debò el que diuen ho prova `tests/rls/inici_en_curs.test.ts`
- * contra PostgREST; aquí es prova que surten de la clau de cau i que l'un és
- * el contrari de l'altre.
+ * Què surt a dalt de l'Inici i què a «L'última vegada»: una estada en curs no és passada. Els
+ * filtres contra PostgREST es proven a `tests/rls/inici_en_curs.test.ts`.
  */
 
 const NOON = Date.parse('2026-11-27T12:34:56.000Z')

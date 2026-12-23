@@ -5,12 +5,8 @@ import { InstallScreen } from './InstallScreen'
 import { SNOOZE_DONE_MS, SNOOZE_LATER_MS } from './installGate'
 
 /**
- * «Ja ho tinc fet» a l'iPhone.
- *
- * La porta d'aquest Safari és la del magatzem que la icona no veu, o sigui que
- * el botó no hi pot portar: diu on s'ha d'anar. I se'n recorda en el moment de
- * dir-ho, no quan algú prem el «seguir al navegador» —la majoria tancarà la
- * pestanya i obrirà la icona, que és el que se li ha demanat.
+ * «Ja ho tinc fet» a l'iPhone diu on anar i es recorda al moment, perquè la majoria tancarà la
+ * pestanya.
  */
 
 vi.mock('react-i18next', () => ({

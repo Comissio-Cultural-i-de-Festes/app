@@ -28,9 +28,9 @@ export function SubmitScreen() {
   const { back } = useBack(`/esdeveniment/${id}/gimcana`)
   const client = useQueryClient()
   const picker = useRef<HTMLInputElement>(null)
-  // El blob-URL es crea en triar la foto i no al render, que en faria un per repintada.
+  // El blob-URL es crea en triar la foto, per no fer-ne un a cada render.
   const [photo, setPhoto] = useState<{ readonly file: File; readonly url: string } | null>(null)
-  // En un ref i no en un efecte: StrictMode el revocaria només crear-lo.
+  // En un ref: en un efecte, StrictMode el revocaria només crear-lo.
   const lastUrl = useRef<string | null>(null)
   useEffect(
     () => () => {
@@ -74,9 +74,8 @@ export function SubmitScreen() {
   // La foto desada sense cobertura ha de poder sortir des d'aquí mateix: qui
   // l'ha enviada es queda a la pantalla, i `online` no passa per la llista.
   useProvesQueue(() => {
-    // La foto que deia «Desada» ha sortit mentre érem aquí: és el mateix estat
-    // que si hagués sortit a la primera. Si només ha sortit la d'una altra
-    // prova, la nostra encara espera i l'avís és cert.
+    // La nostra foto pot haver sortit mentre érem aquí. Si n'ha sortit una altra, l'avís encara és
+    // cert.
     if (!isInQueue) return
     void isQueued(provaId).then((waiting) => {
       if (!waiting) back()
@@ -87,9 +86,7 @@ export function SubmitScreen() {
       <JuntaHeader viaHistory to={`/esdeveniment/${id}/gimcana`} label={t('gimcana.title')} />
 
       <div className={GUTTER}>
-        {/* «Aquesta prova ja no hi és» només quan la gimcana ha arribat i no
-            la porta. Sense xarxa i sense res a la cau la gimcana no arriba, i
-            dir-ho així feia creure que la prova s'havia retirat. */}
+        {/* Sense xarxa i sense cau la gimcana no arriba: no s'ha de dir que la prova ja no hi és. */}
         {view.loading ? (
           <p className="py-8 text-fg-muted">{t('state.loading')}</p>
         ) : view.unavailable && gimcana.data === undefined ? (
@@ -172,9 +169,7 @@ export function SubmitScreen() {
               {send.isPending ? t('state.loading') : t('gimcana.send')}
             </Button>
 
-            {/* Una xarxa caiguda no és un error aquí: la foto ja és a la cua i
-                sortirà sola. Ensenyar «sense connexió» en vermell faria pensar que
-                s'ha perdut, i és justament el cas per al qual existeix la cua. */}
+            {/* Sense xarxa no s'ensenya cap error: la foto és a la cua i sortirà sola. */}
             {send.isError ? (
               isPermanent(send.error) || send.error instanceof UnreadableImage ? (
                 <p role="alert" className="mt-5 text-md font-bold text-error [text-wrap:pretty]">

@@ -15,20 +15,8 @@ import {
 } from './installGate'
 
 /**
- * La instal·lació, quan ja s'és a dins.
- *
- * Qui entra amb una invitació des del Safari d'un iPhone no veu la pantalla
- * d'instal·lació: el codi s'ha de bescanviar abans que res, al mateix Safari, o
- * es perd pel camí cap a la icona. Aquesta és l'oferta que li toca després, a
- * l'Inici, on ja no hi ha res a perdre.
- *
- * Una targeta curta i els passos en un full, i no els passos a la targeta: són
- * dos dibuixos del Safari i fan mitja pantalla, i a l'Inici el que compta és el
- * botó d'apuntar-se, que queda a sobre.
- *
- * La línia de tornar a entrar és al full i no a la targeta. La icona obre un
- * magatzem buit i cal passar per Google un cop més; dit just abans de fer-ho,
- * no sorprèn ningú, i el compte ja és el que és.
+ * L'oferta d'instal·lar dins l'app, per a qui ha entrat amb invitació des del Safari. Els passos
+ * van en un full perquè la targeta no tapi el botó d'apuntar-se.
  */
 export function InstallCard() {
   const { t } = useTranslation()

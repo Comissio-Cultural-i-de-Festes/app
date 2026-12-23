@@ -4,18 +4,8 @@ import { useEffect, useRef } from 'react'
 import { flushProves, gimcanaKeys } from './api'
 
 /**
- * Buidar la cua de proves quan torna la xarxa.
- *
- * A DIFERÈNCIA DELS FITXATGES, aquesta viu a la pantalla i no a l'arrel de
- * l'app, i és a posta. Fitxar és prémer un botó a la porta i guardar-se el
- * mòbil; jugar una gimcana és tenir la llista de proves oberta tota la nit. La
- * pantalla on has enviat la foto és exactament la pantalla que tornaràs a
- * mirar, i posar-ho a l'arrel voldria dir obrir IndexedDB a cada càrrega de
- * l'app per una cosa que només passa cinc nits l'any.
- *
- * L'esdeveniment `online` no salta quan la connexió torna sense que el sistema
- * se n'adoni —un túnel, un portal captiu, dues-centes persones sobre una
- * antena— o sigui que al darrere hi ha una consulta lenta.
+ * Buida la cua de proves des de la pantalla, que és on es torna a mirar. A més d'`online` hi ha un
+ * interval, perquè l'esdeveniment no sempre salta.
  */
 
 const RETRY_MS = 15_000

@@ -53,9 +53,7 @@ describe('when the install screen appears', () => {
   })
 
   it('waits a week after "not now" and a month after "already done"', () => {
-    // Fixat, perquè els tests de sota mesuren contra aquestes mateixes constants i
-    // passarien amb qualsevol valor. Una setmana és prou curta per enxampar algú
-    // abans del primer esdeveniment, i prou llarga per no empipar.
+    // Fixats, perquè les proves de sota passarien amb qualsevol valor.
     const day = 24 * 60 * 60 * 1000
     expect(SNOOZE_LATER_MS).toBe(7 * day)
     expect(SNOOZE_DONE_MS).toBe(30 * day)
@@ -82,8 +80,7 @@ describe('when the install screen appears', () => {
 
     expect(shouldPromptInstall(NOW)).toBe(false)
     expect(shouldPromptInstall(NOW + SNOOZE_LATER_MS - 1000)).toBe(false)
-    // Torna abans del primer esdeveniment, que és el sentit d'una setmana i no el
-    // de mai: molta gent l'ignora el primer dia sense llegir-la.
+    // Passada una setmana torna a sortir.
     expect(shouldPromptInstall(NOW + SNOOZE_LATER_MS + 1000)).toBe(true)
   })
 
@@ -96,9 +93,7 @@ describe('when the install screen appears', () => {
   })
 
   it('still appears when storage is unavailable', () => {
-    // Navegació privada, o un navegador que bloqueja les dades del lloc. Perdre el
-    // «no tornis a preguntar» és una molèstia menor; amagar la pantalla que
-    // decideix si algú acaba amb l'app no ho és.
+    // Navegació privada o dades bloquejades: la pantalla s'ha de mostrar igualment.
     const getItem = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('blocked')
     })
@@ -121,17 +116,13 @@ describe('when the install screen appears', () => {
   })
 
   it('steps aside on iOS when the link carries an invitation', () => {
-    // El codi només viu a la URL, i la icona obre l'arrel en un magatzem a
-    // part: instal·lar primer és perdre'l. La porta va davant i la
-    // instal·lació arriba després, com a targeta a l'Inici.
+    // Instal·lar abans de bescanviar perdria el codi, que només és a la URL.
     expect(shouldPromptInstall(NOW, { invited: true })).toBe(false)
     expect(shouldPromptInstall(NOW, { invited: false })).toBe(true)
   })
 
   it('steps aside on Android too: the dialog can open the icon, and the icon has no code', async () => {
-    // Acceptar el diàleg natiu pot obrir l'app instal·lada, que arrenca a `/`
-    // sense el `?codi=`. Android perd l'oferta en aquest primer pas; la té el
-    // menú del navegador, i qui ha vingut a entrar, entra.
+    // En acceptar el diàleg natiu l'app pot arrencar sense `?codi=`.
     mockIsIos = false
     offerNativeDialog('dismissed')
     expect(shouldPromptInstall(NOW, { invited: true })).toBe(false)
@@ -167,9 +158,7 @@ describe('the install card on the home screen', () => {
   })
 
   it('shares the snooze with the screen: "not now" is a week, "already done" a month', () => {
-    // Una sola resposta per a les dues ofertes. Qui ha dit «ara no» a la
-    // pantalla no ha de trobar-se la mateixa pregunta a l'Inici cinc minuts
-    // després, i qui diu que ja la té no l'ha de tornar a sentir enlloc.
+    // La pantalla i la targeta comparteixen el repòs.
     snoozeInstall(SNOOZE_LATER_MS, NOW)
     expect(shouldOfferInstallCard(NOW + 1000)).toBe(false)
     expect(shouldOfferInstallCard(NOW + SNOOZE_LATER_MS + 1000)).toBe(true)
@@ -184,11 +173,8 @@ describe('the native install dialog', () => {
   const offerOne = offerNativeDialog
 
   it('separates having a dialog in hand from being a browser that offers one', async () => {
-    // Aquesta és la distinció sencera. `deferred` es gasta en obrir-lo; el fet
-    // que aquest navegador instal·li apps, no. Amb la branca de la pantalla
-    // penjada del primer, descartar el diàleg i tornar a muntar li ensenyava a
-    // un Android els dos passos del Safari i l'avís de tornar a entrar, cap
-    // dels dos cert al seu mòbil.
+    // Gastar el `deferred` no vol dir que el navegador deixi d'instal·lar: un Android no ha de
+    // veure els passos del Safari.
     offerOne('dismissed')
     expect(hasNativeInstallPrompt()).toBe(true)
     expect(offersNativeInstall()).toBe(true)

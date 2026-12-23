@@ -3,19 +3,15 @@ import { describe, expect, it } from 'vitest'
 import { teamName } from './teamName'
 
 /**
- * Com es diu un equip, i sobretot el cas que va fallar de debò: la pantalla de
- * validar de la junta pintava «Equip 1» a totes les fotos perquè li passava una
- * fila on el nom viu a un altre camp. Ara el tipus no ho deixa fer, i aquest
- * fitxer fixa què ha de sortir en cada procedència.
+ * El nom d'un equip en cada procedència. Ja ha fallat: la pantalla de validar pintava «Equip 1» a
+ * totes les fotos.
  */
 
 const t = ((clau: string, opcions?: { readonly n?: number }): string =>
   opcions?.n === undefined ? clau : `${clau}:${String(opcions.n)}`) as never
 
 describe('teamName', () => {
-  // La casa rural: el bàner passava l'índex 0 i el marcador la posició per
-  // punts, i en un sorteig tothom llegia «Equip 1». Quan la fila porta el seu
-  // número, és aquest el que val, passi l'índex que passi.
+  // Val el número de la fila, passi l'índex que passi.
   it('el número és el de l’equip i no la posició a la llista', () => {
     expect(teamName({ nom: null, escola: null, ordre: 3 }, 0, t)).toBe('gimcana.teamNumber:3')
     expect(teamName({ nom: null, escola: null, ordre: 2 }, 0, t)).toBe('gimcana.teamNumber:2')

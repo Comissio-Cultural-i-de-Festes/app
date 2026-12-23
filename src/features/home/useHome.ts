@@ -155,26 +155,9 @@ export function useHome(revelat?: string): Home {
 }
 
 /**
- * Contestar, des de qualsevol dels llocs que tenen el botó.
- *
- * Passa per `set_attendance()` perquè la fila pot no existir o dir `potser`, i
- * l'upsert de PostgREST no ho pot fer amb els permisos del client. La RLS només
- * admet si, potser i no, o sigui que per aquí ningú es marca com a assistent.
- *
- * OPTIMISTA, I EL SERVIDOR TÉ L'ÚLTIMA PARAULA. En prémer, el resum de
- * l'esdeveniment ja diu la resposta demanada —la meva resposta, el
- * recompte i la meva cara— i el botó canvia a l'instant: abans tornava a
- * «M'hi apunto» el temps d'una recàrrega, i amb 4G lent la gent el tornava a
- * prémer. En acabar, diu el que ha tornat la crida —llista d'espera,
- * «sol·licitat»—, que pot no ser el que s'esperava, i la recàrrega només
- * confirma, sense fer esperar el botó. Si falla, tot torna a com estava.
- *
- * L'Inici i la fitxa de la festa mantenen la resposta anterior mentre
- * s'envia la petició. La plaça pot haver-se ocupat en una altra sessió.
- *
- * SENSE XARXA NO ÉS OPTIMISTA. La mutació queda en pausa i no ha sortit res:
- * dir «Ets dins» seria mentir. Es queda el botó ocupat amb la línia del
- * `AnswerNote`, que ja diu que s'enviarà sola quan torni la xarxa.
+ * Respon amb `set_attendance()`, perquè l'upsert de PostgREST no pot fer-ho amb els permisos del
+ * client. És optimista: si falla, torna enrere. Sense xarxa no, que la mutació queda en pausa i no
+ * ha sortit res.
  */
 export interface AnswerVars {
   readonly eventId: string
@@ -202,8 +185,10 @@ interface Intent {
   readonly error: Error | null
 }
 
-/** Les respostes d'aquesta sessió, de la més vella a la més nova. Viuen a la cau i no a la
- *  pantalla, i per això hi són també després de canviar-ne. */
+/**
+ * Les respostes d'aquesta sessió, de més vella a més nova. Són a la cau i sobreviuen al canvi de
+ * pantalla.
+ */
 function useIntents(userId: string): readonly Intent[] {
   return useMutationState({
     filters: { mutationKey: clauDe(userId), exact: true },

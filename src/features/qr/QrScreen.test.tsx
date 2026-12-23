@@ -2,6 +2,8 @@ import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react
 import { render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import * as storedSession from '@/features/session/storedSession'
+
 import { QrScreen } from './QrScreen'
 import { qrQuery, readCachedToken } from './api'
 
@@ -101,4 +103,13 @@ describe('la còpia del passi', () => {
     expect(screen.getByRole('img', { name: 'qr.codeLabel' })).toBeVisible()
     expect(screen.queryByText('qr.offlineOk')).toBeNull()
   })
+})
+
+it('sense xarxa i sense perfil, el nom surt de la sessió desada', () => {
+  localStorage.setItem(`comi.qr.${ME}`, TOKEN)
+  vi.spyOn(storedSession, 'storedUser').mockReturnValue({ id: ME, name: 'Zelaf Luxim' })
+  profile = { data: undefined, isLoading: false }
+  onlineManager.setOnline(false)
+  openQr()
+  expect(screen.getAllByText('Zelaf Luxim').length).toBeGreaterThan(0)
 })

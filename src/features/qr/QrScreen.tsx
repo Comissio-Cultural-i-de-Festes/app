@@ -159,7 +159,7 @@ export function QrScreen() {
       ) : (
         <QrCard
           token={token.data}
-          name={profile?.nombre ?? ''}
+          name={profile?.nombre ?? storedUser()?.name ?? ''}
           subtitle={subtitle}
           reserva={esperantNom ? (storedUser()?.name ?? NOM_CORRENT) : undefined}
         >

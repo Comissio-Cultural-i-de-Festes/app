@@ -542,7 +542,9 @@
     "wereThere": "estuvimos",
     "pointsFor": "puntos por venir",
     "entryLabel": "Cómo entré",
-    "exitLabel": "Cómo salgo"
+    "exitLabel": "Cómo salgo",
+    "climbed_one": "Comparte que has subido {{count}} puesto",
+    "climbed_other": "Comparte que has subido {{count}} puestos"
   },
   "gallery": {
     "title": "Las fotos",

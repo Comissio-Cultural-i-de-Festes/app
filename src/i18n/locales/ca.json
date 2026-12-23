@@ -542,7 +542,9 @@
     "wereThere": "hi vam ser",
     "pointsFor": "punts per venir",
     "entryLabel": "Com hi vaig entrar",
-    "exitLabel": "Com en surto"
+    "exitLabel": "Com en surto",
+    "climbed_one": "Comparteix que has pujat {{count}} lloc",
+    "climbed_other": "Comparteix que has pujat {{count}} llocs"
   },
   "gallery": {
     "title": "Les fotos",

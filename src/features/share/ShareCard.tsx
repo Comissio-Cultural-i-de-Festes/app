@@ -18,6 +18,7 @@ export function ShareCard({
   card,
   name,
   text,
+  label: que,
   variant = 'solid',
 }: {
   /** Es construeix a demanda: es carreguen les fotos i es dibuixa un canvas. */
@@ -25,6 +26,8 @@ export function ShareCard({
   /** Parts del nom de fitxer que algú veurà al seu rodet de fotos. */
   readonly name: readonly string[]
   readonly text?: string
+  /** El que diu el botó en repòs, quan «Comparteix-la» no s'entendria. */
+  readonly label?: string
   readonly variant?: 'solid' | 'quiet'
 }) {
   const { t } = useTranslation()
@@ -76,9 +79,7 @@ export function ShareCard({
           ? t('share.saved')
           : state === 'failed'
             ? t('share.failed')
-            : canShare
-              ? t('share.card')
-              : t('share.download')
+            : (que ?? t(canShare ? 'share.card' : 'share.download'))
 
   return (
     <>

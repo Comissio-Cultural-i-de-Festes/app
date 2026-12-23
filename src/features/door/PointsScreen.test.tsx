@@ -118,3 +118,14 @@ it('qui dona els punts no surt a la llista, i es diu per què', async () => {
   expect(screen.queryByText('Persona jo')).toBeNull()
   expect(screen.getByText('door.whoIsHere 3')).toBeInTheDocument()
 })
+
+it('diu on es donen els punts a qui no hi surt', () => {
+  expect(screen.getByRole('link', { name: 'door.fromProfile' })).toHaveAttribute(
+    'href',
+    '/junta/socis',
+  )
+})
+
+it('segueix el tema triat: no força el fosc', () => {
+  expect(document.documentElement.dataset.tema).toBeUndefined()
+})

@@ -31,16 +31,33 @@ export const DOOR_PATIENCE_MS = 4_000
  * també val si la consulta triga; no si el servidor diu que no.
  */
 export function DoorSession({
-  id,
-  backTo,
-  children,
-}: {
+  clar = false,
+  ...props
+}: SessionProps & {
+  /** Segueix el tema triat; sense, la pantalla és fosca. */
+  readonly clar?: boolean
+}) {
+  return (
+    <>
+      {clar ? null : <Fosc />}
+      <Session {...props} />
+    </>
+  )
+}
+
+interface SessionProps {
   readonly id: string
   readonly backTo: string
   readonly children: (identity: DoorIdentity) => ReactNode
-}) {
-  const { t } = useTranslation()
+}
+
+function Fosc() {
   useNit()
+  return null
+}
+
+function Session({ id, backTo, children }: SessionProps) {
+  const { t } = useTranslation()
   const userId = useContext(UserIdContext)
   const online = useOnline()
   const query = useQuery({
@@ -94,12 +111,21 @@ export function DoorSession({
 }
 
 /** Manté la ruta identificable quan el títol es trenca o s'amaga. */
-export function DoorEvent({ identity }: { readonly identity: DoorIdentity }) {
+export function DoorEvent({
+  identity,
+  compacte = false,
+}: {
+  readonly identity: DoorIdentity
+  /** El nom i la data en una sola línia, tallada si no hi cap. */
+  readonly compacte?: boolean
+}) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   return (
-    <p className="min-w-0 text-md font-bold [overflow-wrap:anywhere]">
-      <span>{eventTitle(identity.titulo)}</span>
+    <p
+      className={'min-w-0 font-bold ' + (compacte ? 'text-sm' : 'text-md [overflow-wrap:anywhere]')}
+    >
+      <span className={compacte ? 'block truncate' : ''}>{eventTitle(identity.titulo)}</span>
       <time dateTime={identity.starts_at} className="block text-sm font-semibold text-fg-secondary">
         {formatDateTime(new Date(identity.starts_at), locale)}
       </time>

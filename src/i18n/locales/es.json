@@ -77,7 +77,6 @@
     "undoFailed": "No se ha podido deshacer. Inténtalo otra vez; si sigue igual, {{nombre}} sigue fichado.",
     "clear": "Desmarca",
     "pointsTitle": "Da puntos",
-    "pointsLede": "Marca quién ha ayudado y toca el motivo.",
     "whoIsHere": "Quién ha fichado · {{count}}",
     "nobodyHere": "Todavía no ha fichado nadie.",
     "pointsUndo": "Si te equivocas, corrígelo en la ficha de la persona, en Socios.",
@@ -98,7 +97,9 @@
       "unchecked": "Sin comprobar",
       "notSaved": "Sin guardar",
       "notOurs": "No es nuestro"
-    }
+    },
+    "notListed": "¿No sale?",
+    "fromProfile": "Dáselos desde su ficha."
   },
   "entry": {
     "inApp": {

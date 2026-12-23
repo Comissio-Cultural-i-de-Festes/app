@@ -77,7 +77,6 @@
     "undoFailed": "That couldn't be undone. Try again; if it stays like this, {{nombre}} is still checked in.",
     "clear": "Clear",
     "pointsTitle": "Give points",
-    "pointsLede": "Mark who helped and tap the reason.",
     "whoIsHere": "Checked in · {{count}}",
     "nobodyHere": "Nobody has checked in yet.",
     "pointsUndo": "If you make a mistake, fix it on the person's page, in Members.",
@@ -98,7 +97,9 @@
       "unchecked": "Not checked",
       "notSaved": "Not saved",
       "notOurs": "Not ours"
-    }
+    },
+    "notListed": "Not on the list?",
+    "fromProfile": "Give them from their record."
   },
   "entry": {
     "inApp": {

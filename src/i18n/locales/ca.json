@@ -2362,7 +2362,7 @@
   "state": {
     "saving": "Desant…",
     "loading": "Un segon…",
-    "offline": "Sense connexió",
+    "offline": "Sense cobertura",
     "updating": "Actualitzant…"
   },
   "units": {

@@ -20,6 +20,8 @@ import { fetchInside, insideKeys } from './insideApi'
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 
+const BIG = 'display mt-6 text-d-md leading-[0.88] tracking-[-0.05em] [text-wrap:balance]'
+
 const BUBBLE = 44
 /** Espai per al nom sota una cara, i aire abans de la caixa. */
 const LABEL = 22
@@ -96,26 +98,24 @@ export function InsideScreen() {
         title={t(live ? 'inside.link' : 'inside.linkPast')}
       />
 
-      <div className={`pt-6 pb-4 ${GUTTER}`}>
-        <p className="flex items-center gap-5">
-          <span className={`eyebrow ${live ? 'text-success' : 'text-fg-muted'}`}>
-            {t(live ? 'inside.now' : 'inside.was')}
-          </span>
-        </p>
-        {/* No és un títol: la capçalera de dalt ja porta l'h1. I amb ningú dins
-            encara, el número no és la notícia: ho és el buit. */}
-        <p className="display mt-6 text-d-md leading-[0.88] tracking-[-0.05em] [text-wrap:balance]">
-          {rows.length === 0
-            ? t('inside.nobody')
-            : t(live ? 'inside.count' : 'inside.countPast', {
-                count: rows.length,
-                where: e?.ubicacion ?? '',
-              })}
-        </p>
-        <p className="mt-5 text-base text-fg-secondary [text-wrap:pretty]">
-          {t(live ? 'inside.lede' : 'inside.ledePast')}
-        </p>
-      </div>
+      {/* No és un títol: la capçalera de dalt ja porta l'h1. Quan ja ha passat, el
+          número el diu el dibuix i aquí queda només per al lector de pantalla. */}
+      {inside.data === undefined ? null : live ? (
+        <div className={`pt-6 pb-4 ${GUTTER}`}>
+          <p className="eyebrow text-success">{t('inside.now')}</p>
+          <p className={BIG}>
+            {rows.length === 0
+              ? t('inside.nobody')
+              : t('inside.count', { count: rows.length, where: e?.ubicacion ?? '' })}
+          </p>
+        </div>
+      ) : rows.length === 0 ? (
+        <div className={`pb-4 ${GUTTER}`}>
+          <p className={BIG}>{t('inside.nobody')}</p>
+        </div>
+      ) : (
+        <p className="sr-only">{t('inside.countPast', { count: rows.length })}</p>
+      )}
 
       {inside.isPending ? (
         <p className={`pt-8 text-fg-muted ${GUTTER}`}>{t('state.loading')}</p>
@@ -127,7 +127,7 @@ export function InsideScreen() {
           {t(errorKey(inside.error))}
         </p>
       ) : rows.length === 0 ? null : (
-        <div className={GUTTER}>
+        <div className={`pt-4 pb-8 ${GUTTER}`}>
           <div className="relative" style={{ height: RING_H }}>
             {/* El local. Una caixa amb un número, no un mapa. */}
             <div
@@ -180,10 +180,6 @@ export function InsideScreen() {
               </div>
             ) : null}
           </div>
-
-          <p className="pt-8 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
-            {t('inside.note')}
-          </p>
         </div>
       )}
     </main>

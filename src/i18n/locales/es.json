@@ -405,16 +405,12 @@
   },
   "inside": {
     "now": "Ahora mismo",
-    "was": "Aquella noche",
     "count_one": "{{count}} dentro {{where}}",
     "count_other": "{{count}} dentro {{where}}",
     "countPast_one": "{{count}} entró",
     "countPast_other": "{{count}} entraron",
-    "lede": "Los que ya han fichado.",
-    "ledePast": "Los que ficharon en la puerta.",
     "ofExpected": "de {{count}} apuntados",
     "nobody": "Todavía no ha fichado nadie",
-    "note": "Solo se ven unas cuantas caras.",
     "link": "Quién hay dentro ahora",
     "linkPast": "Quién entró"
   },

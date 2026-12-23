@@ -405,16 +405,12 @@
   },
   "inside": {
     "now": "Right now",
-    "was": "That night",
     "count_one": "{{count}} inside {{where}}",
     "count_other": "{{count}} inside {{where}}",
     "countPast_one": "{{count}} got in",
     "countPast_other": "{{count}} got in",
-    "lede": "Everyone who has checked in.",
-    "ledePast": "The ones who checked in at the door.",
     "ofExpected": "of {{count}} signed up",
     "nobody": "Nobody has checked in yet",
-    "note": "Only some faces are shown.",
     "link": "Who is inside now",
     "linkPast": "Who got in"
   },

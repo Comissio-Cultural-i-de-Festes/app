@@ -1741,7 +1741,7 @@
       }
     },
     "termsBody": {
-      "lead": "Això és l'app d'una associació d'estudiants. La porten quatre persones entre classe i classe.",
+      "lead": "Això és l'app d'una associació d'estudiants. La porten quatre persones.",
       "what": {
         "title": "Què és això",
         "p1": "Una app per saber què es fa, apuntar-s'hi, entrar per la porta i veure com va el rànquing. No en cobrem res."

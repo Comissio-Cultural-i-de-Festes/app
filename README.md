@@ -2,77 +2,79 @@
 
 ![The ranking, the home screen and a member's door pass, side by side](.github/media/hero.png)
 
-A mobile-only PWA for a university student association: events, QR check-in,
-points and rankings. Built for the Comissió Cultural i de Festes del
-TecnoCampus, and MIT-licensed so other campus associations can fork it.
+A PWA for a university student association: events, QR check-in, points and
+rankings. It is built for phones, and the junta screens also have a wider layout
+for laptops. It was made for the Comissió Cultural i de Festes del TecnoCampus
+and is MIT-licensed so other campus associations can fork it.
 
-The problem it exists to solve is retention in the second term. Everything in
-here — the ranking by contribution rather than consumption, the public "yes"
-list, the scheduled reveals — is aimed at that.
+It is meant to keep members coming in the second term, with a ranking by
+contribution, a public "yes" list and scheduled reveals.
 
 It is live at <https://comi-app.pages.dev>. Getting in needs an invitation from
-the committee, so a visitor reaches the door and stops there. The screenshots
-below are the local seed instead, whose members are named after the NATO
-alphabet and whose addresses are `@example.test`: no real member appears in
-this repository, and CI fails the build if one ever does.
+the committee, so a visitor only reaches the door. The screenshots below come
+from the local seed, where members are named after the NATO alphabet and
+addresses are `@example.test`. No real member appears in this repository, and CI
+fails the build if one does.
 
 ## What it does
 
-Events are published, or scheduled to reveal themselves at a time the committee
-picks, with a countdown in between. Members say yes, and the yes is public,
-which is most of the point. At the door somebody from the committee scans the
-pass and the points land in the same transaction that marks the attendance;
-or the member checks in by location, and the server decides whether they are
-close enough, because a comparison that lives in the browser is a comparison
-that can be rewritten.
+Events are published straight away, or scheduled to reveal themselves at a time
+the committee picks, with a countdown in between. Members say yes, and the yes is
+public. At the door somebody from the committee scans the pass, and the points
+and the attendance are saved in the same transaction. A member can also check in
+by location, and the server decides whether they are close enough.
 
 Points come from a scale the committee edits in the app. Turning up is worth
-something and carrying tables is worth more, which is the whole argument: the
-ranking measures contribution, not consumption. It shows schools first and
+something and carrying tables is worth more. The ranking shows schools first and
 people second, filtered by term. Badges are awarded and never taken back.
-Streaks are computed on every read and never stored, so undoing a check-in
-cannot leave the app quoting a number the database will not justify.
+Streaks are computed on every read and never stored, so undoing a check-in also
+corrects them.
 
-Around that: ideas members propose and vote on, car sharing where the driver is
-the only person who sees a phone number, a gallery only the people who actually
-came can add to, a treasure hunt whose photo proofs the committee validates one
-at a time, and an arrival-and-departure diptych for each night.
+There are also ideas that members propose and vote on, car sharing where only the
+driver sees a phone number, a gallery that only the people who came can add to, a
+treasure hunt whose photo proofs the committee validates one at a time, and an
+arrival and departure diptych for each night.
 
-The four things somebody does at a party with no signal — scan someone in,
-check yourself in, submit a proof, post an idea — write to an IndexedDB queue
-_before_ they touch the network, and the server functions are idempotent on an
-id the client generates once. Pressing a button in a basement leaves a trace.
+The app has a light and a dark theme. It follows the phone, and each member can
+change it in their profile (_Ajustos_ → _Aspecte_: _Automàtic_, _Clar_ or
+_Fosc_). The scanner and full-screen photos are always dark.
+
+The junta area opens on _Per fer_ (what is waiting), _Plans_, _Reunions_, _Gent_
+and _Configuració_.
+
+Four things work without signal: scanning someone in, checking yourself in,
+submitting a proof and posting an idea. They are written to an IndexedDB queue
+before the network is touched, and the server functions are idempotent on an id
+the client generates once.
 
 <table>
 <tr>
 <td width="25%"><img src=".github/media/event.png" alt="An event: date, venue, price, places left, and who is going"></td>
 <td width="25%"><img src=".github/media/points.png" alt="The points screen: a person, and a reason worth twenty points"></td>
-<td width="25%"><img src=".github/media/payments.png" alt="The payments screen: who has paid and who has not"></td>
+<td width="25%"><img src=".github/media/payments.png" alt="Who is coming and who has paid"></td>
 <td width="25%"><img src=".github/media/badges.png" alt="The stickers a member has earned, and the ones still missing"></td>
 </tr>
 <tr>
 <td>An event, with its price and the places left.</td>
-<td>The door, afterwards: mark who did the work, tap the reason. Two taps.</td>
-<td>Who has paid. Amber is pending, and nobody is chased in public.</td>
-<td>Badges, including the ones not earned yet — a locked badge that will not
-say what it wants is just a locked badge.</td>
+<td>After the door: mark who did the work and tap the reason.</td>
+<td><em>Qui ve i pagaments</em>: who has paid. Amber is pending.</td>
+<td>Badges, including the ones not earned yet and how to get them.</td>
 </tr>
 </table>
 
-![The committee dashboard: who is drifting away, and what to do about it](.github/media/dashboard.png)
+![The committee statistics: who is drifting away, and what to do about it](.github/media/dashboard.png)
 
-The dashboard is the only screen in the app that is not designed for a phone.
-It is the one thing a committee does sitting down.
+_Estadístiques_, under _Configuració_, is meant to be read on a laptop.
 
 ## Stack
 
 |          |                                                                 |
 | -------- | --------------------------------------------------------------- |
 | Frontend | React 19 + TypeScript + Vite 8                                  |
-| Styling  | Tailwind v4 over CSS custom properties. Dark during a party     |
+| Styling  | Tailwind v4 over CSS custom properties. Light and dark themes   |
 | PWA      | `vite-plugin-pwa` (Workbox), installable, `display: standalone` |
-| Backend  | Supabase — Postgres, RLS, Auth, Edge Functions                  |
-| i18n     | react-i18next — Catalan (default), Spanish, English             |
+| Backend  | Supabase: Postgres, RLS, Auth, Edge Functions                   |
+| i18n     | react-i18next: Catalan (default), Spanish, English              |
 | Hosting  | Cloudflare Pages                                                |
 
 ## Getting started
@@ -88,8 +90,8 @@ npm run dev
 
 ## Database
 
-Migrations are versioned in this repo and applied with the Supabase CLI. The
-schema is never edited through the dashboard.
+Migrations are versioned in this repo and applied with the Supabase CLI. Don't
+edit the schema through the dashboard.
 
 ```
 npm run db:start          # Postgres, Auth and PostgREST in Docker
@@ -103,11 +105,9 @@ npm run db:lint
 npm run db:stop
 ```
 
-**Run `npm run db:types` after any migration that changes a table, a view or a
-function signature, and commit the result.** CI runs `db:types:check` against a
+Run `npm run db:types` after any migration that changes a table, a view or a
+function signature, and commit the result. CI runs `db:types:check` against a
 database built from the migrations in the commit and fails if the two disagree.
-A stale types file is worse than none: it type-checks a column that no longer
-exists and agrees with code that will fail at runtime.
 
 Applying to a hosted project:
 
@@ -117,127 +117,105 @@ npm run db:push
 ```
 
 `supabase/seed/` is applied by `db:start` and `db:reset` and never by
-`db:push`, which is why the test helpers live there rather than in a migration.
+`db:push`, so the test helpers live there.
 
 ### Term dates, and moving them every year
 
-The chips above the ranking — the whole course, first term, second, third —
-are rows in `public.ranking_periods`, not constants in the code. **The
-committee changes them itself; this needs no developer and no deploy.**
+The chips above the ranking (the whole course, first term, second, third) are
+rows in `public.ranking_periods`. The committee changes them in the app, with no
+developer and no deploy.
 
-The academic calendar moves every year and the committee turns over every year,
-so a term boundary that needs a pull request is a boundary that stays wrong for
-the whole of the term it is wrong in: the person who notices is not the person
-who can change it.
+In the junta area, open _Configuració_ → _Els períodes del rànquing_. The screen
+asks for the day each term starts and the day the course ends, and saves them
+together. A term ends when the next one begins.
 
-In the app, in the junta area: _Com funciona la comi_ → _Els períodes del
-rànquing_. The screen asks for the day each term starts and the day the course
-ends, and saves them together. A term ends when the next one begins, so no
-evening of points falls into both or neither.
-
-A point counts in the term **the event happened in**, not the term the points
-were entered in — so entering the setup points for September's party in October
-still files them under September.
+A point counts in the term the event happened in. Setup points for September's
+party entered in October still count in September.
 
 ## Signing in
 
 Sign in with Google. There is no association domain, so there is no verified
-sender and no real email can be sent — Supabase's built-in SMTP allows two
-messages an hour, and the first event of the year is about a hundred sign-ups
-in one evening.
+sender, and Supabase's built-in SMTP allows two messages an hour. The first event
+of the year brings about a hundred sign-ups in one evening.
 
-**Google identifies people; it does not admit them.** Anyone with a Google
-account can get as far as a profile, and that profile arrives as `pendent`.
-The gate is still the invitation code, redeemed by `redeem_invite()` once
-there is a session, exactly as before.
+A Google account is enough to get a profile, but the profile arrives as
+`pendent`. To get in, a member redeems an invitation code (`redeem_invite()`) or
+the junta accepts them.
 
 Signing in by email is still in the codebase behind `VITE_AUTH_EMAIL_FALLBACK`,
 along with its templates. Set it to `true` and the email field, the magic link
-and the six-digit code all come back alongside the Google button. It is off
-because it cannot deliver, not because it was removed.
+and the six-digit code come back next to the Google button. It is off because the
+emails can't be delivered.
 
 ### Checking the iPhone round trip
 
-**Do this on a real iPhone before the first event.** Ten minutes, and anyone on
-the committee can do it. It is the one thing about this app that cannot be
-verified from a laptop, and if it fails the consequence is not a small one.
+Do this on a real iPhone before the first event. It takes ten minutes, anyone on
+the committee can do it, and it can't be checked from a laptop.
 
-Why it matters: a web app added to the iPhone home screen gets its own storage,
-separate from Safari. A session created on one side does not exist on the
-other. The old magic link fell into exactly that hole — the link was tapped in
-Mail, which has no way to hand back to a home-screen icon, so it opened Safari
-and the installed app stayed signed out. That is why the email carried a
-six-digit code.
+A web app added to the iPhone home screen has its own storage, separate from
+Safari, so a session created in one doesn't exist in the other. That broke the
+old magic link: tapped in Mail, it opened Safari and the installed app stayed
+signed out. The email carries a six-digit code for that reason.
 
-Google should not have the same problem, for a structural reason: the app
-itself navigates away, and Google redirects back to our own origin, which is
-inside the app's manifest scope. Since iOS 12.2 an out-of-scope navigation from
-an installed app opens in an in-app browser, and a redirect back _into_ scope
-returns control to the app. The PKCE verifier stays in the context that started
-the trip, which is the same one that receives the code.
+With Google, the app navigates away and Google redirects back to our own origin,
+which is inside the manifest scope. Since iOS 12.2 an out-of-scope navigation
+from an installed app opens in an in-app browser, and a redirect back into scope
+returns to the app. The PKCE verifier stays in the context that started the trip.
 
-That was the theory, and it holds: it has been run on a real iPhone against the
-deployed app — installed from the icon, Safari closed completely — and it comes
-back inside the app with a session.
+It has been run on a real iPhone against the deployed app (installed from the
+icon, Safari closed) and it comes back inside the app with a session. iOS has
+changed this behaviour before, and it also depends on the Google client being
+configured for the origin you are testing. Run it at the start of each year and
+after any change to the redirect URLs.
 
-Keep running it anyway. It depends on iOS behaviour that Apple has changed
-before and on the Google client being configured correctly for whichever
-origin you are testing, so it is worth ten minutes at the start of each year
-and after any change to the redirect URLs.
-
-**The test**
+The test:
 
 1. On an iPhone, in Safari, open the app and add it to the home screen.
-2. Close Safari completely. Open the app **from the icon**.
+2. Close Safari completely. Open the app from the icon.
 3. Tap _Entra amb Google_ and complete the Google sign-in.
 4. Watch where you end up.
 
-**Pass:** you land back inside the app, full screen, with no Safari address bar,
-and you are signed in.
+Pass: you land back inside the app, full screen, with no Safari address bar, and
+you are signed in.
 
-**Fail, and what each looks like:**
+Fail, and what each looks like:
 
 | What you see                                                                                   | What it means                                                                                     |
 | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| You end up in Safari with an address bar, signed in there, and the icon is still signed out    | iOS sent the round trip to Safari instead of the in-app browser. This is the one that matters.    |
+| You end up in Safari with an address bar, signed in there, and the icon is still signed out    | iOS sent the round trip to Safari instead of the in-app browser. This is the important one.       |
 | The app reopens showing _"Sembla que has entrat però la sessió s'ha quedat al navegador"_      | The same thing, caught by the app. That message only ever appears in this case.                   |
 | Google shows an error about a disallowed browser or user agent                                 | Google is refusing the in-app browser as an embedded webview.                                     |
 | Everything works, but it asks for your Google password even though you are signed in elsewhere | Not a failure. The in-app browser does not share Safari's cookies. Mildly annoying, nothing more. |
 
-**If it fails.** The installed app cannot sign anybody in, which makes promoting
-installation on iOS actively harmful. Two things to do, in this order:
+If it fails, the installed app can't sign anybody in. Do these two things, in
+this order:
 
 1. Set `VITE_AUTH_EMAIL_FALLBACK=true` and redeploy. The email path with the
-   six-digit code comes back and works from the icon, because a typed code does
-   not care which storage jar it is typed into. It will hit the SMTP rate limit
-   at scale, so pair it with a real SMTP provider or a bought domain.
-2. Until that is sorted, stop showing the install screen on iOS — a signed-out
-   icon is worse than a browser tab.
+   six-digit code works from the icon. It will hit the SMTP rate limit, so pair
+   it with a real SMTP provider or a bought domain.
+2. Until that is sorted, stop showing the install screen on iOS.
 
 Report the result either way: an issue on the repo, or a note wherever the
-committee keeps decisions. The next person to wonder should not have to test it
-again.
+committee keeps decisions.
 
 ## Deploying
 
-Do these in order. The Cloudflare URL does not exist until the first build, and
-Supabase needs it afterwards, so anything that depends on it comes last.
+Do these in order. The Cloudflare URL doesn't exist until the first build, and
+Supabase needs it afterwards.
 
-Throughout, `<ref>` is the Supabase project ref (the subdomain of the project
-URL) and `<project>` is the Cloudflare Pages project name.
+`<ref>` is the Supabase project ref (the subdomain of the project URL) and
+`<project>` is the Cloudflare Pages project name.
 
 ### 1. Supabase — enable pg_cron, before anything else
 
 Dashboard → Database → Extensions → search `pg_cron` → enable.
 
-Do this first. The retention migration needs it, and creating the extension
-from a migration on a hosted project is known to leave the schema grants
-half-set even when the dashboard reports it active. Enabling it here makes the
-migration a no-op instead.
+Do this first. The retention migration needs it, and creating the extension from
+a migration on a hosted project can leave the schema grants half-set even when
+the dashboard reports it active.
 
-While you are there, enable `pg_net` too, for the same reason. Migration 47
-needs it to send the reveal notification, and it raises `0A000` with
-instructions rather than applying half-done if it is missing.
+Enable `pg_net` too. Migration 47 needs it to send the reveal notification, and
+it raises `0A000` with instructions if it is missing.
 
 ### 2. Supabase — push the schema
 
@@ -246,24 +224,18 @@ npx supabase link --project-ref <ref>
 npm run db:push
 ```
 
-**Do not run `supabase config push`.** It exists, and the CLI help makes it look
-like the right thing to do, but `supabase/config.toml` is tuned for local
+Do not run `supabase config push`. `supabase/config.toml` is set up for local
 development: it would set the project's Site URL to `http://127.0.0.1:5173` and
 overwrite the Google credentials with the local test client. Auth settings are
 done in the dashboard, in the steps below.
 
-`db push` sends migrations and nothing else — not seeds, not auth config, not
-the email templates.
+`db push` sends migrations and nothing else: no seeds, no auth config, no email
+templates.
 
-**There are two projects, and the staging one is kept level with production.**
-Every migration goes to staging first, gets looked at there, and only then goes
-to production. That order is the whole point of having it: a migration that
-passes locally against seed data has not met a real project's auth schema,
-extensions or data.
-
-Staging is only useful if it is _actually_ level. It fell four migrations
-behind once, which meant the four rehearsals that mattered most — the ones
-fixing defects production had already shown — were rehearsed nowhere. So:
+There are two projects, staging and production, and staging is kept level with
+production. Every migration goes to staging first, gets checked there, and then
+goes to production. Staging once fell four migrations behind, so check it is
+level.
 
 ```
 # staging first, always
@@ -272,22 +244,21 @@ npx supabase link --project-ref <staging-ref> && npm run db:push
 npx supabase link --project-ref <production-ref> && npm run db:push
 ```
 
-And take a backup before each round; the exact commands are in the "Backups"
-section below.
+Take a backup before each round. The commands are in [Backups](#backups).
 
 ### 3. Google Cloud — the production OAuth client
 
 APIs & Services → Credentials → Create credentials → OAuth client ID → Web
 application.
 
-**Authorized redirect URI** — exactly one, and it is Supabase's callback, not
-the app's address:
+Authorized redirect URI: exactly one, and it is Supabase's callback, not the
+app's address.
 
 ```
 https://<ref>.supabase.co/auth/v1/callback
 ```
 
-Leave **Authorized JavaScript origins** empty. The app never talks to Google
+Leave Authorized JavaScript origins empty. The app never talks to Google
 directly; Supabase does the exchange.
 
 On the OAuth consent screen, the application name is what people see on the
@@ -295,8 +266,8 @@ Google page as _"Continue to …"_. Put the association's name there.
 
 ### 4. Supabase — turn Google on
 
-Authentication → Providers → Google → enable, and paste the client ID and
-secret from the previous step.
+Authentication → Providers → Google → enable, and paste the client ID and secret
+from the previous step.
 
 ### 5. Cloudflare Pages — connect and build
 
@@ -309,7 +280,7 @@ Workers & Pages → Create → Pages → Connect to Git → pick the repository.
 | Build output directory | `dist`          |
 | Root directory         | `/`             |
 
-Environment variables, for **both** Production and Preview:
+Environment variables, for both Production and Preview:
 
 | Variable                 | Value                                        |
 | ------------------------ | -------------------------------------------- |
@@ -324,38 +295,34 @@ Environment variables, for **both** Production and Preview:
 | `VITE_DEFAULT_LOCALE`    | `ca`                                         |
 | `VITE_TIME_ZONE`         | `Europe/Madrid`                              |
 | `VITE_SUPABASE_URL`      | `https://<ref>.supabase.co`                  |
-| `VITE_SUPABASE_ANON_KEY` | the project's anon key — public by design    |
+| `VITE_SUPABASE_ANON_KEY` | the project's anon key, public by design     |
 | `VITE_WHATSAPP_URL`      | the group invite link; public, may be empty  |
 | `VITE_SITE_URL`          | `https://<project>.pages.dev`, no slash      |
 
 `VITE_SITE_URL` only feeds the link-preview image (`og:image` must be an
-absolute URL); empty, the build works and the preview loses its picture. The
-image itself is `public/og-image.png`, rendered from the same local SVG.
-Run `node scripts/make-og-image.mjs --icons` with Node 24 and Chrome or
-Chromium to regenerate all PNGs. Set `CHROME_PATH` if needed. For a fork,
-set `APP_ICON_SVG` to a local SVG with a six-digit root fill and
-`APP_ICON_BACKGROUND` to its six-digit hex background. Without `--icons`
-the script updates only the preview.
+absolute URL). If it is empty, the build works and the preview has no picture.
+The image is `public/og-image.png`, rendered from the same local SVG. Run
+`node scripts/make-og-image.mjs --icons` with Node 24 and Chrome or Chromium to
+regenerate all PNGs. Set `CHROME_PATH` if needed. For a fork, set `APP_ICON_SVG`
+to a local SVG with a six-digit root fill and `APP_ICON_BACKGROUND` to its
+six-digit hex background. Without `--icons` the script updates only the preview.
 
-The artwork is opt-in. With `VITE_APP_LOGO=comi` the interface and shared
-cards use the local cream vector. With an empty or unknown value they use
-`VITE_APP_SHORT_NAME` (including `CI`). Changing the name alone never
-selects a logo. Forks should also replace the static icons and preview image.
-The two Latin WOFF2 subsets are served locally. The font packages include
-their OFL licences.
+The artwork is opt-in. With `VITE_APP_LOGO=comi` the interface and shared cards
+use the local cream vector. With an empty or unknown value they use
+`VITE_APP_SHORT_NAME` (including `CI`). Changing the name alone never selects a
+logo. Forks should also replace the static icons and preview image. The two Latin
+WOFF2 subsets are served locally. The font packages include their OFL licences.
 
-Paste the hex colours plain, with no quotes. The quoting rule in
-`.env.example` is a dotenv quirk and does not apply here.
+Paste the hex colours plain, with no quotes. The quoting rule in `.env.example`
+is a dotenv quirk and doesn't apply here.
 
-Forget one of `VITE_APP_NAME`, `VITE_APP_SHORT_NAME`, `VITE_SUPABASE_URL` or
-`VITE_SUPABASE_ANON_KEY` and the build stops with a message naming exactly
-which. That is deliberate: the alternative is a deploy that succeeds and shows
-`%VITE_APP_NAME%` in the title bar.
+If `VITE_APP_NAME`, `VITE_APP_SHORT_NAME`, `VITE_SUPABASE_URL` or
+`VITE_SUPABASE_ANON_KEY` is missing, the build stops and names it.
 
-`public/_headers` is copied into `dist` and picked up automatically. It stops
-the HTTP cache holding a stale `index.html` or `sw.js`, which is what would
-otherwise show pre-reveal content after a reveal. There is no `_redirects`
-file, on purpose: see the comment in `_headers`.
+`public/_headers` is copied into `dist` and picked up automatically. It stops the
+HTTP cache holding a stale `index.html` or `sw.js`, which would show pre-reveal
+content after a reveal. There is no `_redirects` file: see the comment in
+`_headers`.
 
 Deploy. Note the URL: `https://<project>.pages.dev`.
 
@@ -363,28 +330,27 @@ Deploy. Note the URL: `https://<project>.pages.dev`.
 
 Authentication → URL Configuration.
 
-**Site URL**
+Site URL:
 
 ```
 https://<project>.pages.dev
 ```
 
-**Redirect URLs** — the second line covers preview deploys, which get a
-different hostname on every pull request:
+Redirect URLs. The second line covers preview deploys, which get a different
+hostname on every pull request.
 
 ```
 https://<project>.pages.dev/**
 https://*.<project>.pages.dev/**
 ```
 
-No rebuild is needed after this. The app derives its redirect from
-`window.location.origin` at run time, so it follows whatever address it is
-served from.
+No rebuild is needed. The app takes its redirect from `window.location.origin` at
+run time.
 
 ### 7. GitHub — the keepalive URLs and keys
 
-Settings → Secrets and variables → Actions. The URLs go under **Variables**,
-the anon keys under **Secrets**:
+Settings → Secrets and variables → Actions. The URLs go under Variables, the anon
+keys under Secrets:
 
 | Name                        | Kind     | Value                                   |
 | --------------------------- | -------- | --------------------------------------- |
@@ -393,21 +359,19 @@ the anon keys under **Secrets**:
 | `STAGING_SUPABASE_URL`      | Variable | Staging, `https://<ref>.supabase.co`    |
 | `STAGING_SUPABASE_ANON_KEY` | Secret   | Staging's anon key                      |
 
-Free-tier projects pause after a week without activity, and over the summer
-that will happen. The workflow runs every day and reads one row from each
-project, production and Staging separately, so one being down does not skip
-the other and the run turns red showing which. An empty variable or secret
-fails the job with a message naming it. A Variable and a Secret with the same
-name are different things, so a key saved in the wrong tab reads as empty.
+Free-tier projects pause after a week without activity, which will happen over
+the summer. The workflow runs every day and reads one row from each project,
+production and Staging separately, so the run turns red showing which one is
+down. An empty variable or secret fails the job with a message naming it. A key
+saved in the wrong tab reads as empty.
 
-To check it, run `gh workflow run keepalive.yml` (it only works once the file
-is on `main`) and open the run: both `ping (production)` and `ping (staging)`
-must be green and print `production: HTTP 200` / `staging: HTTP 200`.
+To check it, run `gh workflow run keepalive.yml` (it only works once the file is
+on `main`) and open the run: both `ping (production)` and `ping (staging)` must
+be green and print `production: HTTP 200` / `staging: HTTP 200`.
 
-Note that GitHub also disables scheduled workflows in a public repository
-after 60 days with no commits, and emails the owner — so the thing keeping the
-database awake falls asleep first if work stops. Treat that email as an action
-item.
+GitHub also disables scheduled workflows in a public repository after 60 days
+with no commits, and emails the owner. Act on that email, or the databases will
+pause.
 
 ### 8. Supabase — make the first person the owner
 
@@ -422,60 +386,52 @@ update public.profiles
  where id = (select id from auth.users where email = 'you@example.com');
 ```
 
-This is the one thing that cannot be done from the app, and that is deliberate.
-`admin_set_member_role` refuses anybody who is not already an admin, and the
-`owner` role on top of that refuses anybody who is not already an owner — so
-with an empty table there is no first move. The SQL editor has one because it
-runs as `postgres`, and the trigger that protects `role` and `estat` only fires
-for `authenticated`.
+This is the one step that can't be done from the app. `admin_set_member_role`
+refuses anybody who is not an admin, and only an owner can grant the `owner`
+role. The SQL editor runs as `postgres`, and the trigger that protects `role` and
+`estat` only fires for `authenticated`.
 
-Make the first account `owner` and not `admin`. Only an owner can grant the
-owner role, so an installation whose first account is merely an admin can never
-have one. From here on nothing else needs the editor: an owner or an admin
-names the rest of the junta from _Qui la porta_, and every one of those
-changes lands in `audit_log`. This first one does not — it happened outside the
-function that writes the trail, which is worth knowing when you read it back.
+Make the first account `owner`. If it is only an admin, the installation can
+never have an owner. After this, an owner or an admin names the rest of the junta
+from _La junta_ (under _Configuració_), and every change goes to `audit_log`.
+This first one does not.
 
-If somebody signs in and sees "encara ets a la llista d'espera", that is the
-same table: they are `pendent` until the junta approves them from
-_Invitacions_. A pending member can look around but cannot sign up for anything
-and has no QR, because the door would turn them away.
+If somebody signs in and sees "La junta t'ha d'acceptar", they are `pendent`
+until the junta accepts them from _Invitacions_, or until they enter an
+invitation code. A pending member can see the calendar but can't sign up for
+anything and has no QR.
 
 ### 9. Supabase — the reveal notification (optional)
 
 The app works without this. «Avisa'm» records the interest either way, and
-whoever pressed it finds the event at the top of their home screen the first
-time they open the app after the reveal — that is the promise, and it needs no
-notification. What this step adds is the phone buzzing on the day.
+whoever pressed it finds the event at the top of their home screen the first time
+they open the app after the reveal. This step makes the phone buzz on the day.
 
-On iOS a PWA only receives notifications if the person has added it to their
-home screen.
+On iOS a PWA only receives notifications if the person has added it to their home
+screen.
 
-Generate a key pair. The public half ships in the bundle; the private half
-signs, and must never be in this repo:
+Generate a key pair. The public half ships in the bundle. The private half signs
+and must never be in this repo.
 
 ```
 npx web-push generate-vapid-keys
 ```
 
-Then, in three places:
+Then:
 
-1. **Cloudflare Pages** → the build environment → `VITE_VAPID_PUBLIC_KEY` =
-   the public key. Without it the app never asks for the permission, which is
-   the correct behaviour for an installation that has not set this up.
+1. Cloudflare Pages → the build environment → `VITE_VAPID_PUBLIC_KEY` = the
+   public key. Without it the app never asks for the permission.
 
-2. **Deploy the function**, which is also what makes it appear in the
-   dashboard at all — before this there is nothing under Edge Functions to
-   click on:
+2. Deploy the function. Until then nothing shows under Edge Functions in the
+   dashboard.
 
    ```
    npx supabase functions deploy reveal-push
    ```
 
-3. **The secrets.** They belong to the **project**, not to one function:
-   Supabase → Project Settings → Edge Functions → Secrets, or from here with
-   `npx supabase secrets set NAME=value`. Every function sees all of them, so
-   there is no per-function panel to look for.
+3. Set the secrets. They belong to the project, not to one function: Supabase →
+   Project Settings → Edge Functions → Secrets, or from here with
+   `npx supabase secrets set NAME=value`. Every function sees all of them.
 
    | Name                | Value                                    |
    | ------------------- | ---------------------------------------- |
@@ -486,11 +442,10 @@ Then, in three places:
    | `APP_ORIGIN`        | the site's address, no trailing slash    |
 
    `SUPABASE_URL` and `SUPABASE_ANON_KEY` are not in that list because the
-   runtime injects them, and `reveal-push` uses neither: it holds no database
-   credential at all.
+   runtime injects them, and `reveal-push` uses neither.
 
-4. **Supabase → SQL editor**, so the cron can reach the function. Leave this
-   for last: it is what arms the job. The same token, and the function's URL:
+4. Supabase → SQL editor, so the cron can reach the function. Do this last: it is
+   what arms the job. Use the same token, and the function's URL.
 
    ```sql
    select vault.create_secret('<REVEAL_PUSH_TOKEN>', 'reveal_push_token');
@@ -498,89 +453,73 @@ Then, in three places:
      'https://<ref>.supabase.co/functions/v1/reveal-push', 'reveal_push_url');
    ```
 
-Why a shared token and not the anon key: the anon key is public — it ships in
-the browser bundle — so `verify_jwt` cannot tell our cron from a stranger.
-`reveal-push` is the only function in the project with `verify_jwt = false`,
-and the token in its first lines is what replaces it. What it can do if
-somebody gets past that door is limited by design: it holds no database
-credential at all and only knows how to encrypt and post whatever arrives in
-the request body. The database decides who gets told and what it says.
+The anon key is public, so `verify_jwt` can't tell our cron from a stranger.
+`reveal-push` is the only function with `verify_jwt = false` and checks
+`REVEAL_PUSH_TOKEN` instead. It holds no database credential: it only encrypts
+and sends what arrives in the request body.
 
 Until the two `vault` secrets exist, the cron logs a warning every minute and
-sends nothing. That is deliberate — a scheduled job failing silently is worse
-than one that is not there.
+sends nothing.
 
 ### 10. Test it on an iPhone
 
-See _Checking the iPhone round trip_ above. Do it before the first event, not
-after.
+See [Checking the iPhone round trip](#checking-the-iphone-round-trip). Do it
+before the first event.
 
 ### If you ever turn the email fallback back on
 
 `VITE_AUTH_EMAIL_FALLBACK=true` is only half of it. The email templates in
-`supabase/templates/` are wired up in `config.toml`, which is local-only, so
-they have to be pasted into Authentication → Emails in the dashboard as well.
-Otherwise the association's first contact with a new member is Supabase's
-English default. Turn _Confirm email_ off there too, so the sign-in link is the
-confirmation rather than a second step.
+`supabase/templates/` are wired up in `config.toml`, which is local-only, so they
+also have to be pasted into Authentication → Emails in the dashboard. Otherwise
+new members get Supabase's English default. Turn _Confirm email_ off there too,
+so the sign-in link is the confirmation.
 
 ## Security
 
-**The anon key is public by design.** It ships in the JavaScript bundle and is
-visible in devtools. Row Level Security is the only boundary, so every table
-has policies and every policy has a test.
+The anon key is public by design. It ships in the JavaScript bundle and is
+visible in devtools. Row Level Security is the only boundary, so every table has
+policies and every policy has a test.
 
-**The `service_role` key is not in this repo**, not in `.env.example`, not
-commented out, and never in the frontend. It bypasses every policy in
-`supabase/`. It lives as a Supabase Functions secret, and the platform injects
-it into Edge Functions automatically — `reveal-push`, the only Edge Function
-this project has, deliberately does not use it at all: it has no Supabase
-client, and all it can do is encrypt and send whatever the cron hands it.
+The `service_role` key is not in this repo, not in `.env.example`, not commented
+out, and never in the frontend. It bypasses every policy in `supabase/`. It lives
+as a Supabase Functions secret, and the platform injects it into Edge Functions
+automatically. `reveal-push`, the only Edge Function here, doesn't use it: it has
+no Supabase client.
 
-Two test layers, because each is blind to the other's failures:
+There are two test layers:
 
-- **pgTAP** (`supabase/tests/`) asserts what has no HTTP signature: RLS
-  actually enabled, views that are `security_invoker`, definer functions with a
-  pinned `search_path`, the partial unique index the check-in depends on.
-- **Vitest through PostgREST** (`tests/rls/`) asserts what has no SQL
-  signature: resource embedding, the filtered `count=exact`, the status codes
-  the UI branches on, and the real GoTrue signup path.
+- pgTAP (`supabase/tests/`) checks what has no HTTP signature: RLS enabled, views
+  that are `security_invoker`, definer functions with a pinned `search_path`, the
+  partial unique index the check-in depends on.
+- Vitest through PostgREST (`tests/rls/`) checks what has no SQL signature:
+  resource embedding, the filtered `count=exact`, the status codes the UI
+  branches on, and the real GoTrue signup path.
 
-Two things worth knowing before writing a query:
+Two things to know before writing a query:
 
-- `profiles` is ordinary: `select('*')` works and carries nothing sensitive.
-  The check-in credential lives in `profile_secret` (own row only, and not
-  readable by admins either) and the phone number in `profile_contact` (own row
-  plus the junta). They are separate tables rather than revoked columns
-  because a revoke made `*` fail, and a guarantee that surfaces as a
-  permission error on an ordinary query is one somebody eventually removes.
-- Scheduled content is filtered with Postgres `now()`. An `if` in React is not
-  hiding anything — the response is in the network tab either way.
+- `select('*')` on `profiles` works and returns nothing sensitive. The check-in
+  credential is in `profile_secret` (own row only, admins can't read it) and the
+  phone number in `profile_contact` (own row plus the junta). They are separate
+  tables because revoking columns made `*` fail.
+- Scheduled content is filtered with Postgres `now()`. An `if` in React hides
+  nothing, because the response is in the network tab.
 
 ### The audit trail, and answering a subject access request
 
-`audit_log` records role changes, membership approvals and payment marks — who
-did what to whom. It exists because the committee turns over every year and
-"who made them an admin?" is otherwise unanswerable six months later.
+`audit_log` records role changes, membership approvals and payment marks: who did
+what to whom.
 
-**Kept for 24 months, then deleted.** Two academic years: long enough for the
-outgoing committee and the next one to be asked about a decision, short enough
-that it is not a permanent record. A `pg_cron` job runs
-`private.purge_audit_log()` nightly at 04:30. Nobody can run it by hand — not
-even an admin — because a trail the people in it can clear is not a trail.
+It is kept for 24 months and then deleted. A `pg_cron` job runs
+`private.purge_audit_log()` nightly at 04:30. Nobody can run it by hand, not even
+an admin.
 
-**A member does not see their own rows in the app.** That is deliberate: the
-trail records what the committee did, and showing somebody a partial view of
-it would mislead more than showing none.
+A member doesn't see their own rows in the app. If someone exercises their right
+of access under GDPR, the association still has to hand over what it holds about
+them, and the app has no screen for that.
 
-**That is a product decision, not a legal one.** If someone exercises their
-right of access under GDPR, the association has to hand over what it holds
-about them, whether or not the interface shows it. Nobody can do that from the
-app, so here is how.
-
-An owner runs this in the Supabase SQL editor. Replace the uuid on the first
-line with the person's profile id — plain SQL, no psql meta-commands, because
-the SQL editor does not support them.
+An owner runs this in the Supabase SQL editor. Replace the uuid on the first line
+with the person's profile id. It is plain SQL, because the SQL editor doesn't
+support psql meta-commands.
 
 ```sql
 -- Everything the association holds about one person.
@@ -625,27 +564,20 @@ select 'registre_fet_per_ell', to_jsonb(al)
   from public.audit_log al, subject s where al.actor_id = s.id;
 ```
 
-`profile_secret` is deliberately absent. It holds one QR token, which is a
-credential rather than information about the person; hand it over and anybody
-holding the export can be checked in as them. If they ask specifically, rotate
-it first.
+`profile_secret` is left out. It holds a QR token, and anybody holding it could
+be checked in as that person. If they ask for it, rotate it first.
 
-**Still to do before launch:** the GDPR notice has to name traceability as a
-purpose for processing, alongside the obvious ones. It is a legitimate purpose
-and a short paragraph, but it has to be written down before the first sign-up,
-not after.
+Still to do before launch: the GDPR notice has to name traceability as a purpose
+for processing, and it has to be written before the first sign-up.
 
 ## Backups
 
-**There is no PITR and there are no managed backups**: this is a free-tier
-project. There is also no nightly job, deliberately — it would need a
-`service_role` key living as a GitHub Actions secret, and that is a credential
-that bypasses every policy in `supabase/` sitting in one more place. Whether
-that trade should change is open: see "Monthly checklist" below.
+This is a free-tier project, so there is no PITR and there are no managed
+backups. There is no nightly job either, because it would need the `service_role`
+key as a GitHub Actions secret. See the monthly checklist below.
 
-So the policy is manual and it is a habit: **a full backup before every round
-of migrations**, downloaded locally, kept outside this repository. A full
-backup is three SQL files and the bucket files.
+Take a full backup before every round of migrations, download it and keep it
+outside this repository. A full backup is three SQL files and the bucket files.
 
 ### The database
 
@@ -655,35 +587,28 @@ npx supabase db dump --linked --data-only -s public,private,auth -f <somewhere>/
 npx supabase db dump --linked --role-only -f <somewhere>/<date>-roles.sql
 ```
 
-**`auth` is not optional.** `public.profiles.id` references `auth.users(id)`, so
-a `public`-only dump does not restore: every profile row fails its foreign key
-on the way in, and the rest cascades off that.
+Include `auth`. `public.profiles.id` references `auth.users(id)`, so a
+`public`-only dump doesn't restore.
 
-**`private` is not optional either**, and it is the one that is easy to
-forget because nothing in the app lists it. `private.event_geo` holds the
-coordinates of every event: PostgREST does not expose that schema, so no
-screen would show you they are missing. Restore without it and every event
-silently stops accepting check-in by location. The data dump carries it only
-because `private` is in the `-s` list.
+Include `private`. `private.event_geo` holds the coordinates of every event.
+PostgREST doesn't expose that schema, so no screen shows they are missing, and
+without them check-in by location stops working.
 
-Do not add `storage` to that list. It would bring the rows of
-`storage.objects` — names, sizes, metadata — and none of the bytes, and those
-rows would collide with the buckets the migrations already create. The files
-are copied separately, below, and uploading them is what recreates the rows.
+Do not add `storage` to the list. It would dump the rows of `storage.objects`
+without the files, and those rows would collide with the buckets the migrations
+create. The files are copied separately, and uploading them recreates the rows.
 
-The data file starts with `set session_replication_role = replica`, so
-triggers and foreign keys do not fire while it loads. That is what lets it
-load in table order without an audit row for every insert.
+The data file starts with `set session_replication_role = replica`, so triggers
+and foreign keys don't fire while it loads.
 
-Check the dump rather than trusting it: `grep -c 'private"."event_geo"'` on the
-data file, and count the tuples of `profiles` and `events` against the project.
+Check the dump: `grep -c 'private"."event_geo"'` on the data file, and count the
+tuples of `profiles` and `events` against the project.
 
 ### The bucket files
 
-Five buckets, from `supabase/config.toml` and the storage migrations:
-`event-covers`, `door-photos`, `event-photos`, `gimcana-photos`, `avatars`.
-All are private. The CLI copies one path at a time, so one recursive copy per
-bucket:
+There are five buckets, from `supabase/config.toml` and the storage migrations:
+`event-covers`, `door-photos`, `event-photos`, `gimcana-photos`, `avatars`. All
+are private. The CLI copies one path at a time, so copy each bucket recursively:
 
 ```
 for b in event-covers door-photos event-photos gimcana-photos avatars; do
@@ -691,51 +616,47 @@ for b in event-covers door-photos event-photos gimcana-photos avatars; do
 done
 ```
 
-`npx supabase storage ls -r --linked ss:///<bucket>` lists a bucket, which is
-how to compare file counts afterwards. If a bucket is added in a migration,
-add it to that loop; `grep -rn "storage.buckets" supabase/migrations` finds
-them.
+`npx supabase storage ls -r --linked ss:///<bucket>` lists a bucket, to compare
+file counts afterwards. If a migration adds a bucket, add it to the loop;
+`grep -rn "storage.buckets" supabase/migrations` finds them.
 
 ### What a dump does not carry
 
-The Vault, where `reveal_push_url` and `reveal_push_token` live. Restore into a
-fresh project and the reveal notifications stop going out, silently, until
-somebody puts both secrets back by hand (section 9 above).
+The Vault, where `reveal_push_url` and `reveal_push_token` live. After restoring
+into a new project, reveal notifications stop until both secrets are put back by
+hand (step 9).
 
 The `pg_cron` jobs: `purge-audit-log`, `send-reveal-pushes`,
-`purga-avis-pendents` and `purga-dades-viatger`. They live in the `cron`
-schema, which is not in the dump. The migrations that create them (10, 47, 87
-and 90) re-run them; a restore that skips the migrations has no jobs and
-nothing says so.
+`purga-avis-pendents` and `purga-dades-viatger`. They live in the `cron` schema,
+which is not in the dump. Migrations 10, 47, 87 and 90 create them, so a restore
+that skips the migrations has no jobs.
 
 ### Restoring
 
 Order matters.
 
 1. A new project, with `pg_cron` and `pg_net` enabled first (deploy step 1).
-2. Roles: `psql … -f <date>-roles.sql`. One line may fail on a role that only
-   the managed platform has (`supabase_realtime_admin`); the `ALTER ROLE`
-   lines before it are the ones that matter.
+2. Roles: `psql … -f <date>-roles.sql`. One line may fail on a role that only the
+   managed platform has (`supabase_realtime_admin`). The `ALTER ROLE` lines
+   before it are the ones that matter.
 3. Schema: `<date>-schema.sql`, then data: `<date>-data.sql`. Use
-   `supabase_admin` locally; on a hosted project the `postgres` role is what
-   you have. A hosted project already has its own `auth` tables at the
-   current version, so expect a block of "already exists" and "multiple
-   primary keys" errors from the `auth` part of the schema file. They are
-   noise; anything about `public` or `private` is not.
+   `supabase_admin` locally; on a hosted project you have the `postgres` role. A
+   hosted project already has its own `auth` tables, so expect "already exists"
+   and "multiple primary keys" errors from the `auth` part of the schema file.
+   Ignore those. Errors about `public` or `private` are real.
 4. The bucket files, bucket by bucket, the other way round:
    `npx supabase storage cp -r --linked "<somewhere>/<date>-storage/<bucket>" "ss:///<bucket>"`.
-5. The Vault secrets and the four cron jobs, if the migrations did not run.
+5. The Vault secrets, and the four cron jobs if the migrations didn't run.
 6. Check: row counts of `profiles`, `events` and `auth.users`, that
    `private.event_geo` is populated, `select jobname from cron.job`, and one
-   cover photo that actually opens in the app.
+   cover photo that opens in the app.
 
-What was rehearsed in local, from a dump of the shared development database
-into an empty database in a throwaway container of the same Postgres image:
-the schema file loaded with zero errors, the data file with zero errors, and
-the counts matched (59 profiles, 12 events, 59 users and 59 identities). A
-dump taken from that restored database brought `private.event_geo` back with
-a row in it, and the same dump without `private` in `-s` did not. What is
-**not** proven: the bucket copy (the CLI call was checked against `--help`,
+This was rehearsed locally, from a dump of the shared development database into
+an empty database in a throwaway container of the same Postgres image. The schema
+and data files loaded with zero errors and the counts matched (59 profiles, 12
+events, 59 users and 59 identities). A dump taken from the restored database had
+`private.event_geo` with a row in it, and the same dump without `private` in `-s`
+did not. Not tested: the bucket copy (the CLI call was checked against `--help`,
 not run), a restore into a real hosted project, and the Vault and cron steps
 beyond creating a secret and a job by hand.
 
@@ -745,180 +666,163 @@ beyond creating a secret and a job by hand.
 - Count `private.event_geo` and `storage.objects` in the dump against the
   project.
 - Open the newest dump in a text editor and check it is not empty.
-- Keep the last three; delete older ones.
+- Keep the last three and delete older ones.
 - Once a term, restore the newest into the Staging project and open the app.
 
-Automating this is undecided: either a private repository in the organisation
-with an `age`-encrypted dump taken by a read-only role, or this checklist done
-by hand each month. Tracked in
-[#24](https://github.com/Comissio-Cultural-i-de-Festes/app/issues/24); until it
-is decided the checklist is the policy.
+Automating this is undecided: a private repository in the organisation with an
+`age`-encrypted dump taken by a read-only role, or this checklist by hand each
+month. It is tracked in
+[#24](https://github.com/Comissio-Cultural-i-de-Festes/app/issues/24), and until
+then the checklist is the policy.
 
 ## Handover
 
-The committee turns over every year, and the app outlives every committee. This
-section is what the incoming one needs to take it over without calling anybody:
-what exists, who must own it, and what to do in June. It does not repeat how
-things work; it points at the section that does.
+The committee changes every year. This section is what the incoming one needs:
+what exists, who must own it and what to do in June. It links to the sections
+that explain how each thing works.
 
 ### Accounts and services
 
-Owners are **roles, not people**. A credential that belongs to a person leaves
-with them; one that belongs to "the treasurer" or "the secretary" is passed on
-with the post. Every credential below also has a copy in the committee's shared
-password manager, which is the one place nobody has to ask a predecessor for.
+Each account is owned by a role (the treasurer, the secretary), not by a person.
+Every credential below also has a copy in the committee's shared password
+manager.
 
 | Service                            | What it is                                                                                                                                                            | Owner (role)                            | Where the credential lives                                                           | If it is lost                                                                                                                                                  |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GitHub organisation                | The code, CI, and the daily keepalive ([step 7](#7-github--the-keepalive-urls-and-keys)). Two-factor authentication must be required of every member ([#33][i33]).    | Two or more organisation owners, always | Each person's own account, with 2FA; recovery codes in the shared manager            | With a single owner gone, nobody can add the next one and the repository is frozen. That is why there are two.                                                 |
-| Supabase, production and Staging   | The database, auth, storage and the Edge Function. Two projects, each with its own `<project-ref>`. Everything else depends on these.                                 | The technology role                     | The account's login; the database passwords and both anon keys in the shared manager | Nobody can push a migration, take a backup or read the logs. Support can recover an account only if the sign-up address still receives mail.                   |
-| Google Cloud                       | The OAuth client behind _Entra amb Google_ ([step 3](#3-google-cloud--the-production-oauth-client)). The consent screen must read **In production** ([#32][i32]).     | The same role as Supabase               | The Google account that owns the project; client ID and secret in the shared manager | Nobody can sign in. If the screen says _Testing_, only accounts added by hand can enter and nothing says why.                                                  |
-| Cloudflare Pages                   | Hosting and the build. Holds every `VITE_*` variable of `.env.example` (`VITE_APP_NAME`, `VITE_SUPABASE_URL`, `VITE_SITE_URL`, `VITE_VAPID_PUBLIC_KEY` and the rest). | The same role as Supabase               | The account's login; a copy of the variables list in the shared manager              | The site cannot be rebuilt. The live one keeps working until the next deploy. The values are public, but nobody remembers all of them.                         |
-| VAPID keys and `REVEAL_PUSH_TOKEN` | The private key that signs the reveal notifications, and the token the cron presents to `reveal-push` ([step 9](#9-supabase--the-reveal-notification-optional)).      | The same role as Supabase               | Supabase secrets **and** the shared manager. The private half is nowhere else.       | Not recoverable. A new pair can be generated, but every subscription made with the old public key stops working and members have to allow notifications again. |
+| GitHub organisation                | The code, CI and the daily keepalive ([step 7](#7-github--the-keepalive-urls-and-keys)). Two-factor authentication must be required of every member ([#33][i33]).     | Two or more organisation owners, always | Each person's own account, with 2FA; recovery codes in the shared manager            | If the only owner leaves, nobody can add the next one and the repository is frozen.                                                                            |
+| Supabase, production and Staging   | The database, auth, storage and the Edge Function. Two projects, each with its own `<project-ref>`.                                                                   | The technology role                     | The account's login; the database passwords and both anon keys in the shared manager | Nobody can push a migration, take a backup or read the logs. Support can recover an account only if the sign-up address still receives mail.                   |
+| Google Cloud                       | The OAuth client behind _Entra amb Google_ ([step 3](#3-google-cloud--the-production-oauth-client)). The consent screen must read _In production_ ([#32][i32]).       | The same role as Supabase               | The Google account that owns the project; client ID and secret in the shared manager | Nobody can sign in. If the screen says _Testing_, only accounts added by hand can sign in, with no explanation.                                                |
+| Cloudflare Pages                   | Hosting and the build. Holds every `VITE_*` variable of `.env.example` (`VITE_APP_NAME`, `VITE_SUPABASE_URL`, `VITE_SITE_URL`, `VITE_VAPID_PUBLIC_KEY` and the rest). | The same role as Supabase               | The account's login; a copy of the variables list in the shared manager              | The site cannot be rebuilt. The live one keeps working until the next deploy. The values are public, but keep the list.                                        |
+| VAPID keys and `REVEAL_PUSH_TOKEN` | The private key that signs the reveal notifications, and the token the cron presents to `reveal-push` ([step 9](#9-supabase--the-reveal-notification-optional)).      | The same role as Supabase               | Supabase secrets and the shared manager. The private half is nowhere else.           | Not recoverable. A new pair can be generated, but every subscription made with the old public key stops working and members have to allow notifications again. |
 | WhatsApp group                     | Where the committee reaches members, and where `VITE_WHATSAPP_URL` points: "ask for an invitation there".                                                             | The president or the secretary          | The admin role inside the group; the invite link in the shared manager               | The invite link on the door screen stops working, so people who need an invitation have nowhere to ask. A new link means changing `VITE_WHATSAPP_URL`.         |
 
 [i32]: https://github.com/Comissio-Cultural-i-de-Festes/app/issues/32
 [i33]: https://github.com/Comissio-Cultural-i-de-Festes/app/issues/33
 
-Two of those are open checks rather than facts, and the first June is when to
-close them:
+Two of these still have to be checked, in the first June:
 
-- **Google Cloud belongs to the association and not to a person.** Open the
-  project in the console and see whose it is, then _Google Auth Platform →
-  Audience_ and check the publishing status. With only the basic scopes that
-  sign-in asks for, _In production_ costs nothing and needs no verification
-  ([#32][i32]).
-- **The private VAPID key and `REVEAL_PUSH_TOKEN` are in the shared manager.**
-  Supabase shows that a secret exists but never what it says, so the only copy
-  that can be read is the one somebody saved ([#32][i32]).
+- Google Cloud belongs to the association and not to a person. Open the project
+  in the console and see whose it is, then _Google Auth Platform → Audience_ and
+  check the publishing status. With only the basic sign-in scopes, _In
+  production_ costs nothing and needs no verification ([#32][i32]).
+- The private VAPID key and `REVEAL_PUSH_TOKEN` are in the shared manager.
+  Supabase shows that a secret exists but not its value ([#32][i32]).
 
 ### The June handover
 
-Do this when the new junta takes over, ideally together with the old one and
-before the summer. Over July and August nobody is watching, which is exactly
-when a paused project or a disabled workflow goes unnoticed.
+Do this when the new junta takes over, with the old one if possible, and before
+the summer. In July and August nobody is watching for a paused project or a
+disabled workflow.
 
-1. **Roles in the app.** The outgoing owner hands ownership over from
-   _Qui la porta_, under _Traspassa la propietat_ (`admin_transfer_owner`).
-   It takes two steps, there is always exactly one owner, and the old one
-   becomes an admin. Then the new owner names the rest of the junta and
-   demotes whoever left. Read the result back in the audit trail on the same
-   screen. If the owner's Google account is gone before they hand it over,
-   somebody has to fix it in the database: see
+1. Roles in the app. The outgoing owner hands over ownership from _La junta_
+   (under _Configuració_), with _Traspassa la propietat_
+   (`admin_transfer_owner`). It takes two steps, there is always exactly one
+   owner, and the old one becomes an admin. The new owner then names the rest of
+   the junta, demotes whoever left and reads the latest changes on the same
+   screen. If the owner's Google account is gone before the handover, it has to
+   be fixed in the database: see
    [step 8](#8-supabase--make-the-first-person-the-owner).
-2. **People who are leaving the association.** The junta sets their status to
-   `baixa` in the app rather than deleting them: they stop having access and their
-   points and attendances stay in the history of the course. What to do with
-   their data is the last item below.
-3. **The new course.** Set the term dates in the app, as in
+2. People who are leaving the association. The junta sets their status to `baixa`
+   in the app instead of deleting them. They lose access, and their points and
+   attendances stay in the history of the course. For their data, see item 11.
+3. The new course. Set the term dates in the app, as in
    [Term dates, and moving them every year](#term-dates-and-moving-them-every-year).
-   Do it in June for the dates already known and again in September for the
-   rest: a ranking with last year's boundaries is wrong on the first evening.
-4. **The accounts above.** Add the new people to the GitHub organisation (and
-   check it still requires 2FA), Supabase, Google Cloud and Cloudflare, and
-   only then remove the old ones. Remove people from the shared manager too, or
-   rotate what they could read. A departed member who still has the database
-   password or the `service_role` key is the one real risk in here.
-5. **The iPhone round trip.** Run
+   Do it in June for the dates already known and again in September for the rest.
+4. The accounts above. Add the new people to the GitHub organisation (and check
+   it still requires 2FA), Supabase, Google Cloud and Cloudflare, and then remove
+   the old ones. Remove them from the shared manager too, or rotate what they
+   could read, above all the database password and the `service_role` key.
+5. The iPhone round trip. Run
    [Checking the iPhone round trip](#checking-the-iphone-round-trip) on a real
-   phone. Apple changes this behaviour without notice, and nothing else tells
-   you.
-6. **The keepalive.** Open Actions → _keepalive_ and check the last run: both
+   phone.
+6. The keepalive. Open Actions → _keepalive_ and check that the last run has both
    `ping (production)` and `ping (staging)` green. The four names
    (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `STAGING_SUPABASE_URL`,
    `STAGING_SUPABASE_ANON_KEY`) are in
    [step 7](#7-github--the-keepalive-urls-and-keys). Then look at the date of the
    last commit: GitHub switches scheduled workflows off after 60 days without
-   one, and the only warning is an email to the owner, so the new owner must
-   be on an address that is read. If it is off, make a commit or re-enable it
-   from the Actions tab.
-7. **A backup, and a restore.** Take the full backup in [Backups](#backups) and
-   keep it outside the repository. Once a year at least, restore it into
-   Staging and open the app; a backup nobody has restored is a hope. The
-   monthly checklist in that section is the policy in between.
-8. **Secrets.** Check the shared manager against the table above: the database
+   one, and only emails the owner, so the new owner needs an address they read.
+   If it is off, make a commit or re-enable it from the Actions tab.
+7. A backup and a restore. Take the full backup in [Backups](#backups) and keep
+   it outside the repository. At least once a year, restore it into Staging and
+   open the app.
+8. Secrets. Check the shared manager against the table above: the database
    passwords, the Google client secret, the VAPID private key and
-   `REVEAL_PUSH_TOKEN` are all there and still open. Rotate whatever a leaving
-   person could read. Rotating `REVEAL_PUSH_TOKEN` means changing it in the
-   Supabase secrets **and** in the Vault entry `reveal_push_token`
-   ([step 9](#9-supabase--the-reveal-notification-optional)), or the cron is
-   turned away at the door and says so only in the logs.
-9. **Storage.** In Supabase → Storage look at the five buckets listed in
+   `REVEAL_PUSH_TOKEN` are all there and open. Rotate whatever a leaving person
+   could read. Rotating `REVEAL_PUSH_TOKEN` means changing it in the Supabase
+   secrets and in the Vault entry `reveal_push_token`
+   ([step 9](#9-supabase--the-reveal-notification-optional)), or the function
+   rejects the cron and only the logs say so.
+9. Storage. In Supabase → Storage look at the five buckets listed in
    [The bucket files](#the-bucket-files). `gimcana-photos` grows fastest, one
    photo per proof. The app deletes them thirty days after a treasure hunt
    closes, so copy them before then if you want to keep them.
-10. **Free-plan limits.** In each Supabase project's usage page, check
-    database size, storage, egress and monthly active users against the
-    current free-plan limits (they change, so the provider's pricing page is
-    the source, not this README). A project past its ceiling starts refusing
-    work in the middle of an event, which is the worst moment. Cloudflare
-    Pages also has a monthly build limit, which matters in a month with many
-    pull requests.
-11. **Last year's personal data.** The audit trail deletes itself after 24
-    months
-    ([The audit trail](#the-audit-trail-and-answering-a-subject-access-request))
-    and pending notices have their own nightly purge. Nothing else expires:
-    profiles, contacts, points and attendances stay for as long as the
-    database does. Decide as a committee how long that is, write it in the
-    privacy policy, and if it is shorter than forever, delete the rows of the
-    `baixa` members from item 2 once the period is up. Record the decision
-    where the committee keeps decisions.
+10. Free-plan limits. In each Supabase project's usage page, check database size,
+    storage, egress and monthly active users against the current free-plan limits
+    on the provider's pricing page. A project over a limit starts refusing
+    requests, possibly in the middle of an event. Cloudflare Pages has a monthly
+    build limit, which matters in a month with many pull requests.
+11. Last year's personal data. The audit trail deletes itself after 24 months
+    ([The audit trail](#the-audit-trail-and-answering-a-subject-access-request)),
+    and pending notices and traveller details have their own nightly purges.
+    Profiles, contacts, points and attendances stay as long as the database does.
+    Decide as a committee how long that is, write it in the privacy policy, and
+    if it is shorter than forever, delete the rows of the `baixa` members from
+    item 2 once the period is up. Record the decision where the committee keeps
+    decisions.
 
-Where the committee keeps its decisions, and where the shared password manager
-lives, are not things a public repository should say. Write both on the first
-page of whatever the committee hands to the next one, and check in June that
-the new people can open them.
+Don't write in this repository where the committee keeps its decisions or the
+shared password manager. Put both on the first page of what one committee hands
+to the next, and check in June that the new people can open them.
 
 ## Brand colours
 
-The official red is `#db0815` (`--ds-brand-red`), used for the logo by day and
-for filled buttons. Words at reading size use darker or lighter steps of it so
-they stay legible: paper by day, dark during a party. All of them are in
+The official red is `#db0815` (`--ds-brand-red`), used for the logo in the light
+theme and for filled buttons. Text at reading size uses darker or lighter steps
+of it, depending on the theme, so it stays legible. All of them are in
 `src/styles/tokens.css`.
 
-State colours never use the brand hue: the scanner has to be readable in half a
-second, at night, and if red meant both "us" and "rejected" it would not be.
+State colours never use the brand hue, so that "rejected" on the scanner can't be
+mistaken for the association's red.
 
 ## Forking this for another association
 
-1. `src/styles/tokens.css` → the two `MARCA` blocks, day and night. If your
+1. `src/styles/tokens.css` → the two `MARCA` blocks, light and dark. If your
    colour is not red, also check the hues in the `SUPERFÍCIES` blocks.
 2. `src/config/` → the logo and the mascot.
 3. `public/` → the icons, `push-badge.png` and `og-image.png`.
 4. `.env` → name, short name, description, theme colour.
 
-The official red is also written out in `src/features/badges/adhesius.tsx` and
-`src/features/junta/GeoMap.tsx`.
+The official red is also written out in `src/features/badges/adhesius.tsx`,
+`src/features/junta/GeoMap.tsx` and `src/ui/Guarnit/mides.ts`.
 
 ## Conventions
 
-- **Conventional Commits**, in Catalan: `type(scope): lowercase imperative`.
-  Types: `feat` `fix` `chore` `docs` `refactor` `test` `style`. One commit per
-  logical change.
-- **No extra markdown files.** This README and genuinely necessary docs only.
-- Every user-facing string goes through i18next from the first commit.
-  `npm test` fails if a key exists in `ca.json` and is missing from `es.json`
-  or `en.json`.
-- **Copy belongs to the committee, not to whoever wrote the code**, and it
-  lives in two places, not one:
-  - `src/i18n/locales/*.json` — everything on screen.
-  - `supabase/templates/*.html` plus their subjects in `supabase/config.toml`
-    — the sign-in emails. Easy to forget, because nobody on the team sees them
-    once sign-in works. Both carry a link _and_ a six-digit code, and the code
+- Conventional Commits, in Catalan: `type(scope): lowercase imperative`. Types:
+  `feat` `fix` `chore` `docs` `refactor` `test` `style`. One commit per logical
+  change.
+- No extra markdown files. This README and the docs that are really needed.
+- Every user-facing string goes through i18next from the first commit. `npm test`
+  fails if a key exists in `ca.json` and is missing from `es.json` or `en.json`.
+- The copy belongs to the committee, and it lives in two places:
+  - `src/i18n/locales/*.json`: everything on screen.
+  - `supabase/templates/*.html` plus their subjects in `supabase/config.toml`:
+    the sign-in emails. They are easy to forget because nobody on the team sees
+    them once sign-in works. Both carry a link and a six-digit code, and the code
     is not optional: see the note in `magic_link.html`.
 
-  Informal Catalan for actions and empty states; plain and unfunny for errors,
+  Informal Catalan for actions and empty states; plain and serious for errors,
   money, the door and anything legal.
 
-- Interface colours live in `src/styles/tokens.css`. No state colour may use
-  the brand hue; `src/design/states.test.ts` checks it.
-- Fixtures are obviously synthetic — NATO alphabet handles, `@example.test`
+- Interface colours live in `src/styles/tokens.css`. No state colour may use the
+  brand hue; `src/design/states.test.ts` checks it.
+- Fixtures are obviously synthetic: NATO alphabet handles, `@example.test`
   addresses, invented school and venue names. CI greps for real-world
-  identifiers, because the association is small enough that a realistic
-  Catalan name identifies someone even when it was invented.
+  identifiers, because the association is small enough that a realistic Catalan
+  name identifies someone even when it was invented.
 - Run `npm run check` before opening a pull request.
 
 ## Licence
 
-MIT — see `LICENSE`. The association's name and logo are its own and are not
+MIT, see `LICENSE`. The association's name and logo are its own and are not
 covered by it.

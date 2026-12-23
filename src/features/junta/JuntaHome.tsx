@@ -52,6 +52,8 @@ import { Chevron } from '@/ui/Chevron/Chevron'
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 const DAY_MS = 86_400_000
+/** Quant esperen les files de feina perquè hi siguin totes. */
+const ESPERA_FEINA_MS = 1500
 /** Quantes del calendari es veuen sense demanar-ho. */
 const SOON = 4
 const ROW =
@@ -96,7 +98,7 @@ export function JuntaHome() {
 
   // Només informa i porta a Socis (migració 84); no dona de baixa ningú.
   const { llindars } = useNormativa()
-  const { marcats } = useEstatsAvisos()
+  const { marcats, llest: avisosLlests } = useEstatsAvisos()
 
   // Els avisos pendents que esperen: quants n'hi ha, i quants demanen una
   // decisió —ambigus o bloquejats—. Només aquests últims són feina: un pendent
@@ -138,6 +140,23 @@ export function JuntaHome() {
 
   // La feina que no surt de `junta_home`: cada una té la seva fila més avall.
   const altra = marcats + pendentsFeina + perValidar + perVisar + fotos + idees
+  // Les files surten juntes: una per una, cada consulta empenyia avall el calendari que
+  // ja es llegia. Passat `ESPERA_FEINA_MS` surt el que hi hagi, encara que en falti una.
+  const [prouEspera, setProuEspera] = useState(false)
+  const falten =
+    home.data !== undefined &&
+    (!avisosLlests ||
+      [pendents, esperen, proposats, denunciades, propostes].some((q) => q.isPending))
+  useEffect(() => {
+    if (!falten) return
+    const timer = setTimeout(() => {
+      setProuEspera(true)
+    }, ESPERA_FEINA_MS)
+    return () => {
+      clearTimeout(timer)
+    }
+  }, [falten])
+  const llegint = falten && !prouEspera
   // Amb una d'aquestes sense llegir, un zero no vol dir que no hi hagi res.
   const extraFallides = [pendents, esperen, proposats, denunciades, propostes].filter(
     (q) => q.isError && q.data === undefined,
@@ -201,7 +220,7 @@ export function JuntaHome() {
       <Heading
         title={t('junta.home.work')}
         aside={
-          home.data === undefined || senseSaber
+          home.data === undefined || llegint || senseSaber
             ? undefined
             : t('junta.home.workCount', {
                 count: workCount(home.data, porta, altra),
@@ -209,7 +228,7 @@ export function JuntaHome() {
         }
       />
 
-      {door.kind === 'loading' ? (
+      {door.kind === 'loading' || llegint ? (
         <WorkSkeleton />
       ) : home.data === undefined || senseSaber ? (
         <div className={`flex items-center gap-6 pt-6 ${GUTTER}`}>
@@ -780,7 +799,7 @@ function WorkSkeleton() {
       {[0, 1, 2].map((i) => (
         <div
           key={i}
-          className={`flex min-h-[64px] items-center gap-6 border-t border-surface-4 py-6 ${GUTTER}`}
+          className={`flex min-h-[76px] items-center gap-6 border-t border-surface-4 py-6 ${GUTTER}`}
         >
           <SkeletonBar w="w-[38px]" h="h-[28px]" />
           <div className="flex-1">
@@ -796,7 +815,7 @@ function WorkSkeleton() {
 function CalendarSkeleton() {
   return (
     <Skeleton className="mt-6">
-      {[0, 1].map((i) => (
+      {[0, 1, 2, 3].map((i) => (
         <div
           key={i}
           className={`flex min-h-[58px] items-center gap-6 border-t border-surface-4 py-6 ${GUTTER}`}

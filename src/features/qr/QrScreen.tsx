@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { InviteCodeSheet } from '@/features/session/InviteCodeSheet'
+import { storedUser } from '@/features/session/storedSession'
 import { useMyProfile } from '@/features/session/useMyProfile'
 import { useUserId } from '@/features/session/useUserId'
 import type { Escola } from '@/lib/model'
@@ -13,6 +14,9 @@ import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { QrCard } from './QrCard'
 import { qrQuery, readCachedToken } from './api'
+
+/** Només per la llargada: no es veu ni es llegeix. */
+const NOM_CORRENT = 'Nom Cognom'
 
 /** La targeta blanca, la mateixa mida, mentre el codi arriba. */
 function QrSkeleton() {
@@ -31,7 +35,7 @@ function QrSkeleton() {
 export function QrScreen() {
   const { t } = useTranslation()
   const userId = useUserId()
-  const { data: profile } = useMyProfile()
+  const { data: profile, isLoading: esperantNom } = useMyProfile()
   const [asking, setAsking] = useState(false)
 
   // Un perfil no actiu no té token i es diu abans de demanar-lo. Només amb el perfil
@@ -151,7 +155,12 @@ export function QrScreen() {
           <QrSkeleton />
         )
       ) : (
-        <QrCard token={token.data} name={profile?.nombre ?? ''} subtitle={subtitle}>
+        <QrCard
+          token={token.data}
+          name={profile?.nombre ?? ''}
+          subtitle={subtitle}
+          reserva={esperantNom ? (storedUser()?.name ?? NOM_CORRENT) : undefined}
+        >
           <p className="max-w-[330px] text-center text-md [text-wrap:pretty]">{t('qr.howTo')}</p>
           {saved ? (
             <p className="-mt-4 max-w-[330px] text-center text-sm text-fg-muted [text-wrap:pretty]">

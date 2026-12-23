@@ -19,6 +19,11 @@ interface QrCardProps {
   readonly token: string
   readonly name: string
   readonly subtitle?: string
+  /**
+   * El nom encara ha d'arribar. Se li guarda el lloc amb el que diu la sessió, sense
+   * ensenyar-lo perquè pot no ser el del perfil, i el codi no es mou.
+   */
+  readonly reserva?: string | undefined
   readonly children?: ReactNode
 }
 
@@ -26,7 +31,7 @@ export function QrCard(props: QrCardProps) {
   return <QrPass key={props.token} {...props} />
 }
 
-function QrPass({ token, name, subtitle = '', children }: QrCardProps) {
+function QrPass({ token, name, subtitle = '', reserva, children }: QrCardProps) {
   const { t } = useTranslation()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [drawError, setDrawError] = useState(false)
@@ -58,7 +63,12 @@ function QrPass({ token, name, subtitle = '', children }: QrCardProps) {
     <>
       {/* El nom, com un cartell: és el que la porta diu en veu alta. A sobre del codi
           i no a sota, on l'amaga la mà que aguanta el mòbil. */}
-      {name === '' && subtitle === '' ? null : (
+      {reserva !== undefined ? (
+        <div aria-hidden="true" className="invisible w-[min(100%,48svh)] max-w-[430px]">
+          <Titol as="p" text={reserva} alt={0.24} linies={2} />
+          <p className="mt-4 text-lg">&nbsp;</p>
+        </div>
+      ) : name === '' && subtitle === '' ? null : (
         <div className="@container w-[min(100%,48svh)] max-w-[430px]">
           {name === '' ? null : (
             <Titol

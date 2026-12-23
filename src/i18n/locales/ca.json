@@ -405,16 +405,12 @@
   },
   "inside": {
     "now": "Ara mateix",
-    "was": "Aquell vespre",
     "count_one": "{{count}} dins {{where}}",
     "count_other": "{{count}} dins {{where}}",
     "countPast_one": "{{count}} hi va entrar",
     "countPast_other": "{{count}} hi van entrar",
-    "lede": "Els que ja han fitxat.",
-    "ledePast": "Els que van fitxar a la porta.",
     "ofExpected": "de {{count}} apuntats",
     "nobody": "Encara no ha fitxat ningú",
-    "note": "Només se'n veuen unes quantes cares.",
     "link": "Qui hi ha ara dins",
     "linkPast": "Qui hi va entrar"
   },

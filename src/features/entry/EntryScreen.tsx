@@ -246,14 +246,18 @@ export function EntryScreen() {
         {invited ? (
           <p className="mt-[18px] text-md font-bold [text-wrap:pretty]">
             {t('entry.noInvite.question')}{' '}
-            <a
-              href={env.whatsappUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="text-brand-label underline-offset-2 hover:underline"
-            >
-              {t('entry.noInvite.link')}
-            </a>
+            {env.whatsappUrl === null ? (
+              t('entry.noInvite.link')
+            ) : (
+              <a
+                href={env.whatsappUrl}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="text-brand-label underline-offset-2 hover:underline"
+              >
+                {t('entry.noInvite.link')}
+              </a>
+            )}
           </p>
         ) : (
           <p className="mt-[18px] text-md font-bold [text-wrap:pretty]">

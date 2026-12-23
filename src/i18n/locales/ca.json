@@ -127,10 +127,7 @@
       "title": "Demana entrar",
       "lede": "Entra amb Google i la junta t'aprovarà, normalment el mateix dia.",
       "cta": "Entra amb Google",
-      "reassurance": "Del compte agafem el nom, el correu i la foto. Fins que t'aprovin veus els esdeveniments, però no t'hi pots apuntar.",
-      "noCodeLabel": "Sense invitació",
-      "noCodeValue": "Cap codi",
-      "noCodeAside": "Ho aprova la junta"
+      "reassurance": "Del compte agafem el nom, el correu i la foto. Fins que t'aprovin veus els esdeveniments, però no t'hi pots apuntar."
     },
     "app": {
       "title": "Entra",

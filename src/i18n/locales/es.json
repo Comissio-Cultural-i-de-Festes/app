@@ -127,10 +127,7 @@
       "title": "Pide entrar",
       "lede": "Entra con Google y la junta te aprobará, normalmente el mismo día.",
       "cta": "Entra con Google",
-      "reassurance": "De la cuenta cogemos el nombre, el correo y la foto. Hasta que te aprueben ves los eventos, pero no puedes apuntarte.",
-      "noCodeLabel": "Sin invitación",
-      "noCodeValue": "Ningún código",
-      "noCodeAside": "Lo aprueba la junta"
+      "reassurance": "De la cuenta cogemos el nombre, el correo y la foto. Hasta que te aprueben ves los eventos, pero no puedes apuntarte."
     },
     "app": {
       "title": "Entra",

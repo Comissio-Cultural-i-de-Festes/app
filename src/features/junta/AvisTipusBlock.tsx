@@ -12,8 +12,8 @@ import {
   GRAVETAT_MAX,
   GRAVETAT_MIN,
   MAX_RESTA,
+  clauDelNom,
   llegeixTipus,
-  problemaDeLaClau,
   tipusValid,
 } from './avisTipusForm'
 import { avisosKeys, fetchAvisTipus, saveAvisTipus } from './avisosApi'
@@ -43,12 +43,11 @@ export function AvisTipusBlock() {
   const [edits, setEdits] = useState<Record<string, Draft>>({})
   const [saved, setSaved] = useState<string | null>(null)
   const [afegit, setAfegit] = useState<string | null>(null)
-  const [nou, setNou] = useState({ clau: '', etiqueta: '', gravetat: '1', punts: '0' })
+  const [nou, setNou] = useState({ nom: '', gravetat: '1', punts: '0' })
   // Un identificador per fila i un per al formulari de sota: el text que diu
   // per què no es pot desar penja del camp per `aria-describedby`, no crida.
   const errFila = useId()
   const nomFila = useId()
-  const errClau = useId()
   const errNou = useId()
 
   const tipus = useQuery({ queryKey: avisosKeys.tipus(), queryFn: fetchAvisTipus })
@@ -71,8 +70,8 @@ export function AvisTipusBlock() {
     onSuccess: async (_data, v) => {
       // Fotografiat abans de buidar, com fa la pantalla de socis: el missatge ha
       // de sobreviure al formulari que l'ha produït.
-      setAfegit(v.clau)
-      setNou({ clau: '', etiqueta: '', gravetat: '1', punts: '0' })
+      setAfegit(v.etiqueta)
+      setNou({ nom: '', gravetat: '1', punts: '0' })
       await client.invalidateQueries({ queryKey: avisosKeys.tipus() })
     },
   })
@@ -87,13 +86,9 @@ export function AvisTipusBlock() {
   }
 
   const rows = tipus.data
-  const clauNova = nou.clau.trim()
-  const malaClau = problemaDeLaClau(
-    clauNova,
-    rows.map((r) => r.clau),
-  )
+  const nomNou = nou.nom.trim()
   const lecturaNova = llegeixTipus({ gravetat: nou.gravetat, punts: nou.punts })
-  const potCrear = clauNova !== '' && malaClau === null && tipusValid(lecturaNova)
+  const potCrear = nomNou !== '' && tipusValid(lecturaNova)
 
   return (
     <section className="mt-9 border-t border-surface-4 pt-9 pb-9">
@@ -254,34 +249,12 @@ export function AvisTipusBlock() {
 
       {/* ── un de nou ── */}
       <div className="pt-9">
-        <Field label={t('junta.config.avisos.newHeading')} hint={t('junta.config.avisos.newHint')}>
+        <Field label={t('junta.config.avisos.newHeading')}>
           <input
-            value={nou.clau}
+            value={nou.nom}
             onChange={(e) => {
-              setNou((p) => ({ ...p, clau: e.target.value }))
+              setNou((p) => ({ ...p, nom: e.target.value }))
               setAfegit(null)
-            }}
-            type="text"
-            autoComplete="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            aria-label={t('junta.config.avisos.newClau')}
-            placeholder={t('junta.config.avisos.newClau')}
-            aria-invalid={malaClau !== null}
-            aria-describedby={malaClau === null ? undefined : errClau}
-            className={malaClau === null ? INPUT : `${INPUT} border-warning focus:border-warning`}
-          />
-          {malaClau === null ? null : (
-            <p id={errClau} aria-live="polite" className="mt-4 text-sm font-bold text-warning">
-              {malaClau === 'forma'
-                ? t('junta.config.avisos.clauBad')
-                : t('junta.config.avisos.clauTaken')}
-            </p>
-          )}
-          <input
-            value={nou.etiqueta}
-            onChange={(e) => {
-              setNou((p) => ({ ...p, etiqueta: e.target.value }))
             }}
             type="text"
             maxLength={40}
@@ -346,11 +319,14 @@ export function AvisTipusBlock() {
             onClick={() => {
               if (!tipusValid(lecturaNova)) return
               create.mutate({
-                clau: clauNova,
+                clau: clauDelNom(
+                  nomNou,
+                  rows.map((r) => r.clau),
+                ),
                 gravetat: lecturaNova.gravetat,
                 punts_suggerits: lecturaNova.punts_suggerits,
                 ordre: rows.length + 1,
-                etiqueta: nou.etiqueta.trim() === '' ? null : nou.etiqueta.trim(),
+                etiqueta: nomNou,
                 actiu: true,
               })
             }}
@@ -360,7 +336,7 @@ export function AvisTipusBlock() {
 
           <DoneLine
             className="pt-5"
-            message={afegit === null ? null : t('junta.config.avisos.added', { clau: afegit })}
+            message={afegit === null ? null : t('junta.config.avisos.added', { nom: afegit })}
           />
         </Field>
 

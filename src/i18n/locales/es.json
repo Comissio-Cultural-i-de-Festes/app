@@ -1009,7 +1009,6 @@
     "soci": {
       "backLabel": "Su ficha",
       "publicProfile": "Mira su perfil",
-      "publicProfileSub": "Lo que cualquier socio ve de esta persona.",
       "ledger": {
         "title": "El registro de puntos",
         "total": "Total de siempre: {{total}}",
@@ -1018,18 +1017,16 @@
         "empty": "Todavía no tiene ningún punto."
       },
       "adjust": {
-        "title": "Ajusta los puntos",
-        "lede": "Escribe los puntos que faltan o que sobran. Queda como una línea nueva en el registro.",
+        "title": "Dar o quitar puntos",
         "points": "Puntos",
         "pointsHint": "Con signo. «-20» quita veinte.",
-        "pointsPlaceholder": "-20",
+        "pointsPlaceholder": "20",
         "pointsBad": "Un número entero, que no sea cero y que no pase de {{max}}.",
         "note": "Motivo",
         "noteHint": "Lo leerá {{nombre}} en su perfil.",
         "notePlaceholder": "Contados dos veces la misma noche",
         "noteBad": "Falta el motivo.",
         "event": "Evento (opcional)",
-        "eventHint": "Opcional.",
         "eventNone": "Ninguno",
         "save": "Guarda el ajuste",
         "paused": "Sin cobertura. Se enviará cuando vuelva: no cierres la pantalla.",
@@ -1069,7 +1066,6 @@
         "title": "Propón un aviso",
         "lede": "No cuenta hasta que lo valida otra persona de la junta. No se puede borrar.",
         "tipus": "Qué ha pasado",
-        "tipusHint": "El catálogo se toca en «El baremo».",
         "tipusNone": "Elige uno",
         "gravetat": "Gravedad",
         "gravetatHint": "Sugerida: {{gravetat}}.",
@@ -1085,7 +1081,6 @@
         "mesuraPlaceholder": "Reunión el día 3; se compromete a avisar",
         "mesuraBad": "Como mucho {{max}} caracteres.",
         "event": "Evento (opcional)",
-        "eventHint": "Opcional. Si fue en una reunión de junta, el aviso se queda ahí y los puntos van sin evento.",
         "eventNone": "Ninguno",
         "save": "Propón el aviso",
         "sureTitle": "Antes de proponerlo",
@@ -1095,7 +1090,8 @@
         "sureSeen": "Cuando lo valide otra persona de la junta, a {{nombre}} le llegará una notificación y lo verá en su perfil con el motivo. No se puede borrar.",
         "sureCta": "Sí, propónlo",
         "paused": "Sin cobertura. Se enviará cuando vuelva.",
-        "done": "Propuesto: {{tipus}} para {{nombre}}."
+        "done": "Propuesto: {{tipus}} para {{nombre}}.",
+        "open": "Poner un aviso"
       }
     },
     "proposats": {
@@ -1135,7 +1131,6 @@
       "enllacaCta": "Sí, enlázalo",
       "form": {
         "title": "Aviso pendiente",
-        "lede": "Para alguien que aún no tiene cuenta. Cuando se haga socio con este teléfono, el aviso pasará a ser suyo, con la fecha de la falta.",
         "nom": "Nombre",
         "nomHint": "Como lo conocéis. Solo lo ve la junta.",
         "nomBad": "Como mucho {{max}} caracteres.",

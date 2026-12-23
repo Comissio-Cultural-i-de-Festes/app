@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useId, useState } from 'react'
+import { useContext, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { createPortal } from 'react-dom'
 
 import { profileScreenKeys } from '@/features/profile/api'
 import { formatDayMonth } from '@/i18n/format'
@@ -16,6 +17,7 @@ import { avisa, avisosKeys, fetchAvisTipus } from './avisosApi'
 import { clauEstat, clauQueFerEstat, escaloNou } from './estatAvisos'
 import { Field, INPUT } from './formBits'
 import { GravetatTria } from './GravetatTria'
+import { LlocAvis } from './llocAvis'
 import { SortirSenseDesar } from './SortirSenseDesar'
 import { fetchAjustEvents, memberPointsKeys } from './memberPointsApi'
 import { useNormativa } from './useNormativa'
@@ -41,6 +43,7 @@ export function AvisForm({
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   const client = useQueryClient()
+  const lloc = useContext(LlocAvis)
 
   const [tipus, setTipus] = useState('')
   const [punts, setPunts] = useState('')
@@ -122,7 +125,7 @@ export function AvisForm({
     if (!gravetatTocada) setGravetat(row?.gravetat ?? null)
   }
 
-  return (
+  const form = (
     <div className="mt-10 border border-surface-8 bg-surface-2 p-9">
       {/* Punts i gravetat es precarreguen del tipus: només compten si es toquen. */}
       <SortirSenseDesar
@@ -135,7 +138,7 @@ export function AvisForm({
         {t('junta.soci.avis.lede')}
       </p>
 
-      <Field label={t('junta.soci.avis.tipus')} hint={t('junta.soci.avis.tipusHint')}>
+      <Field label={t('junta.soci.avis.tipus')}>
         <select
           value={tipus}
           onChange={(e) => {
@@ -245,7 +248,7 @@ export function AvisForm({
         </p>
       ) : null}
 
-      <Field label={t('junta.soci.avis.event')} hint={t('junta.soci.avis.eventHint')}>
+      <Field label={t('junta.soci.avis.event')}>
         <select
           value={eventId}
           onChange={(e) => {
@@ -340,4 +343,7 @@ export function AvisForm({
       ) : null}
     </div>
   )
+
+  if (lloc === undefined) return form
+  return lloc === null ? null : createPortal(form, lloc)
 }

@@ -135,10 +135,6 @@ export function AvisPendentFormScreen() {
       />
 
       <div className={`pt-8 ${GUTTER}`}>
-        <p className="pb-9 text-md text-fg-secondary [text-wrap:pretty]">
-          {t('junta.pendents.form.lede')}
-        </p>
-
         <Field label={t('junta.pendents.form.nom')} hint={t('junta.pendents.form.nomHint')}>
           <input
             value={nom}
@@ -189,7 +185,7 @@ export function AvisPendentFormScreen() {
           />
         </Field>
 
-        <Field label={t('junta.soci.avis.tipus')} hint={t('junta.soci.avis.tipusHint')}>
+        <Field label={t('junta.soci.avis.tipus')}>
           <select
             value={tipus}
             onChange={(e) => {

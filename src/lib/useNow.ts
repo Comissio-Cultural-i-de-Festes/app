@@ -1,10 +1,8 @@
 import { useSyncExternalStore } from 'react'
 
 /**
- * L'hora, la mateixa per a tothom que la mira.
- *
- * Avança cada minut i en tornar a primer pla: una app instal·lada es reprèn i no es
- * recarrega, i la que s'ha obert a la tarda ha de saber que la festa ja ha començat.
+ * L'hora compartida. Avança cada minut i en tornar a primer pla, perquè una app instal·lada no es
+ * recarrega.
  */
 const MINUTE = 60_000
 

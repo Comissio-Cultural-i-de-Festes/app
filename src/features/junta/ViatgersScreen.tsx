@@ -54,11 +54,8 @@ export function ViatgersScreen() {
   const [dades, setDades] = useState<readonly DadesAmbQui[] | null>(null)
   const [exportat, setExportat] = useState<string | null>(null)
 
-  // `always`: sense xarxa, una exportació en pausa sortiria sola quan tornés la
-  // cobertura i el fitxer apareixeria a les baixades sense que ningú l'hagués
-  // tornat a demanar. Millor que falli i ho digui. I `gcTime: 0`: una mutació
-  // acabada es queda cinc minuts al `MutationCache` amb el que va tornar, que
-  // aquí són les dades de tothom.
+  // `always`: en pausa, l'exportació sortiria sola en tornar la xarxa i baixaria un fitxer.
+  // `gcTime: 0`: si no, el `MutationCache` guarda les dades de tothom cinc minuts.
   const mira = useMutation({
     networkMode: 'always',
     gcTime: 0,

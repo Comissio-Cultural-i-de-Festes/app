@@ -55,13 +55,7 @@ export async function setRole(userId: string, role: MemberRole): Promise<void> {
   if (error) throw new DbError(error)
 }
 
-/**
- * El traspàs, que és una sola crida a posta.
- *
- * Pujar l'altre i baixar-te en dos passos deixaria l'associació amb dos owners
- * o amb cap, i `admin_set_member_role` no ho pot fer perquè refusa canviar el
- * propi rol. Migració 43.
- */
+/** En una sola crida, per no quedar amb dos owners o cap (migració 43). */
 export async function transferOwner(userId: string): Promise<void> {
   const { error } = await supabase.rpc('admin_transfer_owner', { p_user_id: userId })
   if (error) throw new DbError(error)
@@ -88,22 +82,8 @@ interface AuditRoleRow {
 }
 
 /**
- * Els últims canvis de rol, per posar-los al costat del botó que els fa.
- *
- * Filtrat per `accio` a Postgres i no aquí: el registre sencer són quaranta
- * files per pàgina de tot el que fa la junta, i baixar-les per ensenyar-ne dues
- * seria demanar els pagaments i les invitacions de tothom per descartar-los al
- * navegador. La pantalla del registre sencer ja existeix i l'enllaç hi porta.
- *
- * ELS NOMS DELS AFECTATS VAN EN UNA SEGONA CONSULTA, i no hi ha manera
- * d'estalviar-la: `audit_log.target_id` no és una clau forana —apunta a
- * perfils, esdeveniments, assistències i invitacions segons l'acció— i per tant
- * PostgREST no la pot incrustar. Són quatre identificadors com a màxim.
- *
- * Un nom que no es resol es queda a null i la pantalla ho diu d'una altra
- * manera. Passa amb qui s'ha donat de baixa, i una línia del registre que
- * desaparegués perquè no en sabem el nom seria el pitjor que pot fer un
- * registre.
+ * Els últims canvis de rol. Els noms van en una segona consulta perquè `audit_log.target_id` no és
+ * clau forana. Un nom que no es resol queda `null` i la línia surt igual.
  */
 export async function fetchRoleChanges(): Promise<RoleChange[]> {
   const rows = await unwrapAs<AuditRoleRow[]>(

@@ -2,33 +2,9 @@ import { nomDelPais } from '@/features/event/paisos'
 import type { Sexe, TipusDocument } from '@/features/event/viatger'
 
 /**
- * El fitxer de dades de viatger que la junta envia a l'allotjament.
- *
- * UNA COLUMNA PER CAMP, EN L'ORDRE DE L'ISSUE i amb les capçaleres en català
- * sigui quina sigui la llengua de la junta: el fitxer va a una casa d'aquí, no
- * a la pantalla de qui l'exporta, i dues exportacions del mateix esdeveniment
- * han de ser el mateix fitxer. Per això les capçaleres i els valors són aquí i
- * no als locales.
- *
- * PER A L'EXCEL D'AQUÍ, que és on s'obrirà:
- *
- *   PUNT I COMA I NO COMA. L'Excel en català o en castellà fa servir la coma de
- *   separador decimal i, en obrir un CSV amb doble clic, espera `;`. Amb comes
- *   tot surt en una sola columna. La línia `sep=,` ho arreglaria per a les
- *   comes, però fa que l'Excel ignori el BOM i llavors els accents surten
- *   trencats, que és pitjor.
- *
- *   BOM UTF-8 AL DAVANT. Sense, l'Excel llegeix el fitxer en Windows-1252 i
- *   «Martínez» surt «MartÃ­nez».
- *
- *   CRLF entre files, que és el que diu la RFC 4180 i el que l'Excel espera.
- *
- * LA INJECCIÓ DE FÓRMULES. Una cel·la que comença per `=`, `+`, `-` o `@` (o
- * per un tabulador o un retorn) l'Excel la pot executar com a fórmula: una
- * adreça escrita com `=HYPERLINK(...)` és un enllaç que s'obre des de
- * l'ordinador de la junta. Es neutralitza amb un apòstrof davant, que és la
- * recomanació d'OWASP. El preu, dit: un telèfon amb prefix, `+33…`, surt amb
- * l'apòstrof visible. És el mateix número i no s'executa res.
+ * El CSV per a l'allotjament, sempre en català. Per a l'Excel d'aquí: `;`, BOM UTF-8 i CRLF. Les
+ * cel·les que comencen per `=`, `+`, `-`, `@`, tabulador o retorn porten un apòstrof (injecció de
+ * fórmules, OWASP).
  */
 
 export interface DadesViatger {

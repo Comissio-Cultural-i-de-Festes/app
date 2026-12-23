@@ -52,7 +52,7 @@ vi.mock('@/features/session/useMyProfile', () => ({
   useMyProfile: () => ({ data: null }),
   isJunta: () => false,
 }))
-vi.mock('@/features/gimcana/GimcanaLink', () => ({ GimcanaLink: () => null }))
+vi.mock('@/features/gimcana/GimcanaLink', () => ({ GimcanaLink: () => <p>gimcana</p> }))
 vi.mock('./ViatgerBlock', () => ({
   ViatgerBlock: ({ lloc }: { readonly lloc?: string }) => <p>{`viatger-${lloc ?? 'tot'}`}</p>,
 }))
@@ -490,4 +490,16 @@ it('les dades de viatger que falten van just sota els fets, i la resta on era', 
   )
   expect(dalt.compareDocumentPosition(descripcio)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   expect(descripcio.compareDocumentPosition(baix)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+})
+
+it('la gimcana va sota el cartell i els fets, abans del calendari', async () => {
+  renderScreen()
+  const gimcana = await screen.findByText('gimcana')
+  expect(screen.getByText('Sala Inventada').compareDocumentPosition(gimcana)).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING,
+  )
+  expect(
+    gimcana.compareDocumentPosition(screen.getByRole('button', { name: 'event.calendar.add' })),
+  ).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  expect(screen.getAllByText('gimcana')).toHaveLength(1)
 })

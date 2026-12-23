@@ -6,7 +6,13 @@ import { fetchGimcana, gimcanaKeys } from './api'
 import { Chevron } from '@/ui/Chevron/Chevron'
 
 /** Només mentre és oberta: abans de la festa no s'hi veu res. */
-export function GimcanaLink({ eventId }: { readonly eventId: string }) {
+export function GimcanaLink({
+  eventId,
+  className = '',
+}: {
+  readonly eventId: string
+  readonly className?: string
+}) {
   const { t } = useTranslation()
 
   const gimcana = useQuery({
@@ -19,7 +25,7 @@ export function GimcanaLink({ eventId }: { readonly eventId: string }) {
   const done = proves.filter((p) => p.estat === 'validada').length
 
   return (
-    <section className="pt-12 px-[var(--ds-gutter)]">
+    <section className={className}>
       <Link
         to={`/esdeveniment/${eventId}/gimcana`}
         className="flex min-h-[60px] items-center justify-between gap-5 border border-brand-banner-border bg-brand-banner px-8 py-6 text-fg no-underline"

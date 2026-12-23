@@ -218,6 +218,9 @@ function Fitxa({ id }: { readonly id: string }) {
     />
   ) : null
 
+  // Mentre es pot jugar va a dalt, sota el cartell. La RPC demana estar aprovat.
+  const gimcana = hidden || isMeeting || closed ? null : <GimcanaLink eventId={e.id} />
+
   // Si ja es pot fitxar, al peu hi va «Soc aquí» i la resposta segueix al seu lloc.
   const peu = strips ? (
     <div className={checkin === null ? 'peu-tires' : ''}>
@@ -265,7 +268,14 @@ function Fitxa({ id }: { readonly id: string }) {
           <Tapat event={e} as="h1" className="cartell-fitxa" />
         </div>
       ) : ended ? (
-        <Viscut eina={eina} event={e} cover={cover} ambFoto={coverPath !== null} qui={qui} />
+        <Viscut
+          eina={eina}
+          event={e}
+          cover={cover}
+          ambFoto={coverPath !== null}
+          qui={qui}
+          gimcana={gimcana}
+        />
       ) : (
         <article data-tinta={tintaDe(e.tipo)} className="bg-[var(--paper)] text-[var(--text)]">
           <Torna eina={eina} />
@@ -282,6 +292,7 @@ function Fitxa({ id }: { readonly id: string }) {
           <div className={`flex flex-col gap-9 pt-7 pb-12 [--vora:var(--paper)] ${GUTTER}`}>
             {qui}
             <FetsDe event={e} />
+            {gimcana}
             {hidden ? null : <ViatgerBlock eventId={e.id} lloc="dalt" />}
             <Estat mine={mine} />
             {/* Al peu de la pantalla (`fixed`) sigui on sigui: això és l'ordre amb què
@@ -369,7 +380,6 @@ function Fitxa({ id }: { readonly id: string }) {
           demana estar aprovat. */}
       {hidden || isMeeting || closed ? null : (
         <>
-          <GimcanaLink eventId={e.id} />
           {/* El díptic és teu i la galeria és de tothom: primer el teu. */}
           {ended ? <MyNightBlock eventId={e.id} /> : null}
           {ended ? <GalleryBlock eventId={e.id} /> : null}
@@ -496,12 +506,14 @@ function Viscut({
   ambFoto,
   qui,
   eina,
+  gimcana,
 }: {
   readonly event: EventRow
   readonly eina: Eina | undefined
   readonly cover: string | null
   readonly ambFoto: boolean
   readonly qui: ReactNode
+  readonly gimcana: ReactNode
 }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
@@ -544,6 +556,7 @@ function Viscut({
               value={formatPrice(event.precio_cents, INTL_LOCALE[locale]) ?? t('event.facts.free')}
             />
           </Fets>
+          {gimcana}
           {event.puntos > 0 ? (
             <p className="text-lg font-semibold">{t('event.earned', { count: event.puntos })}</p>
           ) : null}

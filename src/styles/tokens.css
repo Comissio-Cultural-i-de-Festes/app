@@ -7,15 +7,13 @@
 :root {
   color-scheme: light;
 
-  /* ─── SUPERFÍCIES ─── paper crema, un full a la vegada ─────────────────────── */
-  --ds-bg-canvas: oklch(0.9 0.022 80); /* l'escriptori darrere de la carcassa d'amplada de mòbil */
+  /* ─── SUPERFÍCIES, tema clar ─── */
+  --ds-bg-canvas: oklch(0.9 0.022 80); /* darrere la columna de 430 px, en un portàtil */
   --ds-bg-root: oklch(0.984 0.015 81);
-  --ds-bg-app: oklch(0.984 0.015 81); /* la paret */
+  --ds-bg-app: oklch(0.984 0.015 81);
   --ds-bg-bar-solid: oklch(0.984 0.015 81);
 
-  /* Del u al tres són fons, del quatre al nou són línies: la mateixa divisió que
-   * tenen els valors de nit, així que una pantalla escrita per a un dels dos es
-   * llegeix bé a l'altre. */
+  /* De l'1 al 3 són fons i del 4 al 9 línies, també al tema fosc. */
   --ds-surface-1: oklch(0.965 0.017 81);
   --ds-surface-2: oklch(0.95 0.018 81);
   --ds-surface-3: oklch(0.934 0.019 80);
@@ -40,7 +38,7 @@
     var(--ds-bg-avatar) 7px 14px
   );
 
-  /* ─── TEXT ─── tinta, mai negre pur sobre aquest paper ────────────────────── */
+  /* ─── TEXT ─── mai negre pur sobre aquest paper */
   --ds-text-primary: oklch(0.2 0.012 36);
   --ds-text-secondary: oklch(0.33 0.014 45);
   --ds-text-muted: oklch(0.475 0.019 52);
@@ -52,13 +50,12 @@
   --ds-text-faint-lo: oklch(0.66 0.02 60);
   --ds-text-inverse: oklch(0.984 0.015 81); /* sobre un xip ple */
 
-  /* El botó de Google ha de seguir les seves guies de marca: no reutilitzis aquests colors. */
+  /* Els colors del botó de Google són de la seva guia de marca: no els reaprofitis. */
   --ds-google-bg: oklch(1 0 0);
   --ds-google-fg: oklch(0.28 0.01 260);
 
-  /* ─── MARCA ─── un dels dos blocs que una còpia d'aquesta app ha de tocar ──────
-   * El vermell oficial és un camp i un titular. Per a paraules a mida de lectura
-   * és un pas més fosc: sobre paper l'oficial baixa a 4.26:1. */
+  /* ─── MARCA ─── un dels dos blocs que una còpia ha de canviar.
+   * Per a text petit, el vermell més fosc: l'oficial es queda en 4.26:1 sobre el paper. */
   --ds-brand-red: #db0815;
   --ds-text-on-brand: #fff9ef;
   --ds-mark: var(--ds-brand-red); /* el logotip, sobre el fons del tema */
@@ -74,18 +71,17 @@
   --ds-brand-tint: oklch(0.955 0.024 45);
   --ds-brand-tint-strong: oklch(0.935 0.035 40);
 
-  /* La franja fixada sota la capçalera del rànquing que diu on ets. */
+  /* La franja «on ets» del rànquing. */
   --ds-brand-banner: oklch(0.935 0.035 40);
   --ds-brand-banner-border: oklch(0.8 0.09 30);
   --ds-brand-banner-fg: oklch(0.33 0.014 45);
   --ds-link: oklch(0.505 0.205 27.6);
   --ds-link-hover: oklch(0.45 0.18 27.4);
-  /* ─── end brand block ────────────────────────────────────────────────── */
+  /* ─── fi del bloc de marca ─── */
 
   /* Cap color d'estat fa servir el to de la marca (`states.test.ts`). */
   --ds-success: oklch(0.44 0.12 149);
-  /* Un taronja cremat, més fosc que les paraules vermelles al costat: el to per si
-   * sol és de 22 graus, i en escala de grisos això no és res. */
+  /* Més fosc que el vermell, perquè es distingeixin en escala de grisos. */
   --ds-error: oklch(0.44 0.11 50);
   --ds-warning: oklch(0.485 0.1 92);
   --ds-warning-deep: oklch(0.52 0.105 92);
@@ -95,19 +91,18 @@
   --ds-bg-live: oklch(0.93 0.05 149);
   --ds-car-line: oklch(0.72 0.027 70);
   --ds-venue: oklch(0.95 0.018 81);
-  --ds-tape: oklch(0.88 0.07 95 / 0.9); /* el que aguanta una nota a la paret */
+  --ds-tape: oklch(0.88 0.07 95 / 0.9); /* la cinta de les notes de la paret */
 
-  /* El que hi ha sobre una fotografia és fosc en tots dos temes: hi és perquè el
-   * text clar es pugui llegir sobre el que hi hagi a la imatge. */
+  /* El que va sobre una foto és fosc als dos temes. */
   --ds-scrim-bar: oklch(0.13 0.012 25 / 0.94);
   /* El vel sota un full. */
   --ds-veil: oklch(0.16 0.012 36 / 0.62);
   --ds-bg-door-panel: oklch(0.934 0.019 80);
 
-  /* ─── COMUNS A TOTS DOS ─────────────────────────────────────────────────── */
+  /* ─── COMUNS ALS DOS TEMES ─── */
   --ds-selected-marker: 3px; /* amplada de la vora interior d'una fila seleccionada */
 
-  /* ─── TYPOGRAPHY ─────────────────────────────────────────────────────── */
+  /* ─── TIPOGRAFIA ─── */
   --ds-font-display: 'Barlow Condensed', 'Barlow UI fallback', 'Inter Variable', sans-serif;
   --ds-font-body: 'Inter Variable', system-ui, -apple-system, sans-serif;
 
@@ -115,10 +110,9 @@
   --ds-fw-semibold: 600;
   --ds-fw-bold: 700;
 
-  /* Display — uppercase, compact leading. Barlow Condensed. */
+  /* Barlow Condensed, en majúscules. */
   --ds-display-xs: 19px;
-  /* El títol de pantalla a set pantalles. No tenia escaló i s'escrivia com a
-   * literal cada vegada. */
+  /* El títol de pantalla. */
   --ds-display-s: 30px;
   --ds-display-sm: 26px;
   --ds-display-md: 38px;
@@ -145,17 +139,16 @@
   --ds-label-size: 20px;
   --ds-label-size-sm: 16px;
 
-  /* ─── RADII ──────────────────────────────────────────────────────────── */
-  /* DELIBERAT. Els botons sí/potser/no i els del motiu del punt són quadrats al
-   * prototip. No els arrodoneixis. */
+  /* ─── RADIS ─── */
+  /* Els botons sí/potser/no i els del motiu del punt són van sense radi. */
   --ds-radius-cta: 0;
   --ds-radius-md: 8px;
   --ds-radius-lg: 10px;
   --ds-radius-round: 21px;
   --ds-radius-circle: 50%;
 
-  /* ─── SPACING — 2px grid ─────────────────────────────────────────────── */
-  --ds-gutter: 20px; /* screen gutter */
+  /* ─── ESPAIAT, graella de 2 px ─── */
+  --ds-gutter: 20px; /* marge lateral de pantalla */
 
   /* ─── DISPOSICIÓ I ÀREES SEGURES ──────────────────────────────────────────── */
   /* 430 px: l'app no s'eixampla més en un portàtil. */
@@ -187,9 +180,8 @@
    */
   --ds-sticky-top: 0px;
 
-  /* ─── BUTTONS ────────────────────────────────────────────────────────── */
-  /* El català és entre un 15 i un 20% més llarg que l'anglès. Els botons CRESSEN,
-   * mai no es retallen. Per això no hi ha cap --ds-btn-height. */
+  /* ─── BOTONS ────────────────────────────────────────────────────────── */
+  /* El català és més llarg que l'anglès: els botons creixen, no hi ha alçada fixa. */
   --ds-btn-min-h: 56px;
   --ds-btn-pad-y: 14px;
   --ds-btn-pad-x: 18px;
@@ -206,23 +198,20 @@
   --ds-dur-out: 0.72;
   --ds-ease: cubic-bezier(0.2, 0, 0.2, 1);
   --ds-ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
-  /* La corba que fa servir iOS per als seus propis fulls: ràpida en sortir de la
-   * vora, i llarga en assentar-se. */
+  /* La corba dels fulls d'iOS. */
   --ds-ease-space: cubic-bezier(0.32, 0.72, 0, 1);
   --ds-ease-exit: cubic-bezier(0.4, 0, 1, 0.6);
   /* Un segell: aterra, cedeix una mica i es queda. */
   --ds-ease-stamp: cubic-bezier(0.3, 1.5, 0.5, 1);
   --ds-screen-rise: 10px;
 
-  /* ─── LA PORTA ─── sempre fosca en tots dos temes: darrere hi ha la càmera. */
+  /* ─── LA PORTA ─── fosca als dos temes: darrere hi ha la càmera. */
   --ds-bg-door: oklch(0.11 0.008 25);
-  /* Sobre el quadrat del QR, blanc en tots dos temes. */
+  /* Sobre el quadrat del QR, que és blanc als dos temes. */
   --ds-qr-text: oklch(0.42 0.012 45);
-  /* Sota les paraules posades sobre la foto d'algú. Fosc en tots dos temes: una
-   * foto no en té. */
+  /* Darrere del text posat sobre una foto. */
   --ds-bg-over-photo: oklch(0.13 0.012 25 / 0.82);
-  /* El veredicte ocupa la meitat de la pantalla, perquè es pugui llegir de reüll
-   * amb el braç estès. Cada fons porta el seu propi text. */
+  /* El veredicte es llegeix de reüll, amb el braç estès. */
   --ds-fill-success: oklch(0.46 0.12 149);
   --ds-fill-success-fg: oklch(0.984 0.015 81);
   --ds-fill-warning: oklch(0.84 0.15 85);
@@ -245,11 +234,11 @@
 :root[data-tema='nit'] {
   color-scheme: dark;
 
-  /* ─── SUPERFÍCIES ─── neutres càlids, tintats cap al to de la marca ──────── */
-  --ds-bg-canvas: oklch(0.1 0.008 25); /* darrere de la carcassa d'amplada de mòbil */
-  --ds-bg-root: oklch(0.11 0.008 25); /* immersive screens (scanner) */
-  --ds-bg-app: oklch(0.15 0.012 25); /* el fons de l'app — 21 usos */
-  --ds-bg-bar-solid: oklch(0.13 0.012 25); /* @supports fallback */
+  /* ─── SUPERFÍCIES, tema fosc ─── */
+  --ds-bg-canvas: oklch(0.1 0.008 25);
+  --ds-bg-root: oklch(0.11 0.008 25); /* l'escàner */
+  --ds-bg-app: oklch(0.15 0.012 25);
+  --ds-bg-bar-solid: oklch(0.13 0.012 25); /* sense `backdrop-filter` */
 
   --ds-surface-1: oklch(0.19 0.014 25);
   --ds-surface-2: oklch(0.2 0.015 25);
@@ -262,7 +251,7 @@
   --ds-surface-9: oklch(0.36 0.016 25);
 
   --ds-border-hairline: var(--ds-surface-3);
-  --ds-border: var(--ds-surface-5); /* tab bar border-top */
+  --ds-border: var(--ds-surface-5);
   --ds-border-strong: var(--ds-surface-8);
   --ds-border-input: oklch(0.54 0.016 25);
 
@@ -275,85 +264,66 @@
     oklch(0.25 0.022 25) 7px 14px
   );
 
-  /* Blancs càlids; els números són el contrast sobre `--ds-bg-app`. */
+  /* Els números són el contrast sobre `--ds-bg-app`. */
   --ds-text-primary: oklch(0.97 0.008 60); /* 18.0:1 */
   --ds-text-secondary: oklch(0.88 0.01 55); /* 13.7:1 */
   --ds-text-muted: oklch(0.7 0.012 50); /* 7.4:1 */
-  --ds-text-muted-lo: oklch(
-    0.66 0.012 45
-  ); /* etiqueta de pestanya inactiva, 6.5:1 sobre la barra */
-  /* 5.4:1 — encapçalaments i etiquetes. El color més usat de tot el prototip
-   * (54 vegades). Cal mantenir-lo exacte. */
+  --ds-text-muted-lo: oklch(0.66 0.012 45); /* pestanya inactiva, 6.5:1 sobre la barra */
+  /* 5.4:1: encapçalaments i etiquetes. */
   --ds-text-dim: oklch(0.62 0.012 45);
-  /* 4.0:1 — PER SOTA DE L'AA per al text del cos. Només per a estats decoratius
-   * i desactivats. */
+  /* 4.0:1, per sota de l'AA: només per a estats decoratius o desactivats. */
   --ds-text-faint: oklch(0.595 0.012 45);
-  /* 3.4:1 — més apagat a propòsit que el feble: el "=" de la columna de moviment
-   * del rànquing, que ha de sonar visiblement menys que les fletxes de cada
-   * costat. Mai text. */
+  /* 3.4:1. El "=" de la columna de moviment del rànquing. Mai text. */
   --ds-text-faint-lo: oklch(0.5 0.012 45);
   --ds-text-inverse: oklch(0.16 0.012 25); /* sobre un xip clar o ple */
 
-  /* ─── MARCA ─── l'altre bloc que ha de tocar una còpia. L'accent clar és per a vores i
-     paraules sobre fosc. */
+  /* ─── MARCA ─── l'altre bloc que una còpia ha de canviar. */
   --ds-mark: var(--ds-text-on-brand);
   --ds-brand: oklch(0.62 0.22 25);
   --ds-brand-strong: oklch(0.68 0.22 25);
   --ds-brand-hover: oklch(0.55 0.22 25);
-  --ds-brand-icon: oklch(0.7 0.2 25); /* active tab icon */
-  --ds-brand-accent: oklch(0.72 0.2 25); /* top-3 rank numbers, eyebrows */
+  --ds-brand-icon: oklch(0.7 0.2 25); /* icona de la pestanya activa */
+  --ds-brand-accent: oklch(0.72 0.2 25); /* els tres primers del rànquing, avantítols */
   --ds-brand-accent-hi: oklch(0.74 0.2 25);
-  --ds-brand-label: oklch(0.78 0.16 25); /* active tab label */
+  --ds-brand-label: oklch(0.78 0.16 25); /* etiqueta de la pestanya activa */
   --ds-brand-label-hi: oklch(0.86 0.18 25);
-  --ds-brand-tint: oklch(0.19 0.03 25); /* selected row, soft */
-  --ds-brand-tint-strong: oklch(0.21 0.05 25); /* selected row */
+  --ds-brand-tint: oklch(0.19 0.03 25); /* fila triada, suau */
+  --ds-brand-tint-strong: oklch(0.21 0.05 25); /* fila triada */
 
-  /* La franja fixada sota la capçalera del rànquing que diu on ets. Una banda
-   * tintada de la marca i no una targeta: pertany a la capçalera, i amb la
-   * mateixa lluminositat que una superfície semblaria la primera fila de la
-   * taula. */
+  /* La franja «on ets» del rànquing. No ha de semblar la primera fila de la taula. */
   --ds-brand-banner: oklch(0.24 0.06 25);
   --ds-brand-banner-border: oklch(0.35 0.1 25);
   --ds-brand-banner-fg: oklch(0.8 0.03 40);
   --ds-link: oklch(0.72 0.14 25);
   --ds-link-hover: oklch(0.82 0.14 25);
-  /* ─── end brand block ────────────────────────────────────────────────── */
+  /* ─── fi del bloc de marca ─── */
 
-  /* ─── ESTAT ─── la mateixa regla dura, i llums en lloc de tintes ──────────── */
-  /* Lluminositat diferent de `--ds-brand-label`, perquè es distingeixin sense color. */
-  --ds-success: oklch(0.84 0.16 145); /* scanner tick, positive deltas, points */
-  /* Separat de la marca en lluminositat i en to, per distingir-los amb poca llum. */
+  /* ─── ESTAT ─── cap amb el to de la marca. */
+  /* Lluminositat diferent de `--ds-brand-label`, per distingir-los sense color. */
+  --ds-success: oklch(0.84 0.16 145);
+  /* Lluny de la marca en lluminositat i to, per distingir-los amb poca llum. */
   --ds-error: oklch(0.62 0.19 48);
   /* To 90 i no 78, per separar-lo de `--ds-error`. */
   --ds-warning: oklch(0.84 0.15 90);
-  --ds-warning-deep: oklch(0.68 0.15 86); /* last places, "full up", pending */
+  --ds-warning-deep: oklch(0.68 0.15 86); /* últimes places, ple, pendent */
   --ds-unknown: oklch(0.72 0.13 300); /* violeta: QR que no és d'aquesta associació */
   --ds-on-state: oklch(0.16 0.012 25); /* text fosc sobre un xip d'estat ple */
-  /* El to de la fila pagada. Gairebé no és un color: prou perquè un cop d'ull a la
-   * llista trobi les no pagades, però no tant que dotze files verdes cridin. */
+  /* Molt suau: només perquè es trobin les no pagades. */
   --ds-bg-paid: oklch(0.185 0.02 145);
-  /* La franja «això és en directe», a dalt del formulari d'esdeveniment. Més forta
-   * que la fila pagada perquè és un estat, no una fila d'una llista. */
+  /* La franja «això és en directe» del formulari d'esdeveniment. */
   --ds-bg-live: oklch(0.22 0.05 145);
-  /* El cotxe dibuixat a la pantalla d'ascensors. Discret a propòsit: les cares
-   * que hi ha al voltant són el que la imatge tracta, i un cotxe brillant les
-   * eclipsaria. */
+  /* El cotxe de la pantalla dels cotxes, discret perquè manin les cares. */
   --ds-car-line: oklch(0.34 0.016 25);
-  /* La sala de «qui és dins ara». Més clara que l'app perquè la caixa es llegeixi
-   * com un lloc, i prou fosca perquè les cares del voltant siguin el subjecte. */
+  /* La sala de «qui és dins ara». */
   --ds-venue: oklch(0.175 0.014 25);
   --ds-tape: oklch(0.5 0.05 95 / 0.8);
 
-  /* El panell «a la porta ara mateix» de la pantalla inicial de la junta. Més
-   * càlid i més clar que l'app que hi ha darrere, perquè és l'única cosa
-   * d'aquella pantalla que passa en les properes hores. */
+  /* El panell «a la porta ara mateix» de la portada de la junta. */
   --ds-bg-door-panel: oklch(0.19 0.03 25);
   --ds-veil: oklch(0.1 0.008 25 / 0.8);
 }
 
-/* Mantén aquests accents independents del disseny i de l'acció que confirmen.
-   * Tot això és opt-in per `no-preference`: amb moviment reduït, el mateix
-   * contingut simplement apareix al seu lloc final. */
+/* Les animacions només amb `no-preference`: si no, tot surt ja al seu lloc. */
 @media (prefers-reduced-motion: no-preference) {
   .motion-sheet {
     animation: comi-sheet-in var(--ds-dur-space) var(--ds-ease-space) both;

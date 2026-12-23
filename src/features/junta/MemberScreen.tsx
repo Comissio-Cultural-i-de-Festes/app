@@ -129,7 +129,7 @@ export function MemberScreen() {
               <AvisosBlock userId={userId} nombre={dades.nombre} />
             </LlocAvis>
             <ExternBlock userId={userId} extern={dades.extern} />
-            {dades.estat === 'actiu' || dades.estat === 'baixa' ? (
+            {dades.role !== 'owner' && (dades.estat === 'actiu' || dades.estat === 'baixa') ? (
               <EstatSociBlock userId={userId} nombre={dades.nombre} estat={dades.estat} />
             ) : null}
           </>

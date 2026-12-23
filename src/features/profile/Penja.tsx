@@ -102,15 +102,12 @@ export function Penja({
   title,
   coming = [],
   empty,
-  next,
 }: {
   readonly userId: string
   readonly title: string
   /** Els plans als quals s'ha dit que sí i encara no han passat. */
   readonly coming?: readonly Pick<MemberNight, 'event_id' | 'starts_at' | 'tipo' | 'titol'>[]
   readonly empty: string
-  /** El que diu el lloc buit del final. Sense, no n'hi ha: el perfil d'un altre. */
-  readonly next?: string
 }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
@@ -156,11 +153,7 @@ export function Penja({
             <li className="max-w-[230px] border-2 border-t-0 border-dashed border-surface-9 px-6 pt-6 pb-8 text-base leading-[1.35] font-semibold text-fg-muted [text-wrap:pretty]">
               {empty}
             </li>
-          ) : next === undefined ? null : (
-            <li className="h-[192px] w-[150px] flex-none border-2 border-t-0 border-dashed border-surface-9 px-6 pt-6 text-base leading-[1.35] font-semibold text-fg-muted [text-wrap:pretty]">
-              {next}
-            </li>
-          )}
+          ) : null}
         </ul>
       )}
     </section>

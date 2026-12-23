@@ -183,9 +183,6 @@ export function MyRideScreen() {
             {mine.seats.length >= mine.places ? null : inviting ? (
               <div className="mt-8 bg-surface-3 px-6 pt-6 pb-7">
                 <p className="eyebrow text-fg">{t('rides.holdFor')}</p>
-                <p className="mt-3 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
-                  {t('rides.holdNote')}
-                </p>
                 <input
                   value={query}
                   onChange={(e) => {

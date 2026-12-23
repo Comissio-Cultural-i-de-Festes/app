@@ -57,7 +57,9 @@ export function PendingBanner({
         ) : (
           <div className={`px-[var(--ds-gutter)] pt-8 pb-9 ${SKIN}`}>
             <div className="flex items-start justify-between gap-5">
-              <p className="eyebrow-sm text-warning-deep">{t('pending.eyebrow')}</p>
+              <p className="display min-w-0 flex-1 text-d-xs leading-none [text-wrap:balance]">
+                {t('pending.title')}
+              </p>
               <button
                 type="button"
                 aria-expanded
@@ -67,13 +69,6 @@ export function PendingBanner({
                 {t('pending.collapse')}
               </button>
             </div>
-
-            <p className="display mt-3 text-d-xs leading-none [text-wrap:balance]">
-              {t('pending.title')}
-            </p>
-            <p className="mt-5 text-md leading-[1.35] text-fg-secondary [text-wrap:pretty]">
-              {t('pending.body')}
-            </p>
 
             {/* Es diu també el que sí que es pot fer. */}
             <div className="mt-7 flex gap-4">

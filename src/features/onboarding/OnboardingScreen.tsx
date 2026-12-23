@@ -221,18 +221,8 @@ export function OnboardingScreen() {
                 : 'border-2 border-dashed border-surface-9 bg-transparent text-fg')
             }
           >
-            <span className="min-w-0 flex-1">
-              <span className="block text-lg font-bold [text-wrap:balance]">
-                {t('onboarding.school.fora')}
-              </span>
-              <span
-                className={
-                  'mt-[5px] block text-sm-lo font-semibold [text-wrap:pretty] ' +
-                  (fora ? 'text-on-brand' : 'text-[var(--ds-text-muted-lo)]')
-                }
-              >
-                {t('onboarding.school.foraHint')}
-              </span>
+            <span className="min-w-0 flex-1 text-lg font-bold [text-wrap:balance]">
+              {t('onboarding.school.fora')}
             </span>
             <span
               aria-hidden="true"

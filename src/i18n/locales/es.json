@@ -397,8 +397,7 @@
       "comeback": "Tu mejor racha es de {{best}}."
     },
     "empty": {
-      "title": "Todavía no hay nada",
-      "body": "Todavía no hay nada en el calendario."
+      "title": "Todavía no hay nada"
     },
     "junta": "Junta"
   },
@@ -462,12 +461,10 @@
   },
   "doorPhoto": {
     "entrada": {
-      "eyebrow": "Cómo llego",
       "title": "La foto de llegada",
       "note": "Solo la veis tú y la junta, que la usa para cuadrar quién entró."
     },
     "sortida": {
-      "eyebrow": "Cómo salgo",
       "title": "La foto de salida",
       "note": "Solo la ves tú."
     },
@@ -483,8 +480,6 @@
     "exit": "Salida",
     "entryMissing": "No tienes foto de entrada",
     "exitMissing": "Aquí va la de salida",
-    "worseOut": "Cómo llegaste y cómo saliste.",
-    "stillTime": "La de salida la puedes hacer cuando quieras.",
     "takeExit": "Hazte la de salida",
     "nobodyElse": "Estas dos fotos solo las ves tú.",
     "forgetExit": "Borra la de salida",
@@ -497,15 +492,13 @@
     "noPhotos": "ninguna foto",
     "noNights": "Todavía no has fichado en ninguna fiesta.",
     "neither": {
-      "title": "De aquella noche no tienes ninguna foto",
-      "body": "No te hiciste ninguna, ni al entrar ni al salir."
+      "title": "De aquella noche no tienes ninguna foto"
     },
     "yourNight": "Tu noche",
     "pending": "falta",
     "seeIt": "Mira las dos fotos"
   },
   "exitCard": {
-    "eyebrow": "Ayer por la noche",
     "title": "Hazte la foto de salida",
     "body": "Ya tienes la de llegada de {{titol}}. La de salida solo la ves tú.",
     "bodyWithTime": "Fichaste en {{titol}} a las {{hora}}. La foto de salida solo la ves tú."
@@ -604,12 +597,10 @@
     "withdraw": "Bórrala",
     "withdrawNote": "La puedes borrar mientras nadie la haya votado.",
     "emptyTitle": "Todavía no hay ninguna idea",
-    "emptyLede": "Propón qué podríamos hacer los días que no hay nada.",
     "emptyPick": "O empieza por una de estas",
     "emptySeed1": "Un torneo de ping-pong",
     "emptySeed2": "Cinefórum de terror",
     "emptySeed3": "Playa en enero",
-    "emptyPickNote": "Te pone el título, y luego lo puedes cambiar.",
     "emptyCta": "Propón la primera",
     "emptyFoot": "Si la junta la saca adelante, {{points}} para quien la propuso.",
     "loading": "Cargando las ideas…",
@@ -655,21 +646,15 @@
       "body": "Si no sale, mira dentro de «Más». Después toca Añadir.",
       "sheetTarget": "Añadir a pantalla de inicio"
     },
-    "payoff": {
-      "title": "Qué ganas",
-      "body": "El QR funciona sin cobertura, la app se abre a pantalla completa y no tienes que volver a entrar cada vez."
-    },
     "done": "Ya lo he hecho",
     "later": "Ahora no",
     "laterWarning": "Puedes seguir en el navegador. Cuando la pongas en la pantalla de inicio, tendrás que entrar otra vez.",
-    "iconPreview": "Así quedará entre tus apps.",
     "opened": {
       "title": "Ahora, desde el icono",
       "body": "Cierra Safari, abre la app desde el icono y entra.",
       "stay": "Prefiero seguir en el navegador"
     },
     "card": {
-      "eyebrow": "Para tenerla a mano",
       "title": "Ponla en la pantalla de inicio",
       "body": "Se abre a pantalla completa y el QR funciona sin cobertura.",
       "cta": "Enséñame cómo",
@@ -1894,8 +1879,7 @@
       "lede": "Tus puntos suman para tu escuela.",
       "stats": "{{members}} miembros · ahora {{position}}.ª con {{points}} puntos",
       "noStats": "Todavía sin puntos este curso",
-      "fora": "Vengo de fuera",
-      "foraHint": "No soy de ninguna de las tres escuelas."
+      "fora": "Vengo de fuera"
     },
     "degree": {
       "label": "Grado",
@@ -2094,7 +2078,6 @@
         "failed": "No se han podido activar"
       }
     },
-    "footer": "Hecho entre clase y clase.",
     "signOutPending": {
       "warn_one": "Tienes {{count}} cosa pendiente de enviar. Si sales ahora se perderá.",
       "warn_other": "Tienes {{count}} cosas pendientes de enviar. Si sales ahora se perderán.",
@@ -2103,7 +2086,6 @@
     },
     "penja": {
       "penja": "Dónde has estado",
-      "next": "Aquí se cuelga la próxima, cuando hayas venido.",
       "none": "Todavía no has venido a nada."
     }
   },
@@ -2112,8 +2094,7 @@
     "label_one": "actividad seguida",
     "label_other": "actividades seguidas",
     "none": {
-      "label": "ninguna racha en marcha",
-      "sub": "Empieza en la primera a la que vengas."
+      "label": "ninguna racha en marcha"
     },
     "going": "En marcha. Tu mejor marca: {{best}}",
     "bestOnly": "Tu mejor marca: {{best}}",
@@ -2137,7 +2118,6 @@
     "pending": "{{h}} aún por confirmar",
     "empty": "Todavía no tienes ninguna. Cuentan las actividades hechas en la universidad.",
     "note": "Cuentan las actividades hechas en la universidad, cuando la junta las confirma.",
-    "signed": "Las horas las visa la junta cuando la actividad termina.",
     "nota": {
       "reunio": "reunión",
       "sense_sortida": "sin salida",
@@ -2146,8 +2126,7 @@
   },
   "member": {
     "gone": {
-      "title": "Este socio ya no está",
-      "body": "Ya no está en la comi."
+      "title": "Este socio ya no está"
     },
     "isYou": "Eres tú",
     "instagram": "Perfil de Instagram",
@@ -2170,9 +2149,7 @@
     }
   },
   "pending": {
-    "eyebrow": "Todavía no estás dentro",
     "title": "La junta te tiene que aceptar",
-    "body": "Alguien de la junta tiene que revisar tu solicitud.",
     "canLabel": "Ya puedes",
     "can": "Mirar el calendario",
     "cannotLabel": "Todavía no",
@@ -2201,7 +2178,6 @@
     "pocketBack": "Oculta el QR",
     "notYet": {
       "heading": "Mi QR",
-      "lead": "El QR aún no está disponible.",
       "title": "Todavía no tienes",
       "pending": "Cuando la junta te acepte, aquí tendrás tu QR.",
       "left": "Esta cuenta ya no está activa. Si crees que es un error, habla con la junta."
@@ -2293,7 +2269,6 @@
     "gone": "Este coche ya no está.",
     "hold": "Guarda una plaza",
     "holdFor": "Para quién",
-    "holdNote": "Le guardas el asiento y sube cuando quiera.",
     "held": "Guardada",
     "inviteSearch": "Busca por el nombre",
     "inviteNobody": "No queda nadie por invitar.",

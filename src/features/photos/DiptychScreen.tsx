@@ -98,10 +98,6 @@ export function DiptychScreen() {
       {shape === 'neither' ? (
         <section className={`pt-9 pb-4 ${GUTTER}`}>
           <h2 className="display text-d-sm [text-wrap:balance]">{t('diptych.neither.title')}</h2>
-          <p className="mt-5 text-base text-fg-secondary [text-wrap:pretty]">
-            {t('diptych.neither.body')}
-          </p>
-          <p className="mt-5 text-sm text-fg-muted [text-wrap:pretty]">{t('diptych.stillTime')}</p>
         </section>
       ) : (
         <>
@@ -121,9 +117,6 @@ export function DiptychScreen() {
                 brand
               />
             </div>
-            <p className={`mt-7 text-base text-fg-secondary [text-wrap:pretty] ${GUTTER}`}>
-              {shape === 'both' ? t('diptych.worseOut') : t('diptych.stillTime')}
-            </p>
           </section>
 
           <section className={`pt-9 ${GUTTER}`}>

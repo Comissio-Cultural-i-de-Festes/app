@@ -197,9 +197,7 @@ export function HomeScreen() {
                 {t('ideas.title')}
               </Link>
             }
-          >
-            {t('home.empty.body')}
-          </Nota>
+          />
         </div>
       )}
 

@@ -450,7 +450,7 @@ function Empty({ points }: { readonly points: string }) {
 
   return (
     <section className={`pt-6 ${GUTTER}`}>
-      <Nota titol={t('ideas.emptyTitle')}>{t('ideas.emptyLede')}</Nota>
+      <Nota titol={t('ideas.emptyTitle')} />
 
       <p className="eyebrow pt-10 text-fg">{t('ideas.emptyPick')}</p>
       <ul className="mt-4">
@@ -465,9 +465,6 @@ function Empty({ points }: { readonly points: string }) {
           </li>
         ))}
       </ul>
-      <p className="mt-5 text-sm-lo text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
-        {t('ideas.emptyPickNote')}
-      </p>
 
       <ButtonLink className="mt-9" to="/idees/nova">
         {t('ideas.emptyCta')}

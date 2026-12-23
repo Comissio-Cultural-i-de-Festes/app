@@ -34,12 +34,12 @@ export function StreakCard() {
   // gairebé tothom gairebé sempre, i no diu res que algú vulgui saber.
   if (actual === 0 && shape !== 'trencada') return null
 
-  // Quatre frases: a qui l’acaba de trencar no se li diu «en marxa» ni «comença».
+  // A qui l’acaba de trencar no se li diu «en marxa».
   const sub =
     actual === 0
       ? millor > 0
         ? t('streak.bestOnly', { best: millor })
-        : t('streak.none.sub')
+        : null
       : actual === millor
         ? t('streak.best')
         : t('streak.going', { best: millor })
@@ -77,7 +77,9 @@ export function StreakCard() {
           <p className="text-base font-bold [text-wrap:pretty]">
             {actual === 0 ? t('streak.none.label') : t('streak.label', { count: actual })}
           </p>
-          <p className="mt-[3px] text-sm-lo text-fg-muted-lo [text-wrap:pretty]">{sub}</p>
+          {sub === null ? null : (
+            <p className="mt-[3px] text-sm-lo text-fg-muted-lo [text-wrap:pretty]">{sub}</p>
+          )}
         </div>
       </div>
 

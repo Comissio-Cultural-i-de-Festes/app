@@ -206,7 +206,6 @@ export function ProfileScreen() {
                 titol: e.titulo,
               }))}
             empty={t('profile.penja.none')}
-            next={t('profile.penja.next')}
           />
 
           {closed ? null : <Adhesius attended={attended.data} />}
@@ -422,8 +421,6 @@ export function ProfileScreen() {
             </p>
           </Confirm>
         )}
-
-        <p className="pb-6 text-sm-lo text-fg-muted-lo [text-wrap:pretty]">{t('profile.footer')}</p>
       </section>
     </main>
   )

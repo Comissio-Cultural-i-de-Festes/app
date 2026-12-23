@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { brand } from '@/config/brand'
 import { Button } from '@/ui/Button/Button'
 import { Titol } from '@/ui/Cartell/Titol'
-import { LogoMark, Wordmark } from '@/ui/Logo/Logo'
+import { Wordmark } from '@/ui/Logo/Logo'
 
 import { IosInstallSteps } from './IosInstallSteps'
 import {
@@ -57,16 +56,6 @@ export function InstallScreen({ onDone, onLater }: InstallScreenProps) {
           <p className="mt-[14px] text-lg text-fg-secondary [text-wrap:pretty]">
             {t('install.android.lede')}
           </p>
-
-          <section className="mt-[26px] flex items-center gap-8 border border-surface-7 bg-surface-2 px-[18px] py-8">
-            <div className="flex flex-none flex-col items-center gap-4">
-              <LogoMark size={62} />
-              <span className="text-xs-lo font-medium text-fg-secondary">{brand.shortName}</span>
-            </div>
-            <p className="flex-1 text-md text-fg-secondary [text-wrap:pretty]">
-              {t('install.iconPreview')}
-            </p>
-          </section>
 
           <div className="mt-10">
             {spent ? (
@@ -150,23 +139,6 @@ export function InstallScreen({ onDone, onLater }: InstallScreenProps) {
         </p>
 
         <IosInstallSteps />
-
-        <section className="mt-[26px] flex items-center gap-8 border border-surface-7 bg-surface-2 px-[18px] py-8">
-          <div className="flex flex-none flex-col items-center gap-4">
-            <LogoMark size={62} />
-            <span className="text-xs-lo font-medium text-fg-secondary">{brand.shortName}</span>
-          </div>
-          <p className="flex-1 text-md text-fg-secondary [text-wrap:pretty]">
-            {t('install.iconPreview')}
-          </p>
-        </section>
-
-        <section className="mt-[22px] border-y border-surface-7 px-[18px] py-8">
-          <h2 className="eyebrow text-[var(--ds-brand-accent-hi)]">{t('install.payoff.title')}</h2>
-          <p className="mt-[10px] text-base text-fg-secondary [text-wrap:pretty]">
-            {t('install.payoff.body')}
-          </p>
-        </section>
 
         {/* Per què es pot saltar, dit abans que es descobreixi a la icona. Va al
             final del contingut i no al peu, on taparia la pantalla; aquí queda

@@ -40,8 +40,7 @@ export function InstallCard() {
   return (
     <div className="px-[var(--ds-gutter)]">
       <section className="mt-9 border border-surface-8 bg-surface-2 px-8 py-9">
-        <p className="eyebrow text-brand-accent">{t('install.card.eyebrow')}</p>
-        <h2 className="display mt-5 text-d-sm [text-wrap:balance]">{t('install.card.title')}</h2>
+        <h2 className="display text-d-sm [text-wrap:balance]">{t('install.card.title')}</h2>
         <p className="mt-5 text-base text-fg-secondary [text-wrap:pretty]">
           {t('install.card.body')}
         </p>

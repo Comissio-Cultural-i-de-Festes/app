@@ -94,7 +94,6 @@ export function QrScreen() {
         {/* El centrat no pot anar al `main`: el full `fixed` heretaria el `text-align`. */}
         <div className="w-full text-center">
           <h1 className="display text-d-md [text-wrap:balance]">{t('qr.notYet.heading')}</h1>
-          <p className="mt-6 text-md text-fg-muted [text-wrap:pretty]">{t('qr.notYet.lead')}</p>
 
           <div className="mx-auto mt-10 grid aspect-square w-full max-w-[260px] place-items-center border-[3px] border-dashed border-fg p-8">
             <div>

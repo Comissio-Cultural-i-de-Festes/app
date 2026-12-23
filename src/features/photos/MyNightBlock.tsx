@@ -61,12 +61,9 @@ export function MyNightBlock({ eventId }: { readonly eventId: string }) {
       </div>
 
       {exit === null ? (
-        <>
-          <ButtonLink className="mt-8" to={`/perfil/nits/${eventId}/camera`}>
-            {t('diptych.takeExit')}
-          </ButtonLink>
-          <p className="mt-5 text-sm text-fg-muted [text-wrap:pretty]">{t('diptych.stillTime')}</p>
-        </>
+        <ButtonLink className="mt-8" to={`/perfil/nits/${eventId}/camera`}>
+          {t('diptych.takeExit')}
+        </ButtonLink>
       ) : (
         <NavRow to={`/perfil/nits/${eventId}`} title={t('diptych.seeIt')} className="mt-5" />
       )}

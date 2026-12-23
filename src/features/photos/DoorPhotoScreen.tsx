@@ -101,7 +101,6 @@ export function DoorPhotoScreen() {
           >
             <span aria-hidden="true">✕</span>
           </button>
-          <p className="eyebrow text-fg-secondary">{t(`doorPhoto.${half}.eyebrow`)}</p>
           <button
             type="button"
             onClick={() => {

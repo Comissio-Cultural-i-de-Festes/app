@@ -158,6 +158,18 @@ export function GimcanaFormScreen() {
     .filter((team) => !kept.has(team.id))
     .reduce((sum, team) => sum + team.quants, 0)
 
+  // Els noms escrits i no desats van primer: si no entren, no se surt de la pantalla.
+  const desaTot = async () => {
+    if (teamNames !== null && chosen === existing?.mena_equips) {
+      const estat = await named.mutateAsync({ equips: names, orphaned }).catch(() => null)
+      if (estat !== 'desats') {
+        equipsRef.current?.scrollIntoView?.({ block: 'center' })
+        return
+      }
+    }
+    save.mutate()
+  }
+
   const equipsAPunt = araEquips && teams.data !== undefined
   useEffect(() => {
     if (equipsAPunt) equipsRef.current?.scrollIntoView?.({ block: 'center' })
@@ -478,10 +490,8 @@ export function GimcanaFormScreen() {
         </div>
         <Button
           className="mt-10"
-          disabled={save.isPending || plenes.length === 0 || buida !== -1}
-          onClick={() => {
-            save.mutate()
-          }}
+          disabled={save.isPending || named.isPending || plenes.length === 0 || buida !== -1}
+          onClick={() => void desaTot()}
         >
           {t('junta.gimcana.save')}
         </Button>

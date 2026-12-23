@@ -12,6 +12,7 @@ const fetchTeams = vi.fn()
 const fetchPeople = vi.fn()
 const shuffleTeams = vi.fn()
 const saveGimcana = vi.fn()
+const saveTeams = vi.fn<(equips: readonly { nom: string }[]) => Promise<string>>()
 const navigate = vi.fn()
 
 vi.mock('react-i18next', () => ({
@@ -33,6 +34,7 @@ vi.mock('@/features/gimcana/api', async (importOriginal) => ({
   fetchTeams: () => fetchTeams() as unknown,
   fetchPeople: () => fetchPeople() as unknown,
   shuffleTeams: () => shuffleTeams() as unknown,
+  saveTeams: (_id: string, equips: readonly { nom: string }[]) => saveTeams(equips),
   saveGimcana: (_id: string, _mena: string, _topall: null, proves: unknown) =>
     saveGimcana(proves) as unknown,
 }))
@@ -55,6 +57,7 @@ beforeEach(() => {
   fetchPeople.mockReset().mockResolvedValue([])
   shuffleTeams.mockReset().mockResolvedValue({ estat: 'remenats' })
   saveGimcana.mockReset().mockResolvedValue(undefined)
+  saveTeams.mockReset().mockResolvedValue('desats')
   navigate.mockReset()
 })
 
@@ -162,6 +165,35 @@ describe('desar la gimcana', () => {
     expect(await screen.findAllByRole('textbox', { name: 'junta.gimcana.teamLabel' })).toHaveLength(
       2,
     )
+    expect(navigate).not.toHaveBeenCalled()
+  })
+
+  async function escriuEquip() {
+    fetchGimcana.mockResolvedValue({
+      ...oberta,
+      mena_equips: 'junta',
+      proves: [{ id: 'p1', titol: 'Una font', punts: 5 }],
+    })
+    munta()
+    const [primer] = await screen.findAllByRole('textbox', { name: 'junta.gimcana.teamLabel' })
+    fireEvent.change(primer!, { target: { value: 'Vermells' } })
+    fireEvent.click(desa())
+    await waitFor(() => expect(saveTeams).toHaveBeenCalledWith([{ nom: 'Vermells' }, { nom: '' }]))
+  }
+
+  it('el botó de baix també desa els noms dels equips', async () => {
+    await escriuEquip()
+
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/junta', { replace: true }))
+    expect(saveGimcana).toHaveBeenCalled()
+  })
+
+  it('si els noms no es desen, no surt de la pantalla', async () => {
+    saveTeams.mockResolvedValue('equip_amb_fotos')
+    await escriuEquip()
+
+    await screen.findByText('junta.gimcana.teamHasPhotos')
+    expect(saveGimcana).not.toHaveBeenCalled()
     expect(navigate).not.toHaveBeenCalled()
   })
 })

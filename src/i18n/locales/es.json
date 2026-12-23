@@ -135,7 +135,7 @@
       "title": "Entra",
       "lede": "Entra con tu cuenta de Google.",
       "reassurance": "De la cuenta cogemos el nombre, el correo y la foto. Si aún no te han aceptado, te aprobará la junta, normalmente el mismo día.",
-      "hasCodeHint": "Escríbelo en el aviso de arriba una vez dentro.",
+      "hasCodeHint": "Entra y después podrás escribir el código.",
       "againTitle": "Vuelve a entrar",
       "planTitle": "Entra para ver el plan"
     },
@@ -151,10 +151,6 @@
     "email": {
       "label": "Tu correo",
       "placeholder": "tu@ejemplo.es"
-    },
-    "noInvite": {
-      "question": "¿No tienes ninguna?",
-      "link": "Pídela en el grupo de WhatsApp"
     },
     "sent": {
       "title": "Mira el correo",

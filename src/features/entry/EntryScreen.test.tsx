@@ -76,6 +76,8 @@ describe('the door, with a code in the link', () => {
     // demanés un enllaç nou que no li cal.
     expect(screen.queryByText('entry.invite.stale')).not.toBeInTheDocument()
     expect(screen.getByText(CODE)).toBeInTheDocument()
+    // Qui ja té invitació no la torna a demanar al grup.
+    expect(screen.queryByText(/entry\.noInvite|entry\.hasCode/)).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /entry\.invited\.cta/ }))
     await waitFor(() => {
@@ -106,7 +108,12 @@ describe('the door, from the icon and without a code', () => {
     expect(screen.getByRole('heading', { name: 'entry.app.title' })).toBeInTheDocument()
     expect(screen.queryByText('entry.open.title')).not.toBeInTheDocument()
     expect(screen.queryByText('entry.open.lede')).not.toBeInTheDocument()
-    expect(screen.getByText('entry.app.hasCodeHint')).toBeInTheDocument()
+    expect(screen.getByText(/entry\.app\.hasCodeHint/)).toBeInTheDocument()
+  })
+
+  it('la frase del codi no té pinta d’enllaç', () => {
+    render(<EntryScreen />)
+    expect(screen.getByText(/entry\.hasCode\.hint/).innerHTML).not.toContain('text-brand')
   })
 
   it('keeps the request-access door in a browser tab', () => {

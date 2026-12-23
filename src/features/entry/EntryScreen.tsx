@@ -243,28 +243,10 @@ export function EntryScreen() {
         )}
 
         {/* No és un enllaç: la invitació és als missatges de la persona. */}
-        {invited ? (
-          <p className="mt-[18px] text-md font-bold [text-wrap:pretty]">
-            {t('entry.noInvite.question')}{' '}
-            {env.whatsappUrl === null ? (
-              t('entry.noInvite.link')
-            ) : (
-              <a
-                href={env.whatsappUrl}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="text-brand-label underline-offset-2 hover:underline"
-              >
-                {t('entry.noInvite.link')}
-              </a>
-            )}
-          </p>
-        ) : (
+        {invited ? null : (
           <p className="mt-[18px] text-md font-bold [text-wrap:pretty]">
             {t('entry.hasCode.question')}{' '}
-            <span className="text-brand-label">
-              {known ? t('entry.app.hasCodeHint') : t('entry.hasCode.hint')}
-            </span>
+            {known ? t('entry.app.hasCodeHint') : t('entry.hasCode.hint')}
           </p>
         )}
 

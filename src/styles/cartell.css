@@ -101,6 +101,27 @@
     opacity: 0.42;
   }
 
+  /* La tinta fosca i el títol vermell no es llegeixen damunt d'una foto fosca: sobre
+   * paper, la foto comença on acaba el títol i el peu va en una franja sense foto. */
+  [data-tinta='paper'] .cartell-foto {
+    position: relative;
+    flex: 1 1 0;
+    order: 1;
+    min-height: 34cqw;
+    mask-image: none;
+  }
+
+  [data-tinta='paper']:has(.cartell-foto) .cartell-peu {
+    position: relative;
+    order: 2;
+    inset: auto;
+    padding: 4cqw 5cqw;
+  }
+
+  [data-tinta='paper'].cartell:has(.cartell-foto) .cartell-dins {
+    padding-bottom: 4cqw;
+  }
+
   .cartell-dia {
     position: absolute;
     right: -3cqw;

@@ -80,6 +80,15 @@ export function pushGranted(): boolean {
     : false
 }
 
+export type PushState = 'granted' | 'default' | 'denied'
+
+/** El permís d'aquest mòbil, o `null` si aquí no hi pot haver avisos. */
+export function pushState(): PushState | null {
+  if (env.vapidPublicKey === '' || typeof window === 'undefined') return null
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return null
+  return 'Notification' in window ? Notification.permission : null
+}
+
 export async function subscribeToPush(): Promise<PushOutcome> {
   if (env.vapidPublicKey === '') return { ok: false, reason: 'unconfigured' }
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) {

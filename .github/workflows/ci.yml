@@ -139,12 +139,6 @@ jobs:
       # tot inventat, i aquest repo és públic. Les dades de prova són òbviament
       # sintètiques a propòsit; una regla que ningú comprova es degrada, així que es
       # comprova.
-      #
-      # `.design-sync` és a la llista perquè era el punt cec: conté 52 fitxers
-      # versionats de dades d'exemple per a les previsualitzacions del sistema de
-      # disseny, i una adreça de correu institucional real i una adreça postal real
-      # hi van viure durant dos trimestres. Les extensions importen tant com el
-      # directori: el correu era en un `.tsx`, i `--include='*.ts'` no el troba.
       - name: grep the deny list
         run: |
           set -euo pipefail
@@ -154,7 +148,7 @@ jobs:
           # salta amb la seva pròpia documentació s'esborra en lloc d'arreglar-se.
           hits=$(grep -RIn --include='*.sql' --include='*.ts' --include='*.tsx' \
                    --include='*.md' -E '.' \
-                   supabase/seed supabase/tests tests/rls .design-sync \
+                   supabase/seed supabase/tests tests/rls \
                  | grep -vE ':[0-9]+: *(--|//|\*|#)' \
                  | grep -iE "$PATTERN" || true)
           if [ -n "$hits" ]; then

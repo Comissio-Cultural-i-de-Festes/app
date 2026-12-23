@@ -64,12 +64,9 @@ export function BadgeSheet({
 
       {card.levels === undefined ? (
         first === null ? null : (
-          <div className="mt-7 border-t border-surface-5 pt-6">
-            <p className="text-sm font-bold">{t(`badges.${card.key}.done`)}</p>
-            <p className="mt-2 text-sm text-fg-muted [text-wrap:pretty]">
-              <BadgeDate row={first} locale={locale} />
-            </p>
-          </div>
+          <p className="mt-7 border-t border-surface-5 pt-6 text-sm text-fg-muted [text-wrap:pretty]">
+            <BadgeDate row={first} locale={locale} />
+          </p>
         )
       ) : (
         // El pendent diu quants en portes, no quants en falten.

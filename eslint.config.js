@@ -14,13 +14,7 @@ export default tseslint.config(
       'supabase/.temp/**',
       'supabase/.branches/**',
       '.*/**',
-      // design-sync: scripts convertidors preparats i la seva sortida de build, cap dels
-      // quals és nostre. `.design-sync/` SÍ és nostre, però queda fora del `include`
-      // de tsconfig.app, així que el lint tipat no el pot resoldre. Vegeu
-      // .design-sync/NOTES.md.
-      '.ds-sync/**',
       'ds-bundle/**',
-      '.design-sync/**',
       // Runtime de Deno, la seva pròpia toolchain i la seva pròpia resolució de tipus.
       'supabase/functions/**',
       // Generat per `npm run db:types`. Reformatar-lo faria que la comprovació de deriva

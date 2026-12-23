@@ -22,11 +22,13 @@ import { SUPPORTED_LOCALES, toLocale } from '@/i18n/locales'
 import { errorKey } from '@/lib/errors'
 import { HERE, IDEAS, PROVES, SCANS, count } from '@/lib/queue'
 import { invalidateData } from '@/lib/signedQuery'
+import { useAvailability } from '@/lib/useAvailability'
 import type { EventType } from '@/lib/model'
-import { ButtonLink } from '@/ui/Button/Button'
+import { Button, ButtonLink } from '@/ui/Button/Button'
 import { Confirm } from '@/ui/Confirm/Confirm'
 import { Wordmark } from '@/ui/Logo/Logo'
 import { move } from '@/ui/motion'
+import { Nota } from '@/ui/Nota/Nota'
 import { TEMES, temaTriat, triaTema } from '@/ui/nit'
 import { PersonHead, PersonHeadSkeleton } from '@/ui/PersonHead/PersonHead'
 import { NavRow, ROW } from '@/ui/Row/Row'
@@ -77,6 +79,9 @@ export function ProfileScreen() {
     queryKey: profileScreenKeys.attended(userId),
     queryFn: () => fetchAttendedCount(userId),
   })
+
+  // Si les lectures teves no arriben, les altres tampoc: un sol avís i no caixes buides.
+  const view = useAvailability([points, attended])
 
   const hide = useMutation({
     mutationFn: (hidden: boolean) => setHideFromRanking(userId, hidden),
@@ -179,103 +184,121 @@ export function ProfileScreen() {
         </div>
       ) : null}
 
-      <Penja
-        userId={userId}
-        title={t('profile.penja.penja')}
-        coming={mine.events
-          .filter((e) => e.tipo !== 'reunio')
-          .map((e) => ({
-            event_id: e.id,
-            starts_at: e.starts_at,
-            tipo: e.tipo as EventType,
-            titol: e.titulo,
-          }))}
-        empty={t('profile.penja.none')}
-        next={t('profile.penja.next')}
-      />
-
-      {closed ? null : <Adhesius attended={attended.data} />}
-
-      <section className={`pt-12 ${GUTTER}`}>
-        <h2 className="sr-only">{t('nav.ranking')}</h2>
-        <p className="text-lg [text-wrap:pretty]">
-          <span className="display tabular text-d-md">
-            {me?.punts ?? (points.data ? myPoints : '—')}
-          </span>{' '}
-          <span className="font-semibold">
-            {t('profile.stats.points')}
-            {me === null
-              ? null
-              : ` · ${t('home.rank.you', {
-                  position: formatOrdinal(me.posicio, locale),
-                  total: ranking.data?.length ?? 0,
-                })}`}
-          </span>
-        </p>
-        <div className="mt-4 border-t border-surface-7">
-          <NavRow to="/ranquing" title={t('home.rank.link')} />
-          <NavRow
-            to="/perfil/nits"
-            title={t('profile.settings.nights')}
-            sub={t('profile.settings.nightsSub')}
+      {view.unavailable ? (
+        <div className={`pt-10 ${GUTTER}`}>
+          <Nota
+            alerta
+            titol={t(view.messageKey)}
+            accio={
+              <Button variant="secondary" onClick={view.retry}>
+                {t('actions.retry')}
+              </Button>
+            }
           />
         </div>
-      </section>
+      ) : (
+        <>
+          <Penja
+            userId={userId}
+            title={t('profile.penja.penja')}
+            coming={mine.events
+              .filter((e) => e.tipo !== 'reunio')
+              .map((e) => ({
+                event_id: e.id,
+                starts_at: e.starts_at,
+                tipo: e.tipo as EventType,
+                titol: e.titulo,
+              }))}
+            empty={t('profile.penja.none')}
+            next={t('profile.penja.next')}
+          />
 
-      <StreakCard />
-      {waiting ? null : <HoresCard />}
+          {closed ? null : <Adhesius attended={attended.data} />}
 
-      <Plegat title={t('profile.breakdown.title')} className={`pt-9 ${GUTTER}`}>
-        {points.isPending ? (
-          // La forma real: tres motius amb la seva xifra a la dreta.
-          <Skeleton className="mt-2">
-            {[0, 1, 2].map((i) => (
-              <div key={i} className={ROW}>
-                <div className="min-w-0 flex-1">
-                  <SkeletonBar w="w-[55%]" h="h-[14px]" />
-                  <SkeletonBar w="w-[30%]" h="h-[11px]" className="mt-[5px]" />
-                </div>
-                <SkeletonBar w="w-[34px]" h="h-[17px]" className="flex-none" />
-              </div>
-            ))}
-          </Skeleton>
-        ) : totals.length === 0 ? (
-          <p className="py-8 text-md text-fg-muted [text-wrap:pretty]">
-            {t('profile.breakdown.empty')}
-          </p>
-        ) : (
-          <ul className="mt-2">
-            {totals.map((row) => (
-              <li key={row.motivo} className={ROW}>
-                <div className="min-w-0 flex-1">
-                  <p className="text-base font-semibold">{t(`motive.${row.motivo}`)}</p>
-                  <p className="mt-[3px] text-sm-lo text-[var(--ds-text-muted-lo)]">
-                    {t('profile.breakdown.times', { count: row.vegades })}
-                  </p>
-                </div>
-                {/* El color segueix el signe: un motiu pot sumar en negatiu. */}
-                <p className={`tabular flex-none text-xl font-extrabold ${puntsColor(row.punts)}`}>
-                  {row.punts > 0 ? '+' : ''}
-                  {row.punts}
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
+          <section className={`pt-12 ${GUTTER}`}>
+            <h2 className="sr-only">{t('nav.ranking')}</h2>
+            <p className="text-lg [text-wrap:pretty]">
+              <span className="display tabular text-d-md">
+                {me?.punts ?? (points.data ? myPoints : '—')}
+              </span>{' '}
+              <span className="font-semibold">
+                {t('profile.stats.points')}
+                {me === null
+                  ? null
+                  : ` · ${t('home.rank.you', {
+                      position: formatOrdinal(me.posicio, locale),
+                      total: ranking.data?.length ?? 0,
+                    })}`}
+              </span>
+            </p>
+            <div className="mt-4 border-t border-surface-7">
+              <NavRow to="/ranquing" title={t('home.rank.link')} />
+              <NavRow
+                to="/perfil/nits"
+                title={t('profile.settings.nights')}
+                sub={t('profile.settings.nightsSub')}
+              />
+            </div>
+          </section>
 
-        {points.data && points.data.length > 0 ? (
-          <>
-            <h3 className="eyebrow-sm pt-8">{t('profile.history.title')}</h3>
-            <ul className="mt-2">
-              {points.data.slice(0, 6).map((row) => (
-                <LedgerRow key={row.id} row={row} />
-              ))}
-            </ul>
-          </>
-        ) : null}
-      </Plegat>
+          <StreakCard />
+          {waiting ? null : <HoresCard />}
 
-      <AvisosCard userId={userId} />
+          <Plegat title={t('profile.breakdown.title')} className={`pt-9 ${GUTTER}`}>
+            {points.isPending ? (
+              // La forma real: tres motius amb la seva xifra a la dreta.
+              <Skeleton className="mt-2">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className={ROW}>
+                    <div className="min-w-0 flex-1">
+                      <SkeletonBar w="w-[55%]" h="h-[14px]" />
+                      <SkeletonBar w="w-[30%]" h="h-[11px]" className="mt-[5px]" />
+                    </div>
+                    <SkeletonBar w="w-[34px]" h="h-[17px]" className="flex-none" />
+                  </div>
+                ))}
+              </Skeleton>
+            ) : totals.length === 0 ? (
+              <p className="py-8 text-md text-fg-muted [text-wrap:pretty]">
+                {t('profile.breakdown.empty')}
+              </p>
+            ) : (
+              <ul className="mt-2">
+                {totals.map((row) => (
+                  <li key={row.motivo} className={ROW}>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-base font-semibold">{t(`motive.${row.motivo}`)}</p>
+                      <p className="mt-[3px] text-sm-lo text-[var(--ds-text-muted-lo)]">
+                        {t('profile.breakdown.times', { count: row.vegades })}
+                      </p>
+                    </div>
+                    {/* El color segueix el signe: un motiu pot sumar en negatiu. */}
+                    <p
+                      className={`tabular flex-none text-xl font-extrabold ${puntsColor(row.punts)}`}
+                    >
+                      {row.punts > 0 ? '+' : ''}
+                      {row.punts}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {points.data && points.data.length > 0 ? (
+              <>
+                <h3 className="eyebrow-sm pt-8">{t('profile.history.title')}</h3>
+                <ul className="mt-2">
+                  {points.data.slice(0, 6).map((row) => (
+                    <LedgerRow key={row.id} row={row} />
+                  ))}
+                </ul>
+              </>
+            ) : null}
+          </Plegat>
+
+          <AvisosCard userId={userId} />
+        </>
+      )}
 
       <section className={`pt-12 pb-8 ${GUTTER}`}>
         <h2 ref={settings} tabIndex={-1} className="eyebrow outline-none">

@@ -898,7 +898,9 @@
       "moveUnknown": "Si canvies la data, mous aquesta festa amb tot el que hi ha. Per fer-ne una de nova, repeteix-la.",
       "copyGeoFailed": "No s'ha pogut copiar el punt del mapa. Torna a triar el lloc.",
       "ideaStillOpen": "La idea no s'ha pogut acceptar i continua a Idees.",
-      "more": "Més opcions"
+      "more": "Més opcions",
+      "missingReveal": "l'hora en què es destapa",
+      "ideaLater": "La idea continua oberta: quan publiquis el pla, enllaça-la des d'Idees."
     },
     "config": {
       "saved": "Desat.",

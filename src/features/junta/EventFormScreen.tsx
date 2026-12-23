@@ -3,7 +3,7 @@ import { useAskBeforeLeaving } from '@/features/event/useAskBeforeLeaving'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 
 import { eventKeys, fetchEvent } from '@/features/event/api'
 import { decide, fetchProposals, proposalKeys } from '@/features/proposals/api'
@@ -46,6 +46,7 @@ import {
   fromLocalInput,
   type Geo,
   movedEnd,
+  retypedEnd,
   saveEvent,
   saveGeo,
   setPublished,
@@ -59,7 +60,6 @@ const GUTTER = 'px-[var(--ds-gutter)]'
 const TYPES: readonly EventType[] = ['fiesta', 'casa_rural', 'actividad', 'reunio']
 const ABASTS: readonly Abast[] = ['junta', 'comi']
 
-/** Amb `key` per id: sense, les edicions d'un esdeveniment passarien al següent. */
 /** Perquè la pantalla pugui dir quin dels dos passos ha fallat. */
 class CoverFailed extends Error {
   constructor(cause: unknown) {
@@ -68,6 +68,7 @@ class CoverFailed extends Error {
   }
 }
 
+/** Amb `key` per id: sense, les edicions d'un esdeveniment passarien al següent. */
 export function EventFormScreen() {
   const { id } = useParams()
   return <EventForm key={id ?? 'nou'} />
@@ -119,7 +120,9 @@ function EventForm() {
   // Les edicions van en una capa sobre la fila, sense efecte que pugui sobreescriure el que
   // s'escriu.
   const [previewing, setPreviewing] = useState(false)
-  const [edits, setEdits] = useState<FormState | null>(null)
+  // El que s'havia escrit en un pla acabat quan s'ha triat «Repeteix-la».
+  const escrit = (useLocation().state as { readonly form?: FormState } | null)?.form
+  const [edits, setEdits] = useState<FormState | null>(editing ? null : (escrit ?? null))
   // «Convoca una reunió» arriba amb `?tipus=reunio`.
   const wanted = search.get('tipus')
   const blank = () => {
@@ -131,6 +134,9 @@ function EventForm() {
   }
   const form = edits ?? (existing.data == null ? blank() : formFrom(existing.data))
   const setForm = setEdits
+  // En una reunió hi ha camps que no surten; l'estat es conserva per si es torna a canviar.
+  const isMeeting = form.tipo === 'reunio'
+  const juntaOnly = isMeeting && form.abast === 'junta'
 
   // L'URL de l'objecte es crea al handler, no al render.
   const [cover, setCover] = useState<{ readonly file: File; readonly url: string } | null>(null)
@@ -146,7 +152,9 @@ function EventForm() {
     enabled: geoFrom !== null,
   })
   const [geoEdits, setGeoEdits] = useState<{ readonly value: Geo | null } | null>(null)
-  const geo = geoEdits === null ? (savedGeo.data ?? null) : geoEdits.value
+  // El punt d'un pla copiat només val mentre el lloc escrit és el d'aquell pla.
+  const altreLloc = !editing && form.ubicacion.trim() !== form.lloc.trim()
+  const geo = geoEdits !== null ? geoEdits.value : altreLloc ? null : (savedGeo.data ?? null)
 
   // Preguntes obertes abans de perdre el que s'ha escrit o de publicar al passat.
   const dirty = edits !== null || cover !== null || geoEdits !== null
@@ -199,11 +207,14 @@ function EventForm() {
       // Després de desar, que és quan hi ha id. Només si s'ha tocat (un mapa encara carregant
       // n'esborraria el punt) o si és d'un pla copiat.
       if (geoEdits !== null) await saveGeo(eventId, geoEdits.value)
-      else if (!editing && savedGeo.data != null) await saveGeo(eventId, savedGeo.data)
+      else if (!editing && geo !== null) await saveGeo(eventId, geo)
 
       // El pla ja hi és: si acceptar la idea falla, es diu i la idea queda oberta.
-      let ideaProblem: 'fallada' | 'decidida' | null = null
-      if (ideaId !== null) {
+      // Acceptar-la dona els punts i la publica com a feta, o sigui que un esborrany no ho fa.
+      let ideaProblem: 'fallada' | 'decidida' | 'esborrany' | null =
+        ideaId === null ? null : 'esborrany'
+      if (ideaId !== null && publish && !juntaOnly) {
+        ideaProblem = null
         try {
           const result = await decide(ideaId, true, '', eventId)
           if (result === 'ja_decidida') ideaProblem = 'decidida'
@@ -223,7 +234,13 @@ function EventForm() {
         text:
           ideaProblem === null
             ? said
-            : `${said}. ${ideaProblem === 'fallada' ? t('junta.form.ideaStillOpen') : t('ideas.alreadyDecided')}`,
+            : `${said}. ${t(
+                {
+                  fallada: 'junta.form.ideaStillOpen',
+                  decidida: 'ideas.alreadyDecided',
+                  esborrany: 'junta.form.ideaLater',
+                }[ideaProblem],
+              )}`,
         to: publishing ? `/esdeveniment/${eventId}` : `/junta/esdeveniment/${eventId}`,
       })
       await invalidateData(client)
@@ -236,13 +253,10 @@ function EventForm() {
 
   // Cadenes `datetime-local` de la mateixa zona: es comparen com a text.
   const endsBad = form.ends_at !== '' && form.starts_at !== '' && form.ends_at <= form.starts_at
-  // En una reunió aquests camps no surten; l'estat es conserva per si es torna a
-  // canviar el tipus.
-  const isMeeting = form.tipo === 'reunio'
-  const juntaOnly = isMeeting && form.abast === 'junta'
 
   const revealBad =
-    !isMeeting && form.reveal_at !== '' && form.starts_at !== '' && form.reveal_at >= form.starts_at
+    !isMeeting && form.tapat && form.starts_at !== '' && form.reveal_at >= form.starts_at
+  const revealMissing = !isMeeting && form.tapat && form.reveal_at === ''
 
   // Sense hora de final la RPC refusa la memòria (migració 67).
   const endsMissing = form.ends_at === ''
@@ -265,14 +279,15 @@ function EventForm() {
         form.cal_confirmacio !== house ||
         form.te_cotxes !== house ||
         form.transport_info.trim() !== '' ||
-        form.reveal_at !== '' ||
-        traveller.data === true))
-  const showMore = pointsBad || revealBad || (more ?? changed)
+        form.tapat ||
+        (!house && traveller.data === true)))
+  const showMore = pointsBad || revealBad || revealMissing || (more ?? changed)
 
   const missing = [
     form.titulo.trim() === '' ? t('junta.form.missingName') : null,
     form.starts_at === '' ? t('junta.form.missingStart') : null,
     endsMissing ? t('junta.form.missingEnd') : null,
+    revealMissing ? t('junta.form.missingReveal') : null,
   ].filter((part): part is string => part !== null)
 
   const copyingGeo = !editing && source !== null && savedGeo.isPending
@@ -550,13 +565,21 @@ function EventForm() {
                   type="button"
                   aria-pressed={form.tipo === type}
                   onClick={() => {
+                    if (type === form.tipo) return
+                    const before = existing.data == null ? null : formFrom(existing.data)
+                    if (type === before?.tipo) {
+                      // Torna al tipus que tenia: també els seus punts i les seves opcions.
+                      const { puntos, cal_confirmacio, te_cotxes } = before
+                      setForm({ ...form, tipo: type, puntos, cal_confirmacio, te_cotxes })
+                      return
+                    }
                     setForm({
                       ...form,
                       tipo: type,
-                      // Els punts escrits eren els de l'altre tipus: buit val el del nou.
-                      puntos: type === form.tipo ? form.puntos : '',
-                      // Valor per defecte: en triar casa rural es marca; amb els altres tipus es
-                      // deixa com està.
+                      // Buit, els punts són els del tipus nou.
+                      puntos: '',
+                      ends_at: retypedEnd(form.starts_at, form.ends_at, form.tipo, type),
+                      // En triar casa rural es marquen; amb els altres tipus es deixen com estan.
                       cal_confirmacio: type === 'casa_rural' || form.cal_confirmacio,
                       te_cotxes: type === 'casa_rural' || form.te_cotxes,
                     })
@@ -631,7 +654,8 @@ function EventForm() {
                 setForm({
                   ...form,
                   starts_at: starts,
-                  ends_at: movedEnd(form.starts_at, form.ends_at, starts, isMeeting),
+                  inici: starts === '' ? form.inici : starts,
+                  ends_at: movedEnd(form.inici, form.ends_at, starts, form.tipo),
                 })
               }}
               className={INPUT}
@@ -741,6 +765,11 @@ function EventForm() {
               maxLength={2000}
             />
           </Field>
+
+          {/* A la casa rural cal decidir-ho abans de publicar. */}
+          {house ? (
+            <DemanaViatgerBlock eventId={editing ? (id ?? null) : null} tipo={form.tipo} />
+          ) : null}
 
           {juntaOnly ? null : (
             <>
@@ -857,7 +886,9 @@ function EventForm() {
                   </Field>
                 )}
 
-                <DemanaViatgerBlock eventId={editing ? (id ?? null) : null} tipo={form.tipo} />
+                {house ? null : (
+                  <DemanaViatgerBlock eventId={editing ? (id ?? null) : null} tipo={form.tipo} />
+                )}
 
                 {isMeeting ? null : (
                   <Field label={t('junta.form.transport')}>
@@ -901,7 +932,12 @@ function EventForm() {
                   save.mutate(open.publishing)
                 }}
                 onCancel={() => {
-                  void navigate(`/junta/esdeveniment/nou?copia=${id ?? ''}`)
+                  // Amb el que s'acaba d'escriure, i no amb el pla vell.
+                  void navigate(`/junta/esdeveniment/nou?copia=${id ?? ''}`, {
+                    state: {
+                      form: { ...form, id: null, cover_url: null, tapat: false, reveal_at: '' },
+                    },
+                  })
                 }}
               >
                 <p role="alert" className="text-md font-bold [text-wrap:pretty]">
@@ -948,6 +984,12 @@ function EventForm() {
                       ? t('junta.form.tellUnknown')
                       : t('junta.form.tell', { count: open.count })}
                 </p>
+                {open.kind === 'notice' &&
+                Date.parse(fromLocalInput(form.starts_at, APP_TIME_ZONE) ?? '') < now ? (
+                  <p className="mt-4 text-md font-bold text-warning [text-wrap:pretty]">
+                    {t('junta.form.pastSure')}
+                  </p>
+                ) : null}
                 {open.kind === 'notice' ? (
                   <AvisaElGrup
                     message={t('junta.form.msgMoved', {
@@ -970,7 +1012,7 @@ function EventForm() {
               {juntaOnly
                 ? t('junta.form.onlyJunta')
                 : !isMeeting &&
-                    form.reveal_at !== '' &&
+                    form.tapat &&
                     Date.parse(fromLocalInput(form.reveal_at, APP_TIME_ZONE) ?? '') > now
                   ? t('junta.form.publishHidden')
                   : live
@@ -1033,6 +1075,12 @@ interface FormState {
   puntos: string
   teaser: string
   reveal_at: string
+  /** Si el pla es tapa. A part de l'hora, que es buida mentre s'escriu. */
+  tapat: boolean
+  /** L'últim inici sencer, per conservar la durada mentre se n'escriu un de nou. */
+  inici: string
+  /** El lloc del pla d'on es copia el punt del mapa. */
+  lloc: string
   descripcion: string
   transport_info: string
   cover_url: string | null
@@ -1054,6 +1102,9 @@ function emptyForm(): FormState {
     puntos: '',
     teaser: '',
     reveal_at: '',
+    tapat: false,
+    inici: '',
+    lloc: '',
     descripcion: '',
     transport_info: '',
     cover_url: null,
@@ -1078,6 +1129,9 @@ function formFrom(e: EventRow): FormState {
     puntos: String(e.puntos),
     teaser: e.teaser ?? '',
     reveal_at: toLocalInput(e.reveal_at, APP_TIME_ZONE),
+    tapat: e.reveal_at !== null,
+    inici: toLocalInput(e.starts_at, APP_TIME_ZONE),
+    lloc: e.ubicacion ?? '',
     descripcion: e.descripcion ?? '',
     transport_info: e.transport_info ?? '',
     cover_url: e.cover_url,
@@ -1094,7 +1148,9 @@ function templateFrom(e: EventRow, id: string | null): FormState {
     id,
     starts_at: '',
     ends_at: '',
+    inici: '',
     reveal_at: '',
+    tapat: false,
     cover_url: null,
   }
 }
@@ -1120,7 +1176,7 @@ function draftFrom(form: FormState, published: boolean, coverPath: string | null
     precio_cents: !meeting && Number.isFinite(price) && price > 0 ? Math.round(price * 100) : 0,
     puntos: Number.isFinite(pts) && pts >= 0 ? pts : null,
     teaser: meeting ? null : blankToNull(form.teaser),
-    reveal_at: meeting ? null : fromLocalInput(form.reveal_at, APP_TIME_ZONE),
+    reveal_at: meeting || !form.tapat ? null : fromLocalInput(form.reveal_at, APP_TIME_ZONE),
     published,
     descripcion: blankToNull(form.descripcion),
     ubicacion: blankToNull(form.ubicacion),
@@ -1140,7 +1196,7 @@ function previewFrom(
   const points = Number.parseInt(form.puntos, 10)
   const starts = fromLocalInput(form.starts_at, APP_TIME_ZONE)
   const ends = fromLocalInput(form.ends_at, APP_TIME_ZONE)
-  const reveal = fromLocalInput(form.reveal_at, APP_TIME_ZONE)
+  const reveal = form.tapat ? fromLocalInput(form.reveal_at, APP_TIME_ZONE) : null
   const price = Number.parseFloat(form.preu)
   const places = Number.parseInt(form.plazas, 10)
 
@@ -1448,7 +1504,7 @@ function RevealBlock({
   readonly onChange: (next: FormState) => void
 }) {
   const { t } = useTranslation()
-  const on = form.reveal_at !== ''
+  const on = form.tapat
   const when = fromLocalInput(form.reveal_at, APP_TIME_ZONE)
   const left = when === null ? null : timeLeft(when, t)
   const done = when !== null && left === null
@@ -1464,6 +1520,7 @@ function RevealBlock({
         onClick={() => {
           onChange({
             ...form,
+            tapat: !on,
             reveal_at: on
               ? ''
               : toLocalInput(new Date(Date.now() + 86_400_000).toISOString(), APP_TIME_ZONE),

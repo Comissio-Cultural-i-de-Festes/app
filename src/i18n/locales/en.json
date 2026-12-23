@@ -898,7 +898,9 @@
       "moveUnknown": "Changing the date moves this party and everything in it. To make a new one, do it again.",
       "copyGeoFailed": "Couldn't copy the map point. Pick the place again.",
       "ideaStillOpen": "The idea couldn't be accepted and is still in Ideas.",
-      "more": "More options"
+      "more": "More options",
+      "missingReveal": "when it's revealed",
+      "ideaLater": "The idea is still open: once you publish the plan, link it from Ideas."
     },
     "config": {
       "saved": "Saved.",

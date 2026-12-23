@@ -898,7 +898,9 @@
       "moveUnknown": "Si cambias la fecha, mueves esta fiesta con todo lo que tiene. Para hacer una nueva, repítela.",
       "copyGeoFailed": "No se ha podido copiar el punto del mapa. Vuelve a elegir el sitio.",
       "ideaStillOpen": "La idea no se ha podido aceptar y sigue en Ideas.",
-      "more": "Más opciones"
+      "more": "Más opciones",
+      "missingReveal": "la hora en que se destapa",
+      "ideaLater": "La idea sigue abierta: cuando publiques el plan, enlázala desde Ideas."
     },
     "config": {
       "saved": "Guardado.",

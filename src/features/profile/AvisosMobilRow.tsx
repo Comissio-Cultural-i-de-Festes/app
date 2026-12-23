@@ -24,6 +24,17 @@ export function AvisosMobilRow() {
     }
   }, [state])
 
+  // El permís també es canvia des dels ajustos del mòbil.
+  useEffect(() => {
+    const mira = () => {
+      if (document.visibilityState === 'visible') setState(pushState())
+    }
+    document.addEventListener('visibilitychange', mira)
+    return () => {
+      document.removeEventListener('visibilitychange', mira)
+    }
+  }, [])
+
   if (state === null) return null
 
   const on = state === 'granted' && desat

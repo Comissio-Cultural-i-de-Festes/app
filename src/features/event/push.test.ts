@@ -8,7 +8,7 @@ vi.mock('@/lib/supabase', () => ({
   supabase: { rpc: (...a: unknown[]) => rpc(...a) as unknown },
 }))
 
-import { ensureSubscriptionSaved, sameKey } from './push'
+import { ensureSubscriptionSaved, sameKey, subscribeToPush } from './push'
 
 // AQIDBA és 1,2,3,4; BQYHCA és 5,6,7,8.
 const CURRENT = Uint8Array.of(1, 2, 3, 4).buffer
@@ -189,5 +189,60 @@ describe('ensureSubscriptionSaved i la clau VAPID', () => {
 
     expect(await ensureSubscriptionSaved()).toBe(false)
     expect(old.unsubscribe).not.toHaveBeenCalled()
+  })
+})
+
+describe('subscribeToPush', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('segueix si el mòbil té el permís però no torna la resposta', async () => {
+    const { pushManager } = install(null)
+    vi.useFakeTimers()
+    const avisos = { permission: 'default', requestPermission: () => new Promise(() => undefined) }
+    vi.stubGlobal('Notification', avisos)
+
+    const fet = subscribeToPush()
+    avisos.permission = 'granted'
+    await vi.advanceTimersByTimeAsync(1_000)
+
+    expect(await fet).toEqual({ ok: true })
+    expect(pushManager.subscribe).toHaveBeenCalledOnce()
+    expect(rpc).toHaveBeenCalledOnce()
+  })
+
+  it('si el service worker no arriba, ho diu i el segon intent torna a començar', async () => {
+    install(null)
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: { ready: new Promise(() => undefined) },
+    })
+    vi.stubGlobal('Notification', {
+      permission: 'granted',
+      requestPermission: () => Promise.resolve('granted'),
+    })
+    vi.useFakeTimers()
+
+    const primer = subscribeToPush()
+    await vi.advanceTimersByTimeAsync(21_000)
+    expect(await primer).toEqual({ ok: false, reason: 'failed' })
+
+    install(null)
+    vi.stubGlobal('Notification', {
+      permission: 'granted',
+      requestPermission: () => Promise.resolve('granted'),
+    })
+    expect(await subscribeToPush()).toEqual({ ok: true })
+  })
+
+  it('un «no» al diàleg no intenta res més', async () => {
+    const { pushManager } = install(null)
+    vi.stubGlobal('Notification', {
+      permission: 'denied',
+      requestPermission: () => Promise.resolve('denied'),
+    })
+    expect(await subscribeToPush()).toEqual({ ok: false, reason: 'denied' })
+    expect(pushManager.subscribe).not.toHaveBeenCalled()
   })
 })

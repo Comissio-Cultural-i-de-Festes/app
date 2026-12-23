@@ -38,7 +38,7 @@ export interface Resource {
   readonly startTime: number
 }
 
-/** El mateix criteri que la regla `chunks` de `vite.config.ts`. */
+/** El mateix criteri que les regles `chunks` i `wasm` de `vite.config.ts`. */
 export function assetsToKeep(urls: Iterable<string>, origin: string): string[] {
   const keep = new Set<string>()
   for (const raw of urls) {
@@ -51,7 +51,7 @@ export function assetsToKeep(urls: Iterable<string>, origin: string): string[] {
     if (
       url.origin === origin &&
       url.pathname.startsWith('/assets/') &&
-      /\.(?:js|css)$/.test(url.pathname)
+      /\.(?:js|css|wasm)$/.test(url.pathname)
     ) {
       keep.add(raw)
     }

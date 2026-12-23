@@ -5,7 +5,7 @@ import { assetsToKeep, keepWhatCameFirst, type Resource } from './firstControl'
 const ORIGIN = 'https://app.example.test'
 
 describe('assetsToKeep', () => {
-  it('keeps the same-origin scripts and stylesheets under /assets/, once each', () => {
+  it('keeps the same-origin scripts, stylesheets and QR reader under /assets/, once each', () => {
     expect(
       assetsToKeep(
         [
@@ -22,7 +22,11 @@ describe('assetsToKeep', () => {
         ],
         ORIGIN,
       ),
-    ).toEqual([`${ORIGIN}/assets/es-AbCd1234.js`, `${ORIGIN}/assets/index-Ef56.css`])
+    ).toEqual([
+      `${ORIGIN}/assets/es-AbCd1234.js`,
+      `${ORIGIN}/assets/index-Ef56.css`,
+      `${ORIGIN}/assets/qr.wasm`,
+    ])
   })
 })
 

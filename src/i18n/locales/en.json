@@ -135,7 +135,7 @@
       "title": "Sign in",
       "lede": "Sign in with your Google account.",
       "reassurance": "We take your name, email and photo from the account. If you haven't been accepted yet, the board will approve you, usually the same day.",
-      "hasCodeHint": "Type it into the notice at the top once you're in.",
+      "hasCodeHint": "Sign in and then you can type the code.",
       "againTitle": "Sign in again",
       "planTitle": "Sign in to see the plan"
     },
@@ -151,10 +151,6 @@
     "email": {
       "label": "Your email",
       "placeholder": "you@example.com"
-    },
-    "noInvite": {
-      "question": "Haven't got one?",
-      "link": "Ask in the WhatsApp group"
     },
     "sent": {
       "title": "Check your email",

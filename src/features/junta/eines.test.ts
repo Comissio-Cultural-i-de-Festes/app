@@ -2,14 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { type EinesDe, einesDe, estatPorta, rutaDe } from './eines'
 
-/**
- * Quines eines surten a la fitxa d'un esdeveniment.
- *
- * L'issue #28: l'escàner, l'alta i els punts només sortien de la porta, i la
- * porta només ensenyava un esdeveniment durant unes hores. Aquí es fixa que
- * surten de la fitxa sense tancar-se mai després, i que cada tipus porta les
- * que hi tenen sentit.
- */
+/** Issue #28: les eines surten de la fitxa sense tancar-se després, i cada tipus té les seves. */
 
 const ARA = Date.parse('2026-11-27T18:00:00Z')
 const HORA = 3_600_000

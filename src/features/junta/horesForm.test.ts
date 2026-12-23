@@ -2,14 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { campsDesDeMinuts, minutsDesDeCamps } from './horesForm'
 
-/**
- * La conversió entre els dos camps i el número que va a la base.
- *
- * El que hi ha en joc és que el botó de desar no s'apagui quan no toca i no
- * s'encengui quan sí: un «Desa» viu amb seixanta minuts al camp dels minuts
- * enviaria una xifra que la RPC accepta i que no és la que la persona creu
- * haver escrit.
- */
+/** Que el botó de desar no s'encengui amb una xifra que no és la que s'ha volgut escriure. */
 
 describe('dels minuts als camps', () => {
   it('parteix la durada en hores i minuts', () => {

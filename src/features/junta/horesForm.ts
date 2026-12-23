@@ -1,15 +1,6 @@
 /**
- * Els dos camps d'una durada, i el número que en surt.
- *
- * DOS CAMPS I NO UN. «Una hora i mitja» s'escriu com es diu, i no cal
- * multiplicar de cap ni decidir si la coma d'«1,5» va amb coma o amb punt
- * segons el teclat que surti. La base guarda minuts sencers i la conversió viu
- * aquí, fora del component, perquè es pugui provar sense muntar cap pantalla.
- *
- * BUIT ÉS ZERO I NO ÉS INVÀLID. Qui esborra el camp dels minuts per escriure'n
- * un altre no ha de veure el botó de desar apagar-se-li a mitja frase. El que
- * sí que és invàlid és el que no és un número, el que és negatiu, i seixanta
- * minuts o més —que no són minuts, són una hora que va al camp del costat.
+ * Hores i minuts per separat; la base guarda minuts. Un camp buit és zero. Seixanta minuts o més és
+ * invàlid.
  */
 
 export interface CampsHores {

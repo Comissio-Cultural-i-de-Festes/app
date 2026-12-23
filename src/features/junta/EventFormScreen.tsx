@@ -59,10 +59,7 @@ const GUTTER = 'px-[var(--ds-gutter)]'
 const TYPES: readonly EventType[] = ['fiesta', 'casa_rural', 'actividad', 'reunio']
 const ABASTS: readonly Abast[] = ['junta', 'comi']
 
-/**
- * Amb `key` per id: sense, les edicions d'un esdeveniment passarien al següent i s'hi
- * desarien.
- */
+/** Amb `key` per id: sense, les edicions d'un esdeveniment passarien al següent. */
 /** Perquè la pantalla pugui dir quin dels dos passos ha fallat. */
 class CoverFailed extends Error {
   constructor(cause: unknown) {
@@ -119,16 +116,11 @@ function EventForm() {
     queryFn: fetchPointValues,
   })
 
-  // La fila és el punt de partida i les edicions són la capa de sobre, en lloc
-  // d'un efecte que copia una dins de l'altra: un `useEffect` hauria d'anar
-  // amb compte de no tornar a disparar-se i sobreescriure el que algú està
-  // escrivint.
+  // Les edicions van en una capa sobre la fila, sense efecte que pugui sobreescriure el que
+  // s'escriu.
   const [previewing, setPreviewing] = useState(false)
   const [edits, setEdits] = useState<FormState | null>(null)
-  // «Convoca una reunió» arriba amb `?tipus=reunio`, i el formulari s'obre amb
-  // el tipus ja triat. Sense això, el camí des del panell de la junta és obrir
-  // el formulari d'una festa i canviar-lo, que és exactament el pas que el
-  // botó existeix per estalviar.
+  // «Convoca una reunió» arriba amb `?tipus=reunio`.
   const wanted = search.get('tipus')
   const blank = () => {
     if (copied.data != null) return templateFrom(copied.data, null)
@@ -146,9 +138,7 @@ function EventForm() {
     if (cover !== null) URL.revokeObjectURL(cover.url)
   })
 
-  // El punt del mapa viu a part del formulari perquè viu a una altra taula i
-  // s'escriu amb una altra RPC. Mateix patró que la portada: la fila és el
-  // punt de partida i les edicions van a sobre.
+  // El punt del mapa viu en una altra taula i té la seva RPC.
   const geoFrom = editing ? (id ?? null) : source
   const savedGeo = useQuery({
     queryKey: eventFormKeys.geo(geoFrom ?? ''),
@@ -190,9 +180,7 @@ function EventForm() {
 
       let eventId: string
       if (cover !== null) {
-        // Es puja sota l'id del propi esdeveniment, així que un esdeveniment nou ha
-        // d'existir primer. Desar dues vegades surt més barat que inventar un id
-        // aquí i deixar la pujada orfe si el desament falla després.
+        // La portada es puja sota l'id de l'esdeveniment, que ha d'existir primer.
         eventId = await desa(draftFrom(form, publish, coverPath))
         try {
           coverPath = await uploadCover(cover.file, eventId)
@@ -208,11 +196,8 @@ function EventForm() {
         eventId = await desa(draftFrom(form, publish, coverPath))
       }
 
-      // Després i per separat, pel mateix motiu que la portada: fins que
-      // l'esdeveniment no existeix no hi ha id a què enganxar-lo. Només quan
-      // s'ha tocat: sense això, guardar un esdeveniment mentre el mapa encara
-      // carrega n'esborraria el punt.
-      // El punt d'un pla copiat s'ha d'escriure al nou.
+      // Després de desar, que és quan hi ha id. Només si s'ha tocat (un mapa encara carregant
+      // n'esborraria el punt) o si és d'un pla copiat.
       if (geoEdits !== null) await saveGeo(eventId, geoEdits.value)
       else if (!editing && savedGeo.data != null) await saveGeo(eventId, savedGeo.data)
 
@@ -259,9 +244,7 @@ function EventForm() {
   const revealBad =
     !isMeeting && form.reveal_at !== '' && form.starts_at !== '' && form.reveal_at >= form.starts_at
 
-  // Des de la migració 67, sense hora de final no hi ha durada, i sense durada
-  // no hi ha memòria: la RPC la refusa, i val més que el botó ho digui aquí que
-  // no pas que el desat peti a l'altra banda.
+  // Sense hora de final la RPC refusa la memòria (migració 67).
   const endsMissing = form.ends_at === ''
 
   // Un zero a places o un preu negatiu es convertien en «sense límit» i «gratis».
@@ -363,15 +346,12 @@ function EventForm() {
   const open = ask?.at === form.starts_at ? ask : null
   const showTemplates =
     !editing && copia === null && ideaId === null && (templates.data?.length ?? 0) > 0
-  // Sense plantilles no hi ha res per sobre dels camps, així que ocupen les
-  // dues files en lloc de deixar un forat on hi hauria estat la llista.
+  // Sense plantilles, els camps ocupen les dues files.
   const fieldsPlacement = showTemplates
     ? 'lg:col-start-1 lg:row-start-2'
     : 'lg:col-start-1 lg:row-start-1 lg:row-span-2'
 
-  // Editar una cosa que tota l'associació ja pot veure és un acte diferent de
-  // crear-ne una. Oferir «guarda i plega» aquí permetria que un toc tragués un
-  // esdeveniment en viu de la pantalla d'inici de tothom sense avisar-ho.
+  // Sobre una cosa ja publicada no s'ofereix «guarda i plega»: un toc la trauria de l'Inici.
   const live = editing && existing.data?.published === true
   // Un id sense fila no pot caure en un formulari buit: en desar crearia un segon
   // esdeveniment.
@@ -575,11 +555,8 @@ function EventForm() {
                       tipo: type,
                       // Els punts escrits eren els de l'altre tipus: buit val el del nou.
                       puntos: type === form.tipo ? form.puntos : '',
-                      // Un valor per defecte, no una norma. Una casa rural quasi sempre
-                      // cal decidir-la, així que escollir-la marca la casella;
-                      // escollir una altra cosa la deixa estar, perquè una festa
-                      // amb autocar per llogar també cal decidir-la i la junta
-                      // acaba de dir-ho a mà.
+                      // Valor per defecte: en triar casa rural es marca; amb els altres tipus es
+                      // deixa com està.
                       cal_confirmacio: type === 'casa_rural' || form.cal_confirmacio,
                       te_cotxes: type === 'casa_rural' || form.te_cotxes,
                     })
@@ -738,10 +715,7 @@ function EventForm() {
             )}
           </div>
 
-          {/* Les hores de la memòria. Només en editar: la tira desa amb la seva
-              pròpia RPC i necessita un esdeveniment que ja existeixi, i en crear
-              un de nou els minuts i la marca els omple `admin_save_event` a
-              partir de l'horari. */}
+          {/* Només en editar: la tira desa amb la seva RPC. En crear, les omple `admin_save_event`. */}
           {editing ? (
             <HoresStrip eventId={id ?? ''} tipo={form.tipo} teFinal={!endsMissing && !endsBad} />
           ) : null}
@@ -1085,9 +1059,7 @@ function emptyForm(): FormState {
     cover_url: null,
     cal_confirmacio: false,
     te_cotxes: false,
-    // Una reunió nova comença com a «només la junta»: és la que es convoca més
-    // sovint, i equivocar-se cap a menys visible és menys greu que publicar-la
-    // a l'Inici de dos-cents socis sense voler.
+    // Per defecte «només la junta»: equivocar-se cap a menys visible és menys greu.
     abast: 'junta',
   }
 }
@@ -1095,10 +1067,7 @@ function emptyForm(): FormState {
 function formFrom(e: EventRow): FormState {
   return {
     id: e.id,
-    // La junta sempre veu el títol —`etitle_select_admin`— o sigui que això
-    // no hauria de ser null mai. El `?? ''` hi és perquè el camp és
-    // controlat: un null el faria no controlat a mig formulari i React perdria
-    // el que s'hi hagués escrit.
+    // La junta sempre veu el títol; el `?? ''` manté el camp controlat.
     titulo: e.titulo ?? '',
     tipo: e.tipo as EventType,
     starts_at: toLocalInput(e.starts_at, APP_TIME_ZONE),
@@ -1143,9 +1112,7 @@ function draftFrom(form: FormState, published: boolean, coverPath: string | null
     // Els camps amagats d'una reunió conservarien el que hi havia abans del canvi de tipus.
     cal_confirmacio: !meeting && form.cal_confirmacio,
     te_cotxes: !meeting && form.te_cotxes,
-    // L'àmbit només s'envia amb el que és de debò: `admin_save_event` refusa
-    // una festa d'àmbit junta, i enviar-l'hi seria un 22023 per un camp que la
-    // pantalla ni ensenya quan el tipus no és una reunió.
+    // `admin_save_event` refusa (22023) l'àmbit junta si no és una reunió.
     abast: form.tipo === 'reunio' ? form.abast : 'comi',
     starts_at: fromLocalInput(form.starts_at, APP_TIME_ZONE) ?? new Date().toISOString(),
     ends_at: fromLocalInput(form.ends_at, APP_TIME_ZONE),
@@ -1163,8 +1130,7 @@ function draftFrom(form: FormState, published: boolean, coverPath: string | null
 }
 
 /**
- * Separat de `draftFrom`, que retalla i posa valors per defecte: la vista prèvia mostra
- * el que hi ha escrit.
+ * A part de `draftFrom`, que retalla i posa valors: la vista prèvia ensenya el que hi ha escrit.
  */
 function previewFrom(
   form: FormState,
@@ -1547,9 +1513,7 @@ function RevealBlock({
             ) : null}
           </Field>
 
-          {/* Gran part del sentit d'una destapada programada és el compte enrere que
-              veu el soci, així que qui la programa ha de veure el mateix número
-              en lloc de calcular-lo a partir de dues dates. */}
+          {/* El mateix compte enrere que veurà el soci. */}
           {left === null ? null : (
             <p className="-mt-5 pb-9 text-sm font-bold text-[var(--ds-unknown)]">
               {t('junta.form.countdown')} <span className="tabular">{left}</span>
@@ -1568,9 +1532,7 @@ function RevealBlock({
             />
           </Field>
 
-          {/* Dibuixat, no descrit: això és el que veu un soci fins que s'acaba el
-              temps, i és la part del formulari l'efecte de la qual no es veu
-              des del mateix formulari. */}
+          {/* El que veu un soci fins que s'acaba el temps. */}
           {done ? (
             <p className="text-md font-bold [text-wrap:pretty]">{t('junta.form.revealed')}</p>
           ) : (

@@ -46,12 +46,8 @@ export const eventFormKeys = {
 }
 
 /**
- * On és un esdeveniment.
- *
- * Va per RPC i no per `select` perquè la taula viu al schema `private` i no té
- * cap grant: és l'única escletxa per on surten les coordenades, i està tancada
- * amb la mateixa clau que la resta del panell. Un soci que cridi això rep zero
- * files, no un error.
+ * On és un esdeveniment. Per RPC: la taula és al schema `private`. Qui no és de la junta rep zero
+ * files.
  */
 export interface Geo {
   readonly lat: number
@@ -75,10 +71,7 @@ export async function saveGeo(eventId: string, geo: Geo | null): Promise<void> {
   if (error) throw new DbError(error)
 }
 
-/**
- * `requestId` és el mateix en tots els intents d'un de nou: si la resposta es perd,
- * tornar-hi troba el que ja s'ha creat.
- */
+/** `requestId` es repeteix en els reintents: si la resposta es perd, no es crea dos cops. */
 export async function saveEvent(draft: EventDraft, requestId: string): Promise<string> {
   const args = {
     p_titulo: draft.titulo,
@@ -136,14 +129,7 @@ export async function setPublished(eventId: string, published: boolean): Promise
   if (error) throw new DbError(error)
 }
 
-/**
- * Elimina un esdeveniment que mai no va passar.
- *
- * La base de dades el refusa quan l'esdeveniment té punts: la clau forana de
- * `points_log` és ON DELETE SET NULL, així que eliminar-ne un mantindria els
- * punts de tothom i perdria el que servien. Aquest cas torna com a P0001 i la
- * pantalla diu que cal despublicar.
- */
+/** La base refusa (P0001) si l'esdeveniment té punts: llavors cal despublicar. */
 export async function deleteEvent(eventId: string): Promise<void> {
   const { error } = await supabase.rpc('admin_delete_event', { p_event_id: eventId })
   if (error) throw new DbError(error)
@@ -152,21 +138,12 @@ export async function deleteEvent(eventId: string): Promise<void> {
   void keepOnly(COVERS, eventId, null)
 }
 
-/**
- * Deixa a la carpeta de l'esdeveniment només la portada que fa servir.
- *
- * Es crida quan l'esdeveniment ja s'ha desat apuntant a `keep`, mai abans: si
- * l'esborrat anés primer i el desat fallés, la portada de l'esdeveniment seria
- * un objecte que ja no existeix.
- */
+/** Esborra les altres portades. Només després de desar apuntant a `keep`. */
 export function dropOldCovers(eventId: string, keep: string): void {
   void keepOnly(COVERS, eventId, keep)
 }
 
-/**
- * Quanta gent ho veuria. El número és el que fa que la frase s'entengui:
- * «no ho veu ningú» i «ho veuen 214 persones» són decisions diferents.
- */
+/** Quanta gent ho veuria. */
 export async function fetchMemberCount(): Promise<number> {
   const { count, error } = await supabase
     .from('profiles')
@@ -216,14 +193,7 @@ export function movedEnd(starts: string, ends: string, next: string, meeting: bo
   return new Date(ms).toISOString().slice(0, 16)
 }
 
-/**
- * Una marca de temps que l'input `datetime-local` pot contenir, a la zona de
- * l'associació.
- *
- * L'input no té cap concepte de zona horària: mostra i retorna text d'hora de
- * rellotge. Donar-li una cadena UTC mostraria a un comitè de Mataró una hora
- * d'inici dues hores desplaçada tot l'estiu, i la «corregirien».
- */
+/** Text per a `datetime-local` en la zona de l'associació. */
 export function toLocalInput(iso: string | null, timeZone: string): string {
   if (iso === null) return ''
   const parts = new Intl.DateTimeFormat('sv-SE', {
@@ -240,19 +210,12 @@ export function toLocalInput(iso: string | null, timeZone: string): string {
 }
 
 /**
- * I la tornada.
- *
- * Calcula el desfase de la zona en aquell moment formatant una suposició i
- * mesurant quant s'ha equivocat, cosa que gestiona tant l'horari d'estiu com
- * les dues nits a l'any en què es mouen els rellotges, sense cap taula de regles.
+ * La tornada: el desfasament es calcula formatant una suposició, i així cobreix el canvi d'hora.
  */
 const LOCAL_INPUT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/
 
 export function fromLocalInput(value: string, timeZone: string): string | null {
-  // La forma es comprova abans d'analitzar, no després. El parser de dates de
-  // V8 és tan permissiu que treu un any de gairebé qualsevol cadena («not a
-  // date:00Z» torna el primer de gener del 2000, no Invalid Date), així que una
-  // comprovació només de NaN deixa passar les tonteries com a marca de temps.
+  // Primer la forma: el parser de V8 treu un any de gairebé qualsevol cadena.
   if (!LOCAL_INPUT.test(value)) return null
 
   const guess = new Date(`${value}:00Z`)

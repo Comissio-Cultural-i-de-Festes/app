@@ -4,13 +4,7 @@ import { type DoorEvent, type HomeQuery, doorView, minutesAgo } from './doorView
 import { aLaPorta } from './finestra'
 import type { DoorNow, JuntaHomeData } from './homeApi'
 
-/**
- * Què pinta la porta del rebedor segons el que sap la consulta.
- *
- * El cas que va obrir la issue #30: tornar a l'app amb la xarxa saturada, la
- * recàrrega falla i la porta que ja hi era desapareix darrere d'un error. Les
- * dades d'abans valen més que cap error, i aquí es fixa l'ordre.
- */
+/** Issue #30: si falla la recàrrega, les dades d'abans han de guanyar a l'error. */
 
 const ARA = Date.parse('2026-11-27T21:00:00Z')
 const MIN = 60_000

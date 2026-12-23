@@ -6,15 +6,7 @@ import { acabatsAbansDe, juntaHorizonIso, obertsDesDe } from './eventsApi'
 import { JUNTA_BACK_MS } from './finestra'
 
 /**
- * La finestra enrere de les llistes de la junta.
- *
- * Es prova perquè ha de quadrar amb una altra que viu a SQL: `junta_home()`
- * posa a la porta qualsevol esdeveniment començat fins a vuit hores enrere, i
- * les files «N no han pagat» i «N esperen resposta» que en surten porten a
- * /junta/pagaments/<id>. Amb la finestra de la pantalla de casa —sis hores—
- * aquella pantalla no trobava l'esdeveniment a la seva pròpia llista i
- * responia amb el buit del calendari. Aquí hi ha les dues, l'una al costat de
- * l'altra, perquè el dia que se separin ho digui una prova i no la junta.
+ * La finestra enrere ha de quadrar amb les vuit hores de `junta_home()`, que enllaça a pagaments.
  */
 
 const HOUR = 3_600_000

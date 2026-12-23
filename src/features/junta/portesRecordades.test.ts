@@ -4,13 +4,7 @@ import type { DoorNow } from './homeApi'
 import { PORTA_TRIADA_KEY } from './portes'
 import { oblidaLesPortes, portesRecordades, recordaPortes } from './portesRecordades'
 
-/**
- * Les portes desades per obrir l'escàner sense xarxa.
- *
- * El cas: la junta obre l'app en fred a la casa rural, sense cobertura, i
- * l'escàner ha de ser a un toc. El que es fixa és que se'n recorda la casa
- * rural mentre dura, que una festa d'ahir no torna, i que és de qui la va desar.
- */
+/** Obrir l'escàner en fred i sense xarxa: les portes desades, i de qui són. */
 
 const ARA = Date.parse('2026-11-28T12:00:00Z')
 const HORA = 3_600_000
@@ -95,8 +89,7 @@ describe('les portes recordades', () => {
     expect(portesRecordades('u1', ARA)).toBeNull()
   })
 
-  // El que es llegeix d'aquí es pinta a la pantalla d'error, que és la que es
-  // veu quan no hi ha res més: cap valor estrany no hi pot fer petar res.
+  // Això es pinta a la pantalla d'error: cap valor estrany no hi pot petar.
   const desat = (over: Record<string, unknown>, porta: Record<string, unknown> = {}) => {
     localStorage.setItem(
       'comi.junta.portes.u1',

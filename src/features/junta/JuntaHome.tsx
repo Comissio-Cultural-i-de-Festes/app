@@ -50,9 +50,8 @@ import { useNormativa } from './useNormativa'
 import { Chevron } from '@/ui/Chevron/Chevron'
 
 /**
- * La navegació no espera les dades. «No hi ha res» i «no s'ha pogut saber» es diuen
- * diferent. L'ordre: la porta, el que hi ha per fer, els plans, la gent i, plegat, el que
- * es toca un cop l'any.
+ * La navegació no espera les dades. Primer la porta i el que hi ha per fer; al final, plegat, la
+ * resta.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
@@ -101,9 +100,8 @@ export function JuntaHome() {
   const { llindars } = useNormativa()
   const { marcats, llest: avisosLlests } = useEstatsAvisos()
 
-  // Els avisos pendents que esperen: quants n'hi ha, i quants demanen una
-  // decisió —ambigus o bloquejats—. Només aquests últims són feina: un pendent
-  // sense enllaçar espera que la persona es faci soci, i no hi ha res a fer.
+  // D'aquests, només els ambigus o bloquejats són feina: la resta esperen que la persona es faci
+  // soci.
   const esperen = useQuery({ queryKey: pendentsKeys.esperen(), queryFn: fetchPendentsEsperen })
   const pendentsFeina = (esperen.data ?? []).filter((p) => demanenFeina(estatDelPendent(p))).length
 
@@ -153,8 +151,8 @@ export function JuntaHome() {
     idees +
     perTancar.length +
     (senseTrimestre ? 1 : 0)
-  // Les files surten juntes: una per una, cada consulta empenyia avall el calendari que
-  // ja es llegia. Passat `ESPERA_FEINA_MS` surt el que hi hagi, encara que en falti una.
+  // Les files surten juntes per no anar empenyent el calendari. Passat `ESPERA_FEINA_MS`, les que
+  // hi hagi.
   const [prouEspera, setProuEspera] = useState(false)
   const falten =
     home.data !== undefined &&
@@ -462,10 +460,7 @@ function workCount(
   return data.pendents + data.esborranys + (porta?.esperen ?? 0) + (porta?.no_pagats ?? 0) + altra
 }
 
-/**
- * Cert si algun període del rànquing cobreix avui; cada setembre és l'error que no es
- * veu.
- */
+/** Fals a cada setembre si ningú no ha creat el període del curs. */
 function periodsCoverToday(
   periods: readonly { mena: string; starts_at: string | null; ends_at: string | null }[],
 ): boolean {
@@ -480,10 +475,7 @@ function periodsCoverToday(
   )
 }
 
-/**
- * Les portes desades, quan ni la porta ni la llista no han arribat: és l'únic
- * camí a l'escàner que queda en obrir l'app en fred sense xarxa.
- */
+/** Sense porta ni llista, les portes desades són l'únic camí a l'escàner en fred i sense xarxa. */
 function Recordades() {
   return (
     <PortesRecordadesBlock className="border-b border-surface-5 bg-surface-1 px-[var(--ds-gutter)] py-9" />
@@ -662,8 +654,8 @@ function DoorNone({
 }
 
 /**
- * «No s'ha pogut saber», no «no hi ha res». Amb dades d'abans es dibuixa la porta. El
- * botó d'escàner es manté si se sap l'esdeveniment.
+ * «No s'ha pogut saber» és diferent de «no hi ha res». El botó d'escàner es manté si se sap quin
+ * és.
  */
 function DoorFailed({
   scannerTo,
@@ -716,10 +708,8 @@ function DoorStale({
 }) {
   const { t } = useTranslation()
   const now = useNow()
-  // Un refresc que encara està en marxa no és notícia durant els primers dos
-  // segons: cada tornada a l'app en comença un, i una franja que apareix i
-  // desapareix sobre el botó de l'escàner mouria el botó sota el polze. Un que
-  // ha fallat es diu de seguida.
+  // Els primers dos segons d'un refresc no es diuen, perquè la franja mouria el botó de l'escàner.
+  // Un error es diu de seguida.
   const [patient, setPatient] = useState(false)
   useEffect(() => {
     const wait = window.setTimeout(() => {
@@ -779,8 +769,7 @@ function RetryButton({
 /** Amb l'esdeveniment ja conegut, el botó d'escàner és real mentre carrega. */
 function DoorLoading({ scannerTo }: { readonly scannerTo: string | null }) {
   const { t } = useTranslation()
-  // Sense cap porta recordada, el més probable és que no n'hi hagi cap: la silueta fa
-  // la mida d'aquell cas, i no la d'un panell sencer que després s'encongeix.
+  // Sense porta recordada, la silueta fa la mida del cas «no n'hi ha cap».
   if (scannerTo === null) {
     return (
       <section aria-busy="true" className={`border-b border-surface-5 py-7 ${GUTTER}`}>

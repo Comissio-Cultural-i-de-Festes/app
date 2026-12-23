@@ -921,7 +921,13 @@
       "saidPublished": "Publicado: {{titol}}",
       "saidSaved": "Guardado: {{titol}}",
       "saidCancelled": "Anulado: {{titol}}",
-      "saidDeleted": "Borrado: {{titol}}"
+      "saidDeleted": "Borrado: {{titol}}",
+      "repeat": "Repítela",
+      "moveCta": "Muévela igualmente",
+      "moveAsk_one": "{{count}} persona ya fichó allí. Si cambias la fecha, mueves esta fiesta. Para hacer una nueva, repítela.",
+      "moveAsk_other": "{{count}} personas ya ficharon allí. Si cambias la fecha, mueves esta fiesta. Para hacer una nueva, repítela.",
+      "moveUnknown": "Si cambias la fecha, mueves esta fiesta con todo lo que tiene. Para hacer una nueva, repítela.",
+      "copyGeoFailed": "No se ha podido copiar el punto del mapa. Vuelve a elegir el sitio."
     },
     "config": {
       "saved": "Guardado.",

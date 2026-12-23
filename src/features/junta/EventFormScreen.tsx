@@ -3,7 +3,7 @@ import { useAskBeforeLeaving } from '@/features/event/useAskBeforeLeaving'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams, useSearchParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 
 import { eventKeys, fetchEvent } from '@/features/event/api'
 import { APP_TIME_ZONE, formatDateTime } from '@/i18n/format'
@@ -33,6 +33,7 @@ import { JuntaHeader } from './JuntaHeader'
 import {
   deleteEvent,
   dropOldCovers,
+  fetchCheckedIn,
   type EventDraft,
   eventFormKeys,
   fetchGeo,
@@ -47,7 +48,7 @@ import {
   setPublished,
   toLocalInput,
 } from './eventFormApi'
-import { Button } from '@/ui/Button/Button'
+import { Button, ButtonLink } from '@/ui/Button/Button'
 
 /** «Guarda i plega» deixa un esborrany (`published` fals) i l'altre botó publica. */
 
@@ -75,7 +76,7 @@ export function EventFormScreen() {
 function EventForm() {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
-  const { back } = useBack('/junta')
+  const { back, replace } = useBack('/junta')
   const errors = useId()
   const client = useQueryClient()
   const { id } = useParams()
@@ -85,6 +86,16 @@ function EventForm() {
     queryKey: eventKeys.one(id ?? ''),
     queryFn: () => fetchEvent(id ?? ''),
     enabled: editing,
+  })
+  const [search] = useSearchParams()
+  const navigate = useNavigate()
+  // D'on es copia un pla nou: de l'adreça o de la llista de sobre els camps.
+  const copia = editing ? null : search.get('copia')
+  const [source, setSource] = useState(copia)
+  const copied = useQuery({
+    queryKey: eventKeys.one(copia ?? ''),
+    queryFn: () => fetchEvent(copia ?? ''),
+    enabled: copia !== null,
   })
   const templates = useQuery({
     queryKey: eventFormKeys.templates(),
@@ -102,19 +113,16 @@ function EventForm() {
   // escrivint.
   const [previewing, setPreviewing] = useState(false)
   const [edits, setEdits] = useState<FormState | null>(null)
-  const [search] = useSearchParams()
   // «Convoca una reunió» arriba amb `?tipus=reunio`, i el formulari s'obre amb
   // el tipus ja triat. Sense això, el camí des del panell de la junta és obrir
   // el formulari d'una festa i canviar-lo, que és exactament el pas que el
   // botó existeix per estalviar.
   const wanted = search.get('tipus')
-  const form =
-    edits ??
-    (existing.data == null
-      ? wanted === 'reunio'
-        ? { ...emptyForm(), tipo: 'reunio' as EventType }
-        : emptyForm()
-      : formFrom(existing.data))
+  const blank = () => {
+    if (copied.data != null) return templateFrom(copied.data, null)
+    return wanted === 'reunio' ? { ...emptyForm(), tipo: 'reunio' as EventType } : emptyForm()
+  }
+  const form = edits ?? (existing.data == null ? blank() : formFrom(existing.data))
   const setForm = setEdits
 
   // L'URL de l'objecte es crea al handler, no al render.
@@ -126,10 +134,11 @@ function EventForm() {
   // El punt del mapa viu a part del formulari perquè viu a una altra taula i
   // s'escriu amb una altra RPC. Mateix patró que la portada: la fila és el
   // punt de partida i les edicions van a sobre.
+  const geoFrom = editing ? (id ?? null) : source
   const savedGeo = useQuery({
-    queryKey: eventFormKeys.geo(id ?? ''),
-    queryFn: () => fetchGeo(id ?? ''),
-    enabled: editing,
+    queryKey: eventFormKeys.geo(geoFrom ?? ''),
+    queryFn: () => fetchGeo(geoFrom ?? ''),
+    enabled: geoFrom !== null,
   })
   const [geoEdits, setGeoEdits] = useState<{ readonly value: Geo | null } | null>(null)
   const geo = geoEdits === null ? (savedGeo.data ?? null) : geoEdits.value
@@ -181,7 +190,9 @@ function EventForm() {
       // l'esdeveniment no existeix no hi ha id a què enganxar-lo. Només quan
       // s'ha tocat: sense això, guardar un esdeveniment mentre el mapa encara
       // carrega n'esborraria el punt.
+      // El punt d'un pla copiat s'ha d'escriure al nou.
       if (geoEdits !== null) await saveGeo(eventId, geoEdits.value)
+      else if (!editing && savedGeo.data != null) await saveGeo(eventId, savedGeo.data)
       return eventId
     },
     onSuccess: async (eventId, publishing) => {
@@ -194,7 +205,9 @@ function EventForm() {
         to: publishing ? `/esdeveniment/${eventId}` : `/junta/esdeveniment/${eventId}`,
       })
       await invalidateData(client)
-      back()
+      // Des d'una còpia, enrere és el pla vell i no la portada.
+      if (copia === null) back()
+      else replace()
     },
   })
 
@@ -225,8 +238,16 @@ function EventForm() {
     endsMissing ? t('junta.form.missingEnd') : null,
   ].filter((part): part is string => part !== null)
 
+  const copyingGeo = !editing && source !== null && savedGeo.isPending
+  const copyingFailed = !editing && source !== null && savedGeo.isError
   const ready =
-    missing.length === 0 && !endsBad && !revealBad && !placesBad && !priceBad && !pointsBad
+    !copyingGeo &&
+    missing.length === 0 &&
+    !endsBad &&
+    !revealBad &&
+    !placesBad &&
+    !priceBad &&
+    !pointsBad
 
   const invalid = (bad: boolean, name: string) =>
     bad ? { 'aria-invalid': true, 'aria-describedby': `${errors}-${name}` } : {}
@@ -251,6 +272,22 @@ function EventForm() {
     const saved = before == null ? '' : formFrom(before).starts_at
 
     if (before != null && form.starts_at !== saved) {
+      // Posar data nova a un pla acabat en mou la gent, els punts i les fotos.
+      if (hasEnded(before) && starts > Date.now()) {
+        setChecking(true)
+        const count = await client
+          .fetchQuery({
+            queryKey: eventFormKeys.checkedIn(before.id),
+            queryFn: () => fetchCheckedIn(before.id),
+          })
+          .catch(() => null)
+        setChecking(false)
+        if (count !== 0) {
+          setAsk({ kind: 'move', count, at: form.starts_at, publishing })
+          return
+        }
+      }
+
       // Corregir la data d'un pla que ja ha passat no s'ha d'avisar a ningú.
       if (Date.parse(before.starts_at) > Date.now() || starts > Date.now()) {
         setChecking(true)
@@ -270,7 +307,7 @@ function EventForm() {
   }
   // Una pregunta val per a la data amb què s'ha fet.
   const open = ask?.at === form.starts_at ? ask : null
-  const showTemplates = !editing && (templates.data?.length ?? 0) > 0
+  const showTemplates = !editing && copia === null && (templates.data?.length ?? 0) > 0
   // Sense plantilles no hi ha res per sobre dels camps, així que ocupen les
   // dues files en lloc de deixar un forat on hi hauria estat la llista.
   const fieldsPlacement = showTemplates
@@ -286,24 +323,29 @@ function EventForm() {
 
   // Un id sense fila no pot caure en un formulari buit: en desar crearia un segon
   // esdeveniment.
-  if (editing && existing.isPending) {
-    return <FormSkeleton />
-  }
-  if (editing && (existing.isError || existing.data == null)) {
+  const loading = editing ? existing : copia !== null && edits === null ? copied : null
+  if (loading?.isPending) return <FormSkeleton />
+  if (loading !== null && (loading.isError || loading.data == null)) {
     return (
       <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-app px-[var(--ds-gutter)]">
         <p role="alert" className="text-center text-lg font-bold text-error [text-wrap:pretty]">
-          {existing.isError ? t(errorKey(existing.error)) : t('errors.notFound')}
+          {loading.isError ? t(errorKey(loading.error)) : t('errors.notFound')}
         </p>
         <button
           type="button"
-          onClick={() => void existing.refetch()}
+          onClick={() => void loading.refetch()}
           className="min-h-[44px] px-4 text-md font-bold text-brand-label"
         >
           {t('actions.retry')}
         </button>
       </main>
     )
+  }
+
+  const copyFrom = (e: EventRow) => {
+    setForm(templateFrom(e, form.id))
+    setSource(e.id)
+    setGeoEdits(null)
   }
 
   const previewButton = (
@@ -374,6 +416,14 @@ function EventForm() {
         />
       ) : null}
 
+      {editing && existing.data != null && hasEnded(existing.data) ? (
+        <div className={`pt-8 lg:px-14 ${GUTTER}`}>
+          <ButtonLink variant="secondary" to={`/junta/esdeveniment/nou?copia=${existing.data.id}`}>
+            {t('junta.form.repeat')}
+          </ButtonLink>
+        </div>
+      ) : null}
+
       {existing.data == null ? null : (
         <div className={`pt-8 lg:px-14 ${GUTTER}`}>
           <EinesBlock event={existing.data} />
@@ -391,7 +441,7 @@ function EventForm() {
                     type="button"
                     onClick={() => {
                       if (dirty) setCopying(e)
-                      else setForm(templateFrom(e, form.id))
+                      else copyFrom(e)
                     }}
                     className="flex min-h-[64px] w-full flex-wrap items-center gap-x-4 gap-y-2 border-[1.5px] border-surface-7 bg-surface-1 px-8 py-6 text-left"
                   >
@@ -414,7 +464,7 @@ function EventForm() {
                       cta={t('junta.form.copyCta')}
                       cancel={t('actions.cancel')}
                       onConfirm={() => {
-                        setForm(templateFrom(e, form.id))
+                        copyFrom(e)
                         setCopying(null)
                       }}
                       onCancel={() => {
@@ -565,6 +615,12 @@ function EventForm() {
                 ? warning('ends', t('junta.form.endsRequired'))
                 : null}
           </Field>
+
+          {copyingFailed ? (
+            <p role="alert" className="mb-4 text-sm font-bold text-warning [text-wrap:pretty]">
+              {t('junta.form.copyGeoFailed')}
+            </p>
+          ) : null}
 
           <GeoPicker
             withPoint={!isMeeting}
@@ -769,7 +825,27 @@ function EventForm() {
           )}
 
           <section className={`pt-12 ${GUTTER}`}>
-            {open === null ? (
+            {open?.kind === 'move' ? (
+              <Confirm
+                cta={t('junta.form.moveCta')}
+                cancel={t('junta.form.repeat')}
+                busy={save.isPending}
+                disabled={!ready}
+                onConfirm={() => {
+                  setAsk(null)
+                  save.mutate(open.publishing)
+                }}
+                onCancel={() => {
+                  void navigate(`/junta/esdeveniment/nou?copia=${id ?? ''}`)
+                }}
+              >
+                <p role="alert" className="text-md font-bold [text-wrap:pretty]">
+                  {open.count === null
+                    ? t('junta.form.moveUnknown')
+                    : t('junta.form.moveAsk', { count: open.count })}
+                </p>
+              </Confirm>
+            ) : open === null ? (
               <Button
                 disabled={!ready || save.isPending || checking}
                 onClick={() => void submit(true)}
@@ -870,8 +946,13 @@ function EventForm() {
 
 /** El que es pregunta abans de desar. `at` és la data per a la qual es pregunta. */
 type Ask = { readonly at: string; readonly publishing: boolean } & (
-  { readonly kind: 'past' } | { readonly kind: 'notice'; readonly count: number | null }
+  { readonly kind: 'past' } | { readonly kind: 'move' | 'notice'; readonly count: number | null }
 )
+
+/** Sense hora de final, val la d'inici. */
+function hasEnded(e: EventRow): boolean {
+  return Date.parse(e.ends_at ?? e.starts_at) < Date.now()
+}
 
 // ── la forma del formulari, tot cadenes, perquè els inputs guarden cadenes ──
 

@@ -921,7 +921,13 @@
       "saidPublished": "Publicat: {{titol}}",
       "saidSaved": "Desat: {{titol}}",
       "saidCancelled": "Anul·lat: {{titol}}",
-      "saidDeleted": "Esborrat: {{titol}}"
+      "saidDeleted": "Esborrat: {{titol}}",
+      "repeat": "Repeteix-la",
+      "moveCta": "Mou-la igualment",
+      "moveAsk_one": "{{count}} persona ja hi va fitxar. Si canvies la data, mous aquesta festa. Per fer-ne una de nova, repeteix-la.",
+      "moveAsk_other": "{{count}} persones ja hi van fitxar. Si canvies la data, mous aquesta festa. Per fer-ne una de nova, repeteix-la.",
+      "moveUnknown": "Si canvies la data, mous aquesta festa amb tot el que hi ha. Per fer-ne una de nova, repeteix-la.",
+      "copyGeoFailed": "No s'ha pogut copiar el punt del mapa. Torna a triar el lloc."
     },
     "config": {
       "saved": "Desat.",

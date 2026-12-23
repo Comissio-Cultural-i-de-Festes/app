@@ -4,6 +4,7 @@ import type { EventRow } from '@/lib/schema'
 import { COVERS, keepOnly } from '@/lib/storage'
 import { supabase } from '@/lib/supabase'
 
+import { fetchCheckins } from './checkinsApi'
 import { fetchAttendees, fetchQueue, fetchRequests } from './paymentsApi'
 
 /** Per `admin_save_event`, que escriu `events` i `event_details` en una transacció. */
@@ -39,6 +40,7 @@ export const eventFormKeys = {
   templates: () => ['junta', 'templates'] as const,
   memberCount: () => ['junta', 'memberCount'] as const,
   signedUp: (eventId: string) => ['junta', 'signedUp', eventId] as const,
+  checkedIn: (eventId: string) => ['junta', 'checkedIn', eventId] as const,
   pointValues: () => ['junta', 'pointValues'] as const,
   geo: (eventId: string) => ['junta', 'geo', eventId] as const,
 }
@@ -179,6 +181,10 @@ export async function fetchSignedUp(eventId: string): Promise<number> {
     fetchRequests(eventId),
   ])
   return llistes.reduce((total, llista) => total + llista.length, 0)
+}
+
+export async function fetchCheckedIn(eventId: string): Promise<number> {
+  return (await fetchCheckins(eventId)).length
 }
 
 export interface PointValue {

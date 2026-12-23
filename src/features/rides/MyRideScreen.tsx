@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 
-import { env } from '@/config/env'
 import { eventKeys, fetchEvent } from '@/features/event/api'
 import { JuntaHeader } from '@/features/junta/JuntaHeader'
 import { useMyProfile } from '@/features/session/useMyProfile'
@@ -93,10 +92,12 @@ export function MyRideScreen() {
   const free = mine === null ? 0 : Math.max(0, mine.places - mine.seats.length)
   const when = mine?.hora_sortida === null || mine === null ? null : new Date(mine.hora_sortida)
 
+  // `wa.me` sense número: WhatsApp s'obre amb el missatge escrit i qui condueix tria a qui
+  // l'envia. L'enllaç d'un grup no admet cap text.
   const nudge =
-    env.whatsappUrl === null || mine === null
+    mine === null
       ? null
-      : `${env.whatsappUrl}${env.whatsappUrl.includes('?') ? '&' : '?'}text=${encodeURIComponent(
+      : `https://wa.me/?text=${encodeURIComponent(
           t('rides.nudgeText', {
             who: profile?.nombre ?? '',
             event: event.data?.titulo ?? '',

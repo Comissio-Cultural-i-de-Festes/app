@@ -8,6 +8,7 @@ import { fromLocalInput } from '@/features/junta/eventFormApi'
 
 import type * as FormApi from '@/features/junta/eventFormApi'
 import type * as Api from './api'
+import { MyRideScreen } from './MyRideScreen'
 import { OfferRideScreen } from './OfferRideScreen'
 import { RidesScreen } from './RidesScreen'
 
@@ -41,6 +42,10 @@ vi.mock('./api', async (original) => ({
   ...(await original<typeof Api>()),
   fetchRides: () => Promise.resolve([car('un'), car('dos')]),
   joinRide: () => Promise.resolve('altre_cotxe'),
+  fetchPhones: () => Promise.resolve([{ user_id: 'dos', nombre: 'Dos', telefon: null }]),
+}))
+vi.mock('@/features/session/useMyProfile', () => ({
+  useMyProfile: () => ({ data: { nombre: 'Un' } }),
 }))
 vi.mock('./CarDrawing', () => ({ CarDrawing: () => null }))
 vi.mock('@/features/junta/eventFormApi', async (original) => ({
@@ -55,6 +60,7 @@ const pinta = (path: string, element: React.ReactElement) =>
         <MemoryRouter initialEntries={[`/e/${path}`]}>
           <Routes>
             <Route path="/e/:eventId" element={element} />
+            <Route path="/e/:eventId/:rideId" element={element} />
           </Routes>
         </MemoryRouter>
       </UserIdContext>
@@ -76,4 +82,10 @@ it('per a la tornada es proposa l’hora que s’acaba', async () => {
   expect(screen.getByText('rides.returnNoteEnd')).toBeInTheDocument()
   fireEvent.click(within(container).getByRole('button', { name: 'rides.sentit.tornada' }))
   expect(hora().value).toBe('2030-05-12T17:00')
+})
+
+it('avisar els del cotxe obre WhatsApp amb el missatge i deixa triar a qui', async () => {
+  pinta('e/un', <MyRideScreen />)
+  const enllac = await screen.findByRole('link', { name: 'rides.nudge' })
+  expect(enllac).toHaveAttribute('href', 'https://wa.me/?text=rides.nudgeText')
 })

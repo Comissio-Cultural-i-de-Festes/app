@@ -16,6 +16,7 @@ vi.mock('react-i18next', () => ({
 // La fila sencera, com la passen les pantalles.
 const PLA = {
   id: 'e1',
+  starts_at: '2098-12-01T21:00:00Z',
   titulo: 'Festa Secreta',
   ubicacion: 'Sala Amagada',
   precio_cents: 1234,

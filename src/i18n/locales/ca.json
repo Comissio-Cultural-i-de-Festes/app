@@ -642,10 +642,8 @@
     "accept": "Accepta-la",
     "discard": "Descarta-la",
     "whyNot": "Per què no",
-    "whyNotPlaceholder": "Per què no",
     "whyYes": "Comentari (opcional)",
-    "pickEvent": "A quin esdeveniment",
-    "noEvents": "Primer crea un esdeveniment.",
+    "pickEvent": "O tria un pla que ja hi és",
     "alreadyDecided": "Algú altre ja l'ha decidit.",
     "whyNotNote": "Cal dir per què. Ho llegirà qui la va proposar.",
     "queued_one": "{{count}} idea per enviar",
@@ -654,7 +652,9 @@
     "queuedOffline_other": "{{count}} idees desades, s'enviaran quan hi hagi cobertura",
     "votes_one": "{{count}} vot",
     "votes_other": "{{count}} vots",
-    "byYou": "Teva"
+    "byYou": "Teva",
+    "newEvent": "Fes-ne un pla nou",
+    "link": "Enllaça-la"
   },
   "install": {
     "title": "Posa-la a la pantalla",
@@ -927,7 +927,8 @@
       "moveAsk_one": "{{count}} persona ja hi va fitxar. Si canvies la data, mous aquesta festa. Per fer-ne una de nova, repeteix-la.",
       "moveAsk_other": "{{count}} persones ja hi van fitxar. Si canvies la data, mous aquesta festa. Per fer-ne una de nova, repeteix-la.",
       "moveUnknown": "Si canvies la data, mous aquesta festa amb tot el que hi ha. Per fer-ne una de nova, repeteix-la.",
-      "copyGeoFailed": "No s'ha pogut copiar el punt del mapa. Torna a triar el lloc."
+      "copyGeoFailed": "No s'ha pogut copiar el punt del mapa. Torna a triar el lloc.",
+      "ideaStillOpen": "La idea no s'ha pogut acceptar i continua a Idees."
     },
     "config": {
       "saved": "Desat.",

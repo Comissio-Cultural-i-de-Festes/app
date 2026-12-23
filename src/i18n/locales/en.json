@@ -648,6 +648,7 @@
     "votes_one": "{{count}} vote",
     "votes_other": "{{count}} votes",
     "byYou": "Yours",
+    "published": "Published",
     "newEvent": "Make a new plan",
     "link": "Link it"
   },

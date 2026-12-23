@@ -648,6 +648,7 @@
     "votes_one": "{{count}} vot",
     "votes_other": "{{count}} vots",
     "byYou": "Teva",
+    "published": "Publicada",
     "newEvent": "Fes-ne un pla nou",
     "link": "Enllaça-la"
   },

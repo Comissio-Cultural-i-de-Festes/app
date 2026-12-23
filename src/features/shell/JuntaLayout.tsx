@@ -54,9 +54,8 @@ export function JuntaLayout() {
   // `DOOR_PATIENCE_MS`.
   if (view.loading && !atDoor) return <GateWaiting />
 
-  // Un perfil que no ha carregat no diu «no és de la junta». L'escàner i l'alta han de funcionar
-  // sense xarxa; la seguretat la posa el servidor, que refusa les lectures de qui no és de la
-  // junta. Amb el perfil ja sabut, un refresc que falla no treu la pantalla.
+  // Un perfil no carregat no vol dir «no és de la junta»: l'escàner i l'alta han d'anar sense xarxa
+  // i el servidor refusa qui no toca. Un refresc fallat no treu la pantalla.
   if (view.unavailable && !profile.data && !atDoor) {
     return (
       <GateUnreachable message={t(view.messageKey)} onRetry={view.retry}>

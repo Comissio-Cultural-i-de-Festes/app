@@ -9,9 +9,8 @@ import type * as Finestra from '../../src/features/home/finestra'
 import { F, serviceClient, stack } from './helpers'
 
 /**
- * L'Inici amb una estada a mig fer, per PostgREST: comprova que entén els filtres de
- * `home/finestra.ts`. Els esdeveniments són relatius a l'horitzó de la clau de cau i s'esborren al
- * final, perquè l'estada sortiria a l'Inici de tothom.
+ * L'Inici amb una estada a mig fer: PostgREST ha d'entendre els filtres de `home/finestra.ts`.
+ * S'esborra al final perquè sortiria a l'Inici de tothom.
  */
 
 const ESTADA = '00000000-0000-4000-8000-00000000ec01'

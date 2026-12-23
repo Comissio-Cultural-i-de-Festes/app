@@ -50,15 +50,10 @@ export function QrScreen() {
     initialData: () => readCachedToken(userId) ?? undefined,
   })
   const view = useAvailability(token)
-  // La consulta pot tenir ja el passi del servidor quan l'emmagatzematge rebutja
-  // l'escriptura. Compara una lectura per a aquest compte, també després d'una
-  // rotació.
+  // Si l'emmagatzematge ha rebutjat l'escriptura, el passi no queda desat.
   const saved = token.data !== undefined && readCachedToken(userId) === token.data
 
-  // Evita que la pantalla s'enfosqueixi mentre es mostra. No hi ha manera de pujar
-  // la brillantor des d'una pàgina web (la línia de sota demana a la persona que
-  // ho faci), però sí de fer que el mòbil no decideixi, trenta segons dins d'una
-  // cua, que ningú no el mira.
+  // Que la pantalla no s'apagui mentre s'ensenya el codi a la cua.
   useEffect(() => {
     let lock: WakeLockSentinel | null = null
     let cancelled = false
@@ -96,9 +91,7 @@ export function QrScreen() {
 
     return (
       <main className="with-tabbar flex min-h-dvh flex-col items-center bg-app px-[var(--ds-gutter)] pt-[calc(var(--ds-safe-top-min)+28px)]">
-        {/* El centrat va aquí i no al `main`: el full és `fixed` però continua
-            sent descendent al DOM, i `text-align` s'hereta —amb el centrat a
-            dalt, l'etiqueta i el camp del codi sortien centrats. */}
+        {/* El centrat no pot anar al `main`: el full `fixed` heretaria el `text-align`. */}
         <div className="w-full text-center">
           <h1 className="display text-d-md [text-wrap:balance]">{t('qr.notYet.heading')}</h1>
           <p className="mt-6 text-md text-fg-muted [text-wrap:pretty]">{t('qr.notYet.lead')}</p>
@@ -114,9 +107,7 @@ export function QrScreen() {
             </div>
           </div>
 
-          {/* Només per a qui està pendent. A algú que ha plegat, un codi
-              d'invitació no li resol res: aquella conversa és amb la junta i
-              no amb un camp de text. */}
+          {/* Només per a pendents: qui ha plegat ho ha de parlar amb la junta. */}
           {pending && !bandaOberta ? (
             <Button variant="secondary" className="mt-12" onClick={() => setAsking(true)}>
               {t('pending.haveCode')}

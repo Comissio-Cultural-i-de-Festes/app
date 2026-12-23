@@ -9,9 +9,8 @@ import { JuntaStringsUnavailable, juntaStrings } from '@/i18n/junta'
 import { isMissingChunk } from './missingChunk'
 
 /**
- * Una pantalla de junta que no és a la precache, sense xarxa: es diu aquí, sense recarregar, perquè
- * recarregar perdria el perfil i el camí a l'escàner. Els textos de la junta hi van a parar també
- * amb xarxa (wifi sense internet). La resta d'errors puja fins a la xarxa de sota.
+ * Pantalla de junta que no és a la precache, sense xarxa: no es recarrega, o es perdria el perfil i
+ * el camí a l'escàner.
  */
 
 interface State {

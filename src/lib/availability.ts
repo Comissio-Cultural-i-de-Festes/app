@@ -1,9 +1,8 @@
 import { errorKey } from './errors'
 
 /**
- * Si una consulta té res per ensenyar, i si no, per què. Sense xarxa React Query no falla, pausa; i
- * amb una xarxa que no contesta es queda `fetching` (`stalled`). Un error va abans que les dades de
- * la cau; una pausa només compta si no n'hi ha.
+ * Per què una consulta no té res: sense xarxa React Query pausa en lloc de fallar, i amb una xarxa
+ * que no contesta es queda `fetching` (`stalled`). L'error va abans que la cau.
  */
 
 export type Availability = 'ready' | 'loading' | 'offline' | 'stalled' | 'failed'

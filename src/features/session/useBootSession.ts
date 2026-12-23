@@ -8,9 +8,8 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 
 /**
- * La sessió desada, abans de decidir quina porta s'ensenya. Sense xarxa i amb el testimoni caducat,
- * supabase-js torna `session: null` al cap d'uns 25 s, i això no és haver sortit (`unreachable`).
- * Quan torna la xarxa s'entra sol, per `online` o per `TOKEN_REFRESHED`.
+ * Sense xarxa i amb el testimoni caducat, supabase-js torna `session: null` al cap d'uns 25 s: no
+ * és haver sortit (`unreachable`). S'entra sol amb `online` o `TOKEN_REFRESHED`.
  */
 
 export type BootPhase = 'waiting' | 'unreachable' | 'ready'

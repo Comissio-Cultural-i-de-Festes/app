@@ -1,11 +1,7 @@
 import { brand } from '@/config/brand'
 import { safeFilename } from '@/lib/share'
 
-/**
- * Un fitxer `.ics`, que obren els calendaris d'iOS, Android i Outlook. El mateix `UID` fa que
- * tornar-lo a afegir actualitzi l'entrada. Les hores van en UTC i els salts de línia han de ser
- * CRLF, o iOS l'obre buit (RFC 5545).
- */
+/** `.ics` (RFC 5545). El mateix `UID` actualitza l'entrada. UTC i CRLF, o iOS l'obre buit. */
 
 /** Sense hora de final, quant dura. */
 export const DEFAULT_DURATION_MS = 6 * 60 * 60 * 1000

@@ -97,9 +97,7 @@ export function ProfileScreen() {
   const myPoints = totals.reduce((sum, row) => sum + row.punts, 0)
   const hidden = profile?.hide_from_ranking === true
 
-  // Sense grau: el teu perfil ja té «La teva foto i el teu nom» a sota, i qui
-  // vulgui veure com el veuen els altres hi té el seu propi full a `/soci/:id`,
-  // que sí que el porta.
+  // Sense grau: ja surt al full `/soci/:id`.
   const subtitle = memberSubtitle({
     escola: profile == null ? null : escolaLabel(profile, t),
     curs: profile?.curs == null ? null : t(`onboarding.year.${String(profile.curs)}`),
@@ -132,10 +130,7 @@ export function ProfileScreen() {
     if (!(await signOutHere(userId))) setClosing(false)
   }
 
-  // Què diu la fila d'Ajustos, que és tres coses diferents: la de Google, una
-  // que ha pujat ella, o les ratlles. Dir «la del Google» a qui s'acaba de
-  // penjar una foto seva seria mentida, i és l'únic lloc de la pantalla on es
-  // pot saber.
+  // Tres textos: la foto de Google, una de pujada o les ratlles.
   const photoSub =
     profile?.avatar_url == null
       ? t('profile.settings.photoSubNone')
@@ -344,9 +339,7 @@ export function ProfileScreen() {
               </span>
             </button>
 
-            {/* Un ajust de privacitat que sembla desat i no ho és és la pitjor mena
-            de fallada silenciosa: l'interruptor torna a activar-se en la
-            següent renderització i res no diu per què. */}
+            {/* Si no es desa s'ha de dir: l'interruptor tornaria enrere sense explicació. */}
             {hide.isError ? (
               <p role="alert" className="pt-4 text-md font-bold text-error [text-wrap:pretty]">
                 {t(errorKey(hide.error))}
@@ -399,9 +392,7 @@ export function ProfileScreen() {
         {/* Es filtra ella sola: sense res a què hagis dit que sí, no hi surt. */}
         <MyCalendarRow />
 
-        {/* Aquí a baix i no a la capçalera: al perfil s'hi arriba quan ja s'ha
-            entrat, i qui vulgui llegir-ho abans de donar res ho té a la porta i
-            a l'alta. Aquestes dues files són perquè es pugui rellegir. */}
+        {/* Per rellegir-ho; abans d'entrar ja és a la porta i a l'alta. */}
         <NavRow to={PRIVACY_PATH} title={t('legal.privacy')} sub={t('legal.privacySub')} />
 
         <NavRow to={TERMS_PATH} title={t('legal.terms')} sub={t('legal.termsSub')} />

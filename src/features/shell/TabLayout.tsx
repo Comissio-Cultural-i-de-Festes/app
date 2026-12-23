@@ -9,49 +9,16 @@ import { enterScreen } from '@/ui/motion'
 import { TabBar, type TabId } from '@/ui/TabBar/TabBar'
 
 /**
- * El que va sobre la barra de pestanyes.
+ * La barra de pestanyes i la banda de pendent, en una ruta perquè no es tornin a muntar (la barra
+ * parpellejaria). `.with-banner` només cal amb la banda plegada, que és `fixed`.
  *
- * És una ruta que embolcalla i no un component a cada pantalla: així la barra no
- * es torna a muntar a cada navegació, que en un element fix amb desenfocament
- * parpelleja.
- *
- * La fitxa d'un esdeveniment també hi és encara que no sigui cap pestanya: s'hi
- * arriba des de l'inici i sense la barra la gent sortia tancant l'app.
- *
- * La banda de pendent hi és pel mateix motiu que la barra: és cromàtica de
- * l'aplicació i no d'una pantalla. Aquí es munta un sol cop i les cinc
- * pestanyes no han de saber que existeix; abans era un avís dins de
- * `HomeScreen` que desapareixia en tocar qualsevol altra pestanya, i deixava
- * el QR buit i el botó desactivat del Rànquing sense cap explicació a la
- * vista.
- *
- * `.with-banner` va al contenidor de l'`Outlet` i no a les pantalles perquè
- * aquí és l'únic lloc que sap si la banda hi és i com està col·locada: només
- * fa falta amb la banda plegada, que és la que és `fixed` i per tant no ocupa
- * lloc. Desplegada va al flux i empeny.
- *
- * EL CANVI DE PANTALLA. La pantalla nova puja deu píxels mentre apareix, i
- * s'anima aquí perquè és l'únic lloc que veu canviar el camí. Només el
- * contingut: la barra i la banda es queden quietes, que és el que diu que
- * segueixes a la mateixa app. Tres excepcions:
- *
- *  - L'arrencada no s'anima: obrir l'app ha de ser ensenyar-la.
- *  - El QR tampoc. És el que s'ensenya a la porta amb la cua darrere, i un
- *    codi que encara s'està movent és un codi que l'escàner no llegeix.
- *  - El que ja hi era quan canvia només la cerca (`?…`) no és una pantalla nova.
- *  - Un cartell que vola cap a la seva fitxa ja és l'entrada (`event/vol.tsx`).
- *
- * Amb `transform`, el contenidor es converteix en el bloc de referència dels
- * seus fills `fixed` mentre dura l'animació. Per això embolcalla només
- * l'`Outlet`, no la banda, i els fulls de les pantalles s'obren quan l'usuari
- * toca, molt després dels 220 ms.
+ * El contingut s'anima en canviar de camí, però no en arrencar, al QR (l'escàner no el llegiria),
+ * si només canvia la cerca ni quan hi vola un cartell. El `transform` fa de bloc de referència dels
+ * `fixed`, per això només embolcalla l'`Outlet`.
  */
 
 /**
- * Una pestanya sense href es mostra desactivada i s'anuncia com a no preparada.
- * Les entrades hi arriben a mesura que arriben les seves pantalles: un href que
- * apunti a una ruta que encara no existeix cauria al comodí i retornaria la
- * persona a l'inici, cosa que es llegeix com un error i no com «no construït».
+ * Sense `href`, la pestanya surt desactivada: un enllaç a una ruta que no hi és portaria a l'Inici.
  */
 const HREFS: Partial<Record<TabId, string>> = {
   home: '/',

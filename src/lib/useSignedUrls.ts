@@ -5,9 +5,7 @@ import { SIGNED_TTL_SECONDS, signedKey } from './signedQuery'
 import { signedUrlQuery } from './storage'
 
 /**
- * Les URL signades d'uns quants camins com un `Map`, amb una consulta per camí; les URL absolutes
- * passen tal qual. Una de més d'una hora es tracta com si no hi fos i es torna a demanar, encara
- * que la pantalla porti oberta tota la nit.
+ * URL signades per camí; les absolutes passen tal qual. Passada una hora es tornen a demanar.
  */
 
 const TTL_MS = SIGNED_TTL_SECONDS * 1000

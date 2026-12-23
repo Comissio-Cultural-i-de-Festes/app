@@ -218,12 +218,13 @@ function Progress({
 }) {
   const { t } = useTranslation()
   const failed = queue.some((p) => p.state === 'fallada')
+  const totes = !busy && done === queue.length
 
   return (
     <section className="mt-7 border border-surface-5 bg-surface-1 px-9 py-8">
       <div className="flex items-baseline justify-between gap-5">
         <h2 className="display text-d-s">
-          {t(busy || !failed ? 'gallery.uploading' : 'gallery.left')}
+          {t(totes ? 'gallery.uploaded' : busy || !failed ? 'gallery.uploading' : 'gallery.left')}
         </h2>
         <span className="tabular text-sm-lo font-bold text-fg-muted-lo">
           {t('gallery.uploadCount', { n: done, total: queue.length })}
@@ -269,9 +270,11 @@ function Progress({
         </button>
       ) : null}
 
-      <p className="mt-6 text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
-        {t('gallery.uploadNote')}
-      </p>
+      {totes ? null : (
+        <p className="mt-6 text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
+          {t('gallery.uploadNote')}
+        </p>
+      )}
     </section>
   )
 }

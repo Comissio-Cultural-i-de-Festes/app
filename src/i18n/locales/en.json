@@ -592,7 +592,8 @@
       "note": "The board will look at it. Whoever uploaded it won't know it was you."
     },
     "deleteSure": "You won't be able to get it back.",
-    "left": "Photos left to upload"
+    "left": "Photos left to upload",
+    "uploaded": "Uploaded"
   },
   "ideas": {
     "title": "Ideas",

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { escolaLabel } from '@/features/member/escolaLabel'
@@ -39,6 +39,9 @@ export function InvitesScreen() {
   const client = useQueryClient()
   const [copied, setCopied] = useState(false)
   const [confirming, setConfirming] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
+  const textRef = useRef<HTMLDivElement>(null)
+  const potCompartir = typeof navigator.share === 'function'
 
   const invites = useQuery({ queryKey: juntaKeys.invites(), queryFn: fetchInvites })
   const pending = useQuery({ queryKey: juntaKeys.pending(), queryFn: fetchPending })
@@ -80,7 +83,17 @@ export function InvitesScreen() {
       ? ''
       : t('junta.invites.shareText', { link: inviteLink(live.codi), code: live.codi })
 
-  async function copy(): Promise<void> {
+  async function send(): Promise<void> {
+    setCopyFailed(false)
+    if (potCompartir) {
+      try {
+        await navigator.share({ text: shareText })
+        return
+      } catch (cause) {
+        // Tancar el full de compartir no és cap error; la resta, es copia.
+        if (cause instanceof DOMException && cause.name === 'AbortError') return
+      }
+    }
     try {
       await navigator.clipboard.writeText(shareText)
       setCopied(true)
@@ -88,9 +101,9 @@ export function InvitesScreen() {
         setCopied(false)
       }, 2500)
     } catch {
-      // Permís del portapapers denegat, o origen no segur. El text és a la pantalla
-      // i es pot seleccionar, que és el recurs que sempre funciona.
       setCopied(false)
+      setCopyFailed(true)
+      if (textRef.current !== null) window.getSelection()?.selectAllChildren(textRef.current)
     }
   }
 
@@ -112,10 +125,6 @@ export function InvitesScreen() {
       <div className="lg:grid lg:grid-cols-[404px_1fr] lg:items-start lg:gap-15 lg:px-14 lg:pb-16">
         <section className={`pt-8 ${GUTTER}`}>
           <h2 className="eyebrow text-fg">{t('junta.invites.whoEnters')}</h2>
-          <p className="mt-4 text-sm text-fg-muted [text-wrap:pretty]">
-            {t('junta.invites.oneCode')}
-          </p>
-
           {noLlegida(invites) ? (
             <LecturaFallida query={invites} className="mt-8" />
           ) : invites.isPending ? (
@@ -146,73 +155,62 @@ export function InvitesScreen() {
               </div>
 
               <p className="eyebrow-sm mt-9 text-fg-muted">{t('junta.invites.willPaste')}</p>
-              <Notice size="tight" className="mt-4">
-                {shareText}
-              </Notice>
+              <div ref={textRef} className="mt-4 select-text">
+                <Notice size="tight">{shareText}</Notice>
+              </div>
 
-              <Button className="mt-6" onClick={() => void copy()}>
-                {copied ? t('junta.invites.copied') : t('junta.invites.copy')}
+              <Button className="mt-6" onClick={() => void send()}>
+                {copied
+                  ? t('junta.invites.copied')
+                  : t(potCompartir ? 'junta.invites.share' : 'junta.invites.copy')}
               </Button>
+              {copyFailed ? (
+                <p role="alert" className="mt-4 text-md font-bold text-error [text-wrap:pretty]">
+                  {t('junta.invites.copyFailed')}
+                </p>
+              ) : null}
             </>
           )}
 
           {/* Amb codi viu demana confirmació: revoca l'enllaç del grup a l'instant. */}
           {invites.data === undefined ? null : confirming ? (
-            <div className="mt-9">
+            <Confirm
+              className="mt-9"
+              cta={rotate.isPending ? t('state.updating') : t('junta.invites.killAndRemake')}
+              cancel={t('actions.cancel')}
+              busy={rotate.isPending}
+              onConfirm={() => {
+                rotate.mutate(live)
+              }}
+              onCancel={() => {
+                setConfirming(false)
+              }}
+            >
               <p className="text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
                 {t('junta.invites.killSure')}
               </p>
-              <div className="mt-5 flex gap-4">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="flex-1"
-                  disabled={rotate.isPending}
-                  onClick={() => {
-                    rotate.mutate(live)
-                  }}
-                >
-                  {rotate.isPending ? t('state.updating') : t('junta.invites.killAndRemake')}
-                </Button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setConfirming(false)
-                  }}
-                  className="min-h-[46px] flex-none px-5 text-md font-bold text-fg-muted"
-                >
-                  {t('actions.cancel')}
-                </button>
-              </div>
-            </div>
+            </Confirm>
+          ) : live === null ? (
+            <Button
+              className="mt-9"
+              disabled={rotate.isPending}
+              onClick={() => {
+                rotate.mutate(live)
+              }}
+            >
+              {rotate.isPending ? t('state.updating') : t('junta.invites.makeFirst')}
+            </Button>
           ) : (
-            <>
-              {live === null ? (
-                <Button
-                  className="mt-9"
-                  disabled={rotate.isPending}
-                  onClick={() => {
-                    rotate.mutate(live)
-                  }}
-                >
-                  {rotate.isPending ? t('state.updating') : t('junta.invites.makeFirst')}
-                </Button>
-              ) : (
-                <button
-                  type="button"
-                  disabled={rotate.isPending}
-                  onClick={() => {
-                    setConfirming(true)
-                  }}
-                  className="mt-9 min-h-[44px] cursor-pointer border-0 bg-transparent p-0 text-left text-md font-bold text-fg underline underline-offset-2 disabled:opacity-70"
-                >
-                  {rotate.isPending ? t('state.updating') : t('junta.invites.killAndRemake')}
-                </button>
-              )}
-              <p className="mt-2 text-sm text-fg-muted-lo [text-wrap:pretty]">
-                {t('junta.invites.killExplains')}
-              </p>
-            </>
+            <button
+              type="button"
+              disabled={rotate.isPending}
+              onClick={() => {
+                setConfirming(true)
+              }}
+              className="mt-9 min-h-[44px] text-left text-lg font-bold text-fg underline underline-offset-4 disabled:opacity-70"
+            >
+              {rotate.isPending ? t('state.updating') : t('junta.invites.killAndRemake')}
+            </button>
           )}
           {rotate.isError ? (
             <p role="alert" className="mt-4 text-md font-bold text-error">

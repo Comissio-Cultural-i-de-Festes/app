@@ -716,7 +716,6 @@
     "invites": {
       "title": "Invitaciones",
       "whoEnters": "Código de invitación",
-      "oneCode": "Un código por grupo. Si se filtra, lo anulas y haces otro.",
       "activeCode": "Código activo",
       "expires": "Caduca {{when}}",
       "neverExpires": "No caduca",
@@ -728,7 +727,6 @@
       "shareText": "Entra en la comi: {{link}} El código es {{code}}. Entras con la cuenta de Google.",
       "killAndRemake": "Anula este código y haz otro",
       "makeFirst": "Haz el primer código",
-      "killExplains": "Quien ya ha entrado se queda dentro. Solo deja de funcionar para los nuevos.",
       "killSure": "El código de ahora dejará de funcionar. Quien ya ha entrado sigue dentro.",
       "none": "Ahora mismo no hay ningún código activo. Nadie puede entrar con invitación.",
       "wantIn": "Quieren entrar",
@@ -737,10 +735,12 @@
       "noSchool": "Sin escuela",
       "askFirst": "Si no conoces el nombre, pregunta en el grupo antes de aceptar.",
       "reject": "No",
-      "letInDone": "{{name}} ya puede entrar.",
+      "letInDone": "{{name}} ya puede apuntarse",
       "rejectDone": "{{name}} no entra. No recibirá ningún aviso.",
       "rejectSure": "Si dices que no, {{name}} no entra. Se deshace en Socios, en «De baja».",
-      "rejectCta": "No entra"
+      "rejectCta": "No entra",
+      "share": "Compartir el código",
+      "copyFailed": "No se ha podido copiar. Mantén pulsado el texto de arriba."
     },
     "payments": {
       "title": "Quién viene y pagos",

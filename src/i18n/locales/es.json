@@ -304,7 +304,7 @@
       "refused": "Esta vez no entras.",
       "refusedSub": "No había sitio para todos. Puedes volver a pedir plaza."
     },
-    "shareText": "{{title}}: ¿vienes? {{link}}",
+    "shareText": "{{title}}, {{quan}}, {{lloc}}. ¿Vienes? {{link}}",
     "shared": "Copiado",
     "left_one": "Queda {{count}} plaza de {{total}}.",
     "left_other": "Quedan {{count}} plazas de {{total}}.",
@@ -316,6 +316,7 @@
     "whoNames_one": "Va {{people}}",
     "whoNames_other": "Van {{people}}",
     "copyFailed": "No se ha podido copiar. El enlace es:",
+    "shareTextNoPlace": "{{title}}, {{quan}}. ¿Vienes? {{link}}",
     "edit": "Edita",
     "scan": "Escanea"
   },

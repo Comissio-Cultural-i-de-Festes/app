@@ -333,6 +333,12 @@ function EventForm() {
         />
       ) : null}
 
+      {existing.data == null ? null : (
+        <div className={`pt-8 lg:px-14 ${GUTTER}`}>
+          <EinesBlock event={existing.data} />
+        </div>
+      )}
+
       <div className="lg:grid lg:grid-cols-[1fr_372px] lg:items-start lg:gap-15 lg:px-14 lg:pb-16">
         {showTemplates ? (
           <section className={`pt-8 lg:col-start-1 lg:row-start-1 ${GUTTER}`}>
@@ -678,11 +684,6 @@ function EventForm() {
           )}
 
           <DemanaViatgerBlock eventId={editing ? (id ?? null) : null} tipo={form.tipo} />
-
-          {/* Només d'un esdeveniment que existeix, i sota el mapa perquè les
-              dues coses són la mateixa: aquí es tria on es pot fitxar, i allà
-              es veu qui ho ha fet. */}
-          {existing.data == null ? null : <EinesBlock event={existing.data} />}
 
           <Field label={t('junta.form.description')}>
             <textarea

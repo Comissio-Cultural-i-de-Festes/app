@@ -28,13 +28,15 @@ export function EinesBlock({ event }: { readonly event: EventRow }) {
     starts_at: event.starts_at,
     ends_at: event.ends_at,
     published: event.published,
-    precio_cents: event.precio_cents ?? 0,
-    plazas: event.plazas,
-    cal_confirmacio: event.cal_confirmacio ?? false,
+    te_cotxes: event.te_cotxes ?? false,
     teGimcana: gimcana.data === true,
   }
   const eines = einesDe(fets)
   const porta = estatPorta(fets)
+  const titol = (eina: (typeof eines)[number]) =>
+    eina === 'quiVe' && (event.precio_cents ?? 0) > 0
+      ? t('junta.form.eines.quiVePaga.title')
+      : t(`junta.form.eines.${eina}.title`)
 
   const lede = reunio
     ? t('junta.form.eines.ledeMeeting')
@@ -50,16 +52,10 @@ export function EinesBlock({ event }: { readonly event: EventRow }) {
       )}
       <div className="mt-6 border-t border-surface-4">
         {eines.map((eina) => (
-          <NavRow
-            key={eina}
-            to={rutaDe(eina, event.id)}
-            title={t(`junta.form.eines.${eina}.title`)}
-            sub={t(`junta.form.eines.${eina}.sub`)}
-          />
+          <NavRow key={eina} to={rutaDe(eina, event.id)} title={titol(eina)} />
         ))}
       </div>
-      {/* Per què no hi ha escàner, en una festa d'aquí a tres setmanes o d'un
-          mes enrere. Sense la línia, la fila que falta sembla un error. */}
+      {/* Sense la línia, l'escàner que falta sembla un error. */}
       {!reunio && event.published && porta !== 'oberta' ? (
         <p className="mt-5 text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
           {porta === 'aviat' ? t('junta.form.eines.soon') : t('junta.form.eines.closed')}

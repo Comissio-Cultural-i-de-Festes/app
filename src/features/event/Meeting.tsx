@@ -2,7 +2,9 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import type { EventRow } from '@/lib/schema'
+import { useUserId } from '@/features/session/useUserId'
 import { Avatar } from '@/ui/Avatar/Avatar'
+import { Cadires } from '@/ui/Guarnit/Cadires'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { fetchRoster, meetingKeys } from './meetingApi'
@@ -17,6 +19,7 @@ const GUTTER = 'px-[var(--ds-gutter)]'
 /** Qui hi serà, amb les cares i el recompte. */
 export function MeetingRoster({ event }: { readonly event: EventRow }) {
   const { t } = useTranslation()
+  const jo = useUserId()
 
   const roster = useQuery({
     queryKey: meetingKeys.roster(event.id),
@@ -71,6 +74,12 @@ export function MeetingRoster({ event }: { readonly event: EventRow }) {
 
       {/* Amb tota la comi convocada només recompte i cares: la llista sencera
           serien centenars de línies. */}
+      {closed ? null : (
+        <Cadires
+          gent={counted.filter((r) => r.user_id !== jo).length}
+          jo={counted.some((r) => r.user_id === jo)}
+        />
+      )}
       {byName ? (
         <ul className="mt-7">
           {rows.map((row) => (

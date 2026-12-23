@@ -7,6 +7,8 @@ import { toLocale } from '@/i18n/locales'
 import type { EventRow } from '@/lib/schema'
 import { Cartell } from '@/ui/Cartell/Cartell'
 import { tintaDe } from '@/ui/Cartell/tinta'
+import { motiuDe } from '@/ui/Guarnit/dates'
+import type { Gent, Mena } from '@/ui/Guarnit/Guarnit'
 
 import { diaDeCartell, segellDe } from './cartell'
 import { endsOnOtherDay } from './interval'
@@ -26,6 +28,7 @@ export function CartellDe({
   alt,
   prioritat,
   className,
+  gent,
   children,
 }: {
   readonly event: Pla
@@ -37,6 +40,8 @@ export function CartellDe({
   readonly alt?: number
   readonly prioritat?: boolean
   readonly className?: string
+  /** Amb qui hi ve, el cartell es guarneix. Sense, no: els petits de la paret. */
+  readonly gent?: Gent | null
   readonly children?: ReactNode
 }) {
   const { t, i18n } = useTranslation()
@@ -45,6 +50,15 @@ export function CartellDe({
   const ends = event.ends_at === null ? null : new Date(event.ends_at)
   const live = eventPhase(event.starts_at, event.ends_at, now) === 'live'
   const segell = segellDe(mine, live ? null : left)
+  const dia = formatDayNumber(starts, locale)
+  const com: Mena | null =
+    event.tipo === 'fiesta'
+      ? { mena: 'cordills', motiu: motiuDe(starts) }
+      : event.tipo === 'casa_rural'
+        ? { mena: 'masia' }
+        : event.tipo === 'actividad'
+          ? { mena: 'gomets', dia }
+          : null
 
   return (
     <Cartell
@@ -52,7 +66,7 @@ export function CartellDe({
       titol={eventTitle(event.titulo)}
       tinta={tintaDe(event.tipo)}
       foto={foto}
-      dia={formatDayNumber(starts, locale)}
+      dia={dia}
       esquerra={live ? t('event.live') : diaDeCartell(starts, locale)}
       dreta={
         !live
@@ -64,6 +78,8 @@ export function CartellDe({
               : t('paret.until', { hora: formatTime(ends, locale) })
       }
       segell={segell === null ? null : t(`paret.segell.${segell}`)}
+      segellMeu={segell === 'hiVas'}
+      guarnit={gent === undefined || com === null ? null : { com, gent, viu: live }}
       {...(as === undefined ? {} : { as })}
       {...(alt === undefined ? {} : { alt })}
       {...(prioritat === undefined ? {} : { prioritat })}

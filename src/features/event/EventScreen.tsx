@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useParams } from 'react-router'
 
 import { fetchSummaries, homeKeys, placesLeft } from '@/features/home/api'
-import { dayStartIso, summaryOf } from '@/features/home/summary'
+import { dayStartIso, gentDe, summaryOf } from '@/features/home/summary'
 import {
   formatDateLong,
   formatDateTime,
@@ -276,6 +276,7 @@ function Fitxa({ id }: { readonly id: string }) {
             mine={mine}
             left={left}
             now={now.getTime()}
+            gent={known ? gentDe(summary, e.plazas) : null}
             destapa={tapat === id}
           />
           <div className={`flex flex-col gap-9 pt-7 pb-12 [--vora:var(--paper)] ${GUTTER}`}>

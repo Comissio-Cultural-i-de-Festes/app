@@ -1,5 +1,6 @@
 import { zonedDayStart } from '@/i18n/format'
 import type { AttendanceState } from '@/lib/model'
+import type { Gent } from '@/ui/Guarnit/Guarnit'
 
 /**
  * Una fila per esdeveniment des de `resum_assistencies()`. L'inici d'«avui» el posa el
@@ -81,4 +82,13 @@ export function dayStartIso(now: Date): string {
   const iso = new Date(lo * MINUTE_MS).toISOString()
   dayStarts.set(day, iso)
   return iso
+}
+
+/** Qui ve, per guarnir el cartell. */
+export function gentDe(
+  { going, mine }: Pick<EventSummary, 'going' | 'mine'>,
+  places: number | null,
+): Gent {
+  const jo = mine === 'si' || mine === 'asistio'
+  return { altres: Math.max(0, going - (jo ? 1 : 0)), jo, places }
 }

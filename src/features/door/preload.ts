@@ -1,8 +1,7 @@
 import { preloadJuntaStrings } from '@/i18n/junta'
 
 /**
- * Demana per avançat, amb xarxa, el que caldrà a la porta: sobretot el wasm del lector de QR, que
- * no és a la precache. També les quatre pantalles del rebedor i els seus textos.
+ * Demana per avançat el que caldrà a la porta, sobretot el wasm del lector de QR.
  * Mai sense xarxa: un `import()` fallat pot quedar recordat fins que es recarregui la pàgina.
  */
 export function preloadDoor(): Promise<unknown> {

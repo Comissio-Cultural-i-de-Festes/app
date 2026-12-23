@@ -6,12 +6,8 @@ import { esApuntat } from './viatger'
 export type Perdua = 'placa' | 'aprovada' | 'cua' | 'dades' | 'potserDades'
 
 /**
- * Què es perd si ara es contesta `estado`.
- *
- * Amb el pla ple o amb cua, la plaça que deixes la pot agafar un altre. On decideix la junta, el
- * sí que ja t'havia donat s'ha de tornar a demanar. I la base esborra les
- * dades de viatger de qui deixa d'estar apuntat (migració 90). `dades` és `null` quan no
- * s'ha pogut saber si n'hi ha.
+ * Què es perd si ara es contesta `estado`: la plaça (si hi ha cua o ple), el sí de la junta i les
+ * dades de viatger (migració 90). `dades` és `null` si no s'ha pogut saber si n'hi ha.
  */
 export function perdues(
   mine: AttendanceState | null,

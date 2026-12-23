@@ -77,30 +77,24 @@ export function EventScreen() {
 function Fitxa({ id }: { readonly id: string }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
-  // Qui encara és pendent no llegeix les assistències dels altres ni pot
-  // contestar: tot el que en depèn queda fora de la pantalla en lloc de
-  // pintar-se a zero o de fallar en prémer-ho.
+  // Un pendent no pot llegir les assistències ni contestar: el que en depèn no es pinta.
   const { closed } = useAccess()
   const { data: profile } = useMyProfile()
   const { hash: locationHash } = useLocation()
   const { onClick: goBack } = useBack()
 
-  // Una sola lectura del rellotge per a tota la pantalla. Cridar
-  // Date.now() dos cops durant un render pot posar «ja ha passat» i «s'ha
-  // apuntat avui» a bandes diferents de la mateixa mitjanit.
+  // Un sol `now` per render, perquè la mitjanit no parteixi la pantalla en dos.
   const now = new Date(useNow())
   const [justCheckedIn, setJustCheckedIn] = useState(false)
 
   const event = useQuery({ queryKey: eventKeys.one(id), queryFn: () => fetchEvent(id) })
 
-  // Si s'ha vist tapat en aquesta visita i ara ja té títol, és el moment: el full
-  // cau. Obrir un pla que ja es podia dir és navegar i prou.
+  // Si s'ha vist tapat en aquesta visita i ara ja té títol, cau el full.
   const [tapat, setTapat] = useState<string | null>(null)
   if (event.data != null && titleIsHidden(event.data.titulo) && tapat !== id) setTapat(id)
 
   const view = useAvailability(event)
-  // El resum i no les files: aquí es pinten cinc cares, uns recomptes i la
-  // meva resposta, i la llista sencera de qui és dins té la seva pantalla.
+  // Aquí n'hi ha prou amb el resum; la llista sencera té la seva pantalla.
   const desde = dayStartIso(now)
   const summaries = useQuery({
     queryKey: homeKeys.summaries([id], desde),
@@ -108,9 +102,7 @@ function Fitxa({ id }: { readonly id: string }) {
     // `desde` canvia a mitjanit, i les tires no han de marxar a mitja festa.
     placeholderData: keepPreviousData,
   })
-  // Si el resum no arriba, no se sap quanta gent hi va ni què vaig dir: les
-  // places serien les de l'esdeveniment sencer i les tires, les d'algú que no
-  // ha contestat. Es pinta el que no en depèn, com a la paret.
+  // Sense el resum no se saben ni les places ni què he contestat: no es pinta res que en depengui.
   const answers = useAvailability(summaries)
   const cua = useCua(id)
   const names = useFaceNames(summaryOf(summaries.data ?? [], id).faces)
@@ -176,8 +168,7 @@ function Fitxa({ id }: { readonly id: string }) {
   const left = known ? placesLeft(e, going) : null
   const cover = covers.data?.get(coverPath ?? '') ?? null
 
-  // Mentre la festa passa, la pregunta deixa de ser «hi vens?». I un cop fitxat
-  // tampoc es torna a fer. Una reunió es pot contestar fins que s'acaba o la junta la tanca.
+  // Un cop fitxat no es torna a preguntar. Una reunió es pot contestar fins que s'acaba o es tanca.
   const asks = isMeeting
     ? e.tancada_at === null && !ended
     : e.published && !hidden && !started && mine !== 'asistio' && !justCheckedIn
@@ -210,9 +201,7 @@ function Fitxa({ id }: { readonly id: string }) {
     <CheckinBlock
       event={e}
       onDone={() => {
-        // El bloc es queda: acaba de dir-te que hi ets i t'ofereix la foto, i
-        // desmuntar-lo perquè `mine` ha canviat seria treure-ho de la pantalla en
-        // el mateix moment que hi apareix.
+        // El bloc es queda encara que `mine` canviï, perquè ofereix la foto.
         setJustCheckedIn(true)
       }}
     />
@@ -375,9 +364,7 @@ function Fitxa({ id }: { readonly id: string }) {
         </section>
       ) : null}
 
-      {/* Només per a qui ja és dins: la gimcana, la nit, la galeria i la targeta
-          de resum es llegeixen o s'escriuen amb una RPC o una política que
-          demana estar aprovat. */}
+      {/* Només per a aprovats: les RPC i les polítiques d'aquests blocs ho demanen. */}
       {hidden || isMeeting || closed ? null : (
         <>
           {/* El díptic és teu i la galeria és de tothom: primer el teu. */}
@@ -615,9 +602,7 @@ function Reunio({
             {event.ubicacion === null ? null : (
               <Fact label={t('event.facts.where')} value={event.ubicacion} />
             )}
-            {/* Una reunió no té preu; té punts, que és el que la gent ve a saber. I
-                una de junta no en dóna cap, i ho diu: un zero sense explicació
-                sembla un error. */}
+            {/* Una reunió de junta no dóna punts, i es diu: un zero sol sembla un error. */}
             <Fact
               label={t('junta.form.points')}
               value={
@@ -713,10 +698,7 @@ function CheckinShare({
   )
 }
 
-/**
- * La silueta de la pantalla: el cartell, uns fets i les tires, amb la mida que
- * tindran. Paper i no vermell, que encara no se sap de quina tinta és.
- */
+/** En paper i no en vermell: encara no se sap de quina tinta és. */
 function EventSkeleton() {
   return (
     <main className="amb-tires min-h-dvh bg-app">

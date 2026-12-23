@@ -2,26 +2,8 @@ import { env } from '@/config/env'
 import { supabase } from '@/lib/supabase'
 
 /**
- * Subscriure el navegador als avisos de la revelació.
- *
- * EL PERMÍS ES DEMANA QUAN ALGÚ VOL UNA COSA, i mai abans. Un
- * `Notification.requestPermission()` al carregar l'app és el diàleg que la
- * gent tanca sense llegir, i a Chrome i a Safari «denegat» és per sempre: no
- * hi ha manera de tornar a demanar-ho des de la pàgina. Per això això només
- * es crida des del «Sí, avisa'm» que surt DESPRÉS d'haver premut «Avisa'm»,
- * quan la persona ja ha dit que aquell esdeveniment li interessa.
- *
- * I TOT AIXÒ POT FALLAR SENSE QUE PASSI RES. Sense clau VAPID configurada,
- * sense service worker, en un navegador que no en té, amb el permís denegat o
- * amb iOS que no dóna push a una PWA que no s'ha afegit a la pantalla d'inici
- * —en tots els casos la funció torna un motiu i la pantalla no insisteix. El
- * camí és la targeta «Ja es pot dir» de l'Inici; això és la millora.
- *
- * LA CLAU ES CONVERTEIX A BYTES AQUÍ. `applicationServerKey` vol un
- * `Uint8Array` i la clau viatja com a base64url, que no és el base64 que
- * `atob` entén: `-` i `_` en comptes de `+` i `/`, i sense encoixinat. És
- * l'error clàssic d'aquesta API i el símptoma és un `InvalidCharacterError`
- * que no diu res d'això.
+ * Subscripció als avisos de la revelació. El permís només es demana després d'un «Sí, avisa'm»:
+ * un cop denegat, no es pot tornar a demanar des de la pàgina.
  */
 
 export type PushOutcome =
@@ -35,12 +17,8 @@ export type PushOutcome =
   | { readonly ok: false; readonly reason: 'failed' }
 
 /**
- * Torna un `ArrayBuffer` i no un `Uint8Array`.
- *
- * `applicationServerKey` vol un `BufferSource` amb un `ArrayBuffer` de debò, i
- * `Uint8Array.from(...)` en dóna un de tipus `ArrayBufferLike` —que inclou
- * `SharedArrayBuffer` i per tant no encaixa. Es construeix el búfer primer i
- * s'omple la vista a sobre.
+ * La clau VAPID és base64url, que `atob` no entén (`InvalidCharacterError`). Torna un
+ * `ArrayBuffer`: el de `Uint8Array.from` no encaixa amb el tipus `BufferSource`.
  */
 function urlBase64ToBytes(base64: string): ArrayBuffer {
   const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=')
@@ -103,16 +81,12 @@ export async function subscribeToPush(): Promise<PushOutcome> {
     // llest en comptes de registrar-ne un segon.
     const registration = await navigator.serviceWorker.ready
 
-    // Reutilitzar la que hi hagi. Un `subscribe` sobre una subscripció
-    // existent amb una clau diferent llança, i el navegador pot tenir-ne una
-    // d'abans que la clau VAPID canviés.
+    // Es reaprofita: `subscribe` amb una clau diferent sobre una subscripció existent llança.
     const existing = await registration.pushManager.getSubscription()
     const subscription =
       existing ??
       (await registration.pushManager.subscribe({
-        // Obligatori a Chrome: una subscripció que no és visible per a
-        // l'usuari es refusa. I és el que volem de totes maneres —cada avís
-        // ensenya una notificació.
+        // Obligatori a Chrome: les subscripcions invisibles es refusen.
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToBytes(env.vapidPublicKey),
       }))
@@ -131,18 +105,8 @@ export async function subscribeToPush(): Promise<PushOutcome> {
 }
 
 /**
- * Desar-la, per l'RPC i no per la taula.
- *
- * AQUÍ HI VA HAVER UN UPSERT I NO PODIA FUNCIONAR MAI. `push_subscription` no
- * dóna SELECT a `authenticated` —les claus d'una subscripció són la capacitat
- * d'enviar avisos al mòbil de qui la va crear—, i un `on conflict do update`
- * exigeix aquell SELECT perquè Postgres ha de llegir la fila per resoldre el
- * conflicte. Sortia `42501` i aquesta funció el convertia en `failed`. A
- * producció no s'hi va desar cap subscripció mai.
- *
- * La migració 51 hi va posar `save_push_subscription`, que escriu com a
- * `definer` i atribueix la fila a `auth.uid()`. Vegeu-hi la capçalera: la
- * sortida no era donar el SELECT.
+ * S'ha de desar per l'RPC (migració 51). Un upsert a `push_subscription` dóna `42501` perquè
+ * `authenticated` no hi té SELECT, i no n'hi ha de tenir: les claus permeten enviar avisos.
  */
 async function saveSubscription(
   endpoint: string,
@@ -164,17 +128,8 @@ async function saveSubscription(
 }
 
 /**
- * Una subscripció feta amb una clau VAPID que ja no és l'actual.
- *
- * El servei de push la lliga a la clau amb què es va crear, i si la clau es
- * perd o es rota rebutja cada enviament sense que ningú ho vegi: l'app la
- * continuava desant i els avisos deixaven d'arribar a tothom qui s'havia
- * subscrit abans.
- *
- * AMB `options` O `applicationServerKey` NULS NO ES TOCA RES. Alguns
- * navegadors (Safari antic) no la diuen, i sense saber-ho refer-la a cada
- * sessió canviaria l'endpoint de gent que va bé i deixaria una fila morta cada
- * cop. El cost és que una rotació no es cura en aquells navegadors.
+ * Feta amb una clau VAPID antiga: el servei de push en rebutja els enviaments sense avisar. Si el
+ * navegador no diu la clau (Safari antic), no es toca, per no canviar l'endpoint a cada sessió.
  */
 function keyIsStale(subscription: PushSubscription): boolean {
   const current = subscription.options?.applicationServerKey
@@ -183,28 +138,9 @@ function keyIsStale(subscription: PushSubscription): boolean {
 }
 
 /**
- * Deixar el navegador subscrit amb la clau actual i la subscripció desada.
- *
- * PERQUÈ «PERMÍS CONCEDIT» NO VOL DIR «DESADA». Són dues coses que passen en
- * dos llocs diferents i la segona pot fallar sola: el navegador es queda
- * subscrit i el servidor no en sap res, i com que el permís ja està concedit
- * la pantalla no torna a oferir res. Sense això, aquell navegador no rep un
- * avís mai més i ningú se n'assabenta.
- *
- * És idempotent i barata, i es crida en arrencar i des de la targeta de
- * l'esdeveniment. Amb el permís concedit cura tres casos:
- *   - desada que no va arribar al servidor: es torna a desar;
- *   - clau VAPID anterior (vegeu `keyIsStale`): es refà;
- *   - cap subscripció: es crea en silenci. Passa si una rotació va dessubscriure
- *     i el `subscribe` va fallar sense xarxa, o si iOS l'ha descartada. Sense
- *     això, el permís concedit amagava el problema per sempre.
- *
- * Sense xarxa no es toca res: dessubscriure i no poder tornar a subscriure és
- * pitjor que esperar. La fila de l'endpoint vell no es pot esborrar des del
- * client —`authenticated` no té DELETE a la taula— i queda com a morta.
- *
- * UNA SOLA EXECUCIÓ ALHORA. L'arrencada i la targeta poden córrer a la vegada
- * i un doble unsubscribe/subscribe deixaria una subscripció òrfena.
+ * Deixa el navegador subscrit amb la clau actual i la subscripció desada: tenir el permís no vol
+ * dir que el servidor la tingui. Es crida en arrencar i des de la targeta, una execució alhora
+ * (dos unsubscribe/subscribe a la vegada deixarien una òrfena). Sense xarxa no toca res.
  */
 let inFlight: Promise<boolean> | null = null
 

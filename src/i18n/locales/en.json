@@ -1345,7 +1345,8 @@
       "ideas_other": "ideas to decide on",
       "ideasSub": "The open suggestions",
       "doorOther_one": "{{count}} pending",
-      "doorOther_other": "{{count}} pending"
+      "doorOther_other": "{{count}} pending",
+      "ditLink": "Take a look"
     },
     "dashboard": {
       "title": "Statistics",

@@ -27,6 +27,7 @@ import { eventTitle } from '@/features/event/title'
 import { ArxiuADemanda } from './ArxiuADemanda'
 import { avisosKeys, fetchProposats } from './avisosApi'
 import { type Stale, doorView, minutesAgo } from './doorView'
+import { DitBlock } from './DitBlock'
 import { EscanejosPendents } from './EscanejosPendents'
 import { Heading } from './Heading'
 import { fetchJuntaEvents, juntaEventKeys, juntaHorizonIso } from './eventsApi'
@@ -179,6 +180,8 @@ export function JuntaHome() {
         title={t('junta.title')}
         senseTornar
       />
+
+      <DitBlock />
 
       <EscanejosPendents />
 

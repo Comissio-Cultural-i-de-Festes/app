@@ -1345,7 +1345,8 @@
       "ideas_other": "ideas por decidir",
       "ideasSub": "Las propuestas abiertas",
       "doorOther_one": "{{count}} pendiente",
-      "doorOther_other": "{{count}} pendientes"
+      "doorOther_other": "{{count}} pendientes",
+      "ditLink": "Míralo"
     },
     "dashboard": {
       "title": "Estadísticas",

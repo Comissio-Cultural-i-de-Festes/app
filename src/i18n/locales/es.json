@@ -827,7 +827,6 @@
       "publishHidden": "Se destapará a la hora que has puesto.",
       "saveDraft": "Guarda el borrador",
       "saveChanges": "Guarda los cambios",
-      "saveChangesNote": "Ya está en la pared de todos: el cambio se ve enseguida.",
       "live": "Publicado",
       "liveSub_one": "Lo ve {{count}} persona.",
       "liveSub_other": "Lo ven {{count}} personas.",
@@ -908,7 +907,9 @@
       "copySure": "Copiarlo sustituirá lo que has escrito.",
       "copyCta": "Sustitúyelo",
       "saveFirst": "Guarda los cambios antes de publicar o despublicar.",
-      "revealed": "Ya se ha destapado."
+      "revealed": "Ya se ha destapado.",
+      "onlyJunta": "Solo la verá la junta.",
+      "onlyJuntaLive": "Solo la ve la junta."
     },
     "config": {
       "saved": "Guardado.",

@@ -827,7 +827,6 @@
       "publishHidden": "Es destaparà a l'hora que has posat.",
       "saveDraft": "Desa l'esborrany",
       "saveChanges": "Desa els canvis",
-      "saveChangesNote": "Ja és a la paret de tothom: el canvi es veu de seguida.",
       "live": "Publicat",
       "liveSub_one": "Ho veu {{count}} persona.",
       "liveSub_other": "Ho veuen {{count}} persones.",
@@ -908,7 +907,9 @@
       "copySure": "Copiar-lo substituirà el que has escrit.",
       "copyCta": "Substitueix-ho",
       "saveFirst": "Desa els canvis abans de publicar o despublicar.",
-      "revealed": "Ja s'ha destapat."
+      "revealed": "Ja s'ha destapat.",
+      "onlyJunta": "Només la veurà la junta.",
+      "onlyJuntaLive": "Només la veu la junta."
     },
     "config": {
       "saved": "Desat.",

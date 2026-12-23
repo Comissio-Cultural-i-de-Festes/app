@@ -282,6 +282,12 @@
     padding-bottom: 2.5cqw;
   }
 
+  /* La casa no es dibuixa si no hi cap. Amb els marges d'un iPhone i un títol de tres
+   * línies es quedava sense lloc: a la fitxa, el cartell s'allarga. */
+  .cartell-fitxa > .guarnit[data-mena='masia'] {
+    min-height: 46cqw;
+  }
+
   /* El peu va a sobre: la franja s'acaba on comença. */
   .cartell:has(> .cartell-peu) > .guarnit {
     margin-bottom: 13cqw;

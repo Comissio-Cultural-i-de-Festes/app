@@ -1819,7 +1819,9 @@
     "title": "Reuniones",
     "callNew": "Convoca una",
     "none": "Ninguna reunión, por ahora.",
-    "withActa": "con acta"
+    "withActa": "con acta",
+    "later": "El {{when}} se dirán el tema y el lugar, y podrás decir si estarás.",
+    "laterUnknown": "El tema y el lugar todavía no se han dicho."
   },
   "motive": {
     "asistencia": "Venir",

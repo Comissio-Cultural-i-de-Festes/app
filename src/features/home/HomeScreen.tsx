@@ -14,6 +14,7 @@ import { formatPrice } from '@/features/event/api'
 import { segellDe } from '@/features/event/cartell'
 import { countdown, countdownLabel, countdownShape } from '@/features/event/countdown'
 import { eventPhase } from '@/features/event/phase'
+import { textDeTapada, titolDe } from '@/features/event/reunioTapada'
 import { eventTitle, titleIsHidden } from '@/features/event/title'
 import { useCua } from '@/features/event/useCua'
 import { useRevealed } from '@/features/event/useRevealed'
@@ -318,6 +319,17 @@ function Gran({
 
   // Un pla tapat no té res a contestar: hi ha el full, el temps que falta i
   // «avisa'm», que porta la seva pròpia explicació.
+  if (event.tipo === 'reunio' && titleIsHidden(event.titulo)) {
+    return (
+      <Link to={link} className="block px-[12px] pt-6 no-underline">
+        <Nota as="h2" titol={titolDe(event, t)}>
+          <p className="font-bold">{formatDateTime(new Date(event.starts_at), locale)}</p>
+          <p className="mt-2">{textDeTapada(event, locale, t)}</p>
+        </Nota>
+      </Link>
+    )
+  }
+
   if (titleIsHidden(event.titulo)) {
     const label =
       event.reveal_at === null ? null : countdownLabel(countdownShape(countdown(event.reveal_at)))
@@ -570,9 +582,11 @@ function Mur({
                             {formatDateTime(new Date(event.starts_at), locale)}
                           </span>
                           <b className="my-2 block text-xl leading-[1.2] [overflow-wrap:anywhere]">
-                            {eventTitle(event.titulo)}
+                            {titolDe(event, t)}
                           </b>
-                          {event.ubicacion}
+                          {titleIsHidden(event.titulo)
+                            ? textDeTapada(event, locale, t)
+                            : event.ubicacion}
                           {mine === 'si' || mine === 'no' ? (
                             <span className="mt-3 block font-bold">
                               {t(mine === 'si' ? 'tires.feta.reunio' : 'tires.feta.reunioNo')}

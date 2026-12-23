@@ -216,6 +216,23 @@ describe('la resposta a la fitxa', () => {
     expect(container.querySelector('img')).toBeNull()
   })
 
+  it('una reunió tapada diu quan se’n sabrà el tema i no ofereix contestar', async () => {
+    vi.mocked(fetchEvent).mockResolvedValue({
+      ...EVENT,
+      tipo: 'reunio',
+      titulo: null,
+      revelat: false,
+      reveal_at: '2098-12-01T18:00:00Z',
+    })
+    renderScreen()
+    await screen.findByRole('heading', { name: 'eventType.reunio' })
+    expect(screen.getByText('meeting.later')).toBeInTheDocument()
+    expect(screen.queryByText('event.teaser.lead')).not.toBeInTheDocument()
+    expect(screen.queryByText('meeting.actaEmpty')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /meeting\.yes/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'meeting.no' })).not.toBeInTheDocument()
+  })
+
   it('conserva l’acta, els punts i les dues opcions mentre la reunió és oberta', async () => {
     vi.mocked(fetchEvent).mockResolvedValue({ ...EVENT, tipo: 'reunio', acta: 'Acta de prova' })
     renderScreen()

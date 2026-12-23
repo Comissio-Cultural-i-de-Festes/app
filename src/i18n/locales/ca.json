@@ -1819,7 +1819,9 @@
     "title": "Reunions",
     "callNew": "Convoca'n una",
     "none": "Cap reunió, de moment.",
-    "withActa": "amb acta"
+    "withActa": "amb acta",
+    "later": "El {{when}} es diran el tema i el lloc, i podràs dir si hi seràs.",
+    "laterUnknown": "El tema i el lloc encara no s'han dit."
   },
   "motive": {
     "asistencia": "Venir",

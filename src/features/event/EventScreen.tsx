@@ -57,6 +57,7 @@ import { ViatgerBlock } from './ViatgerBlock'
 import { BigCountdown, InterestBlock } from './Teaser'
 import { useCua } from './useCua'
 import { useShareEvent } from './useShareEvent'
+import { textDeTapada, titolDe } from './reunioTapada'
 import { eventTitle, titleIsHidden } from './title'
 import { faltaTornar } from './faltaTornar'
 import { whenText } from './whenText'
@@ -168,8 +169,9 @@ function Fitxa({ id }: { readonly id: string }) {
   const cover = covers.data?.get(coverPath ?? '') ?? null
 
   // Un cop fitxat no es torna a preguntar. Una reunió es pot contestar fins que s'acaba o es tanca.
+  // Tapada, la base no deixa contestar.
   const asks = isMeeting
-    ? e.tancada_at === null && !ended
+    ? !hidden && e.tancada_at === null && !ended
     : e.published && !hidden && !started && mine !== 'asistio' && !justCheckedIn
   const strips = asks && !closed
   const canCheckIn =
@@ -306,7 +308,7 @@ function Fitxa({ id }: { readonly id: string }) {
       {checkin}
       {checkin === null || isMeeting ? null : peu}
 
-      {hidden ? (
+      {hidden && !isMeeting ? (
         <section className={GUTTER}>
           <p className="pt-9 text-lg leading-[1.4] text-fg-secondary [text-wrap:pretty]">
             {t('event.teaser.lead', { when: formatDateLong(starts(e), locale) })}
@@ -561,6 +563,7 @@ function Reunio({
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   const ends = event.ends_at === null ? null : new Date(event.ends_at)
+  const tapada = titleIsHidden(event.titulo)
   return (
     <>
       <JuntaHeader
@@ -583,7 +586,7 @@ function Reunio({
         }
       />
       <div className={`pt-7 ${GUTTER}`}>
-        <Titol as="h1" text={eventTitle(event.titulo)} alt={0.5} linies={3} />
+        <Titol as="h1" text={titolDe(event, t)} alt={0.5} linies={3} />
         <div className="pt-8">
           <Fets>
             <Fact
@@ -606,8 +609,13 @@ function Reunio({
             />
           </Fets>
         </div>
+        {tapada ? (
+          <p className="pt-8 pb-10 text-lg leading-[1.4] text-fg-secondary [text-wrap:pretty]">
+            {textDeTapada(event, locale, t)}
+          </p>
+        ) : null}
       </div>
-      {closed ? null : <MeetingRoster event={event} />}
+      {closed || tapada ? null : <MeetingRoster event={event} />}
       {peu}
       <div className={GUTTER}>
         {event.teaser === null ? null : <Text className="pt-8">{event.teaser}</Text>}
@@ -618,13 +626,13 @@ function Reunio({
             <Text className="mt-3">{event.transport_info}</Text>
           </div>
         )}
-        {event.tancada_at === null ? (
+        {event.tancada_at === null && !tapada ? (
           <div className="pt-6">
             <Envia event={event} />
           </div>
         ) : null}
       </div>
-      <MeetingActa event={event} />
+      {tapada ? null : <MeetingActa event={event} />}
     </>
   )
 }

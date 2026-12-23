@@ -1819,7 +1819,9 @@
     "title": "Meetings",
     "callNew": "Call one",
     "none": "No meetings yet.",
-    "withActa": "with minutes"
+    "withActa": "with minutes",
+    "later": "On {{when}} you'll see what it's about and where, and you can answer.",
+    "laterUnknown": "What it's about and where haven't been announced yet."
   },
   "motive": {
     "asistencia": "Turning up",

@@ -282,6 +282,7 @@ function Fitxa({ id }: { readonly id: string }) {
           <div className={`flex flex-col gap-9 pt-7 pb-12 [--vora:var(--paper)] ${GUTTER}`}>
             {qui}
             <FetsDe event={e} />
+            {hidden ? null : <ViatgerBlock eventId={e.id} lloc="dalt" />}
             {started && mine === 'si' ? null : <Estat mine={mine} />}
             {/* Al peu de la pantalla (`fixed`) sigui on sigui: això és l'ordre amb què
                 es llegeix i es recorre. A la porta, primer «ja hi ets?». */}
@@ -350,7 +351,10 @@ function Fitxa({ id }: { readonly id: string }) {
         </section>
       )}
 
-      {hidden || isMeeting ? null : <ViatgerBlock eventId={e.id} />}
+      {/* Passat el pla no hi ha bloc a dalt, i aquí surt sencer. */}
+      {hidden || isMeeting ? null : (
+        <ViatgerBlock eventId={e.id} lloc={ended ? undefined : 'baix'} />
+      )}
 
       {/* Just després de fitxar, que és el moment en què algú vol dir-ho.
           Només per a qui la porta sí que ha deixat entrar. */}

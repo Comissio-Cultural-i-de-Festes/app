@@ -13,11 +13,7 @@ export default tseslint.config(
       'coverage/**',
       'supabase/.temp/**',
       'supabase/.branches/**',
-      '.remember/**',
-      // Els worktrees locals són checkouts complets d'aquest mateix repo. Si es deixen,
-      // cada fitxer es linta dues vegades i el parser de TypeScript rebutja totes
-      // dues, perquè dues arrels de tsconfig són dues arrels de projecte candidates.
-      '**/worktrees/**',
+      '.*/**',
       // design-sync: scripts convertidors preparats i la seva sortida de build, cap dels
       // quals és nostre. `.design-sync/` SÍ és nostre, però queda fora del `include`
       // de tsconfig.app, així que el lint tipat no el pot resoldre. Vegeu

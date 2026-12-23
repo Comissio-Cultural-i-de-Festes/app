@@ -64,21 +64,6 @@ say what it wants is just a locked badge.</td>
 The dashboard is the only screen in the app that is not designed for a phone.
 It is the one thing a committee does sitting down.
 
-## Where to look, if you came to read the code
-
-- [Security](#security) — why the anon key is public on purpose, and what
-  actually holds the line instead.
-- [The audit trail, and answering a subject access request](#the-audit-trail-and-answering-a-subject-access-request)
-  — who did what to whom, kept for two academic years, and the query that
-  answers a GDPR request the interface deliberately cannot.
-- [Checking the iPhone round trip](#checking-the-iphone-round-trip) — ten
-  minutes with a real phone that no laptop can replace, and what each way of
-  failing looks like.
-- [Handover](#handover) — the accounts the app depends on, who must own each,
-  and the checklist for June when the committee changes.
-- [Term dates, and moving them every year](#term-dates-and-moving-them-every-year)
-  — the smallest decision in here and the one that best explains the rest.
-
 ## Stack
 
 |          |                                                                 |
@@ -463,10 +448,8 @@ whoever pressed it finds the event at the top of their home screen the first
 time they open the app after the reveal — that is the promise, and it needs no
 notification. What this step adds is the phone buzzing on the day.
 
-It is also a **departure from the spec**: section 13 of
-`02-especificacion-tecnica.md` says no push in v1, and the reason it gives is
-still true — on iOS a PWA only receives notifications if the person has added
-it to their home screen. Migration 47 says so in its header.
+On iOS a PWA only receives notifications if the person has added it to their
+home screen.
 
 Generate a key pair. The public half ships in the bundle; the private half
 signs, and must never be in this repo:
@@ -911,7 +894,7 @@ The official red is also written out in `src/features/badges/adhesius.tsx` and
 
 - **Conventional Commits**, in Catalan: `type(scope): lowercase imperative`.
   Types: `feat` `fix` `chore` `docs` `refactor` `test` `style`. One commit per
-  logical change. No co-author trailers, no generated-with footers.
+  logical change.
 - **No extra markdown files.** This README and genuinely necessary docs only.
 - Every user-facing string goes through i18next from the first commit.
   `npm test` fails if a key exists in `ca.json` and is missing from `es.json`

@@ -40,17 +40,15 @@ desktop.ini
 *.log
 npm-debug.log*
 
-# local session state
-.remember/
-
-# restes d'automatització de navegador. fitxa.yml és esmentat perquè un volcat
-# d'accessibilitat de 62 KB va arribar un cop al remot i va caure a l'arrel, al
-# costat del README.
-.playwright-mcp/
-fitxa.yml
-
-# eina per màquina, no del projecte
-.mcp.json
+# carpetes i fitxers de les eines de cada ordinador: al repositori només hi van aquests
+/.*/
+!/.github/
+!/.vscode/
+!/.design-sync/
+/.*.json
+!/.prettierrc.json
+/*.yml
+/0?-*.md
 
 # design-sync — staged scripts, build output, machine state
 .ds-sync/

@@ -1,6 +1,4 @@
-// El tema abans de pintar res: amb el mòbil en fosc, esperar l'app deixaria un llampec
-// clar a cada obertura. Va a part i no dins de l'HTML perquè la CSP només accepta
-// fitxers. Les regles són les de `src/ui/nit.ts`.
+// Tria el tema abans de pintar res, amb les regles de `src/ui/nit.ts`.
 ;(() => {
   let triat = null
   try {

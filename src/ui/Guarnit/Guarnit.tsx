@@ -62,6 +62,7 @@ export function Guarnit({
     <div
       ref={ref}
       aria-hidden="true"
+      data-mena={com.mena}
       className={`guarnit ${viu ? 'viu' : ''} ${jo && !abans ? 'nova' : ''}`}
     >
       {foto}

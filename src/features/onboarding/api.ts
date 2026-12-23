@@ -3,17 +3,8 @@ import type { Escola } from '@/lib/model'
 import { supabase } from '@/lib/supabase'
 
 /**
- * Les cinc respostes del primer cop.
- *
- * Són dues escriptures perquè el telèfon és en una altra taula,
- * `profile_contact`, al costat del correu: així `select('*')` sobre `profiles`
- * es pot donar a qualsevol soci sense ensenyar el número de ningú.
- *
- * L'Instagram és la cinquena i no costa cap petició: viu a `profiles`, o sigui
- * que és una clau més al `update` que ja hi havia. És també la raó per la qual
- * es demana aquí i no només a `/perfil/editar` —ningú no entra als ajustos a
- * oferir el seu compte pel seu compte, i una columna que neix buida per a
- * tothom no serveix de res.
+ * Les respostes del primer cop. El telèfon va a `profile_contact`, per no exposar-lo amb
+ * `select('*')` sobre `profiles`.
  */
 
 export interface Degree {
@@ -61,9 +52,7 @@ export async function saveFirstRun(userId: string, answers: FirstRunAnswers): Pr
       .select('id'),
   )
 
-  // `update`, mai `upsert`. No hi ha permís d'INSERT a profile_contact per
-  // disseny, i la fila segur que existeix perquè el trigger sobre auth.users
-  // la crea: un upsert seria refusat per un motiu aliè al que ha passat.
+  // `update` i no `upsert`: no hi ha INSERT a `profile_contact`; la fila la crea un trigger.
   await unwrap(
     supabase
       .from('profile_contact')

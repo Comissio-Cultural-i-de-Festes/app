@@ -3,13 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { saveFirstRun } from './api'
 
 /**
- * El que el primer cop escriu a `profiles`.
- *
- * La regla que importa viu a la base de dades —`profiles_extern_sense_escola`
- * no deixa ser extern amb escola—, però qui l'ha de complir és aquest `update`:
- * si «vinc de fora» enviés l'escola d'un clic anterior, o se n'oblidés
- * l'`extern`, l'alta petaria amb un 23514 o la persona tornaria al primer cop
- * per sempre. Les dues columnes han d'anar juntes a la mateixa sentència.
+ * `profiles_extern_sense_escola`: `extern` i `escola` han d'anar al mateix `update`, o l'alta falla
+ * amb 23514.
  */
 
 const updates: Record<string, unknown>[] = []

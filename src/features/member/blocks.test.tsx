@@ -28,11 +28,7 @@ const PETA: Resposta = {
 }
 
 vi.mock('@/lib/supabase', () => {
-  // El constructor de consultes encadena i al final és un thenable. Un Proxy
-  // que es torna a si mateix per a qualsevol mètode val per a totes les
-  // cadenes dels quatre blocs sense haver-les d'enumerar —`.select().order()`,
-  // `.select().eq().eq()`— i sense trencar-se el dia que una en guanyi una
-  // baula.
+  // Proxy que es torna a si mateix: val per a qualsevol cadena de consulta.
   const fabrica = (nom: string): unknown => {
     const p: unknown = new Proxy(
       {},
@@ -72,8 +68,7 @@ beforeAll(async () => {
 
 function pinta(node: ReactElement) {
   const client = new QueryClient({
-    // Sense reintents: una prova que espera tres tandes de rebot triga el que
-    // triguen els rebots i no prova res més.
+    // Sense reintents, per no esperar-los.
     defaultOptions: { queries: { retry: false } },
   })
   return render(

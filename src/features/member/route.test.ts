@@ -2,14 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { memberPath, readFrom } from './route'
 
-/**
- * El que aquest fitxer vigila és la fletxa de tornar.
- *
- * `location.state` és `unknown` i arriba de la navegació, o sigui d'una cosa
- * que una pàgina pot fabricar: `navigate('/soci/x', { state: { from:
- * 'https://…' } })`. Si passés tal qual, l'única sortida de la pantalla —el
- * control que la gent prem sense llegir-lo— portaria fora de l'app.
- */
+/** `location.state` es pot fabricar: la fletxa de tornar no pot portar fora de l'app. */
 describe('d’on ve qui obre un perfil', () => {
   it('accepta un camí d’aquesta app', () => {
     expect(readFrom({ from: '/esdeveniment/abc/dins', fromLabel: 'Festa' })).toEqual({

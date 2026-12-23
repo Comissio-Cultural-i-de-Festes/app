@@ -64,7 +64,7 @@ export function ValidacioAvis({
                 onClick={() => {
                   setObert('valida')
                 }}
-                className="-ml-4 min-h-[44px] px-4 text-sm font-bold text-fg [text-wrap:balance]"
+                className="-ml-4 min-h-[44px] px-4 text-md font-bold text-fg underline underline-offset-4 [text-wrap:balance]"
               >
                 {t('junta.soci.avisos.valida')}
               </button>
@@ -77,7 +77,7 @@ export function ValidacioAvis({
                   setNota('')
                 }}
                 className={
-                  'min-h-[44px] px-4 text-sm font-bold text-fg underline underline-offset-2 [text-wrap:balance] ' +
+                  'min-h-[44px] px-4 text-md font-bold text-fg underline underline-offset-4 [text-wrap:balance] ' +
                   (accions.valida ? '' : '-ml-4')
                 }
               >

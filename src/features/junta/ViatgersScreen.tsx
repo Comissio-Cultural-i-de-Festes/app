@@ -112,7 +112,7 @@ export function ViatgersScreen() {
           <p className="text-md text-fg-secondary [text-wrap:pretty]">{t('junta.viatgers.off')}</p>
           <Link
             to={`/junta/esdeveniment/${id}`}
-            className="-ml-2 mt-6 inline-flex min-h-[44px] items-center px-2 text-md font-bold text-brand-label"
+            className="-ml-2 mt-6 inline-flex min-h-[44px] items-center px-2 text-lg font-bold text-fg underline underline-offset-4"
           >
             {t('junta.viatgers.toForm')}
           </Link>

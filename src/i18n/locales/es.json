@@ -970,8 +970,7 @@
         "title": "El baremo",
         "lede": "Los motivos salen al dar puntos. Los tipos, al crear un evento.",
         "motius": "Motivos",
-        "tipus": "Tipos de evento",
-        "cantAdd": "Desde aquí no se pueden añadir nuevos."
+        "tipus": "Tipos de evento"
       },
       "graus": {
         "title": "Los grados",
@@ -995,7 +994,6 @@
       "signOut": "Da de baja",
       "signOutSure": "Dejará de ver los eventos y de salir en el ranking. Conserva los puntos y las asistencias.",
       "bringBack": "Vuelve a activar",
-      "lede": "Dar de baja no borra nada: la persona deja de entrar en la app y sus puntos se conservan.",
       "avisos_one": "{{count}} aviso",
       "avisos_other": "{{count}} avisos",
       "avisosPes": "peso {{total}}",
@@ -1206,7 +1204,6 @@
     },
     "audit": {
       "title": "El registro",
-      "lede": "Quién ha hecho qué, y cuándo.",
       "unknown": "Alguien que ya no está",
       "unknownTarget": "alguien que ya no está",
       "other": "{{actor}} ha hecho algo: {{accio}}",
@@ -1372,8 +1369,7 @@
         "title": "De dónde vienen los puntos",
         "notSources": "No son puntos ganados",
         "cases_one": "{{count}} caso",
-        "cases_other": "{{count}} casos",
-        "notSourcesNote": "Restan o se compensan, y por eso no salen en el gráfico."
+        "cases_other": "{{count}} casos"
       }
     },
     "gimcana": {

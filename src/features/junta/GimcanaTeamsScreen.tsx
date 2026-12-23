@@ -52,7 +52,7 @@ export function GimcanaTeamsScreen() {
                 </p>
                 <Link
                   to={`/junta/esdeveniment/${id}/gimcana`}
-                  className="-ml-2 mt-4 inline-flex min-h-[44px] items-center px-2 text-md font-bold text-brand-label"
+                  className="-ml-2 mt-4 inline-flex min-h-[44px] items-center px-2 text-lg font-bold text-fg underline underline-offset-4"
                 >
                   {t('junta.gimcana.toForm')}
                 </Link>

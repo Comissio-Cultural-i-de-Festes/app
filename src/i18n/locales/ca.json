@@ -970,8 +970,7 @@
         "title": "El barem",
         "lede": "Els motius surten en donar punts. Els tipus, en crear un esdeveniment.",
         "motius": "Motius",
-        "tipus": "Tipus d'esdeveniment",
-        "cantAdd": "Des d'aquí no se'n poden afegir de nous."
+        "tipus": "Tipus d'esdeveniment"
       },
       "graus": {
         "title": "Els graus",
@@ -995,7 +994,6 @@
       "signOut": "Dona de baixa",
       "signOutSure": "Deixarà de veure els esdeveniments i de sortir al rànquing. Conserva els punts i les assistències.",
       "bringBack": "Torna a activar",
-      "lede": "Donar de baixa no esborra res: la persona deixa d'entrar a l'app i els seus punts es conserven.",
       "avisos_one": "{{count}} avís",
       "avisos_other": "{{count}} avisos",
       "avisosPes": "pes {{total}}",
@@ -1206,7 +1204,6 @@
     },
     "audit": {
       "title": "El registre",
-      "lede": "Qui ha fet què, i quan.",
       "unknown": "Algú que ja no hi és",
       "unknownTarget": "algú que ja no hi és",
       "other": "{{actor}} ha fet una cosa: {{accio}}",
@@ -1372,8 +1369,7 @@
         "title": "D'on venen els punts",
         "notSources": "No són punts guanyats",
         "cases_one": "{{count}} cas",
-        "cases_other": "{{count}} casos",
-        "notSourcesNote": "Resten o es compensen, i per això no surten al gràfic."
+        "cases_other": "{{count}} casos"
       }
     },
     "gimcana": {

@@ -140,7 +140,7 @@ export function RolesScreen() {
                         setConfirming(null)
                         setOpen(opened ? null : row.id)
                       }}
-                      className="flex min-h-[44px] flex-none items-center px-3 text-md font-bold text-brand-label"
+                      className="flex min-h-[44px] flex-none items-center px-3 text-md font-bold text-fg underline underline-offset-4"
                     >
                       {opened ? t('junta.roles.leaveIt') : t('junta.roles.change')}
                     </button>
@@ -199,7 +199,7 @@ export function RolesScreen() {
                       <button
                         type="button"
                         onClick={() => setConfirming(null)}
-                        className="flex min-h-[46px] flex-none items-center justify-center px-5 font-body text-md font-bold text-fg-muted"
+                        className="flex min-h-[46px] flex-none items-center justify-center px-5 font-body text-md font-bold text-fg underline underline-offset-4"
                       >
                         {t('junta.roles.leaveIt')}
                       </button>
@@ -295,24 +295,27 @@ function RoleOption({
         (locked
           ? 'border-surface-5 bg-transparent opacity-45'
           : current
-            ? 'border-brand-cta bg-brand-tint'
-            : 'border-surface-7 bg-surface-1')
+            ? 'border-brand-cta bg-brand-cta text-on-brand'
+            : 'border-[var(--ds-border-input)] bg-surface-1')
       }
     >
       <span
         aria-hidden="true"
         className={
           'mt-[1px] grid size-[22px] flex-none place-items-center rounded-full border-[1.5px] ' +
-          (current ? 'border-brand-cta bg-brand-cta' : 'border-surface-7')
+          (current ? 'border-on-brand' : 'border-[var(--ds-border-input)]')
         }
       >
-        {current ? <span className="block size-2 rounded-full bg-on-brand" /> : null}
+        {current ? <span className="block size-3 rounded-full bg-on-brand" /> : null}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-body text-base font-bold text-fg">
-          {t(`junta.roles.role.${role}`)}
-        </span>
-        <span className="mt-[3px] block font-body text-sm-lo leading-[1.35] text-fg-muted-lo [text-wrap:pretty]">
+        <span className="block font-body text-base font-bold">{t(`junta.roles.role.${role}`)}</span>
+        <span
+          className={
+            'mt-[3px] block font-body text-sm-lo leading-[1.35] [text-wrap:pretty] ' +
+            (current ? '' : 'text-fg-muted-lo')
+          }
+        >
           {current ? t('junta.roles.currently') : t(`junta.roles.means.${role}`)}
         </span>
       </span>
@@ -372,7 +375,10 @@ function RecentChanges({
         </ul>
       )}
 
-      <Link to="/junta/registre" className="flex min-h-[48px] items-center text-md font-bold">
+      <Link
+        to="/junta/registre"
+        className="flex min-h-[48px] items-center text-lg font-bold text-fg underline underline-offset-4"
+      >
         {t('junta.roles.wholeLog')} ›
       </Link>
     </section>
@@ -411,7 +417,7 @@ function MemberPicker({
   const shown = needle === '' ? rows : rows.filter((r) => matchesName(r.nombre, needle))
 
   return (
-    <div className="border-[1.5px] border-surface-7 bg-surface-1 focus-within:border-brand-strong">
+    <div className="border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 focus-within:border-brand-strong">
       <div className="flex items-center gap-4 border-b border-surface-5 p-6">
         <input
           value={query}
@@ -425,7 +431,7 @@ function MemberPicker({
         <button
           type="button"
           onClick={onCancel}
-          className="min-h-[44px] flex-none px-2 text-md font-bold text-fg-muted"
+          className="min-h-[44px] flex-none px-2 text-md font-bold text-fg underline underline-offset-4"
         >
           {t('actions.cancel')}
         </button>
@@ -473,7 +479,7 @@ function MemberPicker({
                   <span className="min-w-0 flex-1 truncate text-base font-semibold">
                     {r.nombre}
                   </span>
-                  <span className="flex-none text-md font-bold text-brand-label">
+                  <span className="flex-none text-md font-bold text-fg underline underline-offset-4">
                     {t('junta.roles.makeAdmin')}
                   </span>
                 </button>

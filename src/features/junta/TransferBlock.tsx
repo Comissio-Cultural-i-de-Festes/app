@@ -64,7 +64,7 @@ export function TransferBlock({ admins }: { readonly admins: readonly RoleRow[] 
           {t('junta.roles.transfer.noAdmins')}
         </p>
       ) : (
-        <ul className="mt-6 border-[1.5px] border-surface-7 bg-surface-1">
+        <ul className="mt-6 border-[1.5px] border-[var(--ds-border-input)] bg-surface-1">
           {admins.map((row, i) => (
             <li key={row.id}>
               <button
@@ -76,18 +76,28 @@ export function TransferBlock({ admins }: { readonly admins: readonly RoleRow[] 
                 className={
                   'flex min-h-[56px] w-full items-center gap-4 px-6 py-5 text-left ' +
                   (i < admins.length - 1 ? 'border-b border-surface-4 ' : '') +
-                  (chosen?.id === row.id ? 'bg-brand-tint-soft' : '')
+                  (chosen?.id === row.id ? 'bg-brand-cta text-on-brand' : '')
                 }
               >
                 <Avatar src={row.avatar_url} size={36} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-base font-semibold">{row.nombre}</span>
-                  <span className="mt-[2px] block text-sm-lo text-fg-muted-lo">
+                  <span
+                    className={
+                      'mt-[2px] block text-sm-lo ' +
+                      (chosen?.id === row.id ? '' : 'text-fg-muted-lo')
+                    }
+                  >
                     {t('junta.roles.role.admin')}
                     {row.escola === null ? '' : ` · ${t(`escola.${row.escola}`)}`}
                   </span>
                 </span>
-                <span className="flex-none text-md font-bold text-brand-label">
+                <span
+                  className={
+                    'flex-none text-md font-bold underline underline-offset-4 ' +
+                    (chosen?.id === row.id ? '' : 'text-fg')
+                  }
+                >
                   {chosen?.id === row.id
                     ? t('junta.roles.transfer.chosen')
                     : t('junta.roles.transfer.choose')}
@@ -162,7 +172,7 @@ export function TransferBlock({ admins }: { readonly admins: readonly RoleRow[] 
           setChosen(null)
           setAgreed(false)
         }}
-        className="mt-6 flex min-h-[48px] w-full items-center justify-center font-body text-base font-bold text-fg-muted"
+        className="mt-6 flex min-h-[48px] w-full items-center justify-center font-body text-lg font-bold text-fg underline underline-offset-4"
       >
         {t('junta.roles.leaveIt')}
       </button>

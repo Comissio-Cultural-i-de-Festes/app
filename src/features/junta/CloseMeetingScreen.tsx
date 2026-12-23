@@ -304,17 +304,14 @@ function Row({
         type="button"
         aria-pressed={on}
         onClick={onToggle}
-        className={
-          'flex min-h-[60px] w-full items-center gap-5 border-0 border-b border-surface-4 px-[var(--ds-gutter)] py-6 text-left font-body ' +
-          (on ? 'bg-[var(--ds-bg-paid)]' : 'bg-transparent')
-        }
+        className="flex min-h-[60px] w-full items-center gap-5 border-0 border-b border-surface-4 bg-transparent px-[var(--ds-gutter)] py-6 text-left font-body"
       >
         <span
           aria-hidden="true"
           className={
             'grid size-[26px] flex-none place-items-center rounded-full text-sm font-extrabold ' +
             (on
-              ? 'bg-success text-app'
+              ? 'bg-brand-cta text-on-brand'
               : 'border-[1.5px] border-[var(--ds-border-input)] text-transparent')
           }
         >
@@ -326,7 +323,7 @@ function Row({
           <span
             className={
               'mt-[2px] block text-sm-lo font-bold ' +
-              (on ? 'text-success' : row.estado === 'no' ? 'text-warning-deep' : 'text-fg-muted-lo')
+              (on ? 'text-fg' : row.estado === 'no' ? 'text-warning-deep' : 'text-fg-muted-lo')
             }
           >
             {on

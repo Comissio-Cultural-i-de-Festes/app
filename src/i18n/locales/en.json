@@ -970,8 +970,7 @@
         "title": "The points table",
         "lede": "Reasons show when you give points. Types, when you create an event.",
         "motius": "Reasons",
-        "tipus": "Event types",
-        "cantAdd": "You can't add new ones from here."
+        "tipus": "Event types"
       },
       "graus": {
         "title": "The degrees",
@@ -995,7 +994,6 @@
       "signOut": "Mark as left",
       "signOutSure": "They stop seeing events and leave the ranking. They keep their points and attendance.",
       "bringBack": "Bring them back",
-      "lede": "Removing someone doesn't delete anything: they can no longer use the app and their points are kept.",
       "avisos_one": "{{count}} warning",
       "avisos_other": "{{count}} warnings",
       "avisosPes": "weight {{total}}",
@@ -1206,7 +1204,6 @@
     },
     "audit": {
       "title": "The log",
-      "lede": "Who did what, and when.",
       "unknown": "Someone no longer here",
       "unknownTarget": "someone who is no longer here",
       "other": "{{actor}} did something: {{accio}}",
@@ -1372,8 +1369,7 @@
         "title": "Where the points come from",
         "notSources": "Not points anyone earned",
         "cases_one": "{{count}} case",
-        "cases_other": "{{count}} cases",
-        "notSourcesNote": "They subtract or cancel out, so they aren't in the chart."
+        "cases_other": "{{count}} cases"
       }
     },
     "gimcana": {

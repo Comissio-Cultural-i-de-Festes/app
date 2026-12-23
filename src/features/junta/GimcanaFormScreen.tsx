@@ -230,7 +230,7 @@ export function GimcanaFormScreen() {
                 'min-h-[44px] px-7 py-6 text-left ' +
                 (chosen === m
                   ? 'bg-brand-cta text-on-brand'
-                  : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg-secondary')
+                  : 'border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 text-fg-secondary')
               }
             >
               <span className="block text-base font-bold">{t(`junta.gimcana.mena.${m}`)}</span>

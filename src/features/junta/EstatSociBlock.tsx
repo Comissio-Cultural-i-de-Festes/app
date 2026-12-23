@@ -75,7 +75,7 @@ export function EstatSociBlock({
             setDone(null)
             setConfirming(true)
           }}
-          className="min-h-[44px] text-md font-bold text-fg underline underline-offset-2"
+          className="min-h-[44px] text-lg font-bold text-fg underline underline-offset-4"
         >
           {t('junta.members.signOut')}
         </button>

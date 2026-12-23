@@ -61,9 +61,7 @@ export function MembersScreen() {
       />
 
       <div className={`pt-8 ${GUTTER}`}>
-        <p className="text-md text-fg-secondary [text-wrap:pretty]">{t('junta.members.lede')}</p>
-
-        <div className="mt-8 flex gap-4">
+        <div className="flex gap-4">
           {(['actiu', 'baixa'] as const).map((which) => (
             <button
               key={which}
@@ -76,7 +74,7 @@ export function MembersScreen() {
                 'flex min-h-[46px] flex-1 items-center justify-center px-3 text-md font-bold [text-wrap:balance] ' +
                 (tab === which
                   ? 'bg-brand-cta text-on-brand'
-                  : 'border-[1.5px] border-surface-7 bg-surface-1 text-fg-secondary')
+                  : 'border-[1.5px] border-[var(--ds-border-input)] bg-surface-1 text-fg-secondary')
               }
             >
               {which === 'actiu'

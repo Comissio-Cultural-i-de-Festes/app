@@ -1,3 +1,4 @@
+import type { Motiu } from './dates'
 import { AMPLE, AREA, puntsDe } from './xifres'
 
 /**
@@ -13,6 +14,20 @@ export const N2 = '#4a3d38'
 
 export const rodona = (x: number, y: number, r: number) =>
   `M${String(x - r)} ${String(y)}a${String(r)} ${String(r)} 0 1 0 ${String(2 * r)} 0a${String(r)} ${String(r)} 0 1 0 ${String(-2 * r)} 0Z`
+
+export const CUA = 'M-16 0H16V44L0 32L-16 44Z'
+export const FANAL = 'M-9 5C-19 12-19 28-9 35H9C19 28 19 12 9 5Z'
+export const CASTANYA = 'M0 1C5 9 18 13 17 26C16 36 7 39 0 39C-7 39-16 36-17 26C-18 13-5 9 0 1Z'
+
+/** La forma de la peça de qui mira, i a quina alçada porta l'estel. */
+export const MEVA: Record<Motiu, { readonly d: string; readonly y: number }> = {
+  festa: { d: CUA, y: 17 },
+  castanyada: { d: CASTANYA, y: 24 },
+  nadal: { d: rodona(0, 22, 17), y: 22 },
+  carnestoltes: { d: 'M-18 0H18V40H-18Z', y: 20 },
+  santjordi: { d: 'M-18 0H18V40H-18Z', y: 20 },
+  santjoan: { d: FANAL, y: 20 },
+}
 
 /** Del mig cap enfora: dues peces queden juntes, i no una a cada punta. */
 export function delMig(quants: number): number[] {

@@ -2,7 +2,22 @@ import type { ReactNode } from 'react'
 
 import type { Motiu } from './dates'
 import { Estel, Peca, Retall } from './dibuix'
-import { atzar, C, C2, delMig, N, N2, rodona, tallDe, V, V2 } from './mides'
+import {
+  C,
+  C2,
+  CASTANYA,
+  CUA,
+  FANAL,
+  MEVA,
+  N,
+  N2,
+  V,
+  V2,
+  atzar,
+  delMig,
+  rodona,
+  tallDe,
+} from './mides'
 
 export function Cordills({
   ample,
@@ -85,7 +100,6 @@ export function Cordills({
 
 // ── el que penja, des de (0,0) cap avall ─────────────────────────────────────
 
-const CUA = 'M-16 0H16V44L0 32L-16 44Z'
 const PUNXA = 'M-17 0H17L0 42Z'
 const RECTE = 'M-15 0H15V36H-15Z'
 const BOLA = rodona(0, 22, 15)
@@ -97,8 +111,6 @@ const MASCARA = 'M-21 10C-21-2-8 1 0 7C8 1 21-2 21 10C21 25 9 27 4 20Q0 15-4 20C
 const ULLS = 'M-16 11C-12 18-6 17-5 12C-8 6-13 6-16 11ZM16 11C12 18 6 17 5 12C8 6 13 6 16 11Z'
 const SARDINA = 'M0 0C9 8 9 26 3 34L10 43H-10L-3 34C-9 26-9 8 0 0Z'
 const LLIBRE = 'M-14 3H14V37H-14Z'
-const FANAL = 'M-9 5C-19 12-19 28-9 35H9C19 28 19 12 9 5Z'
-const CASTANYA = 'M0 1C5 9 18 13 17 26C16 36 7 39 0 39C-7 39-16 36-17 26C-18 13-5 9 0 1Z'
 const FULLA = 'M0 5C15 11 15 28 0 42C-15 28-15 11 0 5Z'
 const PAPERINA = 'M-15 12H15L0 44Z'
 
@@ -231,18 +243,11 @@ function Forma({ motiu, i }: { readonly motiu: Motiu; readonly i: number }) {
 
 /** La de qui mira: crema, amb l'estel vermell. */
 function Meva({ motiu }: { readonly motiu: Motiu }) {
-  const d = {
-    festa: CUA,
-    castanyada: CASTANYA,
-    nadal: rodona(0, 22, 17),
-    carnestoltes: 'M-18 0H18V40H-18Z',
-    santjordi: 'M-18 0H18V40H-18Z',
-    santjoan: FANAL,
-  }[motiu]
+  const { d, y } = MEVA[motiu]
   return (
     <>
       <Retall d={d} tinta={C} />
-      <Estel y={motiu === 'festa' ? 17 : motiu === 'castanyada' ? 24 : 20} k={1.25} tinta={V} />
+      <Estel y={y} k={1.25} tinta={V} />
     </>
   )
 }

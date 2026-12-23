@@ -274,6 +274,7 @@
   .guarnit > svg {
     position: absolute;
     inset: 0;
+    z-index: 2;
     overflow: visible;
   }
 
@@ -284,6 +285,10 @@
   /* El peu va a sobre: la franja s'acaba on comença. */
   .cartell:has(> .cartell-peu) > .guarnit {
     margin-bottom: 13cqw;
+  }
+
+  [data-tinta='paper'] .guarnit:has(> .cartell-foto) {
+    background: var(--paper);
   }
 
   [data-tinta='paper'] .guarnit > .cartell-foto {

@@ -1,6 +1,22 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-import { fromLocalInput, toLocalInput } from './eventFormApi'
+const crides: string[][] = []
+vi.mock('@/lib/supabase', () => {
+  const consulta: Record<string, unknown> = {
+    then: (fet: (r: unknown) => void) => {
+      fet({ data: [], error: null })
+    },
+  }
+  for (const nom of ['select', 'lt', 'eq', 'neq', 'order', 'limit']) {
+    consulta[nom] = (...args: unknown[]) => {
+      crides.push([nom, ...args.map(String)])
+      return consulta
+    }
+  }
+  return { supabase: { from: () => consulta } }
+})
+
+const { fetchTemplates, fromLocalInput, toLocalInput } = await import('./eventFormApi')
 
 /**
  * Les dues funcions entre un `datetime-local` i un `timestamptz`.
@@ -49,5 +65,23 @@ describe('the event form clock', () => {
 
   it('refuses nonsense instead of inventing a date', () => {
     expect(fromLocalInput('not a date', TZ)).toBeNull()
+  })
+})
+
+describe('d’on es pot copiar', () => {
+  it('els tres últims que ja han passat, sense reunions', async () => {
+    crides.length = 0
+    await fetchTemplates(false)
+
+    expect(crides).toContainEqual(['neq', 'tipo', 'reunio'])
+    expect(crides).toContainEqual(['limit', '3'])
+    expect(crides.find(([nom]) => nom === 'lt')?.[1]).toBe('starts_at')
+  })
+
+  it('o només reunions, si es convoca una reunió', async () => {
+    crides.length = 0
+    await fetchTemplates(true)
+
+    expect(crides).toContainEqual(['eq', 'tipo', 'reunio'])
   })
 })

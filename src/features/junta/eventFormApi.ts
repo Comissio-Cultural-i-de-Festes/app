@@ -37,7 +37,7 @@ export interface EventDraft {
 }
 
 export const eventFormKeys = {
-  templates: () => ['junta', 'templates'] as const,
+  templates: (meetings: boolean) => ['junta', 'templates', meetings] as const,
   memberCount: () => ['junta', 'memberCount'] as const,
   signedUp: (eventId: string) => ['junta', 'signedUp', eventId] as const,
   checkedIn: (eventId: string) => ['junta', 'checkedIn', eventId] as const,
@@ -108,17 +108,20 @@ export async function saveEvent(draft: EventDraft, requestId: string): Promise<s
   return data
 }
 
-export async function fetchTemplates(): Promise<EventRow[]> {
+/** Els tres últims que ja han passat: reunions si es convoca una reunió, i si no la resta. */
+export async function fetchTemplates(meetings: boolean): Promise<EventRow[]> {
+  const past = supabase
+    .from('events_public')
+    .select(
+      'id, titulo, tipo, starts_at, teaser, reveal_at, revelat, plazas, precio_cents, ' +
+        'puntos, published, cal_confirmacio, te_cotxes, descripcion, ubicacion, ends_at, ' +
+        'cover_url, transport_info, abast, tancada_at, acta',
+    )
+    .lt('starts_at', new Date().toISOString())
   return unwrapAs<EventRow[]>(
-    supabase
-      .from('events_public')
-      .select(
-        'id, titulo, tipo, starts_at, teaser, reveal_at, revelat, plazas, precio_cents, ' +
-          'puntos, published, cal_confirmacio, te_cotxes, descripcion, ubicacion, ends_at, ' +
-          'cover_url, transport_info, abast, tancada_at, acta',
-      )
+    (meetings ? past.eq('tipo', 'reunio') : past.neq('tipo', 'reunio'))
       .order('starts_at', { ascending: false })
-      .limit(8),
+      .limit(3),
   )
 }
 

@@ -294,7 +294,6 @@
       "back": "Back to the wall"
     },
     "said": {
-      "yesSub": "If you can't make it after all, change it here.",
       "maybeSub": "A maybe doesn't hold a place. When you know, change it here.",
       "requestedSub": "Don't buy tickets yet. We'll tell you in the group once it's decided.",
       "refused": "Not this time.",
@@ -2376,8 +2375,8 @@
     },
     "feta": {
       "reunioNo": "You won't be there",
-      "si": "It's yours",
-      "siSub": "Can't make it? Tear another",
+      "si": "You’re going",
+      "siSub": "Can’t make it? Tap “{{no}}”",
       "cua": "You're in the queue",
       "cuaSub": "{{position}} on the list. We won’t tell you: check here",
       "demanada": "Asked for",

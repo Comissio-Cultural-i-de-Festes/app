@@ -283,7 +283,7 @@ function Fitxa({ id }: { readonly id: string }) {
             {qui}
             <FetsDe event={e} />
             {hidden ? null : <ViatgerBlock eventId={e.id} lloc="dalt" />}
-            {started && mine === 'si' ? null : <Estat mine={mine} />}
+            <Estat mine={mine} />
             {/* Al peu de la pantalla (`fixed`) sigui on sigui: això és l'ordre amb què
                 es llegeix i es recorre. A la porta, primer «ja hi ets?». */}
             {checkin === null ? peu : null}
@@ -453,13 +453,11 @@ function Estat({ mine }: { readonly mine: string | null }) {
     )
   }
   const key =
-    mine === 'si'
-      ? 'event.said.yesSub'
-      : mine === 'potser'
-        ? 'event.said.maybeSub'
-        : mine === 'sollicitat'
-          ? 'event.said.requestedSub'
-          : null
+    mine === 'potser'
+      ? 'event.said.maybeSub'
+      : mine === 'sollicitat'
+        ? 'event.said.requestedSub'
+        : null
   return key === null ? null : (
     <p className="border-t-2 border-current pt-5 text-lg leading-[1.4] [text-wrap:pretty]">
       {t(key)}

@@ -3,11 +3,8 @@ import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 /**
- * Que entrar a la zona de junta demani la porta, i que sense xarxa no ho intenti.
- *
- * Les pantalles es fan passar per mòduls buits que apunten que s'han demanat:
- * el que es comprova és el `import()`, que és el que fa que el service worker
- * guardi el tros.
+ * Entrar a la zona de junta ha de demanar la porta, només amb xarxa. Els mòduls falsos apunten cada
+ * `import()`.
  */
 
 const requested = vi.hoisted(() => [] as string[])
@@ -73,8 +70,8 @@ describe('preloadDoor', () => {
   })
 
   it('asks for every door screen the router loads on demand', () => {
-    // Llegit del codi i no de la llista de dalt: una pantalla nova de la porta
-    // que entra a `App.tsx` amb `lazy()` i no aquí ha de fer fallar alguna cosa.
+    // Llegit del codi: una pantalla nova de la porta a `App.tsx` que falti a `preload.ts` ha de fer
+    // fallar la prova.
     const app = readFileSync('src/App.tsx', 'utf8')
     const preload = readFileSync('src/features/door/preload.ts', 'utf8')
     const routed = [...app.matchAll(/import\('@\/features\/door\/(\w+)'\)/g)].map((m) => m[1])

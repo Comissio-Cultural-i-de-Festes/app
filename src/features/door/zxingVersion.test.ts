@@ -1,10 +1,7 @@
 // @vitest-environment node
 /**
- * La part JS que carrega el wasm ve del zxing-wasm que resol barcode-detector;
- * el binari ve del que l'app importa a decoder.ts. Només són compatibles si
- * són la mateixa versió (l'ABI del mòdul canvia entre versions de pedaç), i
- * una discordança falla en silenci: en un iPhone l'escàner simplement mai no
- * llegeix cap codi. Això fixa que segueixin sent la mateixa còpia.
+ * El JS que carrega el wasm surt del zxing-wasm de barcode-detector i el binari, del que importa
+ * decoder.ts. Han de ser la mateixa versió o, en un iPhone, l'escàner no llegeix res sense dir-ho.
  */
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'

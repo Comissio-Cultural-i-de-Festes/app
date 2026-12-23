@@ -365,9 +365,7 @@ describe('an answer from a flush that asks somebody to act', () => {
 })
 
 describe('a check-in that never answers', () => {
-  // La petició surt i no torna res, ni resposta ni fallada. Sense límit la
-  // targeta mai no apareix i la persona que hi ha davant del mòbil es queda
-  // esperant.
+  // La petició no torna mai: sense límit la targeta no sortiria.
   const hanging = () => new Promise<never>(() => undefined)
 
   it('stops waiting at the limit and leaves the scan in the queue', async () => {
@@ -540,10 +538,8 @@ describe('taking a scan back', () => {
   })
 
   it('does both when a manual entry was sent and never answered', async () => {
-    // `scan` deixa una fallada en cua a propòsit i el buidatge ho reintenta cada
-    // vint segons, així que quan algú arriba a desfer, la fila pot existir de
-    // tota manera. Només un nom tocat a la llista pot comprovar-ho; un QR mai no
-    // es resol a una persona fora de `check_in`.
+    // `scan` deixa la fallada a la cua i el buidatge la pot enviar abans de desfer. Només es pot
+    // comprovar amb un nom de la llista, no amb un QR.
     const outcome = {
       kind: 'failed',
       request: { clientRequestId: 'f1', eventId: EVENT, qrToken: null, userId: USER },

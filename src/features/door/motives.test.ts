@@ -5,16 +5,8 @@ import type { PointValue } from '@/features/junta/eventFormApi'
 import { doorMotives } from './motives'
 
 /**
- * El que aquestes proves fixen no és la graella, és d'on surt.
- *
- * La versió d'abans tenia la llista escrita a la pantalla i el número baixat de
- * la base de dades, i el forat que això obria no es veia des de cap prova: el
- * dia que una migració afegís un motiu, la fila hi seria, la junta li podria
- * posar preu i a la porta no hi sortiria cap botó. Per això el cas central
- * d'aquest fitxer és un motiu que no existeix enlloc del codi.
- *
- * Els noms de fila són els que hi ha de debò a `point_values` després de la
- * migració 71, més invents on cal.
+ * Els botons han de sortir de les files de `point_values`: el cas central és un motiu que no és
+ * enlloc del codi. Els noms són els de la migració 71, més alguns d'inventats.
  */
 
 const row = (clau: string, punts: number, ordre: number, mena = 'motiu'): PointValue => ({
@@ -50,9 +42,7 @@ describe('els botons de la pantalla de donar punts', () => {
   })
 
   it('un motiu nou que la junta afegeixi surt sol, sense desplegar res', () => {
-    // El cas que la versió amb la llista escrita a mà no podia passar. La clau
-    // no apareix a cap altre lloc del codi a posta: si això passés per una
-    // llista literal, aquesta prova fallaria.
+    // Aquesta clau no pot aparèixer enlloc més del codi.
     const ampliada = [...ESCALA, row('cartells', 12, 4)]
 
     expect(doorMotives(ampliada).map((m) => m.clau)).toEqual([

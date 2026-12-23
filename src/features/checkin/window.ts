@@ -1,15 +1,8 @@
 import { endOfEvent } from '@/lib/eventEnd'
 
 /**
- * Quan es pot fitxar.
- *
- * Aquesta regla existeix dues vegades i les dues han de dir el mateix: aquí,
- * per decidir si el botó hi és, i a `private.checkin_open_at()` de la migració
- * 36, que és la que decideix de debò. Si divergeixen, el símptoma és un botó
- * que hi és i contesta «tancat», que és pitjor que no tenir-lo.
- *
- * La de debò és la del servidor. Aquesta només estalvia ensenyar un botó que
- * no serviria.
+ * La mateixa regla que `private.checkin_open_at()` (migració 36), que és la que decideix. Aquí
+ * només serveix per no ensenyar un botó que respondria «tancat».
  */
 
 const HOUR_MS = 3_600_000

@@ -87,9 +87,7 @@ describe('la capçalera de qui es presenta sense estar apuntat', () => {
     expect(w.actionKey).toBe('scanner.action.okWalkinReviewUnknown')
   })
 
-  // I que no sigui cap de les dues, escrit a part: prestar-li'n una és
-  // exactament l'error que s'ha comès dues vegades seguides en aquest fitxer, i
-  // l'asserció de sobre no diria per què és un error si la clau canviés de nom.
+  // Cap de les dues: ja ha passat dues vegades que en prengués una.
   it('i no li presta ni la frase de pagament ni la de franc', () => {
     const w = verdictText(SCAN_PRESENTATION.ok_walkin_review, walkin, { ...PLA, priceCents: null })
     const paid = verdictText(SCAN_PRESENTATION.ok_walkin_review, walkin, {

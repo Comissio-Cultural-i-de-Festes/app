@@ -4,16 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type * as Queue from '@/lib/queue'
 
 /**
- * El temps màxim de la porta, contra el client de debò.
- *
- * `api.test.ts` imita el constructor de consultes, i per això no podia veure
- * on era el forat: supabase-js demana el token ABANS del `fetch`, i si al
- * token li queda poca vida espera `/token` sense cap límit. Durant aquella
- * espera no hi ha cap petició que l'`abort()` pugui tallar. Passa cada hora, i
- * cada cop que un iPhone torna a l'app amb el token caducat.
- *
- * Aquí el client és el de veritat, amb `getSession` penjat com quan la
- * renovació no torna, i un `fetch` fals que compta si s'arriba a cridar.
+ * supabase-js demana el token abans del `fetch` i, si ha de renovar-lo, espera sense límit on
+ * l'`abort()` no arriba. Per això es prova amb el client real i `getSession` penjat.
  */
 
 const fetched = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>()

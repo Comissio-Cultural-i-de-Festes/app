@@ -32,11 +32,8 @@ describe('checkinWindow', () => {
   })
 
   it('reads an end before the start literally, without repairing it', () => {
-    // El formulari ho pot desar (`endsBad` a EventFormScreen només avisa) i
-    // l'aritmètica aleshores dona una finestra que mai no s'obre. Aquí les dues
-    // hores es cancel·len exactament (22:00 - 1 h == 20:00 + 1 h), així que amb
-    // límits `[)` no hi ha cap instant dins. El client ha de coincidir amb el
-    // servidor, en lloc de canviar en silenci les dues dates.
+    // El formulari deixa desar un final abans de l'inici: la finestra no s'obre mai, igual que al
+    // servidor.
     const w = checkinWindow('2026-09-04T22:00:00Z', '2026-09-04T20:00:00Z')
 
     expect(w.closes).toBe(w.opens)

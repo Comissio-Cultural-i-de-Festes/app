@@ -30,13 +30,15 @@ vi.mock('react-i18next', () => ({
 vi.mock('@/features/session/useMyProfile', () => ({ useAccess: () => ({ closed: false }) }))
 vi.mock('@/features/session/useUserId', () => ({ useUserId: () => '0' }))
 
+const deltas = vi.hoisted(() => new Map<string, number>())
+
 vi.mock('./useRanking', () => ({
   defaultPeriod: () => null,
   usePeriods: () => ({}),
   useBoard: () => ({
     rows,
     schools: [],
-    deltas: new Map(),
+    deltas,
     weekly: new Map(),
     isPending: false,
     isError: false,
@@ -61,4 +63,17 @@ it('mostra totes les persones empatades al tall i plega el bloc d’escoles buit
   expect(screen.queryByText('Zelaf 102')).toBeNull()
   expect(screen.getByText('ranking.cutOff')).toBeVisible()
   expect(screen.queryByRole('heading', { name: 'ranking.schools' })).toBeNull()
+})
+
+it('el botó de compartir diu què es comparteix', () => {
+  deltas.set('0', 3)
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <RankingScreen />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+  expect(screen.getByRole('button', { name: 'share.climbed' })).toBeInTheDocument()
+  deltas.clear()
 })

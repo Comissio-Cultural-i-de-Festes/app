@@ -195,6 +195,7 @@ export function RankingScreen() {
                 {me !== null && climb > 0 ? (
                   <ShareCard
                     variant="quiet"
+                    label={t('share.climbed', { count: climb })}
                     card={async (): Promise<Card> => ({
                       kind: 'ranking',
                       photo: await loadCardImage(me.avatar_url),

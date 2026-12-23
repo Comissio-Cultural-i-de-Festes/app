@@ -542,7 +542,9 @@
     "wereThere": "were there",
     "pointsFor": "points for coming",
     "entryLabel": "How I got in",
-    "exitLabel": "How I am leaving"
+    "exitLabel": "How I am leaving",
+    "climbed_one": "Share that you went up {{count}} place",
+    "climbed_other": "Share that you went up {{count}} places"
   },
   "gallery": {
     "title": "The photos",

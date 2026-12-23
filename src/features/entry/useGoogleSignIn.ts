@@ -38,10 +38,7 @@ export function clearOAuthMark(): void {
 }
 
 /**
- * Cert quan el viatge d'anada i tornada va començar aquí i mai no va tornar
- * amb una sessió. Només té sentit en una app instal·lada: en una pestanya del
- * navegador, una persona que simplement s'ha cansat es veu igual, i dir-li que
- * alguna cosa ha anat malament seria mentir.
+ * Només en una app instal·lada: en una pestanya no es pot distingir d'algú que ho ha deixat córrer.
  */
 export function looksStranded(now = Date.now()): boolean {
   if (!isStandalone()) return false

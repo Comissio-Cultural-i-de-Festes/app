@@ -34,10 +34,8 @@ afterEach(() => {
 
 describe('signing in with Google', () => {
   it('redirects in the same tab, never a popup', async () => {
-    // Una finestra emergent no s'obre mai en una app iOS instal·lada, i supabase-js
-    // fa un window.location.assign tret que se li digui el contrari. Demanar
-    // skipBrowserRedirect o una finestra emergent trencaria l'únic context per al
-    // qual està pensat tot aquest disseny.
+    // A l'app instal·lada a iOS no s'obren finestres emergents: amb `skipBrowserRedirect` o un
+    // popup no s'hi podria entrar.
     await signInWithGoogle(null)
 
     const options = signInWithOAuth.mock.calls[0]?.[0] as { options?: Record<string, unknown> }
@@ -45,9 +43,7 @@ describe('signing in with Google', () => {
   })
 
   it('carries the invitation code through the round trip', async () => {
-    // Google diu qui ets. El codi és el que et deixa entrar, i ha de sobreviure
-    // a un viatge per dos altres orígens per poder-se canviar a la tornada,
-    // també quan l'enllaç s'ha obert en un altre dispositiu.
+    // El codi ha de sobreviure al viatge per Google per poder-se bescanviar a la tornada.
     await signInWithGoogle('ALFA-7F3K')
 
     const call = signInWithOAuth.mock.calls[0]?.[0] as {

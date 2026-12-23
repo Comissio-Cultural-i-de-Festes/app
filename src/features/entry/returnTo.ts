@@ -1,24 +1,7 @@
 /**
- * La fitxa on volia anar qui ha obert un enllaç sense haver entrat.
- *
- * La difusió és per enllaços enganxats al grup, i el camí de Google passa per
- * dos orígens i torna a `/`: sense això, qui obria la fitxa d'un esdeveniment
- * aterrava a l'Inici sense cap rastre d'on venia. No es toca el `redirectTo`
- * ni la llista d'URLs que accepta Supabase; la ruta es deixa aquí abans
- * d'anar-se'n i es recull en tornar.
- *
- * `localStorage` i no `sessionStorage`: a iOS el retorn de Google pot obrir-se
- * en una pestanya nova de Safari, que comparteix el primer però no el segon.
- * Allà on el retorn va a una altra banda —la icona instal·lada té el seu propi
- * magatzem— no hi ha res a recollir, i és el límit: no es pot arreglar des
- * d'aquí.
- *
- * El que es llegeix d'aquí acaba en una navegació, o sigui que es valida tant
- * en escriure com en llegir: qualsevol altra pestanya del mateix origen hi pot
- * haver deixat el que sigui. Només rutes internes sota un conjunt de prefixos,
- * sense query ni fragment (el `?codi=` té el seu propi camí) i sense res que
- * un navegador pugui interpretar com un altre origen. I caduca aviat: un
- * enllaç d'ara fa setmanes no ha de tornar a aparèixer.
+ * La ruta on anava qui ha obert un enllaç sense sessió; `localStorage` perquè a iOS Google pot
+ * tornar en una altra pestanya.
+ * Es valida en escriure i en llegir, o seria una redirecció oberta.
  */
 
 const KEY = 'comi.return.to'

@@ -1,12 +1,6 @@
 /**
- * La icona de calendari.
- *
- * Mateix traç que les de la barra de pestanyes i les insígnies: viewBox de 24,
- * `currentColor`, `<rect rx>` i res de detall fi. El marc va buit amb un
- * `stroke` i els dies són quadrats plens —a 21 píxels sobre fons fosc, un
- * calendari amb línies de graella es converteix en una taca grisa.
- *
- * `aria-hidden` sempre: va dins d'un botó que ja diu què fa.
+ * La icona de calendari, amb el traç de les de la barra de pestanyes. Els dies són quadrats plens:
+ * a 21 px les línies fan taca.
  */
 
 export function CalendarIcon({

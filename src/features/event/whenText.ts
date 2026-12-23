@@ -6,12 +6,8 @@ import type { Locale } from '@/i18n/locales'
 import { endsOnOtherDay } from './interval'
 
 /**
- * La línia «Quan» d'un esdeveniment: la fitxa i la vista prèvia de la junta
- * diuen exactament el mateix i no poden divergir.
- *
- * Dues cadenes i no una amb una part opcional: la preposició davant del dia
- * («fins al dimecres», «hasta el miércoles») no és la mateixa que davant de
- * l'hora («fins a les 03:00»), i una plantilla amb forats no s'ho pot permetre.
+ * Compartida per la fitxa i la vista prèvia. Dues cadenes, perquè la preposició canvia entre dia i
+ * hora.
  */
 export function whenText(starts: Date, ends: Date | null, locale: Locale, t: TFunction): string {
   const from = formatDateLong(starts, locale)

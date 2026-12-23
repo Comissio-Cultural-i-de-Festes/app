@@ -1,18 +1,6 @@
 /**
- * El codi de l'enllaç, mentre no s'ha pogut bescanviar.
- *
- * L'adreça no és prou lloc. El primer cop navega a `/primer-cop` i la query se
- * n'hi va, i amb mala cobertura el bescanvi encara no ha arribat al servidor:
- * el codi desapareixia de l'única banda on era, i la persona quedava pendent
- * amb l'enllaç bo encara al WhatsApp.
- *
- * `sessionStorage` i no `localStorage`: és d'aquesta pestanya i prou, que és on
- * ha arribat l'enllaç, i no sobreviu a tancar-la. La icona de l'iPhone té el
- * seu propi magatzem i no el veurà mai, i és correcte: allà ja s'hi entra com
- * algú que l'ha bescanviat al Safari.
- *
- * S'escriu abans de la petició, com les cues: si la petició no torna, el codi
- * ja és a lloc.
+ * Guarda el codi d'invitació abans de bescanviar-lo, perquè navegar o una mala cobertura no el
+ * perdin. `sessionStorage`: només val per a la pestanya on ha arribat l'enllaç.
  */
 
 import { INVITE_PARAM } from './useInvite'
@@ -43,11 +31,7 @@ export function forgetInvite(): void {
   }
 }
 
-/**
- * Les dues bandes on viu el codi, de cop: el bescanvi que ha contestat, o la
- * sessió que es tanca. Esborrar només el desat deixava el `?codi=` a la barra,
- * i el compte següent d'aquesta pestanya se'l quedava igual.
- */
+/** Esborra també el `?codi=` de l'adreça, o el compte següent d'aquesta pestanya se'l quedaria. */
 export function discardInvite(): void {
   forgetInvite()
   const url = new URL(window.location.href)

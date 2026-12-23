@@ -4,28 +4,13 @@ import { supabase } from '@/lib/supabase'
 import type { FilaViatger } from './viatger'
 
 /**
- * Les meves dades de viatger per a un esdeveniment.
- *
- * DIRECTE A LA TAULA I NO PER RPC: la política de la migració 90 és
- * `user_id = auth.uid()`, i el que no és teu no hi és. Les validacions són els
- * CHECK de la taula; `llegeixViatger` les ha passades abans d'arribar aquí.
- *
- * NO HI HA CUA. Són dades personals i no es guarden al mòbil: ni IndexedDB ni
- * `localStorage`. Sense xarxa, la crida falla i la pantalla ho diu; el que hi
- * havia escrit es queda al formulari mentre no se'n surti.
- *
- * NI `upsert`. PostgREST escriu totes les columnes del cos a la branca ON
- * CONFLICT, i `event_id` i `user_id` no tenen grant d'UPDATE: es refusaria amb
- * 42501 abans de cap política (és el mateix que diu `setAnswer` a l'Inici).
+ * Directe a la taula: la política de la migració 90 és `user_id = auth.uid()`. Són dades personals
+ * i no es guarden al mòbil. Sense `upsert`: `event_id` i `user_id` no tenen grant d'UPDATE (42501).
  */
 
 /**
- * LA PERSONA VA DINS DE LA CLAU. En un mòbil compartit, qui entra després a la
- * mateixa pestanya no ha de trobar a la cau el que va obrir qui hi havia abans:
- * amb la clau només de l'esdeveniment, B rebia el document d'A abans que la
- * consulta tornés, i si premia «Desa» el desava com a seu. `totes` és el
- * prefix que s'invalida quan alguna cosa ho pot haver canviat —desar, esborrar,
- * dir que sí o que no—.
+ * La persona va dins de la clau: en un mòbil compartit, B veuria i desaria com a seu el document
+ * d'A.
  */
 export const viatgerKeys = {
   totes: (eventId: string) => ['event', eventId, 'viatger'] as const,
@@ -42,13 +27,7 @@ const COLUMNES =
 
 export type MevesDades = FilaViatger & { readonly updated_at: string }
 
-/**
- * Si l'esdeveniment demana les dades. Es llegeix d'`events` i no
- * d'`events_public`: la casella no és a la vista (vegeu la migració 90), i
- * `events` té la mateixa política de lectura.
- *
- * Sense fila, `false`: un esdeveniment que no veus no et demana res.
- */
+/** Es llegeix d'`events` perquè la columna no és a `events_public` (migració 90). */
 export async function fetchDemanaViatger(eventId: string): Promise<boolean> {
   const rows = await unwrapAs<{ demana_viatger: boolean }[]>(
     supabase.from('events').select('demana_viatger').eq('id', eventId).limit(1),
@@ -69,17 +48,10 @@ export async function fetchMevesDades(eventId: string, userId: string): Promise<
 }
 
 /**
- * Primer l'UPDATE i, si no hi havia res, l'INSERT. No es fia de si la pantalla
- * creu que la fila hi és: entre que es va obrir el formulari i ara la pot haver
- * esborrat la purga, la casella de la junta o un «no» des d'un altre mòbil, i
- * un UPDATE de zero files no és cap error —tornaria «desat» sense haver desat
- * res.
+ * Primer UPDATE i, si no toca cap fila, INSERT: la fila es pot haver esborrat entretant, i un
+ * UPDATE buit no dona error.
  */
-/**
- * Només si hi són i quan es van tocar: és el que la fitxa necessita, i la
- * fitxa s'obre molt més sovint que el formulari. Els tretze camps no surten de
- * la base fins que algú els vol veure.
- */
+/** Només el que necessita la fitxa: les dades no surten de la base fins que s'obre el formulari. */
 export async function fetchMevaMarca(
   eventId: string,
   userId: string,

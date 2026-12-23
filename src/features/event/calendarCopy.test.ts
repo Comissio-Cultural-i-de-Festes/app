@@ -4,12 +4,7 @@ import ca from '@/i18n/locales/ca.json'
 import en from '@/i18n/locales/en.json'
 import es from '@/i18n/locales/es.json'
 
-/**
- * El calendari és un fitxer .ics que es baixa: no hi ha cap subscripció, i
- * un fitxer ja importat no es mou sol quan canvia l'hora. Cap text pot
- * prometre-ho ni afirmar que l'esdeveniment ja és al calendari, perquè l'app
- * només sap que s'ha baixat el fitxer, no que s'hagi obert.
- */
+/** L'.ics només es baixa: cap text pot prometre que s'actualitza sol ni que ja és al calendari. */
 
 const AUTO_UPDATE = /s'actualitza|se actualiza|\bit updates\b/i
 const UNTESTED_PROMISE = /duplic|posa al dia|pone al d[ií]a|brought up to date/i

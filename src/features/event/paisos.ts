@@ -1,16 +1,6 @@
 /**
- * Els països, per a la nacionalitat i el país de residència.
- *
- * A LA BASE VA EL CODI (ISO 3166-1 alfa-2) i no el nom. «Espanya», «España» i
- * «Spain» són el mateix país, i el nom el decideix qui el llegeix: el soci al
- * formulari en la seva llengua, i el fitxer de la junta en català. El nom el
- * dona `Intl.DisplayNames`, que ja porta tots els països en totes les llengües;
- * escriure'ls aquí serien set-centes cadenes als tres locales que algú hauria
- * de mantenir.
- *
- * LA LLISTA DE CODIS SÍ QUE ÉS AQUÍ, perquè `Intl` no en dona cap: sap el nom
- * d'un codi però no quins codis hi ha. Són els 249 de l'estàndard, també els
- * territoris; triar quins són «de debò» no és feina d'un formulari.
+ * A la base va el codi ISO 3166-1 alfa-2 i el nom el dona `Intl.DisplayNames`. Els codis són aquí
+ * perquè `Intl` no els llista.
  */
 
 const CODIS = (
@@ -31,12 +21,7 @@ const CODIS = (
 
 export const CODIS_PAIS: readonly string[] = CODIS
 
-/**
- * El nom d'un país en una llengua, o el codi si el navegador no el sap.
- *
- * El codi i no res: una cel·la buida al fitxer de la junta faria pensar que la
- * persona no l'ha posat, i «FR» es llegeix.
- */
+/** Si el navegador no sap el nom, es mostra el codi. */
 export function nomDelPais(codi: string, locale: string): string {
   try {
     return new Intl.DisplayNames([locale], { type: 'region' }).of(codi) ?? codi
@@ -50,12 +35,7 @@ export interface Pais {
   readonly nom: string
 }
 
-/**
- * Tots, per ordre alfabètic de la llengua de qui mira, amb Espanya al davant:
- * el registre de viatgers és una norma espanyola i la resposta de gairebé
- * tothom, i baixar fins a la E en un desplegable de dos-cents cinquanta és el
- * que fa que algú triï «Eslovènia» sense voler.
- */
+/** Per ordre alfabètic, amb Espanya al davant. */
 export function paisosOrdenats(locale: string): Pais[] {
   const collator = new Intl.Collator(locale)
   const tots = CODIS.map((codi) => ({ codi, nom: nomDelPais(codi, locale) })).sort((a, b) =>

@@ -18,21 +18,8 @@ import type { MevesDades } from './viatgerApi'
 import type * as ViatgerApi from './viatgerApi'
 
 /**
- * Un mòbil compartit no ha de passar les dades de viatger d'una persona a la
- * següent.
- *
- * EL CAS. A obre el formulari, desa i tanca la sessió; B entra a la mateixa
- * pestanya, sense recarregar, i obre el mateix formulari. Amb la clau de la
- * consulta sense la persona i la cau de trenta minuts, B veia el número de
- * document d'A —i, si premia «Desa», el desava com a seu—. Aquí la sessió no es
- * tanca: es prova la cosa que no ha de dependre que algú se'n recordi de
- * buidar la cau, que és que el que és d'A no es quedi a la cau quan A ja no hi
- * és, i que el que es demana per a B sigui de B.
- *
- * I EL BLOC DE LA FITXA NO BAIXA LES DADES: només si hi són i quan es van
- * tocar. És el que es carrega cada cop que algú obre un esdeveniment.
- *
- * Persones i documents inventats.
+ * Si A tanca la sessió i B entra sense recarregar, B no pot veure ni desar les dades de viatger
+ * d'A, encara que ningú no buidi la cau. La fitxa només demana si hi són, no les dades.
  */
 
 vi.mock('react-i18next', () => ({
@@ -152,10 +139,8 @@ describe('les dades de viatger en un mòbil compartit', () => {
   })
 
   it('tancar la sessió se les emporta encara que la pantalla sigui oberta', async () => {
-    // El camí que fa servir l'app: el canvi d'usuari de la sessió buida la cau
-    // (`App.tsx` → `forgetOnUserChange`). Aquí amb el formulari i la fitxa
-    // muntats alhora, que és el cas en què `gcTime: 0` no ajuda: mentre algú
-    // mira la pantalla, la consulta té observadors i no es recull.
+    // El canvi d'usuari buida la cau (`forgetOnUserChange`). Amb les dues pantalles muntades,
+    // `gcTime: 0` no n'hi ha prou.
     const client = new QueryClient()
     obre(client, A, <ViatgerScreen />)
     await waitFor(() => {

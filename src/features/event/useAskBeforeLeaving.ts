@@ -1,11 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 
 /**
- * Amb canvis sense desar, tocar un enllaç o recarregar pregunta abans.
- *
- * El router no sap blocar una navegació, o sigui que s'intercepta el toc a
- * l'enllaç i es repeteix si la resposta és que sí. El botó d'enrere del sistema
- * queda fora: quan arriba l'avís, l'historial ja s'ha mogut.
+ * Amb canvis sense desar, tocar un enllaç o recarregar pregunta abans. El botó d'enrere del sistema
+ * queda fora: quan arriba l'avís l'historial ja s'ha mogut.
  */
 export function useAskBeforeLeaving(dirty: boolean) {
   const [link, setLink] = useState<HTMLAnchorElement | null>(null)

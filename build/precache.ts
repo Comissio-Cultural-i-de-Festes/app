@@ -1,83 +1,7 @@
 /**
- * Què baixa un telèfon el dia que instal·la l'app, i què es deixa per després.
- *
- * La precache és el que el service worker baixa sencer a la instal·lació, i ho
- * baixa tothom. Fins ara hi entrava tot el que sortia del build, i més d'una
- * quarta part del pes era la zona de junta i el mapa: codi que obre un de cada
- * vint socis i que la resta arrossegava per la mateixa wifi saturada.
- *
- * LA REGLA es diu al revés: es decideix què es QUEDA, i surt la resta.
- *
- *   1. L'entrada.
- *   2. Tot tros que porti alguna cosa d'un soci que no sigui un idioma.
- *      Rolldown treu a trossos propis el codi compartit (`Button-*.js` és un
- *      tros a part i l'importa l'Inici), i un tros lazy que barreja codi de
- *      soci i de junta no és de la junta.
- *   3. La porta: l'escàner, l'alta a mà, els punts, la cua de la gimcana, el
- *      lector de QR, el rebedor de la junta, que és l'únic lloc des d'on
- *      s'arriba a l'escàner, i el marc de la zona que el pinta.
- *   4. Tot el que importen els anteriors, estàticament o com a full d'estils,
- *      fins que el conjunt ja no creix. Un tros a la precache que importa un tros
- *      que no hi és no s'obre sense xarxa, i aleshores tenir-lo a la precache no
- *      serveix de res.
- *
- * Surten, doncs, les pantalles d'escriptori de la junta, Leaflet, el castellà,
- * l'anglès i els textos de les pantalles d'escriptori en tots tres idiomes.
- *
- * PER QUÈ LA PORTA ES QUEDA, encara que la gent de la junta sigui poca. Els
- * seus trossos importen l'`index-<hash>.js`, que canvia gairebé a cada
- * desplegament, i per tant ells també. Amb `autoUpdate` el telèfon carrega la
- * versió nova tot sol; si la porta depengués d'una memòria cau omplerta en
- * entrar a la zona de junta, després d'un desplegament ningú no l'hauria tornat
- * a omplir, i a la porta de la casa rural, sense cobertura, l'escàner no
- * obriria. La precache és atòmica: o hi és tota la versió, o no se n'instal·la
- * cap. La porta pesa poc i no pot dependre de res més.
- *
- * Tot plegat es decideix sobre el graf del build, amb els camins dels mòduls, i
- * no amb noms de tros ni amb hashos: el nom no diu qui l'importa. Es va
- * descartar agrupar la zona en trossos amb nom propi (`manualChunks`): desfeia
- * la partició pantalla per pantalla que fa `App.tsx`, i el nom continuaria sense
- * dir si l'Inici en depèn. Si demà una pantalla de soci passa a `lazy()`, es
- * queda a la precache igual que si no ho fos.
- *
- * ELS IDIOMES: només hi va el que porta l'entrada, el català. El castellà i
- * l'anglès són trossos propis (`src/i18n/index.ts`), uns 31 KiB gzip cadascun,
- * i cada persona en llegeix un o cap. A la precache eren 62 KiB de cada
- * instal·lació que gairebé ningú no feia servir.
- *
- * Al principi s'hi van quedar, perquè un idioma triat que no és al telèfon és
- * una pantalla que, sense xarxa, surt en un altre idioma. El que ho resol sense
- * la precache és que el tros es desi la primera vegada que es llegeix:
- *
- *   - Qui obre l'app en castellà el baixa en arrencar, amb xarxa, i la regla
- *     `chunks` (`vite.config.ts`) el desa. Si la primera visita l'ha baixat abans
- *     que el service worker hi manés, `src/lib/firstControl.ts` el torna a
- *     demanar quan hi mana, també si encara s'estava baixant, i aleshores es
- *     desa.
- *   - Qui el canvia al perfil el baixa en aquell moment, i es desa igual.
- *   - El nom del tros només canvia quan canvia el fitxer de l'idioma. Si un
- *     desplegament el canvia, `autoUpdate` recarrega la pàgina en activar-se el
- *     service worker nou, que s'acaba d'instal·lar amb xarxa, i la pàgina nova
- *     demana el tros nou de seguida.
- *
- * El que es perd: triar al perfil, sense cobertura, un idioma que el telèfon
- * no té desat. Surt l'idioma de reserva, en lloc de quedar-se en blanc
- * (`src/i18n/backend.ts`). El triat no torna sol quan torna la cobertura: torna
- * la propera vegada que s'obre o es recarrega l'app amb xarxa. Només si el tros
- * no falla sinó que triga més de quatre segons, arriba en la mateixa sessió i
- * la pantalla hi canvia tota sola (`src/i18n/late.ts`).
- *
- * Es va considerar baixar els dos idiomes en segon pla després d'instal·lar: és
- * el mateix pes que tenir-los a la precache, només que més tard.
- *
- * ELS TEXTOS DE LA JUNTA tampoc no hi són, en cap idioma: el català de l'entrada
- * no els porta, i són un tros propi per idioma que es baixa amb les pantalles
- * d'escriptori (`build/localeSplit.ts`). Els de la porta, sí: es queden dins de
- * cada idioma, i el català, dins de l'entrada.
- *
- * El que surt d'aquí no es perd: el guarda una memòria cau `CacheFirst` la
- * primera vegada que es demana (`vite.config.ts`), i la zona de junta en demana
- * una part per avançat en entrar-hi (`features/door/preload.ts`).
+ * La precache és l'entrada, els trossos dels socis, la porta i tot el que importen. La porta hi ha
+ * de ser encara que pesi: és atòmica amb cada versió i ha d'obrir sense xarxa. La resta es desa
+ * quan es demana (regles `CacheFirst` de `vite.config.ts`).
  */
 
 /** Prou de la sortida de rolldown per recórrer el graf. */
@@ -94,10 +18,7 @@ export type BundleItem =
 
 type Chunk = Extract<BundleItem, { type: 'chunk' }>
 
-/**
- * La zona de junta: les seves pantalles, la porta, i les dues biblioteques que
- * només fan servir elles —Leaflet per al mapa, i el lector de QR amb el seu wasm.
- */
+/** La zona de junta: les seves pantalles, la porta, Leaflet i el lector de QR amb el wasm. */
 const JUNTA_ZONE = [
   /\/src\/features\/junta\//,
   /\/src\/features\/door\//,
@@ -113,26 +34,13 @@ const DOOR = [
   /\/node_modules\/zxing-wasm\//,
   /\/src\/features\/junta\/GimcanaValidateScreen\.tsx$/,
   /\/src\/features\/junta\/JuntaHome\.tsx$/,
-  // El marc de la zona, ara també un tros a demanda: sense ell no es pinta ni
-  // el rebedor. No és de la junta pel camí, i la regla general ja el deixaria,
-  // però és la porta d'entrada a la porta i no ha de dependre d'aquest detall.
+  // El marc de la zona: la porta el necessita encara que el camí no sigui de la junta.
   /\/src\/features\/shell\/JuntaLayout\.tsx$/,
 ]
 
 /**
- * Les pantalles de soci que sense xarxa no fan res, i que per això no hi van.
- *
- * Una sola, ara: el formulari de dades de viatger. Les dades no es guarden al
- * mòbil —ni a la memòria cau, ni a cap cua— i sense xarxa no es poden ni llegir
- * ni desar (migració 90), o sigui que tenir-lo a la precache només serviria per
- * pintar un formulari que no pot fer la seva feina. Sense el tros, el que surt
- * és la pantalla de «cal connexió» de l'`ErrorBoundary`, que és la veritat. Amb
- * la llista de països són uns 4 KB gzip que no paga cada instal·lació.
- *
- * Una llista explícita i no una regla («tot el que necessita xarxa»): gairebé
- * totes les pantalles en necessiten per a alguna cosa, i deixar-ne una fora
- * s'ha de decidir pantalla per pantalla, sabent què veurà qui l'obri sense
- * cobertura.
+ * Pantalles de soci que sense xarxa no fan res. Les dades de viatger no es guarden mai al mòbil
+ * (migració 90). Cada excepció es decideix pantalla per pantalla.
  */
 const ONLINE_ONLY = [
   /\/src\/features\/event\/ViatgerScreen\.tsx$/,
@@ -154,16 +62,12 @@ export function isOnlineOnlyModule(id: string): boolean {
   return ONLINE_ONLY.some((screen) => screen.test(normal(id)))
 }
 
-/**
- * Un fitxer d'idioma, o una de les seves dues parts (`build/localeSplit.ts`). El
- * que l'entrada importa ja hi va dins, sigui quin sigui.
- */
+/** Un fitxer d'idioma o una de les seves dues parts (`build/localeSplit.ts`). */
 export function isLocaleModule(id: string): boolean {
   return /\/src\/i18n\/locales\/[^/]+\.json(?:\?[\w&=]*)?$/.test(normal(id))
 }
 
-/** `\0` és un mòdul virtual —el runtime de rolldown, l'ajudant de precàrrega de
- * Vite—: no és de ningú, i no decideix res. */
+/** Els que comencen per `\0` són mòduls virtuals de rolldown i Vite. */
 const realModules = (chunk: Chunk) => chunk.moduleIds.filter((id) => !id.startsWith('\0'))
 
 const onlyOf = (chunk: Chunk, belongs: (id: string) => boolean) => {
@@ -171,15 +75,11 @@ const onlyOf = (chunk: Chunk, belongs: (id: string) => boolean) => {
   return real.length > 0 && real.every(belongs)
 }
 
-/** Si un tros és només de la junta: si en té algun de real i tots ho són. */
 export function isJuntaOnly(chunk: Chunk): boolean {
   return onlyOf(chunk, isJuntaModule)
 }
 
-/**
- * Si un tros és d'una pantalla que només funciona amb xarxa: en porta alguna, i
- * la resta és de la junta. Un tros que hi barreja codi d'un altre soci es queda.
- */
+/** Un tros que barreja codi d'un altre soci es queda. */
 export function isOnlineOnly(chunk: Chunk): boolean {
   return (
     realModules(chunk).some(isOnlineOnlyModule) &&
@@ -249,12 +149,8 @@ export function leftOutFiles(bundle: Readonly<Record<string, BundleItem>>): Set<
 }
 
 /**
- * El connector amb el build: un connector de Vite que llegeix el graf quan el
- * build l'acaba, i el filtre que Workbox aplica a la llista de la precache.
- *
- * Workbox s'executa en tancar el build, després de `generateBundle`, i per això
- * el filtre pot llegir el que el connector ha deixat. Si un dia no hi arriba, el
- * conjunt és buit i la precache torna a tenir-ho tot: més pes, res trencat.
+ * Workbox filtra després de `generateBundle`, quan el connector ja ha deixat el conjunt. Si no hi
+ * arribés, la precache només tindria més pes.
  */
 export function trimPrecache() {
   let excluded = new Set<string>()

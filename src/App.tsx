@@ -46,8 +46,7 @@ import { useOnline } from '@/lib/useOnline'
 import { useStorageSweep } from '@/lib/useStorageSweep'
 
 /**
- * La zona de junta va a part perquè un soci no la baixi. Una importació per pantalla,
- * sense mòdul que les reexporti.
+ * La zona de junta va a part perquè un soci no la baixi. Sense mòdul que reexporti les pantalles.
  */
 const CheckinsScreen = lazy(() =>
   import('@/features/junta/CheckinsScreen').then((m) => ({ default: m.CheckinsScreen })),
@@ -235,10 +234,7 @@ export const TERMS_PATH = '/condicions'
 /** Vegeu la porta de la sessió, a `App`. */
 const OFFLINE_GRACE_MS = 500
 
-/**
- * Un component i no una crida dins d'`App`, que té retorns anticipats i trencaria
- * l'ordre dels hooks.
- */
+/** En un component a part, perquè `App` té retorns anticipats. */
 function DrainCheckins() {
   useCheckinQueue()
   useScanDrain(isJunta(useMyProfile().data))
@@ -253,7 +249,7 @@ function SweepStorage({ userId }: { readonly userId: string }) {
   return null
 }
 
-/** El mateix per al QR: es desa en entrar, i no el dia que es busca a la porta. */
+/** El QR també es desa en entrar. */
 function PrefetchQr() {
   useQrPrefetch()
   return null
@@ -264,10 +260,7 @@ function KeepPushFresh() {
   return null
 }
 
-/**
- * Sense camí propi, perquè mentre arriba el tros es substitueixi la pantalla i no la
- * barra.
- */
+/** Sense camí propi: mentre arriba el tros es manté la barra. */
 function ScreenOutlet() {
   return (
     <Suspense fallback={<GateWaiting />}>
@@ -311,9 +304,8 @@ function Gates() {
       setQueueOwner(lastUser.current)
     },
     onChange: (event, next) => {
-      // Aquí i no al botó, perquè la sessió també es tanca sola. Només si el codi ja
-      // s'havia fet servir: en arrencar amb una sessió caducada no s'ha d'esborrar
-      // `?codi=`.
+      // Aquí, perquè la sessió també es tanca sola. En arrencar amb una sessió caducada no s'ha
+      // d'esborrar `?codi=`.
       if (event === 'SIGNED_OUT' && (signedIn.current || pendingInvite() !== null)) {
         discardInvite()
         forgetReturn()
@@ -338,16 +330,13 @@ function Gates() {
   const online = useOnline()
   const offlineSettled = useStalled(phase === 'waiting' && !online, 0, OFFLINE_GRACE_MS)
   const { pathname } = useLocation()
-  // Llegit en muntar, abans que el bescanvi l'esborri de la barra d'adreces. A
-  // partir d'aquí ja hi ha sessió, i la pantalla d'instal·lació no torna.
+  // Es llegeix en muntar, abans que el bescanvi esborri el codi de l'adreça.
   const [invited] = useState(() => readInviteCode() !== null)
   const [promptInstall, setPromptInstall] = useState(() =>
     shouldPromptInstall(Date.now(), { invited }),
   )
 
-  // A Android el `beforeinstallprompt` sol arribar després del muntatge, i
-  // aquest estat es llegeix un sol cop: sense tornar-hi, la pantalla no
-  // sortiria mai on hi ha diàleg natiu.
+  // A Android el `beforeinstallprompt` sol arribar després del muntatge.
   useEffect(() => {
     return onNativeInstallPrompt(() => {
       setPromptInstall(shouldPromptInstall(Date.now(), { invited }))
@@ -364,8 +353,7 @@ function Gates() {
 
   useForgetReturn(session?.user.id ?? null)
 
-  // Recarregar i no tornar a cridar `getSession()`: supabase-js enganxa la crida nova a
-  // la renovació penjada.
+  // Cal recarregar: una nova crida a `getSession()` s'enganxa a la renovació penjada.
   const reload = (): void => {
     window.location.reload()
   }
@@ -422,23 +410,20 @@ function Gates() {
   if (!session) return <EntryScreen />
 
   return (
-    // Amb `key`: si la sessió canvia de persona sense passar per la porta, el que hi
-    // havia a mig escriure no es pot desar al compte de qui acaba d'entrar.
+    // Amb `key`, si la sessió canvia de persona no es desa al compte nou el que hi havia a mig
+    // escriure.
     <UserIdContext key={session.user.id} value={session.user.id}>
-      {/* A l'arrel i no a cap pantalla: es fitxa a la porta i tot seguit es
-          guarda el mòbil, o sigui que la pantalla on es va prémer el botó no
-          es torna a obrir. */}
+      {/* A l'arrel, perquè després de fitxar a la porta es guarda el mòbil i la pantalla no es torna
+          a obrir. */}
       <DrainCheckins />
       <SweepStorage userId={session.user.id} />
       <PrefetchQr />
       <KeepPushFresh />
-      {/* Abans de les rutes: en tornar a la paret ha de saber si hi ha un
-          cartell a l'aire abans que la pantalla decideixi com entra. */}
+      {/* Abans de les rutes: la paret ha de saber si hi ha un cartell a l'aire abans de decidir com
+          entra. */}
       <CapaDeVol />
       <RespostaPerduda />
       <Routes>
-        {/* Fora de les rutes perquè el cartell que vola es munti abans que la
-            pantalla decideixi com entra. */}
         <Route element={<ScreenOutlet />}>
           <Route path="/primer-cop" element={<OnboardingScreen />} />
         </Route>
@@ -478,19 +463,14 @@ function Gates() {
           </Route>
 
           <Route element={<ScreenOutlet />}>
-            {/* La càmera va fora de la barra de pestanyes, com l'escàner: una barra
-                sobre el botó de disparar és un toc fallit esperant a passar. */}
+            {/* La càmera va fora de la barra de pestanyes, perquè no es toqui en disparar. */}
             <Route path="/perfil/nits/:eventId/camera" element={<DoorPhotoScreen />} />
 
-            {/* El perfil d'un altre soci, també fora de la barra: s'hi entra des
-                d'una cara en una llista i se'n torna a sortir per on s'ha
-                entrat, que és el que la fletxa de la capçalera sap fer i una
-                pestanya marcada no. */}
+            {/* El perfil d'un altre soci, sense barra: se'n surt amb la fletxa de la capçalera. */}
             <Route path="/soci/:id" element={<SociScreen />} />
           </Route>
 
-          {/* Aquí no hi ha barra de pestanyes: són llocs on entres i dels quals tornes,
-              i cadascun dibuixa la seva manera de sortir. */}
+          {/* Sense barra de pestanyes: cada pantalla té la seva sortida. */}
           <Route
             path="/junta"
             element={
@@ -536,9 +516,7 @@ function Gates() {
           </Route>
         </Route>
 
-        {/* Un camí que encara no existeix, o que ha quedat d'un enllaç compartit
-            a una pantalla que no s'ha publicat. Inici, en lloc d'un 404 que
-            ningú no ha dissenyat. */}
+        {/* Qualsevol altre camí va a l'Inici. */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </UserIdContext>

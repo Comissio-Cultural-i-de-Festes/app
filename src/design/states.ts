@@ -13,10 +13,7 @@ export type CheckInStatus =
   /** No és a la llista, però l'esdeveniment és gratuït i sense límit, així que
    *  simplement entra. */
   | 'ok_walkin'
-  /** No és a la llista en un esdeveniment amb places limitades o amb preu.
-   *  Hi entra (bloquejar una porta és pitjor que una fila per quadrar el
-   *  dilluns), però la junta ha de veure que aquesta persona no s'ha apuntat
-   *  ni ha pagat. */
+  /** No és a la llista amb places limitades o preu: entra, però la junta ho ha de veure. */
   | 'ok_walkin_review'
   /** Aquest QR ja ha passat per a aquest esdeveniment. No es torna a sumar res. */
   | 'already_checked_in'
@@ -55,14 +52,7 @@ export interface ScanPresentation {
   readonly admitted: boolean
   /** Clau i18n del títol que es mostra a la targeta de resultat. */
   readonly messageKey: string
-  /**
-   * Clau i18n de la línia que hi ha sota: què ha de fer ara mateix la persona
-   * que té el mòbil, o null quan no hi ha res a fer. És el cas del sí normal,
-   * la línia de detall del qual ja diu l'escola i els punts.
-   *
-   * Un veredicte sense aquesta línia és una afirmació dita a algú que és dempeus
-   * a la porta amb una cua darrere, cosa que el disseny de la porta prohibeix.
-   */
+  /** Clau i18n del que ha de fer ara qui té el mòbil, o null si no cal fer res. */
   readonly actionKey: string | null
 }
 
@@ -93,9 +83,7 @@ export const SCAN_PRESENTATION = {
   },
   already_checked_in: {
     icon: 'cross',
-    // Llarg, no doble. `ok_walkin_review` també és de to d'avís i també era una
-    // doble vibració, així que el senyal pensat per funcionar sense mirar deia
-    // el mateix per a «són dins» i per a «no ho són».
+    // Llarga: la doble no el distingiria d'`ok_walkin_review`, que sí que entra.
     haptic: HAPTIC.long,
     tone: 'warning',
     admitted: false,
@@ -140,13 +128,8 @@ export const SCAN_PRESENTATION = {
 export type Fill = StateTone | 'quiet' | 'saved'
 
 /**
- * Amb què es pinta tot el panell, que no és només el to.
- *
- * «Ja és dins» i «dins, però no apuntat» són tots dos ambre com a línia de
- * text, i una línia de text té paraules al costat. Omplir mig pantalla amb el
- * mateix ambre per a «deixa passar i demana els diners» i per a «res a fer»
- * faria el color inútil. Ningú no ha canviat per a la persona que ja era dins,
- * així que és el més discret.
+ * Color del panell. Un avís d'algú que ja és dins es pinta més discret, perquè no s'hi ha de fer
+ * res.
  */
 export function fillOf(shown: Pick<ScanPresentation, 'tone' | 'admitted'>): Fill {
   return shown.tone === 'warning' && !shown.admitted ? 'quiet' : shown.tone

@@ -73,46 +73,57 @@ export async function subscribeToPush(): Promise<PushOutcome> {
     return { ok: false, reason: 'unsupported' }
   }
 
-  const permission = await Notification.requestPermission()
-  if (permission !== 'granted') return { ok: false, reason: 'denied' }
+  if ((await demanaPermis()) !== 'granted') return { ok: false, reason: 'denied' }
+  // La mateixa execució que el repàs d'arrencada: dos `subscribe` alhora es trepitgen.
+  return (await ensureSubscriptionSaved()) ? { ok: true } : { ok: false, reason: 'failed' }
+}
 
-  try {
-    // El service worker el registra `vite-plugin-pwa`; això espera que estigui
-    // llest en comptes de registrar-ne un segon.
-    const registration = await navigator.serviceWorker.ready
+/** Cada quant es mira si el permís ja ha canviat. */
+const MIRA_MS = 400
 
-    // Es reaprofita: `subscribe` amb una clau diferent sobre una subscripció existent llança.
-    const existing = await registration.pushManager.getSubscription()
-    const subscription =
-      existing ??
-      (await registration.pushManager.subscribe({
-        // Obligatori a Chrome: les subscripcions invisibles es refusen.
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToBytes(env.vapidPublicKey),
-      }))
-
-    const json = subscription.toJSON()
-    const p256dh = json.keys?.p256dh
-    const auth = json.keys?.auth
-    if (json.endpoint === undefined || p256dh === undefined || auth === undefined) {
-      return { ok: false, reason: 'failed' }
+/** En una app instal·lada a l'iPhone la promesa pot no tornar: també val el permís que ja consta. */
+function demanaPermis(): Promise<NotificationPermission> {
+  return new Promise((resolve) => {
+    const fet = (permis: NotificationPermission) => {
+      clearInterval(mira)
+      resolve(permis)
     }
+    const mira = setInterval(() => {
+      if (Notification.permission !== 'default') fet(Notification.permission)
+    }, MIRA_MS)
+    Notification.requestPermission().then(fet, () => {
+      fet(Notification.permission)
+    })
+  })
+}
 
-    return saveSubscription(json.endpoint, p256dh, auth)
-  } catch {
-    return { ok: false, reason: 'failed' }
-  }
+/** El que s'espera cada pas. El primer cop, el service worker encara s'ha de baixar sencer. */
+const LIMIT_MS = 20_000
+
+/** Sense límit, un pas que no torna deixa el botó encallat i la resta d'intents esperant-lo. */
+function ambLimit<T>(pas: PromiseLike<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error('push: el navegador no contesta'))
+    }, LIMIT_MS)
+    pas.then(
+      (valor) => {
+        clearTimeout(timer)
+        resolve(valor)
+      },
+      (error: unknown) => {
+        clearTimeout(timer)
+        reject(error instanceof Error ? error : new Error(String(error)))
+      },
+    )
+  })
 }
 
 /**
  * S'ha de desar per l'RPC (migració 51). Un upsert a `push_subscription` dóna `42501` perquè
  * `authenticated` no hi té SELECT, i no n'hi ha de tenir: les claus permeten enviar avisos.
  */
-async function saveSubscription(
-  endpoint: string,
-  p256dh: string,
-  auth: string,
-): Promise<PushOutcome> {
+async function saveSubscription(endpoint: string, p256dh: string, auth: string): Promise<boolean> {
   const { error } = await supabase.rpc('save_push_subscription', {
     p_endpoint: endpoint,
     p_p256dh: p256dh,
@@ -122,9 +133,9 @@ async function saveSubscription(
     // Es registra. La versió d'abans se'l menjava, i per això un permís
     // concedit amb el desat trencat semblava un èxit durant setmanes.
     console.error('[push] subscripció no desada', error.code, error.message)
-    return { ok: false, reason: 'failed' }
+    return false
   }
-  return { ok: true }
+  return true
 }
 
 /**
@@ -158,19 +169,23 @@ async function ensure(): Promise<boolean> {
   if (!navigator.onLine) return false
 
   try {
-    const registration = await navigator.serviceWorker.ready
-    let subscription = await registration.pushManager.getSubscription()
+    // El registra `vite-plugin-pwa`; aquí només s'espera.
+    const { pushManager } = await ambLimit(navigator.serviceWorker.ready)
+    let subscription = await ambLimit(pushManager.getSubscription())
 
     if (subscription !== null && keyIsStale(subscription)) {
       // Dessubscriure abans: un `subscribe` amb una altra clau sobre la vella
       // llança.
-      await subscription.unsubscribe()
+      await ambLimit(subscription.unsubscribe())
       subscription = null
     }
-    subscription ??= await registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToBytes(env.vapidPublicKey),
-    })
+    subscription ??= await ambLimit(
+      pushManager.subscribe({
+        // Obligatori a Chrome: les subscripcions invisibles es refusen.
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToBytes(env.vapidPublicKey),
+      }),
+    )
 
     const json = subscription.toJSON()
     const p256dh = json.keys?.p256dh
@@ -179,8 +194,7 @@ async function ensure(): Promise<boolean> {
       return false
     }
 
-    const saved = await saveSubscription(json.endpoint, p256dh, auth)
-    return saved.ok
+    return await ambLimit(saveSubscription(json.endpoint, p256dh, auth))
   } catch {
     return false
   }

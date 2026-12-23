@@ -1449,9 +1449,7 @@
       "provaLabel": "Challenge {{n}}",
       "provaPuntsLabel": "Points for challenge {{n}}",
       "addProva": "+ Add a challenge",
-      "provesNote": "Challenges you can photograph.",
-      "publish": "Publish it with the party",
-      "publishNote": "Nobody sees it until the party starts. If you remove a challenge, its photos are lost.",
+      "publishNote": "Nobody sees it until the party starts.",
       "validateTitle": "Review the scavenger hunt",
       "inQueue_one": "{{count}} in the queue",
       "inQueue_other": "{{count}} in the queue",
@@ -1463,7 +1461,11 @@
       "confirmNo": "Confirm the no",
       "whyPlaceholder": "If it doesn't count, say why. Whoever sent it will read this.",
       "justDid": "You have just decided on “{{prova}}”.",
-      "photoFailed": "The photo couldn't load."
+      "photoFailed": "The photo couldn't load.",
+      "save": "Save the scavenger hunt",
+      "needsProva": "Write at least one challenge.",
+      "provaEmpty": "Challenge {{n}} has no text.",
+      "nowName": "Saved. Now name the teams."
     },
     "photos": {
       "title": "Reported photos",
@@ -1597,7 +1599,8 @@
     },
     "dit": {
       "reunioTancada_one": "Meeting closed: {{count}} person",
-      "reunioTancada_other": "Meeting closed: {{count}} people"
+      "reunioTancada_other": "Meeting closed: {{count}} people",
+      "gimcanaDesada": "Scavenger hunt saved"
     },
     "avisos": {
       "title": "Warnings"

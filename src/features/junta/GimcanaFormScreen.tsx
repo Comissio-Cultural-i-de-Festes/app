@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 
 import { eventKeys, fetchEvent } from '@/features/event/api'
 import {
@@ -21,11 +21,11 @@ import { DoneLine } from '@/ui/Notice/DoneLine'
 import { NavRow } from '@/ui/Row/Row'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
+import { diuEnTornar } from './dit'
 import { JuntaHeader } from './JuntaHeader'
 import { LecturaFallida } from './LecturaFallida'
 import { noLlegida } from './noLlegida'
 import { SortirSenseDesar } from './SortirSenseDesar'
-import { useBack } from '@/lib/useBack'
 import { Button } from '@/ui/Button/Button'
 import { INPUT_BOX } from './formBits'
 
@@ -42,7 +42,7 @@ type Mena = (typeof MENES)[number]
 export function GimcanaFormScreen() {
   const { t } = useTranslation()
   const { id = '' } = useParams()
-  const { back } = useBack(`/junta/esdeveniment/${id}`)
+  const navigate = useNavigate()
   const client = useQueryClient()
 
   const event = useQuery({
@@ -63,6 +63,9 @@ export function GimcanaFormScreen() {
   const [teamNames, setTeamNames] = useState<readonly TeamDraft[] | null>(null)
   const [howMany, setHowMany] = useState(3)
   const [confirmShuffle, setConfirmShuffle] = useState(false)
+  // Acabada de desar amb els equips de la junta: encara falta posar-los nom.
+  const [araEquips, setAraEquips] = useState(false)
+  const equipsRef = useRef<HTMLDivElement>(null)
 
   const chosen: Mena = mena ?? existing?.mena_equips ?? 'escoles'
   const list: readonly ProvaDraft[] =
@@ -91,17 +94,30 @@ export function GimcanaFormScreen() {
   })
   const placed = (people.data ?? []).filter((p) => p.equip_id !== null).length
 
+  // Una fila nova en blanc no es desa; una prova que ja hi era no es pot buidar, que
+  // se n'anirien les fotos.
+  const plenes = list.filter((p) => p.titol.trim() !== '')
+  const buida = list.findIndex((p) => p.id !== undefined && p.titol.trim() === '')
+
   const save = useMutation({
     mutationFn: () =>
       saveGimcana(
         id,
         chosen,
         null,
-        list.map((p, i) => ({ ...p, ordre: i + 1 })),
+        plenes.map((p, i) => ({ ...p, ordre: i + 1 })),
       ),
     onSuccess: async () => {
+      const faltenEquips = chosen === 'junta' && existing?.mena_equips !== 'junta'
       await client.invalidateQueries({ queryKey: gimcanaKeys.all() })
-      back()
+      if (faltenEquips) {
+        setMena(null)
+        setProves(null)
+        setAraEquips(true)
+        return
+      }
+      diuEnTornar({ text: t('junta.dit.gimcanaDesada') })
+      void navigate('/junta', { replace: true })
     },
   })
 
@@ -133,14 +149,21 @@ export function GimcanaFormScreen() {
   // no passi la gent d'un equip a un altre. Un equip sense nom surt buit, amb
   // «Equip N» de placeholder, i no amb el número escrit: desar-lo l'hauria
   // convertit en un nom de debò, que ja no seguiria el número si l'ordre canvia.
+  // Sense cap equip encara, surten dos camps per començar.
+  const desats = (teams.data ?? []).map((team) => ({ id: team.id, nom: team.nom ?? '' }))
   const names: readonly TeamDraft[] =
-    teamNames ?? (teams.data ?? []).map((team) => ({ id: team.id, nom: team.nom ?? '' }))
+    teamNames ?? (chosen === 'junta' && desats.length === 0 ? [{ nom: '' }, { nom: '' }] : desats)
 
   // Treure un equip amb gent es permet, però s'ha de saber.
   const kept = new Set(names.map((n) => n.id))
   const orphaned = (teams.data ?? [])
     .filter((team) => !kept.has(team.id))
     .reduce((sum, team) => sum + team.quants, 0)
+
+  const equipsAPunt = araEquips && teams.data !== undefined
+  useEffect(() => {
+    if (equipsAPunt) equipsRef.current?.scrollIntoView?.({ block: 'center' })
+  }, [equipsAPunt])
 
   // Desar substitueix la llista sencera de proves: sense haver-la llegida, les
   // esborraria totes i les fotos amb elles.
@@ -167,10 +190,11 @@ export function GimcanaFormScreen() {
     )
   }
 
-  const desats = (existing?.proves ?? []).map((p) => `${p.titol}|${String(p.punts)}`).join('\n')
+  const desades = (existing?.proves ?? []).map((p) => `${p.titol}|${String(p.punts)}`).join('\n')
   const dirty =
     (mena !== null && mena !== (existing?.mena_equips ?? 'escoles')) ||
-    (proves !== null && proves.map((p) => `${p.titol}|${String(p.punts)}`).join('\n') !== desats) ||
+    (proves !== null &&
+      proves.map((p) => `${p.titol}|${String(p.punts)}`).join('\n') !== desades) ||
     (teamNames !== null &&
       teamNames.map((n) => n.nom).join('\n') !==
         (teams.data ?? []).map((team) => team.nom ?? '').join('\n'))
@@ -290,8 +314,13 @@ export function GimcanaFormScreen() {
 
         {/* Noms també després d'un sorteig (migració 97), només amb el mode desat. */}
         {existing !== null && chosen !== 'escoles' && chosen === existing.mena_equips ? (
-          <div className="mt-7 border border-surface-5 bg-surface-1 px-8 py-7">
+          <div ref={equipsRef} className="mt-7 border border-surface-5 bg-surface-1 px-8 py-7">
             <p className="text-base font-bold">{t('junta.gimcana.namesTitle')}</p>
+            {araEquips && named.data !== 'desats' ? (
+              <p role="status" className="mt-3 text-md font-bold text-success">
+                {t('junta.gimcana.nowName')}
+              </p>
+            ) : null}
             {/* Desar substitueix la llista: sense haver-la llegida, els esborraria tots. */}
             {teams.data === undefined ? (
               noLlegida(teams) ? (
@@ -407,19 +436,22 @@ export function GimcanaFormScreen() {
         <p className="eyebrow-sm mt-10">{t('junta.gimcana.proves')}</p>
         <div className="mt-4 grid grid-cols-1 gap-4">
           {list.map((p, i) => (
-            <div key={i} className="flex items-center gap-5">
-              <input
-                type="text"
+            <div key={i} className="flex items-start gap-4">
+              <textarea
+                rows={2}
                 value={p.titol}
                 maxLength={120}
                 aria-label={t('junta.gimcana.provaLabel', { n: i + 1 })}
                 placeholder={t('junta.gimcana.provaPlaceholder')}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') e.preventDefault()
+                }}
                 onChange={(e) => {
                   const next = [...list]
                   next[i] = { ...p, titol: e.target.value }
                   setProves(next)
                 }}
-                className={`${INPUT_BOX} min-w-0 flex-1`}
+                className={`${INPUT_BOX} min-w-0 flex-1 resize-none [field-sizing:content]`}
               />
               <input
                 type="number"
@@ -432,7 +464,7 @@ export function GimcanaFormScreen() {
                   next[i] = { ...p, punts: Number(e.target.value) }
                   setProves(next)
                 }}
-                className={`${INPUT_BOX} tabular w-[80px] flex-none`}
+                className={`${INPUT_BOX} tabular w-[68px] flex-none px-2 text-center`}
               />
             </div>
           ))}
@@ -446,19 +478,22 @@ export function GimcanaFormScreen() {
             {t('junta.gimcana.addProva')}
           </Button>
         </div>
-        <p className="mt-5 text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
-          {t('junta.gimcana.provesNote')}
-        </p>
-
         <Button
           className="mt-10"
-          disabled={save.isPending}
+          disabled={save.isPending || plenes.length === 0 || buida !== -1}
           onClick={() => {
             save.mutate()
           }}
         >
-          {t('junta.gimcana.publish')}
+          {t('junta.gimcana.save')}
         </Button>
+        {plenes.length === 0 || buida !== -1 ? (
+          <p className="mt-4 text-md font-semibold text-fg-secondary [text-wrap:pretty]">
+            {buida === -1
+              ? t('junta.gimcana.needsProva')
+              : t('junta.gimcana.provaEmpty', { n: buida + 1 })}
+          </p>
+        ) : null}
 
         {save.isError ? (
           <p role="alert" className="mt-5 text-md font-bold text-error [text-wrap:pretty]">

@@ -2362,7 +2362,7 @@
   "state": {
     "saving": "Guardando…",
     "loading": "Un segundo…",
-    "offline": "Sin conexión",
+    "offline": "Sin cobertura",
     "updating": "Actualizando…"
   },
   "units": {

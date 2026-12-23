@@ -1,7 +1,7 @@
 {
   "name": "app-comi",
   "private": true,
-  "version": "0.1.0",
+  "version": "2.0.0",
   "description": "Mobile-only PWA for a university student association: events, QR check-in at the door, points and rankings.",
   "type": "module",
   "license": "MIT",

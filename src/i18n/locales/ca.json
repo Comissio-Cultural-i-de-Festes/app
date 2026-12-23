@@ -2095,7 +2095,14 @@
       "nightsSub": "El díptic d'entrada i sortida de cada festa",
       "calendar": "Les meves al calendari",
       "calendarSub_one": "La que has dit que sí, d'una tirada",
-      "calendarSub_other": "Les {{count}} a què has dit que sí, d'una tirada"
+      "calendarSub_other": "Les {{count}} a què has dit que sí, d'una tirada",
+      "theme": {
+        "label": "Aspecte",
+        "auto": "Automàtic",
+        "dia": "Clar",
+        "nit": "Fosc",
+        "autoSub": "El mateix que tinguis al mòbil."
+      }
     },
     "footer": "Fet entre classe i classe.",
     "signOutPending": {

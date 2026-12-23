@@ -28,6 +28,11 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* El ressalt del navegador és fora: sense això, res no diu que el toc ha arribat. */
+  :is(a, button):not(.tira-forat):active:not(:disabled) {
+    opacity: 0.65;
+  }
+
   /*
    * Columna de mòbil centrada. L'espai de dalt i de baix el posa cada pantalla, no
    * l'arrel.

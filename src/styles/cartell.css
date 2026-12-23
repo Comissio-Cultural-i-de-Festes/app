@@ -409,9 +409,11 @@
     rotate: -3deg;
   }
 
+  /* El full fa l'alçada del seu text: una pista llarga allarga el cartell. */
   .tapat {
     position: relative;
     container-type: inline-size;
+    display: grid;
     background: var(--paper);
   }
 
@@ -422,8 +424,7 @@
   }
 
   .mur .tapat {
-    min-height: 0;
-    aspect-ratio: 1 / 1.5;
+    min-height: 150cqw;
   }
 
   /* Sencer a dalt d'una pantalla, el full no pot sortir del paper: el que en
@@ -434,20 +435,20 @@
   }
 
   .tapat.cartell-gran .full {
-    inset: 20px 14px 26px;
+    margin: 20px 14px 26px;
     padding: 22px 18px;
     font-size: var(--ds-fs-lg);
   }
 
   .tapat.cartell-fitxa .full {
-    inset: calc(var(--ds-safe-top-min) + 64px) 14px 26px;
+    margin: calc(var(--ds-safe-top-min) + 64px) 14px 26px;
     padding: 22px 18px;
     font-size: var(--ds-fs-lg);
   }
 
   .full {
-    position: absolute;
-    inset: -3px -4px 26px -3px;
+    position: relative;
+    margin: -3px -4px 26px -3px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -635,6 +636,11 @@
     border: 3px solid var(--lletra);
   }
 
+  /* A les petites la lletra és més a prop de la vora. */
+  .tira-forat:not([data-gran]):focus-visible .tira::after {
+    inset: 4px;
+  }
+
   .tira-forat:focus-visible .tira-rastre::after {
     content: '';
     position: absolute;
@@ -666,6 +672,16 @@
   /* De nit la tinta negra quasi és el fons: les tires s'han de veure separades. */
   :root[data-tema='nit'] [data-tinta='negre'] .tira {
     background: oklch(0.29 0.016 36);
+  }
+
+  /* I els cartells negres: sense això el paper es fon amb la paret. */
+  :root[data-tema='nit'] :is(.cartell, .tapat)[data-tinta='negre'] {
+    --paper: oklch(0.25 0.014 36);
+  }
+
+  /* Mentre carrega, tres papers clars i buits enlluernaven. */
+  :root[data-tema='nit'] [aria-busy='true'] .tira {
+    background: var(--ds-surface-3);
   }
 
   .tira::before {

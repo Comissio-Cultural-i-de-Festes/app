@@ -1009,7 +1009,6 @@
     "soci": {
       "backLabel": "La seva fitxa",
       "publicProfile": "Mira el seu perfil",
-      "publicProfileSub": "El que qualsevol soci veu d'aquesta persona.",
       "ledger": {
         "title": "El registre de punts",
         "total": "Total de sempre: {{total}}",
@@ -1018,18 +1017,16 @@
         "empty": "Encara no té cap punt."
       },
       "adjust": {
-        "title": "Ajusta els punts",
-        "lede": "Escriu els punts que falten o que sobren. Queda com una línia nova al registre.",
+        "title": "Dona o treu punts",
         "points": "Punts",
         "pointsHint": "Amb signe. «-20» en treu vint.",
-        "pointsPlaceholder": "-20",
+        "pointsPlaceholder": "20",
         "pointsBad": "Un número enter, que no sigui zero i que no passi de {{max}}.",
         "note": "Motiu",
         "noteHint": "Ho llegirà {{nombre}} al seu perfil.",
         "notePlaceholder": "Comptats dos cops el mateix vespre",
         "noteBad": "Falta el motiu.",
         "event": "Esdeveniment (opcional)",
-        "eventHint": "Opcional.",
         "eventNone": "Cap",
         "save": "Desa l'ajust",
         "paused": "Sense cobertura. S'enviarà quan torni: no tanquis la pantalla.",
@@ -1069,7 +1066,6 @@
         "title": "Proposa un avís",
         "lede": "No compta fins que el valida algú altre de la junta. No es pot esborrar.",
         "tipus": "Què ha passat",
-        "tipusHint": "El catàleg es toca a «El barem».",
         "tipusNone": "Tria'n un",
         "gravetat": "Gravetat",
         "gravetatHint": "Suggerida: {{gravetat}}.",
@@ -1085,7 +1081,6 @@
         "mesuraPlaceholder": "Reunió el dia 3; es compromet a avisar",
         "mesuraBad": "Com a molt {{max}} caràcters.",
         "event": "Esdeveniment (opcional)",
-        "eventHint": "Opcional. Si va ser en una reunió de junta, l'avís s'hi queda i els punts hi van sense esdeveniment.",
         "eventNone": "Cap",
         "save": "Proposa l'avís",
         "sureTitle": "Abans de proposar-lo",
@@ -1095,7 +1090,8 @@
         "sureSeen": "Quan el validi algú altre de la junta, a {{nombre}} li arribarà una notificació i el veurà al seu perfil amb el motiu. No es pot esborrar.",
         "sureCta": "Sí, proposa'l",
         "paused": "Sense cobertura. S'enviarà quan torni.",
-        "done": "Proposat: {{tipus}} per a {{nombre}}."
+        "done": "Proposat: {{tipus}} per a {{nombre}}.",
+        "open": "Posa un avís"
       }
     },
     "proposats": {
@@ -1135,7 +1131,6 @@
       "enllacaCta": "Sí, enllaça'l",
       "form": {
         "title": "Avís pendent",
-        "lede": "Per a algú que encara no té compte. Quan es faci soci amb aquest telèfon, l'avís passarà a ser seu, amb la data de la falta.",
         "nom": "Nom",
         "nomHint": "Com el coneixeu. Només el veu la junta.",
         "nomBad": "Com a molt {{max}} caràcters.",

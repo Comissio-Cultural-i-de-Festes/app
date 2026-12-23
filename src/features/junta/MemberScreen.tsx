@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 
@@ -7,6 +8,7 @@ import { escolaLabel } from '@/features/member/escolaLabel'
 import { memberSubtitle } from '@/features/member/subtitle'
 import { fetchProfile, profileKeys } from '@/features/session/profile'
 import { errorKey } from '@/lib/errors'
+import { Button } from '@/ui/Button/Button'
 import { Chevron } from '@/ui/Chevron/Chevron'
 import { PersonHead, PersonHeadSkeleton } from '@/ui/PersonHead/PersonHead'
 import { ROW, RowBody } from '@/ui/Row/Row'
@@ -18,10 +20,11 @@ import { AvisosBlock } from './AvisosBlock'
 import { EstatSociBlock } from './EstatSociBlock'
 import { ExternBlock } from './ExternBlock'
 import { JuntaHeader } from './JuntaHeader'
+import { LlocAvis } from './llocAvis'
 import { MemberLedgerBlock } from './MemberLedgerBlock'
 
 /**
- * Llibre major, ajust i avisos, en aquest ordre. La barrera és la RLS i `award_points`,
+ * Llibre major, ajust i avisos, en aquest ordre; els dos formularis, un cada cop. La barrera és la RLS i `award_points`,
  * no la ruta. Les baixes també s'hi poden corregir.
  */
 
@@ -32,6 +35,8 @@ export function MemberScreen() {
   const { id } = useParams()
   const userId = id ?? ''
   const jo = useUserId()
+  const [obert, setObert] = useState<'punts' | 'avis' | null>(null)
+  const [llocAvis, setLlocAvis] = useState<HTMLDivElement | null>(null)
 
   const soci = useQuery({
     queryKey: profileKeys.of(userId),
@@ -90,10 +95,7 @@ export function MemberScreen() {
               label={t('junta.soci.backLabel')}
               className={`${ROW} mt-9 border-t border-surface-4 no-underline`}
             >
-              <RowBody
-                title={t('junta.soci.publicProfile')}
-                sub={t('junta.soci.publicProfileSub')}
-              />
+              <RowBody title={t('junta.soci.publicProfile')} />
               <Chevron />
             </MemberLink>
 
@@ -103,9 +105,30 @@ export function MemberScreen() {
                 {t('errors.puntsPropis')}
               </p>
             ) : (
-              <AdjustPointsBlock userId={userId} nombre={dades.nombre} />
+              <>
+                <div className="mt-10 grid grid-cols-2 items-stretch gap-4">
+                  {(['punts', 'avis'] as const).map((quin) => (
+                    <Button
+                      key={quin}
+                      size="sm"
+                      variant={obert === quin ? 'primary' : 'secondary'}
+                      aria-expanded={obert === quin}
+                      onClick={() => setObert(obert === quin ? null : quin)}
+                    >
+                      {t(quin === 'punts' ? 'junta.soci.adjust.title' : 'junta.soci.avis.open')}
+                    </Button>
+                  ))}
+                </div>
+                {/* S'amaguen i no es desmunten: canviar de botó no esborra res. */}
+                <div hidden={obert !== 'punts'}>
+                  <AdjustPointsBlock userId={userId} nombre={dades.nombre} />
+                </div>
+                <div hidden={obert !== 'avis'} ref={setLlocAvis} />
+              </>
             )}
-            <AvisosBlock userId={userId} nombre={dades.nombre} />
+            <LlocAvis value={llocAvis}>
+              <AvisosBlock userId={userId} nombre={dades.nombre} />
+            </LlocAvis>
             <ExternBlock userId={userId} extern={dades.extern} />
             {dades.estat === 'actiu' || dades.estat === 'baixa' ? (
               <EstatSociBlock userId={userId} nombre={dades.nombre} estat={dades.estat} />

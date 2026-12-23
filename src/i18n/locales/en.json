@@ -1009,7 +1009,6 @@
     "soci": {
       "backLabel": "Their record",
       "publicProfile": "See their profile",
-      "publicProfileSub": "What any member sees of them.",
       "ledger": {
         "title": "The points record",
         "total": "All-time total: {{total}}",
@@ -1018,18 +1017,16 @@
         "empty": "No points yet."
       },
       "adjust": {
-        "title": "Adjust the points",
-        "lede": "Enter the points that are missing or extra. It's added as a new line in the log.",
+        "title": "Give or take points",
         "points": "Points",
         "pointsHint": "With a sign. \u201c-20\u201d takes twenty away.",
-        "pointsPlaceholder": "-20",
+        "pointsPlaceholder": "20",
         "pointsBad": "A whole number, not zero, and no larger than {{max}}.",
         "note": "Reason",
         "noteHint": "{{nombre}} will read this on their profile.",
         "notePlaceholder": "Counted twice the same evening",
         "noteBad": "The reason is missing.",
         "event": "Event (optional)",
-        "eventHint": "Optional.",
         "eventNone": "None",
         "save": "Save the adjustment",
         "paused": "No signal. It'll be sent when it's back: keep this screen open.",
@@ -1069,7 +1066,6 @@
         "title": "Propose a warning",
         "lede": "It doesn't count until someone else on the board confirms it. It can't be deleted.",
         "tipus": "What happened",
-        "tipusHint": "The catalogue lives in “The points table”.",
         "tipusNone": "Pick one",
         "gravetat": "Severity",
         "gravetatHint": "Suggested: {{gravetat}}.",
@@ -1085,7 +1081,6 @@
         "mesuraPlaceholder": "Meeting on the 3rd; agreed to let us know",
         "mesuraBad": "At most {{max}} characters.",
         "event": "Event (optional)",
-        "eventHint": "Optional. If it happened at a board meeting, the warning stays with it and the points go without an event.",
         "eventNone": "None",
         "save": "Propose the warning",
         "sureTitle": "Before proposing it",
@@ -1095,7 +1090,8 @@
         "sureSeen": "Once someone else on the board approves it, {{nombre}} will get a notification and see it on their profile with the reason. It can't be deleted.",
         "sureCta": "Yes, propose it",
         "paused": "No signal. It'll be sent when it's back.",
-        "done": "Proposed: {{tipus}} for {{nombre}}."
+        "done": "Proposed: {{tipus}} for {{nombre}}.",
+        "open": "Add a warning"
       }
     },
     "proposats": {
@@ -1135,7 +1131,6 @@
       "enllacaCta": "Yes, link it",
       "form": {
         "title": "Pending warning",
-        "lede": "For someone who doesn't have an account yet. When they join with this phone number, the warning becomes theirs, dated the day it happened.",
         "nom": "Name",
         "nomHint": "However you know them. Only the board sees it.",
         "nomBad": "At most {{max}} characters.",

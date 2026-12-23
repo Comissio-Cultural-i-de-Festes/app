@@ -226,12 +226,9 @@
       "failed": "No s'ha pogut preparar el fitxer. Torna-ho a provar."
     },
     "teaser": {
-      "pushEyebrow": "Avís al mòbil",
       "pushTitle": "Vols que el mòbil t'avisi?",
-      "pushBody": "T'enviarem un sol avís, el dia que es destapi.",
       "pushYes": "Sí, avisa'm",
       "pushNo": "No cal",
-      "pushWhenSub": "El permís del sistema surt després d'aquest «Sí».",
       "pushFail": {
         "unsupported": "Aquest navegador no pot enviar avisos. A l'iPhone, primer has d'afegir l'app a la pantalla d'inici.",
         "unconfigured": "Els avisos al mòbil encara no estan activats.",
@@ -246,7 +243,6 @@
       "inHoursMinutes": "{{hours}} h {{minutes}} m",
       "inMinutes": "{{minutes}} m",
       "rightNow": "Ara mateix",
-      "opensAt": "Es destapa el {{when}}",
       "lead": "Serà el {{when}}.",
       "notYet": "Encara no",
       "notify": "Avisa'm",
@@ -256,7 +252,6 @@
       "waiting_other": "hi estan pendents",
       "done_one": "Fet. T'avisarem.",
       "done_other": "Fet. Ja sou {{count}} esperant l'avís.",
-      "doneSub": "El dia que es destapi sortirà a dalt de la paret.",
       "undo": "Millor no m'avisis",
       "unknown": "No s'ha pogut llegir si ja has demanat l'avís."
     },

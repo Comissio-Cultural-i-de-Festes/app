@@ -980,39 +980,26 @@ function DeleteEvent({ eventId }: { readonly eventId: string }) {
   return (
     <div className="mt-14 border-t border-surface-5 pt-9">
       {asking ? (
-        <>
+        <Confirm
+          cta={t('junta.form.deleteConfirm')}
+          cancel={t('actions.cancel')}
+          busy={remove.isPending}
+          onConfirm={() => {
+            remove.mutate()
+          }}
+          onCancel={() => {
+            setAsking(false)
+          }}
+        >
           <p className="text-md font-bold [text-wrap:pretty]">{t('junta.form.deleteAsk')}</p>
-          <div className="mt-6 flex gap-4">
-            <Button
-              variant="secondary"
-              size="sm"
-              className="flex-1"
-              disabled={remove.isPending}
-              onClick={() => {
-                remove.mutate()
-              }}
-            >
-              {t('junta.form.deleteConfirm')}
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              className="flex-1"
-              onClick={() => {
-                setAsking(false)
-              }}
-            >
-              {t('actions.cancel')}
-            </Button>
-          </div>
-        </>
+        </Confirm>
       ) : (
         <button
           type="button"
           onClick={() => {
             setAsking(true)
           }}
-          className="min-h-[48px] w-full text-center text-md font-bold text-fg underline underline-offset-2"
+          className="min-h-[48px] w-full text-center text-lg font-bold text-fg underline underline-offset-2"
         >
           {t('junta.form.delete')}
         </button>
@@ -1138,32 +1125,20 @@ function PublishedStrip({
       ) : null}
 
       {confirming && !dirty ? (
-        <div className={`border-b border-surface-5 bg-surface-1 py-8 ${GUTTER}`}>
+        <Confirm
+          className={`border-b border-surface-5 bg-surface-1 py-8 ${GUTTER}`}
+          cta={t('junta.form.unpublish')}
+          cancel={t('actions.cancel')}
+          busy={flip.isPending}
+          onConfirm={() => {
+            flip.mutate(false)
+          }}
+          onCancel={() => {
+            setConfirming(false)
+          }}
+        >
           <p className="text-md font-bold [text-wrap:pretty]">{t('junta.form.unpublishAsk')}</p>
-          <div className="mt-6 flex gap-4">
-            <Button
-              variant="secondary"
-              size="sm"
-              className="flex-1"
-              disabled={flip.isPending}
-              onClick={() => {
-                flip.mutate(false)
-              }}
-            >
-              {t('junta.form.unpublish')}
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              className="flex-1"
-              onClick={() => {
-                setConfirming(false)
-              }}
-            >
-              {t('actions.cancel')}
-            </Button>
-          </div>
-        </div>
+        </Confirm>
       ) : null}
 
       {flip.isError ? (

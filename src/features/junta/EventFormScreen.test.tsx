@@ -236,35 +236,47 @@ describe('el que s’ha escrit no es perd sense preguntar', () => {
   })
 })
 
+const fila = (mes: Record<string, unknown> = {}) => ({
+  id: 'e1',
+  titulo: 'Sopar',
+  tipo: 'fiesta',
+  starts_at: '2020-01-10T20:00:00Z',
+  ends_at: '2020-01-10T23:00:00Z',
+  reveal_at: null,
+  published: false,
+  ubicacion: null,
+  descripcion: null,
+  teaser: null,
+  transport_info: null,
+  cover_url: null,
+  plazas: null,
+  precio_cents: 0,
+  puntos: 5,
+  cal_confirmacio: false,
+  te_cotxes: false,
+  abast: 'comi',
+  ...mes,
+})
+
+function obreEditor() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return render(
+    <QueryClientProvider client={client}>
+      <EventFormScreen />
+    </QueryClientProvider>,
+  )
+}
+
+const trobaNom = async (name: string) => {
+  await screen.findByRole('button', { name })
+  return name
+}
+
 describe('un esborrany amb la data passada', () => {
   async function obre() {
     params = { id: 'e1' }
-    fetchEvent.mockResolvedValue({
-      id: 'e1',
-      titulo: 'Sopar',
-      tipo: 'fiesta',
-      starts_at: '2020-01-10T20:00:00Z',
-      ends_at: '2020-01-10T23:00:00Z',
-      reveal_at: null,
-      published: false,
-      ubicacion: null,
-      descripcion: null,
-      teaser: null,
-      transport_info: null,
-      cover_url: null,
-      plazas: null,
-      precio_cents: 0,
-      puntos: 5,
-      cal_confirmacio: false,
-      te_cotxes: false,
-      abast: 'comi',
-    })
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-    render(
-      <QueryClientProvider client={client}>
-        <EventFormScreen />
-      </QueryClientProvider>,
-    )
+    fetchEvent.mockResolvedValue(fila())
+    obreEditor()
     await screen.findByRole('switch', { name: /junta.form.draft/ })
   }
 
@@ -297,5 +309,18 @@ describe('una reunió només de la junta', () => {
     expect(screen.queryByText('junta.form.publishNow')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('junta.form.transport')).not.toBeInTheDocument()
     expect(screen.queryByRole('switch', { name: /junta.form.reveal/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('esborrar', () => {
+  it('pregunta, i el botó que esborra no és com el que ho deixa estar', async () => {
+    params = { id: 'e1' }
+    fetchEvent.mockResolvedValue(fila())
+    obreEditor()
+
+    toca(await trobaNom('junta.form.delete'))
+    const esborra = screen.getByRole('button', { name: 'junta.form.deleteConfirm' })
+    const deixa = screen.getByRole('button', { name: 'actions.cancel' })
+    expect(esborra.className).not.toBe(deixa.className)
   })
 })

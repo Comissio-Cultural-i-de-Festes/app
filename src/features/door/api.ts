@@ -115,7 +115,13 @@ export async function checkIn(request: ScanRequest): Promise<CheckInResult> {
  * no vingui ningú.
  */
 export async function fetchRoster(eventId: string): Promise<RosterRow[]> {
-  return unwrapAs<RosterRow[]>(supabase.rpc('checkin_roster', { p_event_id: eventId }).select('*'))
+  // Columna per columna: la funció torna també el resum del QR de cadascú, que aquí no
+  // serveix de res i és més de la meitat del que es baixa cada trenta segons.
+  return unwrapAs<RosterRow[]>(
+    supabase
+      .rpc('checkin_roster', { p_event_id: eventId })
+      .select('user_id, nombre, escola, curs, estado, pagado, checked_in'),
+  )
 }
 
 /**

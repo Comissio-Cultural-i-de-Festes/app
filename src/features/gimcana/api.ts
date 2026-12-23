@@ -82,11 +82,7 @@ export interface QueueRow {
   readonly escola: string | null
   readonly quan: string
   readonly a_la_cua: number
-  /**
-   * Quan la foto va deixar de comptar (migració 91): la gimcana fa més de trenta
-   * dies que es va tancar. Opcional perquè el paquet i la base es despleguen per
-   * separat, i contra una base d'abans de la 91 la columna no hi és.
-   */
+  /** Data en què la foto va deixar de comptar (migració 91). Opcional per a bases anteriors. */
   readonly foto_esborrada_at?: string | null
 }
 
@@ -163,18 +159,11 @@ export async function fetchPeople(gimcanaId: string): Promise<PersonRow[]> {
     p_gimcana_id: gimcanaId,
   })
   if (error) throw new DbError(error)
-  // Els tipus generats diuen `string` a `avatar_url` i `equip_id` perquè una
-  // funció que torna una taula no declara què pot ser nul. `PersonRow` diu la
-  // veritat (qui no té foto, qui no té equip) i el tipus generat hi encaixa.
+  // Els tipus generats diuen `string` a `avatar_url` i `equip_id`, però poden ser nuls.
   return data ?? []
 }
 
-/**
- * Posa algú en un equip, el mou, o el treu si `equipId` és `null`.
- *
- * Torna l'estat del servidor: `fet`, o `no_hi_es` / `no_es_tria` quan l'equip
- * ja no hi és o la gimcana ha passat a mode escoles mentre es mirava.
- */
+/** Posa, mou o treu (`equipId` null) algú d'un equip. Torna `fet`, `no_hi_es` o `no_es_tria`. */
 export async function setTeam(
   gimcanaId: string,
   userId: string,
@@ -213,9 +202,7 @@ export async function submitProva(provaId: string, photo: Blob): Promise<string>
   let item: QueuedProva
   let saved: boolean
   try {
-    // Encongida abans de desar-la a la cua i no després: guardar el fotograma
-    // sencer de la càmera seria omplir IndexedDB de megues que ningú mirarà a
-    // aquella mida, i la junta la mira en un telèfon.
+    // S'encongeix abans de desar-la a la cua, per no omplir IndexedDB.
     const small = await galleryImage(photo)
     item = { id, provaId, photo: small, at: Date.now(), tries: 0 }
     saved = await put(PROVES, item)
@@ -228,9 +215,7 @@ export async function submitProva(provaId: string, photo: Blob): Promise<string>
     return await send(item)
   } catch (cause) {
     if (isPermanent(cause)) throw cause
-    // `put` de la cua no peta: sense IndexedDB —mode privat, quota, disc ple—
-    // torna `false`. Si l'enviament ha fallat i la foto no és a la cua,
-    // «desada» seria mentida: ningú no la tornarà a intentar.
+    // `put` no llança: sense IndexedDB (mode privat, quota) torna `false` i «desada» seria mentida.
     if (!saved) throw new NotSaved(cause)
     throw cause
   }
@@ -291,10 +276,7 @@ export class NoTeamYet extends Error {
   }
 }
 
-/**
- * Sessió local i no `getUser()`, per la quota d'Auth per IP a la wifi compartida. Sense
- * sessió la foto es queda a la cua.
- */
+/** `getSession` i no `getUser`, per la quota d'Auth per IP a la wifi compartida. */
 async function localUserId(): Promise<string> {
   const { data } = await supabase.auth.getSession()
   const id = data.session?.user.id
@@ -350,10 +332,8 @@ export async function fetchQueue(eventId: string): Promise<QueueRow[]> {
 }
 
 export async function decideProva(id: string, val: boolean, motiu?: string): Promise<string> {
-  // Els tipus generats diuen `string | undefined` perquè el paràmetre té valor
-  // per defecte. Null i undefined arriben igual a Postgres, però amb
-  // exactOptionalPropertyTypes s'han de dir diferent — el mateix parany que a
-  // check_in_here.
+  // Amb `exactOptionalPropertyTypes`, el paràmetre amb valor per defecte demana `undefined`, no
+  // null.
   const { data, error } = await supabase.rpc('admin_decide_prova', {
     p_enviament_id: id,
     p_val: val,
@@ -369,11 +349,7 @@ export async function undoProva(id: string): Promise<void> {
 }
 
 export interface ProvaDraft {
-  /**
-   * La prova que ja existeix, si n'és una. Des de la 97 el servidor la
-   * conserva (i amb ella les fotos) en comptes d'esborrar-la i fer-ne una de
-   * nova; sense `id` és una prova nova.
-   */
+  /** Amb `id` és una prova existent, i des de la migració 97 conserva les fotos. */
   readonly id?: string
   readonly titol: string
   readonly descripcio: string
@@ -402,10 +378,7 @@ export interface TeamDraft {
   readonly nom: string
 }
 
-/**
- * Per id i no per posició, perquè en treure un equip els altres no canviïn de nom
- * (migració 97).
- */
+/** Per id, perquè en treure un equip els altres no canviïn de nom (migració 97). */
 export async function saveTeams(gimcanaId: string, equips: readonly TeamDraft[]): Promise<string> {
   const { data, error } = await supabase.rpc('admin_edit_teams', {
     p_gimcana_id: gimcanaId,

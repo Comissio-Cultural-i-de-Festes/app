@@ -80,9 +80,7 @@ describe('enviar una prova', () => {
     expect(store.size).toBe(0)
   })
 
-  // `submit_prova` (migració 95) només accepta aquest camí, lletra per
-  // lletra: la carpeta de la prova, la de qui envia i un uuid. Si el client
-  // l'escrivís d'una altra manera, totes les proves tornarien un 22023.
+  // `submit_prova` (migració 95) només accepta aquest camí exacte; si no, torna 22023.
   it('puja i envia el mateix camí, amb la forma que demana el servidor', async () => {
     getSession.mockResolvedValue({ data: { session: { user: { id: USER } } }, error: null })
 
@@ -96,8 +94,7 @@ describe('enviar una prova', () => {
     )
   })
 
-  // Un camí que el servidor no reconeix no és una xarxa caiguda: el botó ho
-  // ha de dir, i no l'avís de «desada, sortirà sola».
+  // Un camí refusat s'ha de mostrar com a error, sense l'avís de «desada».
   it('un camí refusat surt com a refús, amb la seva pista', async () => {
     getSession.mockResolvedValue({ data: { session: { user: { id: USER } } }, error: null })
     rpc.mockResolvedValue({
@@ -144,10 +141,7 @@ describe('buidar la cua', () => {
     expect(getUser).not.toHaveBeenCalled()
   })
 
-  // Vist contra la passarel·la local: amb la sessió perduda la petició surt
-  // com a `anon`, que no pot executar `submit_prova`, i la resposta és 42501
-  // «permission denied for function». És de qui crida, no de la foto: quan
-  // torna la sessió, la mateixa foto entra. Esborrar-la era perdre-la.
+  // Amb la sessió perduda la petició surt com a `anon` i torna 42501. La foto s'ha de conservar.
   it('si la sessió canvia de persona a mig fer, la resta es queda', async () => {
     const row = { tries: 0, provaId: PROVA, photo, owner: USER }
     store.set('r1', { ...row, id: 'r1' })

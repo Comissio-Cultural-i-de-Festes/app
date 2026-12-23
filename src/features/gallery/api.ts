@@ -3,18 +3,8 @@ import { EVENT_PHOTOS, galleryImage, removeObjects, thumbnail } from '@/lib/stor
 import { supabase } from '@/lib/supabase'
 
 /**
- * Les fotos d'una activitat.
- *
- * DUES FILES PER FOTO NO, DOS CAMINS PER FILA. La bona i la miniatura viuen a
- * la mateixa fila i a la mateixa carpeta, o sigui que comparteixen permís: no
- * hi ha manera de pujar una miniatura on no es pot pujar la seva foto, i
- * esborrar-ne una esborra les dues.
- *
- * L'ORDRE D'ESCRIPTURA IMPORTA, i és el mateix que fan les fotos de porta:
- * primer els objectes, després la fila que hi apunta. Al revés, una fila
- * apuntaria a un fitxer que potser no arriba mai. Si la fila falla, els
- * objectes es treuen — un fitxer orfe a un bucket no el troba ningú i es paga
- * per sempre.
+ * La foto i la miniatura van a la mateixa fila i carpeta. Primer es pugen els objectes i després la
+ * fila; si la fila falla, es treuen.
  */
 
 export interface GalleryPhoto {
@@ -54,22 +44,14 @@ export async function fetchPhotoCount(eventId: string): Promise<PhotoCount> {
   return data?.[0] ?? { quantes: 0, persones: 0 }
 }
 
-/**
- * Puja una foto i la deixa penjada.
- *
- * D'una en una i no totes alhora: quinze peticions en paral·lel sobre el wifi
- * d'una sala amb dues-centes persones és la manera de fer que no n'arribi cap.
- * Qui crida això les encadena.
- */
+/** Qui ho crida les puja d'una en una, que la wifi d'una sala plena no n'aguanta més. */
 export async function uploadPhoto(file: File, eventId: string, userId: string): Promise<void> {
   const stamp = `${String(Date.now())}${String(Math.floor(Math.random() * 1000))}`
   const base = `${eventId}/${userId}/${stamp}`
   const path = `${base}.jpg`
   const thumbPath = `${base}.thumb.jpg`
 
-  // Sempre re-codificades, i no només encongides: el bucket refusa qualsevol
-  // cosa que no sigui JPEG o WebP, i una foto que arriba ja petita se saltaria
-  // el camí que la convertiria.
+  // Sempre re-codificades: el bucket només accepta JPEG i WebP.
   const big = await galleryImage(file)
   const small = await thumbnail(big)
 
@@ -97,19 +79,12 @@ export async function uploadPhoto(file: File, eventId: string, userId: string): 
   }
 }
 
-/**
- * Esborra una foto.
- *
- * La fila primer i els objectes després, al revés de pujar-la: si la fila se'n
- * va i el fitxer es queda, ningú el pot trobar; si el fitxer se'n va i la fila
- * es queda, la graella ensenya un forat.
- */
+/** Primer la fila i després els objectes, perquè la graella no quedi amb un forat. */
 export async function deletePhoto(photo: GalleryPhoto): Promise<void> {
   const { error } = await supabase.from('event_photos').delete().eq('id', photo.id)
   if (error) throw new DbError(error)
-  // Per `removeObjects`, perquè la URL signada de la miniatura se'n vagi amb
-  // ella. Un error aquí no és de la pantalla: la fila ja no hi és, i el que
-  // quedi ho recull l'escombrada diària (migració 91).
+  // `removeObjects` treu també la URL signada. El que quedi ho recull l'escombrada diària (migració
+  // 91).
   await removeObjects(EVENT_PHOTOS, [photo.path, photo.thumb_path]).catch(() => [])
 }
 

@@ -5,33 +5,9 @@ import { brand } from '@/config/brand'
 import { LegalSection, LegalShell } from './LegalShell'
 
 /**
- * La política de privadesa.
- *
- * ESCRITA DES DE L'ESQUEMA I NO D'UNA PLANTILLA. Cada frase d'aquí surt del que
- * la base de dades guarda de debò —les polítiques d'`04_rls.sql`, els grants de
- * columna de `03_grants.sql` i el que tornen les funcions `definer`—, i per això
- * diu coses que una plantilla no diria: que el directori és obert entre socis,
- * que treure's del rànquing no amaga els punts, o que tret del registre i de
- * les dades de viatger res no s'esborra sol.
- *
- * EL QUE VOL DIR QUE ÉS CODI I NO UN DOCUMENT: si canvia qui pot llegir una
- * taula, aquest text queda mentint i no hi ha cap prova que ho detecti. Qualsevol
- * migració que toqui una política o un grant s'ha de llegir també des d'aquí.
- *
- * ELS APARTATS SÓN DADES i no JSX repetit quinze vegades: així afegir-ne un és
- * una línia aquí i tres claus al locale, i no hi ha manera d'oblidar-se un
- * paràgraf pel camí.
- *
- * EL PREFIX DE LES CLAUS VA ESCRIT SENCER a la plantilla —`legal.privacyBody.`
- * i no una variable— perquè el test de claus mortes llegeix el prefix fix d'un
- * `t(\`…\${…}\`)`. Amb una variable no en veuria cap i donaria tot el document
- * per inabastable.
- *
- * QUI RESPON SURT DE LA CONFIGURACIÓ, no del locale: `i18n-parity` rebutja el
- * nom de l'associació dins d'un fitxer de traducció, precisament perquè qui
- * bifurqui el repositori no se l'hereti. I el que no estigui posat es diu, no
- * s'amaga: una política amb un forat visible és honesta, i una que se salta la
- * línia fa pensar que no hi havia res a dir.
+ * Escrita a partir de l'esquema: tota migració que toqui una política o un grant s'ha de repassar
+ * aquí.
+ * El prefix `legal.privacyBody.` va sencer pel test de claus mortes.
  */
 
 interface Apartat {
@@ -58,9 +34,7 @@ const SECTIONS: readonly Apartat[] = [
 export function PrivacyScreen() {
   const { t } = useTranslation()
 
-  // Els quatre es passen a tots els paràgrafs encara que només dos els facin
-  // servir: i18next ignora el que no li demana la cadena, i així afegir una
-  // menció de qui respon a un altre apartat no obliga a tocar res d'aquí.
+  // Es passen tots quatre a cada paràgraf: i18next ignora el que no fa servir.
   const qui = {
     entity: brand.legal.entity === '' ? t('legal.pending') : brand.legal.entity,
     taxId: brand.legal.taxId === '' ? t('legal.pending') : brand.legal.taxId,

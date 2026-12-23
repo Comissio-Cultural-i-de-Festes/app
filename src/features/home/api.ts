@@ -8,13 +8,7 @@ import { alCartell, jaHiVamSer } from './finestra'
 import type { EventSummary } from './summary'
 
 /**
- * Què llegeix la pantalla d'inici.
- *
- * Una fila de `events_public` és un esdeveniment sencer: la meitat sempre
- * pública més les columnes de detall, que tornen NULL fins a reveal_at perquè
- * la fila filla queda filtrada per la seva pròpia política. Aquí no hi ha cap
- * bifurcació sobre si quelcom està revelat: `revelat` ho diu, i els camps que
- * falten simplement hi són absents.
+ * Les columnes de detall d'`events_public` són null fins a `reveal_at`; `revelat` diu si ja hi són.
  */
 
 export type { EventRow }
@@ -113,13 +107,7 @@ export async function setAnswer(eventId: string, estado: Answer): Promise<Answer
 
 // ── derivat, i provat pel seu compte ──────────────────────────────────────
 
-/**
- * Places lliures encara, o null quan l'esdeveniment no té límit.
- *
- * Mai no és negatiu: un passavolant fitxat a la porta empeny el recompte per
- * sobre del límit legítimament, i «queden -2 places» no és una cosa per
- * mostrar a ningú.
- */
+/** Mai negatiu: els fitxats a la porta poden passar del límit. */
 export function placesLeft(event: EventRow, going: number): number | null {
   if (event.plazas === null) return null
   return Math.max(0, event.plazas - going)

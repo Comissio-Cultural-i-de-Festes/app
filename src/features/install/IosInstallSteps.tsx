@@ -4,15 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { SafariShareSheetMock, SafariToolbarMock } from './IosMocks'
 
 /**
- * Els dos passos del Safari, en un sol lloc.
- *
- * Els diu la pantalla d'instal·lació i els torna a dir la targeta de l'Inici,
- * per a qui ha entrat amb una invitació i no ha vist la pantalla. Dues còpies
- * serien dues explicacions que un dia diuen coses diferents del mateix Safari.
- *
- * Els textos no depenen de la versió d'iOS: no diuen on és la icona de
- * compartir (a baix o a dalt segons la barra) ni què hi ha al voltant de
- * «Afegeix a la pantalla d'inici», que és l'única etiqueta que no ha canviat.
+ * Els dos passos del Safari, per a la pantalla i la targeta. Els textos no depenen de la versió
+ * d'iOS.
  */
 
 interface StepProps {

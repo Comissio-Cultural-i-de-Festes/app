@@ -5,14 +5,7 @@ import type { Locale } from '@/i18n/locales'
 
 import { movementLine } from './movementLine'
 
-/**
- * La línia pulsant sota el botó d'apuntar-se.
- *
- * Contra les traduccions reals i no contra un stub, perquè el que pot anar
- * malament aquí és el text i no el codi: la primera versió deia «Bravo i Echo
- * i 2 més s'han apuntat avui», amb la conjunció dues vegades, i cap quantitat
- * de proves amb una `t` falsa no ho hauria detectat.
- */
+/** Amb les traduccions reals: l'error possible és al text, com una conjunció repetida. */
 
 const NAMES = ['Alfa Bravo', 'Charlie Delta', 'Echo Foxtrot', 'Golf Hotel']
 

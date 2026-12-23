@@ -928,7 +928,8 @@
       "moveAsk_other": "{{count}} persones ja hi van fitxar. Si canvies la data, mous aquesta festa. Per fer-ne una de nova, repeteix-la.",
       "moveUnknown": "Si canvies la data, mous aquesta festa amb tot el que hi ha. Per fer-ne una de nova, repeteix-la.",
       "copyGeoFailed": "No s'ha pogut copiar el punt del mapa. Torna a triar el lloc.",
-      "ideaStillOpen": "La idea no s'ha pogut acceptar i continua a Idees."
+      "ideaStillOpen": "La idea no s'ha pogut acceptar i continua a Idees.",
+      "more": "Més opcions"
     },
     "config": {
       "saved": "Desat.",
@@ -1493,7 +1494,6 @@
       "clear": "Treu el punt",
       "noFix": "No s'ha pogut saber on ets. Tria un resultat o enganxa les coordenades.",
       "paste": "Coordenades",
-      "pasteHint": "Per si la cerca no troba el lloc: copia-les d'on sigui i posa-les aquí.",
       "radius": "Radi (m)",
       "radiusNote": "50 per a un bar, 300 per a una finca.",
       "metres_one": "{{count}} m",

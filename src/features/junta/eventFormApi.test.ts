@@ -16,7 +16,7 @@ vi.mock('@/lib/supabase', () => {
   return { supabase: { from: () => consulta } }
 })
 
-const { fetchTemplates, fromLocalInput, toLocalInput } = await import('./eventFormApi')
+const { fetchTemplates, fromLocalInput, movedEnd, toLocalInput } = await import('./eventFormApi')
 
 /**
  * Les dues funcions entre un `datetime-local` i un `timestamptz`.
@@ -83,5 +83,19 @@ describe('d’on es pot copiar', () => {
     await fetchTemplates(true)
 
     expect(crides).toContainEqual(['eq', 'tipo', 'reunio'])
+  })
+})
+
+describe('el final segueix l’inici', () => {
+  it('una reunió sense final dura hora i mitja', () => {
+    expect(movedEnd('', '', '2030-01-10T18:00', true)).toBe('2030-01-10T19:30')
+  })
+
+  it('amb l’inici a mig escriure, el final no es toca', () => {
+    expect(movedEnd('2030-01-10T18:00', '2030-01-10T20:00', '', false)).toBe('2030-01-10T20:00')
+  })
+
+  it('un final ja escrit i posterior es respecta', () => {
+    expect(movedEnd('', '2030-01-12T20:00', '2030-01-10T18:00', false)).toBe('2030-01-12T20:00')
   })
 })

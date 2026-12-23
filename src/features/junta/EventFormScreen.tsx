@@ -22,12 +22,13 @@ import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 import { AvisaElGrup } from './AvisaElGrup'
 import { EinesBlock } from './EinesBlock'
 import { EventPreview, type PreviewData } from './EventPreview'
-import { GeoPicker } from './GeoPicker'
+import { DEFAULT_RADIUS, GeoAvancat, GeoPicker } from './GeoPicker'
 import { HoresStrip } from './HoresStrip'
 import { Notice } from '@/ui/Notice/Notice'
 import { useBack } from '@/lib/useBack'
 
 import { DemanaViatgerBlock } from './DemanaViatgerBlock'
+import { fetchDemanaViatger, viatgerKeys } from '@/features/event/viatgerApi'
 import { diuEnTornar } from './dit'
 import { Field, INPUT, INPUT_BOX } from './formBits'
 import { JuntaHeader } from './JuntaHeader'
@@ -44,6 +45,7 @@ import {
   fetchTemplates,
   fromLocalInput,
   type Geo,
+  movedEnd,
   saveEvent,
   saveGeo,
   setPublished,
@@ -165,6 +167,13 @@ function EventForm() {
   const [now] = useState(() => Date.now())
   const [requestId] = useState(() => crypto.randomUUID())
 
+  const [more, setMore] = useState<boolean | null>(null)
+  const traveller = useQuery({
+    queryKey: viatgerKeys.demana(id ?? ''),
+    queryFn: () => fetchDemanaViatger(id ?? ''),
+    enabled: editing,
+  })
+
   const covers = useCovers([form.cover_url])
   const coverPreview = cover?.url ?? covers.data?.get(form.cover_url ?? '') ?? null
 
@@ -261,6 +270,23 @@ function EventForm() {
   const pointsBad =
     !(isMeeting && form.abast === 'junta') && form.puntos !== '' && !(Number(form.puntos) >= 0)
 
+  const defaultPoints =
+    points.data?.find((v) => v.mena === 'tipus_esdeveniment' && v.clau === form.tipo)?.punts ?? null
+
+  // «Més opcions» surt oberta si a dins hi ha res que no sigui el de sèrie.
+  const house = form.tipo === 'casa_rural'
+  const changed =
+    (form.puntos !== '' && defaultPoints !== null && Number(form.puntos) !== defaultPoints) ||
+    (!isMeeting &&
+      ((geo !== null && geo.radi_m !== DEFAULT_RADIUS) ||
+        form.cal_confirmacio !== house ||
+        form.te_cotxes !== house ||
+        form.transport_info.trim() !== '' ||
+        form.reveal_at !== '' ||
+        form.teaser !== '' ||
+        traveller.data === true))
+  const showMore = pointsBad || revealBad || (more ?? changed)
+
   const missing = [
     form.titulo.trim() === '' ? t('junta.form.missingName') : null,
     form.starts_at === '' ? t('junta.form.missingStart') : null,
@@ -348,9 +374,6 @@ function EventForm() {
   // crear-ne una. Oferir «guarda i plega» aquí permetria que un toc tragués un
   // esdeveniment en viu de la pantalla d'inici de tothom sense avisar-ho.
   const live = editing && existing.data?.published === true
-  const defaultPoints =
-    points.data?.find((v) => v.mena === 'tipus_esdeveniment' && v.clau === form.tipo)?.punts ?? null
-
   // Un id sense fila no pot caure en un formulari buit: en desar crearia un segon
   // esdeveniment.
   const origin = copia !== null ? copied : ideaId !== null ? ideas : null
@@ -624,7 +647,12 @@ function EventForm() {
               type="datetime-local"
               value={form.starts_at}
               onChange={(e) => {
-                setForm({ ...form, starts_at: e.target.value })
+                const starts = e.target.value
+                setForm({
+                  ...form,
+                  starts_at: starts,
+                  ends_at: movedEnd(form.starts_at, form.ends_at, starts, isMeeting),
+                })
               }}
               className={INPUT}
               aria-label={t('junta.form.starts')}
@@ -667,7 +695,7 @@ function EventForm() {
             }}
           />
 
-          <div className={isMeeting ? '' : 'grid grid-cols-3 gap-4'}>
+          <div className={isMeeting ? 'hidden' : 'grid grid-cols-2 gap-4'}>
             {isMeeting ? null : (
               <Field label={t('junta.form.places')}>
                 <input
@@ -705,27 +733,6 @@ function EventForm() {
                 {priceBad ? warning('price', t('junta.form.priceBad')) : null}
               </Field>
             )}
-            {isMeeting && form.abast === 'junta' ? null : (
-              <Field
-                label={t('junta.form.points')}
-                {...(isMeeting ? { hint: t('junta.form.pointsMeetingHint') } : {})}
-              >
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  value={form.puntos}
-                  onChange={(e) => {
-                    setForm({ ...form, puntos: e.target.value })
-                  }}
-                  placeholder={defaultPoints === null ? '' : String(defaultPoints)}
-                  className={isMeeting ? `${INPUT_BOX} w-[96px]` : INPUT}
-                  aria-label={t('junta.form.points')}
-                  {...invalid(pointsBad, 'points')}
-                />
-                {pointsBad ? warning('points', t('junta.form.pointsBad')) : null}
-              </Field>
-            )}
           </div>
 
           {/* Les hores de la memòria. Només en editar: la tira desa amb la seva
@@ -747,74 +754,6 @@ function EventForm() {
             </Notice>
           ) : null}
 
-          {isMeeting ? null : (
-            <Field label={t('junta.form.confirm')} hint={t('junta.form.confirmHint')}>
-              <button
-                type="button"
-                aria-pressed={form.cal_confirmacio}
-                onClick={() => {
-                  setForm({ ...form, cal_confirmacio: !form.cal_confirmacio })
-                }}
-                className={
-                  'mt-4 flex min-h-[56px] w-full items-center gap-5 px-6 py-4 text-left ' +
-                  (form.cal_confirmacio
-                    ? 'border-[1.5px] border-brand-cta bg-[var(--ds-bg-live)]'
-                    : 'border-[1.5px] border-surface-7 bg-surface-1')
-                }
-              >
-                <span
-                  aria-hidden="true"
-                  className={
-                    'grid size-[24px] flex-none place-items-center border-[1.5px] text-sm font-bold ' +
-                    (form.cal_confirmacio
-                      ? 'border-brand-cta bg-brand-cta text-on-brand'
-                      : 'border-surface-7 text-transparent')
-                  }
-                >
-                  ✓
-                </span>
-                <span className="min-w-0 flex-1 text-md font-bold [text-wrap:pretty]">
-                  {t('junta.form.confirmOn')}
-                </span>
-              </button>
-            </Field>
-          )}
-
-          {isMeeting ? null : (
-            <Field label={t('junta.form.cars')} hint={t('junta.form.carsHint')}>
-              <button
-                type="button"
-                aria-pressed={form.te_cotxes}
-                onClick={() => {
-                  setForm({ ...form, te_cotxes: !form.te_cotxes })
-                }}
-                className={
-                  'mt-4 flex min-h-[56px] w-full items-center gap-5 px-6 py-4 text-left ' +
-                  (form.te_cotxes
-                    ? 'border-[1.5px] border-brand-cta bg-[var(--ds-bg-live)]'
-                    : 'border-[1.5px] border-surface-7 bg-surface-1')
-                }
-              >
-                <span
-                  aria-hidden="true"
-                  className={
-                    'grid size-[24px] flex-none place-items-center border-[1.5px] text-sm font-bold ' +
-                    (form.te_cotxes
-                      ? 'border-brand-cta bg-brand-cta text-on-brand'
-                      : 'border-surface-7 text-transparent')
-                  }
-                >
-                  ✓
-                </span>
-                <span className="min-w-0 flex-1 text-md font-bold [text-wrap:pretty]">
-                  {t('junta.form.carsOn')}
-                </span>
-              </button>
-            </Field>
-          )}
-
-          <DemanaViatgerBlock eventId={editing ? (id ?? null) : null} tipo={form.tipo} />
-
           <Field label={t('junta.form.description')}>
             <textarea
               value={form.descripcion}
@@ -829,34 +768,153 @@ function EventForm() {
             />
           </Field>
 
-          {isMeeting ? null : (
-            <Field label={t('junta.form.transport')}>
-              <textarea
-                value={form.transport_info}
-                onChange={(e) => {
-                  setForm({ ...form, transport_info: e.target.value })
+          {juntaOnly ? null : (
+            <>
+              <button
+                type="button"
+                aria-expanded={showMore}
+                onClick={() => {
+                  setMore(!showMore)
                 }}
-                rows={3}
-                placeholder={t('junta.form.transportPlaceholder')}
-                className={`${INPUT} resize-y`}
-                aria-label={t('junta.form.transport')}
-                maxLength={500}
-              />
-            </Field>
+                className="mb-9 flex min-h-[56px] w-full items-center justify-between gap-5 border-y border-surface-5 text-left text-lg font-bold text-fg"
+              >
+                {t('junta.form.more')}
+                <span aria-hidden="true">{showMore ? '−' : '+'}</span>
+              </button>
+              {/* Amagat i no desmuntat. Qui hi toca res el deixa obert. */}
+              <div
+                hidden={!showMore}
+                onClickCapture={() => {
+                  setMore(true)
+                }}
+              >
+                {isMeeting ? null : (
+                  <GeoAvancat
+                    value={geo}
+                    onChange={(next) => {
+                      setGeoEdits({ value: next })
+                    }}
+                  />
+                )}
+                {isMeeting && form.abast === 'junta' ? null : (
+                  <Field
+                    label={t('junta.form.points')}
+                    {...(isMeeting ? { hint: t('junta.form.pointsMeetingHint') } : {})}
+                  >
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min={0}
+                      value={form.puntos}
+                      onChange={(e) => {
+                        setForm({ ...form, puntos: e.target.value })
+                      }}
+                      placeholder={defaultPoints === null ? '' : String(defaultPoints)}
+                      className={`${INPUT_BOX} w-[96px]`}
+                      aria-label={t('junta.form.points')}
+                      {...invalid(pointsBad, 'points')}
+                    />
+                    {pointsBad ? warning('points', t('junta.form.pointsBad')) : null}
+                  </Field>
+                )}
+                {isMeeting ? null : (
+                  <Field label={t('junta.form.confirm')} hint={t('junta.form.confirmHint')}>
+                    <button
+                      type="button"
+                      aria-pressed={form.cal_confirmacio}
+                      onClick={() => {
+                        setForm({ ...form, cal_confirmacio: !form.cal_confirmacio })
+                      }}
+                      className={
+                        'mt-4 flex min-h-[56px] w-full items-center gap-5 px-6 py-4 text-left ' +
+                        (form.cal_confirmacio
+                          ? 'border-[1.5px] border-brand-cta bg-[var(--ds-bg-live)]'
+                          : 'border-[1.5px] border-surface-7 bg-surface-1')
+                      }
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={
+                          'grid size-[24px] flex-none place-items-center border-[1.5px] text-sm font-bold ' +
+                          (form.cal_confirmacio
+                            ? 'border-brand-cta bg-brand-cta text-on-brand'
+                            : 'border-surface-7 text-transparent')
+                        }
+                      >
+                        ✓
+                      </span>
+                      <span className="min-w-0 flex-1 text-md font-bold [text-wrap:pretty]">
+                        {t('junta.form.confirmOn')}
+                      </span>
+                    </button>
+                  </Field>
+                )}
+
+                {isMeeting ? null : (
+                  <Field label={t('junta.form.cars')} hint={t('junta.form.carsHint')}>
+                    <button
+                      type="button"
+                      aria-pressed={form.te_cotxes}
+                      onClick={() => {
+                        setForm({ ...form, te_cotxes: !form.te_cotxes })
+                      }}
+                      className={
+                        'mt-4 flex min-h-[56px] w-full items-center gap-5 px-6 py-4 text-left ' +
+                        (form.te_cotxes
+                          ? 'border-[1.5px] border-brand-cta bg-[var(--ds-bg-live)]'
+                          : 'border-[1.5px] border-surface-7 bg-surface-1')
+                      }
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={
+                          'grid size-[24px] flex-none place-items-center border-[1.5px] text-sm font-bold ' +
+                          (form.te_cotxes
+                            ? 'border-brand-cta bg-brand-cta text-on-brand'
+                            : 'border-surface-7 text-transparent')
+                        }
+                      >
+                        ✓
+                      </span>
+                      <span className="min-w-0 flex-1 text-md font-bold [text-wrap:pretty]">
+                        {t('junta.form.carsOn')}
+                      </span>
+                    </button>
+                  </Field>
+                )}
+
+                <DemanaViatgerBlock eventId={editing ? (id ?? null) : null} tipo={form.tipo} />
+
+                {isMeeting ? null : (
+                  <Field label={t('junta.form.transport')}>
+                    <textarea
+                      value={form.transport_info}
+                      onChange={(e) => {
+                        setForm({ ...form, transport_info: e.target.value })
+                      }}
+                      rows={3}
+                      placeholder={t('junta.form.transportPlaceholder')}
+                      className={`${INPUT} resize-y`}
+                      aria-label={t('junta.form.transport')}
+                      maxLength={500}
+                    />
+                  </Field>
+                )}
+                {isMeeting ? null : (
+                  <RevealBlock
+                    form={form}
+                    locale={locale}
+                    onChange={(next) => {
+                      setForm(next)
+                    }}
+                  />
+                )}
+              </div>
+            </>
           )}
         </section>
 
         <div className="lg:col-start-2 lg:row-start-2">
-          {isMeeting ? null : (
-            <RevealBlock
-              form={form}
-              locale={locale}
-              onChange={(next) => {
-                setForm(next)
-              }}
-            />
-          )}
-
           <section className={`pt-12 ${GUTTER}`}>
             {open?.kind === 'move' ? (
               <Confirm
@@ -1433,7 +1491,7 @@ function RevealBlock({
   const errorId = useId()
 
   return (
-    <section className={`border-y border-surface-7 py-9 ${GUTTER}`}>
+    <section className="mb-9 border-y border-surface-7 py-9">
       <button
         type="button"
         role="switch"

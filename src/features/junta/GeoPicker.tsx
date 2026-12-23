@@ -22,7 +22,7 @@ export interface Geo {
   readonly radi_m: number
 }
 
-const DEFAULT_RADIUS = 150
+export const DEFAULT_RADIUS = 150
 /**
  * La base admet fins a 2.000 m, però així la franja útil (50-300) no es podria afinar.
  */
@@ -49,9 +49,6 @@ export function GeoPicker({
   const { t } = useTranslation()
   const [results, setResults] = useState<Place[]>([])
   const [searching, setSearching] = useState(false)
-  const [locating, setLocating] = useState(false)
-  const [failed, setFailed] = useState(false)
-  const [coords, setCoords] = useState('')
   // Deixa de buscar quan s'acaba de triar: sense això, el text que hi posa la
   // tria torna a disparar la cerca i la llista reapareix sota el resultat.
   const quiet = useRef(false)
@@ -91,23 +88,6 @@ export function GeoPicker({
     onWhere(place.label)
     onChange({ lat: place.lat, lng: place.lng, radi_m: radius })
     setResults([])
-    setCoords('')
-    setFailed(false)
-  }
-
-  const here = async () => {
-    setLocating(true)
-    setFailed(false)
-    try {
-      const fix = await getFix()
-      onChange({ lat: fix.lat, lng: fix.lng, radi_m: radius })
-      setResults([])
-      setCoords('')
-    } catch {
-      setFailed(true)
-    } finally {
-      setLocating(false)
-    }
   }
 
   return (
@@ -176,93 +156,126 @@ export function GeoPicker({
               />
             </Suspense>
           )}
-
-          <div className="mt-6 flex flex-wrap items-center gap-5">
-            <Button
-              variant="secondary"
-              size="sm"
-              className="flex-none"
-              disabled={locating}
-              onClick={() => {
-                void here()
-              }}
-            >
-              {locating ? t('junta.geo.locating') : t('junta.geo.here')}
-            </Button>
-            {value === null ? null : (
-              <>
-                <span className="text-sm-lo text-fg-muted tabular-nums">
-                  {value.lat.toFixed(5)}, {value.lng.toFixed(5)}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onChange(null)
-                    setCoords('')
-                  }}
-                  className="min-h-[48px] flex-none px-3 text-md font-bold text-fg underline underline-offset-2"
-                >
-                  {t('junta.geo.clear')}
-                </button>
-              </>
-            )}
-          </div>
-
-          {failed ? (
-            <p
-              role="alert"
-              className="mt-5 text-sm font-bold text-[var(--ds-warning)] [text-wrap:pretty]"
-            >
-              {t('junta.geo.noFix')}
-            </p>
-          ) : null}
-
-          <div className="mt-8">
-            <div className="flex items-baseline justify-between gap-5">
-              <span className="eyebrow text-fg">{t('junta.geo.radius')}</span>
-              <span className="display text-lg tabular-nums text-fg">
-                {t('junta.geo.metres', { count: radius })}
-              </span>
-            </div>
-            <input
-              type="range"
-              min={MIN_RADIUS}
-              max={MAX_RADIUS}
-              step={10}
-              value={radius}
-              disabled={value === null}
-              aria-label={t('junta.geo.radius')}
-              onChange={(e) => {
-                const next = Number(e.target.value)
-                if (value !== null && Number.isFinite(next)) onChange({ ...value, radi_m: next })
-              }}
-              className="radius-slider mt-5 w-full disabled:opacity-40"
-            />
-            <p className="mt-4 text-sm-lo text-fg-muted [text-wrap:pretty]">
-              {t('junta.geo.radiusNote')}
-            </p>
-          </div>
-
-          <div className="mt-8">
-            <Field label={t('junta.geo.paste')} hint={t('junta.geo.pasteHint')}>
-              <input
-                type="text"
-                inputMode="decimal"
-                value={coords}
-                placeholder="40.1234, 1.5678"
-                onChange={(e) => {
-                  setCoords(e.target.value)
-                  const parsed = parsePair(e.target.value)
-                  if (parsed !== null) onChange({ ...parsed, radi_m: radius })
-                }}
-                className={INPUT}
-                aria-label={t('junta.geo.paste')}
-              />
-            </Field>
-          </div>
         </>
       )}
     </section>
+  )
+}
+
+/** «Soc aquí», coordenades i radi: van a «Més opcions». */
+export function GeoAvancat({
+  value,
+  onChange,
+}: {
+  readonly value: Geo | null
+  readonly onChange: (g: Geo | null) => void
+}) {
+  const { t } = useTranslation()
+  const [locating, setLocating] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [coords, setCoords] = useState('')
+  const radius = value?.radi_m ?? DEFAULT_RADIUS
+
+  const here = async () => {
+    setLocating(true)
+    setFailed(false)
+    try {
+      const fix = await getFix()
+      onChange({ lat: fix.lat, lng: fix.lng, radi_m: radius })
+      setCoords('')
+    } catch {
+      setFailed(true)
+    } finally {
+      setLocating(false)
+    }
+  }
+
+  return (
+    <div className="pb-9">
+      <div className="flex flex-wrap items-center gap-5">
+        <Button
+          variant="secondary"
+          size="sm"
+          className="flex-none"
+          disabled={locating}
+          onClick={() => {
+            void here()
+          }}
+        >
+          {locating ? t('junta.geo.locating') : t('junta.geo.here')}
+        </Button>
+        {value === null ? null : (
+          <>
+            <span className="text-sm-lo text-fg-muted tabular-nums">
+              {value.lat.toFixed(5)}, {value.lng.toFixed(5)}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                onChange(null)
+                setCoords('')
+              }}
+              className="min-h-[48px] flex-none px-3 text-md font-bold text-fg underline underline-offset-2"
+            >
+              {t('junta.geo.clear')}
+            </button>
+          </>
+        )}
+      </div>
+
+      {failed ? (
+        <p
+          role="alert"
+          className="mt-5 text-sm font-bold text-[var(--ds-warning)] [text-wrap:pretty]"
+        >
+          {t('junta.geo.noFix')}
+        </p>
+      ) : null}
+
+      <div className="mt-8">
+        <div className="flex items-baseline justify-between gap-5">
+          <span className="eyebrow text-fg">{t('junta.geo.radius')}</span>
+          <span className="display text-lg tabular-nums text-fg">
+            {t('junta.geo.metres', { count: radius })}
+          </span>
+        </div>
+        <input
+          type="range"
+          min={MIN_RADIUS}
+          max={MAX_RADIUS}
+          step={10}
+          value={radius}
+          disabled={value === null}
+          aria-label={t('junta.geo.radius')}
+          onChange={(e) => {
+            const next = Number(e.target.value)
+            if (value !== null && Number.isFinite(next)) onChange({ ...value, radi_m: next })
+          }}
+          className="radius-slider mt-5 w-full disabled:opacity-40"
+        />
+        <p className="mt-4 text-sm-lo text-fg-muted [text-wrap:pretty]">
+          {t('junta.geo.radiusNote')}
+        </p>
+      </div>
+
+      <div className="mt-8">
+        <Field label={t('junta.geo.paste')}>
+          <input
+            type="text"
+            inputMode="decimal"
+            value={coords}
+            placeholder="40.1234, 1.5678"
+            onChange={(e) => {
+              setCoords(e.target.value)
+              const parsed = parsePair(e.target.value)
+              if (parsed !== null) onChange({ ...parsed, radi_m: radius })
+            }}
+            className={INPUT}
+            aria-label={t('junta.geo.paste')}
+          />
+        </Field>
+      </div>
+    </div>
   )
 }
 

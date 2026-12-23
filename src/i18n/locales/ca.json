@@ -917,7 +917,11 @@
       "msgCancelled": "S'anul·la {{titol}}, del {{data}}.",
       "copyMessage": "Copia el missatge",
       "copied": "Copiat",
-      "copyFailed": "No s'ha pogut copiar. Mantén premut el text."
+      "copyFailed": "No s'ha pogut copiar. Mantén premut el text.",
+      "saidPublished": "Publicat: {{titol}}",
+      "saidSaved": "Desat: {{titol}}",
+      "saidCancelled": "Anul·lat: {{titol}}",
+      "saidDeleted": "Esborrat: {{titol}}"
     },
     "config": {
       "saved": "Desat.",

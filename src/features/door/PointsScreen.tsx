@@ -5,7 +5,6 @@ import { Link, useParams } from 'react-router'
 
 import { fetchPointValues } from '@/features/junta/eventFormApi'
 import { useUserId } from '@/features/session/useUserId'
-import { Avatar } from '@/ui/Avatar/Avatar'
 
 import { byName, matchesName } from '@/lib/nom'
 import { errorKey } from '@/lib/errors'
@@ -26,7 +25,7 @@ import { RosterNotice } from './RosterNotice'
 export function PointsScreen() {
   const { eventId: id = '' } = useParams()
   return (
-    <DoorSession id={id} backTo={'/junta'}>
+    <DoorSession id={id} backTo={'/junta'} clar>
       {(identity) => <PointsDoor key={id} id={id} identity={identity} />}
     </DoorSession>
   )
@@ -112,44 +111,41 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
 
   return (
     <main className="flex h-dvh flex-col bg-app lg:h-[calc(100dvh-62px)]">
-      <header className="max-h-[42dvh] shrink-0 overflow-auto border-b border-surface-5 bg-app px-[var(--ds-gutter)] pt-[max(calc(var(--ds-safe-top)+8px),12px)] pb-7">
-        <div className="flex items-center justify-between gap-6">
-          <Link
-            to="/junta"
-            onClick={onBack}
-            className="-ml-4 flex min-h-[44px] min-w-0 items-center gap-1 px-4 text-md font-bold text-fg-muted no-underline"
-          >
-            <span aria-hidden="true">‹</span>
-            {t('junta.back')}
-          </Link>
-          {picked.size === 0 ? null : (
-            <button
-              type="button"
-              disabled={award.isPending}
-              onClick={() => {
-                setPicked(new Set())
-              }}
-              className="-mr-4 min-h-[44px] flex-none px-4 text-sm font-bold text-fg-muted"
-            >
-              {t('door.clear')}
-            </button>
-          )}
+      <header className="flex shrink-0 items-center gap-3 border-b border-surface-5 bg-app px-[var(--ds-gutter)] pt-[max(calc(var(--ds-safe-top)+4px),8px)] pb-2">
+        <Link
+          to="/junta"
+          onClick={onBack}
+          aria-label={t('junta.back')}
+          className="-ml-4 flex size-[44px] flex-none items-center justify-center text-2xl font-bold text-fg-muted no-underline"
+        >
+          <span aria-hidden="true">‹</span>
+        </Link>
+        <div className="min-w-0 flex-1">
+          <h1 className="display text-d-xs leading-tight">{t('door.pointsTitle')}</h1>
+          <DoorEvent identity={identity} compacte />
         </div>
-        <DoorEvent identity={identity} />
-        <h1 className="display mt-3 text-d-md leading-tight">{t('door.pointsTitle')}</h1>
-        <p className="mt-3 text-sm text-fg-muted [text-wrap:pretty]">{t('door.pointsLede')}</p>
+        {picked.size === 0 ? null : (
+          <button
+            type="button"
+            disabled={award.isPending}
+            onClick={() => {
+              setPicked(new Set())
+            }}
+            className="min-h-[44px] flex-none text-md font-bold text-fg underline underline-offset-4"
+          >
+            {t('door.clear')}
+          </button>
+        )}
       </header>
 
-      {/* Només la llista fa scroll, perquè el focus pugui arribar a cada fila sense
-          caure sota els motius. La capçalera i els motius poden fer scroll amb
-          zoom gran. */}
+      {/* Només la llista fa scroll, perquè cap fila quedi sota els motius. */}
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="flex items-center justify-between gap-6 border-b border-surface-5 px-[var(--ds-gutter)] py-5">
+        <div className="px-[var(--ds-gutter)] pt-4">
           <p className="eyebrow text-fg">{t('door.whoIsHere', { count: here.length })}</p>
         </div>
 
         {here.length === 0 ? null : (
-          <div className="border-b border-surface-5 px-[var(--ds-gutter)] py-4">
+          <div className="border-b border-surface-5 px-[var(--ds-gutter)] py-3">
             <input
               value={query}
               onChange={(e) => {
@@ -210,8 +206,8 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
                       toggle(row.user_id)
                     }}
                     className={
-                      'flex min-h-[64px] w-full items-center gap-4 border-b border-surface-4 ' +
-                      'px-[var(--ds-gutter)] py-5 text-left ' +
+                      'flex min-h-[56px] w-full items-center gap-4 border-b border-surface-4 ' +
+                      'px-[var(--ds-gutter)] py-3 text-left ' +
                       (on ? 'bg-surface-3' : '')
                     }
                   >
@@ -226,7 +222,6 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
                     >
                       ✓
                     </span>
-                    <Avatar src={null} size={36} />
                     <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       <span className="block text-base font-semibold">{row.nombre}</span>
                       <span className="mt-[2px] block text-xs-lo font-semibold text-[var(--ds-text-muted-lo)]">
@@ -250,17 +245,26 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
             {t('door.pointsSelf')}
           </p>
         ) : null}
-        <p className="px-[var(--ds-gutter)] py-8 text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
+        {roster.data === undefined || roster.data.length === 0 ? null : (
+          <p className="px-[var(--ds-gutter)] pt-5 text-md text-fg-secondary [text-wrap:pretty]">
+            {t('door.notListed')}{' '}
+            <Link
+              to="/junta/socis"
+              className="inline-block min-h-[44px] font-bold text-fg underline underline-offset-4"
+            >
+              {t('door.fromProfile')}
+            </Link>
+          </p>
+        )}
+        <p className="px-[var(--ds-gutter)] py-6 text-sm text-[var(--ds-text-muted-lo)] [text-wrap:pretty]">
           {t('door.pointsUndo')}
         </p>
       </div>
 
-      {/* Va per sobre de la llista i no al final: amb vint-i-sis persones fitxades,
-          una barra al final del document queda a un scroll de la persona que
-          acabes de marcar. */}
-      <footer className="max-h-[42dvh] shrink-0 overflow-y-auto border-t border-surface-6 bg-surface-1 px-8 pt-7 pb-[calc(var(--ds-safe-bottom)+10px)]">
+      {/* Fix a baix: els motius queden al costat de qui s'acaba de marcar. */}
+      <footer className="max-h-[42dvh] shrink-0 overflow-y-auto border-t border-surface-6 bg-surface-1 px-[var(--ds-gutter)] pt-4 pb-[calc(var(--ds-safe-bottom)+10px)]">
         <div className="flex items-baseline justify-between gap-6">
-          <p role="status" className="text-lg font-bold">
+          <p role="status" className="text-base font-bold">
             {given !== null && picked.size === 0
               ? t('door.gave', { count: given.people, points: given.points })
               : t('door.chosen', { count: picked.size })}
@@ -275,11 +279,12 @@ function PointsDoor({ id, identity }: { readonly id: string; readonly identity: 
             <MotivesSkeleton />
           ) : null
         ) : (
-          <div className="mt-6 grid grid-cols-2 gap-[9px]">
-            {motives.map(({ clau, punts, wide }) => (
+          <div className="mt-3 grid grid-cols-3 gap-[9px]">
+            {motives.map(({ clau, punts }) => (
               <Button
                 key={clau}
-                className={`flex-col gap-1 ${wide ? 'col-span-2' : ''}`}
+                size="sm"
+                className="min-h-[64px] flex-col px-1!"
                 disabled={picked.size === 0 || award.isPending}
                 onClick={() => {
                   award.mutate({ userIds: [...picked], motivo: clau, punts })
@@ -325,7 +330,6 @@ function RosterSkeleton() {
           className="flex min-h-[56px] items-center gap-4 border-b border-surface-4 px-[var(--ds-gutter)] py-5"
         >
           <SkeletonBar w="w-[26px]" h="h-[26px]" className="flex-none rounded-full" />
-          <SkeletonBar w="w-[34px]" h="h-[34px]" className="flex-none rounded-round" />
           <div className="min-w-0 flex-1">
             <SkeletonBar w="w-[52%]" h="h-[15px]" />
             <SkeletonBar w="w-[30%]" h="h-[10px]" className="mt-[2px]" />
@@ -336,12 +340,12 @@ function RosterSkeleton() {
   )
 }
 
-/** Els quatre botons del barem, amb la seva alçada i la seva graella. */
+/** Els botons del barem, amb la seva alçada i la seva graella. */
 function MotivesSkeleton() {
   return (
-    <Skeleton className="mt-6 grid grid-cols-2 gap-[9px]">
-      {[0, 1, 2, 3].map((i) => (
-        <SkeletonBar key={i} w="w-full" h="h-[56px]" />
+    <Skeleton className="mt-3 grid grid-cols-3 gap-[9px]">
+      {[0, 1, 2].map((i) => (
+        <SkeletonBar key={i} w="w-full" h="h-[64px]" />
       ))}
     </Skeleton>
   )

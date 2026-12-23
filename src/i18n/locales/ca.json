@@ -77,7 +77,6 @@
     "undoFailed": "No s'ha pogut desfer. Torna-ho a provar; si segueix igual, {{nombre}} continua fitxat.",
     "clear": "Neteja",
     "pointsTitle": "Dona punts",
-    "pointsLede": "Marca qui ha ajudat i toca el motiu.",
     "whoIsHere": "Qui hi ha fitxat · {{count}}",
     "nobodyHere": "Encara no ha fitxat ningú.",
     "pointsUndo": "Si t'equivoques, corregeix-ho a la fitxa de la persona, a Socis.",
@@ -98,7 +97,9 @@
       "unchecked": "Sense comprovar",
       "notSaved": "No desat",
       "notOurs": "No és nostre"
-    }
+    },
+    "notListed": "No hi surt?",
+    "fromProfile": "Dona-l'hi des de la seva fitxa."
   },
   "entry": {
     "inApp": {

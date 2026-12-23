@@ -7,7 +7,6 @@ import { fetchSummaries, homeKeys, placesLeft } from '@/features/home/api'
 import { dayStartIso, gentDe, summaryOf } from '@/features/home/summary'
 import {
   formatDateLong,
-  formatDateTime,
   formatDayMonth,
   formatOrdinal,
   formatTime,
@@ -254,7 +253,8 @@ function Fitxa({ id }: { readonly id: string }) {
           className="contents [--torna-lletra:oklch(0.984_0.015_81)] [--torna:oklch(0.2_0.012_36)]"
         >
           <Torna eina={eina} />
-          <Tapat event={e} as="h1" className="cartell-fitxa" />
+          {/* La data ja la diu el compte enrere de sota. */}
+          <Tapat event={{ ...e, reveal_at: null }} as="h1" className="cartell-fitxa" />
         </div>
       ) : ended ? (
         <Viscut
@@ -312,14 +312,7 @@ function Fitxa({ id }: { readonly id: string }) {
           <p className="pt-9 text-lg leading-[1.4] text-fg-secondary [text-wrap:pretty]">
             {t('event.teaser.lead', { when: formatDateLong(starts(e), locale) })}
           </p>
-          {e.reveal_at === null ? null : (
-            <>
-              <BigCountdown revealAt={e.reveal_at} />
-              <p className="mt-5 text-md font-semibold text-fg-muted">
-                {t('event.teaser.opensAt', { when: formatDateTime(new Date(e.reveal_at), locale) })}
-              </p>
-            </>
-          )}
+          {e.reveal_at === null ? null : <BigCountdown revealAt={e.reveal_at} />}
           {/* L'única cosa que es pot fer amb un pla tapat és dir «avisa'm». */}
           {closed ? <PendingNote className="pt-9" /> : <InterestBlock eventId={e.id} />}
           <div className="pt-9 pb-8">

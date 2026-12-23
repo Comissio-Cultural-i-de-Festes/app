@@ -117,9 +117,6 @@ export function InterestBlock({
             <p className="text-base font-bold [text-wrap:pretty]">
               {t('event.teaser.done', { count: quants })}
             </p>
-            <p className="mt-3 text-sm leading-[1.4] text-fg-muted [text-wrap:pretty]">
-              {t('event.teaser.doneSub')}
-            </p>
             <button
               type="button"
               disabled={toggle.isPending}
@@ -215,12 +212,8 @@ function PushOffer() {
   return (
     <div className="pt-8">
       <div className="border-[1.5px] border-brand-cta bg-brand-tint-soft px-9 py-8">
-        <p className="eyebrow-sm text-brand-label">{t('event.teaser.pushEyebrow')}</p>
-        <p className="display mt-4 text-d-xs leading-[1.05] tracking-[-0.04em] [text-wrap:balance]">
+        <p className="display text-d-xs leading-[1.05] tracking-[-0.04em] [text-wrap:balance]">
           {t('event.teaser.pushTitle')}
-        </p>
-        <p className="mt-5 text-md-lo leading-[1.4] text-fg-secondary [text-wrap:pretty]">
-          {t('event.teaser.pushBody')}
         </p>
 
         <div className="mt-8 flex gap-4">
@@ -249,11 +242,7 @@ function PushOffer() {
         <p className="mt-5 text-sm-lo leading-[1.4] text-fg-muted-lo [text-wrap:pretty]">
           {t(`event.teaser.pushFail.${outcome.reason}`)}
         </p>
-      ) : (
-        <p className="mt-5 text-sm-lo leading-[1.4] text-fg-muted-lo [text-wrap:pretty]">
-          {t('event.teaser.pushWhenSub')}
-        </p>
-      )}
+      ) : null}
     </div>
   )
 }

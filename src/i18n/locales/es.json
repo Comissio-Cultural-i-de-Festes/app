@@ -226,12 +226,9 @@
       "failed": "No se ha podido preparar el archivo. Vuelve a probar."
     },
     "teaser": {
-      "pushEyebrow": "Aviso en el móvil",
       "pushTitle": "¿Quieres que el móvil te avise?",
-      "pushBody": "Te enviaremos un solo aviso, el día que se destape.",
       "pushYes": "Sí, avísame",
       "pushNo": "No hace falta",
-      "pushWhenSub": "El permiso del sistema sale después de este «Sí».",
       "pushFail": {
         "unsupported": "Este navegador no puede enviar avisos. En el iPhone, primero tienes que añadir la app a la pantalla de inicio.",
         "unconfigured": "Los avisos en el móvil todavía no están activados.",
@@ -246,7 +243,6 @@
       "inHoursMinutes": "{{hours}} h {{minutes}} m",
       "inMinutes": "{{minutes}} m",
       "rightNow": "Ahora mismo",
-      "opensAt": "Se destapa el {{when}}",
       "lead": "Será el {{when}}.",
       "notYet": "Todavía no",
       "notify": "Avísame",
@@ -256,7 +252,6 @@
       "waiting_other": "están pendientes",
       "done_one": "Hecho. Te avisaremos.",
       "done_other": "Hecho. Ya sois {{count}} esperando el aviso.",
-      "doneSub": "El día que se destape saldrá arriba en la pared.",
       "undo": "Mejor no me avises",
       "unknown": "No se ha podido leer si ya has pedido el aviso."
     },

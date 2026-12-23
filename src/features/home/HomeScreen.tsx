@@ -327,7 +327,7 @@ function Gran({
       <section>
         <Link to={link} className="block no-underline">
           <div data-tinta="negre" className="tapat cartell-gran">
-            <Full event={event} />
+            <Full event={{ teaser: event.teaser, reveal_at: null }} />
           </div>
         </Link>
         <div className={GUTTER}>

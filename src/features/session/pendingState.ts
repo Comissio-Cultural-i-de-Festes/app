@@ -4,19 +4,8 @@ import { useLocation } from 'react-router'
 import { useMyProfile } from './useMyProfile'
 
 /**
- * Si hi ha banda de pendent, i si està plegada.
- *
- * En un fitxer propi i no dins de `PendingBanner.tsx`: allà hi hauria un
- * component i un hook exportats del mateix mòdul, que és el que trenca el fast
- * refresh —la mateixa regla que fa que la lògica pura visqui al costat del seu
- * test i no dins de la pantalla.
- *
- * L'estat el llegeixen dos components, perquè `TabLayout` ha de saber si posa
- * `.with-banner`: amb la banda desplegada el coixí no toca, i amb dos
- * `useState` separats el commutador no es veuria a l'altre costat.
- *
- * Només la paret recorda com s'ha deixat. A la resta surt plegada, i obrir-la val per a
- * aquella visita.
+ * Si hi ha banda de pendent i si està plegada. En un fitxer a part pel fast refresh, i compartit
+ * perquè `TabLayout` ho ha de saber. Només la paret recorda com s'ha deixat.
  */
 
 const KEY = 'comi.pending.collapsed'

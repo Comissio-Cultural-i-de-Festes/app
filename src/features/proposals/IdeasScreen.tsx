@@ -73,8 +73,7 @@ export function IdeasScreen() {
   const open = rows.filter((p) => p.estat === 'oberta')
   const accepted = rows.filter((p) => p.estat === 'acceptada')
   const mine = rows.filter((p) => p.user_id === userId && p.estat !== 'oberta')
-  // La barra és una proporció del líder, no de la base de socis: diu
-  // «aquest està a prop» i no «aquest té el 3% de la comi darrere».
+  // La barra és proporcional a la primera idea.
   const top = Math.max(1, ...open.map((p) => p.vots))
 
   return (
@@ -127,8 +126,7 @@ export function IdeasScreen() {
               key={p.id}
               proposal={p}
               nova={p.id === nova}
-              // Al davant de debò: amb vots, i més que la segona. Amb un empat no en
-              // guanya cap, i un cartell per a una que ningú ha votat seria mentida.
+              // Només amb vots i sense empat.
               first={index === 0 && p.vots > (open[1]?.vots ?? 0)}
               top={top}
               mine={p.user_id === userId}
@@ -228,9 +226,7 @@ function OpenRow({
       {voted ? t('ideas.voted') : t('ideas.vote')}
     </button>
   )
-  // Qui l'ha proposada, i ara també qui és. L'enllaç només agafa la cara i el nom:
-  // la fila ja té el botó de votar, i fer-la tota enllaç voldria dir que prémer
-  // «aquesta idea m'agrada» de vegades et porta al perfil d'algú.
+  // L'enllaç només agafa la cara i el nom, perquè votar no porti al perfil.
   const autor = (
     <MemberLink
       userId={proposal.user_id}
@@ -241,8 +237,7 @@ function OpenRow({
       <span className="min-w-0 truncate text-md font-semibold">{proposal.autor?.nombre ?? ''}</span>
     </MemberLink>
   )
-  // Només mentre ningú no l'ha avalat. Treure una idea que la gent ha votat
-  // també n'elimina el vot, per això la política ho diu i no només aquest botó.
+  // Només mentre ningú no l'ha avalat, com diu la política.
   const esborra =
     mine && proposal.vots === 0 ? (
       <button

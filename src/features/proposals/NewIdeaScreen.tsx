@@ -35,9 +35,7 @@ export function NewIdeaScreen() {
   const [titol, setTitol] = useState(() => params.get('titol') ?? '')
   const [descripcio, setDescripcio] = useState('')
 
-  // Qui obre «Proposa» ve a escriure, i aquesta pantalla competeix amb obrir
-  // el grup de WhatsApp, que són zero tocs. Si el títol ja arriba posat des
-  // d'una llavor, el cursor va on falta text.
+  // Si el títol ja arriba posat, el cursor va on falta text.
   const [seeded] = useState(() => params.get('titol') !== null)
 
   const values = useQuery({ queryKey: doorKeys.pointValues(), queryFn: fetchPointValues })
@@ -53,21 +51,15 @@ export function NewIdeaScreen() {
       await client.invalidateQueries({ queryKey: proposalKeys.list() })
       back()
     },
-    // Si no és un refús, la idea ja és a la cua i sortirà sola, digui el que digui
-    // `navigator.onLine`: es va a la llista, que és on es veu que espera. Quedar-se
-    // aquí amb el text convidava a publicar-la un altre cop.
-    //
-    // Un refús, o una idea que el mòbil no ha pogut apuntar, es queden aquí amb el
-    // motiu i el text als camps.
+    // Sense refús, la idea ja és a la cua: es va a la llista perquè no la publiquin dos cops.
+    // Amb refús, es queda aquí amb el text.
     onError: (cause) => {
       if (cause instanceof NotSaved || isPermanent(cause)) return
       back()
     },
   })
 
-  // La columna CHECK admet de 3 a 120. Ho dupliquem aquí perquè el botó quedi
-  // desactivat, i no perquè el servidor digui que no a una cosa que ja es podia
-  // haver dit abans.
+  // El CHECK de la columna admet de 3 a 120.
   const clean = titol.trim()
   const valid = clean.length >= 3 && clean.length <= 120
 

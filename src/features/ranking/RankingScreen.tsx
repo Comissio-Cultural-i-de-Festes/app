@@ -37,9 +37,7 @@ export function RankingScreen() {
   const locale = toLocale(i18n.resolvedLanguage)
   const userId = useUserId()
 
-  // El rànquing surt de funcions que només responen a qui ja és actiu: a un
-  // pendent li arriben buides, i «ningú no ha fet punts» seria fals. En lloc
-  // d'això, la línia que diu quan s'obre.
+  // A un pendent les funcions li tornen buit: es diu quan s'obre.
   const { closed } = useAccess()
 
   const periods = usePeriods()
@@ -88,10 +86,8 @@ export function RankingScreen() {
           {periods.data === undefined ? (
             <div className="min-h-[44px]" />
           ) : periods.data.length > 1 ? (
-            // La fila fa scroll amb la barra amagada: en un mòbil estret el
-            // darrer trimestre queda tallat fora i res no deia que s'hi
-            // pogués arribar. El degradat només hi és mentre queda fila per
-            // veure, així que no menteix quan ja s'ha arribat al final.
+            // En un mòbil estret l'últim trimestre queda tallat: el degradat diu que hi ha més
+            // fila.
             <div className="relative min-w-0">
               <div
                 ref={chips}

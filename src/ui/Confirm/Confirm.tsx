@@ -3,9 +3,8 @@ import type { ReactNode } from 'react'
 import { Button } from '@/ui/Button/Button'
 
 /**
- * «Segur?» obert a la mateixa fila, sense diàleg ni `confirm()`. El cos el posa qui crida. Va amb
- * `grid` perquè el `w-full` del `Button` no s'empassi la fila amb `flex`. L'acció destructiva és
- * ambre: el vermell és la marca (`src/design/states.test.ts`).
+ * «Segur?» a la mateixa fila. `grid` perquè el `w-full` del botó no s'empassi la fila. Ambre i no
+ * vermell, que és la marca (`src/design/states.test.ts`).
  */
 export function Confirm({
   children,

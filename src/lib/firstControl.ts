@@ -1,7 +1,6 @@
 /**
- * A la primera visita, el que es baixa abans que el service worker mani no queda desat, i l'idioma
- * que no és a la precache (`build/precache.ts`) faltaria sense xarxa. Quan pren el control, es
- * torna a demanar tot `/assets/`, també el que encara estava baixant.
+ * A la primera visita, el que es baixa abans que mani el service worker no es desa. Quan pren el
+ * control es torna a demanar tot `/assets/`.
  */
 
 /** Prou d'una entrada de `PerformanceResourceTiming`. */

@@ -20,28 +20,14 @@ import { fetchDegrees, looksLikePhone, onboardingKeys, saveFirstRun } from './ap
 import { Button } from '@/ui/Button/Button'
 
 /**
- * Les cinc preguntes que es fan un sol cop, en entrar.
- *
- * Només l'escola és obligatòria, perquè els punts van a una escola. «Vinc de
- * fora» no és una quarta escola: es desa `extern` amb l'escola buida, compta al
- * rànquing individual i no té grau ni curs. Les targetes porten els números de
- * cada escola.
- *
- * L'Instagram es demana aquí perquè és quan la gent vol que la trobin. És
- * opcional, però si està mal escrit el botó s'apaga com amb el telèfon: el
- * servidor el rebutjaria amb un error que no diu quin camp és.
+ * Les preguntes d'un sol cop en entrar. Només l'escola és obligatòria; «vinc de fora» es desa com a
+ * `extern` sense escola, grau ni curs. L'Instagram és opcional, però mal escrit apaga el botó.
  */
 
 const GUTTER = 'px-[var(--ds-gutter)]'
 // Cinc i no quatre: les dobles titulacions; és el `profiles_curs_check`.
 const COURSES = [1, 2, 3, 4, 5] as const
-/**
- * Valor sentinella per a l'opció «no és a la llista».
- *
- * Una cadena simple i no un caràcter de control: un NUL sobreviu a React però
- * no a tots els camins que llegeixen un atribut value del DOM, i aquest ha de
- * ser igual després d'un viatge d'anada i tornada pel select.
- */
+/** Opció «no és a la llista». Text normal: un NUL no sobreviu a tots els camins de `value`. */
 const OTHER = '__altre__'
 
 /** A iOS instal·lat el teclat tapa els últims camps i `scrollIntoView` no els mou. */
@@ -57,9 +43,7 @@ export function OnboardingScreen() {
   const userId = useUserId()
   const client = useQueryClient()
   const { data: profile } = useMyProfile()
-  // Qui ve sense invitació encara és pendent: no veu els punts de les escoles
-  // (la RLS els hi tanca) i «ja ets dins» seria mentida fins que la junta
-  // l'accepti. Qui ve amb codi és actiu des del primer moment.
+  // Un pendent no veu els punts de les escoles (RLS) i encara no és dins.
   const { closed, pending } = accessOf(profile)
   const grauId = useId()
   const phoneId = useId()
@@ -87,8 +71,7 @@ export function OnboardingScreen() {
     enabled: escola !== null,
   })
 
-  // Només per posar un número sota cada escola. El tauler ja el té en memòria
-  // la pantalla d'inici, així que en el camí normal això no costa res.
+  // El número de sota cada escola; surt de la memòria cau de l'Inici.
   const bounds = { from: null, to: null }
   const schools = useQuery({
     queryKey: rankingKeys.schools(bounds),
@@ -273,9 +256,7 @@ export function OnboardingScreen() {
               {t('onboarding.degree.label')}
             </label>
 
-            {/* Un select natiu a propòsit: en un mòbil és la roda del sistema, i vint graus
-            en una roda guanyen a vint files de qualsevol cosa escrita amb un sol
-            polze. */}
+            {/* Select natiu: al mòbil és la roda del sistema. */}
             <select
               id={grauId}
               value={typing ? OTHER : grau}
@@ -306,9 +287,7 @@ export function OnboardingScreen() {
               )}
             </select>
 
-            {/* La llista és de la universitat i aquesta app no és el lloc per discutir-hi.
-            Un estudiant d'intercanvi, un màster, un programa obert la setmana
-            passada: tots ho escriuen. */}
+            {/* La llista és de la universitat: qui no hi surt, ho escriu. */}
             {typing ? (
               <input
                 value={grau}
@@ -501,9 +480,7 @@ export function OnboardingScreen() {
           {t('onboarding.later')}
         </p>
 
-        {/* Aquí i no només a la porta: aquesta és la pantalla que demana
-            l'escola, el grau, el curs i el telèfon, o sigui el punt on de debò
-            es donen dades. */}
+        {/* Aquí és on es donen les dades. */}
         <p className="mt-8 text-center text-sm-lo text-fg-muted-lo [text-wrap:pretty]">
           {t('legal.acceptNote')}
         </p>

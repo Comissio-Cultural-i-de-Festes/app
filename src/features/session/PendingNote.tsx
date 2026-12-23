@@ -6,15 +6,8 @@ import { BandaObertaContext } from './pendingState'
 import { useAccess } from './useMyProfile'
 
 /**
- * La línia que ocupa el lloc dels recomptes i dels botons de resposta quan
- * qui mira encara és pendent.
- *
- * No és un segon `PendingBanner`: la banda explica tot l'estat una vegada i
- * aquí només hi ha el que cal a l'altura de la pantalla on es notaria el buit
- * —les places que no hi són, el botó que no hi és— i el camí curt cap al codi.
- * Un botó desactivat, o un d'actiu que respon «això no ho pots fer tu», diu
- * menys que aquesta frase. Només es pinta per a un pendent: una baixa no pot
- * bescanviar res i no se li ofereix.
+ * La línia que veu un pendent on hi hauria recomptes i botons, amb el camí al codi. Per a una baixa
+ * no es pinta.
  */
 export function PendingNote({ className = '' }: { readonly className?: string }) {
   const { t } = useTranslation()

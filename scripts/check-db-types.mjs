@@ -1,15 +1,7 @@
 #!/usr/bin/env node
 /**
- * Falla si src/lib/database.types.ts no és el que produeixen les migracions
- * actuals.
- *
- * Els tipus generats només valen la pena si són certs. Un fitxer desactualitzat és
- * pitjor que cap: comprova tipus d'una columna que ja no existeix i coincideix en
- * silenci amb codi que fallarà en execució, i res d'un build normal ho nota. Així
- * que l'esquema i el fitxer es comparen en cada execució de CI, contra una base de
- * dades construïda a partir de les migracions d'aquest commit.
- *
- * Executa `npm run db:types` per arreglar una fallada.
+ * Falla si src/lib/database.types.ts no correspon a les migracions d'aquest commit. S'arregla amb
+ * `npm run db:types`.
  */
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'

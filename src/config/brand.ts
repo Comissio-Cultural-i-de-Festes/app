@@ -11,17 +11,8 @@ export const brand = {
   description: env.appDescription,
   tagline: env.appTagline,
   /**
-   * Qui respon de les dades, i on se li escriu.
-   *
-   * Ho demana la política de privadesa: un text que no diu qui és el
-   * responsable del tractament no serveix de res. Viu aquí i no a les
-   * traduccions pel mateix motiu que el nom —una altra associació ha de poder
-   * bifurcar el repositori— i perquè `i18n-parity` rebutja el nom d'aquesta
-   * dins de qualsevol fitxer de locale.
-   *
-   * Qualsevol d'aquests pot ser buit, i la pantalla ho ha de dir en lloc
-   * d'amagar-ho: una política amb un forat visible és honesta, i una que se
-   * salta la línia fa pensar que no hi havia res a dir.
+   * El responsable del tractament, per a la política de privadesa. Surt de l'entorn perquè es pugui
+   * fer un fork. Si un camp és buit, la pantalla ho ha de dir.
    */
   legal: {
     entity: env.legalEntity,

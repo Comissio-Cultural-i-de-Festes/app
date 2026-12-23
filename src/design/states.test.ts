@@ -45,9 +45,7 @@ describe.each<Theme>(['dia', 'nit'])('state colours, %s', (theme) => {
     })
 
     it('keeps every state tone clear of every other one', () => {
-      // Dos tons càlids amb poca lluminositat es llegeixen com el mateix color.
-      // 40 graus és la distància que aguanta una pantalla atenuada: error (48)
-      // a avís (90) són 42.
+      // Dos tons càlids poc lluminosos es confonen en una pantalla atenuada: calen 40 graus.
       for (const a of tones) {
         for (const b of tones) {
           if (a >= b) continue
@@ -68,11 +66,7 @@ describe.each<Theme>(['dia', 'nit'])('state colours, %s', (theme) => {
       // No n'hi ha prou amb el to: en escala de grisos cal separar la lluminositat.
       for (const tone of tones) {
         for (const brandish of BRAND_TEXT) {
-          // Un dels dos ha de complir. Una bona distància de to n'hi ha prou tota sola
-          // (el «no és dels nostres» violeta mai no es confon amb una etiqueta
-          // vermella), però dos tons càlids amb la mateixa lluminositat són el
-          // mateix color en una pantalla atenuada, i aquí és la lluminositat la
-          // que ha de fer la feina.
+          // N'hi ha prou amb un dels dos: distància de to o de lluminositat.
           const light = Math.abs(lightnessOf(tone) - lightnessOf(brandish))
           const hue = hueGap(tone, brandish)
           expect(
@@ -97,11 +91,8 @@ describe.each<Theme>(['dia', 'nit'])('state colours, %s', (theme) => {
     })
 
     it('distinguishes the two walk-in outcomes', () => {
-      // Qui arriba sense inscripció a un esdeveniment gratuït i sense límit,
-      // simplement entra. Qui arriba sense inscripció a un esdeveniment amb
-      // places o amb preu també entra (bloquejar una porta és pitjor que una
-      // fila per quadrar més tard), però la junta ha de veure que no s'ha
-      // apuntat ni ha pagat, així que és ambre i vibra diferent.
+      // En un esdeveniment gratuït i sense límit, qui no s'ha apuntat entra. Amb places o preu
+      // també, però en ambre i amb una altra vibració.
       const free = SCAN_PRESENTATION.ok_walkin
       const review = SCAN_PRESENTATION.ok_walkin_review
 

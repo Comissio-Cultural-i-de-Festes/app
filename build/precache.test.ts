@@ -36,9 +36,8 @@ let precached = new Set<string>()
 let sw = ''
 
 beforeAll(async () => {
-  // Les del CI. L'entorn de les proves no porta el color, i `vite.config.ts`
-  // no deixa construir sense; i `NODE_ENV=test` faria un build de React de
-  // desenvolupament, amb trossos que no són els que es publiquen.
+  // Les variables del CI: sense el color `vite.config.ts` no construeix, i `NODE_ENV=test` faria un
+  // build de desenvolupament.
   out = mkdtempSync(join(tmpdir(), 'precache-'))
   vi.stubEnv('VITE_THEME_COLOR', '#fff9ef')
   vi.stubEnv('NODE_ENV', 'production')
@@ -98,9 +97,8 @@ describe('the install', () => {
   })
 
   it('weighs less than 400 KB gzipped, which is what the issue asked of an install', () => {
-    // Fitxer per fitxer i a nivell 9, cadascun una sola vegada: Workbox no
-    // baixa dues vegades una entrada repetida. Quan això falli, la pregunta no
-    // és com tornar-hi a cabre sinó qui ha de baixar el que s'hi ha afegit.
+    // Cada fitxer un sol cop i a nivell 9. Si falla, cal decidir qui ha de baixar el que s'hi ha
+    // afegit.
     let total = 0
     for (const file of precached)
       total += gzipSync(readFileSync(join(out, file)), { level: 9 }).length
@@ -127,8 +125,7 @@ describe('the install', () => {
     ['JuntaLayout, the frame that draws the junta home', 'src/features/shell/JuntaLayout.tsx'],
     ['SessionGate, the saved QR with no session', 'src/features/shell/SessionGate.tsx'],
   ])('keeps the door: %s', (_name, path) => {
-    // La porta s'ha d'obrir sense xarxa després de cada desplegament, també si
-    // ningú no ha tornat a entrar a la zona de junta: el perquè, a precache.ts.
+    // La porta s'ha d'obrir sense xarxa després de cada desplegament (vegeu `precache.ts`).
     const chunk = chunkWith(path)
     expect(chunk, `no chunk carries ${path}: was it moved?`).toBeDefined()
     expect(precached).toContain(chunk?.fileName)
@@ -159,8 +156,7 @@ describe('the install', () => {
     ['the junta desk strings in Spanish', 'src/i18n/locales/es.json?junta'],
     ['the junta desk strings in English', 'src/i18n/locales/en.json?junta'],
   ])('leaves %s out, for the chunks cache to keep once it is read', (_name, path) => {
-    // Cada persona en llegeix un, i la regla `chunks` el desa la primera
-    // vegada que es demana: ha de quedar a sota de `/assets/` i ser un `.js`.
+    // La regla `chunks` només desa els `.js` de sota `/assets/`.
     const chunk = chunkWith(path)
     expect(chunk, `no chunk carries ${path}: was it moved?`).toBeDefined()
     expect(chunk?.isDynamicEntry).toBe(true)
@@ -171,10 +167,8 @@ describe('the install', () => {
   it.each(['ca', 'es', 'en'])(
     'carries none of the junta desk strings in %s, anywhere',
     (locale) => {
-      // Pel text i no per la clau: el que pesa és el text, i el que cal vigilar
-      // és que cap camí —l'entrada, un tros compartit— no el torni a portar.
-      // Només els que es poden buscar tal qual, sense res que el build escapi, i
-      // que no siguin també un text de fora de l'escriptori.
+      // Es busca pel text, només el que el build no escapa i que no surt també fora de
+      // l'escriptori.
       const file = join('src', 'i18n', 'locales', `${locale}.json`)
       const app = Object.values(flat(localePart(process.cwd(), file, 'app')))
       const texts = Object.values(flat(localePart(process.cwd(), file, 'junta'))).filter(
@@ -192,12 +186,8 @@ describe('the install', () => {
   )
 
   it('keeps in the entry every junta string that a precached chunk asks for', () => {
-    // El tall es decideix llegint el codi font (`localeSplit.ts`); aquí es
-    // contrasta amb el que rolldown ha posat de debò a la precache, llegint el
-    // que en surt i no el codi font. Així la prova no comparteix l'analitzador
-    // amb el connector: al codi construït no hi ha comentaris, ni JSX, ni
-    // tipus, i una clau que hi és és una clau que el telèfon demanarà. Una que
-    // no sigui a l'app és una clau crua a la porta de la casa rural, sense xarxa.
+    // Es contrasta amb el que rolldown ha posat a la precache, sense fer servir l'analitzador de
+    // `localeSplit.ts`: una clau que falti surt crua a la porta.
     const keys = Object.keys(
       flat(localePart(process.cwd(), join('src', 'i18n', 'locales', 'ca.json'), 'app')),
     )
@@ -278,8 +268,8 @@ describe('the install', () => {
   })
 
   it('finds a chunk stored by a fetch() when an import() asks for it', () => {
-    // Una primera visita el desa amb un `fetch()` (src/lib/firstControl.ts);
-    // l'`import()` d'després porta `Origin`, i amb `Vary: Origin` no casaria.
+    // El primer `fetch()` (src/lib/firstControl.ts) i l'`import()` posterior difereixen en
+    // `Origin`: amb `Vary: Origin` no casarien.
     const rule = /cacheName:"chunks",(.*?)\}\),"GET"\)/.exec(sw)?.[1]
     expect(rule).toMatch(/matchOptions:\{ignoreVary:(?:!0|true)\}/)
   })
@@ -311,8 +301,7 @@ describe('leftOutFiles', () => {
   const entry = chunk('index.js', ['/app/src/main.tsx'], { isEntry: true })
 
   it('keeps a junta-only chunk that the entry imports statically', () => {
-    // El parany: rolldown treu el codi compartit a trossos propis, i l'entrada
-    // en pot necessitar un que només tingui mòduls de la junta.
+    // L'entrada pot necessitar un tros compartit que només tingui mòduls de la junta.
     const graph = {
       'index.js': chunk('index.js', ['/app/src/main.tsx'], {
         isEntry: true,

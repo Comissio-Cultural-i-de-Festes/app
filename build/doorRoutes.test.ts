@@ -6,21 +6,13 @@ import { describe, expect, it } from 'vitest'
 import { isDoorModule } from './precache'
 
 /**
- * Les rutes de la porta, les mateixes a tots tres llocs.
- *
- * Llegit del codi i no d'una llista: `App.tsx` diu quina pantalla va a cada
- * ruta, `build/precache.ts` quins mòduls són de la porta, i
- * `src/features/shell/doorRoutes.ts` quines rutes no esperen els textos de la
- * junta. Una pantalla nova de la porta, o una que deixa de ser-ho, ha de fer
- * fallar alguna cosa. El perquè, a `doorRoutes.ts`.
+ * Les rutes de la porta han de coincidir a `App.tsx`, `build/precache.ts` i `doorRoutes.ts`. Es
+ * llegeixen del codi.
  */
 
 const app = readFileSync('src/App.tsx', 'utf8')
 
-/**
- * La llista, llegida del fitxer: aquest projecte de TypeScript no compila res
- * de `src/`, i no el pot importar.
- */
+/** Es llegeix del fitxer perquè aquest projecte de TypeScript no pot importar `src/`. */
 const DOOR_ROUTES = [
   ...(
     /DOOR_ROUTES = \[([^\]]*)\]/.exec(

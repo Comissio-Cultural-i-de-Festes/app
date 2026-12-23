@@ -2,16 +2,8 @@ import { DbError } from '@/lib/db'
 import { supabase } from '@/lib/supabase'
 
 /**
- * Les insígnies.
- *
- * `my_badges()` NO ÉS UNA CONSULTA INNOCENT: reparteix el que toqui abans de
- * tornar res. Això és el que la fa retroactiva —la primera vegada que algú obre
- * la pantalla se li donen totes les que ja tenia guanyades des del setembre— i
- * també és el que obliga a no cridar-la des de qualsevol lloc per si de cas.
- *
- * I `mark_badges_seen()` va a part a posta. Si apagués la bandera de «nova»
- * dins de la mateixa crida, una pantalla que es queda a mig carregar es menjaria
- * la celebració per sempre. Es tanca quan la graella s'ha pintat de debò.
+ * `my_badges()` reparteix les insígnies pendents abans de respondre: no s'ha de cridar perquè sí.
+ * `mark_badges_seen()` va a part, quan la graella ja s'ha pintat.
  */
 
 export interface BadgeRow {

@@ -4,11 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { keyRefs, keysOutsideDesk, splitLocale } from './localeSplit'
 
 /**
- * On es talla un idioma, sobre codi i fitxers inventats.
- *
- * Que el tall casa amb el que rolldown posa a la precache es comprova sobre un
- * build de debò, a `precache.test.ts`; que les dues parts tornen a fer el fitxer
- * sencer, amb els fitxers de debò, a `src/i18n/junta.test.ts`.
+ * El tall sobre codi inventat. El build real es prova a `precache.test.ts` i els fitxers a
+ * `src/i18n/junta.test.ts`.
  */
 
 const SRC = '/app/src'
@@ -40,8 +37,7 @@ describe('keyRefs', () => {
   })
 
   it('i un /* dins d’una cadena no obre cap comentari', () => {
-    // El que passava amb les regex: `'./locales/*.json'` s'empassava el codi
-    // fins al primer tancament de comentari que hi hagués més avall.
+    // Amb regex, `'./locales/*.json'` s'empassava el codi fins al següent tancament de comentari.
     const source = `
       const pieces = import.meta.glob('./locales/*.json')
       t('junta.title')

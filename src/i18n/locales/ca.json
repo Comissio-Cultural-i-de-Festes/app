@@ -2101,6 +2101,14 @@
         "dia": "Clar",
         "nit": "Fosc",
         "autoSub": "Com el mòbil."
+      },
+      "push": {
+        "label": "Avisos al mòbil",
+        "on": "Activats",
+        "off": "Sense activar",
+        "cta": "Activa",
+        "blocked": "Bloquejats al mòbil",
+        "failed": "No s'han pogut activar"
       }
     },
     "footer": "Fet entre classe i classe.",

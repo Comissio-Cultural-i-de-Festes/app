@@ -35,6 +35,7 @@ import { NavRow, ROW } from '@/ui/Row/Row'
 import { Skeleton, SkeletonBar } from '@/ui/Skeleton/Skeleton'
 
 import { AvisosCard } from './AvisosCard'
+import { AvisosMobilRow } from './AvisosMobilRow'
 import { puntsColor } from './ledger'
 import { LedgerRow } from './LedgerRow'
 import { MyCalendarRow } from './MyCalendarRow'
@@ -390,6 +391,8 @@ export function ProfileScreen() {
           }}
           sub={tema === 'auto' ? t('profile.settings.theme.autoSub') : undefined}
         />
+
+        <AvisosMobilRow />
 
         {/* Es filtra ella sola: sense res a què hagis dit que sí, no hi surt. */}
         <MyCalendarRow />

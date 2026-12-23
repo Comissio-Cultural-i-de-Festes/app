@@ -2101,6 +2101,14 @@
         "dia": "Claro",
         "nit": "Oscuro",
         "autoSub": "Como el móvil."
+      },
+      "push": {
+        "label": "Avisos en el móvil",
+        "on": "Activados",
+        "off": "Sin activar",
+        "cta": "Activar",
+        "blocked": "Bloqueados en el móvil",
+        "failed": "No se han podido activar"
       }
     },
     "footer": "Hecho entre clase y clase.",

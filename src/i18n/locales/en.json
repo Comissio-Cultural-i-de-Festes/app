@@ -2101,6 +2101,14 @@
         "dia": "Light",
         "nit": "Dark",
         "autoSub": "Same as your phone."
+      },
+      "push": {
+        "label": "Phone notifications",
+        "on": "On",
+        "off": "Off",
+        "cta": "Turn on",
+        "blocked": "Blocked on your phone",
+        "failed": "Couldn’t turn them on"
       }
     },
     "footer": "Made between lectures.",

@@ -3,9 +3,8 @@ import { type RefObject, useEffect, useRef, useState } from 'react'
 import { forgetDecoder, loadDetector } from './decoder'
 
 /**
- * `barcode-detector` fa de ponyfill (iOS no té `BarcodeDetector`). rAF i no un
- * temporitzador, que seguiria amb la pantalla apagada. La ref ve de fora per al
- * compilador.
+ * `barcode-detector` fa de ponyfill (iOS no té `BarcodeDetector`). Amb rAF, que s'atura amb la
+ * pantalla apagada. La ref ve de fora pel compilador.
  */
 
 /** Deu lectures per segon: amb una per fotograma, un mòbil mitjà no fa res més. */
@@ -31,9 +30,7 @@ export function useCamera(
   // error passatger.
   const [attempt, setAttempt] = useState(0)
 
-  // La funció de callback canvia a cada render de la pantalla de dalt. Es guarda
-  // en una ref perquè la càmera no es desmunti i es torni a engegar cada cop,
-  // que en un telèfon és un flaix negre visible i mig segon sense escanejar.
+  // La funció canvia a cada render: en una ref, perquè la càmera no es torni a engegar.
   const latest = useRef(onCode)
   useEffect(() => {
     latest.current = onCode

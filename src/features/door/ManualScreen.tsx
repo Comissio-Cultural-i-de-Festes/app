@@ -74,14 +74,11 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
     queryFn: () => fetchRoster(id),
     enabled: id !== '',
   })
-  // L'alta a mà és el que queda quan l'escàner no pot: a la porta, sense
-  // cobertura. Sense xarxa la llista es posava en pausa i «Un segon…» era per
-  // sempre, sense dir per què.
+  // Sense xarxa la consulta queda en pausa: cal dir per què no surt la llista.
   const view = useAvailability(roster)
   const waitlisted = useWaitlisted(roster.data)
 
-  // Null mentre la consulta de l'esdeveniment no ha tornat o ha petat, que no
-  // és el mateix que zero: `verdict.ts` en fa tres casos i no dos.
+  // Null mentre la consulta no ha tornat o ha fallat: `verdict.ts` ho distingeix de zero.
   const priceCents = identity.priceCents
 
   const names = useMemo(
@@ -97,9 +94,7 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
     )
     .sort((a, b) => byName(a.nombre, b.nombre))
 
-  // Tornar la fila a l'abast és la meitat de desfer. La tira pot dir «fet
-  // enrere» tot el que vulgui; si el nom de sota encara diu «Ja és dins», la
-  // junta no pot deixar entrar la persona correcta.
+  // En desfer, la fila ha de tornar a estar disponible.
   const afterUndo = useCallback(() => {
     if (last !== null) {
       const userId = last.userId
@@ -114,9 +109,7 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
   }, [last, roster, refreshQueue])
   const undoLast = useUndo(last?.outcome ?? null, afterUndo, last?.nombre)
 
-  // La resposta del buidatge fa el que `scan` només podia desar. La fila i la
-  // tira es tornen a dibuixar des de la resposta, i el cens es torna a demanar
-  // perquè la persona ja és al servidor.
+  // La resposta del buidatge actualitza la fila, la tira i el cens.
   useSettled((answer) => {
     setDone((previous) =>
       Object.fromEntries(
@@ -147,8 +140,7 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
     setLast({ ...mine, outcome: null })
     setLate(null)
 
-    // La tira és del darrer toc: una resposta d'un d'abans va a la seva fila i a
-    // la línia de sobre, i no s'emporta el «Desfés».
+    // Una resposta d'un toc anterior no s'ha d'endur el «Desfés» de la tira.
     const arrived = (outcome: DoorOutcome) => {
       setDone((previous) => ({ ...previous, [row.user_id]: outcome }))
       if (latestRequest.current === request.clientRequestId) setLast({ ...mine, outcome })
@@ -248,10 +240,8 @@ function ManualDoor({ id, identity }: { readonly id: string; readonly identity: 
       {view.loading ? (
         <p className="px-[var(--ds-gutter)] pt-10 text-fg-muted">{t('state.loading')}</p>
       ) : roster.data === undefined ? null : rows.length === 0 ? (
-        // checkin_roster torna zero files, en lloc d'un error, a qui no és a la junta,
-        // i en cas contrari torna TOTS els socis actius. Així que un cens buit
-        // no vol dir una associació buida: és una negativa amb la mateixa cara
-        // que un èxit.
+        // `checkin_roster` torna zero files, sense error, a qui no és de la junta: un cens buit és
+        // una negativa.
         <p
           role="alert"
           className="px-[var(--ds-gutter)] pt-10 text-md font-bold text-error [text-wrap:pretty]"
@@ -391,8 +381,7 @@ function Strip({
 
   const result = outcome?.kind === 'sent' ? outcome.result : null
   const points = result?.points_awarded ?? 0
-  // La frase surt de `verdict.ts` i no de `shown.messageKey`: és el mateix
-  // estat i el mateix preu que a l'escàner, i per tant les mateixes paraules.
+  // La mateixa frase que a l'escàner, de `verdict.ts`.
   const detail =
     shown === null
       ? t('door.checking')

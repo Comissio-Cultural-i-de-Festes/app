@@ -6,17 +6,8 @@ import { invalidateData } from '@/lib/signedQuery'
 import { flushCheckins } from './api'
 
 /**
- * Buidar la cua de fitxatges quan torna la xarxa.
- *
- * VIU A L'ARREL I NO A CAP PANTALLA. Les altres dues cues es buiden allà on
- * es fan servir —l'escàner mentre la junta fitxa, la llista d'idees— però
- * fitxar és el cas contrari: prems el botó a la porta, et guardes el mòbil i
- * no tornes a obrir aquella pantalla mai més. Una cua que només es buida en
- * una pantalla que ningú obre és una cua que no es buida.
- *
- * L'esdeveniment `online` no salta quan la connexió torna sense que el sistema
- * se n'adoni —un túnel, un portal captiu— o sigui que al darrere hi ha una
- * consulta lenta. És barata: si no hi ha res a la cua, no surt cap petició.
+ * Buida la cua de fitxatges des de l'arrel, perquè després de fitxar ningú torna a la pantalla. A
+ * més d'`online` hi ha un interval: en un túnel o portal captiu l'esdeveniment no salta.
  */
 
 const RETRY_MS = 20_000

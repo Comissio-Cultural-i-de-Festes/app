@@ -44,13 +44,15 @@ export function ReportSheet({
               setReason(r)
             }}
             className={
-              'min-h-[44px] px-8 py-7 text-left text-base font-semibold ' +
+              'flex min-h-[44px] items-center justify-between gap-5 border px-8 py-7 text-left ' +
+              'text-base font-semibold ' +
               (reason === r
-                ? 'bg-brand-cta text-on-brand'
-                : 'border border-surface-5 text-fg-secondary')
+                ? 'border-fg bg-fg text-app'
+                : 'border-[var(--ds-border-input)] text-fg-secondary')
             }
           >
             {t(`gallery.report.${r}`)}
+            {reason === r ? <span aria-hidden="true">✓</span> : null}
           </button>
         ))}
       </div>

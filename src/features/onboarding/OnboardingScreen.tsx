@@ -97,6 +97,8 @@ export function OnboardingScreen() {
   })
 
   const save = useMutation({
+    // Sense això, sense xarxa la mutació es queda en pausa i no es veu cap error.
+    networkMode: 'always',
     mutationFn: () => {
       if (origen === null) throw new Error('no school chosen')
       return saveFirstRun(userId, {

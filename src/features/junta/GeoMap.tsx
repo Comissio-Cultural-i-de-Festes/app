@@ -14,6 +14,17 @@ export interface Point {
   readonly lng: number
 }
 
+/**
+ * De nit les rajoles, que només n'hi ha de clares, es giren. Els botons i l'atribució,
+ * amb `!` perquè els estils de Leaflet van fora de les capes.
+ */
+const COLORS =
+  '[&_.leaflet-tile-pane]:[filter:saturate(0.35)] ' +
+  '[:root[data-tema=nit]_&_.leaflet-tile-pane]:[filter:invert(1)_hue-rotate(180deg)_saturate(0.35)_brightness(0.9)] ' +
+  '[&_.leaflet-bar_a]:bg-app! [&_.leaflet-bar_a]:text-fg! [&_.leaflet-bar_a]:border-surface-7! ' +
+  '[&_.leaflet-control-attribution]:bg-app! [&_.leaflet-control-attribution]:text-fg! ' +
+  '[&_.leaflet-control-attribution_a]:text-fg!'
+
 /** Ancorat al centre: el pin és un cercle sense punta. */
 const PIN = L.divIcon({
   className: '',
@@ -66,9 +77,6 @@ export function GeoMap({
       // L'atribució amb enllaç no és decoració: és la condició d'ús d'OSM.
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(instance)
-
-    const tiles = instance.getPane('tilePane')
-    if (tiles !== undefined) tiles.style.filter = 'saturate(0.35)'
 
     instance.on('click', (event: L.LeafletMouseEvent) => {
       pick.current({ lat: event.latlng.lat, lng: event.latlng.lng })
@@ -138,7 +146,7 @@ export function GeoMap({
       ref={host}
       role="application"
       aria-label={t('junta.geo.mapLabel')}
-      className="mt-6 h-[220px] w-full border border-surface-8 bg-surface-2"
+      className={`mt-6 h-[220px] w-full border border-surface-8 bg-surface-2 ${COLORS}`}
     />
   )
 }

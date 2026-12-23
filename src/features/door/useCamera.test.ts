@@ -1,14 +1,17 @@
-import { renderHook, waitFor } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useCamera } from './useCamera'
 import { useWakeLock } from './useWakeLock'
 
+const detect = vi.hoisted(() => vi.fn<() => Promise<never[]>>())
+const forgetDecoder = vi.hoisted(() => vi.fn())
 vi.mock('./decoder', () => ({
+  forgetDecoder,
   loadDetector: () =>
     Promise.resolve(
       class {
-        detect = () => Promise.resolve([])
+        detect = detect
       },
     ),
 }))
@@ -42,6 +45,8 @@ function open() {
 beforeEach(() => {
   tracks = []
   getUserMedia.mockClear()
+  forgetDecoder.mockClear()
+  detect.mockReset().mockResolvedValue([])
   Object.defineProperty(navigator, 'mediaDevices', {
     value: { getUserMedia },
     configurable: true,
@@ -88,6 +93,58 @@ describe('la càmera de la porta', () => {
     await waitFor(() => {
       expect(getUserMedia).toHaveBeenCalledTimes(2)
     })
+  })
+})
+
+describe('la lectura', () => {
+  /** Fa córrer la pantalla a 60 fotogrames per segon, amb la càmera a punt. */
+  async function mira(ms: number) {
+    let next: FrameRequestCallback | null = null
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((frame) => {
+      next = frame
+      return 1
+    })
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {
+      next = null
+    })
+    vi.spyOn(HTMLMediaElement.prototype, 'readyState', 'get').mockReturnValue(4)
+    const view = open()
+    await waitFor(() => {
+      expect(next).not.toBeNull()
+    })
+    await act(async () => {
+      for (let now = 0; now < ms; now += 1000 / 60) {
+        const frame = next
+        next = null
+        frame?.(now)
+        await new Promise((resolve) => setTimeout(resolve, 0))
+      }
+    })
+    return view
+  }
+
+  it('mira el codi unes deu vegades per segon, no a cada fotograma', async () => {
+    await mira(1000)
+    expect(detect.mock.calls.length).toBeGreaterThanOrEqual(8)
+    expect(detect.mock.calls.length).toBeLessThanOrEqual(10)
+  })
+
+  it('si el lector no hi és ho diu, i el reintent el torna a baixar', async () => {
+    detect.mockRejectedValue(new Error('sense xarxa'))
+    const view = await mira(3000)
+    expect(detect).toHaveBeenCalledTimes(10)
+    expect(forgetDecoder).toHaveBeenCalledTimes(1)
+    expect(tracks[0]!.readyState).toBe('ended')
+    expect(view.result.current.error).toBe('failed')
+  })
+
+  it('un fotograma dolent entre lectures bones no és cap error', async () => {
+    let n = 0
+    detect.mockImplementation(() =>
+      n++ % 2 === 0 ? Promise.reject(new Error('fotograma')) : Promise.resolve([]),
+    )
+    const view = await mira(4000)
+    expect(view.result.current.error).toBeNull()
   })
 })
 

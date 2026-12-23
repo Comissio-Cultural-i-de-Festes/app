@@ -13,9 +13,18 @@ const overrides = {
     path.endsWith('.wasm') ? wasmUrl : `${prefix}${path}`,
 }
 
+let forget: (() => void) | null = null
+
+/** La biblioteca recorda també una baixada fallida, i un reintent la trobaria igual. */
+export function forgetDecoder(): void {
+  forget?.()
+}
+
 /** La classe del detector, amb el mòdul ja apuntant al nostre propi binari. */
 export async function loadDetector() {
-  const { BarcodeDetector, prepareZXingModule } = await import('barcode-detector/ponyfill')
+  const { BarcodeDetector, prepareZXingModule, purgeZXingModule } =
+    await import('barcode-detector/ponyfill')
+  forget = purgeZXingModule
   prepareZXingModule({ overrides })
   return BarcodeDetector
 }

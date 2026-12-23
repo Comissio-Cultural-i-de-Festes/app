@@ -1,12 +1,18 @@
 import { type RefObject, useEffect, useRef, useState } from 'react'
 
-import { loadDetector } from './decoder'
+import { forgetDecoder, loadDetector } from './decoder'
 
 /**
  * `barcode-detector` fa de ponyfill (iOS no té `BarcodeDetector`). rAF i no un
  * temporitzador, que seguiria amb la pantalla apagada. La ref ve de fora per al
  * compilador.
  */
+
+/** Deu lectures per segon: amb una per fotograma, un mòbil mitjà no fa res més. */
+const READ_EVERY_MS = 100
+
+/** Un segon sencer sense poder llegir no és un fotograma dolent: falta el lector. */
+const FAILS_IN_A_ROW = 10
 
 export type CameraError = 'denied' | 'missing' | 'failed'
 
@@ -102,19 +108,32 @@ export function useCamera(
 
       starting = false
       let busy = false
-      const tick = () => {
+      let last = -READ_EVERY_MS
+      let fails = 0
+      const tick = (now: number) => {
         frame = requestAnimationFrame(tick)
-        if (busy || video.readyState < 2) return
+        if (busy || video.readyState < 2 || now - last < READ_EVERY_MS) return
         busy = true
+        last = now
         void detector
           .detect(video)
           .then((codes) => {
+            fails = 0
             const first = codes[0]
             if (!stopped && first !== undefined && first.rawValue !== '') {
               latest.current(first.rawValue)
             }
           })
-          .catch(() => undefined)
+          .catch(() => {
+            fails += 1
+            if (stopped || fails < FAILS_IN_A_ROW) return
+            // Sense xarxa i sense el lector desat, la càmera es veuria bé i no
+            // llegiria res. S'oblida perquè el reintent el torni a baixar.
+            cancelAnimationFrame(frame)
+            for (const track of stream?.getTracks() ?? []) track.stop()
+            forgetDecoder()
+            setError('failed')
+          })
           .finally(() => {
             busy = false
           })

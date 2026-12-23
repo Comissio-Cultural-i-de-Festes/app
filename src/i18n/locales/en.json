@@ -339,7 +339,6 @@
     "board": "Scoreboard",
     "boardLead_one": "{{count}} photo to review",
     "boardLead_other": "{{count}} photos to review",
-    "boardLeadEmpty": "It updates when the board approves a photo.",
     "boardEmpty": "No photos approved yet.",
     "boardNote": "They don't count towards the year's ranking.",
     "yours": "yours",

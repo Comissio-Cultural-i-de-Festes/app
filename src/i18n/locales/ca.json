@@ -294,7 +294,6 @@
       "back": "Torna a la paret"
     },
     "said": {
-      "yesSub": "Si al final no pots venir, canvia-ho aquí.",
       "maybeSub": "Un potser no guarda plaça. Quan ho sàpigues, canvia-ho aquí.",
       "requestedSub": "No compris bitllets encara. Quan estigui decidit t'ho diem pel grup.",
       "refused": "Aquest cop no hi entres.",
@@ -2376,8 +2375,8 @@
     },
     "feta": {
       "reunioNo": "No hi seràs",
-      "si": "La tens tu",
-      "siSub": "Si no pots, arrenca'n una altra",
+      "si": "Hi vas",
+      "siSub": "Si no pots, toca «{{no}}»",
       "cua": "Ets a la cua",
       "cuaSub": "Vas {{position}} de la llista. No t'avisarem: mira-ho aquí",
       "demanada": "Demanada",

@@ -294,7 +294,6 @@
       "back": "Vuelve a la pared"
     },
     "said": {
-      "yesSub": "Si al final no puedes venir, cámbialo aquí.",
       "maybeSub": "Un quizá no guarda plaza. Cuando lo sepas, cámbialo aquí.",
       "requestedSub": "No compres billetes todavía. Cuando esté decidido te lo decimos por el grupo.",
       "refused": "Esta vez no entras.",
@@ -2376,8 +2375,8 @@
     },
     "feta": {
       "reunioNo": "No estarás",
-      "si": "La tienes tú",
-      "siSub": "Si no puedes, arranca otra",
+      "si": "Vas",
+      "siSub": "Si no puedes, toca «{{no}}»",
       "cua": "Estás en la cola",
       "cuaSub": "Vas {{position}} en la lista. No te avisaremos: míralo aquí",
       "demanada": "Pedida",

@@ -146,13 +146,15 @@ function Contesta({
   const espera = mine === 'espera' && !toca && !request
   const queues = full && !request && !toca && mine !== 'si'
 
+  const siNoPots = t('tires.feta.siSub', { no: t(reunio ? 'meeting.no' : 'actions.no') })
+
   const si: Tira = reunio
     ? {
         id: 'si',
         text: t('meeting.yes'),
         pista: event.puntos > 0 ? t('meeting.points', { punts: event.puntos }) : undefined,
         feta: t('tires.feta.reunio'),
-        nota: event.puntos > 0 ? t('tires.feta.reunioSub') : t('tires.feta.siSub'),
+        nota: event.puntos > 0 ? t('tires.feta.reunioSub') : siNoPots,
       }
     : espera
       ? {
@@ -191,7 +193,7 @@ function Contesta({
                       : 'tires.pista.si',
             ),
             feta: t('tires.feta.si'),
-            nota: t('tires.feta.siSub'),
+            nota: siNoPots,
           }
 
   const feta =

@@ -356,6 +356,8 @@ it.each([false, true])(
     renderScreen()
     const yes = await screen.findByRole('button', { name: /actions\.yes/, pressed: true })
     expect(screen.getByText('tires.feta.si')).toBeVisible()
+    // El que es pot fer després ho diu la tira, i la fitxa no ho repeteix.
+    expect(screen.queryByText('event.said.yesSub')).not.toBeInTheDocument()
     expect(screen.queryByText('tires.cua')).toBeNull()
     expect(screen.queryByText('tires.demana')).toBeNull()
     fireEvent.click(yes)

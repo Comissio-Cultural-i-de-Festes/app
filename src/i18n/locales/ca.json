@@ -304,7 +304,7 @@
       "refused": "Aquest cop no hi entres.",
       "refusedSub": "No hi havia lloc per a tothom. Pots tornar a demanar plaça."
     },
-    "shareText": "{{title}}: hi vens? {{link}}",
+    "shareText": "{{title}}, {{quan}}, {{lloc}}. Hi vens? {{link}}",
     "shared": "Copiat",
     "left_one": "Queda {{count}} plaça de {{total}}.",
     "left_other": "Queden {{count}} places de {{total}}.",
@@ -316,6 +316,7 @@
     "whoNames_one": "Hi va {{people}}",
     "whoNames_other": "Hi van {{people}}",
     "copyFailed": "No s'ha pogut copiar. L'enllaç és:",
+    "shareTextNoPlace": "{{title}}, {{quan}}. Hi vens? {{link}}",
     "edit": "Edita",
     "scan": "Escaneja"
   },

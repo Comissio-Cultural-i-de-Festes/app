@@ -304,7 +304,7 @@
       "refused": "Not this time.",
       "refusedSub": "There wasn't room for everyone. You can ask for a place again."
     },
-    "shareText": "{{title}}: are you coming? {{link}}",
+    "shareText": "{{title}}, {{quan}}, {{lloc}}. Coming? {{link}}",
     "shared": "Copied",
     "left_one": "{{count}} place left of {{total}}.",
     "left_other": "{{count}} places left of {{total}}.",
@@ -316,6 +316,7 @@
     "whoNames_one": "{{people}} is going",
     "whoNames_other": "{{people}} are going",
     "copyFailed": "Couldn't copy. The link is:",
+    "shareTextNoPlace": "{{title}}, {{quan}}. Coming? {{link}}",
     "edit": "Edit",
     "scan": "Scan"
   },
